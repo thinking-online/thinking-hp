@@ -489,6 +489,7 @@ def index_inner(downloads):
 # 入口のページに、本の順番で、部分を並べる（巻頭ページ／はじめに／第1章…／コラム候補／最後に）。
 # できた部分だけ、クリックで読める。まだの部分は、「準備中」と出す。更新したら、UPDATES に1行足して、READY に足す。
 PARTS = [  # (記号, 題, 中身の説明)
+    ("all", "全体（まとめて見る）", "巻頭ページから巻末付録までを、1つにまとめたものです"),   # 2026-11-30、著者「全部まとめて確認する用のものも、一番上に設置しておきたい」
     ("kantou", "巻頭ページ", "はじめにの前まで（巻頭ページ、目次）"),
     ("hajimeni", "はじめに", "はじめに、この本の使い方"),
     ("ch1", "第1章", ""), ("ch2", "第2章", ""), ("ch3", "第3章", ""), ("ch4", "第4章", ""), ("ch5", "第5章", ""), ("ch6", "第6章", ""), ("ch7", "第7章", ""),
@@ -528,6 +529,7 @@ def kantou_image_html():
 #   下は、その中の「｜2026/11/20」と日付が入った6つ。【全体原稿】（書いている途中のもの）は、つながない
 #   杉浦さんが開くには、著者が、6つを「リンクを知っている全員・閲覧者」で共有する必要がある
 WORD = {   # 2026-11-30：ドライブのフォルダ「【2026/11/30時点 最新版】頭のいい人が絶対やらないこと」の 01〜12（全体原稿の写しから、部分ごとに分けたもの）
+    "all": "1GPxAW7Tgw-il_q9Ym4fPz-x2lEFo8yB-pnduaWQ5_ok",      # 00【全体原稿】（11/30時点の、丸ごとの写し。約169MBあり、Wordでの保存には時間がかかる）
     "kantou": "1gBAzUqk-wZqtJznXgx_iwnB2CGPDpfiu9SoZqS0KHVA",
     "hajimeni": "1Pk2qBsZzLM55Xe_v8czqpEDvst6xpJqfliTpg2cCpcI",
     "ch1": "1ThdN1EiGuDYFyWkc01czD2gDYxN1uMLbUOCZhCaA-u0",
@@ -700,6 +702,7 @@ LIST_CSS = """
 .parts .act{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .parts .wait{font-size:13px;font-weight:700;color:var(--sub);border:1px dashed var(--line);border-radius:8px;padding:6px 14px;white-space:nowrap}
 .parts li.off .nm{color:var(--sub)}
+.parts li.all,.parts li.all:first-child{border:2px solid var(--accent);border-radius:12px;padding:14px 16px;margin:2px 0 10px}
 .parts .bb{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .parts .lk{color:var(--accent);font-weight:700;text-decoration:none}
 .parts .lk:hover{text-decoration:underline}
@@ -729,8 +732,8 @@ def index_now(names):
             w = ('<a class="btn sub" href="%s"%s>%s</a>' % (word_save(key), EXT, WORD_LABEL.get(key, "イラスト付き（Word）"))) if key in WORD else '<span class="wait">イラスト付き：準備中</span>'
             o = ('<a class="lk" href="%s"%s>ブラウザで開く</a>　／　' % (word_open(key), EXT)) if key in WORD else ""
             r = (KANTOU_BTN if key == "kantou" and os.path.exists(KANTOU_PDF) else "")   # 2026-11-26、著者「参考イメージを押したら、PDFが開く形がいい」
-            rows.append('<li><span class="nm">%s</span><span class="ds">%s</span><span class="act"><span class="bb">%s<a class="btn" href="%s.html">文字だけで読む</a>%s</span><span class="dt">%s%s 時点</span></span></li>'
-                        % (esc(name), esc(sub), w, key, r, o, READY[key]))
+            rows.append('<li%s><span class="nm">%s</span><span class="ds">%s</span><span class="act"><span class="bb">%s<a class="btn" href="%s.html">文字だけで読む</a>%s</span><span class="dt">%s%s 時点</span></span></li>'
+                        % (' class="all"' if key == "all" else "", esc(name), esc(sub), w, key, r, o, READY[key]))
         else:
             rows.append('<li class="off"><span class="nm">%s</span><span class="ds">%s</span><span class="act"><span class="wait">準備中</span></span></li>' % (esc(name), esc(sub)))
     log = "".join("<li><b>%s</b><span>%s</span></li>" % (d, esc(s)) for d, s in UPDATES)
@@ -749,7 +752,7 @@ def index_now(names):
 
 <section id="genko">
 <h2>原稿</h2>
-<p class="note">本の順番に並べています。</p>
+<p class="note">本の順番に並べています。一番上の「全体」からは、全部をまとめてご覧いただけます。</p>
 <ul class="how"><li><b>文字だけで読む</b><span>このページの中で、文だけを読めます。図とイラストは、入っていません。</span></li>
 <li><b>イラスト付き（Word）</b><span>図とイラストのラフ案が入った原稿を、Wordのファイルとして保存します。「ブラウザで開く」を押すと、保存せずに、そのまま見られます。全部の部分に、あります（11月30日時点のものです）。</span></li>
 <li><b>参考イメージ（PDF）</b><span>巻頭ページを、絵と組んだ時の見え方です（ラフ）。</span></li></ul>
@@ -1029,6 +1032,15 @@ def text_bodies():
         out["kantou"].insert(at, ("image", "参考イメージ（絵と組んだ時の見え方）", kantou_image_html()))
     names["kantou"] = ("巻頭ページ", "表紙・タイトルの案、「10秒だけ、付き合ってください」")
     names["hajimeni"] = ("はじめに", "はじめに、この本の使い方")
+    # 全体（まとめて見る）：部分ごとのページの中身を、本の順番に、1つのページに並べる。文字は、部分ごとのページと同じ（参考イメージの絵だけは、入れない）
+    for key, ttl, ds in PARTS:
+        if key == "all":
+            continue
+        for i, (sid, label, html) in enumerate(out[key]):
+            if sid == "image":
+                continue
+            out["all"].append(("%s-%s" % (key, sid), ("◆ " + names.get(key, (ttl, ds))[0]) if i == 0 else label, html))
+    names["all"] = ("全体（まとめて見る）", "巻頭ページから巻末付録までを、1つにまとめたものです。Wordは、画像が多く重いため、保存に時間がかかります")
     return out, names
 
 

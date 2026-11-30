@@ -492,11 +492,13 @@ PARTS = [  # (記号, 題, 中身の説明)
     ("kantou", "巻頭ページ", "はじめにの前まで（巻頭ページ、目次）"),
     ("hajimeni", "はじめに", "はじめに、この本の使い方"),
     ("ch1", "第1章", ""), ("ch2", "第2章", ""), ("ch3", "第3章", ""), ("ch4", "第4章", ""), ("ch5", "第5章", ""), ("ch6", "第6章", ""), ("ch7", "第7章", ""),
-    ("column", "コラム候補", "章の間に入れるコラム"),
-    ("owari", "おわりに", "おわりに、巻末のページ"),
-]
+    ("owari", "おわりに", ""),
+    ("column", "コラム候補", "章の間に入れるコラムの候補"),
+    ("furoku", "巻末付録", "付録のイメージ"),
+]   # 2026-11-30：並びを、ドライブのフォルダ（【2026/11/30時点 最新版】）の 01〜12 の順に合わせた
 # 2026-11-26：著者が、巻頭から第7章（45番）までの最新の原稿を貼った。「文字だけで読む」を、第7章まで、この原稿に入れかえた
-READY = {k: "2026/11/29" for k in ("kantou", "hajimeni", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7")}   # 読める部分 → いつの時点か
+# 2026-11-30：著者「共有用のリンクのやつも最新版にして」→ 全体原稿（11/30時点）の文に入れかえた。おわりに・コラム候補・巻末付録も出す
+READY = {k: "2026/11/30" for k, _, _ in PARTS}   # 読める部分 → いつの時点か
 UPDATES = [("2026/11/20", "巻頭ページ、はじめに、第1章〜第4章と、書名・項目の言葉の案のページを掲載しました。"),
            ("2026/11/26", "巻頭ページに、参考イメージ（絵と組んだ時の見え方）を足しました。"),
            ("2026/11/26", "第5章〜第7章を掲載しました。巻頭ページから第4章も、最新の原稿に入れかえました。イラスト付き（Word）は、巻頭ページから第4章までが、11月20日時点のものです。第5章から先は、準備中です。")]
@@ -525,19 +527,26 @@ def kantou_image_html():
 #   フォルダ：【書籍】頭のいい人がやらないこと（https://drive.google.com/drive/folders/1N8TWbTzo9H6CAg3ZUDKFDWUn4DgA2_Ls）
 #   下は、その中の「｜2026/11/20」と日付が入った6つ。【全体原稿】（書いている途中のもの）は、つながない
 #   杉浦さんが開くには、著者が、6つを「リンクを知っている全員・閲覧者」で共有する必要がある
-WORD = {
-    "kantou": "1B2x8n-tLzCcPPFocmEQ5YRrtsNt2VlMM687_8MmvJ38",
-    "hajimeni": "1eg9wmxYYi5JFIRsCiiLKbA1JAT_ziRiPMcKHtChujBE",
-    "ch1": "1tJR8o4VrV-L_LK2dBBn6aaX7AZb1nHr-aWaDEOGErM4",
-    "ch2": "1JUuAa32fjsRw1I5Dr1SdJ6vuuFER1SQe0OOO6mPIQKE",
-    "ch3": "1xfI8P2bQ8yFsHo9tJBjaF9tZUPg7LzFiYIsvdhIrcG0",
-    "ch4": "1ycIBuBl6ouBsSb22_Mezvxlvt8iipOz0WIwDrhvMJDo",
+WORD = {   # 2026-11-30：ドライブのフォルダ「【2026/11/30時点 最新版】頭のいい人が絶対やらないこと」の 01〜12（全体原稿の写しから、部分ごとに分けたもの）
+    "kantou": "1gBAzUqk-wZqtJznXgx_iwnB2CGPDpfiu9SoZqS0KHVA",
+    "hajimeni": "1Pk2qBsZzLM55Xe_v8czqpEDvst6xpJqfliTpg2cCpcI",
+    "ch1": "1ThdN1EiGuDYFyWkc01czD2gDYxN1uMLbUOCZhCaA-u0",
+    "ch2": "1c92awW9usYmFAG14xpIh_IC88o1eONQug_N4oQDgHU0",
+    "ch3": "1LS1SLEDy7yWtCRtPNh3_F5kZ-cJMAmNdxi81B_xCnLc",
+    "ch4": "1PJ8acpJeRp2ZeL5fsnEnix4wahLLD9ALNQ2s5rpvKu8",
+    "ch5": "19wblHWk8LPsCaGBwixiv07xbJa27If1NaizZ7uOv3_o",
+    "ch6": "1_b--aUEu_PxFLu4ukoFDkfFgMIXWWjxknEREsmYF2YA",
+    "ch7": "17Kl-GN5KeUPLSDIJ2nqX-Cppt7zXw1d70NEXfJGWNHw",
+    "owari": "1sVRWfqTSOKgOsaaVH-1kWD5pHcnWRslEu_vGLP-9UtQ",
+    "column": "1HM6Vd7lZ6iBXBF-cFybgvsJLIBa5fxpO-N3IliKTuyM",
+    "furoku": "1rcRjcykPQz5v2kmgUS25vLTLE7JStDmOt-jO_3nvsNk",
 }
+# 11/20の時の6つ（巻頭ページ、はじめに、第1章〜第4章）は、前のフォルダに残っている（ここからは、もうつないでいない）
 # 2026-11-26、著者「イラスト付きは、1〜30番までは、前のドキュメントでやっていたから、見せていい」
 #   → Wordがある部分（巻頭ページ〜第4章。11月20日時点の文）は、リンクを出す。Wordがまだない部分（第5章から先）は、「準備中」と出す
-WORD_DATE = "11月20日"
+WORD_DATE = "11月30日"
 # 2026-11-26、著者「巻頭ページの、イラスト付きWordのボタンは、『Word』だけの表記にしてほしい」（巻頭ページは、絵の見え方を、参考イメージのほうで見せているため）
-WORD_LABEL = {"kantou": "Word"}
+WORD_LABEL = {"kantou": "Word", "owari": "Word"}   # おわりには、絵が入っていないので、「Word」だけの表記（2026-11-30）
 EXT = ' target="_blank" rel="noopener"'
 word_save = lambda key: "https://docs.google.com/document/d/%s/export?format=docx" % WORD[key]   # 押すと、Wordのファイルとして保存される
 word_open = lambda key: "https://docs.google.com/document/d/%s/edit?usp=sharing" % WORD[key]      # ブラウザで、Googleドキュメントとして開く
@@ -735,14 +744,14 @@ def index_now(names):
 <p class="eyebrow">ご確認用</p>
 <h1>%s<small>（仮題）</small></h1>
 <p class="by">%s　／　%s 時点</p>
-<p class="lead">原稿を、できた所から、このページに置いていきます。今は、巻頭ページから第7章までを、お読みいただけます。コラムと、おわりには、仕上げている途中です。11月中に、誤字の確認まで含めて、全体を仕上げます。</p>
+<p class="lead">原稿を、ひと通り、このページに置きました。巻頭ページから、おわりに・巻末付録まで、お読みいただけます（11月30日時点の原稿です）。コラムは、候補を多めに置いています。どれを入れるか、文章の量をどうするかは、ご相談させてください。</p>
 </header>
 
 <section id="genko">
 <h2>原稿</h2>
 <p class="note">本の順番に並べています。</p>
 <ul class="how"><li><b>文字だけで読む</b><span>このページの中で、文だけを読めます。図とイラストは、入っていません。</span></li>
-<li><b>イラスト付き（Word）</b><span>図とイラストのラフ案が入った原稿を、Wordのファイルとして保存します。「ブラウザで開く」を押すと、保存せずに、そのまま見られます。巻頭ページから第4章までが、あります（文は、11月20日時点のものです）。第5章から先は、準備中です。</span></li>
+<li><b>イラスト付き（Word）</b><span>図とイラストのラフ案が入った原稿を、Wordのファイルとして保存します。「ブラウザで開く」を押すと、保存せずに、そのまま見られます。全部の部分に、あります（11月30日時点のものです）。</span></li>
 <li><b>参考イメージ（PDF）</b><span>巻頭ページを、絵と組んだ時の見え方です（ラフ）。</span></li></ul>
 <ul class="parts">%s</ul>
 </section>
@@ -907,6 +916,8 @@ figure.mi{margin:0 0 26px}
 figure.mi img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
 figure.mi figcaption{font-size:12.5px;color:var(--sub);line-height:1.6;margin-top:4px}
 p.pdfl{font-size:14px;margin:0 0 22px}
+h3.col{margin:64px 0 16px;padding:16px 0 0 0;border-left:0;border-top:1px solid var(--line);font-size:clamp(17px,4vw,20px)}
+h3.col span{display:block;font-family:var(--display);font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.3}
 """
 # 原稿の中の、印（しるし）の行。文字は変えずに、小さな見出しの見た目にする
 TEXT_LAB = {"章最初のページ", "導入文", "質問ページ", "本文", "頭のいい人と伸びない人の違い", "今日からできる3STEP", "まとめ", "参考イメージ"}
@@ -970,6 +981,28 @@ def text_bodies():
                 continue                     # 中身がまだない所（目次）は、出さない
             key = "kantou" if k in ("title", "kantou", "mokuji") else "hajimeni"
             out[key].append((k, s["head"], h1(s["head"]) + text_html(s["lines"])))
+            continue
+        if k == "owari":                    # おわりに（題は、原稿の行のまま）
+            out["owari"].append(("owari", "おわりに", h1(s["head"]) + text_html(s["lines"])))
+            names["owari"] = ("おわりに", re.sub(r"^(終わりに|おわりに)[\s　]*", "", s["head"]))
+            continue
+        if k == "furoku":
+            out["furoku"].append(("furoku", "巻末付録", h1(s["head"]) + text_html(s["lines"])))
+            continue
+        if k == "column":                   # コラム候補。「・」で始まる行が、1本ずつの題（原稿では見出しの形）。題ごとに、飛べるようにする
+            cur, n = ["top", "はじめの説明", h1("コラム候補"), []], 0
+            def close():
+                out["column"].append((cur[0], cur[1], cur[2] + text_html(cur[3])))
+            for line in s["lines"]:
+                if line.startswith("・"):
+                    close()
+                    n += 1
+                    ttl = line[1:].strip()
+                    cur = ["c%02d" % n, "　%02d　%s" % (n, re.split(r"[―ー]|\u3000", ttl)[0][:28]), '<h3 class="col"><span>%02d</span>%s</h3>' % (n, esc(ttl)), []]
+                else:
+                    cur[3].append(line)
+            close()
+            names["column"] = ("コラム候補", "%d本（章の間に入れるコラムの候補）" % n)
             continue
         key, name, its = "ch%d" % s["num"], text_chapter_name(s), AD.items(s)
         groups = [u[1] for u in s["units"] if u[0] == "group"]

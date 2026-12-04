@@ -470,12 +470,33 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
-# 共通テスト英語R 可視化リーディング ポータル（note 購入者専用）— 合言葉ゲート
-# 対象: /lesson/kyotsu-reading(.html) ／ /lesson/thinking_kyotsu_*.html ／ /lesson/pdf/*.pdf
+# 共通テスト英語R 可視化リーディング — note 購入者用の入口（合言葉つき）
+# /lesson/kashika/ 配下だけを合言葉で守る。塾生用の /lesson/kyotsu-reading と解説・PDF の元URLは今までどおり公開。
+# /lesson/kashika/index.html は購入者用ポータル（リンクが /lesson/kashika/ 配下を向いている）。
+# それ以外の /lesson/kashika/* は元の /lesson/* をそのまま返す（ファイルを複製しない）。
 # 実装: netlify/edge-functions/portal-gate.js（環境変数 PORTAL_PASSCODES / PORTAL_SECRET を設定すると有効化）
 [[edge_functions]]
-  path = "/lesson/*"
+  path = "/lesson/kashika"
   function = "portal-gate"
+[[edge_functions]]
+  path = "/lesson/kashika/*"
+  function = "portal-gate"
+[[redirects]]
+  from = "/lesson/kashika"
+  to = "/lesson/kashika/"
+  status = 301
+[[redirects]]
+  from = "/lesson/kashika/kyotsu-reading"
+  to = "/lesson/kashika/index.html"
+  status = 200
+[[redirects]]
+  from = "/lesson/kashika/kyotsu-reading.html"
+  to = "/lesson/kashika/index.html"
+  status = 200
+[[redirects]]
+  from = "/lesson/kashika/*"
+  to = "/lesson/:splat"
+  status = 200
 
 # 拡張子なしURL → 実ファイル（アドレスバーは /lesson/kyotsu-reading のまま）
 [[redirects]]

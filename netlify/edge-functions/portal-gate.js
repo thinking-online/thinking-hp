@@ -1,10 +1,11 @@
 // 共通テスト英語R 可視化リーディング ポータル — 合言葉ゲート（Netlify Edge Function）
 // 運用手順は同じフォルダの portal-gate.README.md を読むこと。
 //
-// 守る範囲（これ以外の /lesson/ はこれまでどおり公開）
-//   /lesson/kyotsu-reading            /lesson/kyotsu-reading.html
-//   /lesson/thinking_kyotsu_*.html    （第1問〜第8問の解説）
-//   /lesson/pdf/*.pdf                 （問題PDF・講義スライドPDF）
+// 守る範囲：/lesson/kashika/ 配下すべて（note 購入者用の入口）
+//   /lesson/kashika/                  購入者用ポータル
+//   /lesson/kashika/thinking_kyotsu_* 解説（netlify.toml の rewrite で元の /lesson/ のファイルを返す）
+//   /lesson/kashika/pdf/*             問題PDF・スライドPDF（同上）
+// 塾生用の /lesson/kyotsu-reading と、解説・PDF の元URLは守らない（今までどおり公開）
 //
 // 仕組み
 //   1. 合言葉を知らない人には、THINKING デザインの入力ページを返す（HTTP 401）
@@ -24,7 +25,7 @@
 // 合言葉の照合ルール（購入者がつまずかないため）
 //   前後の空白を除く／全角英数字は半角に直す／大文字小文字は区別しない
 
-const PROTECTED = /^\/lesson\/(kyotsu-reading(\.html)?|thinking_kyotsu_[^/]+\.html|pdf\/[^/]+\.pdf)$/;
+const PROTECTED = /^\/lesson\/kashika(\/|$)/;
 const COOKIE = "kashika_pass";
 const DAYS = 180;
 
@@ -53,7 +54,7 @@ export default async (request, context) => {
       const headers = new Headers({
         "Location": url.pathname + url.search,
         "Cache-Control": "private, no-store",
-        "Set-Cookie": `${COOKIE}=${token}; Path=/lesson; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`,
+        "Set-Cookie": `${COOKIE}=${token}; Path=/lesson/kashika; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`,
       });
       return new Response(null, { status: 303, headers });
     }
@@ -177,7 +178,7 @@ button:active{transform:translateY(1px)}
   <label for="code">合言葉</label>
   <input id="code" name="code" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus required>
   <button type="submit">開く</button>
-  <div class="hint"><b>合言葉はどこに？</b><br>ご購入いただいた note 記事の有料部分に記載しています。合言葉は不定期に変わります。開けなくなったら記事を読み直してください。<br>学部別・逆転合格設計塾 THINKING の塾生の方は、公式LINEで案内しています。</div>
+  <div class="hint"><b>合言葉はどこに？</b><br>ご購入いただいた note 記事の有料部分に記載しています。合言葉は不定期に変わります。開けなくなったら記事を読み直してください。</div>
   <div class="foot">学部別・逆転合格設計塾 THINKING ― 受験は根性じゃなく、設計。</div>
 </form>
 </body>
@@ -196,4 +197,4 @@ function escapeHtml(s) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-export const config = { path: "/lesson/*" };
+export const config = { path: ["/lesson/kashika", "/lesson/kashika/*"] };

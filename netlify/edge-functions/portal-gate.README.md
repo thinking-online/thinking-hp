@@ -6,11 +6,13 @@
 
 ## 守っている範囲
 
-- https://thinking-online.com/lesson/kyotsu-reading（.html も同じ）
-- https://thinking-online.com/lesson/thinking_kyotsu_（第1問〜第8問の解説ページ全部）
-- https://thinking-online.com/lesson/pdf/（問題PDF・講義スライドPDF全部）
+- https://thinking-online.com/lesson/kashika/ （note 購入者用の入口）とその配下すべて
+  - /lesson/kashika/thinking_kyotsu_…（解説）、/lesson/kashika/pdf/…（PDF）は、
+    netlify.toml の rewrite で元の /lesson/ のファイルをそのまま返している（ファイルの複製なし）
+  - /lesson/kashika/index.html は購入者用ポータル。lesson/kyotsu-reading.html を直したら、
+    リンクを /lesson/kashika/ 配下に向けた形でこのファイルも作り直す
 
-それ以外の /lesson/ 配下（大学別の解説、令和7年追試シリーズなど）は、これまでどおり誰でも開ける。
+塾生用の https://thinking-online.com/lesson/kyotsu-reading と、解説・PDF の元URLは合言葉なし（今までどおり）。
 動画（UTAGE）はサイトの外なので、このゲートの対象外。
 
 ## 1. 有効化（初回だけ）
@@ -29,12 +31,12 @@
 
 シークレットウィンドウで順に開く。
 
-1. /lesson/kyotsu-reading → 合言葉ページが出る
+1. /lesson/kashika/ → 合言葉ページが出る
 2. わざと違う合言葉 → 赤いエラーが出る
 3. 正しい合言葉 → ポータルが開く
-4. 同じウィンドウで解説ページ1本と /lesson/pdf/2025-main-q8.pdf → 入力なしで開く
+4. 同じウィンドウでポータルから解説ページ1本と問題PDF → 入力なしで開く（URL は /lesson/kashika/… のまま）
 5. 別のシークレットウィンドウで、その PDF の URL を直接開く → 合言葉ページが出る（直リンク保護）
-6. /lesson/sophia-university-2024-q2.html → 合言葉なしで開く（巻き込んでいない）
+6. /lesson/kyotsu-reading（塾生用）→ 合言葉なしで開く（巻き込んでいない）
 7. iPhone の note アプリ → 記事のリンク → 合言葉 → ポータル → PDF、まで実機で1回
 
 ## 3. 合言葉の差し替え（又貸しが疑われるとき）
@@ -74,8 +76,7 @@ portal-gate-log.gs をスプレッドシートの Apps Script に貼り、ウェ
 
 ## 6. 塾生・プロジェクト参加者
 
-同じポータルを使っている塾生にも合言葉が必要になる。有効化の前に公式LINEで案内する。
-合言葉を差し替えたときも、同じく LINE で再案内する。
+塾生は今までどおり /lesson/kyotsu-reading を使う。合言葉は不要。案内も不要。
 
 ## ファイル
 

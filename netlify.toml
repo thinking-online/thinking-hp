@@ -470,6 +470,19 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# 共通テスト英語R 可視化リーディング ポータル（note 購入者専用）— 合言葉ゲート
+# 対象: /lesson/kyotsu-reading(.html) ／ /lesson/thinking_kyotsu_*.html ／ /lesson/pdf/*.pdf
+# 実装: netlify/edge-functions/portal-gate.js（環境変数 PORTAL_PASSCODES / PORTAL_SECRET を設定すると有効化）
+[[edge_functions]]
+  path = "/lesson/*"
+  function = "portal-gate"
+
+# 拡張子なしURL → 実ファイル（アドレスバーは /lesson/kyotsu-reading のまま）
+[[redirects]]
+  from = "/lesson/kyotsu-reading"
+  to = "/lesson/kyotsu-reading.html"
+  status = 200
+
 [[redirects]]
   from = "/explanation/thinking_kyotsu_visual_reading_flying_vehicles.html"
   to = "/lesson/kyotsu-q2-flying-vehicles.html"

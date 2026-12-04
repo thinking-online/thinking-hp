@@ -1,4 +1,5 @@
 // 共通テスト英語R 可視化リーディング ポータル — 合言葉ゲート（Netlify Edge Function）
+// 運用手順は同じフォルダの portal-gate.README.md を読むこと。
 //
 // 守る範囲（これ以外の /lesson/ はこれまでどおり公開）
 //   /lesson/kyotsu-reading            /lesson/kyotsu-reading.html
@@ -7,14 +8,21 @@
 //
 // 仕組み
 //   1. 合言葉を知らない人には、THINKING デザインの入力ページを返す（HTTP 401）
-//   2. 合言葉が合えば、サイン付きクッキー（180日）を発行して元のURLへ戻す
+//   2. 合言葉が合えば、署名付きクッキー（180日）を発行して元のURLへ戻す
 //   3. 以後180日は、PDFを直接開いても解説ページを開いても、入力なしで通る
+//   4. 合言葉を差し替えると、古い合言葉で入った端末は全部締め出され、
+//      「合言葉が更新されました。noteの記事を読み直してください」と案内が出る
+//   5. 合言葉が通るたびに、スプレッドシート（GAS）へ1行記録する（任意。又貸しの検知用）
 //
 // Netlify の環境変数（Site configuration → Environment variables）
 //   PORTAL_PASSCODES  合言葉。複数ある場合はカンマ区切り（例: iwmAEbi4Zjut,次の合言葉）
-//   PORTAL_SECRET     クッキーの署名用の秘密文字列（32文字以上のランダム文字列。公開しない）
-//   ※ 2つとも未設定のあいだは、ゲートは動かず今までどおり公開される（安全に先行デプロイできる）
-//   ※ PORTAL_PASSCODES を変更すると、古い合言葉で作られたクッキーはすべて無効になる
+//   PORTAL_SECRET     クッキーの署名用の秘密文字列（32文字以上のランダム。公開しない）
+//   PORTAL_LOG_URL    （任意）アクティベーション記録を送る GAS ウェブアプリのURL
+//   PORTAL_LOG_TOKEN  （任意）その GAS と合わせる合図の文字列
+//   ※ PORTAL_PASSCODES と PORTAL_SECRET が揃うまで、ゲートは動かず今までどおり公開される
+//
+// 合言葉の照合ルール（購入者がつまずかないため）
+//   前後の空白を除く／全角英数字は半角に直す／大文字小文字は区別しない
 
 const PROTECTED = /^\/lesson\/(kyotsu-reading(\.html)?|thinking_kyotsu_[^/]+\.html|pdf\/[^/]+\.pdf)$/;
 const COOKIE = "kashika_pass";
@@ -25,7 +33,7 @@ export default async (request, context) => {
   if (!PROTECTED.test(url.pathname)) return context.next();
 
   const codes = (Netlify.env.get("PORTAL_PASSCODES") || Netlify.env.get("BASIC_AUTH_PASSWORD") || "")
-    .split(",").map((s) => s.trim()).filter(Boolean);
+    .split(",").map(normalize).filter(Boolean);
   const secret = Netlify.env.get("PORTAL_SECRET") || "";
   if (codes.length === 0 || !secret) return context.next(); // 未設定 → ゲートなし
 
@@ -36,11 +44,12 @@ export default async (request, context) => {
     let code = "";
     try {
       const form = await request.formData();
-      code = String(form.get("code") || "").trim();
+      code = normalize(String(form.get("code") || ""));
     } catch (_) { code = ""; }
     if (code && codes.includes(code)) {
       const exp = Date.now() + DAYS * 86400 * 1000;
       const token = exp + "." + (await sign(keyMaterial, String(exp)));
+      await logActivation(request, url, codes.indexOf(code) + 1);
       const headers = new Headers({
         "Location": url.pathname + url.search,
         "Cache-Control": "private, no-store",
@@ -48,11 +57,12 @@ export default async (request, context) => {
       });
       return new Response(null, { status: 303, headers });
     }
-    return page(url, true);
+    return page(url, "wrong");
   }
 
   // 2) クッキー検証
-  if (await hasValidCookie(request, keyMaterial)) {
+  const state = await cookieState(request, keyMaterial);
+  if (state === "ok") {
     const res = await context.next();
     const h = new Headers(res.headers);
     h.set("Cache-Control", "private, no-store");
@@ -60,19 +70,26 @@ export default async (request, context) => {
     return new Response(res.body, { status: res.status, headers: h });
   }
 
-  // 3) 未認証 → 入力ページ
-  return page(url, false);
+  // 3) 未認証 → 入力ページ（"stale" = 以前は入れていたが合言葉が更新された）
+  return page(url, state === "stale" ? "stale" : "");
 };
 
-async function hasValidCookie(request, keyMaterial) {
+// 合言葉の正規化：空白除去・全角→半角（NFKC）・小文字化
+function normalize(s) {
+  return String(s).normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+}
+
+// 戻り値: "ok"（有効）／"stale"（形式は正しいが署名が合わない＝合言葉の差し替え後）／"none"
+async function cookieState(request, keyMaterial) {
   const raw = request.headers.get("cookie") || "";
   const m = raw.match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([^;]+)"));
-  if (!m) return false;
+  if (!m) return "none";
   const [expStr, sig] = m[1].split(".");
   const exp = Number(expStr);
-  if (!exp || !sig || exp < Date.now()) return false;
+  if (!exp || !sig) return "none";
+  if (exp < Date.now()) return "none";
   const expect = await sign(keyMaterial, expStr);
-  return timingSafeEqual(expect, sig);
+  return timingSafeEqual(expect, sig) ? "ok" : "stale";
 }
 
 async function sign(keyMaterial, msg) {
@@ -89,8 +106,38 @@ function timingSafeEqual(a, b) {
   return r === 0;
 }
 
-function page(url, wrong) {
+// アクティベーション記録（任意）。失敗しても購入者の体験には影響させない。
+async function logActivation(request, url, codeNo) {
+  const logUrl = Netlify.env.get("PORTAL_LOG_URL") || "";
+  if (!logUrl) return;
+  const ua = request.headers.get("user-agent") || "";
+  const device = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "その他";
+  const app = /Line\//.test(ua) ? "LINE内ブラウザ" : /note/i.test(ua) && /Mobile/.test(ua) && !/Safari/.test(ua) ? "noteアプリ" : "ブラウザ";
+  const ipHash = (await sign("ip|" + (Netlify.env.get("PORTAL_SECRET") || ""), context_ip(request))).slice(0, 12);
+  const body = JSON.stringify({
+    token: Netlify.env.get("PORTAL_LOG_TOKEN") || "",
+    time: new Date().toISOString(),
+    path: url.pathname,
+    codeNo,
+    device,
+    app,
+    ipHash,
+    country: request.headers.get("x-country") || "",
+  });
+  try {
+    await fetch(logUrl, { method: "POST", body, redirect: "follow", signal: AbortSignal.timeout(2500) });
+  } catch (_) { /* 記録の失敗は無視 */ }
+}
+
+function context_ip(request) {
+  return request.headers.get("x-nf-client-connection-ip") || request.headers.get("x-forwarded-for") || "";
+}
+
+function page(url, mode) {
   const action = escapeHtml(url.pathname + url.search);
+  const notice =
+    mode === "wrong" ? '<div class="err">合言葉が違います。前後の空白や、似た文字（l と 1、O と 0）を確認してください。</div>' :
+    mode === "stale" ? '<div class="info">合言葉が更新されました。ご購入いただいた note の記事を読み直して、新しい合言葉を入力してください。</div>' : "";
   const html = `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -115,6 +162,7 @@ input:focus{border-color:var(--blue);background:#fff}
 button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--navy);color:#fff;font:inherit;font-size:16px;font-weight:900;letter-spacing:.04em;cursor:pointer}
 button:active{transform:translateY(1px)}
 .err{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdecea;color:var(--ng);font-size:13px;font-weight:700}
+.info{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff7cc;color:var(--ink);font-size:13px;font-weight:700}
 .hint{margin-top:16px;padding:12px 14px;background:var(--soft);border-radius:14px;font-size:12.5px;color:var(--muted)}
 .hint b{color:var(--ink)}
 .foot{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted)}
@@ -124,12 +172,12 @@ button:active{transform:translateY(1px)}
 <form class="card" method="post" action="${action}" autocomplete="off">
   <div class="tag">共通テスト英語R 可視化リーディング</div>
   <h1>合言葉を入力してください</h1>
-  <p>このページは購入者専用です。ご購入時に案内した合言葉を入力すると、以後この端末では入力なしで開けます。</p>
-  ${wrong ? '<div class="err">合言葉が違います。大文字・小文字と、前後の空白を確認してください。</div>' : ""}
+  <p>このページは購入者専用です。合言葉を入力すると、以後この端末では180日間、入力なしで開けます。</p>
+  ${notice}
   <label for="code">合言葉</label>
   <input id="code" name="code" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus required>
   <button type="submit">開く</button>
-  <div class="hint"><b>合言葉はどこに？</b><br>ご購入いただいた note 記事の有料部分に記載しています。学部別・逆転合格設計塾 THINKING の塾生の方は、公式LINEで案内しています。</div>
+  <div class="hint"><b>合言葉はどこに？</b><br>ご購入いただいた note 記事の有料部分に記載しています。合言葉は不定期に変わります。開けなくなったら記事を読み直してください。<br>学部別・逆転合格設計塾 THINKING の塾生の方は、公式LINEで案内しています。</div>
   <div class="foot">学部別・逆転合格設計塾 THINKING ― 受験は根性じゃなく、設計。</div>
 </form>
 </body>

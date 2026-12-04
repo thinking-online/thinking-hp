@@ -64,7 +64,7 @@ export default async (request, context) => {
   // 2) クッキー検証
   const state = await cookieState(request, keyMaterial);
   if (state === "ok") {
-    const res = await context.next();
+    const res = await serve(url, context);
     const h = new Headers(res.headers);
     h.set("Cache-Control", "private, no-store");
     h.set("X-Robots-Tag", "noindex, nofollow");
@@ -74,6 +74,18 @@ export default async (request, context) => {
   // 3) 未認証 → 入力ページ（"stale" = 以前は入れていたが合言葉が更新された）
   return page(url, state === "stale" ? "stale" : "");
 };
+
+// /lesson/kashika/<rest> を実ファイルに対応させる
+//   ""・index.html            → そのまま（購入者用ポータル lesson/kashika/index.html）
+//   kyotsu-reading(.html)     → /lesson/kashika/index.html
+//   それ以外                   → /lesson/<rest>（解説・PDF・画像の元ファイル。複製しない）
+async function serve(url, context) {
+  const m = url.pathname.match(/^\/lesson\/kashika\/?(.*)$/);
+  const rest = m ? m[1] : "";
+  if (rest === "" || rest === "index.html") return context.next();
+  if (/^kyotsu-reading(\.html)?$/.test(rest)) return context.rewrite("/lesson/kashika/index.html");
+  return context.rewrite("/lesson/" + rest + url.search);
+}
 
 // 合言葉の正規化：空白除去・全角→半角（NFKC）・小文字化
 function normalize(s) {

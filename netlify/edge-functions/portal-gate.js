@@ -122,7 +122,6 @@ function timingSafeEqual(a, b) {
 // アクティベーション記録（任意）。失敗しても購入者の体験には影響させない。
 async function logActivation(request, url, codeNo) {
   const logUrl = Netlify.env.get("PORTAL_LOG_URL") || "";
-  if (!logUrl) return;
   const ua = request.headers.get("user-agent") || "";
   const device = /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "その他";
   const app = /Line\//.test(ua) ? "LINE内ブラウザ" : /note/i.test(ua) && /Mobile/.test(ua) && !/Safari/.test(ua) ? "noteアプリ" : "ブラウザ";
@@ -137,6 +136,8 @@ async function logActivation(request, url, codeNo) {
     ipHash,
     country: request.headers.get("x-country") || "",
   });
+  console.log("[portal-gate] activation " + body); // Netlify のログにも残す
+  if (!logUrl) return;
   try {
     await fetch(logUrl, { method: "POST", body, redirect: "follow", signal: AbortSignal.timeout(2500) });
   } catch (_) { /* 記録の失敗は無視 */ }
@@ -176,7 +177,9 @@ button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;backg
 button:active{transform:translateY(1px)}
 .err{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdecea;color:var(--ng);font-size:13px;font-weight:700}
 .info{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff7cc;color:var(--ink);font-size:13px;font-weight:700}
-.hint{margin-top:16px;padding:12px 14px;background:var(--soft);border-radius:14px;font-size:12.5px;color:var(--muted)}
+.pol{margin-top:14px;padding:11px 13px;border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:10px;font-size:12.5px;color:var(--ink);line-height:1.6}
+.pol b{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--navy);margin-bottom:2px}
+.hint{margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:14px;font-size:12.5px;color:var(--muted)}
 .hint b{color:var(--ink)}
 .foot{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted)}
 </style>
@@ -190,6 +193,7 @@ button:active{transform:translateY(1px)}
   <label for="code">合言葉</label>
   <input id="code" name="code" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus required>
   <button type="submit">開く</button>
+  <div class="pol"><b>転用防止のために</b>合言葉が入力された日時と端末の種類を記録しています。購入者以外の方の利用や、SNS・グループでの共有が確認された場合は、その合言葉を無効にし、新しい合言葉を購入者の方だけに再案内します。ご自身の学習のためにお使いください。</div>
   <div class="hint"><b>合言葉はどこに？</b><br>ご購入いただいた note 記事の有料部分に記載しています。合言葉は不定期に変わります。開けなくなったら記事を読み直してください。</div>
   <div class="foot">学部別・逆転合格設計塾 THINKING ― 受験は根性じゃなく、設計。</div>
 </form>

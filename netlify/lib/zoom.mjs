@@ -17,7 +17,7 @@
  *
  * 使っている Zoom の権限（アプリの Scopes）
  *   meeting:write:meeting:admin / meeting:read:meeting:admin / meeting:update:meeting:admin / meeting:delete:meeting:admin
- *   meeting:write:registrant:admin / meeting:read:list_registrants:admin
+ *   meeting:write:registrant:admin / meeting:read:list_registrants:admin / meeting:update:registrant_status:admin
  *   report:read:list_meeting_participants:admin / user:read:user:admin
  *
  * 分かっている Zoom の決まり（2026年12月に実際に試して確認）

@@ -439,6 +439,18 @@
 # 例: /reading-lesson/chuo-law-2023 → /reading-lesson/chuo-law-2023/index.html
 # ---------------------------------------------------------------------------
 
+# 塾生ポータルの仕組みの中身（データベースの設計・サーバーの部品）は Web に出さない
+[[redirects]]
+  from = "/supabase/*"
+  to = "/"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify/*"
+  to = "/"
+  status = 404
+  force = true
+
 # 原典・参考解説の置き場（source/）は Web 非公開にする（照合用の内部ファイル）
 [[redirects]]
   from = "/reading-lesson/*/source/*"

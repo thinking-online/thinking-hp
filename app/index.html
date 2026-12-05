@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>THINKING 塾生ポータル</title>
-<link rel="preload" as="image" href="sink-think.webp">
 <style>
 :root{
   --bg:#e8ebf0;--surface:#fff;--sunken:#eef1f5;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--hair:#e3e7ed;--line:#d5dbe3;
@@ -31,10 +30,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font
 .top b{display:block;font-size:20px;line-height:1.4;letter-spacing:.02em}
 .main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:8vh}
 .card{background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--hair);padding:24px 20px;display:flex;flex-direction:column;gap:14px}
-.sink{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
-.sink img{width:64px;height:64px;display:block}
-.bubble{font-family:var(--f-char);font-size:15px;color:var(--brand);background:var(--sunken);border-radius:12px;padding:10px 14px;line-height:1.7}
-h1{font-size:22px;line-height:1.45;margin:0;letter-spacing:.02em}
+.mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mark.g{background:var(--good-soft);color:var(--good)}
+.mark.w{background:var(--warn-soft);color:var(--warn)}
+.who{font-size:14px;color:var(--ink2)}
+h1{font-size:22px;line-height:1.45;margin:0;letter-spacing:.02em;word-break:auto-phrase;text-wrap:balance}
 p{margin:0;color:var(--ink2)}
 .meta{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font-size:13px;font-weight:700;border-radius:6px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
@@ -54,7 +55,7 @@ p{margin:0;color:var(--ink2)}
   <header class="top"><div><span class="sub">THINKING</span><b>塾生ポータル</b></div></header>
   <main class="main" aria-live="polite">
     <section class="card" id="c">
-      <div class="sink"><img src="sink-think.webp" alt=""><div class="bubble">LINEで本人か確かめているよ</div></div>
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></div><h1>確認しています</h1><p>LINEのアカウントで、ご本人かどうかを確認しています。</p>
     </section>
   </main>
   <p class="foot">オンライン塾 THINKING</p>
@@ -66,10 +67,15 @@ var JOIN_URL = '';  // 入塾の手続きの住所（決まったら入れる）
 var c = document.getElementById('c');
 var ROLES = { student: '塾生', parent: '保護者', staff: '先生' };
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); }
-function sink(face, text) { return '<div class="sink"><img src="sink-' + face + '.webp" alt=""><div class="bubble">' + text + '</div></div>'; }
+var ICON = {
+  ok: '<path d="M6 12.5l4 4 8-9"/>',
+  info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>',
+  warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'
+};
+function mark(kind, cls) { return '<div class="mark ' + (cls || '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICON[kind] + '</svg></div>'; }
 function show(h) { c.classList.add('in'); c.innerHTML = h; requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.remove('in'); }); }); }
 function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
-function hello() { var h = new Date().getHours(); return h >= 5 && h < 11 ? 'おはよう' : h >= 11 && h < 18 ? 'こんにちは' : 'こんばんは'; }
 
 load('https://static.line-scdn.net/liff/edge/2/sdk.js')
   .then(function () { return liff.init({ liffId: LIFF_ID }); })
@@ -81,34 +87,36 @@ load('https://static.line-scdn.net/liff/edge/2/sdk.js')
         if (d.status === 'ok') {
           var p = d.profile;
           try { sessionStorage.setItem('tp.session', JSON.stringify({ token: d.session, exp: d.expiresAt, profile: p })); } catch (e) {}
-          var who = p.role === 'staff' ? p.name + '先生' : p.name + 'さん';
-          show(sink('happy', hello() + '、' + esc(who) + '。本人だと確かめられたよ') +
+          show(mark('ok', 'g') +
             '<h1>ログインできました</h1>' +
+            '<p class="who">' + esc(p.name) + ' 様</p>' +
             '<div class="meta"><span class="chip">' + ROLES[p.role] + '</span>' + (p.code ? '<span class="chip">' + esc(p.code) + '</span>' : '') + (p.grade ? '<span class="chip">' + esc(p.grade) + '</span>' : '') + '</div>' +
-            '<p class="note">新しいポータルは、いま準備しています。できあがったら、このページがそのままポータルになります。</p>');
+            '<p class="note">新しいポータルは現在準備中です。完成後は、このページからそのままご利用いただけます。</p>');
         } else if (d.status === 'new') {
-          show(sink('think', esc(d.lineName) + 'さん、はじめまして') +
-            '<h1>まだ登録がありません</h1>' +
-            '<p>入塾の手続きがまだの方は、案内されたリンクから申し込んでください。手続きが終わると、ここから入れるようになります。</p>' +
-            (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾の手続きへ</a>' : '') +
-            '<p class="note">もう手続きをした方は、塾生LINEで「ポータルに入れない」と送ってください。</p>');
+          show(mark('info') +
+            '<h1>ご登録が見つかりません</h1>' +
+            '<p class="who">LINEのお名前：' + esc(d.lineName) + '</p>' +
+            '<p>入塾のお手続きがお済みでない方は、ご案内したリンクからお申し込みください。お手続きが完了すると、こちらからご利用いただけます。</p>' +
+            (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾のお手続きへ</a>' : '') +
+            '<p class="note">お手続きがお済みの方は、お手数ですが塾生LINEにてお知らせください。</p>');
         } else if (d.status === 'left') {
-          show(sink('think', esc(d.name) + 'さん、来てくれてありがとう') +
-            '<h1>在籍の期間が終わっています</h1>' +
-            '<p>もう一度続けたい場合は、塾生LINEで連絡してください。</p>');
+          show(mark('info') +
+            '<h1>ご利用期間が終了しています</h1>' +
+            '<p class="who">' + esc(d.name) + ' 様</p>' +
+            '<p>再開をご希望の場合は、塾生LINEにてご連絡ください。</p>');
         } else {
-          show(sink('think', 'うまく確かめられなかったみたい') +
-            '<h1>ログインし直してください</h1>' +
-            '<p>LINEのログインの期限が切れている可能性があります。</p>' +
-            '<button class="btn" type="button" id="again">ログインし直す</button>');
+          show(mark('warn', 'w') +
+            '<h1>確認できませんでした</h1>' +
+            '<p>LINEのログインの有効期限が切れている可能性があります。お手数ですが、もう一度ログインしてください。</p>' +
+            '<button class="btn" type="button" id="again">もう一度ログインする</button>');
           document.getElementById('again').onclick = function () { liff.logout(); location.reload(); };
         }
       });
   })
   .catch(function () {
-    show(sink('think', 'ここはLINEの中で開くページだよ') +
-      '<h1>LINEから開いてください</h1>' +
-      '<p>塾生LINEのメニューの「ポータル」から開くと使えます。</p>');
+    show(mark('phone') +
+      '<h1>LINEアプリから開いてください</h1>' +
+      '<p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
   });
 </script>
 </body>

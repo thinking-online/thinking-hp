@@ -67,6 +67,8 @@ rep("'、ゆうき';", "(TP.given?'、'+TP.given:'');");
   s = s.slice(0, i) + s.slice(i).split("'<i class=\"me\">ゆ</i>'").join("'<i class=\"me\">'+esc(TP.given.slice(0,1))+'</i>'").split('ゆうき').join("'+TP.given+'");
 }
 
+rep("'+TP.given+' ・ セット3 ・ 1つ終わるごとに□にチェック'", "'+TP.given+' ・ 1つ終わるごとに□にチェック'");
+
 /* ---------- 自習室 ---------- */
 rep("let room=store.get('room',{in:false,since:0})", 'let room=TP.room');
 rep('const roomMin=()=>(room.last?84:0)+(room.in?Math.floor((Date.now()-room.since)/60000):0);',
@@ -80,6 +82,13 @@ rep("(d===10?' today':'')", "(d===TP.dom?' today':'')");
 repRe(/\$\('#roomBtn'\)\.onclick=\(\)=>\{[^\n]*\};\n\$\('#roomLeave'\)\.onclick=\(\)=>\{[^\n]*\};/,
   "$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};");
 rep("$('#roomLeave').hidden=!room.in;", "$('#roomLeave').hidden=true;");
+
+/* ---------- 過去問ポータル：本物を開く（ログインはポータルから IDトークンを渡す。app-real.js） ---------- */
+repRe(/const KAKO_URL=[^;]*;/, "const KAKO_URL='/kakomon-portal/?in=portal';");
+
+/* ---------- 印刷：「印刷する」で印刷の画面を出す（LINE の中では印刷できないので、端末のブラウザで開く） ---------- */
+rep("$('#prSave').onclick=savePDF;", "$('#prSave').onclick=()=>TP.print(prKind,prMono);window.__TP_PAGES=(k,m)=>prPages(k,m);");
+rep('<button class="btn" type="button" id="prSave">PDFを保存する</button>', '<button class="btn" type="button" id="prSave">印刷する</button>');
 
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');

@@ -288,6 +288,22 @@ var GAS_URL = "https://script.google.com/macros/s/AKfycbwkVjlCL1Q2-0qiLBuR1KSqdu
 /* ========================================================================= */
 
 var PREVIEW = /[?&]preview=1/.test(location.search);
+/* 新しい塾生ポータルの中（iframe）で開いた時：LINE のログインはポータルが済ませているので、
+   ポータルから IDトークンをもらって使う（同じ LINE ログインチャネルなので、そのまま確かめられる） */
+var IN_PORTAL = !PREVIEW && /[?&]in=portal/.test(location.search) && window.parent !== window;
+var PARENT_TOKEN = "", askingParent = false;
+function askParent() {
+  if (askingParent) return;
+  askingParent = true;
+  try { window.parent.postMessage({ type: "kp-need-token" }, location.origin); } catch (e) {}
+}
+if (IN_PORTAL) window.addEventListener("message", function (e) {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "kp-token") return;
+  askingParent = false;
+  PARENT_TOKEN = e.data.token || "";
+  if (PARENT_TOKEN) syncBoot();
+  else if (!S.catalog) renderMessage("ログインを確かめられませんでした", "塾生ポータルを閉じて、もう一度開いてください。");
+});
 /* 確認用リンク（?k=キー）：LINEログインなしで、塾生の表示・未購入者の表示を見る。お気に入りは端末の中だけに保存 */
 var LINK_KEY = PREVIEW ? "" : decodeURIComponent((location.search.match(/[?&]k=([^&#]+)/) || [])[1] || "");
 var CACHE_KEY = LINK_KEY ? "kp.cache.link." + LINK_KEY.slice(0, 6) : "kp.cache.v1";
@@ -312,6 +328,7 @@ function start() {
   if (PREVIEW) { loadScript("mock.js").then(function () { applyState(window.MOCK_BOOT()); render(); showPreviewBar(); }); return; }
   if (!LIFF_ID || !GAS_URL) { renderMessage("準備中", "ポータルの設定がまだ完了していません。"); return; }
   if (LINK_KEY) { syncBoot(); return; }
+  if (IN_PORTAL) { askParent(); return; }
   loadScript("https://static.line-scdn.net/liff/edge/2/sdk.js")
     .then(function () { return liff.init({ liffId: LIFF_ID }); })
     .then(function () {
@@ -355,6 +372,14 @@ function syncBoot() {
 
 /** 期限切れのIDトークンを送らない（LINE内ブラウザは古いトークンを返すことがある） */
 function idToken() {
+  if (IN_PORTAL) {
+    try {
+      var p = JSON.parse(atob(PARENT_TOKEN.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+      if (p.exp * 1000 > Date.now() + 60000) return PARENT_TOKEN;
+    } catch (e) {}
+    askParent();
+    return "";
+  }
   try {
     var d = liff.getDecodedIDToken();
     if (!d || d.exp * 1000 < Date.now() + 60000) { relogin(); return ""; }
@@ -362,6 +387,7 @@ function idToken() {
   } catch (e) { return ""; }
 }
 function relogin() {
+  if (IN_PORTAL) { PARENT_TOKEN = ""; askParent(); return; }
   if (sessionStorage.getItem("kp.relogin")) return;
   try { sessionStorage.setItem("kp.relogin", "1"); } catch (e) {}
   liff.logout();
@@ -731,7 +757,7 @@ function checkIcon() { return '<svg width="20" height="20" viewBox="0 0 24 24" f
 /* ---------- 利用状況の記録（運営の「利用状況」シート用。画面は待たない） ---------- */
 var LOGGED = {};
 function logOnce(kind, book, title) {
-  if (PREVIEW || LINK_KEY || !window.liff) return;
+  if (PREVIEW || LINK_KEY || !(window.liff || IN_PORTAL)) return;
   var k = kind + ":" + book + ":" + title;
   if (LOGGED[k]) return;
   LOGGED[k] = 1;
@@ -873,7 +899,8 @@ $("v-print").addEventListener("click", function () {
   if (!CUR) return;
   if (PREVIEW || /^mock/.test(CUR.f)) return toast("プレビューでは開けません");
   var url = "https://drive.google.com/uc?export=download&id=" + CUR.f;
-  if (window.liff && liff.isInClient && liff.isInClient()) liff.openWindow({ url: url, external: true });
+  if (IN_PORTAL) window.parent.postMessage({ type: "kp-open", url: url }, location.origin);
+  else if (window.liff && liff.isInClient && liff.isInClient()) liff.openWindow({ url: url, external: true });
   else window.open(url, "_blank", "noopener");
 });
 

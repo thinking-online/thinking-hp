@@ -698,7 +698,7 @@ function prToday(mono){
   let c,g,y,pi=0;
   const cols={ck:M+8,no:M+60,sub:M+110,cont:M+330,kind:X1-300,start:X1-150};
   const newPage=cont=>{[c,g]=prCanvas();pages.push(c);pi++;
-    y=prHeader(g,cont?'今日のやること（つづき）':'今日のやること',''+TP.given+' ・ セット3 ・ 1つ終わるごとに□にチェック',[dateLabel,'今日 '+L.length+'個 ・ 約'+(mins>=60?Math.floor(mins/60)+'時間'+(mins%60?mins%60+'分':''):mins+'分')],pi,0,mono);
+    y=prHeader(g,cont?'今日のやること（つづき）':'今日のやること',''+TP.given+' ・ 1つ終わるごとに□にチェック',[dateLabel,'今日 '+L.length+'個 ・ 約'+(mins>=60?Math.floor(mins/60)+'時間'+(mins%60?mins%60+'分':''):mins+'分')],pi,0,mono);
     if(!cont){
       // 今週の進み具合
       g.fillStyle=PCOL.soft;g.fillRect(M,y,PR.W-M*2,96);
@@ -798,7 +798,7 @@ async function savePDF(){const btn=$('#prSave'),msg=$('#prMsg');btn.disabled=tru
   }catch(e){msg.textContent='PDFを作れませんでした。もう一度押してください。'}
   btn.disabled=false}
 
-$('#prOpen').onclick=openPrint;$('#prClose').onclick=closePrint;$('#prSave').onclick=savePDF;
+$('#prOpen').onclick=openPrint;$('#prClose').onclick=closePrint;$('#prSave').onclick=()=>TP.print(prKind,prMono);window.__TP_PAGES=(k,m)=>prPages(k,m);
 $$('[data-pk]').forEach(b=>b.onclick=()=>{prKind=b.dataset.pk;$$('[data-pk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 $$('[data-pc]').forEach(b=>b.onclick=()=>{prMono=b.dataset.pc==='mono';$$('[data-pc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 function renderAll(){renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
@@ -1424,7 +1424,7 @@ function closeVw(){vwTok++;$('#vw').classList.remove('on');setTimeout(()=>{$('#v
  closeVw=function(){const pg=vwCur&&vwCur.kind==='page';_c();
   if(!pg)return ovPop('vw');const i=OV.map(o=>o.name).lastIndexOf('vw');if(i<0)return;const top=i===OV.length-1;OV.splice(i,1);if(top){vwClosing=1;vwBackStep()}}}
 /* 過去問ポータル。見本ではテスト用の表示（?preview=1）で開く */
-const KAKO_URL=location.protocol==='file:'?'../../../kakomon-portal/index.html?preview=1&in=portal':'/kakomon-portal/?preview=1&in=portal';
+const KAKO_URL='/kakomon-portal/?in=portal';
 $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
 $('#vwX').onclick=()=>closeVw();
 

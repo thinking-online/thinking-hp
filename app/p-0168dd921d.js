@@ -50,8 +50,15 @@
     return liffReady || (liffReady = load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); }));
   }
 
-  S = kept();
-  (S ? start().then(function () { liffInit().catch(function () {}); }) : login())
+  /* 印刷用に端末のブラウザで開いた時（?print=…#s=…）：LINE の中から通行証を受け取っている */
+  var Q = new URLSearchParams(location.search), PRINT = Q.get('print');
+  if (PRINT) {
+    try { S = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent((location.hash.match(/[#&]s=([^&]+)/) || [])[1] || ''))))); } catch (e) { S = null; }
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!S || !(S.exp > Date.now())) S = null;
+  } else S = kept();
+  if (PRINT && !S) show(mark('warn', 'w') + '<h1>印刷の画面を開けませんでした</h1><p>時間がたって、ログインの有効期限が切れています。塾生ポータルに戻って、もう一度「印刷する」を押してください。</p>');
+  else (S ? start().then(function () { liffInit().catch(function () {}); }) : login())
     .catch(function (e) {
       if (e && e.portal) { keep(null); return showRetry(); }
       if (S) { console.error(e); return show(mark('warn', 'w') + '<h1>読み込めませんでした</h1><p>通信の状態を確かめて、少し待ってから開き直してください。</p>'); }
@@ -176,6 +183,14 @@
     TP.monthDays = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
     TP.firstDow = dowMon(ym + '-01');
     TP.month = +ym.slice(5, 7);
+    TP.print = function (kind, mono) {
+      if (inLine()) {
+        var u = location.origin + '/app/?print=' + kind + '&mono=' + (mono ? 1 : 0) + (S.profile.role === 'staff' && TP.view ? '&as=' + TP.view : '') +
+          '#s=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(S)))));
+        return openExternal(u, 'ブラウザで印刷の画面を開きます');
+      }
+      printPages(window.__TP_PAGES(kind, mono));
+    };
     TP.openRoom = function () { try { if (window.liff && liff.isInClient && liff.isInClient()) return liff.openWindow({ url: link, external: true }); } catch (e) {} location.href = link; };
     return TP;
   }
@@ -188,7 +203,7 @@
     if (p.role === 'staff') {
       first = sb('students?select=person_id,code,people!students_person_id_fkey(name)&status=eq.enrolled&order=code').then(function (rows) {
         students = rows;
-        var want = null; try { want = sessionStorage.getItem('tp.as'); } catch (e) {}
+        var want = Q.get('as'); try { want = want || sessionStorage.getItem('tp.as'); } catch (e) {}
         view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
       });
     }
@@ -206,15 +221,63 @@
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3]);
+        window.TP.view = view;
         $('#gate').hidden = true; $('#tpStage').hidden = false;
         // 画面の文字に残っている見本の名前を、本人の名前にする
         var tw = document.createTreeWalker($('#tpStage'), NodeFilter.SHOW_TEXT), nd;
         while ((nd = tw.nextNode())) if (nd.nodeValue.indexOf('ゆうき') >= 0) nd.nodeValue = nd.nodeValue.split('ゆうき').join(window.TP.given || 'あなた');
         window.__TP_RUN();
         after(window.TP, p, students, view, mon);
+        if (PRINT) printMode(PRINT, Q.get('mono') === '1');
       });
     });
   }
+
+  /* ---------- LINE の外で開く・印刷 ---------- */
+  function inLine() { return /\bLine\//i.test(navigator.userAgent) || !!(window.liff && liff.isInClient && liff.isInClient()); }
+  function openExternal(url, msg) {
+    if (msg) note(msg);
+    liffInit().then(function () { liff.openWindow({ url: url, external: true }); }).catch(function () { location.href = url; });
+  }
+  /* 見本の印刷用の絵（A4・1枚ずつ）を並べて、印刷の画面を出す */
+  function printPages(pages) {
+    var box = document.getElementById('tpPrint');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'tpPrint'; document.body.appendChild(box);
+      var st = document.createElement('style');
+      st.textContent = '#tpPrint{display:none}@media print{@page{size:A4;margin:0}html,body{background:#fff!important;padding:0!important;margin:0!important;height:auto!important}body>*:not(#tpPrint){display:none!important}#tpPrint{display:block}#tpPrint img{display:block;width:210mm;height:296mm;break-after:page;page-break-after:always}#tpPrint img:last-child{break-after:auto;page-break-after:auto}}';
+      document.head.appendChild(st);
+    }
+    box.innerHTML = '';
+    var left = pages.length;
+    pages.forEach(function (c) {
+      var im = new Image(); im.alt = '';
+      im.onload = im.onerror = function () { if (--left === 0) setTimeout(function () { window.print(); }, 50); };
+      im.src = c.toDataURL('image/png'); box.appendChild(im);
+    });
+  }
+  function printMode(kind, mono) {
+    document.title = 'THINKING やること（印刷）';
+    var b = $('#prOpen'); if (b) b.click();
+    var k = document.querySelector('[data-pk="' + kind + '"]'); if (k) k.click();
+    var m = document.querySelector('[data-pc="' + (mono ? 'mono' : 'color') + '"]'); if (m) m.click();
+    printPages(window.__TP_PAGES(kind, mono));
+  }
+
+  /* 過去問ポータル（ポータルの中の iframe）からの頼みごと */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || !e.source) return;
+    var src = e.source;
+    if (e.data.type === 'kp-need-token') {
+      liffInit().then(function () {
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        var d = liff.getDecodedIDToken();
+        if (!d || d.exp * 1000 < Date.now() + 60e3) { keep(null); liff.logout(); liff.login({ redirectUri: location.href }); return; }
+        src.postMessage({ type: 'kp-token', token: liff.getIDToken() }, location.origin);
+      }).catch(function () { src.postMessage({ type: 'kp-token', token: '' }, location.origin); });
+    }
+    if (e.data.type === 'kp-open' && /^https:\/\//.test(e.data.url || '')) openExternal(e.data.url);
+  });
 
   /* 見本で決め打ちになっている文字を、今日の日付に直す */
   function after(TP, p, students, view, mon) {

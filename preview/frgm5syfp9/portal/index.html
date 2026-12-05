@@ -739,6 +739,16 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .donebox summary::-webkit-details-marker{display:none}
 .donebox[open] .chev{transform:rotate(180deg)}
 
+.fsw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.fsw::-webkit-scrollbar{display:none}
+.fpan{flex:0 0 calc(100% - 28px);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fsw.one .fpan{flex-basis:100%}
+.fpan .btn.fdone{margin-top:auto}
+.fpan:not(.on) .btn.fdone{background:var(--sunken);color:var(--ink2)}
+.fpan:not(.on) .btn.fdone svg{stroke:var(--ink2)}
+.fhint{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-top:-4px}
+.fhint button{border:none;background:none;color:var(--ink2);font-size:12px;font-weight:700;min-height:32px;min-width:44px;padding:0 4px}
+.fhint button:disabled{opacity:.35}
 .later{border:none;background:none;color:var(--ink2);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:.25em;min-height:44px;align-self:center}
 .sec .hint2{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px;letter-spacing:.02em}
 
@@ -2162,6 +2172,34 @@ function gauge(v,proj,sz){
 }
 const RM=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(el){if(!el||RM())return;const to=parseFloat(el.textContent),dec=(el.textContent.split('.')[1]||'').length;if(!(to>0))return;const t0=performance.now(),D=700;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(step);else el.textContent=to.toFixed(dec)};requestAnimationFrame(step)}
+/* 「この後」と「終わった」の一覧（今やるを変えた時もここだけ作り直す） */
+function renderRest(L,open,fin){const f=open.find(x=>x.key===focusKey),rest=open.filter(x=>x!==f);
+  $('#nextHead').hidden=!rest.length;$('#nextList').hidden=!rest.length;
+  $('#nextList').innerHTML=rest.map(x=>rowMini(x,false)).join('');
+  $('#doneBox').hidden=!fin.length;$('#doneSum').textContent='終わった '+fin.length+'個';
+  $('#doneList').innerHTML=fin.map(x=>rowMini(x,true)).join('');
+  bindChecks($('#nextList'));bindChecks($('#doneList'));
+  $$('#nextList [data-focus]').forEach(b=>b.onclick=()=>{const k=b.dataset.focus;learnPick(L.find(x=>x.key===k));$('#focus').scrollIntoView({block:'nearest',behavior:'smooth'});fGo(k,true);toast('先にやるね。今やるに入れたよ','happy')})}
+/* 今やる：左右にずらして選ぶ。上の丸は今どこかの目印（押してもそこへ動く） */
+let fGo=()=>{};
+function bindFocusSwipe(L,open){const sw=$('#fSw');if(!sw)return;const pans=[...sw.children];
+  const idxOf=k=>Math.max(0,pans.findIndex(p=>p.dataset.k===k));
+  const mark=k=>{focusKey=k;pans.forEach(p=>p.classList.toggle('on',p.dataset.k===k));
+    $$('#focus .sq').forEach(b=>{const on=b.dataset.pick===k;b.classList.toggle('cur',on);const x=L.find(z=>z.key===b.dataset.pick);if(x)b.setAttribute('aria-label',x.s.n+(on?'（今やる）':''))});
+    const cs=$('#focus .sq.cur');if(cs){const w=cs.parentElement;w.scrollTo({left:Math.max(0,cs.offsetLeft-w.clientWidth/2+cs.offsetWidth/2),behavior:RM()?'auto':'smooth'})}
+    const i=idxOf(k);$$('#focus [data-fstep]').forEach(b=>b.disabled=(+b.dataset.fstep<0?i===0:i===pans.length-1));
+    renderRest(L,open,L.filter(x=>done.has(x.key)))};
+  const stepW=()=>pans.length>1?pans[1].offsetLeft-pans[0].offsetLeft:sw.clientWidth;
+  fGo=(k,smooth)=>{const i=idxOf(k);sw.scrollTo({left:i*stepW(),behavior:smooth&&!RM()?'smooth':'auto'});mark(pans[i].dataset.k)};
+  sw.scrollLeft=idxOf(focusKey)*stepW();mark(focusKey);
+  let t=0,user=false;
+  sw.addEventListener('pointerdown',()=>user=true,{passive:true});sw.addEventListener('touchstart',()=>user=true,{passive:true});
+  const settle=()=>{const i=Math.max(0,Math.min(pans.length-1,Math.round(sw.scrollLeft/stepW()))),k=pans[i].dataset.k;
+    if(k!==focusKey){mark(k);if(user){learnPick(L.find(x=>x.key===k));if(!store.get('fSwiped',0)){store.set('fSwiped',1);const h=$('#fHintT');if(h)h.textContent='これを今やる'}}}user=false};
+  sw.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(settle,90)},{passive:true});
+  $$('#focus [data-pick]').forEach(b=>b.onclick=()=>{learnPick(L.find(x=>x.key===b.dataset.pick));fGo(b.dataset.pick,true)});
+  $$('#focus [data-fstep]').forEach(b=>b.onclick=()=>{const i=idxOf(focusKey)+(+b.dataset.fstep);if(pans[i])fGo(pans[i].dataset.k,true)});
+  if(store.get('fSwiped',0)){const h=$('#fHintT');if(h)h.textContent=''}}
 function renderHome(){
   const s=stats();
   $('#hello').textContent=(H<11&&H>=5?'おはよう':H<18&&H>=11?'こんにちは':'こんばんは')+'、ゆうき';
@@ -2184,28 +2222,25 @@ function renderHome(){
   if(f){const[mt,rg]=split(f.raw),gen=genreKey(f),g=f.s.og||f.s.g,pdf=(SUBJ.find(z=>z.k===f.s.k)||{}).pdf,idx=open.indexOf(f)+1;
     $('#focus').style.setProperty('--gc',GROUP[g][1]);
     const seq=fin.concat(open);
+    const pan=x=>{const[mt2,rg2]=split(x.raw),gn=genreKey(x),pd=(SUBJ.find(z=>z.k===x.s.k)||{}).pdf,gk=x.s.og||x.s.g;
+      return '<div class="fpan'+(x===f?' on':'')+'" data-k="'+x.key+'" style="--gc:'+GROUP[gk][1]+'" aria-label="'+esc(x.s.n)+'">'+
+      '<div class="fmain"><span class="sblk lg">'+(ABBR[x.s.k]||'')+'</span><div class="tx"><b>'+esc(x.s.n)+'</b><span class="gtag'+(gn==='復習'?' rv':'')+'">'+gn+'・約'+MIN[gn]+'分</span></div></div>'+
+      '<p class="fwhat">'+(mt2===x.s.n?'':'<b>'+esc(mt2.replace(/\(/g,'（').replace(/\)/g,'）'))+'</b>')+'<span>'+esc((rg2||'').replace(/\(/g,'（').replace(/\)/g,'）'))+'</span></p>'+
+      '<div class="ftip"><span class="cav">'+charSVG('happy')+'</span><span>'+TIP[gn]+'</span></div>'+
+      (pd?'<div class="fsub"><a class="btn ghost" href="'+pd[0]+'" target="_blank" rel="noopener">プリントを開く</a></div>':'')+
+      '<button class="btn fdone" type="button" data-fdone="'+x.key+'"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>終わった</button></div>'};
     $('#focus').innerHTML='<div class="steps" role="list" aria-label="今日の順番">'+seq.map(x=>{const d=done.has(x.key),cur=x===f,gk=x.s.og||x.s.g;return '<button type="button" role="listitem" class="sq'+(d?' d':'')+(cur?' cur':'')+'" style="--gc:'+GROUP[gk][1]+'" '+(d?'disabled':'data-pick="'+x.key+'"')+' aria-label="'+esc(x.s.n)+(d?'（終わり）':cur?'（今やる）':'')+'"><span>'+(ABBR[x.s.k]||'')+'</span>'+(d?'<i><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></i>':'')+'</button>'}).join('')+'</div>'+
       '<div class="fk"><span class="fk-k">今やる</span><span class="fk-n"><b class="num">'+(fin.length+1)+'つ目</b><span class="num"> / '+L.length+'</span></span></div>'+
-      '<div class="fmain"><span class="sblk lg">'+(ABBR[f.s.k]||'')+'</span><div class="tx"><b>'+esc(f.s.n)+'</b><span class="gtag'+(gen==='復習'?' rv':'')+'">'+gen+'・約'+MIN[gen]+'分</span></div></div>'+
-      '<p class="fwhat">'+(mt===f.s.n?'':'<b>'+esc(mt.replace(/\(/g,'（').replace(/\)/g,'）'))+'</b>')+'<span>'+esc((rg||'').replace(/\(/g,'（').replace(/\)/g,'）'))+'</span></p>'+
-      '<div class="ftip"><span class="cav">'+charSVG('happy')+'</span><span>'+TIP[gen]+'</span></div>'+
-      '<button class="btn fdone" type="button" data-fdone="'+f.key+'"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>終わった</button>'+
-      (pdf?'<div class="fsub"><a class="btn ghost" href="'+pdf[0]+'" target="_blank" rel="noopener">プリントを開く</a></div>':'')+
+      '<div class="fsw'+(open.length<2?' one':'')+'" id="fSw">'+open.map(pan).join('')+'</div>'+
+      (open.length>1?'<div class="fhint"><button type="button" data-fstep="-1" aria-label="前のやること">‹ 前</button><span id="fHintT">左右にずらして選べる</span><button type="button" data-fstep="1" aria-label="次のやること">次 ›</button></div>':'')+
       (open.length>1?'<button class="later" type="button" data-later="'+f.key+'">後にする（最後に回す）</button>':'');
     $('#focus').hidden=false;
   }else{$('#focus').style.removeProperty('--gc');$('#focus').innerHTML='<div class="fall"><span class="cav">'+charSVG('happy')+'</span><div><b>今日の分は、全部終わり</b><p>おつかれさま。明日の分は、夜のうちにシンクが用意しておくね。</p></div></div>'}
   // この後・終わった
-  const rest=open.filter(x=>x!==f);
-  $('#nextHead').hidden=!rest.length;$('#nextList').hidden=!rest.length;
-  $('#nextList').innerHTML=rest.map(x=>rowMini(x,false)).join('');
-  $('#doneBox').hidden=!fin.length;$('#doneSum').textContent='終わった '+fin.length+'個';
-  $('#doneList').innerHTML=fin.map(x=>rowMini(x,true)).join('');
-  bindChecks($('#nextList'));bindChecks($('#doneList'));
-  $$('#nextList [data-focus]').forEach(b=>b.onclick=()=>{focusKey=b.dataset.focus;learnPick(L.find(x=>x.key===focusKey));renderHome();toast('先にやるね。今やるに入れたよ','happy');$('#focus').scrollIntoView({block:'nearest',behavior:'smooth'})});
-  const lt=$('[data-later]');if(lt)lt.onclick=()=>{const k=lt.dataset.later;later=later.filter(x=>x!==k).concat(k);store.set('later_'+DATES[TODAY],later);const x=L.find(z=>z.key===k);if(x&&pref[x.s.k]>0){pref[x.s.k]--;store.set('orderPref',pref)}focusKey=null;renderHome();toast('最後にまわしたよ。次はこれ','happy')};
-  $$('#focus [data-pick]').forEach(b=>b.onclick=()=>{focusKey=b.dataset.pick;learnPick(L.find(x=>x.key===focusKey));renderHome()});
-  const cs=$('#focus .sq.cur');if(cs){const w=cs.parentElement;w.scrollLeft=Math.max(0,cs.offsetLeft-w.clientWidth/2+cs.offsetWidth/2)}
-  const fd=$('[data-fdone]');if(fd)fd.onclick=()=>{done.add(fd.dataset.fdone);save();focusKey=null;renderAll();celebrate()};
+  renderRest(L,open,fin);
+  bindFocusSwipe(L,open);
+  const lt=$('[data-later]');if(lt)lt.onclick=()=>{const k=focusKey;later=later.filter(x=>x!==k).concat(k);store.set('later_'+DATES[TODAY],later);const x=L.find(z=>z.key===k);if(x&&pref[x.s.k]>0){pref[x.s.k]--;store.set('orderPref',pref)}focusKey=null;renderHome();toast('最後にまわしたよ。次はこれ','happy')};
+  $$('#focus [data-fdone]').forEach(fd=>fd.onclick=()=>{done.add(fd.dataset.fdone);save();focusKey=null;renderAll();celebrate()});
   renderAlert();
   $('#qcSubj').textContent=subs().length;
   const todayOpen=tasksOn(TODAY).filter(x=>!done.has(x.key)).length,bd=$('#todoBadge');bd.textContent=todayOpen||'';bd.hidden=!todayOpen;

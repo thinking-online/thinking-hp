@@ -7,7 +7,8 @@
 
 1. このフォルダの該当ファイルを直す（Artifact を更新した時も、同じ中身をここに入れる）
 2. `node scripts/build-preview.js` を実行（`preview/frgm5syfp9/<名前>/index.html` と目次が作り直される）
-3. 変更をまとめて commit・push。main に入ると Netlify が自動で公開する
+3. portal.html を直した時は `node scripts/build-app.js` も実行（本番のポータル `app/index.html` が、見本と同じ見た目で作り直される。データの差しかえ場所は scripts/build-app.js に書いてある）
+4. 変更をまとめて commit・push。main に入ると Netlify が自動で公開する
 
 | ファイル | 中身 |
 |---|---|

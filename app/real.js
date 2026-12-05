@@ -1,0 +1,224 @@
+/*
+ * 本番の塾生ポータル：ログインと、本物のデータの用意
+ *
+ * 画面そのものは見本（Artifact）と同じもの（scripts/build-app.js が app/index.html を作る）。
+ * ここでやること
+ *   1. LINE でログイン → サーバー（auth-line）が本人か確かめて、通行証（1時間）を出す
+ *   2. Supabase から本人のデータを読む（見られる範囲はデータベースの行の守りが決める）
+ *   3. 見本が使う形（window.TP）にそろえて、見本の本体（__TP_RUN）を動かす
+ *   4. 「終わった」「後にする」は portal-api に送って保存する
+ * 先生が開いた時は、上で選んだ生徒の画面を見られる。
+ */
+(function () {
+  var LIFF_ID = '2010454771-xOstJdRg';
+  var JOIN_URL = '';  // 入塾の手続きの住所（決まったら入れる）
+  var SB_URL = 'https://kfjewvmwflpusoofigsj.supabase.co';
+  var SB_KEY = 'sb_publishable_-B9fRdTiZcPUVBWXAorIXA_YCEPIvxR';  // 公開してよい鍵。読める範囲は通行証と行の守りで決まる
+
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); }
+
+  /* ---------- 入口の表示 ---------- */
+  var gc = $('#gc');
+  var ICON = {
+    ok: '<path d="M6 12.5l4 4 8-9"/>',
+    info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>',
+    warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'
+  };
+  function mark(kind, cls) { return '<div class="gmark ' + (cls || '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICON[kind] + '</svg></div>'; }
+  function show(h) {
+    $('#tpStage').hidden = true; $('#gate').hidden = false;
+    gc.classList.add('in'); gc.innerHTML = h;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { gc.classList.remove('in'); }); });
+  }
+  function showRetry() {
+    show(mark('warn', 'w') + '<h1>確認できませんでした</h1><p>ログインの有効期限が切れている可能性があります。お手数ですが、もう一度ログインしてください。</p>' +
+      '<button class="btn" type="button" id="again">もう一度ログインする</button>');
+    $('#again').onclick = function () { try { liff.logout(); } catch (e) {} location.reload(); };
+  }
+  function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+
+  var S = null; // { token, exp, profile }
+
+  load('https://static.line-scdn.net/liff/edge/2/sdk.js')
+    .then(function () { return liff.init({ liffId: LIFF_ID }); })
+    .then(function () {
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.status === 'ok') {
+            S = { token: d.session, exp: d.expiresAt, profile: d.profile };
+            if (d.profile.role === 'student' || d.profile.role === 'staff') return start();
+            show(mark('ok', 'g') + '<h1>ログインできました</h1><p class="gwho">' + esc(d.profile.name) + ' 様</p>' +
+              '<p class="gnote">保護者の方のページは現在準備中です。完成後は、このページからそのままご利用いただけます。</p>');
+          } else if (d.status === 'new') {
+            show(mark('info') + '<h1>ご登録が見つかりません</h1><p class="gwho">LINEのお名前：' + esc(d.lineName) + '</p>' +
+              '<p>入塾のお手続きがお済みでない方は、ご案内したリンクからお申し込みください。お手続きが完了すると、こちらからご利用いただけます。</p>' +
+              (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾のお手続きへ</a>' : '') +
+              '<p class="gnote">お手続きがお済みの方は、お手数ですが塾生LINEにてお知らせください。</p>');
+          } else if (d.status === 'left') {
+            show(mark('info') + '<h1>ご利用期間が終了しています</h1><p class="gwho">' + esc(d.name) + ' 様</p><p>再開をご希望の場合は、塾生LINEにてご連絡ください。</p>');
+          } else {
+            showRetry();
+          }
+        });
+    })
+    .catch(function (e) {
+      if (e && e.portal) return showRetry();
+      if (window.liff && S) { console.error(e); return show(mark('warn', 'w') + '<h1>読み込めませんでした</h1><p>通信の状態を確かめて、少し待ってから開き直してください。</p>'); }
+      show(mark('phone') + '<h1>LINEアプリから開いてください</h1><p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
+    });
+
+  /* ---------- 読み書き ---------- */
+  function sb(path, init) {
+    init = init || {};
+    return fetch(SB_URL + '/rest/v1/' + path, {
+      method: init.method || 'GET',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' },
+      body: init.body
+    }).then(function (r) {
+      if (r.status === 401) { var e = new Error('expired'); e.portal = 1; throw e; }
+      if (!r.ok) throw new Error('read ' + r.status);
+      return r.json();
+    });
+  }
+  function api(body) {
+    return fetch('/.netlify/functions/portal-api', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error || r.status); if (r.status === 401) e.portal = 1; throw e; } return d; }); });
+  }
+  function note(t) { var x = $('#toastTx'), w = $('#toast'); if (!x || !w) return; x.textContent = t; w.classList.add('on'); setTimeout(function () { w.classList.remove('on'); }, 3200); }
+  function writeFail(e) { if (e && e.portal) return showRetry(); note('保存できませんでした。通信を確かめて、もう一度お試しください'); }
+
+  /* ---------- 日付（日本時間） ---------- */
+  function jst(d) { return new Date((d == null ? Date.now() : +new Date(d)) + 9 * 3600e3).toISOString().slice(0, 10); }
+  function addDays(ymd, n) { return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10); }
+  function dowMon(ymd) { return (new Date(ymd + 'T00:00:00Z').getUTCDay() + 6) % 7; } // 月=0 … 日=6
+  function startOf(ymd) { return Date.parse(ymd + 'T00:00:00+09:00'); }
+
+  /* ---------- 科目：見本の科目の印（キー・短い名前・教科）にそろえる ---------- */
+  var KNOWN = {
+    '英単語': ['eitan', '英単', 'en'], '英熟語': ['eijuku', '英熟', 'en'], '英文法': ['eibun', '文法', 'en'],
+    '現代文キーワード': ['gkw', '現キ', 'ja'], '古文単語': ['kotan', '古単', 'ja'], '古文法': ['kobun', '古文', 'ja'],
+    '日本史': ['nihon', '日史', 'so'], '世界史': ['sekai', '世史', 'so'], '地理': ['chiri', '地理', 'so'],
+    '政経': ['seikei', '政経', 'so'], '政経（私大）': ['seikei', '政経', 'so'], '数学1A': ['su1a', '数IA', 'ma'], '数学2B': ['su2b', '数IIB', 'ma']
+  };
+  function guess(name, i) {
+    var g = /英/.test(name) ? 'en' : /国|古|漢|現/.test(name) ? 'ja' : /史|地|政|倫|公/.test(name) ? 'so' : /数/.test(name) ? 'ma' : 'sc';
+    return ['x' + i, name.slice(0, 2), g];
+  }
+
+  /* ---------- 見本が使う形にそろえる ---------- */
+  function build(me, tasks, link, sessions) {
+    var today = jst(), mon = addDays(today, -dowMon(today));
+    var TP = {
+      real: true, today: dowMon(today), dates: [], subj: [], abbr: {}, done: [], later: [], gmap: {}, ids: {},
+      given: me.name ? me.name.split(/\s+/).pop() : '', joinUrl: link
+    };
+    for (var i = 0; i < 7; i++) { var d = addDays(mon, i); TP.dates.push((+d.slice(5, 7)) + '/' + (+d.slice(8, 10))); }
+
+    // やること：科目ごとに1行。同じ日に同じ科目が2つある時は、行を分ける
+    var rows = {}, n = 0;
+    tasks.forEach(function (t) {
+      var di = Math.round((Date.parse(t.day) - Date.parse(mon)) / 86400e3); if (di < 0 || di > 6) return;
+      var info = KNOWN[t.subject] || guess(t.subject, ++n), base = info[0], k = base, j = 1;
+      while (rows[k] && rows[k].d[di]) k = base + '_' + (++j);
+      if (!rows[k]) { rows[k] = { k: k, n: t.subject, g: info[2], d: ['', '', '', '', '', '', ''], t: '' }; TP.abbr[k] = info[1]; TP.subj.push(rows[k]); }
+      var raw = t.detail ? t.title + '｜' + t.detail : t.title;
+      rows[k].d[di] = raw;
+      var key = di + '-' + k;
+      TP.ids[key] = t.id;
+      if (t.genre) TP.gmap[k + '|' + raw] = t.genre;
+      if (t.done_at) TP.done.push(key);
+      if (t.later && di === TP.today) TP.later.push(key);
+    });
+    TP.genreOf = function (k, raw) { return TP.gmap[k + '|' + raw] || null; };
+
+    var saved = new Set(TP.done);
+    TP.save = function (done) {
+      done.forEach(function (key) { if (!saved.has(key) && TP.ids[key]) { saved.add(key); api({ op: 'done', id: TP.ids[key] }).catch(function (e) { saved.delete(key); writeFail(e); }); } });
+      Array.from(saved).forEach(function (key) { if (!done.has(key) && TP.ids[key]) { saved.delete(key); api({ op: 'undo', id: TP.ids[key] }).catch(function (e) { saved.add(key); writeFail(e); }); } });
+    };
+    var laterSent = new Set(TP.later);
+    TP.setLater = function (list) { list.forEach(function (key) { if (!laterSent.has(key) && TP.ids[key]) { laterSent.add(key); api({ op: 'later', id: TP.ids[key] }).catch(writeFail); } }); };
+
+    // 自習室：日ごとの時間（入ったままの回は今まで）
+    var by = {}, now = Date.now(), open = null, closedToday = 0;
+    sessions.forEach(function (s) {
+      var a = +new Date(s.joined_at), b = s.left_at ? +new Date(s.left_at) : (jst(s.joined_at) === today ? now : a);
+      if (!s.left_at && jst(s.joined_at) === today) { if (!open || a > +new Date(open.joined_at)) open = s; }
+      while (a < b) {
+        var day = jst(a), end = Math.min(b, startOf(addDays(day, 1)));
+        by[day] = (by[day] || 0) + (end - a) / 60000;
+        if (day === today && s.left_at) closedToday += (end - a) / 60000;
+        a = end;
+      }
+    });
+    TP.closedMin = Math.round(closedToday);
+    TP.room = open ? { in: true, since: +new Date(open.joined_at) } : { in: false, since: 0, last: closedToday ? hmShort(closedToday) : null };
+    TP.weekRoom = []; for (i = 0; i < 7; i++) TP.weekRoom.push(i === TP.today ? 0 : Math.round(by[addDays(mon, i)] || 0));
+    var ym = today.slice(0, 7); TP.monthRoom = {};
+    Object.keys(by).forEach(function (day) { if (day.slice(0, 7) === ym && day !== today && by[day] >= 1) TP.monthRoom[+day.slice(8, 10)] = Math.round(by[day]); });
+    TP.dom = +today.slice(8, 10);
+    TP.monthDays = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
+    TP.firstDow = dowMon(ym + '-01');
+    TP.month = +ym.slice(5, 7);
+    TP.openRoom = function () { try { liff.openWindow({ url: link, external: true }); } catch (e) { location.href = link; } };
+    return TP;
+  }
+  function hmShort(m) { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+
+  /* ---------- 始める ---------- */
+  function start() {
+    var p = S.profile, students = [], view = p.pid;
+    var first = Promise.resolve();
+    if (p.role === 'staff') {
+      first = sb('students?select=person_id,code,people!students_person_id_fkey(name)&status=eq.enrolled&order=code').then(function (rows) {
+        students = rows;
+        var want = null; try { want = sessionStorage.getItem('tp.as'); } catch (e) {}
+        view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
+      });
+    }
+    return first.then(function () {
+      if (!view) return show(mark('ok', 'g') + '<h1>ログインできました</h1><p class="gwho">' + esc(p.name) + ' 様</p><p class="gnote">在籍している生徒がまだいないため、表示できる画面がありません。</p>');
+      var today = jst(), mon = addDays(today, -dowMon(today));
+      var since = new Date(Math.min(startOf(mon), startOf(today.slice(0, 8) + '01'))).toISOString();
+      return Promise.all([
+        sb('people?select=name&id=eq.' + view),
+        sb('tasks?select=id,day,subject,title,detail,genre,sort,done_at,later&student_id=eq.' + view + '&day=gte.' + mon + '&day=lte.' + addDays(mon, 6) + '&order=day,sort'),
+        p.role === 'student' ? sb('rpc/my_study_room', { method: 'POST', body: '{}' })
+          : sb('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + view),
+        sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500')
+      ]).then(function (r) {
+        var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
+          .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
+        window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3]);
+        $('#gate').hidden = true; $('#tpStage').hidden = false;
+        // 画面の文字に残っている見本の名前を、本人の名前にする
+        var tw = document.createTreeWalker($('#tpStage'), NodeFilter.SHOW_TEXT), nd;
+        while ((nd = tw.nextNode())) if (nd.nodeValue.indexOf('ゆうき') >= 0) nd.nodeValue = nd.nodeValue.split('ゆうき').join(window.TP.given || 'あなた');
+        window.__TP_RUN();
+        after(window.TP, p, students, view, mon);
+      });
+    });
+  }
+
+  /* 見本で決め打ちになっている文字を、今日の日付に直す */
+  function after(TP, p, students, view, mon) {
+    var DOWJ = ['月', '火', '水', '木', '金', '土', '日'];
+    var hd = $('#homeDate'); if (hd) hd.textContent = TP.dates[TP.today].replace('/', '月') + '日（' + DOWJ[TP.today] + '）';
+    var ts = document.querySelector('#p-todo .top .sub'); if (ts) ts.textContent = TP.dates[0] + '〜' + TP.dates[6];
+    var cal = document.querySelector('#calN'); if (cal && cal.closest('.sec')) { var lab = cal.closest('.sec').querySelector('span'); if (lab) lab.textContent = TP.month + '月の自習室'; }
+    if (p.role === 'staff') {
+      var bar = document.createElement('div'); bar.className = 'asbar';
+      bar.innerHTML = '<span>表示中</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc(s.code + ' ' + (n || '')) + '</option>'; }).join('') + '</select>';
+      var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
+      bar.querySelector('select').onchange = function (e) { try { sessionStorage.setItem('tp.as', e.target.value); } catch (x) {} location.reload(); };
+    }
+    // 通行証は1時間。切れたあとに戻ってきたら、開き直す
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && (Date.now() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();
+    });
+  }
+})();

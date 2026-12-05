@@ -20,7 +20,8 @@
 | tasks | 毎日のやること |
 | submissions | 提出と小テストの点数 |
 | zoom_rooms / zoom_links | 自習室の会議と、生徒ごとの専用リンク |
-| room_sessions | 自習室の出入り |
+| room_sessions | 自習室の出入り（入った瞬間は Zoom の知らせ、会議の後はレポートで確定） |
+| room_meetings | 自習室の会議の回（1日1回）。レポートで確定したかどうか |
 | chat_messages | シンクとの会話（本人と先生だけ。保護者は見られない） |
 | audit_log | お金や在籍を変えた記録（消さない） |
 | settings | 設定 |
@@ -36,3 +37,13 @@
 | 先生 | － | － | 全員 | 全員 | 見られる |
 
 先生かどうかは鍵の中の名乗りだけでなく staff の表でも確かめる（生徒が先生を名乗っても何も見えない）。
+
+## 自習室（Zoom）の自動の動き（0004）
+
+- Zoom の知らせ → `netlify/functions/zoom-webhook.mjs` → `zoom_joined` / `zoom_left` / `zoom_started` / `zoom_ended`
+- 1時間ごとの見回り → `netlify/functions/studyroom-hourly.mjs`（中身は `netlify/lib/studyroom.mjs`）
+  - 会議が終わって30分たったら、Zoom のレポートで出入りを確定（`zoom_finalize`）
+  - 最終日が過ぎた会議を片づけ、期限の7日前に次の会議を作る
+  - 在籍の生徒と登録をそろえる（入塾 → 登録してリンクを保存、退塾 → 外す）
+- 生徒のリンクは `my_study_room()` で読む（本人だけ）
+- スイッチ：`settings` の `zoom.enabled`。切り替えの日まで `false`（何もしない）

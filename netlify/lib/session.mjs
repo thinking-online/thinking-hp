@@ -16,6 +16,7 @@
  *   SUPABASE_JWT_PRIVATE_KEY   … 通行証に押す印の秘密の鍵（JWK の JSON）。Supabase に公開側を登録済み
  */
 import crypto from 'node:crypto';
+import { db } from './db.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
 
@@ -37,16 +38,6 @@ export class AuthError extends Error {
 }
 
 /* ---------- データベースでだれかを探す ---------- */
-async function db(path, init = {}) {
-  const r = await fetch(env('SUPABASE_URL') + '/rest/v1/' + path, {
-    ...init,
-    headers: { apikey: env('SUPABASE_SECRET_KEY'), 'Content-Type': 'application/json', ...(init.headers || {}) },
-  });
-  const d = await r.json().catch(() => null);
-  if (!r.ok) throw new Error('db ' + path + ' ' + r.status + ' ' + JSON.stringify(d));
-  return d;
-}
-
 /**
  * LINE のユーザーID から、その人がだれかを返す。見つからなければ null（＝まだ申込をしていない人）。
  * 先生と保護者を兼ねる人はいない前提。people.kind がそのまま役割になる。

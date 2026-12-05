@@ -23,6 +23,9 @@
  * 分かっている Zoom の決まり（2026年12月に実際に試して確認）
  *   - 「日時を決めない会議」(type 3) では登録制が使えない。Zoom が勝手に外す → 毎日くり返す会議 (type 8) を使う
  *   - くり返しは最大50回。毎日なら約7週間 → 期限の前に作り直す
+ *   - 手動承認 (approval_type 1) にしても、API で auto_approve: true を付けて登録した人はすぐ承認される
+ *     → 会議番号が漏れても、外の人が自分で登録して入ることはできない
+ *   - 同じ生徒をもう一度登録しても、同じリンク・同じ登録番号が返る（重ねて登録しても安全）
  *   - プロプランでは、1つのアカウントで同時に開ける会議は1つ
  *   - 同時に入れるのはプロで100人まで（ホストを含む）
  */
@@ -70,7 +73,7 @@ const sleep = ms => new Promise(ok => setTimeout(ok, ms));
 
 /* ---------- 自習室の会議 ---------- */
 export const ROOM_SETTINGS = {
-  approval_type: 0,            // 登録したらすぐ入れる（自動承認）
+  approval_type: 1,            // 手動承認。自分で登録しに来た人は入れない。こちら（API）が登録した生徒だけ auto_approve で通す
   registration_type: 1,        // 1回の登録で、50日分すべてに入れる
   join_before_host: true,      // ホストがいなくても入れる
   jbh_time: 0,                 // いつでも
@@ -103,7 +106,7 @@ export async function createStudyRoom({ topic = 'THINKING 自習室', startDate,
 export function checkRoom(m) {
   const s = m.settings || {}, bad = [];
   if (m.type !== 8) bad.push('毎日くり返す会議になっていない');
-  if (s.approval_type !== 0) bad.push('登録制になっていない');
+  if (s.approval_type !== 1) bad.push('外の人が自分で登録できてしまう（手動承認になっていない）');
   if (!s.join_before_host) bad.push('ホストの前に入れない');
   if (s.waiting_room) bad.push('待機室がオン');
   if (s.allow_multiple_devices) bad.push('1つのリンクで複数台入れる');

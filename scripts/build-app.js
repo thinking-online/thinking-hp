@@ -84,7 +84,7 @@ rep("$('#roomLeave').hidden=!room.in;", "$('#roomLeave').hidden=true;");
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');
 rep('<div class="stage" id="tpStage" hidden>', gate + '\n<div class="stage" id="tpStage" hidden>');
-s = s.replace(/<\/script>\s*$/, '</script>\n<script src="real.js"></script>\n');
+
 
 const head = '<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
@@ -94,7 +94,42 @@ const [beforeStyle, rest] = [s.slice(0, s.indexOf('<style>')), s.slice(s.indexOf
 const styleEnd = rest.indexOf('</style>') + '</style>'.length;
 const out = head + beforeStyle.replace(/<meta name="claude:[^>]*>\s*/, '') + rest.slice(0, styleEnd) + '\n</head>\n<body>\n' + rest.slice(styleEnd) + '</body>\n</html>\n';
 
-// 見本の名前が残っていないか
-const left = (out.match(/ゆうき/g) || []).length;
-fs.writeFileSync(OUT, out);
-console.log('本番のポータルを作りました: app/index.html（見本の名前が残っている所 ' + left + '）');
+/* ---------- 軽くする ----------
+ * 毎日開くので、2回目からはほぼ何も読み直さないようにする。
+ *   - 絵（シンク）は別のファイルにして、端末にためる（中身が変わると名前も変わる）
+ *   - 見た目（CSS）と動き（JS）も、名前に中身の印を付けた別ファイルにして、端末にためる
+ *   - 毎回確かめるのは、小さな index.html だけ
+ *   - フォント（月の振り返りなどで使う）は、画面を出すのを待たせない
+ */
+const crypto = require('crypto');
+const APP = path.dirname(OUT);
+const hash = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 10);
+for (const f of fs.readdirSync(APP)) if (/^p-[0-9a-f]{10}\.(css|js)$/.test(f)) fs.unlinkSync(path.join(APP, f));
+const IMG = path.join(APP, 'img');
+fs.rmSync(IMG, { recursive: true, force: true }); fs.mkdirSync(IMG);
+let html = out.replace(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g, (m, b64) => {
+  const buf = Buffer.from(b64, 'base64'), name = hash(buf) + '.webp';
+  fs.writeFileSync(path.join(IMG, name), buf);
+  return 'img/' + name;
+});
+if (/data:image/.test(html)) throw new Error('webp 以外の埋め込み画像があります');
+function split(re, ext, tag) {
+  const m = html.match(re); if (!m) throw new Error(ext + ' が見つかりません');
+  const body = m[1], name = 'p-' + hash(body) + '.' + ext;
+  fs.writeFileSync(path.join(APP, name), body);
+  html = html.replace(m[0], () => tag(name));
+}
+split(/<style>\n(\/\* Type:[\s\S]*?)<\/style>/, 'css', n => '<link rel="stylesheet" href="' + n + '">');
+split(/<script>\n(window\.__TP_RUN=[\s\S]*?)<\/script>/, 'js', n => '<script src="' + n + '" defer></script>');
+const real = fs.readFileSync(path.join(__dirname, 'app-real.js'), 'utf8'), rname = 'p-' + hash(real) + '.js';
+fs.writeFileSync(path.join(APP, rname), real);
+html = html.replace(/<\/body>/, '<script src="' + rname + '" defer></script>\n</body>');
+html = html.replace(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com[^"]+)">/, '<link rel="stylesheet" href="$1" media="print" onload="this.media=\'all\'">');
+// 先につないでおく（LINE・データベース）
+html = html.replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="noindex,nofollow">\n<link rel="preconnect" href="https://kfjewvmwflpusoofigsj.supabase.co" crossorigin>\n<link rel="preconnect" href="https://static.line-scdn.net">');
+
+const left = (html.match(/ゆうき/g) || []).length;
+fs.writeFileSync(OUT, html);
+const kb = f => Math.round(fs.statSync(path.join(APP, f)).size / 1024) + 'KB';
+console.log('本番のポータルを作りました: app/index.html ' + kb('index.html') + '（見本の名前が残っている所 ' + left + '）');
+console.log('  ' + fs.readdirSync(APP).filter(f => f.startsWith('p-')).map(f => f + ' ' + kb(f)).join(' / ') + ' / 絵 ' + fs.readdirSync(IMG).length + '枚');

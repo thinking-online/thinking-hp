@@ -35,14 +35,30 @@
   function showRetry() {
     show(mark('warn', 'w') + '<h1>確認できませんでした</h1><p>ログインの有効期限が切れている可能性があります。お手数ですが、もう一度ログインしてください。</p>' +
       '<button class="btn" type="button" id="again">もう一度ログインする</button>');
-    $('#again').onclick = function () { try { liff.logout(); } catch (e) {} location.reload(); };
+    $('#again').onclick = function () { keep(null); try { liff.logout(); } catch (e) {} location.reload(); };
   }
   function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
 
   var S = null; // { token, exp, profile }
 
-  load('https://static.line-scdn.net/liff/edge/2/sdk.js')
-    .then(function () { return liff.init({ liffId: LIFF_ID }); })
+  /* 通行証は1時間。開くたびに LINE の確認をやり直すと遅いので、切れるまでは端末に持っておいて使い回す */
+  var KEEP = 'tp.sess';
+  function kept() { try { var v = JSON.parse(localStorage.getItem(KEEP) || 'null'); return v && v.exp > Date.now() + 5 * 60e3 ? v : null; } catch (e) { return null; } }
+  function keep(v) { try { v ? localStorage.setItem(KEEP, JSON.stringify(v)) : localStorage.removeItem(KEEP); } catch (e) {} }
+  var liffReady = null;
+  function liffInit() {
+    return liffReady || (liffReady = load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); }));
+  }
+
+  S = kept();
+  (S ? start().then(function () { liffInit().catch(function () {}); }) : login())
+    .catch(function (e) {
+      if (e && e.portal) { keep(null); return showRetry(); }
+      if (S) { console.error(e); return show(mark('warn', 'w') + '<h1>読み込めませんでした</h1><p>通信の状態を確かめて、少し待ってから開き直してください。</p>'); }
+      show(mark('phone') + '<h1>LINEアプリから開いてください</h1><p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
+    });
+
+  function login() { return liffInit()
     .then(function () {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
@@ -50,6 +66,7 @@
         .then(function (d) {
           if (d.status === 'ok') {
             S = { token: d.session, exp: d.expiresAt, profile: d.profile };
+            keep(S);
             if (d.profile.role === 'student' || d.profile.role === 'staff') return start();
             show(mark('ok', 'g') + '<h1>ログインできました</h1><p class="gwho">' + esc(d.profile.name) + ' 様</p>' +
               '<p class="gnote">保護者の方のページは現在準備中です。完成後は、このページからそのままご利用いただけます。</p>');
@@ -64,12 +81,7 @@
             showRetry();
           }
         });
-    })
-    .catch(function (e) {
-      if (e && e.portal) return showRetry();
-      if (window.liff && S) { console.error(e); return show(mark('warn', 'w') + '<h1>読み込めませんでした</h1><p>通信の状態を確かめて、少し待ってから開き直してください。</p>'); }
-      show(mark('phone') + '<h1>LINEアプリから開いてください</h1><p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
-    });
+    }); }
 
   /* ---------- 読み書き ---------- */
   function sb(path, init) {
@@ -89,7 +101,7 @@
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error || r.status); if (r.status === 401) e.portal = 1; throw e; } return d; }); });
   }
   function note(t) { var x = $('#toastTx'), w = $('#toast'); if (!x || !w) return; x.textContent = t; w.classList.add('on'); setTimeout(function () { w.classList.remove('on'); }, 3200); }
-  function writeFail(e) { if (e && e.portal) return showRetry(); note('保存できませんでした。通信を確かめて、もう一度お試しください'); }
+  function writeFail(e) { if (e && e.portal) { keep(null); return showRetry(); } note('保存できませんでした。通信を確かめて、もう一度お試しください'); }
 
   /* ---------- 日付（日本時間） ---------- */
   function jst(d) { return new Date((d == null ? Date.now() : +new Date(d)) + 9 * 3600e3).toISOString().slice(0, 10); }
@@ -164,7 +176,7 @@
     TP.monthDays = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
     TP.firstDow = dowMon(ym + '-01');
     TP.month = +ym.slice(5, 7);
-    TP.openRoom = function () { try { liff.openWindow({ url: link, external: true }); } catch (e) { location.href = link; } };
+    TP.openRoom = function () { try { if (window.liff && liff.isInClient && liff.isInClient()) return liff.openWindow({ url: link, external: true }); } catch (e) {} location.href = link; };
     return TP;
   }
   function hmShort(m) { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }

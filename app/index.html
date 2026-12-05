@@ -54,7 +54,7 @@ p{margin:0;color:var(--ink2)}
   <header class="top"><div><span class="sub">THINKING</span><b>塾生ポータル</b></div></header>
   <main class="main" aria-live="polite">
     <section class="card" id="c">
-      <div class="sink"><img src="sink-think.webp" alt=""><div class="bubble">LINEで本人か確かめているよ。少しだけ待ってね</div></div>
+      <div class="sink"><img src="sink-think.webp" alt=""><div class="bubble">LINEで本人か確かめているよ</div></div>
     </section>
   </main>
   <p class="foot">オンライン塾 THINKING</p>
@@ -82,12 +82,12 @@ load('https://static.line-scdn.net/liff/edge/2/sdk.js')
           var p = d.profile;
           try { sessionStorage.setItem('tp.session', JSON.stringify({ token: d.session, exp: d.expiresAt, profile: p })); } catch (e) {}
           var who = p.role === 'staff' ? p.name + '先生' : p.name + 'さん';
-          show(sink('happy', hello() + '、' + esc(who) + '。ちゃんと本人だって確かめられたよ') +
+          show(sink('happy', hello() + '、' + esc(who) + '。本人だと確かめられたよ') +
             '<h1>ログインできました</h1>' +
             '<div class="meta"><span class="chip">' + ROLES[p.role] + '</span>' + (p.code ? '<span class="chip">' + esc(p.code) + '</span>' : '') + (p.grade ? '<span class="chip">' + esc(p.grade) + '</span>' : '') + '</div>' +
             '<p class="note">新しいポータルは、いま準備しています。できあがったら、このページがそのままポータルになります。</p>');
         } else if (d.status === 'new') {
-          show(sink('think', esc(d.lineName) + 'さん、はじめまして。まだ名簿に見つからなかったよ') +
+          show(sink('think', esc(d.lineName) + 'さん、はじめまして') +
             '<h1>まだ登録がありません</h1>' +
             '<p>入塾の手続きがまだの方は、案内されたリンクから申し込んでください。手続きが終わると、ここから入れるようになります。</p>' +
             (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾の手続きへ</a>' : '') +

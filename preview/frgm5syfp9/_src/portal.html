@@ -730,10 +730,9 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .donebox summary::-webkit-details-marker{display:none}
 .donebox[open] .chev{transform:rotate(180deg)}
 
-.fsw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.fsw{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .fsw::-webkit-scrollbar{display:none}
-.fpan{flex:0 0 calc(100% - 28px);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px;min-width:0}
-.fsw.one .fpan{flex-basis:100%}
+.fpan{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:12px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px}
 .fpan .btn.fdone{margin-top:auto}
 .fpan:not(.on) .btn.fdone{background:var(--sunken);color:var(--ink2)}
 .fpan:not(.on) .btn.fdone svg{stroke:var(--ink2)}

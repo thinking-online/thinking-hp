@@ -5,32 +5,72 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>THINKING 塾生ポータル</title>
+<link rel="preload" as="image" href="sink-think.webp">
 <style>
-:root{--bg:#eef1f5;--surface:#fff;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--accent:#2d5bd2;--good:#17774e;--warn:#99520b;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1018;--surface:#151d2a;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--accent:#7ea0f0;--good:#4cc38a;--warn:#f0b35a}}
+:root{
+  --bg:#e8ebf0;--surface:#fff;--sunken:#eef1f5;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--hair:#e3e7ed;--line:#d5dbe3;
+  --brand:#1a2a44;--accent:#2d5bd2;--accent-soft:#e7edfb;--on-accent:#fff;
+  --good:#17774e;--good-soft:#e3f3ec;--warn:#99520b;--warn-soft:#fbefe1;
+  --f-ja:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --f-char:"Hiragino Maru Gothic ProN","Zen Maru Gothic",-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#080c13;--surface:#171f2d;--sunken:#121927;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--hair:#232d3d;--line:#2c3749;
+  --brand:#dbe4f3;--accent:#7ea0f0;--accent-soft:#1d2a47;--on-accent:#0c1220;
+  --good:#4fbf8a;--good-soft:#15302a;--warn:#e5a052;--warn-soft:#33260f;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:15px;line-height:1.7;display:grid;place-items:center;padding:24px 16px}
-.card{width:100%;max-width:420px;background:var(--surface);border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;gap:10px}
-h1{font-size:18px;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.8;letter-spacing:.04em;line-break:strict;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column}
+.wrap{width:100%;max-width:440px;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.top .sub{font-size:13px;color:var(--ink2)}
+.top b{display:block;font-size:20px;line-height:1.4;letter-spacing:.02em}
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:8vh}
+.card{background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--hair);padding:24px 20px;display:flex;flex-direction:column;gap:14px}
+.sink{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center}
+.sink img{width:64px;height:64px;display:block}
+.bubble{font-family:var(--f-char);font-size:15px;color:var(--brand);background:var(--sunken);border-radius:12px;padding:10px 14px;line-height:1.7}
+h1{font-size:22px;line-height:1.45;margin:0;letter-spacing:.02em}
 p{margin:0;color:var(--ink2)}
-.k{font-size:12px;color:var(--muted)}
-.ok{color:var(--good);font-weight:700}.ng{color:var(--warn);font-weight:700}
-a.btn,button{display:block;text-align:center;border:none;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:14px;text-decoration:none;min-height:48px}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;font-weight:700;border-radius:6px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
+.chip.g{background:var(--good-soft);color:var(--good)}
+.chip.w{background:var(--warn-soft);color:var(--warn)}
+.note{font-size:13px;color:var(--muted);border-top:1px solid var(--hair);padding-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;border:none;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:16px;padding:12px 16px;min-height:52px;text-decoration:none;width:100%;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.foot{font-size:12px;color:var(--muted);text-align:center}
+.card{opacity:1;transform:none;transition:opacity .25s ease,transform .25s ease}
+.card.in{opacity:0;transform:translateY(6px)}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
-<main class="card" id="c" aria-live="polite">
-  <p class="k">THINKING 塾生ポータル</p>
-  <h1>確認しています…</h1>
-</main>
+<div class="wrap">
+  <header class="top"><div><span class="sub">THINKING</span><b>塾生ポータル</b></div></header>
+  <main class="main" aria-live="polite">
+    <section class="card" id="c">
+      <div class="sink"><img src="sink-think.webp" alt=""><div class="bubble">LINEで本人か確かめているよ。少しだけ待ってね</div></div>
+    </section>
+  </main>
+  <p class="foot">オンライン塾 THINKING</p>
+</div>
 <script>
-/* 新しい塾生ポータルの入口（今はログインの確認だけ。中身は見本ができ次第ここに入る） */
+/* 新しい塾生ポータルの入口。今はログインの確認だけ。中身は見本ができ次第ここに入る */
 var LIFF_ID = '2010454771-xOstJdRg';
 var JOIN_URL = '';  // 入塾の手続きの住所（決まったら入れる）
 var c = document.getElementById('c');
-function show(h) { c.innerHTML = '<p class="k">THINKING 塾生ポータル</p>' + h; }
-function esc(s) { return String(s || '').replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); }
+var ROLES = { student: '塾生', parent: '保護者', staff: '先生' };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); }
+function sink(face, text) { return '<div class="sink"><img src="sink-' + face + '.webp" alt=""><div class="bubble">' + text + '</div></div>'; }
+function show(h) { c.classList.add('in'); c.innerHTML = h; requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.remove('in'); }); }); }
 function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+function hello() { var h = new Date().getHours(); return h >= 5 && h < 11 ? 'おはよう' : h >= 11 && h < 18 ? 'こんにちは' : 'こんばんは'; }
+
 load('https://static.line-scdn.net/liff/edge/2/sdk.js')
   .then(function () { return liff.init({ liffId: LIFF_ID }); })
   .then(function () {
@@ -38,20 +78,38 @@ load('https://static.line-scdn.net/liff/edge/2/sdk.js')
     return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        var roles = { student: '塾生', parent: '保護者', staff: '先生' };
         if (d.status === 'ok') {
-          try { sessionStorage.setItem('tp.session', JSON.stringify({ token: d.session, exp: d.expiresAt, profile: d.profile })); } catch (e) {}
-          show('<h1>' + esc(d.profile.name) + 'さん</h1><p class="ok">ログインできました</p><p>' + roles[d.profile.role] + (d.profile.code ? '・' + esc(d.profile.code) : '') + (d.profile.grade ? '・' + esc(d.profile.grade) : '') + '</p><p class="k">新しいポータルは準備中です。今は、ログインのつながりだけ確かめています。</p>');
+          var p = d.profile;
+          try { sessionStorage.setItem('tp.session', JSON.stringify({ token: d.session, exp: d.expiresAt, profile: p })); } catch (e) {}
+          var who = p.role === 'staff' ? p.name + '先生' : p.name + 'さん';
+          show(sink('happy', hello() + '、' + esc(who) + '。ちゃんと本人だって確かめられたよ') +
+            '<h1>ログインできました</h1>' +
+            '<div class="meta"><span class="chip">' + ROLES[p.role] + '</span>' + (p.code ? '<span class="chip">' + esc(p.code) + '</span>' : '') + (p.grade ? '<span class="chip">' + esc(p.grade) + '</span>' : '') + '</div>' +
+            '<p class="note">新しいポータルは、いま準備しています。できあがったら、このページがそのままポータルになります。</p>');
         } else if (d.status === 'new') {
-          show('<h1>まだ登録がありません</h1><p>LINEの名前：' + esc(d.lineName) + '</p><p>入塾の手続きがまだの方は、案内されたリンクから申し込んでください。</p>' + (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾の手続きへ</a>' : ''));
+          show(sink('think', esc(d.lineName) + 'さん、はじめまして。まだ名簿に見つからなかったよ') +
+            '<h1>まだ登録がありません</h1>' +
+            '<p>入塾の手続きがまだの方は、案内されたリンクから申し込んでください。手続きが終わると、ここから入れるようになります。</p>' +
+            (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾の手続きへ</a>' : '') +
+            '<p class="note">もう手続きをした方は、塾生LINEで「ポータルに入れない」と送ってください。</p>');
         } else if (d.status === 'left') {
-          show('<h1>' + esc(d.name) + 'さん</h1><p class="ng">在籍の期間が終わっています</p><p>続けたい場合は、塾生LINEで連絡してください。</p>');
+          show(sink('think', esc(d.name) + 'さん、来てくれてありがとう') +
+            '<h1>在籍の期間が終わっています</h1>' +
+            '<p>もう一度続けたい場合は、塾生LINEで連絡してください。</p>');
         } else {
-          show('<h1>ログインし直してください</h1><p class="ng">確認できませんでした（' + esc(d.reason) + '）</p><button type="button" onclick="liff.logout();location.reload()">ログインし直す</button>');
+          show(sink('think', 'うまく確かめられなかったみたい') +
+            '<h1>ログインし直してください</h1>' +
+            '<p>LINEのログインの期限が切れている可能性があります。</p>' +
+            '<button class="btn" type="button" id="again">ログインし直す</button>');
+          document.getElementById('again').onclick = function () { liff.logout(); location.reload(); };
         }
       });
   })
-  .catch(function () { show('<h1>LINEから開いてください</h1><p>このページは、塾生LINEのメニューから開くと使えます。</p>'); });
+  .catch(function () {
+    show(sink('think', 'ここはLINEの中で開くページだよ') +
+      '<h1>LINEから開いてください</h1>' +
+      '<p>塾生LINEのメニューの「ポータル」から開くと使えます。</p>');
+  });
 </script>
 </body>
 </html>

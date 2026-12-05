@@ -1,0 +1,751 @@
+<title>THINKING 管理画面</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+/* Layout: operator console. Left rail of views, one working area; summary first, then the list that needs action, then detail in a side drawer. Same tokens as the student portal so both read as one product. */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunken:#f3f5f8; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5d6979; --hair:#e6e9ef; --line:#d5dbe3;
+  --brand:#1a2a44; --accent:#2d5bd2; --accent-soft:#e7edfb; --on-accent:#ffffff;
+  --good:#17774e; --good-soft:#e3f3ec; --warn:#99520b; --warn-soft:#fbefe1; --crit:#c2372a; --crit-soft:#fbe7e4; --on-crit:#ffffff;
+  --char:#2c4a78; --face:#f3f6fb; --eye:#16203a; --cheek:#f2a7a0; --bulb:#f2c94c; --laptop:#9aa7ba;
+  --sh:0 1px 2px rgba(17,26,43,.05),0 4px 14px rgba(17,26,43,.05);
+  --f-ja:"Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-num:"Inter","Noto Sans JP",system-ui,sans-serif;
+  --f-char:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1018; --surface:#151d2a; --sunken:#111824; --ink:#e8edf5; --ink2:#c2ccda; --muted:#8d99ab; --hair:#222c3c; --line:#2c3749;
+  --brand:#dbe4f3; --accent:#7ea0f0; --accent-soft:#1d2a47; --on-accent:#0c1220;
+  --good:#4fbf8a; --good-soft:#15302a; --warn:#e5a052; --warn-soft:#33260f; --crit:#ef7466; --crit-soft:#3a1a17; --on-crit:#1c0b09;
+  --char:#5b80b8; --face:#e9eef6; --laptop:#6b7a90; --sh:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1018; --surface:#151d2a; --sunken:#111824; --ink:#e8edf5; --ink2:#c2ccda; --muted:#8d99ab; --hair:#222c3c; --line:#2c3749;
+  --brand:#dbe4f3; --accent:#7ea0f0; --accent-soft:#1d2a47; --on-accent:#0c1220;
+  --good:#4fbf8a; --good-soft:#15302a; --warn:#e5a052; --warn-soft:#33260f; --crit:#ef7466; --crit-soft:#3a1a17; --on-crit:#1c0b09;
+  --char:#5b80b8; --face:#e9eef6; --laptop:#6b7a90; --sh:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+.app{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:208px minmax(0,1fr);gap:20px;min-height:100%}
+.rail{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:4px}
+.brand{padding:4px 10px 14px}
+.brand b{display:block;font-size:13px;letter-spacing:.16em;color:var(--brand)}
+.brand small{font-size:12px;color:var(--muted)}
+.nav{border:none;background:none;text-align:left;padding:9px 12px;border-radius:10px;display:flex;align-items:center;gap:10px;font-weight:500;color:var(--ink2)}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav:hover{background:var(--surface)}
+.nav.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:var(--sh)}
+.nav .cnt{margin-left:auto;font-family:var(--f-num);font-size:11.5px;font-weight:700;background:var(--crit);color:var(--on-crit);border-radius:99px;padding:0 7px}
+.railnote{margin-top:16px;padding:12px;border-radius:12px;background:var(--surface);font-size:12px;color:var(--ink2);line-height:1.6;box-shadow:var(--sh)}
+.railnote b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:2px}
+
+.main{min-width:0;display:flex;flex-direction:column;gap:16px}
+.view{display:none;flex-direction:column;gap:16px}
+.view.on{display:flex}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.head .sub{font-size:12.5px;color:var(--muted)}
+.head h1{font-size:24px;line-height:1.3}
+.card{background:var(--surface);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);min-width:0}
+.card h2{font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.card h2 small{font-size:12px;color:var(--muted);font-weight:500}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border-radius:14px;padding:12px 14px;box-shadow:var(--sh);min-width:0}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .v{font-family:var(--f-num);font-size:28px;font-weight:700;color:var(--brand);line-height:1.2}
+.kpi .v small{font-size:14px;color:var(--muted);font-weight:600}
+.kpi .s{font-size:12px;color:var(--ink2)}
+.kpi.alert .v{color:var(--crit)}
+
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.p-crit{background:var(--crit-soft);color:var(--crit)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-good{background:var(--good-soft);color:var(--good)}
+.p-info{background:var(--accent-soft);color:var(--accent)}
+.p-mute{background:var(--sunken);color:var(--muted)}
+.btn{border:none;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13px;background:var(--accent);color:var(--on-accent);white-space:nowrap}
+.btn.ghost{background:var(--sunken);color:var(--ink)}
+.btn.crit{background:var(--crit);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* teacher checklist */
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.todo li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--hair)}
+.todo li:first-child{border-top:none;padding-top:2px}
+.todo input{width:18px;height:18px;margin-top:2px;accent-color:var(--good)}
+.todo b{font-weight:700}
+.todo small{display:block;color:var(--muted);font-size:12px}
+.todo .min{font-family:var(--f-num);font-size:12px;color:var(--muted);white-space:nowrap}
+.todo li.done b{text-decoration:line-through;color:var(--muted)}
+.auto{display:flex;flex-direction:column;gap:8px}
+.auto div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;font-size:13px;color:var(--ink2)}
+.auto time{font-family:var(--f-num);font-weight:600;color:var(--ink)}
+.auto .ok{color:var(--good);font-weight:700}
+
+/* tables */
+.tw{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--hair);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--sunken)}
+td.r,th.r{text-align:right}
+.who b{display:block;font-weight:700}
+.who small{color:var(--muted);font-size:12px;font-family:var(--f-num)}
+.mbar{display:flex;align-items:center;gap:8px;min-width:120px}
+.mbar .b{flex:1;height:6px;border-radius:99px;background:var(--sunken);position:relative;min-width:60px}
+.mbar .b i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--accent)}
+.mbar .b u{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--accent);opacity:.2;text-decoration:none}
+.mbar .b em{position:absolute;left:80%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink2);opacity:.5}
+.mbar span{font-family:var(--f-num);font-weight:600;font-size:12.5px;width:34px;text-align:right}
+.mbar.low .b i{background:var(--warn)}
+.alc{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-num);font-weight:700}
+.alc .dots{display:inline-flex;gap:2px}
+.alc .dots i{width:5px;height:12px;border-radius:2px;background:var(--sunken)}
+.alc .dots i.on{background:var(--warn)}
+.alc.crit .dots i.on{background:var(--crit)}
+.alc.crit{color:var(--crit)}
+.flags{display:flex;flex-wrap:wrap;gap:4px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink2)}
+.filters button.on{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.filters input{margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;min-width:0;width:200px;max-width:100%}
+
+/* alerts */
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rule{background:var(--surface);border-radius:14px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:4px}
+.rule .k{font-size:12px;color:var(--muted);font-weight:700}
+.rule .v{font-family:var(--f-num);font-size:24px;font-weight:700;color:var(--brand)}
+.rule .v small{font-family:var(--f-ja);font-size:12px;color:var(--muted)}
+.rule p{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.ladder{display:flex;align-items:center;gap:3px;margin-top:6px}
+.ladder i{flex:1;height:22px;border-radius:5px;background:var(--sunken);display:grid;place-items:center;font-style:normal;font-family:var(--f-num);font-size:11px;color:var(--muted)}
+.ladder i.w{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.ladder i.c{background:var(--crit);color:var(--on-crit);font-weight:700}
+.queue .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--hair)}
+.queue .row:first-child{border-top:none}
+.queue .row .d{font-size:12.5px;color:var(--ink2)}
+.queue .row .d b{font-family:var(--f-num)}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--sunken);border-radius:9px;padding:2px}
+.seg button{border:none;background:none;border-radius:7px;padding:4px 10px;min-height:32px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:13px}
+.hist li:first-child{border-top:none}
+.hist time{font-family:var(--f-num);color:var(--muted)}
+
+/* units */
+.ua{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 60px 70px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--hair);cursor:pointer}
+.ua:first-child{border-top:none}
+.ua:hover{background:var(--sunken)}
+.ua b{display:block}
+.ua small{color:var(--muted);font-size:12px}
+.ua .bar{height:10px;border-radius:99px;background:var(--sunken);position:relative}
+.ua .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--accent)}
+.ua .bar i.low{background:var(--warn)}
+.ua .bar em{position:absolute;left:80%;top:-4px;bottom:-4px;width:1.5px;background:var(--ink2);opacity:.6}
+.ua .pt{font-family:var(--f-num);font-weight:700;text-align:right}
+.ua .n{font-size:12.5px;color:var(--ink2);text-align:right}
+.ua.sel{background:var(--accent-soft);border-radius:10px}
+
+/* inbox */
+.msg{padding:12px 0;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:6px}
+.msg:first-child{border-top:none;padding-top:0}
+.msg .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.msg .top b{font-weight:700}
+.msg .top time{font-family:var(--f-num);font-size:12px;color:var(--muted)}
+.msg p{font-size:13px;color:var(--ink2)}
+.q3{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 8px;font-size:13px}
+.q3 span:nth-child(odd){font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.reply{display:flex;gap:8px}
+.reply input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps div{display:flex;gap:8px;align-items:center;font-size:13px}
+.steps i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px}
+.steps .ok i{background:var(--good);border-color:var(--good);color:var(--on-crit)}
+.steps .ok{color:var(--ink2)}
+
+/* flow */
+.lanes{display:grid;grid-template-columns:120px repeat(4,minmax(0,1fr));gap:1px;background:var(--hair);border-radius:14px;overflow:hidden;min-width:820px}
+.lanes>div{background:var(--surface);padding:12px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+.lanes .lh{background:var(--sunken);font-weight:700;color:var(--ink);font-size:13px}
+.lanes .lh small{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+.lanes .who{background:var(--sunken);font-weight:700;color:var(--ink);display:flex;flex-direction:column;justify-content:center}
+.lanes .who small{font-weight:500;color:var(--muted);font-size:11.5px}
+.lanes ul{margin:0;padding-left:16px}
+.lanes li+li{margin-top:3px}
+.lanes time{font-family:var(--f-num);font-weight:600;color:var(--ink)}
+.lanes .t{background:var(--accent-soft)}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;min-width:820px}
+.node{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:12.5px;color:var(--ink2);position:relative}
+.node b{display:block;color:var(--ink);font-size:13px}
+.node.src{background:var(--sunken)}
+.node.out{border-color:var(--accent);background:var(--accent-soft)}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);color:var(--muted);font-weight:700}
+.time3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.time3 div{background:var(--sunken);border-radius:12px;padding:12px}
+.time3 b{display:block;font-family:var(--f-num);font-size:22px;color:var(--brand)}
+.time3 small{font-size:12px;color:var(--ink2)}
+
+/* drawer + modal */
+.scrim{position:fixed;inset:0;background:rgba(10,15,25,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(460px,100%);background:var(--bg);z-index:41;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:18px max(18px,env(safe-area-inset-right,0px)) 24px 18px;display:flex;flex-direction:column;gap:14px}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dh h2{font-size:22px}
+.dh small{color:var(--muted);font-family:var(--f-num)}
+.x{border:none;background:var(--surface);width:34px;height:34px;border-radius:50%;font-size:18px;color:var(--muted);box-shadow:var(--sh)}
+.m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m3 div{background:var(--surface);border-radius:12px;padding:10px;box-shadow:var(--sh)}
+.m3 .k{font-size:11.5px;color:var(--muted);font-weight:700}
+.m3 .v{font-family:var(--f-num);font-size:20px;font-weight:700;color:var(--brand)}
+.memo{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;background:var(--accent-soft);border-radius:12px;padding:12px;font-family:var(--f-char);font-size:14px;color:var(--brand);line-height:1.7}
+.memo small{display:block;font-family:var(--f-ja);font-size:11.5px;color:var(--muted)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:min(520px,calc(100% - 32px));background:var(--surface);border-radius:18px;z-index:43;padding:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.2s;display:flex;flex-direction:column;gap:12px}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal textarea{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font:inherit;min-height:120px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--brand);color:var(--surface);padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.cav svg{width:100%;height:auto;display:block}
+.eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mq{display:flex;flex-direction:column;gap:10px}
+.mq .eq{background:var(--sunken);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.mq .eq div{display:flex;justify-content:space-between;gap:12px}
+.mq .eq div span:last-child{white-space:nowrap}
+.mq .eq .t{font-weight:700;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.mq p{font-size:13px;color:var(--ink2)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}
+  .rail{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}
+  .brand,.railnote{display:none}
+  .nav{white-space:nowrap;flex:none}
+  .grid2,.grid2e{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rules{grid-template-columns:minmax(0,1fr)}
+  .queue .row{grid-template-columns:minmax(0,1fr)}
+  .ua{grid-template-columns:minmax(0,1fr) 54px;}
+  .ua .bar,.ua .n{display:none}
+  .time3{grid-template-columns:minmax(0,1fr)}
+  .filters input{margin-left:0;width:100%}
+}
+
+/* 保護者の連携 */
+.lk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lk3>div{background:var(--surface);border-radius:12px;padding:12px 16px;box-shadow:var(--sh);display:flex;flex-direction:column}
+.lk3 span{font-size:12px;color:var(--ink2);font-weight:700}
+.lk3 b{font-size:26px;line-height:1.3}.lk3 b small{font-size:13px;color:var(--ink2);font-family:var(--f-ja)}
+.lk3 b.ng{color:var(--warn)}
+.ngt{color:var(--warn);font-weight:700;font-size:13px}
+.lnk{border:none;background:none;color:var(--ink2);font-size:12.5px;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+tr .acts.q{opacity:.55}tr:hover .acts.q,.acts.q:focus-within{opacity:1}
+.mut{color:var(--muted);font-size:12.5px}
+.gr2{display:flex;gap:8px;align-items:baseline}.gr2 small{color:var(--muted);font-size:12px}
+.acts{display:inline-flex;gap:8px}
+.play,.flow2{margin:0;padding:0 0 0 1.4em;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.75}
+.play b,.flow2 b{display:block}
+.play span,.flow2 span{color:var(--ink2);font-size:13px}
+.lknote{margin-top:12px;font-size:12.5px;color:var(--ink2);background:var(--sunken);border-radius:8px;padding:8px 12px;line-height:1.75}
+@media (max-width:820px){.lk3{grid-template-columns:1fr}}
+/* 角丸・札の形を整える */
+.card{border-radius:12px}
+.pill{border-radius:4px}
+.btn{border-radius:8px}
+.nav{border-radius:8px}
+.nav .cnt{border-radius:4px}
+</style>
+
+<div class="app">
+  <aside class="rail" aria-label="メニュー">
+    <div class="brand"><b>THINKING</b><small>管理画面・てった</small></div>
+    <button class="nav on" type="button" data-v="today"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>今日<span class="cnt" id="cntToday"></span></button>
+    <button class="nav" type="button" data-v="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>生徒一覧</button>
+    <button class="nav" type="button" data-v="money"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10.5h19M6.5 15h4"/></svg>お金<span class="cnt" id="cntMoney"></span></button>
+    <button class="nav" type="button" data-v="alerts"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>アラート<span class="cnt" id="cntAlert"></span></button>
+    <button class="nav" type="button" data-v="units"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>単元分析</button>
+    <button class="nav" type="button" data-v="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg>質問とつまずき</button>
+    <button class="nav" type="button" data-v="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>保護者の連携<span class="cnt" id="cntLink"></span></button>
+    <button class="nav" type="button" data-v="inbox"><svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg>連絡<span class="cnt" id="cntInbox"></span></button>
+    <button class="nav" type="button" data-v="flow"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></svg>運用の流れ</button>
+    <div class="railnote"><b>サンプル</b>2/10（水）・セット3の想定。生徒・数字はすべてダミーです。送信ボタンは実際には何も送りません。</div>
+  </aside>
+
+  <main class="main">
+    <!-- TODAY -->
+    <section class="view on" id="v-today">
+      <div class="head"><div><div class="sub">2月10日（水）・セット3・日曜判定まで あと4日</div><h1>おはようございます、てったさん</h1></div><span class="pill p-info">自動処理はすべて正常（最終 6:00）</span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <section class="card">
+          <h2>今日やること<small>目安 合計 <span id="todoMin" class="num"></span> 分</small></h2>
+          <ul class="todo" id="tTodo"></ul>
+        </section>
+        <section class="card">
+          <h2>シンクが自動でやったこと<small>昨夜〜今朝</small></h2>
+          <div class="auto">
+            <div><time>22:10</time><span>自習室の退室者 9人に「今日やったのはどれ？」を送信。<span class="ok">7人がチェック</span></span></div>
+            <div><time>23:30</time><span>Zoomの入退室を取り込み。照合できなかった名前 0件</span></div>
+            <div><time>4:00</time><span>自習室を一度終了してリセット</span></div>
+            <div><time>6:00</time><span>全員分の置き手紙と今日のやることを作成（14人）</span></div>
+            <div><time>6:00</time><span>80%未満の単元を、3日後の復習として 9人のやることに追加</span></div>
+            <div><time>21:30</time><span>（今夜の予定）週80%ペース不足の 6人に声かけ</span></div>
+          </div>
+        </section>
+      </div>
+      <section class="card">
+        <h2>要注意の生徒<small>理由が重い順・クリックで詳細</small></h2>
+        <div class="tw"><table><thead><tr><th>生徒</th><th>理由</th><th>今週の達成</th><th class="r">ペース</th><th>最終ログ</th><th>保護者アラート</th><th></th></tr></thead><tbody id="watch"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="view" id="v-students">
+      <div class="head"><div><div class="sub">在籍 14人・今週はセット3</div><h1>生徒一覧</h1></div></div>
+      <div class="filters" id="filters"><input id="q" type="search" placeholder="名前・番号で検索" aria-label="検索"></div>
+      <section class="card">
+        <div class="tw"><table><thead><tr><th>生徒</th><th>コース</th><th>今週の達成</th><th class="r">連続クリア週</th><th class="r">自習室（今週）</th><th class="r">小テスト</th><th class="r">攻略</th><th>保護者アラート</th><th>状態</th></tr></thead><tbody id="list"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- MONEY -->
+    <section class="view" id="v-money">
+      <div class="head"><div><div class="sub">金額は税込・計算は申込フォームと同じ式</div><h1>お金</h1></div><span class="pill p-info">Stripeと銀行の入金を毎朝 6:00 に照合</span></div>
+      <div class="kpis k4" id="mKpi"></div>
+      <section class="card">
+        <h2>確認が必要なもの<small>上から順に</small></h2>
+        <div class="tw"><table><thead><tr><th>生徒</th><th>プラン</th><th>払い方</th><th>期間</th><th>状態</th><th>次の動き</th><th></th></tr></thead><tbody id="mNeed"></tbody></table></div>
+      </section>
+      <div class="grid2">
+        <section class="card">
+          <h2>やめる申し出と返金<small>10日までの申し出はその月の末で終了</small></h2>
+          <div id="mQuit"></div>
+        </section>
+        <section class="card">
+          <h2>来年度の請求<small>2月1日に自動で発行</small></h2>
+          <div id="mRenew"></div>
+        </section>
+      </div>
+      <section class="card">
+        <h2>全員の支払い<small id="mMix"></small></h2>
+        <div class="tw"><table><thead><tr><th>生徒</th><th>プラン</th><th>払い方</th><th>期間</th><th>状態</th><th>次の動き</th></tr></thead><tbody id="mAll"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="view" id="v-alerts">
+      <div class="head"><div><div class="sub">基準は塾のルールのまま。数字は設定で変えられます</div><h1>アラート</h1></div></div>
+      <div class="rules">
+        <div class="rule"><span class="k">やることリスト達成率</span><span class="v">80%<small> 未満で</small></span><p>保護者へ。日曜 23:59 に判定して通達</p><span class="pill p-crit" style="align-self:flex-start">回数に入る</span></div>
+        <div class="rule"><span class="k">Boost参加</span><span class="v">100%<small> 未満で</small></span><p>保護者へ。テスト日 20:00 までのフォーム連絡（欠席・途中退室）は対象外</p><span class="pill p-crit" style="align-self:flex-start">回数に入る</span></div>
+        <div class="rule"><span class="k">初回ガイダンス</span><span class="v">100%<small> 未満で</small></span><p>保護者へ。入塾前週の土曜までに終わっていなければ</p><span class="pill p-crit" style="align-self:flex-start">回数に入る</span></div>
+        <div class="rule"><span class="k">小テスト</span><span class="v">80%<small> 未満で</small></span><p>生徒へ補講の案内。単元は自動で復習に戻る</p><span class="pill p-mute" style="align-self:flex-start">回数に入らない</span></div>
+      </div>
+      <section class="card">
+        <h2>保護者アラートの累計<small>9回で最終警告・10回で退塾</small></h2>
+        <div class="ladder" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i class="w">7</i><i class="w">8</i><i class="c">9 最終警告</i><i class="c">10 退塾</i></div>
+      </section>
+      <div class="grid2">
+        <section class="card queue">
+          <h2>今週日曜の送信予定<small>今のペースのまま日曜を迎えた場合</small></h2>
+          <div id="queue"></div>
+        </section>
+        <section class="card">
+          <h2>最近の送信履歴</h2>
+          <ul class="hist" id="hist"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- UNITS -->
+    <section class="view" id="v-units">
+      <div class="head"><div><div class="sub">セット2（2/7）の小テスト・全生徒</div><h1>単元分析</h1></div><span class="pill p-warn">補講 2/11（木）20:00</span></div>
+      <div class="grid2">
+        <section class="card">
+          <h2>みんなが落とした単元<small>平均正答率が低い順・縦線は80%</small></h2>
+          <div id="ua"></div>
+        </section>
+        <section class="card">
+          <h2 id="uaTitle">単元を選ぶと、80%未満の生徒が出ます</h2>
+          <div id="uaDetail" style="display:flex;flex-direction:column;gap:10px"><p style="color:var(--muted);font-size:13px">左の一覧から単元を選んでください。</p></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- AI QUESTIONS -->
+    <section class="view" id="v-ai">
+      <div class="head"><div><div class="sub">シンクのAI解説・添削・問題集の記録（2月）</div><h1>質問とつまずき</h1></div><button class="btn ghost" type="button" id="aiReport">保護者向けレポートを見る</button></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">今月の質問</div><div class="v num">214<small> 件</small></div><div class="s">添削 38・問題集 96回</div></div>
+        <div class="kpi"><div class="k">ヒントの段階で解決</div><div class="v num">81<small> %</small></div><div class="s">先月は 64%</div></div>
+        <div class="kpi"><div class="k">答えが割れて解き直し</div><div class="v num">11<small> 件</small></div><div class="s">9件は自動で決着・2件は生徒の解答で解説</div></div>
+        <div class="kpi"><div class="k">同じ問題の解説を使い回し</div><div class="v num">38<small> %</small></div><div class="s">そのぶんAIの費用が減る</div></div>
+        <div class="kpi"><div class="k">1人1日の上限</div><div class="v num">20<small> 回</small></div><div class="s">上限に達した生徒 0人</div></div>
+      </div>
+      <section class="card">
+        <h2>答えが割れた問題<small>シンクが自分で解き直して決着。先生の作業はありません（記録として見るだけ）</small></h2>
+        <div id="aiQueue"></div>
+      </section>
+      <div class="grid2">
+        <section class="card"><h2>よく聞かれる単元<small>質問の多い順</small></h2><div id="aiUnits"></div></section>
+        <section class="card"><h2>つまずきの種類<small>全生徒・シンクが質問ごとに分類</small></h2><div id="aiKinds"></div></section>
+      </div>
+      <section class="card">
+        <h2>生徒ごとの質問のくせ<small>行を押すと詳細</small></h2>
+        <div class="tw"><table><thead><tr><th>生徒</th><th class="r">質問</th><th>多いつまずき</th><th>ヒントで解決</th><th class="r">添削</th><th>シンクのメモ</th></tr></thead><tbody id="aiStu"></tbody></table></div>
+      </section>
+    </section>
+
+    <!-- INBOX -->
+    <section class="view" id="v-link">
+      <div class="head"><div><div class="sub">だれがやっても同じ結果になるように、ボタンは3つだけ</div><h1>保護者の連携</h1></div></div>
+      <div class="lk3" id="lkSum"></div>
+      <section class="card">
+        <h2>生徒ごとの連携<small>まだの人を上に</small></h2>
+        <div class="tw"><table><thead><tr><th>生徒</th><th>生徒のLINE</th><th>保護者</th><th>状態</th><th>最後に見た</th><th></th></tr></thead><tbody id="lkRows"></tbody></table></div>
+      </section>
+      <div class="grid2">
+        <section class="card">
+          <h2>困った時はこの3つだけ</h2>
+          <ol class="play">
+            <li><b>保護者が「まだ」</b><span>「招待を送る」を押す。招待は生徒のLINEに届き、生徒が保護者に転送する。保護者は申し込み時の電話番号の下4桁で本人確認するので、生徒が自分で登録することはできない。</span></li>
+            <li><b>機種変更・LINEを作り直した</b><span>同じく「招待を送る」。新しいLINEで登録されると、古い方は自動で外れる。もう一人の保護者がいれば、保護者ページから招待してもらってもよい。</span></li>
+            <li><b>保護者を外したい（離婚・連絡先の変更など）</b><span>「外す」を押す。外した記録は残る。理由は入力しなくてよい。</span></li>
+          </ol>
+          <p class="lknote">スタッフがLINEのIDや電話番号を手で入力・コピーすることはありません。番号の照合も、期限切れの招待の片づけも、すべて自動です。</p>
+        </section>
+        <section class="card">
+          <h2>つながり方<small>入塾から</small></h2>
+          <ol class="flow2">
+            <li><b>保護者か生徒が入塾申し込み</b><span>王様LINEで届いた申込リンクから。開いた時点で塾生LINEに友だち追加され、その人のLINEが自動で連携される</span></li>
+            <li><b>もう一人を招待</b><span>申込の最後に、LINEの友だちを選んで招待を送る。開くと同じ生徒につながる</span></li>
+            <li><b>2人目の保護者</b><span>保護者ページから招待（7日・1回だけ）。最大3人</span></li>
+            <li><b>毎日の入り口は1つ</b><span>リッチメニューは全員同じ「マイページ」。開いた人が生徒か保護者かを見て、ポータルか保護者ページを出し分ける</span></li>
+            <li><b>退塾</b><span>状態を「退塾」にすると、保護者ページは90日だけ見られて、その後は自動で閉じる</span></li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="v-inbox">
+      <div class="head"><div><div class="sub">保護者のフォームと、生徒の質問</div><h1>連絡・質問</h1></div></div>
+      <div>
+        <section class="card"><h2>Boostの欠席・途中退室の連絡<small>テスト日 20:00 締切</small></h2><div id="boost"></div></section>
+        
+      </div>
+      <section class="card">
+        <h2>初回ガイダンスの進み具合<small>入塾前週の土曜までに100%</small></h2>
+        <div class="grid2e" style="gap:12px;align-items:start">
+          <div><b style="font-size:15px">こはく</b> <small class="num" style="color:var(--muted)">T1051・高3文系・2/16 入塾</small><p style="font-size:12.5px;color:var(--ink2);margin-top:4px">締切 2/13（土）まで あと3日。未完了のまま締切を過ぎると、保護者アラートが自動で下書きされます。</p></div>
+          <div class="steps" id="steps"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- FLOW -->
+    <section class="view" id="v-flow">
+      <div class="head"><div><div class="sub">何が自動で、先生は何をするか</div><h1>運用の流れ</h1></div></div>
+      <section class="card">
+        <h2>先生がかける時間の目安</h2>
+        <div class="time3"><div><b>5分 / 日</b><small>朝に「今日」の画面を見て、要注意の生徒に声をかける</small></div><div><b>15分 / 週</b><small>日曜の夜、保護者アラートの送信予定を確認して送る</small></div><div><b>0分</b><small>質問の解説と添削はシンクだけで完結。答えが割れた時も、シンクが解き直して決める</small></div></div>
+      </section>
+      <section class="card">
+        <h2>1週間の回り方</h2>
+        <div class="tw"><div class="lanes">
+          <div class="lh"></div>
+          <div class="lh">毎日<small>月〜土</small></div>
+          <div class="lh">水・金</div>
+          <div class="lh">日曜<small>小テスト・週の判定</small></div>
+          <div class="lh">月1回</div>
+          <div class="who">自動<small>GAS・Zoom・シンク</small></div>
+          <div><ul><li><time>6:00</time> 置き手紙と今日のやること（選択科目だけ・復習つき）</li><li><time>19:50</time> 生徒ごとの時間に声かけLINE</li><li><time>20:45</time> 自習室の締め切り前LINE</li><li>入退室はZoomからその場で記録</li><li>退室したら「やったのはどれ？」</li><li><time>4:00</time> 自習室リセット</li></ul></div>
+          <div><ul><li><time>21:30</time> 週80%のペース不足の生徒に声かけ</li><li>補講の前日に、対象者へ範囲の案内</li></ul></div>
+          <div><ul><li>小テスト結果の取り込み</li><li>80%未満 → 補講の案内と、単元の復習予定（3日後・1週間後・1か月後）</li><li><time>23:59</time> 週の判定 → 保護者アラートの下書き</li><li><time>21:00</time> 保護者への週報（良いことだけ）</li></ul></div>
+          <div><ul><li>トリセツの書き直し</li><li>保護者への振り返りレター</li><li>リーグの昇格・降格</li></ul></div>
+          <div class="who">先生<small>てった</small></div>
+          <div class="t"><ul><li>朝5分「今日」の画面を確認</li><li>要注意の生徒に一言（下書きはシンク）</li></ul></div>
+          <div class="t"><ul><li>補講</li></ul></div>
+          <div class="t"><ul><li>アラート送信予定を確認して送信</li><li>9回目（最終警告）・10回目は電話か面談で</li></ul></div>
+          <div class="t"><ul><li>アラートの多い生徒と面談</li><li>みんなが落とす単元の教え方を見直す</li></ul></div>
+        </div></div>
+      </section>
+      <section class="card">
+        <h2>データの流れ<small>重くしないため、日割りシートは週1回だけ読む</small></h2>
+        <div class="tw"><div class="pipe">
+          <div class="node src"><b>日割りシート</b>コースごとのセット・科目・範囲</div>
+          <div class="node"><b>週1回の変換（GAS）</b>次の週の分だけ、軽いデータにする</div>
+          <div class="node"><b>生徒ポータル</b>選んだ科目だけ表示・チェック</div>
+          <div class="node"><b>生徒の記録（シート）</b>チェック・自習室・テスト・会話</div>
+          <div class="node out"><b>この管理画面・LINE</b>判定、下書き、送信</div>
+        </div></div>
+        <div class="tw" style="margin-top:10px"><div class="pipe">
+          <div class="node src"><b>Zoom（24時間）</b>生徒ごとの専用リンクで入室</div>
+          <div class="node"><b>入退室の通知</b>Netlifyで受け取る</div>
+          <div class="node"><b>自習室ログ</b>入室・退室・合計時間</div>
+          <div class="node"><b>シンク</b>声かけ・置き手紙・リーグ</div>
+          <div class="node out"><b>LINE（GAS）</b>Lステップと並べて使う</div>
+        </div></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="生徒の詳細"></aside>
+<section class="modal" id="modal" aria-label="LINEを送る">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="mTitle" style="font-size:16px">LINEを送る</b><button class="x" type="button" data-close>×</button></div>
+  <div class="memo" style="font-family:var(--f-ja);font-size:12.5px;color:var(--ink2)"><span class="cav" id="mAv"></span><span>シンクが記録から下書きしました。そのまま送るか、直してから送ってください。</span></div>
+  <textarea id="mText" aria-label="メッセージ"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>やめる</button><button class="btn" type="button" id="mSend">送信する</button></div>
+</section>
+<section class="modal" id="rep" aria-label="保護者向けレポート">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">保護者向け月次レポート（ゆうき・2月）</b><button class="x" type="button" data-close>×</button></div>
+  <div class="memo" style="font-family:var(--f-ja);font-size:13.5px;color:var(--ink);line-height:1.8"><span class="cav" id="repAv"></span><span>今月は23回、分からない問題をシンクに質問しました。そのうち8割以上を、答えを見る前のヒントの段階で自分で解いています（先月は6割）。<br><br>英作文の添削は4回。時制のそろえ方が上達してきました。関係詞の「前置詞＋関係詞」は、問題集で集中して練習中です。<br><br>質問が多い時間は21時台です。ご家庭でも「今日は何を質問した？」と一言かけていただけると、振り返りになります。</span></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" data-close>閉じる</button><button class="btn" type="button" id="repSend">保護者にLINEで送る</button></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* character (same as the portal) */
+const face=m=>({normal:'<g class="eyes"><circle cx="40" cy="47" r="4.2" fill="var(--eye)"/><circle cx="60" cy="47" r="4.2" fill="var(--eye)"/></g><path d="M45 57 Q50 61 55 57" stroke="var(--eye)" stroke-width="2.4" fill="none" stroke-linecap="round"/>',think:'<g class="eyes"><circle cx="43" cy="44" r="3.6" fill="var(--eye)"/><circle cx="63" cy="44" r="3.6" fill="var(--eye)"/></g><path d="M47 59 H54" stroke="var(--eye)" stroke-width="2.4" stroke-linecap="round"/>'}[m]);
+const charSVG=(m='normal')=>'<svg viewBox="0 0 100 90" aria-hidden="true"><line x1="50" y1="18" x2="50" y2="9" stroke="var(--char)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="7" r="4.5" fill="'+(m==='think'?'var(--bulb)':'var(--laptop)')+'"/><rect x="16" y="18" width="68" height="64" rx="30" fill="var(--char)"/><rect x="25" y="31" width="50" height="36" rx="17" fill="var(--face)"/>'+face(m)+'<rect x="30" y="78" width="14" height="8" rx="4" fill="var(--char)"/><rect x="56" y="78" width="14" height="8" rx="4" fill="var(--char)"/></svg>';
+
+/* ===== dummy students (the real data comes from the student sheet) ===== */
+const S=[
+ {id:'T1036',n:'ゆい',c:'高2',wk:18,pace:38,st:0,room:0,lr:'9日前',mini:62.5,clear:'5/12',al:9,last:'5日前',f:['final','pace','makeup','room'],memo:'1月から急に失速。保護者面談で家庭の事情ありと共有済み。夜にLINEを読んでいない。'},
+ {id:'T1019',n:'たくみ',c:'高3理系',wk:22,pace:44,st:0,room:1.5,lr:'4日前',mini:68.0,clear:'7/16',al:8,last:'3日前',f:['near','pace','makeup','room'],memo:'部活引退後に生活リズムが崩れている。夜型。数学は好きで、数学の話からなら乗ってくる。'},
+ {id:'T1051',n:'こはく',c:'高3文系',wk:0,pace:0,st:0,room:0,lr:'—',mini:null,clear:'—',al:0,last:'2/8 登録',f:['guide'],isNew:true,memo:'2/16 入塾。ガイダンス 3/6 まで完了。保護者のLINE登録がまだ。'},
+ {id:'T1027',n:'ひなた',c:'高3文系',wk:35,pace:66,st:3,room:7.5,lr:'昨日',mini:79.0,clear:'11/14',al:4,last:'今日 6:50',f:['pace','makeup'],memo:'朝型。部活の大会前で週末が崩れがち。2/14 のBoostは大会で欠席連絡あり。'},
+ {id:'T1023',n:'ゆうき',c:'高3文系',wk:31,pace:62,st:42,room:6.4,lr:'今日',mini:81.1,clear:'12/14',al:2,last:'今日 10:24',f:['pace'],memo:'具体的に褒めると伸びる。長文の後半で焦る。単語は朝が向いている。今週は古文法が遅れ気味。'},
+ {id:'T1040',n:'りん',c:'高2',wk:40,pace:72,st:9,room:5.0,lr:'2日前',mini:77.5,clear:'9/12',al:3,last:'昨日 21:40',f:['pace','makeup'],memo:'リーグで降格して落ち込んでいる。小さい目標の方が動ける。'},
+ {id:'T1033',n:'さき',c:'高3理系',wk:44,pace:79,st:12,room:9.0,lr:'昨日',mini:82.0,clear:'13/16',al:1,last:'昨日 22:05',f:['pace'],memo:'あと1個でペース到達。声かけ1回で戻るタイプ。'},
+ {id:'T1031',n:'けい',c:'既卒理系',wk:47,pace:81,st:21,room:12.2,lr:'昨日',mini:84.3,clear:'13/16',al:1,last:'昨日 23:10',f:[],memo:'数2Bの軌跡で質問あり。夜遅くまでやりがち。'},
+ {id:'T1044',n:'あおい',c:'高1',wk:50,pace:88,st:15,room:8.1,lr:'昨日',mini:88.0,clear:'10/10',al:0,last:'昨日 20:15',f:[],memo:'古文単語の覚え方で質問あり。'},
+ {id:'T1047',n:'いつき',c:'高1',wk:52,pace:91,st:25,room:6.0,lr:'昨日',mini:86.0,clear:'9/10',al:0,last:'昨日 19:40',f:[]},
+ {id:'T1015',n:'みお',c:'高3文系',wk:55,pace:90,st:30,room:12.9,lr:'今日',mini:95.1,clear:'14/14',al:0,last:'今日 7:55',f:[]},
+ {id:'T1008',n:'はるか',c:'高3文系',wk:58,pace:94,st:63,room:11.2,lr:'今日',mini:90.2,clear:'14/14',al:0,last:'今日 9:02',f:[],memo:'自走できている。過去問の開始を前倒ししてもよい。'},
+ {id:'T1011',n:'れん',c:'既卒文系',wk:61,pace:97,st:40,room:14.0,lr:'今日',mini:91.4,clear:'14/14',al:0,last:'今日 9:30',f:[]},
+ {id:'T1002',n:'そうた',c:'高3理系',wk:64,pace:98,st:88,room:13.5,lr:'今日',mini:93.0,clear:'16/16',al:0,last:'今日 8:40',f:[],memo:'リーグ1位の常連。数2Bを先取りしたがっている。'}
+];
+const FL={final:['最終警告済（9回）','crit'],near:['アラート8回','crit'],guide:['ガイダンス未完了','warn'],room:['自習室 3日以上なし','warn'],pace:['80%ペース不足','warn'],makeup:['補講対象','info']};
+const W={final:100,near:80,guide:60,room:40,pace:20,makeup:10};
+const weight=s=>s.f.reduce((a,k)=>a+W[k],0)+(80-s.pace)/10;
+const flagPills=s=>'<span class="flags">'+s.f.map(k=>'<span class="pill p-'+FL[k][1]+'">'+FL[k][0]+'</span>').join('')+'</span>';
+const mbar=(v,p)=>'<span class="mbar'+(p!=null&&p<80?' low':'')+'"><span class="b"><u style="left:0;width:'+(p||0)+'%"></u><i style="width:'+v+'%"></i><em></em></span><span>'+v+'%</span></span>';
+const alc=n=>'<span class="alc'+(n>=8?' crit':'')+'"><span class="dots">'+Array.from({length:10},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'+n+'/10</span>';
+const who=s=>'<span class="who"><b>'+esc(s.n)+(s.isNew?' <span class="pill p-info">新入生</span>':'')+'</b><small>'+s.id+'</small></span>';
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ===== today ===== */
+const watch=S.filter(s=>s.f.length&&!(s.f.length===1&&s.f[0]==='makeup')).sort((a,b)=>weight(b)-weight(a));
+function renderToday(){
+  const onPace=S.filter(s=>!s.isNew&&s.pace>=80).length,active=S.filter(s=>!s.isNew).length;
+  const q=S.filter(s=>!s.isNew&&s.pace<80).length;
+  $('#kpis').innerHTML=[
+    ['在籍','14<small> 人</small>','うち新入生 1人'],
+    ['80%ペースに乗っている',onPace+'<small> / '+active+'</small>','残りは今夜シンクが声かけ'],
+    ['いま自習室',12+'<small> 人</small>','今週の合計 128時間'],
+    ['日曜の保護者連絡（予定）',q+'<small> 件</small>','このままのペースの場合',1],
+    ['補講対象（2/11）','6<small> 人</small>','古文法・英文法が中心']
+  ].map(k=>'<div class="kpi'+(k[3]?' alert':'')+'"><div class="k">'+k[0]+'</div><div class="v num">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  const T=[
+    ['ゆい・たくみに電話か面談の連絡','次の保護者連絡で ゆい は10回目（退塾ライン）、たくみ は9回目（最終警告）',10],
+    ['こはくの保護者にLINE登録のお願い','ガイダンス 3/6。締切は 2/13（土）',2],
+    ['Boostの連絡 1件を判断','りん：締切（20:00）を過ぎてからの欠席連絡',1],
+    ['補講の範囲を確認','2/11（木）古文法「用言｜動詞」・英文法「仮定法〜動名詞」',3]
+  ];
+  $('#todoMin').textContent=T.reduce((a,t)=>a+t[2],0);
+  $('#tTodo').innerHTML=T.map((t,i)=>'<li><input type="checkbox" id="tt'+i+'" aria-label="'+esc(t[0])+'"><span><b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small></span><span class="min">'+t[2]+'分</span></li>').join('');
+  $$('#tTodo input').forEach(c=>c.onchange=()=>c.closest('li').classList.toggle('done',c.checked));
+  $('#watch').innerHTML=watch.map(s=>'<tr data-id="'+s.id+'"><td>'+who(s)+'</td><td>'+flagPills(s)+'</td><td>'+(s.isNew?'<span class="pill p-mute">開始前</span>':mbar(s.wk,s.pace))+'</td><td class="r num">'+(s.isNew?'—':s.pace+'%')+'</td><td class="num" style="white-space:nowrap">'+esc(s.last)+'</td><td>'+alc(s.al)+'</td><td><button class="btn ghost" type="button" data-line="'+s.id+'">LINE</button></td></tr>').join('');
+  $('#cntToday').textContent=watch.length;
+}
+
+/* ===== students ===== */
+let filt='all';
+const FILTERS=[['all','全員'],['watch','要注意'],['pace','ペース不足'],['makeup','補講対象'],['new','新入生']];
+function renderList(){
+  const q=($('#q').value||'').trim();
+  let rows=S.filter(s=>filt==='all'||(filt==='watch'&&watch.includes(s))||(filt==='new'&&s.isNew)||s.f.includes(filt));
+  if(q)rows=rows.filter(s=>s.n.includes(q)||s.id.toLowerCase().includes(q.toLowerCase()));
+  $('#list').innerHTML=rows.map(s=>'<tr data-id="'+s.id+'"><td>'+who(s)+'</td><td>'+esc(s.c)+'</td><td>'+(s.isNew?'<span class="pill p-mute">開始前</span>':mbar(s.wk,s.pace))+'</td><td class="r num">'+Math.round(s.st/6)+'週</td><td class="r num">'+s.room.toFixed(1)+'h</td><td class="r num">'+(s.mini==null?'—':s.mini.toFixed(1)+'%')+'</td><td class="r num">'+s.clear+'</td><td>'+alc(s.al)+'</td><td>'+(s.f.length?flagPills(s):'<span class="pill p-good">順調</span>')+'</td></tr>').join('')||'<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:24px">該当する生徒はいません</td></tr>';
+}
+$('#filters').insertAdjacentHTML('afterbegin',FILTERS.map(f=>'<button type="button" data-f="'+f[0]+'" class="'+(f[0]==='all'?'on':'')+'">'+f[1]+'</button>').join(''));
+$$('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;$$('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderList()});
+$('#q').addEventListener('input',renderList);
+
+/* ===== alerts ===== */
+const mode={};
+function renderAlerts(){
+  const q=S.filter(s=>!s.isNew&&s.pace<80).sort((a,b)=>b.al-a.al);
+  $('#cntAlert').textContent=q.filter(s=>s.al+1>=9).length||'';
+  $('#queue').innerHTML=q.map(s=>{const nx=s.al+1;const tag=nx>=10?'<span class="pill p-crit">10回目・退塾ライン</span>':nx===9?'<span class="pill p-crit">9回目・最終警告</span>':'<span class="pill p-warn">'+nx+'回目</span>';
+    const m=mode[s.id]||(nx>=9?'hold':'auto');
+    return '<div class="row"><div>'+who(s)+'<div class="d">ペース <b>'+s.pace+'%</b>・シンクの声かけ 今夜21:30</div></div><div>'+tag+'<div class="d" style="margin-top:4px">'+(nx>=9?'先生が電話・面談してから送る':'日曜 23:59 に下書き → 確認して送信')+'</div></div><div class="seg" role="group" aria-label="送り方"><button type="button" data-m="auto" data-sid="'+s.id+'" class="'+(m==='auto'?'on':'')+'">確認して送る</button><button type="button" data-m="hold" data-sid="'+s.id+'" class="'+(m==='hold'?'on':'')+'">保留</button></div></div>'}).join('');
+  $$('[data-m]').forEach(b=>b.onclick=()=>{mode[b.dataset.sid]=b.dataset.m;renderAlerts();toast(b.dataset.m==='hold'?'保留にしました。日曜に自動では送られません':'日曜に下書きを作ります。送信前に確認できます')});
+  const H=[['2/7','たくみ','やることリスト 72%','8回目'],['2/7','ゆい','やることリスト 41%','9回目・最終警告'],['2/7','ひなた','やることリスト 76%','4回目'],['2/5','りん','Boost 無断欠席','3回目'],['2/1','たくみ','Boost 無断の途中退室','7回目'],['1/31','ゆい','やることリスト 55%','8回目']];
+  $('#hist').innerHTML=H.map(h=>'<li><time>'+h[0]+'</time><span><b>'+h[1]+'</b>　'+h[2]+'</span><span class="pill '+(/9回|10回/.test(h[3])?'p-crit':'p-warn')+'">'+h[3]+'</span></li>').join('');
+}
+
+/* ===== units ===== */
+const UA=[['古文法','用言｜動詞',71,6,11,['ゆい','たくみ','ゆうき','りん','ひなた','けい']],['数学2B','複素数〜高次方程式',73,3,5,['たくみ','さき','けい']],['英文法','仮定法・不定詞・動名詞',76,5,13,['ゆい','たくみ','ゆうき','りん','ひなた']],['古文単語','必修 26〜50',80,4,11,['ゆい','りん','ひなた','あおい']],['世界史','ヘレニズム〜ササン朝',81,2,6,['ゆい','ひなた']],['日本史','ヤマト政権〜飛鳥文化',83,3,9,['ゆい','たくみ','りん']],['現代文キーワード','評論語句（一般）',85,2,11,['ゆい','たくみ']],['英単語','標準 101〜200',89,1,13,['ゆい']]];
+let uaSel=-1;
+function renderUnits(){
+  $('#ua').innerHTML=UA.map((u,i)=>'<div class="ua'+(i===uaSel?' sel':'')+'" data-u="'+i+'" tabindex="0" role="button"><span><b>'+esc(u[0])+'</b><small>'+esc(u[1])+'</small></span><span class="bar"><i class="'+(u[2]<80?'low':'')+'" style="width:'+u[2]+'%"></i><em></em></span><span class="pt">'+u[2]+'%</span><span class="n">80%未満 <b class="num">'+u[3]+'</b>/'+u[4]+'</span></div>').join('');
+  $$('[data-u]').forEach(e=>{const go=()=>{uaSel=+e.dataset.u;renderUnits()};e.onclick=go;e.onkeydown=k=>{if(k.key==='Enter')go()}});
+  if(uaSel<0)return;const u=UA[uaSel];
+  $('#uaTitle').innerHTML=esc(u[0])+'「'+esc(u[1])+'」<small>80%未満 '+u[3]+'人</small>';
+  $('#uaDetail').innerHTML='<div class="flags">'+u[5].map(n=>'<span class="pill p-warn">'+esc(n)+'</span>').join('')+'</div>'+
+    '<p style="font-size:13px;color:var(--ink2)">この'+u[3]+'人には、シンクが「3日後・1週間後・1か月後」の復習を自動でやることリストに入れています。再テストで80%を超えると攻略済みになります。</p>'+
+    '<p style="font-size:13px;color:var(--ink2)">受けた'+u[4]+'人中'+u[3]+'人が80%未満なので、'+(u[3]/u[4]>=.4?'<b>教え方か教材の見直し候補</b>です。補講で扱うのがおすすめです。':'個別の復習で十分な範囲です。')+'</p>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="uaLine">この'+u[3]+'人にLINE</button><button class="btn ghost" type="button" id="uaMk">補講の範囲に入れる</button></div>';
+  $('#uaLine').onclick=()=>openLine(null,u[0]+'「'+u[1]+'」の小テスト、80%に届かなかった人へ。\n2/11（木）20:00の補講で扱います。その前に、間違えた問題だけ解き直しておいてください。\n復習はやることリストに入っています。');
+  $('#uaMk').onclick=()=>toast('補講（2/11）の範囲に追加しました');
+}
+
+/* ===== inbox ===== */
+function renderInbox(){
+  const B=[['2/10 8:12','ひなた（保護者）','欠席','2/14（日）のBoost','部活の県大会のため','ok'],['2/9 21:40','さき（保護者）','途中退室','2/14（日）21:30に退室','通院のため','ok'],['2/7 20:31','りん（保護者）','欠席','2/7（日）のBoost','寝坊していました','late']];
+  $('#boost').innerHTML=B.map((b,i)=>'<div class="msg"><div class="top"><b>'+esc(b[1])+'　<span class="pill p-info">'+b[2]+'</span></b><time>'+b[0]+'</time></div><p>'+esc(b[3])+'・'+esc(b[4])+'</p>'+(b[5]==='ok'?'<span class="pill p-good" style="align-self:flex-start">締切前に受理・アラートの対象外</span>':'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="late'+i+'"><span class="pill p-crit">締切（20:00）後の連絡</span><button class="btn ghost" type="button" data-late="ok">対象外にする</button><button class="btn" type="button" data-late="count">アラートに数える</button></div>')+'</div>').join('');
+  $$('[data-late]').forEach(b=>b.onclick=()=>{b.parentElement.innerHTML='<span class="pill '+(b.dataset.late==='ok'?'p-good">対象外にしました':'p-warn">アラートに数えました（りん 4回目）')+'</span>';$('#cntInbox').textContent='';toast('判断を記録しました')});
+  const Q=[['ゆうき','2/10 7:40','長文の最後の設問で毎回落とすのを直したい','最後の段落になると焦って読み飛ばしてしまう','設問を先に読んでおけばいいのかなと思っている','設問先読みは賛成。最後の段落の前で一度区切って、段落の要点を一行メモしてから設問に戻ろう。'],['あおい','2/9 22:10','古文単語が覚えられない','覚えても次の日に忘れる','回数を増やすしかない？','回数より間隔。寝る前に見て、翌朝もう一回。3日後にテスト形式で確認しよう。'],['けい','2/9 18:02','数2Bの軌跡の解き方','どこから式を立てるか分からない','図を描くところからやり直す？','図からでOK。動く点を(X,Y)と置いて、条件をそのまま式にする練習を3問だけやろう。']];
+  $('#cntInbox').textContent=1;
+  const st=[['ガイダンス動画を見る',1],['受講科目を選ぶ',1],['自習室の専用リンクを受け取る',1],['LINE通知を確認する',0],['保護者のLINE登録',0],['初回面談',0]];
+  $('#steps').innerHTML=st.map(s=>'<div class="'+(s[1]?'ok':'')+'"><i>'+(s[1]?'✓':'')+'</i>'+s[0]+'</div>').join('')+'<button class="btn ghost" type="button" style="align-self:flex-start;margin-top:4px" id="guideLine">保護者にLINE登録のお願いを送る</button>';
+  $('#guideLine').onclick=()=>openLine(S.find(s=>s.id==='T1051'),'こはくさんの保護者さま\nTHINKINGです。2/16の入塾に向けて、保護者さま用のLINE登録をお願いします。毎週の学習の様子をお届けします。\n2/13（土）までにご登録いただけると、初回ガイダンスが完了します。');
+}
+
+/* ===== drawer ===== */
+function openStudent(id){
+  const s=S.find(x=>x.id===id);if(!s)return;
+  const days=['月','火','水','木','金','土'],vals=s.isNew?[0,0,0,0,0,0]:[100,Math.min(100,s.wk*1.6|0),Math.min(100,s.wk*1.1|0),0,0,0];
+  $('#drawer').innerHTML='<div class="dh"><div><small>'+s.id+'・'+esc(s.c)+'</small><h2>'+esc(s.n)+'</h2></div><button class="x" type="button" data-close aria-label="閉じる">×</button></div>'+
+    (s.f.length?flagPills(s):'<span class="pill p-good">順調</span>')+
+    '<div class="m3"><div><div class="k">今週の達成</div><div class="v">'+(s.isNew?'—':s.wk+'%')+'</div></div><div><div class="k">このペースだと</div><div class="v">'+(s.isNew?'—':s.pace+'%')+'</div></div><div><div class="k">保護者アラート</div><div class="v">'+s.al+'/10</div></div><div><div class="k">連続クリア週</div><div class="v">'+Math.round(s.st/6)+'週</div></div><div><div class="k">自習室（今週）</div><div class="v">'+s.room.toFixed(1)+'h</div></div><div><div class="k">単元の攻略</div><div class="v">'+s.clear+'</div></div></div>'+
+    '<section class="card"><h2>今週の日ごとの達成<small>最終ログ '+esc(s.last)+'</small></h2><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;font-size:11.5px;color:var(--muted)">'+days.map((d,i)=>'<div><div style="height:56px;background:var(--sunken);border-radius:8px;position:relative;overflow:hidden"><i style="position:absolute;left:0;right:0;bottom:0;height:'+vals[i]+'%;background:'+(i>2?'transparent':'var(--accent)')+';opacity:.85"></i></div>'+d+'</div>').join('')+'</div></section>'+
+    (s.memo?'<div class="memo"><span class="cav">'+charSVG('think')+'</span><span><small>シンクの記憶メモ（トリセツより）</small>'+esc(s.memo)+'</span></div>':'')+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-line="'+s.id+'">生徒にLINE</button><button class="btn ghost" type="button" data-line="'+s.id+'" data-parent="1">保護者にLINE</button><button class="btn ghost" type="button" id="mtg">面談を設定</button></div>';
+  $('#drawer').classList.add('on');$('#scrim').classList.add('on');
+  $('#mtg').onclick=()=>toast('面談の候補日を保護者にLINEで送りました（デモ）');
+}
+function draft(s,parent){
+  if(!s)return '';
+  if(parent){
+    if(s.al+1>=10)return s.n+'さんの保護者さま\nTHINKINGのてったです。今週の学習状況について、一度お電話でお話しさせてください。ご都合のよい時間を教えていただけますか。';
+    return s.n+'さんの保護者さま\nTHINKINGです。今週のやることリストは現在'+s.wk+'%で、日曜の目標80%に向けて少しペースを上げたいところです。ご家庭でも一言声をかけていただけると助かります。';
+  }
+  if(s.f.includes('room'))return s.n+'、最近自習室で見かけないけど元気？\n今週は'+s.wk+'%まで来てる。今日15分だけ入ってみない？\n数学の話でもいいから、困ってることあったら教えて。';
+  if(s.f.includes('guide'))return s.n+'さん、入塾前のガイダンス、あと3つです。\nLINE通知の確認だけ今日やってみてください。';
+  return s.n+'、今週いま'+s.wk+'%。80%まではあと少し。\n今日1つでも進めたら、てったまで一言ちょうだい。応援してる。';
+}
+function openLine(s,text,parent){
+  $('#mTitle').textContent=s?(parent?s.n+'さんの保護者にLINE':s.n+'にLINE'):'LINEを送る';
+  $('#mAv').innerHTML=charSVG('normal');$('#mText').value=text||draft(s,parent);
+  $('#modal').classList.add('on');$('#scrim').classList.add('on');$('#mText').focus();
+}
+$('#mSend').onclick=()=>{closeAll();toast('送信キューに入れました（デモのため実際には送られません）')};
+function closeAll(){$('#drawer').classList.remove('on');$('#modal').classList.remove('on');$('#rep').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeAll;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-close]');if(c){if(c.closest('#rep')){closeAll();return}if($('#modal').classList.contains('on')&&c.closest('#modal')){$('#modal').classList.remove('on');if(!$('#drawer').classList.contains('on'))$('#scrim').classList.remove('on')}else closeAll();return}
+  const l=e.target.closest('[data-line]');if(l){e.stopPropagation();openLine(S.find(s=>s.id===l.dataset.line),null,!!l.dataset.parent);return}
+  const tr=e.target.closest('tr[data-id]');if(tr)openStudent(tr.dataset.id);
+});
+
+/* ===== nav ===== */
+function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nav').forEach(x=>x.classList.toggle('on',x.dataset.v===v));window.scrollTo(0,0)}
+$$('.nav').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
+/* ===== AI questions ===== */
+const AQ=[
+ {who:'たくみ',id:'T1019',subj:'数学2B',unit:'軌跡',why:'',ai:'x²+y²−4x=0（円）',alt:'x²+y²−4x=0（x≠0）',res:'auto',out:'3回目のじっくり解き直しでBに決定。x=0 の点を除く解説に作り直して生徒に表示'},
+ {who:'けい',id:'T1031',subj:'数学2B',unit:'円と直線',why:'',ai:'k<−√5, √5<k',alt:'−√5<k<√5',res:'key',out:'3回とも割れたため答えを出さず、生徒が入れた問題集の解答（k<−√5, √5<k）で解説'},
+ {who:'ひなた',id:'T1027',subj:'古文法',unit:'用言｜動詞',why:'',ai:'ラ行変格活用',alt:'ラ行四段活用',res:'auto',out:'3回目の解き直しでAに決定（「あり」はラ変）。そのまま表示'}];
+function renderAI(){
+  $('#aiQueue').innerHTML=AQ.map((q,i)=>'<div class="msg"><div class="top"><b>'+esc(q.who)+'　<span class="pill p-info">'+esc(q.subj)+'・'+esc(q.unit)+'</span></b><span class="pill '+(q.res==='auto'?'p-good':'p-mute')+'">'+(q.res==='auto'?'自動で決着':'生徒の解答で解説')+'</span></div><div class="q3"><span>A</span><span>最初の答え：'+esc(q.ai)+'</span><span>B</span><span>検算の答え：'+esc(q.alt)+'</span><span>→</span><span>'+esc(q.out)+'</span></div></div>').join('');
+  const U=[['英文法','関係詞（前置詞＋関係詞）',31],['古文法','用言｜動詞',24],['数学2B','軌跡',18],['英文法','仮定法',15],['日本史','律令制度',11],['数学1A','命題と条件',9]];
+  $('#aiUnits').innerHTML=U.map(u=>'<div class="ua" style="grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 48px;cursor:default"><span><b>'+esc(u[1])+'</b><small>'+esc(u[0])+'</small></span><span class="bar"><i style="width:'+u[2]/31*100+'%"></i></span><span class="pt">'+u[2]+'</span></div>').join('');
+  const K=[['文法・公式の知識',38],['問題文の読み落とし',24],['解き方の手順',23],['計算・うっかり',15]];
+  $('#aiKinds').innerHTML=K.map(k=>'<div class="ua" style="grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 48px;cursor:default"><span><b>'+k[0]+'</b></span><span class="bar"><i style="width:'+k[1]/38*100+'%"></i></span><span class="pt">'+k[1]+'%</span></div>').join('')+'<p style="font-size:13px;color:var(--ink2);margin-top:8px">「読み落とし」は長文の最後の段落に集中しています。授業で設問の先読みを扱う候補です。</p>';
+  const ST=[['ゆうき','T1023',23,'文法の知識',82,4,'前置詞＋関係詞で4回質問。問題集で練習中'],['たくみ','T1019',31,'解き方の手順',58,0,'数学は質問が多いが、ヒント1で止まりがち'],['けい','T1031',19,'計算・うっかり',88,2,'夜遅くの質問が多い'],['ひなた','T1027',14,'問題文の読み落とし',71,3,'古文の主語の読み取りで迷う'],['みお','T1015',9,'文法の知識',94,6,'英作文の添削を毎週出している'],['ゆい','T1036',1,'—',0,0,'今月ほぼ使っていない。声かけ候補']];
+  $('#aiStu').innerHTML=ST.map(r=>'<tr data-id="'+r[1]+'"><td><span class="who"><b>'+r[0]+'</b><small>'+r[1]+'</small></span></td><td class="r num">'+r[2]+'</td><td>'+r[3]+'</td><td>'+(r[4]?'<span class="mbar'+(r[4]<70?' low':'')+'"><span class="b"><i style="width:'+r[4]+'%"></i></span><span>'+r[4]+'%</span></span>':'—')+'</td><td class="r num">'+r[5]+'</td><td style="font-size:13px;color:var(--ink2)">'+r[6]+'</td></tr>').join('');
+}
+$('#aiReport').onclick=()=>{$('#repAv').innerHTML=charSVG('normal');$('#rep').classList.add('on');$('#scrim').classList.add('on')};
+$('#repSend').onclick=()=>{$('#rep').classList.remove('on');$('#scrim').classList.remove('on');toast('送信キューに入れました（デモのため実際には送られません）')};
+
+/* ===== 保護者の連携 ===== */
+const LK={T1051:{stu:false,g:[],inv:'2/8 送信・2/15 まで'},T1040:{stu:true,g:[['母','2/1 再連携（機種変更）']],seen:'昨日'},T1019:{stu:true,g:[['父','4/3']],seen:'2週間前',warn:'保護者が2週間レポートを開いていない'},T1023:{stu:true,g:[['母','4/2'],['父','未登録']],seen:'2/7 23:10'}};
+function lkOf(x){return LK[x.id]||{stu:true,g:[[['母','父'][x.id.charCodeAt(4)%2],'4月']],seen:['昨日','2/7','今日'][x.id.charCodeAt(4)%3]}}
+function renderLink(){
+  const rows=S.map(x=>({x,l:lkOf(x)})).sort((a,b)=>(a.l.g.length?1:0)-(b.l.g.length?1:0)||(b.l.warn?1:0)-(a.l.warn?1:0));
+  const none=rows.filter(r=>!r.l.g.length).length,warn=rows.filter(r=>r.l.warn).length;
+  $('#cntLink').textContent=none||'';
+  $('#lkSum').innerHTML='<div><span>連携ずみ</span><b class="num">'+(rows.length-none)+'<small> / '+rows.length+'家庭</small></b></div><div><span>まだ</span><b class="num'+(none?' ng':'')+'">'+none+'<small> 家庭</small></b></div><div><span>2週間 開いていない</span><b class="num'+(warn?' ng':'')+'">'+warn+'<small> 家庭</small></b></div>';
+  $('#lkRows').innerHTML=rows.map(({x,l})=>{const st=!l.g.length?'<span class="pill p-warn">保護者まだ</span>':l.warn?'<span class="pill p-info">'+l.warn+'</span>':'<span class="mut">—</span>';
+    return '<tr><td>'+who(x)+'</td><td>'+(l.stu?'<span class="mut">済</span>':'<span class="ngt">まだ</span>')+'</td><td>'+(l.g.length?l.g.map(g=>'<div class="gr2"><b>'+g[0]+'</b><small>'+g[1]+'</small></div>').join(''):'<span class="mut">'+(l.inv?'招待 '+l.inv:'—')+'</span>')+'</td><td>'+st+'</td><td class="mut">'+(l.seen||'—')+'</td><td class="r">'+(l.g.length&&!l.warn?'<span class="acts q"><button class="lnk" type="button" data-inv="'+x.id+'">招待を送る</button><button class="lnk" type="button" data-un="'+x.id+'">外す</button></span>':'<span class="acts"><button class="btn" type="button" data-inv="'+x.id+'">'+(l.warn?'LINEで様子を聞く':'招待を送る')+'</button></span>')+'</td></tr>'}).join('');
+  $$('[data-inv]').forEach(b=>b.onclick=()=>{const x=S.find(y=>y.id===b.dataset.inv);toast(b.textContent.includes('様子')?x.n+'さんの保護者へ、最新のレポートの案内をLINEで送りました（サンプル）':x.n+'さんのLINEに、保護者への招待（7日・1回だけ）を送りました（サンプル）')});
+  $$('[data-un]').forEach(b=>b.onclick=()=>{const x=S.find(y=>y.id===b.dataset.un);if(confirm(x.n+'さんの保護者の連携を外しますか？外した記録は残ります。'))toast('外しました。保護者ページは今から見られません（サンプル）')});
+}
+/* お金：申込フォームと同じ計算式 */
+const PL={hi:{n:'上位',t:58850},lo:{n:'下位',t:38280}},SYS=2980,ENT={lump:33000,month:55000};
+const yen=n=>n.toLocaleString('ja-JP')+'円';
+const isExam=c=>/高3|既卒/.test(c);
+function quote(plan,c,start,pay){const [y,m,d]=start.split('-').map(Number),half=d>=16,fy=m>=4?y+1:y,e={y:fy,m:isExam(c)?2:3},rows=[];let yy=y,mm=m,first=true;
+  while(yy<e.y||(yy===e.y&&mm<=e.m)){const h=first&&half;rows.push({m:mm,t:h?PL[plan].t/2:PL[plan].t,s:h?SYS/2:SYS});first=false;mm++;if(mm>12){mm=1;yy++}}
+  const sum=rows.reduce((a,r)=>a+r.t+r.s,0);return{rows,end:e,sum,total:sum+ENT[pay],monthly:PL[plan].t+SYS}}
+const sd=iso=>{const [,m,d]=iso.split('-').map(Number);return m+'/'+d};
+/* [プラン, 払い方, 開始日, 状態, メモ] */
+const MP={T1036:['lo','month','2026-04-01','fail','2/1の請求でカードが通らず。Stripeが 2/4・2/8 に再請求済み、次は 2/12'],
+ T1019:['hi','lump','2026-07-16','paid'],T1051:['lo','lump','2027-02-16','wait','期限 2/15（月）。名義の頭「1051」'],T1027:['hi','lump','2026-04-01','paid'],
+ T1023:['hi','lump','2026-05-16','paid'],T1040:['hi','lump','2026-04-01','quit','2/9 に保護者から申し出。2/28 で終了'],T1033:['lo','month','2026-09-01','card'],
+ T1031:['hi','lump','2026-04-01','paid'],T1044:['lo','lump','2026-06-01','renew','来年度分を 2/1 に請求。期限 3/25'],T1047:['hi','month','2026-04-16','card'],
+ T1015:['lo','lump','2026-04-01','paid'],T1008:['hi','lump','2026-04-01','paid'],T1011:['lo','month','2026-04-01','card'],T1002:['hi','lump','2026-04-01','paid']};
+const MST={fail:['カードが通らない','crit',1],wait:['入金待ち（入塾）','warn',2],renew:['入金待ち（来年度）','info',3],quit:['やめる申し出','warn',4],paid:['支払い済み','good',9],card:['カード・正常','good',9]};
+function mrow(s,act){const p=MP[s.id],q=quote(p[0],s.c,p[2],p[1]),st=MST[p[3]];
+  const next={fail:'Stripeが自動で再請求中。12日も通らなければ電話',wait:yen(q.total)+' の振込を確認',renew:yen(12*q.monthly)+' の振込を確認',quit:'返金 '+yen(q.monthly)+'（3月分）',paid:q.end.m+'月末まで支払い済み',card:'次の請求 3/1 '+yen(q.monthly)}[p[3]];
+  return '<tr><td>'+who(s)+'</td><td>'+PL[p[0]].n+'</td><td style="white-space:nowrap">'+(p[1]==='lump'?'まとめ払い':'月払い・カード')+'</td><td class="num" style="white-space:nowrap">'+sd(p[2])+'〜'+(p[3]==='quit'?'2/28 で終了':q.end.m+'月末'+(isExam(s.c)?'':'・継続'))+'</td><td><span class="pill p-'+st[1]+'">'+st[0]+'</span>'+(p[4]?'<br><small style="color:var(--muted)">'+esc(p[4])+'</small>':'')+'</td><td>'+next+'</td>'+(act?'<td>'+(p[3]==='wait'||p[3]==='renew'?'<button class="btn" type="button" data-paid="'+s.id+'">入金を確認</button>':p[3]==='quit'?'<button class="btn ghost" type="button" data-show-quit>返金を見る</button>':'')+'</td>':'')+'</tr>'}
+function renderMoney(){
+  const L=S.map(s=>({s,p:MP[s.id]})),need=L.filter(x=>MST[x.p[3]][2]<9).sort((a,b)=>MST[a.p[3]][2]-MST[b.p[3]][2]);
+  const waits=L.filter(x=>x.p[3]==='wait'||x.p[3]==='renew'),wsum=waits.reduce((a,x)=>{const q=quote(x.p[0],x.s.c,x.p[2],x.p[1]);return a+(x.p[3]==='renew'?12*q.monthly:q.total)},0);
+  const cards=L.filter(x=>x.p[1]==='month'),csum=cards.reduce((a,x)=>a+quote(x.p[0],x.s.c,x.p[2],x.p[1]).monthly,0);
+  $('#mKpi').innerHTML=[['振込の入金待ち',waits.length+'<small> 件</small>',yen(wsum)],['カードが通らない',L.filter(x=>x.p[3]==='fail').length+'<small> 件</small>','Stripeが自動で再請求中',1],['やめる申し出',L.filter(x=>x.p[3]==='quit').length+'<small> 件</small>','返金 61,830円'],['3/1のカード請求',cards.length+'<small> 件</small>',yen(csum)]]
+   .map(k=>'<div class="kpi'+(k[3]?' alert':'')+'"><div class="k">'+k[0]+'</div><div class="v num">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  $('#mNeed').innerHTML=need.length?need.map(x=>mrow(x.s,1)).join(''):'<tr><td colspan="7" style="color:var(--muted)">確認が必要なものはありません</td></tr>';
+  $('#mAll').innerHTML=L.map(x=>mrow(x.s,0)).join('');
+  const hi=L.filter(x=>x.p[0]==='hi').length,lu=L.filter(x=>x.p[1]==='lump').length;
+  $('#mMix').textContent='上位 '+hi+'人・下位 '+(L.length-hi)+'人／まとめ払い '+lu+'人・月払い '+(L.length-lu)+'人';
+  const r=S.find(s=>s.id==='T1040'),rq=quote('hi',r.c,'2026-04-01','lump');
+  $('#mQuit').innerHTML='<div class="mq"><p><b>'+esc(r.n)+'</b>（'+r.id+'・上位・まとめ払い）2/9 に申し出 → 10日までなので 2/28 で終了</p><div class="eq"><div><span>支払い済み（4月〜3月）</span><span class="num">'+yen(rq.sum)+'</span></div><div><span>受講した分（4月〜2月・11か月）</span><span class="num">−'+yen(11*rq.monthly)+'</span></div><div class="t"><span>返金する額（3月分）</span><span class="num">'+yen(rq.monthly)+'</span></div></div><p>入塾金の差額は請求しません。口座は退会フォームで受け取り済み。</p><button class="btn" type="button" id="refundGo" style="align-self:flex-start">返金を記録する</button></div>';
+  const a=S.find(s=>s.id==='T1044');
+  $('#mRenew').innerHTML='<div class="mq"><div class="eq"><div><span>'+esc(a.n)+'（'+a.id+'・高1→高2・下位）</span><span class="num">'+yen(12*41260)+'</span></div><div><span>期限</span><span>3/25（木）</span></div></div><p>受験生以外のまとめ払いの人だけに出します。月払いの いつき・ゆい はそのまま続きます。3/10 までに「続けない」と申し出があれば、請求は自動で取り消します。</p><p>受験生（高3・既卒）は 2月末で卒業。カードの請求も自動で止まります。</p></div>';
+  $('#cntMoney').textContent=need.length||'';
+  $$('[data-paid]').forEach(b=>b.onclick=()=>{MP[b.dataset.paid][3]='paid';renderMoney();toast('入金を記録しました。在籍の準備に進みます')});
+  $$('[data-show-quit]').forEach(b=>b.onclick=()=>$('#mQuit').scrollIntoView({behavior:'smooth',block:'center'}));
+  const rg=$('#refundGo');if(rg)rg.onclick=()=>{rg.disabled=true;rg.textContent='記録しました';toast('返金 61,830円 を記録しました')};
+}
+renderMoney();
+renderToday();renderList();renderAlerts();renderUnits();renderInbox();renderAI();renderLink();
+})();
+</script>

@@ -1,0 +1,467 @@
+<title>THINKING 保護者ページ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=LINE+Seed+JP:wght@400;700&family=Noto+Serif+JP:wght@600;700&display=swap">
+<style>
+/* Layout: a calm reading page for parents. One column (phone first). The report is the main thing; an A4 view shows exactly what the PDF will look like. Same tokens as the student portal. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --sunken:#eef1f5; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5d6979; --line:#d5dbe3; --hair:#e6e9ef;
+  --brand:#1a2a44; --accent:#2d5bd2; --good:#17774e; --good-soft:#e3f3ec; --warn:#99520b; --warn-soft:#fbefe1; --crit:#c2372a;
+  --s-en:#2d5bd2; --s-ja:#d1503d; --s-so:#1f8a5b;
+  --f-ja:"LINE Seed JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; --f-num:"Inter","LINE Seed JP",system-ui,sans-serif; --f-doc:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1520; --surface:#171f2d; --sunken:#121927; --ink:#e8edf5; --ink2:#c2ccda; --muted:#8d99ab; --line:#2c3749; --hair:#232d3d;
+  --brand:#dbe4f3; --accent:#7ea0f0; --good:#4fbf8a; --good-soft:#15302a; --warn:#e5a052; --warn-soft:#33260f; --crit:#ef7466;
+  --s-en:#7ea0f0; --s-ja:#ee8a78; --s-so:#4fbf8a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1520; --surface:#171f2d; --sunken:#121927; --ink:#e8edf5; --ink2:#c2ccda; --muted:#8d99ab; --line:#2c3749; --hair:#232d3d;
+  --brand:#dbe4f3; --accent:#7ea0f0; --good:#4fbf8a; --good-soft:#15302a; --warn:#e5a052; --warn-soft:#33260f; --crit:#ef7466;
+  --s-en:#7ea0f0; --s-ja:#ee8a78; --s-so:#4fbf8a; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.8;letter-spacing:.04em;line-break:strict;overflow-wrap:anywhere;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.lead,.watch b{word-break:auto-phrase}
+h1,h2,h3{text-wrap:balance;font-feature-settings:"palt"}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:0}
+.wrap{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.wrap.wide{max-width:860px}
+
+/* header + tabs */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:4px 4px 0}
+.top .brand{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--brand)}
+.top h1{font-size:22px;line-height:1.4}
+.top .sub{font-size:13px;color:var(--ink2)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{border:none;background:none;border-radius:8px;padding:8px 4px;font-size:14px;font-weight:700;color:var(--muted);min-height:44px}
+.tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.tabs{background:var(--bg);border:none;border-bottom:1px solid var(--line);border-radius:0;padding:0;gap:0}
+.tabs button{border-radius:0}
+.view{display:none;flex-direction:column;gap:16px}
+.view.on{display:flex}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.seg{display:inline-grid;grid-auto-flow:column;background:var(--sunken);border-radius:8px;padding:4px;gap:4px}
+.seg button{border:none;background:none;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);min-height:40px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.note{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* report (phone view) */
+.rep{display:flex;flex-direction:column;gap:16px}
+.pg{display:flex;flex-direction:column;gap:16px}
+.cover{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.cover .kind{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--ink2)}
+.cover h2{font-family:var(--f-doc);font-size:24px;line-height:1.45;font-weight:700}
+.cover .who{font-size:13px;color:var(--ink2)}
+.verdict{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-weight:700;font-size:14px;border-radius:6px;padding:4px 12px}
+.verdict.ok{background:var(--good-soft);color:var(--good)}
+.verdict.ng{background:var(--warn-soft);color:var(--warn)}
+.verdict svg{width:16px;height:16px;stroke:currentColor;stroke-width:3;fill:none}
+.lead{font-size:15px;line-height:1.9;border-left:3px solid var(--ink);padding-left:12px}
+.k4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.k4>div{background:var(--surface);padding:12px 16px;display:flex;flex-direction:column}
+.k4 .k{font-size:12px;font-weight:700;color:var(--ink2)}
+.k4 .v{font-family:var(--f-num);font-size:30px;font-weight:700;line-height:1.25}
+.k4 .v small{font-family:var(--f-ja);font-size:13px;color:var(--ink2);margin-left:2px}
+.k4 .s{font-size:12px;color:var(--muted)}
+.k4 .s.up{color:var(--good)}.k4 .s.dn{color:var(--warn)}
+.blk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px}
+.blk h3{font-family:var(--f-doc);font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.blk h3 small{font-family:var(--f-ja);font-size:12px;font-weight:400;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
+.days .d{display:flex;flex-direction:column;align-items:center;gap:4px}
+.days .val{font-family:var(--f-num);font-size:11px;font-weight:600;color:var(--ink2);min-height:16px}
+.days .bar{width:100%;max-width:30px;height:90px;background:var(--sunken);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;position:relative}
+.days .bar i{display:block;width:100%;background:var(--good);border-radius:4px 4px 0 0}
+.days .bar i.lo{background:var(--warn)}
+.days .bar.test{background:var(--accent-soft)}
+.days .lab{font-size:12px;color:var(--muted)}
+.days .rm{font-family:var(--f-num);font-size:10px;color:var(--muted)}
+.trow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em 4em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.trow .b{height:8px;background:var(--sunken);border-radius:4px;position:relative}
+.trow .b i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ink2)}
+.trow .b i.lo{background:var(--warn)}
+.trow .b em{position:absolute;left:80%;top:-4px;bottom:-4px;width:1.5px;background:var(--ink);opacity:.5}
+.trow .v{font-family:var(--f-num);font-weight:700;text-align:right}
+.trow .dl{font-family:var(--f-num);font-size:12px;text-align:right}
+.dl.up{color:var(--good)}.dl.dn{color:var(--warn)}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.list li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--hair);font-size:14px;line-height:1.75}
+.list li:first-child{border-top:none;padding-top:0}
+.list li::before{content:"";width:8px;height:8px;border-radius:4px;margin-top:9px;background:var(--good)}
+.list.warn li::before{background:var(--warn)}
+.list.plain li::before{background:var(--ink2)}
+.list b{font-weight:700}
+.hint{background:var(--sunken);border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.85}
+.foot{font-size:11px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:8px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart .ax{fill:var(--muted);font-size:11px;font-family:var(--f-num)}
+
+/* A4 view: what the PDF looks like */
+.a4wrap{overflow:hidden}
+.a4wrap .rep{width:794px;transform-origin:0 0;gap:24px}
+.a4wrap .pg{width:794px;height:1123px;background:#fff;color:#111a2b;padding:48px 52px;box-shadow:0 0 0 1px #d5dbe3;gap:12px;overflow:hidden;position:relative;
+  --surface:#fff;--sunken:#eef1f5;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--line:#d5dbe3;--hair:#e6e9ef;--good:#17774e;--good-soft:#e3f3ec;--warn:#99520b;--warn-soft:#fbefe1;--accent:#2d5bd2}
+.a4wrap .pg::after{content:attr(data-p);position:absolute;bottom:20px;right:52px;font-size:10px;color:#5d6979;font-family:var(--f-num)}
+.a4wrap .blk,.a4wrap .cover{padding:12px 14px;gap:8px}
+.a4wrap .cover h2{font-size:22px}
+.a4wrap .k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.a4wrap .k4 .v{font-size:24px}
+.a4wrap .lead,.a4wrap .list li,.a4wrap .hint{font-size:12.5px;line-height:1.75}
+.a4wrap .blk h3{font-size:15px}
+.a4wrap .days .bar{height:64px}
+.a4wrap .trow{font-size:12.5px;padding:2px 0;grid-template-columns:10em minmax(0,1fr) 3em 4em}
+.a4wrap .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* 単元別 */
+.trow .tn{display:flex;flex-direction:column;line-height:1.4}
+.trow .tn small{font-size:11px;color:var(--muted);font-weight:400}
+.trow{grid-template-columns:9em minmax(0,1fr) 3em 4em}
+.miss{border-top:1px solid var(--hair);padding:12px 0 4px;display:flex;flex-direction:column;gap:6px}
+.miss:first-of-type{border-top:none;padding-top:0}
+.mh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:14px}
+.mh span{color:var(--ink2);font-size:13px}
+.lo{color:var(--warn)}
+.mq{display:grid;grid-template-columns:minmax(0,1fr) 72px 56px;gap:8px;align-items:center;font-size:13px}
+.mq .b{height:6px;border-radius:3px;background:var(--sunken);position:relative}
+.mq .b i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ink2)}
+.mq .b i.lo{background:var(--warn)}
+.mq .num{text-align:right;font-size:12px;color:var(--ink2)}
+.mnext{font-size:12.5px;color:var(--ink2);line-height:1.7;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.mnext span{font-weight:700;color:var(--ink)}
+.gsum{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:24px;align-items:end;padding-bottom:4px}
+.gsum>div{display:flex;flex-direction:column}
+.gsum b{font-size:26px;line-height:1.2}.gsum b small,.gsum>div>small{font-size:13px;color:var(--ink2);font-family:var(--f-ja)}
+.gsum>div{flex-direction:row;flex-wrap:wrap;align-items:baseline;max-width:7em}
+.gsum span{font-size:12px;color:var(--ink2);width:100%}
+.glegend{display:flex;flex-direction:column;gap:0;font-size:11.5px;color:var(--ink2);line-height:1.7;justify-self:end}
+.glegend i,.jd i{font-style:normal;display:inline-block;width:1.4em;font-weight:700;color:var(--ink)}
+.gsubs{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.gsub{border-bottom:1px solid var(--line)}
+.gsub summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 64px 2.4em 16px;gap:12px;align-items:center;padding:12px 0;cursor:pointer;min-height:48px}
+.gsub summary::-webkit-details-marker{display:none}
+.gsub summary::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-top:-4px;justify-self:center}
+.gsub[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.gsub summary>b{font-size:14px}
+.gw{font-size:12px;color:var(--ink2);white-space:nowrap}.gw b{font-size:14px;color:var(--ink)}
+.spark{width:64px;height:20px;display:block;overflow:visible}
+.gl{font-weight:700;text-align:right}
+.gtab{display:flex;flex-direction:column;padding:0 0 12px}
+.gth,.gtr{display:grid;grid-template-columns:3em minmax(0,1fr) 2.6em 3.6em 7.4em;gap:8px;align-items:baseline;font-size:13px;padding:6px 0}
+.gth{white-space:nowrap;font-size:11px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--hair)}
+.gth>span:nth-child(3),.gth>span:nth-child(4),.gtr>span:nth-child(3),.gtr>span:nth-child(4){text-align:right}
+.gtr{border-bottom:1px solid var(--hair)}
+.gtr:last-child{border-bottom:none}
+.gtr>span:first-child{color:var(--muted);font-size:12px}
+.gtr.yet{color:var(--muted)}
+.jd{font-size:12px;white-space:nowrap}
+.gtr.ng .jd,.gtr.wait .jd{color:var(--warn);font-weight:700}.gtr.ng .jd i,.gtr.wait .jd i{color:var(--warn)}
+@media (max-width:420px){.gth,.gtr{grid-template-columns:2.6em minmax(0,1fr) 2.2em 2.8em 5.6em;gap:6px;font-size:12.5px}.gth>span:nth-child(4){font-size:0}.gth>span:nth-child(4)::after{content:"再";font-size:11px}.jd{font-size:11px}.gsub summary{grid-template-columns:minmax(0,1fr) auto 48px 2em 12px;gap:8px}.spark{width:48px}.gsum{grid-template-columns:auto auto;gap:16px}.glegend{grid-column:1/-1;justify-self:start;flex-direction:row;flex-wrap:wrap;gap:4px 12px}.trow{grid-template-columns:7.5em minmax(0,1fr) 2.6em 3.6em}}
+.a4wrap .gsubs{border-top:none}
+.a4wrap .gsub{border-bottom:none;border-top:1px solid var(--line)}
+.a4wrap .gsub summary{padding:6px 0 2px;min-height:0;grid-template-columns:minmax(0,1fr) auto 64px 2.4em;cursor:default}
+.a4wrap .gsub summary::after{display:none}
+.a4wrap .gth,.a4wrap .gtr{font-size:11px;padding:1px 0;grid-template-columns:4em minmax(0,1fr) 4em 5em 9em;gap:12px}
+.a4wrap .gtr>span:first-child{font-size:10px}.a4wrap .jd{font-size:10px}
+.a4wrap .gtab{padding-bottom:8px}
+.a4wrap .grade .foot{border-top:none}
+.a4wrap .mq{font-size:11.5px}.a4wrap .mh{font-size:12.5px}.a4wrap .mnext{font-size:11px}
+.a4wrap .miss{padding-top:8px}
+.a4wrap .list li{padding:3px 0;line-height:1.6}
+.a4wrap .list li::before{margin-top:7px}
+.a4wrap .hint{padding:8px 12px}
+
+/* 見られる人・初めて開いた時 */
+.gl2{display:flex;flex-direction:column;border-top:1px solid var(--hair)}
+.gl2>div{display:grid;grid-template-columns:3em minmax(0,1fr);column-gap:12px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.gl2 small{grid-column:2;font-size:12px;color:var(--muted)}
+.gl2 .empty{color:var(--muted)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.demo{text-align:center;padding-top:16px}
+.demo button{border:none;background:none;color:var(--ink2);font-size:13px;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.join{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
+.jbrand{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--brand)}
+.join h2{font-family:var(--f-doc);font-size:24px;line-height:1.45}
+.jcard{margin:0;background:var(--sunken);border-radius:8px;padding:4px 16px}
+.jcard>div{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.jcard>div:first-child{border-top:none}
+.jcard dt{color:var(--ink2);font-size:13px}.jcard dd{margin:0}
+.field input[inputmode]{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;font-size:20px;font-family:var(--f-num);letter-spacing:.3em;width:8em}
+.jerr{color:var(--crit);font-size:13px;min-height:1px}
+.jok{font-size:15px;line-height:1.9}
+.gmx{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.gmx th,.gmx td{border-bottom:1px solid var(--hair);padding:6px 6px;text-align:left;vertical-align:top}
+.gmx thead th{font-size:10.5px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line)}
+.gmx thead th small{display:block;font-weight:400}
+.gmx thead th:first-child{width:8.5em}.gmx thead th.r{width:4.5em}
+.gmx tbody th{font-size:12px;font-weight:700}
+.gmx td small{display:block;font-size:10px;color:var(--muted);line-height:1.4;min-height:2.8em}
+.gmx .sc{font-size:13px;font-weight:700}
+.gmx .sc s{color:var(--warn);font-weight:500;margin-right:4px}
+.gmx .sc i{font-style:normal;font-family:var(--f-ja)}
+.gmx em{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--warn)}
+.gmx td.yet .sc{color:var(--muted);font-weight:500}
+.gmx td.ng .sc,.gmx td.wait .sc{color:var(--warn)}
+.gmx .r{text-align:right}.gmx td.r b{font-size:13px}
+.a4wrap .pg{padding:40px 52px;gap:10px}
+.a4wrap .foot{line-height:1.5;padding-top:6px}
+
+.grade h3{flex-direction:column;align-items:flex-start;gap:0}
+/* live status */
+.live{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.lrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 0;border-top:1px solid var(--hair);font-size:14px}
+.lrow:first-of-type{border-top:none}
+.lrow b{font-family:var(--f-num);font-size:18px}
+.lrow .tag{font-size:12px;font-weight:700;border-radius:4px;padding:0 8px}
+.tag.ok{background:var(--good-soft);color:var(--good)}.tag.ng{background:var(--warn-soft);color:var(--warn)}.tag.mu{background:var(--sunken);color:var(--ink2)}
+.watch{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.8}
+.watch b{color:var(--warn)}
+
+/* back numbers */
+.bn{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bn button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:none;background:none;border-top:1px solid var(--hair);padding:12px 16px;min-height:60px}
+.bn button:first-child{border-top:none}
+.bn b{display:block;font-size:15px}
+.bn small{display:block;font-size:12px;color:var(--ink2)}
+.bn .pill{font-size:12px;font-weight:700;border-radius:4px;padding:0 8px;white-space:nowrap}
+
+/* contact form */
+.form{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.form h3{font-family:var(--f-doc);font-size:17px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field .lb{font-size:13px;font-weight:700}
+.field select,.field textarea,.field input[type=time]{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;font-size:16px}
+.radios{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.radios label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:500;cursor:pointer;min-height:48px}
+.radios input{accent-color:var(--ink);width:18px;height:18px}
+.btn{border:none;border-radius:8px;padding:12px 16px;font-weight:700;font-size:15px;background:var(--ink);color:var(--surface);min-height:48px}
+.done{background:var(--good-soft);border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.8}
+.done b{color:var(--good)}
+.deadline{font-size:13px;color:var(--warn);font-weight:700}
+@media (max-width:420px){.trow{grid-template-columns:6.5em minmax(0,1fr) 2.6em 3.6em}.k4 .v{font-size:26px}}
+</style>
+
+<div class="wrap" id="wrap">
+  <header class="top"><div><div class="brand">THINKING 保護者ページ</div><h1>ゆうきさん</h1><div class="sub">高3・文系・早稲田志望</div></div></header>
+  <nav class="tabs" aria-label="メニュー"><button type="button" class="on" data-v="rep">レポート</button><button type="button" data-v="now">いまの様子</button><button type="button" data-v="bn">これまで</button><button type="button" data-v="form">連絡</button></nav>
+
+  <section class="view" id="v-join">
+    <div class="join" id="joinBox"></div>
+  </section>
+
+  <section class="view on" id="v-rep">
+    <div class="ctrl">
+      <div class="seg" role="radiogroup" aria-label="レポートの種類"><button type="button" class="on" data-k="week">週間</button><button type="button" data-k="month">月間</button></div>
+      <div class="seg" role="radiogroup" aria-label="表示"><button type="button" class="on" data-m="phone">スマホ</button><button type="button" data-m="a4">A4（PDF）</button></div>
+    </div>
+    <div id="repHost"></div>
+  </section>
+
+  <section class="view" id="v-now">
+    <p class="note">ポータルの記録から、いまの様子をそのまま表示しています（毎晩更新）。</p>
+    <section class="live" id="live"></section>
+    <div class="watch" id="watch"></div>
+  </section>
+
+  <section class="view" id="v-bn">
+    <p class="note">レポートは毎週日曜の判定のあとと、毎月1日に自動で作られて、ここに増えていきます。</p>
+    <div class="bn" id="bnList"></div>
+  </section>
+
+  <section class="view" id="v-form">
+    <form class="form" id="f1" novalidate>
+      <h3>Boostのお休み・途中退室のご連絡</h3>
+      <p class="deadline" id="dl">締め切り：テスト日の 20:00 まで</p>
+      <div class="field"><label for="fDate">日にち</label><select id="fDate"><option>2月14日（日）のBoost</option><option>2月21日（日）のBoost</option></select></div>
+      <div class="field"><span class="lb">ご連絡の内容</span><div class="radios"><label><input type="radio" name="ft" value="abs" id="fAbs" checked>お休み</label><label><input type="radio" name="ft" value="leave" id="fLeave">途中で退室</label></div></div>
+      <div class="field" id="fTimeBox" hidden><label for="fTime">退室する時間</label><input type="time" id="fTime" value="21:30"></div>
+      <div class="field"><label for="fWhy">理由</label><textarea id="fWhy" rows="3" placeholder="例：部活の大会のため"></textarea></div>
+      <button class="btn" type="submit">この内容で連絡する</button>
+      <div class="done" id="fDone" hidden></div>
+    </form>
+    <form class="form" id="f2" novalidate>
+      <h3>体調不良・学校行事で、今週を「お休み週」にする</h3>
+      <p class="note" style="font-size:13px">お休み週にすると、今週のやることリストの判定（80%）は行わず、連続クリア週も切れません。</p>
+      <div class="field"><label for="f2Why">理由</label><select id="f2Why"><option>体調不良</option><option>学校行事（修学旅行・試験など）</option><option>家庭の用事</option></select></div>
+      <button class="btn" type="submit">今週をお休み週にする</button>
+      <div class="done" id="f2Done" hidden></div>
+    </form>
+    <section class="form" id="who">
+      <h3>このページを見られる人</h3>
+      <div class="gl2" id="gList"></div>
+      <button class="btn ghost" type="button" id="invite">もう一人の保護者を招待する</button>
+      <p class="note" style="font-size:12px">招待はLINEで送ります。リンクは7日間・1回だけ使えます。お子さまのLINEでは登録できないようになっています。</p>
+      <div class="done" id="invDone" hidden></div>
+    </section>
+  </section>
+  <p class="demo"><button type="button" id="demoJoin">サンプル：保護者が初めて開いた時の画面を見る</button></p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+/* ===== data (dummy; same student as the portal sample) ===== */
+const WEEKS={
+ w2:{id:'w2',label:'2月1日〜7日',set:'セット2',made:'2月7日（日）23:59 の判定のあと',clear:true,pct:86,streak:7,roomMin:570,roomDays:5,mini:81.1,miniPrev:78.7,
+   days:[[100,95],[86,80],[71,0],[100,120],[86,90],[71,185]],
+   good:['<b>英単語</b>は 92%。ここ4回でいちばん高い点です','<b>自習室</b>に5日入り、合計9時間30分。先週より1時間20分増えました','分からない問題をAIに質問した6件のうち5件を、<b>答えを見る前のヒントの段階で自分で解けて</b>います'],
+   care:['<b>古文法</b>（用言・動詞）が 66%、<b>英文法</b>（仮定法・不定詞・動名詞）が 74% でした。2月11日（木）の補講と、3日後・1週間後の復習で取り戻します','水曜は課題が5割にとどまりました。学校の課外があった日です'],
+   ai:{n:6,hint:83,unit:'関係詞'},
+   next:{set:'セット3',range:'2月8日〜13日',test:'2月14日（日）',units:[['英文法','分詞・関係詞'],['古文法','用言｜形容詞・形容動詞/音便'],['日本史','大化改新〜天平文化'],['英単語','標準 201〜300']]},
+   tip:'褒めるときは「頑張ったね」より、「英単語、ここ4回でいちばん高い92%だね」のように<b>具体的な数字</b>で伝えると、いちばん響くタイプです。古文法の話は、補講のあと（木曜の夜以降）がおすすめです。',
+   alerts:{week:'なし',total:2},
+   lead:'今週は<b>やることリストを86%</b>こなして80%の基準をクリアし、<b>連続7週</b>になりました。英単語は安定して高く、古文法と英文法は補講と復習で取り戻す予定です。'},
+ w1:{id:'w1',label:'1月25日〜31日',set:'セット1',made:'1月31日（日）23:59 の判定のあと',clear:true,pct:83,streak:6,roomMin:490,roomDays:4,mini:78.7,miniPrev:74,
+   days:[[100,90],[71,60],[86,0],[86,150],[71,110],[86,80]],
+   good:['<b>現代文キーワード</b>が 86%。3回続けて80%以上','自習室に4日、合計8時間10分'],care:['<b>古文単語</b>（必修1〜25）76%、<b>日本史</b>（古墳・ヤマト政権）73%。どちらも再テストで攻略を目指します'],
+   ai:{n:4,hint:75,unit:'時制'},next:{set:'セット2',range:'2月1日〜6日',test:'2月7日（日）',units:[['英文法','仮定法・不定詞・動名詞'],['古文法','用言｜動詞'],['日本史','ヤマト政権〜飛鳥文化']]},
+   tip:'今週は<b>連続6週</b>。日曜の夜に「今週もクリアしたね」と一言かけていただけると、続ける力になります。',alerts:{week:'なし',total:2},
+   lead:'今週は<b>83%</b>でクリア。<b>連続6週</b>になりました。3つの単元を再テストへ回しています。'}
+};
+const MONTH={label:'1月',made:'2月1日（月）',weeksClear:'4 / 4',roomH:41,roomPrev:32,units:7,qs:38,hintNow:72,hintPrev:58,
+  trend:[['既存06',71],['既存07',76],['既存08',74],['セット1',79]],wk:[[80,'1/4〜'],[84,'1/11〜'],[81,'1/18〜'],[83,'1/25〜']],
+  letter:'1月は、4週すべてで80%をクリアしました。自習室の時間も、12月より9時間増えています。英文法は、時制・助動詞・関係詞の3単元をすべて再テストで攻略しました。一方で、古文は暗記の日に後回しにしがちです。2月は、古文の暗記を朝に回す工夫を、本人と相談しながら進めます。',
+  goals:['<b>本人が決めた目標：</b>古文法の小テストを80%に（1月の振り返りで、本人が選びました）','連続クリア週を、自己ベストの9週以上に','古文法の要復習の単元を、再テストで2つ攻略','自習室を週10時間に'],
+  tip:'「今月いちばん頑張ったことは？」と本人に聞いてみてください。本人の口から「英文法」が出てきたら、ぜひ一緒に喜んであげてください。'};
+/* 単元別の記録（採点シートから）。[テスト, 範囲, 1回目, 再テスト, 設問の種類ごとの正答] */
+const SETS=['既存07','既存08','セット1','セット2','セット3'],SETD={'既存07':'1/17','既存08':'1/24','セット1':'1/31','セット2':'2/7','セット3':'2/14'};
+const U=[
+ ['英単語',[['既存07','基礎 1〜100',90],['既存08','基礎 101〜200',84],['セット1','標準 1〜100',88],['セット2','標準 101〜200',92],['セット3','標準 201〜300']]],
+ ['英熟語',[['既存07','入門 1〜50',82],['既存08','入門 51〜100',74,88],['セット1','入門 101〜150',80],['セット2','入門 151〜200',85],['セット3','標準 1〜50']]],
+ ['英文法',[['既存07','時制',70,84],['既存08','助動詞',68,84],['セット1','関係詞',78,85],['セット2','仮定法・不定詞・動名詞',74,null,[['仮定法の倒置（Had I known 〜）',0,3],['仮定法過去完了の形',3,4],['不定詞と動名詞の使い分け',9,10],['不定詞の意味上の主語',2,3]],'2/11（木）の補講 → 2/13 シンクの復習 → 2/21 再テスト'],['セット3','分詞・関係詞（応用）']]],
+ ['現代文キーワード',[['既存07','1〜40',80],['既存08','41〜80',80],['セット1','81〜120',86],['セット2','121〜160',88],['セット3','161〜200']]],
+ ['古文単語',[['既存07','入門 1〜50',76,86],['既存08','入門 51〜100',76,84],['セット1','必修 1〜25',76,90],['セット2','必修 26〜50',80],['セット3','必修 51〜75']]],
+ ['古文法',[['既存07','助動詞（る・らる）',58,72,[['受身と自発の見分け',3,8],['尊敬の「る・らる」',4,4]],'要復習の単元として、毎週1回シンクの問題に入っています。3月の再々テストで攻略を目指します'],['既存08','助動詞（む・べし）',62,82],['セット1','助動詞（けり・き）',70,80],['セット2','用言｜動詞',66,null,[['上二段と下二段の見分け',2,6],['活用形の判別',5,8],['カ変・サ変の活用',4,4]],'2/11（木）の補講 → 2/14 シンクの復習 → 2/21 再テスト'],['セット3','用言｜形容詞・形容動詞／音便']]],
+ ['日本史',[['既存07','原始・旧石器',76,88],['既存08','縄文・弥生',74,85],['セット1','古墳・ヤマト政権',73,86],['セット2','ヤマト政権〜飛鳥文化',83],['セット3','大化改新〜天平文化']]]
+];
+const judge=r=>r[2]==null?{k:'yet',m:'',t:'これから'}:r[2]>=80?{k:'ok',m:'◎',t:'攻略'}:r[3]!=null&&r[3]>=80?{k:'re',m:'○',t:'再テストで攻略'}:r[3]!=null?{k:'ng',m:'△',t:'要復習'}:{k:'wait',m:'△',t:'補講・再テストへ'};
+function testsFor(set){const i=SETS.indexOf(set);return U.map(([n,rows])=>{const r=rows.find(x=>x[0]===set),pr=rows.find(x=>x[0]===SETS[i-1]);return[n,r[2],pr?r[2]-pr[2]:0,r[1]]})}
+function missHTML(set){
+  const out=[];U.forEach(([n,rows])=>rows.filter(r=>r[0]===set&&r[4]).forEach(r=>out.push('<div class="miss"><div class="mh"><b>'+n+'</b><span>'+esc(r[1])+'</span><b class="num lo">'+r[2]+'%</b></div>'+r[4].map(q=>'<div class="mq"><span>'+esc(q[0])+'</span><span class="b"><i class="'+(q[1]/q[2]<.8?'lo':'')+'" style="width:'+(q[1]/q[2]*100)+'%"></i></span><span class="num">'+q[1]+' / '+q[2]+'問</span></div>').join('')+'<p class="mnext"><span>次の手</span>'+esc(r[5])+'</p></div>')));
+  return out.length?'<div class="blk"><h3>つまずいた所<small>80%に届かなかった単元を、設問の種類ごとに</small></h3>'+out.join('')+'</div>':'';
+}
+const spark=v=>{const W=64,H=20,P=v.map((x,i)=>[i*(W/(Math.max(1,v.length-1))),H-((x-50)/50)*H]);return '<svg class="spark" viewBox="-2 -2 '+(W+4)+' '+(H+4)+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+(H-0.6*H)+'" y2="'+(H-0.6*H)+'" stroke="var(--line)" stroke-dasharray="2 2"/><path d="M'+P.map(p=>p.join(' ')).join(' L')+'" fill="none" stroke="var(--ink2)" stroke-width="1.5"/><circle cx="'+P[P.length-1][0]+'" cy="'+P[P.length-1][1]+'" r="2.5" fill="var(--ink)"/></svg>'};
+function gradeHTML(upto,a4){
+  const lim=SETS.indexOf(upto)+1;
+  const subj=U.map(([n,all])=>{const rows=all.filter(r=>SETS.indexOf(r[0])<=lim),done=rows.filter(r=>r[2]!=null),win=done.filter(r=>['ok','re'].includes(judge(r).k)).length,last=done[done.length-1];
+    const body='<div class="gtab"><div class="gth"><span>日付</span><span>範囲</span><span>1回目</span><span>再テスト</span><span>判定</span></div>'+rows.map(r=>{const j=judge(r);return '<div class="gtr '+j.k+'"><span class="num">'+SETD[r[0]]+'</span><span>'+esc(r[1])+'</span><span class="num'+(r[2]!=null&&r[2]<80?' lo':'')+'">'+(r[2]??'—')+'</span><span class="num'+(r[3]!=null&&r[3]<80?' lo':'')+'">'+(r[3]??(j.k==='wait'?'予定':'—'))+'</span><span class="jd"><i>'+j.m+'</i>'+j.t+'</span></div>'}).join('')+'</div>';
+    return '<details class="gsub"'+(a4?' open':'')+'><summary><b>'+n+'</b><span class="gw">攻略 <b class="num">'+win+'</b> / '+done.length+'</span>'+spark(done.map(r=>r[2]))+'<span class="gl num'+(last[2]<80?' lo':'')+'">'+last[2]+'</span></summary>'+body+'</details>'}).join('');
+  const tot=U.reduce((a,[,rows])=>a+rows.filter(r=>SETS.indexOf(r[0])<=lim&&r[2]!=null).length,0),win=U.reduce((a,[,rows])=>a+rows.filter(r=>SETS.indexOf(r[0])<=lim&&['ok','re'].includes(judge(r).k)).length,0);
+  const tests=SETS.slice(0,lim);
+  const matrix='<table class="gmx"><thead><tr><th>科目</th>'+tests.map(t=>'<th><span class="num">'+SETD[t]+'</span><small>'+t+'</small></th>').join('')+'<th class="r">攻略</th></tr></thead><tbody>'+U.map(([n,all])=>{const rows=tests.map(t=>all.find(r=>r[0]===t)),done=rows.filter(r=>r[2]!=null),win=done.filter(r=>['ok','re'].includes(judge(r).k)).length;
+    return '<tr><th>'+n+'</th>'+rows.map(r=>{const j=judge(r);return '<td class="'+j.k+'"><small>'+esc(r[1])+'</small><span class="sc num">'+(r[2]==null?'—':(r[3]!=null?'<s>'+r[2]+'</s>'+r[3]:r[2]))+' <i>'+j.m+'</i></span>'+(j.k==='wait'?'<em>補講・再テストへ</em>':j.k==='ng'?'<em>要復習</em>':'')+'</td>'}).join('')+'<td class="r num"><b>'+win+'</b> / '+done.length+'</td></tr>'}).join('')+'</tbody></table>';
+  return '<div class="blk grade"><h3>単元別の成績表<small>入塾から'+SETD[upto]+'の小テストまで・全'+tot+'単元</small></h3>'+
+   '<div class="gsum"><div><b class="num">'+win+'</b><small> / '+tot+'</small><span>攻略した単元</span></div><div><b class="num">'+Math.round(win/tot*100)+'<small>%</small></b><span>攻略率</span></div><p class="glegend"><span><i>◎</i>1回目で80%以上</span><span><i>○</i>再テストで80%以上</span><span><i>△</i>まだ80%に届いていない</span></p></div>'+
+   (a4?matrix:'<div class="gsubs">'+subj+'</div>')+'<p class="foot">'+(a4?'表の数字は正答率（%）。打ち消し線は1回目で、その右が再テスト。':'')+'攻略＝80%以上。80%に届かなかった単元は、3日後と1週間後の復習がやることリストに自動で入り、再テストまで追いかけます。</p></div>';
+}
+let kind='week',mode='phone',cur=WEEKS.w2;
+
+/* ===== render report ===== */
+const hm=m=>Math.floor(m/60)+'時間'+(m%60?String(m%60).padStart(2,'0')+'分':'');
+function weekHTML(w){
+  const DOW=['月','火','水','木','金','土'];
+  const days=w.days.map((d,i)=>'<div class="d"><span class="val">'+d[0]+'%</span><span class="bar"><i class="'+(d[0]<80?'lo':'')+'" style="height:'+d[0]+'%"></i></span><span class="lab">'+DOW[i]+'</span><span class="rm">'+(d[1]?Math.round(d[1]/6)/10+'h':'—')+'</span></div>').join('')+'<div class="d"><span class="val"></span><span class="bar test" aria-hidden="true"></span><span class="lab">日</span><span class="rm">テスト</span></div>';
+  const tests=testsFor(w.set).map(t=>'<div class="trow"><span class="tn">'+t[0]+'<small>'+esc(t[3])+'</small></span><span class="b"><i class="'+(t[1]<80?'lo':'')+'" style="width:'+t[1]+'%"></i><em></em></span><span class="v">'+t[1]+'</span><span class="dl '+(t[2]>0?'up':t[2]<0?'dn':'')+'">'+(t[2]>0?'+':'')+t[2]+'pt</span></div>').join('');
+  return '<section class="pg" data-p="1 / 3">'+
+   '<div class="cover"><span class="kind">週間レポート・'+w.set+'</span><h2>'+w.label+'の、ゆうきさん</h2><span class="who">'+w.made+'に、記録から自動で作成</span>'+
+     '<span class="verdict '+(w.clear?'ok':'ng')+'">'+(w.clear?CHK+'今週の判定：80%クリア':'今週の判定：80%に届かず')+'</span><p class="lead">'+w.lead+'</p></div>'+
+   '<div class="k4"><div><span class="k">やることリスト</span><span class="v">'+w.pct+'<small>%</small></span><span class="s">基準 80%</span></div><div><span class="k">連続クリア</span><span class="v">'+w.streak+'<small>週</small></span><span class="s">自己ベスト 9週</span></div><div><span class="k">自習室</span><span class="v">'+(w.roomMin/60).toFixed(1)+'<small>時間</small></span><span class="s">'+w.roomDays+'日・'+hm(w.roomMin)+'</span></div><div><span class="k">小テスト平均</span><span class="v">'+w.mini+'<small>%</small></span><span class="s '+(w.mini>=w.miniPrev?'up':'dn')+'">前回から '+(w.mini>=w.miniPrev?'+':'−')+Math.abs(w.mini-w.miniPrev).toFixed(1)+'pt</span></div></div>'+
+   '<div class="blk"><h3>毎日の様子<small>棒＝やることの達成・下は自習室の時間</small></h3><div class="days">'+days+'</div></div>'+
+   '<div class="blk"><h3>小テストの結果<small>'+SETD[w.set]+'・縦線は80%・右は前回との差</small></h3><div>'+tests+'</div></div>'+
+   '<div class="duo">'+
+   '<div class="blk"><h3>伸びたこと</h3><ul class="list">'+w.good.map(g=>'<li><span>'+g+'</span></li>').join('')+'</ul></div>'+
+   '<div class="blk"><h3>これから取り戻すこと</h3><ul class="list warn">'+w.care.map(g=>'<li><span>'+g+'</span></li>').join('')+'</ul></div></div>'+
+   '</section><section class="pg" data-p="2 / 3">'+missHTML(w.set)+
+   '<div class="blk"><h3>分からない問題への取り組み<small>AIのシンクへの質問</small></h3><ul class="list plain"><li><span>質問 <b class="num">'+w.ai.n+'</b> 件。そのうち <b class="num">'+w.ai.hint+'%</b> を、答えを見る前のヒントの段階で自分で解けました</span></li><li><span>いちばん多く質問した単元：<b>'+w.ai.unit+'</b></span></li></ul></div>'+
+   '<div class="blk"><h3>来週の予定<small>'+w.next.set+'・'+w.next.range+'</small></h3><ul class="list plain">'+w.next.units.map(u=>'<li><span><b>'+u[0]+'</b>　'+esc(u[1])+'</span></li>').join('')+'<li><span>小テスト：<b>'+w.next.test+'</b></span></li></ul></div>'+
+   '<div class="blk"><h3>ご家庭での声かけのヒント</h3><p class="hint">'+w.tip+'</p></div>'+
+   '<div class="blk"><h3>おうちの方へのご連絡（塾のルール）</h3><ul class="list plain"><li><span>今週の連絡：<b>'+w.alerts.week+'</b>（これまでの合計 '+w.alerts.total+'回）</span></li><li><span>週のやることリストが80%に届かなかった時と、Boostを連絡なしで休んだ時にご連絡します。9回目で最終のご案内、10回目で退塾となります</span></li></ul></div>'+
+   '<p class="foot">数字の出どころ：やることリストのチェック、Zoomの入退室の記録、小テストの採点、AIへの質問の記録。文章は記録をもとにAIが下書きし、毎週同じ形で作成しています。</p></section><section class="pg" data-p="3 / 3">'+gradeHTML(w.set,mode==='a4')+'</section>';
+}
+function monthHTML(m){
+  const tr=m.trend,lo=60,hi=90,W=520,H=150,pl=30,pr=14,pt=14,pb=24,y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo)),x=i=>pl+(W-pl-pr)*(i/(tr.length-1));
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="小テスト平均の推移">';[60,70,80,90].forEach(g=>svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--hair)"/><text class="ax" x="'+(pl-6)+'" y="'+(y(g)+4)+'" text-anchor="end">'+g+'</text>');
+  svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(80)+'" y2="'+y(80)+'" stroke="var(--warn)" stroke-dasharray="4 4"/>';
+  const P=tr.map((d,i)=>[x(i),y(d[1])]);svg+='<path d="M'+P.map(p=>p.join(' ')).join(' L')+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';
+  tr.forEach((d,i)=>{const last=i===tr.length-1;svg+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+(last?5:3.5)+'" fill="'+(last?'var(--ink)':'var(--surface)')+'" stroke="var(--ink)" stroke-width="2"/><text class="ax" x="'+P[i][0]+'" y="'+(H-6)+'" text-anchor="middle">'+d[0]+'</text>'+(last?'<text x="'+(P[i][0]-8)+'" y="'+(P[i][1]-10)+'" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)" font-family="Inter">'+d[1]+'%</text>':'')});svg+='</svg>';
+  return '<section class="pg" data-p="1 / 3">'+
+   '<div class="cover"><span class="kind">月間レポート</span><h2>'+m.label+'の、ゆうきさん</h2><span class="who">'+m.made+'に、記録から自動で作成</span><span class="verdict ok">'+CHK+'4週すべてで80%クリア</span><p class="lead">'+m.letter+'</p></div>'+
+   '<div class="k4"><div><span class="k">80%クリアした週</span><span class="v">'+m.weeksClear+'</span><span class="s">連続クリア 6週に</span></div><div><span class="k">自習室</span><span class="v">'+m.roomH+'<small>時間</small></span><span class="s up">12月から +'+(m.roomH-m.roomPrev)+'時間</span></div><div><span class="k">攻略した単元</span><span class="v">'+m.units+'</span><span class="s">通算 12単元</span></div><div><span class="k">ヒントで自分で解けた</span><span class="v">'+m.hintNow+'<small>%</small></span><span class="s up">12月は '+m.hintPrev+'%</span></div></div>'+
+   '<div class="blk"><h3>週ごとのやることリスト<small>80%が基準</small></h3><div class="days" style="grid-template-columns:repeat(4,1fr)">'+m.wk.map(w=>'<div class="d"><span class="val">'+w[0]+'%</span><span class="bar"><i style="height:'+w[0]+'%"></i></span><span class="lab">'+w[1]+'</span></div>').join('')+'</div></div>'+
+   '<div class="blk"><h3>小テスト平均の推移<small>点線は80%</small></h3><div class="chart">'+svg+'</div></div>'+
+   '</section><section class="pg" data-p="2 / 3">'+
+   '<div class="blk"><h3>2月の目標</h3><ul class="list plain">'+m.goals.map(g=>'<li><span>'+g+'</span></li>').join('')+'</ul></div>'+
+   '<div class="blk"><h3>分からない問題への取り組み</h3><ul class="list plain"><li><span>1月の質問 <b class="num">'+m.qs+'</b> 件。ヒントの段階で自分で解けた割合は <b class="num">'+m.hintPrev+'% → '+m.hintNow+'%</b></span></li><li><span>質問が多い時間帯は21時台。夜に集中して取り組めています</span></li></ul></div>'+
+   '<div class="blk"><h3>ご家庭での声かけのヒント</h3><p class="hint">'+m.tip+'</p></div>'+
+   '<div class="blk"><h3>おうちの方へのご連絡（1月）</h3><ul class="list plain"><li><span>1月24日：やることリストが72%（1回）。これまでの合計 2回</span></li></ul></div>'+
+   '<p class="foot">数字の出どころ：やることリストのチェック、Zoomの入退室の記録、小テストの採点、AIへの質問の記録。文章は記録をもとにAIが下書きし、毎月同じ形で作成しています。</p></section><section class="pg" data-p="3 / 3">'+gradeHTML('セット1',mode==='a4')+'</section>';
+}
+function renderRep(){
+  const host=$('#repHost');
+  const html='<div class="rep" id="rep">'+(kind==='week'?weekHTML(cur):monthHTML(MONTH))+'</div>';
+  if(mode==='a4'){host.className='a4wrap';host.innerHTML=html;fitA4();$('#wrap').classList.add('wide')}
+  else{host.className='';host.innerHTML=html;$('#wrap').classList.remove('wide');host.style.height=''}
+}
+function fitA4(){const host=$('#repHost'),rep=$('#rep');if(!rep||mode!=='a4')return;const k=Math.min(1,host.clientWidth/794);rep.style.transform='scale('+k+')';host.style.height=(rep.scrollHeight*k)+'px'}
+window.addEventListener('resize',fitA4);
+$$('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;$$('[data-k]').forEach(x=>x.classList.toggle('on',x===b));renderRep()});
+$$('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('[data-m]').forEach(x=>x.classList.toggle('on',x===b));renderRep()});
+
+/* ===== いまの様子 ===== */
+function renderNow(){
+  $('#live').innerHTML='<div class="lrow"><span>今日（2月10日・水）</span><span><b>2</b> / 9 おわり</span></div>'+
+   '<div class="lrow"><span>今週のやることリスト</span><span><b>31%</b> <span class="tag ng">このペースだと62%</span></span></div>'+
+   '<div class="lrow"><span>連続クリア週</span><span><b>7</b>週 <span class="tag mu">今週クリアで8週</span></span></div>'+
+   '<div class="lrow"><span>自習室（今週）</span><span><b>2.9</b>時間 <span class="tag mu">今夜はまだ</span></span></div>'+
+   '<div class="lrow"><span>次の小テスト</span><span><b>2/14</b>（日）</span></div>';
+  $('#watch').innerHTML='<b>このままだと、日曜の判定で80%に届かない見込みです。</b><br>本人には、ポータルとLINEで「今日あと5個やればペースに戻せる」と伝えています。ご家庭では、責めるより「今日はどれからやる？」と聞いていただけると効果的です。';
+}
+
+/* ===== これまで ===== */
+function renderBn(){
+  const items=[['w2','週間','2月1日〜7日（セット2）','80%クリア・86%','ok'],['m1','月間','1月','4週すべてクリア','ok'],['w1','週間','1月25日〜31日（セット1）','80%クリア・83%','ok'],['w0','週間','1月18日〜24日','72%・ご連絡あり','ng']];
+  $('#bnList').innerHTML=items.map(i=>'<button type="button" data-bn="'+i[0]+'"><span><b>'+i[1]+'レポート　'+i[2]+'</b><small>'+i[3]+'</small></span><span class="pill tag '+i[4]+'">'+(i[4]==='ok'?'クリア':'届かず')+'</span></button>').join('');
+  $$('[data-bn]').forEach(b=>b.onclick=()=>{const id=b.dataset.bn;if(id==='m1'){kind='month'}else{kind='week';cur=WEEKS[id]||Object.assign({},WEEKS.w1,{id:'w0',label:'1月18日〜24日',set:'既存08',mini:74,miniPrev:76,made:'1月24日（日）23:59 の判定のあと',clear:false,pct:72,streak:0,lead:'今週は<b>72%</b>で、80%に届きませんでした。学校の定期試験と重なった週です。翌週から立て直して、6週連続のクリアにつながっています。',alerts:{week:'あり（1回目）',total:1}})}
+    $$('[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===kind));show('rep');renderRep();window.scrollTo(0,0)});
+}
+
+/* ===== 連絡 ===== */
+const typeSync=()=>{$('#fTimeBox').hidden=!$('#fLeave').checked};$('#fAbs').onchange=typeSync;$('#fLeave').onchange=typeSync;
+$('#f1').addEventListener('submit',e=>{e.preventDefault();const d=$('#fDone');d.hidden=false;const leave=$('#fLeave').checked;
+  d.innerHTML='<b>受け付けました。</b>'+esc($('#fDate').value)+'、'+(leave?esc($('#fTime').value)+'に途中で退室':'お休み')+'。締め切り（20:00）前のご連絡なので、ご連絡の回数には入りません。本人のポータルにも反映しました。（サンプルのため、実際には送信されません）'});
+$('#f2').addEventListener('submit',e=>{e.preventDefault();const d=$('#f2Done');d.hidden=false;d.innerHTML='<b>今週（2月8日〜14日）をお休み週にしました。</b>理由：'+esc($('#f2Why').value)+'。今週の判定は行わず、連続クリア週は7週のまま続きます。（サンプルのため、実際には送信されません）'});
+
+/* ===== このページを見られる人 ===== */
+let guardians=[['母','あなた','2026年4月2日に登録（入塾の申し込みから）']];
+function renderWho(){$('#gList').innerHTML=guardians.map(g=>'<div><b>'+esc(g[0])+'</b><span>'+esc(g[1])+'</span><small>'+esc(g[2])+'</small></div>').join('')+(guardians.length<2?'<div class="empty"><b>—</b><span>まだいません</span><small>お父さま・おばあさまなど、3人まで</small></div>':'')}
+$('#invite').onclick=()=>{const d=$('#invDone');d.hidden=false;d.innerHTML='<b>LINEの送り先を選ぶ画面が開きます。</b>送った相手がリンクを開いて「登録する」を押すと、ここに名前が出ます。（サンプルのため、実際には開きません）'};
+
+/* ===== 初めて開いた時 ===== */
+let joinStep=0;
+function renderJoin(){
+  const b=$('#joinBox');
+  if(joinStep===0)b.innerHTML='<div class="jbrand">THINKING 保護者ページ</div><h2>お子さまとつなぎます</h2>'+
+    '<dl class="jcard"><div><dt>生徒</dt><dd><b>ゆうき</b> さん（高3・文系）</dd></div><div><dt>生徒番号</dt><dd class="num">T1023</dd></div><div><dt>招待の期限</dt><dd>2月17日（水）まで</dd></div></dl>'+
+    '<div class="field"><label for="jPhone">確認のため、入塾の申し込みで登録した電話番号の下4桁</label><input id="jPhone" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><small class="note">サンプルでは 1234 で進めます</small></div>'+
+    '<div class="field"><span class="lb">お子さまとの関係</span><div class="radios"><label><input type="radio" name="rel" checked>母</label><label><input type="radio" name="rel">父</label><label><input type="radio" name="rel">祖父母</label><label><input type="radio" name="rel">その他</label></div></div>'+
+    '<button class="btn" type="button" id="jGo">保護者として登録する</button><p class="jerr" id="jErr" role="alert"></p>'+
+    '<p class="note">登録すると、このLINEで、ゆうきさんのレポートと塾からの連絡を受け取ります。登録はいつでも「連絡」タブから外せます。</p>';
+  else b.innerHTML='<div class="jbrand">THINKING 保護者ページ</div><h2>登録しました</h2><p class="jok">次からは、LINEのメニューの「マイページ」から開けます。毎週日曜の夜にレポートができたら、LINEでお知らせします。</p>'+
+    '<button class="btn" type="button" id="jOpen">最新のレポートを見る</button>';
+  if(joinStep===0)$('#jGo').onclick=()=>{const v=$('#jPhone').value.trim();if(v!=='1234'){$('#jErr').textContent=v?'番号が一致しません。あと4回まちがえると、この招待は使えなくなります。':'電話番号の下4桁を入れてください';return}joinStep=1;renderJoin()};
+  else $('#jOpen').onclick=()=>{joinStep=0;$('.tabs').hidden=false;$('.top').hidden=false;show('rep')};
+}
+$('#demoJoin').onclick=()=>{joinStep=0;renderJoin();$('.tabs').hidden=true;$('.top').hidden=true;show('join');window.scrollTo(0,0)};
+
+/* ===== nav ===== */
+function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));if(v!=='rep')$('#wrap').classList.remove('wide');else if(mode==='a4'){$('#wrap').classList.add('wide');fitA4()}}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+renderRep();renderNow();renderBn();renderWho();
+})();
+</script>

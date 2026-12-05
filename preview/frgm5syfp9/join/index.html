@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>入塾の手続き（見本）</title>
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work（塾の運用設計。スタッフと共有する）
+   IDEA 本物の手続き画面を触りながら、裏で起きることが右に出る
+   PICTURE 左のスマホ（王様LINE → 申込 → 塾生LINE）と、右の管理画面の申込カード
+   COLOUR 既存ページと同じ：淡いグレーの地、紺、青1色
+   TYPE システムフォント
+   LAYOUT パソコン：スマホ｜裏で起きること。スマホ：上から順に */
+:root{
+  --bg:#e8ebf0;--surface:#fff;--sunken:#eef1f5;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--hair:#e3e7ed;--line:#d5dbe3;
+  --accent:#2d5bd2;--accent-soft:#e7edfb;--brand:#1a2a44;--good:#17774e;--good-soft:#e3f3ec;--warn:#99520b;--warn-soft:#fbefe1;
+  --f:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080c13;--surface:#171f2d;--sunken:#1d2635;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--hair:#232d3d;--line:#2c3749;--accent:#7ea0f0;--accent-soft:#1d2a47;--brand:#dbe4f3;--good:#4fbf8a;--good-soft:#15302a;--warn:#e5a052;--warn-soft:#33260f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080c13;--surface:#171f2d;--sunken:#1d2635;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--hair:#232d3d;--line:#2c3749;--accent:#7ea0f0;--accent-soft:#1d2a47;--brand:#dbe4f3;--good:#4fbf8a;--good-soft:#15302a;--warn:#e5a052;--warn-soft:#33260f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.7;letter-spacing:.02em;padding:24px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.head{display:flex;flex-direction:column;gap:6px}
+.head .k{font-size:12px;font-weight:700;color:var(--ink2)}
+.head h1{font-size:28px;line-height:1.4;text-wrap:balance}
+.head p{font-size:14.5px;color:var(--ink2);max-width:46em}
+.stage{display:grid;grid-template-columns:360px minmax(0,1fr);gap:28px;align-items:start}
+/* スマホ（中はLINEの見た目なので常に明るい色） */
+.phone{width:340px;max-width:100%;height:700px;margin:0 auto;border-radius:40px;background:#fff;box-shadow:0 0 0 9px #1b2230,0 20px 40px rgba(10,16,30,.18);overflow:hidden;display:flex;flex-direction:column;color:#111a2b;color-scheme:light}
+.sb{height:40px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:700;background:#f6f7f9}
+.lh{flex:none;height:44px;background:#f6f7f9;display:grid;grid-template-columns:36px 1fr 36px;align-items:center;padding:0 8px;border-bottom:1px solid #e1e4ea}
+.lh b{text-align:center;font-size:15px}
+.lh .x{font-size:18px;text-align:center}
+.scr{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.talk{flex:1;background:#8fa6c2;padding:12px 10px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end}
+.m{display:flex;gap:6px;align-items:flex-start;max-width:90%}
+.m .ic{width:30px;height:30px;border-radius:50%;background:#1a2a44;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;flex:none}
+.m .ic.k{background:#b4610d}
+.m .b{background:#fff;border-radius:16px;padding:8px 12px;font-size:13px;line-height:1.6}
+.m .b .auto{display:block;font-size:10.5px;color:#5d6979;margin-bottom:2px}
+.m small{align-self:flex-end;font-size:10px;color:#24324a;white-space:nowrap}
+.lbtn{display:block;width:100%;margin-top:8px;border:none;background:#2d5bd2;color:#fff;border-radius:8px;padding:7px 0;font-weight:700;font-size:13px}
+.lbtn:disabled{background:#c5cdd9;cursor:default}
+.lbtn.hit{outline:3px solid #f2c94c;outline-offset:2px}
+.rmenu{flex:none;background:#1a2a44;color:#fff;display:flex;align-items:center;gap:10px;padding:14px 18px 22px}
+.rmenu b{font-size:16px;display:block;line-height:1.3}
+.rmenu small{font-size:11px;opacity:.85}
+/* 申込フォーム（LIFF） */
+.lf{flex:1;background:#f4f6f9;padding:16px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.lf .pg{display:flex;gap:4px}
+.lf .pg i{flex:1;height:4px;border-radius:2px;background:#dde2ea}
+.lf .pg i.on{background:#2d5bd2}
+.lf h2{font-size:19px;line-height:1.45}
+.lf .lead{font-size:13px;color:#3d4a5c}
+.fd{display:flex;flex-direction:column;gap:4px}
+.fd>span{font-size:12.5px;font-weight:700;color:#3d4a5c;display:flex;gap:6px;align-items:baseline}
+.fd>span em{font-style:normal;font-weight:400;color:#5d6979;font-size:11.5px}
+.fd input,.fd select{height:44px;border:1px solid #cfd6e0;border-radius:10px;background:#fff;padding:0 12px;font-size:16px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid #cfd6e0;background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;min-height:38px}
+.chips button[aria-pressed="true"]{background:#1a2a44;border-color:#1a2a44;color:#fff}
+.who{display:flex;flex-direction:column;gap:10px}
+.who button{border:1.5px solid #cfd6e0;background:#fff;border-radius:14px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.who button b{font-size:16px}
+.who button small{font-size:12.5px;color:#5d6979}
+.who button:hover{border-color:#2d5bd2}
+.pri{margin-top:auto;border:none;background:#2d5bd2;color:#fff;border-radius:12px;height:48px;font-weight:700;font-size:15.5px;flex:none}
+.pri:disabled{background:#c5cdd9;cursor:default}
+.sec{border:none;background:none;color:#2d5bd2;font-weight:700;font-size:13.5px;padding:8px;flex:none}
+.sum{background:#fff;border-radius:12px;padding:4px 14px;font-size:13px}
+.sum div{display:grid;grid-template-columns:7.5em 1fr;gap:8px;padding:7px 0}
+.sum div+div{border-top:1px solid #edf0f4}
+.sum dt{color:#5d6979;margin:0}.sum dd{margin:0;font-weight:700}
+.ag{background:#fff;border-radius:12px;padding:2px 14px}
+.ag details+details{border-top:1px solid #edf0f4}
+.ag summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 0;font-size:14px;font-weight:700;cursor:pointer}
+.ag summary::-webkit-details-marker{display:none}
+.ag summary input{width:20px;height:20px;accent-color:#2d5bd2;flex:none}
+.ag summary span{flex:1}
+.ag summary em{font-style:normal;font-size:12px;color:#2d5bd2;font-weight:700}
+.ag p{font-size:12.5px;color:#3d4a5c;padding:0 0 10px 30px}
+.sheet{background:#fff;border-radius:16px 16px 0 0;margin-top:auto;padding:18px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 24px rgba(10,16,30,.12)}
+.sheet h3{font-size:15px}
+.perm{font-size:13px;color:#3d4a5c;background:#f4f6f9;border-radius:10px;padding:10px 12px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}
+.sw{width:46px;height:28px;border-radius:14px;background:#06c755;position:relative;border:none;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:21px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked="false"]{background:#c5cdd9}.sw[aria-checked="false"]::after{left:3px}
+.lgb{border:none;background:#06c755;color:#fff;border-radius:10px;height:46px;font-weight:700}
+.ok{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding-top:18px}
+.ok .mk{width:56px;height:56px;border-radius:50%;background:#e3f3ec;color:#17774e;display:grid;place-items:center}
+.inv{background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.inv p{font-size:13px;color:#3d4a5c}
+.fr{display:flex;flex-direction:column;background:#fff;border-radius:12px}
+.fr label{display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:14px;cursor:pointer}
+.fr label+label{border-top:1px solid #edf0f4}
+.fr .av{width:36px;height:36px;border-radius:50%;background:#dfe5ee;display:grid;place-items:center;font-weight:700;color:#3d4a5c;flex:none}
+.fr input{margin-left:auto;width:20px;height:20px;accent-color:#06c755}
+.stl{display:flex;flex-direction:column;gap:0;background:#fff;border-radius:12px;padding:4px 14px}
+.stl div{display:flex;gap:10px;align-items:center;padding:9px 0;font-size:13.5px}
+.stl div+div{border-top:1px solid #edf0f4}
+.stl i{width:20px;height:20px;border-radius:50%;border:2px solid #cfd6e0;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.stl .d i{background:#17774e;border-color:#17774e}
+.stl .n{font-weight:700}
+.stl small{margin-left:auto;color:#5d6979;font-size:12px}
+.pay{display:flex;flex-direction:column;gap:8px}
+.pay button{border:1.5px solid #cfd6e0;background:#fff;border-radius:14px;padding:12px 14px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.pay button[aria-pressed="true"]{border-color:#2d5bd2;box-shadow:inset 0 0 0 1px #2d5bd2}
+.pay b{font-size:15px}.pay .amt{font-size:16px;font-weight:800;white-space:nowrap}
+.pay small{grid-column:1/-1;font-size:12px;color:#3d4a5c}
+.pay .tag{display:inline-block;font-size:11px;font-weight:700;background:#e3f3ec;color:#17774e;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.bd{background:#fff;border-radius:12px;padding:6px 14px;font-size:13px}
+.bd div{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.bd div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd div+div{border-top:1px solid #edf0f4}
+.bd .tot{font-weight:800;font-size:14px}
+.bd .cap2{font-size:12px;color:#3d4a5c;display:block;padding:6px 0 2px}
+.bank{background:#fff;border-radius:12px;padding:6px 14px;font-size:13px}
+.bank div{display:grid;grid-template-columns:6em 1fr;gap:8px;padding:7px 0}
+.bank div+div{border-top:1px solid #edf0f4}
+.bank dt{color:#5d6979;margin:0}.bank dd{margin:0;font-weight:700}
+.card2{background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card2 .cf{height:44px;border:1px solid #cfd6e0;border-radius:10px;display:flex;align-items:center;padding:0 12px;font-size:15px;letter-spacing:.06em;color:#3d4a5c}
+.card2 .two{gap:8px}
+/* 右側 */
+.side{display:flex;flex-direction:column;gap:16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.track div{border-top:4px solid var(--line);padding-top:8px;font-size:13px;color:var(--muted);font-weight:700;line-height:1.4}
+.track div small{display:block;font-weight:400;font-size:12px}
+.track div.d{border-color:var(--good);color:var(--ink2)}
+.track div.c{border-color:var(--accent);color:var(--ink)}
+.now{background:var(--surface);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.now .k2{font-size:12px;font-weight:700;color:var(--muted)}
+.now h3{font-size:17px;line-height:1.45}
+.now ul{margin:0;padding-left:1.2em;font-size:14px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+.adm{background:var(--surface);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--hair)}
+.adm .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.adm .top b{font-size:16px}
+.adm .top small{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;white-space:nowrap}
+.p-good{background:var(--good-soft);color:var(--good)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-info{background:var(--accent-soft);color:var(--accent)}.p-mute{background:var(--sunken);color:var(--muted)}
+.ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ppl div{background:var(--sunken);border-radius:10px;padding:8px 12px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.ppl b{font-size:14px}
+.chk{display:flex;flex-direction:column}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:14px;cursor:pointer}
+.chk label+label{border-top:1px solid var(--hair)}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.chk small{display:block;color:var(--muted);font-size:12.5px}
+.chk label.off{opacity:.45;cursor:default}
+.go{border:none;background:var(--accent);color:#fff;border-radius:10px;height:44px;font-weight:700;font-size:15px}
+:root[data-theme="dark"] .go{color:#0c1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{color:#0c1220}}
+.go:disabled{background:var(--line);color:var(--muted);cursor:default}
+.reset{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink2);min-height:36px}
+/* 下の説明 */
+.sect{display:flex;flex-direction:column;gap:12px}
+.sect h2{font-size:20px;line-height:1.45}
+.sect>p{font-size:14px;color:var(--ink2)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--surface);display:grid;place-items:center;font-size:13px;font-weight:700}
+.card b{font-size:15px}
+.card p{font-size:13.5px;color:var(--ink2)}
+.tbl{background:var(--surface);border-radius:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 14px;vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+td+td,th+th{padding-left:6px}
+tr+tr td{border-top:1px solid var(--hair)}
+td:first-child{font-weight:700;white-space:nowrap}
+td.w{color:var(--ink2);white-space:nowrap}
+.auto{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.auto div{background:var(--surface);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.auto dt{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap;margin:0}
+.auto dd{margin:0;font-size:13.5px;color:var(--ink2)}
+.ask{background:var(--surface);border-radius:14px;padding:6px 18px}
+.ask div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;padding:12px 0;font-size:14px}
+.ask div+div{border-top:1px solid var(--hair)}
+.ask b{font-size:14.5px}
+.ask span{color:var(--ink2)}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.three,.auto{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.head h1{font-size:23px}.ask div{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:13px}th,td{padding:8px 10px}}
+@media (max-width:380px){.phone{height:660px;border-radius:28px;box-shadow:0 0 0 6px #1b2230}.track div small{display:none}}
+@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <span class="k">THINKING ・ 入塾の手続き</span>
+    <h1>面談のあと、リンク1本で入塾まで進みます</h1>
+    <p>入塾が決まったら、王様LINEで申込リンクを送るだけ。開いた人が入力すると、生徒の情報が自動で作られ、塾生LINEとポータルにつながります。先生がやるのは最後の確認だけです。左のスマホを実際に押して進めてみてください。</p>
+  </header>
+
+  <div class="stage">
+    <div>
+      <div class="phone" aria-label="手続きの画面">
+        <div class="sb"><span id="clk">20:14</span><span>●●● 88%</span></div>
+        <div class="lh"><span class="x" id="lhL">‹</span><b id="lhT">受験の王様</b><span class="x">≡</span></div>
+        <div class="scr" id="scr"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="track" id="track"></div>
+      <div class="now" id="now"></div>
+      <div class="adm" id="adm"></div>
+      <button class="reset" type="button" id="reset">最初から見る</button>
+    </div>
+  </div>
+
+  <section class="sect">
+    <h2>先生がやることは3つだけ</h2>
+    <div class="three">
+      <div class="card"><span class="n">1</span><b>王様LINEでリンクを送る</b><p>面談で入塾が決まったら、決まった文章とリンクを送ります。Lステップの定型文に入れておけば1回押すだけ。担当の先生が誰でも同じです。</p></div>
+      <div class="card"><span class="n">2</span><b>管理画面で確認して「在籍にする」</b><p>申込が届くと管理画面に出ます。内容と振込にチェックを入れて押すと、その瞬間に塾生としての準備が全部自動で始まります。</p></div>
+      <div class="card"><span class="n">3</span><b>王様LINEに「入塾済み」の印</b><p>宣伝の配信が塾生に届かないようにするため。管理画面のチェック項目に入っているので忘れません。</p></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2>申込で聞くことは、これで全部</h2>
+    <p>面談のメモは担当によって違うので、申込で必要なことをそろえて聞きます。ここで集めた内容がそのまま生徒の名簿になります。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>項目</th><th>入力</th><th>使うところ</th></tr></thead>
+      <tbody id="items"></tbody>
+    </table></div>
+  </section>
+
+  <section class="sect" id="money">
+    <h2>お金と期間のルール</h2>
+    <p>計算の式は1つだけ。申込フォームも、管理画面も、請求も同じ式を使います。金額はすべて税込です。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>決まり</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>料金</td><td>上位プラン 月58,850円・下位プラン 月38,280円。どちらもシステム利用料 月2,980円</td></tr>
+        <tr><td>入塾金</td><td>まとめ払い 33,000円・月払い 55,000円（銀行振込）。途中でやめても差額は請求しない</td></tr>
+        <tr><td>払い方</td><td>基本はまとめ払い（銀行振込で1回）。難しい人だけ月払い（毎月1日にカードで自動）</td></tr>
+        <tr><td>開始日</td><td>1日か16日。16日からの月は授業料もシステム利用料も半額。勉強はその後の最初の月曜から</td></tr>
+        <tr><td>終わりの日</td><td>受験の年の2月末。それ以外は3月末まで払い、そのあとは受験が終わるまで自動で続く（中3は高1へそのまま）</td></tr>
+        <tr><td>次の年度</td><td>まとめ払いの人には毎年2月1日に1年分を自動で請求、振込の期限は3月25日</td></tr>
+        <tr><td>やめる時</td><td>その月の10日までの申し出でその月の末に終了。11日以降は翌月の末。まとめ払いは残りの月の分を返金</td></tr>
+        <tr><td>振込の確認</td><td>名義の頭に生徒番号。期限は開始日の前日。過ぎたら本人と管理画面に自動でお知らせ</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sect">
+    <h2>放っておいても進む仕組み</h2>
+    <dl class="auto" id="autos" style="margin:0"></dl>
+  </section>
+
+  <section class="sect">
+    <h2>決めてほしいこと</h2>
+    <div class="ask">
+      <div><b>2年目以降のまとめ払い</b><span>入塾金の差がない2年目からは、まとめ払いと月払いの金額が同じになります。このままでよいか、まとめ払いに小さな特典を付けるか。</span></div>
+      <div><b>契約書の文面</b><span>自動で続く契約と、まとめ払いの返金は特定商取引法の対象になる可能性が高いので、文面ができたら専門家に一度確認を。</span></div>
+      <div><b>王様LINEで送る文章</b><span>この画面の文章をたたき台に、言い回しを決めてください。</span></div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted)">名前・学校・電話番号などはすべて見本です。</p>
+  </section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHECK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const D0={who:'',sei:'山田',mei:'ゆうき',kana:'やまだ ゆうき',grade:'高校3年',school:'青葉高校',subj:['英語','国語'],start:'2026-12-16',plan:'hi',pay:'lump',teacher:'てった',psei:'山田',pmei:'恵子',rel:'母',tel:'090-1234-5678',mail:''};
+let S,F,ag,adm,friend,partner,cardOk;
+/* 料金の計算（申込・管理画面・請求で同じ式を使う） */
+const PL={hi:{n:'上位プラン',t:58850},lo:{n:'下位プラン',t:38280}},SYS=2980,ENT={lump:33000,month:55000};
+const yen=n=>n.toLocaleString('ja-JP')+'円';
+const EXAM=['高校3年','既卒'];
+function endOf(grade,y,m){/* 受験学年は2月末、それ以外は3月末（その後も自動で続く） */const fy=m>=4?y+1:y;return EXAM.includes(grade)?{y:fy,m:2}:{y:fy,m:3}}
+function quote(plan,grade,start,pay){
+  const [y,m,d]=start.split('-').map(Number),half=d>=16,e=endOf(grade,y,m),rows=[];
+  let yy=y,mm=m,first=true;
+  while(yy<e.y||(yy===e.y&&mm<=e.m)){const h=first&&half;rows.push({y:yy,m:mm,half:h,t:h?PL[plan].t/2:PL[plan].t,s:h?SYS/2:SYS});first=false;mm++;if(mm>12){mm=1;yy++}}
+  const sum=rows.reduce((a,r)=>a+r.t+r.s,0);
+  return{rows,end:e,ent:ENT[pay],sum,total:sum+ENT[pay],first:rows[0].t+rows[0].s,monthly:PL[plan].t+SYS};
+}
+const lastDay=(y,m)=>new Date(y,m,0).getDate();
+const DOW='日月火水木金土';
+const jd=iso=>{const [y,m,d]=iso.split('-').map(Number);return m+'月'+d+'日（'+DOW[new Date(y,m-1,d).getDay()]+'）'};
+const dayBefore=iso=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d-1);return (t.getMonth()+1)+'月'+t.getDate()+'日（'+DOW[t.getDay()]+'）'};
+const studyStart=iso=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d);while(t.getDay()!==1)t.setDate(t.getDate()+1);return (t.getMonth()+1)+'月'+t.getDate()+'日（月）'};
+const STARTS=['2026-12-16','2027-01-01','2027-01-16'];
+function init(){S='king';F=JSON.parse(JSON.stringify(D0));ag=[false,false,false];adm=[false,false,false];friend=true;partner=false;cardOk=false;render()}
+const isP=()=>F.who==='p';
+const other=()=>isP()?'お子さま':'保護者の方';
+const STEPS=['king','login','who','stu','par','plan','agree','pay','done','share','wait','welcome'];
+const pg=n=>'<div class="pg">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div>';
+const fd=(id,label,val,opt,type)=>'<label class="fd"><span>'+label+(opt?'<em>任意</em>':'')+'</span><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val)+'" autocomplete="off"></label>';
+const sel=(id,label,val,opts)=>'<label class="fd"><span>'+label+'</span><select id="'+id+'">'+opts.map(o=>'<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>';
+const chips=(key,opts,multi)=>'<div class="chips" data-key="'+key+'" data-multi="'+(multi?1:0)+'">'+opts.map(o=>'<button type="button" aria-pressed="'+(multi?F[key].includes(o):F[key]===o)+'">'+esc(o)+'</button>').join('')+'</div>';
+
+const VIEWS={
+ king:()=>['受験の王様','<div class="talk">'+
+   '<div class="m"><span class="ic k">王</span><div class="b">今日は面談ありがとうございました。<br>入塾の手続きは下のボタンからお願いします。3分ほどで終わります。<button class="lbtn hit" type="button" data-go="login">入塾の手続きを始める</button></div><small>20:12</small></div></div>'],
+ login:()=>['受験の王様','<div class="talk" style="justify-content:flex-end;padding:0"><div class="sheet"><h3>THINKING 入塾の手続き</h3>'+
+   '<div class="perm">このサービスがLINEの名前とアイコンを使うことを許可します。</div>'+
+   '<div class="tg"><span>「THINKING 塾生」を友だち追加</span><button class="sw" type="button" role="switch" aria-checked="'+friend+'" id="sw" aria-label="友だち追加"></button></div>'+
+   '<button class="lgb" type="button" data-go="who">許可する</button></div></div>'],
+ who:()=>['入塾の手続き','<div class="lf">'+pg(1)+'<h2>入力するのは、どなたですか</h2><p class="lead">どちらからでも始められます。もう一人には、最後にLINEで招待を送れます。</p>'+
+   '<div class="who"><button type="button" data-who="p"><b>保護者</b><small>お子さまの分もまとめて入力します</small></button><button type="button" data-who="s"><b>生徒本人</b><small>保護者の連絡先だけ教えてください</small></button></div></div>'],
+ stu:()=>['入塾の手続き','<div class="lf">'+pg(2)+'<h2>'+(isP()?'お子さまのこと':'あなたのこと')+'</h2>'+
+   '<div class="two">'+fd('sei','姓',F.sei)+fd('mei','名',F.mei)+'</div>'+fd('kana','ふりがな',F.kana)+
+   '<div class="two">'+sel('grade','学年',F.grade,['中学3年','高校1年','高校2年','高校3年','既卒'])+fd('school','学校名',F.school)+'</div>'+
+   '<div class="fd"><span>受講する科目</span>'+chips('subj',['英語','数学','国語','理科','社会'],true)+'</div>'+
+   sel('teacher','面談した先生',F.teacher,['てった','森','その他'])+
+   '<button class="pri" type="button" data-go="par" id="nx">次へ</button></div>'],
+ par:()=>['入塾の手続き','<div class="lf">'+pg(3)+'<h2>'+(isP()?'あなた（保護者）のこと':'保護者の方の連絡先')+'</h2>'+
+   (isP()?'':'<p class="lead">連絡のつく保護者の方を1人教えてください。最後にLINEで招待を送れます。</p>')+
+   '<div class="two">'+fd('psei','姓',F.psei)+fd('pmei','名',F.pmei)+'</div>'+
+   sel('rel','続柄',F.rel,['母','父','祖母','祖父','その他'])+fd('tel','電話番号',F.tel,false,'tel')+
+   (isP()?fd('mail','メールアドレス',F.mail,true,'email'):'')+
+   '<button class="pri" type="button" data-go="plan" id="nx">次へ</button></div>'],
+ plan:()=>{const ql=quote(F.plan,F.grade,F.start,'lump'),qm=quote(F.plan,F.grade,F.start,'month'),q=F.pay==='lump'?ql:qm;
+   return['入塾の手続き','<div class="lf">'+pg(4)+'<h2>プランとお支払い</h2>'+
+   '<div class="fd"><span>プラン</span><div class="chips" data-set="plan">'+Object.entries(PL).map(([k,p])=>'<button type="button" data-val="'+k+'" aria-pressed="'+(F.plan===k)+'">'+p.n+'　月'+yen(p.t+SYS)+'</button>').join('')+'</div></div>'+
+   '<div class="fd"><span>開始日</span><div class="chips" data-set="start">'+STARTS.map(x=>'<button type="button" data-val="'+x+'" aria-pressed="'+(F.start===x)+'">'+jd(x)+'</button>').join('')+'</div></div>'+
+   '<div class="fd"><span>お支払い</span><div class="pay">'+
+     '<button type="button" data-pay="lump" aria-pressed="'+(F.pay==='lump')+'"><b>まとめ払い<span class="tag">入塾金 22,000円お得</span></b><span class="amt">'+yen(ql.total)+'</span><small>銀行振込で1回だけ。'+ql.end.m+'月末までの分です。</small></button>'+
+     '<button type="button" data-pay="month" aria-pressed="'+(F.pay==='month')+'"><b>月払い</b><span class="amt">月'+yen(qm.monthly)+'</span><small>入塾金 55,000円は銀行振込、毎月の分はカードで自動のお支払い。</small></button></div></div>'+
+   '<div class="bd"><span class="cap2">内訳（'+jd(F.start)+'〜'+q.end.y+'年'+q.end.m+'月'+lastDay(q.end.y,q.end.m)+'日）</span>'+
+     '<div><span>入塾金</span><span>'+yen(q.ent)+'</span></div>'+
+     q.rows.map(r=>'<div><span>'+r.m+'月'+(r.half?'（16日から・半月）':'')+'</span><span>'+yen(r.t+r.s)+'</span></div>').join('')+
+     '<div class="tot"><span>'+(F.pay==='lump'?'お振込みの合計':'合計（月ごとに）')+'</span><span>'+yen(q.total)+'</span></div></div>'+
+   '<p class="lead" style="font-size:12px">'+(EXAM.includes(F.grade)?'受験の年の2月末で終了します。':q.end.m+'月末のあとも、受験が終わるまで自動で続きます。続けない時は3月10日までにお知らせください。')+'勉強は'+studyStart(F.start)+'から始まります。</p>'+
+   '<button class="pri" type="button" data-go="agree">次へ</button></div>']},
+ agree:()=>{const q=quote(F.plan,F.grade,F.start,F.pay);return['入塾の手続き','<div class="lf">'+pg(5)+'<h2>内容の確認</h2>'+
+   '<dl class="sum">'+[['生徒',F.sei+' '+F.mei+'（'+F.grade+'）'],['科目',F.subj.join('・')||'未選択'],['保護者',F.psei+' '+F.pmei+'（'+F.rel+'）'],['電話',F.tel],['プラン',PL[F.plan].n],['開始日',jd(F.start)],['お支払い',F.pay==='lump'?'まとめ払い '+yen(q.total):'月払い（入塾金 '+yen(q.ent)+'）']].map(r=>'<div><dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd></div>').join('')+'</dl>'+
+   '<div class="ag">'+[['利用規約','授業・ポータル・AIの使い方、個人情報の扱いについて。'],['料金・お支払い・途中でやめる時','やめる時は、その月の10日までにお知らせいただくと、その月の末で終了します。まとめ払いの方には、残りの月の分をお返しします。契約書はPDFでメールとLINEに届きます。'],['お休み・欠席のルール','お休みはLINEのメニュー「お休み・連絡」から。締切を過ぎた欠席は回数に数えます。']].map((a,i)=>'<details><summary><input type="checkbox" data-ag="'+i+'"'+(ag[i]?' checked':'')+' aria-label="'+a[0]+'に同意"><span>'+a[0]+'に同意</span><em>読む</em></summary><p>'+a[1]+'</p></details>').join('')+'</div>'+
+   '<button class="pri" type="button" data-go="pay" id="send"'+(ag.every(Boolean)?'':' disabled')+'>この内容で申し込む</button><button class="sec" type="button" data-go="stu">入力を直す</button></div>']},
+ pay:()=>{const q=quote(F.plan,F.grade,F.start,F.pay),nm='1052'+'ヤマダ';
+   const bank='<dl class="bank">'+[['振込先','見本銀行 本店 普通 1234567'],['口座名義','カ）シンキング'],['お名前の欄','<span style="font-size:15px">'+nm+'</span>'],['金額',yen(F.pay==='lump'?q.total:q.ent)],['期限',dayBefore(F.start)+'まで']].map(r=>'<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join('')+'</dl>';
+   return['お支払い','<div class="lf"><h2>'+(F.pay==='lump'?'お振込みのご案内':'お支払いの準備')+'</h2><p class="lead">'+(F.pay==='lump'?'お名前の欄の頭に、番号「1052」を入れてください。確認が早くなります。':'入塾金は銀行振込、毎月の分はカードの登録だけで自動になります。')+'</p>'+bank+
+   (F.pay==='month'?'<div class="card2"><b style="font-size:14px">毎月のお支払いのカード</b><div class="cf">4242 4242 4242 4242</div><div class="two"><div class="cf">12 / 29</div><div class="cf">123</div></div><button class="lbtn" type="button" id="cardGo"'+(cardOk?' disabled':'')+'>'+(cardOk?'登録しました':'カードを登録する')+'</button><small style="font-size:11.5px;color:#5d6979">毎月1日に'+yen(q.monthly)+'。最初の'+q.rows[0].m+'月は'+yen(q.first)+'。決済はStripeで行います。</small></div>':'')+
+   '<button class="pri" type="button" data-go="done" id="payGo"'+(F.pay==='month'&&!cardOk?' disabled':'')+'>次へ</button></div>']},
+ done:()=>['入塾の手続き','<div class="lf"><div class="ok"><span class="mk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>受け付けました</h2><p class="lead">先生が確認したら、塾生LINEで使い始めの案内が届きます。</p></div>'+
+   '<div class="inv"><b>'+other()+'もLINEでつなげてください</b><p>'+(isP()?'お子さまがポータルを使うために必要です。':'レポートやお休みの連絡が保護者の方にも届くようになります。')+'LINEの友だちを選ぶだけで、招待が送れます。</p><button class="lbtn" type="button" data-go="share" style="background:#06c755">'+other()+'にLINEで送る</button></div>'+
+   '<button class="sec" type="button" data-go="wait">あとで送る</button></div>'],
+ share:()=>['送り先を選択','<div class="lf"><p class="lead">招待を送る相手を選んでください。</p><div class="fr">'+
+   (isP()?[['ゆ','ゆうき'],['山','山田 健一'],['佐','佐藤 さん']]:[['母','お母さん'],['父','お父さん'],['た','たける']]).map((f,i)=>'<label><span class="av">'+f[0]+'</span>'+esc(f[1])+'<input type="checkbox" name="fr"'+(i===0?' checked':'')+'></label>').join('')+'</div>'+
+   '<button class="pri" type="button" data-go="wait" id="shareGo" style="background:#06c755">送信</button></div>'],
+ wait:()=>['入塾の手続き','<div class="lf"><h2>手続きの進み具合</h2><p class="lead">このページはいつでも、塾生LINEのメニューから開けます。</p><div class="stl">'+
+   [['申込',1,'済み'],[other()+'のLINE',partner,partner?'つながりました':'招待中'],['先生の確認',0,'1〜2日'],['使い始めの案内',0,'']].map(r=>'<div class="'+(r[1]?'d':'')+'"><i>'+(r[1]?CHECK:'')+'</i><span class="n">'+esc(r[0])+'</span><small>'+esc(r[2])+'</small></div>').join('')+'</div></div>'],
+ welcome:()=>['THINKING','<div class="talk">'+
+   '<div class="m"><span class="ic">TH</span><div class="b"><span class="auto">THINKINGから</span>'+esc(F.mei)+'さん、入塾おめでとう。'+studyStart(F.start)+'から勉強スタートです。<br>まずは下の「ポータルを開く」から、最初のガイダンス（10分）を見てね。</div><small>21:03</small></div>'+
+   '<div class="m"><span class="ic">TH</span><div class="b">わからないことは、メニューの「先生に相談」からいつでもどうぞ。</div><small>21:03</small></div></div>'+
+   '<div class="rmenu"><div><b>ポータルを開く</b><small>やること・聞く・自習室・記録</small></div><span style="margin-left:auto">›</span></div>'],
+};
+const NOW={
+ king:['王様LINE','先生が申込リンクを送ったところ',['面談の担当が誰でも、送る文章とリンクは同じ','リンクは1つだけ。人ごとに作る必要はありません']],
+ login:['LINEのログイン','開いた人を塾生LINEの友だちにする',['ここで塾生LINEに友だち追加される','このあと送るお知らせは、全部塾生LINEから届く','王様LINEとは別のアカウントなので、宣伝と混ざらない']],
+ who:['申込フォーム','保護者からでも、生徒からでも',['どちらが入力しても同じ名簿ができる','入力しなかった方には、最後に招待を送ってもらう']],
+ stu:['申込フォーム','生徒のこと',['学年から、終わりの日（受験の年の2月末）が自動で決まる','科目から、日割りシートの範囲が決まる','面談した先生が、そのまま担当の欄に入る']],
+ plan:['申込フォーム','プランとお支払い',['開始日は1日か16日の2つだけ。16日からの月は授業料もシステム利用料も半額','金額は全部この式で自動計算。人が計算することはない','まとめ払いは入塾金 33,000円、月払いは 55,000円']],
+ pay:['送信した瞬間','受付係（GAS）が自動でやったこと',['生徒ID「1052」を作って、名簿に「仮申込」で登録','契約書のPDFを作って、メールとLINEで送付','まとめ払いは振込の案内、月払いはカードの登録（Stripe）']],
+ par:['申込フォーム','保護者のこと',['電話番号で二重の申込を見分ける','保護者のLINEは、このあとの招待でつながる']],
+ agree:['申込フォーム','確認と同意',['同意した日時が記録に残る','やめる時のルール（10日まで・残りは返金）もここで同意','3つ全部にチェックすると送れる']],
+ done:['手続きの完了','あとは入金を待つだけ',['管理画面に「新しい申込」と「入金待ち」が出る','振込の期限を過ぎたら、本人と管理画面に自動でお知らせ','カードの人は、Stripeから登録完了が自動で届く']],
+ share:['LINEの友だちに送る','もう一人をつなげる',['LINEの友だち一覧から選ぶだけ','受け取った人がリンクを開くと、同じ生徒につながる']],
+ wait:['先生の確認待ち','右の管理画面で確認する',['振込を確かめてチェック（カードは自動）','もう一人が3日つながらなければ、自動でもう一度お願いが届く']],
+ welcome:['在籍にした瞬間','ここから先は全部自動',['塾生メニューに切り替わる','ようこそのメッセージと初日のガイダンス','保護者ページが開く','開始日に合わせて日割りシートができる','終わりの日まで、請求と卒業の処理も自動']],
+};
+const TR=[['申込',''],['つながる','もう一人'],['先生の確認',''],['在籍','']];
+function stage(){const i=STEPS.indexOf(S);return S==='welcome'?4:i>=STEPS.indexOf('wait')?2:i>=STEPS.indexOf('done')?1:0}
+function render(){
+  const [t,h]=VIEWS[S]();const keep=render.last===S?$('#scr').scrollTop:0;render.last=S;$('#lhT').textContent=t;$('#scr').innerHTML=h;$('#scr').scrollTop=keep;
+  const st=stage();$('#track').innerHTML=TR.map((x,i)=>'<div class="'+(i<st?'d':i===st?'c':'')+'">'+x[0]+'<small>'+(i===0?'入力して送る':i===1?'もう一人もLINEで':i===2?'内容・振込':'自動で準備')+'</small></div>').join('');
+  const n=NOW[S];$('#now').innerHTML='<span class="k2">'+n[0]+'</span><h3>'+n[1]+'</h3><ul>'+n[2].map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  renderAdm();bind();
+}
+function renderAdm(){
+  const sent=STEPS.indexOf(S)>=STEPS.indexOf('pay');
+  if(!sent){$('#adm').innerHTML='<div class="top"><b>管理画面・新しい申込</b><small>まだ届いていません</small></div><p style="font-size:13.5px;color:var(--muted)">申込が送られると、ここにカードが出ます。</p>';return}
+  const on=S==='welcome';const ready=adm.every(Boolean);
+  const pStat=isP()?['済み',1]:[partner?'済み':'招待中',partner];const sStat=isP()?[partner?'済み':'招待中',partner]:['済み',1];
+  $('#adm').innerHTML='<div class="top"><b>管理画面・新しい申込</b><span class="pill '+(on?'p-good">在籍':'p-warn">仮申込')+'</span></div>'+
+   '<div class="ppl"><div><small style="color:var(--muted)">生徒・'+esc(F.grade)+'</small><b>'+esc(F.sei+' '+F.mei)+'</b><span class="pill '+(sStat[1]?'p-good':'p-mute')+'" style="align-self:flex-start">LINE '+sStat[0]+'</span></div><div><small style="color:var(--muted)">保護者・'+esc(F.rel)+'</small><b>'+esc(F.psei+' '+F.pmei)+'</b><span class="pill '+(pStat[1]?'p-good':'p-mute')+'" style="align-self:flex-start">LINE '+pStat[0]+'</span></div></div>'+
+   (partner||on?'':'<button class="reset" type="button" id="pt">'+(isP()?'お子さま':'保護者')+'がリンクを開いた場合を見る</button>')+
+   (()=>{const q=quote(F.plan,F.grade,F.start,F.pay);return '<div class="ppl"><div><small style="color:var(--muted)">'+PL[F.plan].n+'・'+(F.pay==='lump'?'まとめ払い':'月払い')+'</small><b>'+yen(F.pay==='lump'?q.total:q.ent)+'</b><small style="color:var(--muted)">'+(F.pay==='lump'?'振込':'入塾金の振込')+'・期限 '+dayBefore(F.start)+'</small></div><div><small style="color:var(--muted)">期間</small><b>'+jd(F.start)+'〜</b><small style="color:var(--muted)">'+q.end.y+'年'+q.end.m+'月末'+(EXAM.includes(F.grade)?'（受験で終了）':'（以後自動で継続）')+'</small></div></div>'})()+
+   (F.pay==='month'?'<p style="font-size:13px"><span class="pill '+(cardOk?'p-good">カード登録済み':'p-mute">カード未登録')+'</span> 毎月の分はStripeが自動で請求します。</p>':'')+
+   '<div class="chk">'+[['申込の内容を確認','科目 '+F.subj.join('・')+'・担当 '+F.teacher],[F.pay==='lump'?'振込を確認':'入塾金の振込を確認','名義の頭が「1052」'],['王様LINEに「入塾済み」の印','宣伝の配信を止めるため']].map((c,i)=>'<label class="'+(on?'off':'')+'"><input type="checkbox" data-adm="'+i+'"'+(adm[i]?' checked':'')+(on?' disabled':'')+'><span>'+esc(c[0])+'<small>'+esc(c[1])+'</small></span></label>').join('')+'</div>'+
+   (on?'<p style="font-size:13.5px;color:var(--good);font-weight:700">在籍になりました。塾生LINEに案内を送りました。</p>':'<button class="go" type="button" id="enroll"'+(ready?'':' disabled')+'>在籍にする</button>')+
+   (on||ready?'':'<p style="font-size:12.5px;color:var(--muted)">3つにチェックすると押せます。もう一人がつながっていなくても在籍にできます。</p>');
+}
+function save(){['sei','mei','kana','school','psei','pmei','tel','mail'].forEach(k=>{const e=document.getElementById(k);if(e)F[k]=e.value.trim()});['grade','teacher','rel'].forEach(k=>{const e=document.getElementById(k);if(e)F[k]=e.value})}
+function bind(){
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{save();if(b.dataset.go==='wait'&&S==='share'){}S=b.dataset.go;render()});
+  document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{F.who=b.dataset.who;if(F.who==='s'){F.mail=''}S='stu';render()});
+  document.querySelectorAll('.chips').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=c.dataset.key,v=b.textContent;if(c.dataset.multi==='1'){F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v]}else F[k]=v;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(c.dataset.multi==='1'?F[k].includes(x.textContent):F[k]===x.textContent)));const nx=$('#nx');if(nx&&k==='subj')nx.disabled=!F.subj.length}));
+  document.querySelectorAll('[data-set]').forEach(c=>c.querySelectorAll('button').forEach(b=>b.onclick=()=>{F[c.dataset.set]=b.dataset.val;render()}));
+  document.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{F.pay=b.dataset.pay;render()});
+  const cg=$('#cardGo');if(cg)cg.onclick=()=>{cardOk=true;render()};
+  const sw=$('#sw');if(sw)sw.onclick=()=>{friend=!friend;sw.setAttribute('aria-checked',String(friend))};
+  document.querySelectorAll('[data-ag]').forEach(c=>{c.onclick=e=>e.stopPropagation();c.onchange=()=>{ag[+c.dataset.ag]=c.checked;$('#send').disabled=!ag.every(Boolean)}});
+  document.querySelectorAll('[data-adm]').forEach(c=>c.onchange=()=>{adm[+c.dataset.adm]=c.checked;renderAdm();bind()});
+  const en=$('#enroll');if(en)en.onclick=()=>{S='welcome';render()};
+  const pt=$('#pt');if(pt)pt.onclick=()=>{partner=true;render()};
+}
+$('#reset').onclick=init;
+
+const ITEMS=[['生徒の名前・ふりがな','入力した人','名簿、ポータルの表示、レポート'],['学年・学校名','入力した人','日割りシートの範囲、テストの時期'],['受講する科目','入力した人','やることリストと単元'],['プラン・開始日・払い方','入力した人','請求、期間、日割りシートの開始'],['面談した先生','入力した人','担当の欄、最初のフォロー'],['保護者の名前・続柄・電話','入力した人','連絡、二重申込の見分け'],['メールアドレス','保護者（任意）','領収書などLINE以外で送るもの'],['LINE','自動','お知らせ、メニューの切り替え、ログイン'],['同意した日時','自動','規約・料金・お休みのルールの記録']];
+$('#items').innerHTML=ITEMS.map(r=>'<tr><td>'+r[0]+'</td><td class="w">'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+const AUTOS=[['送信した時','生徒IDを作り、名簿に仮申込で登録。契約書のPDFを送付。管理画面に「新しい申込」と「入金待ち」。'],['振込の期限','開始日の前日を過ぎても入金がなければ、本人と管理画面にお知らせ。'],['3日たっても','もう一人がLINEでつながっていなければ、入力した人に招待のお願いをもう一度送る。'],['7日たっても','まだ確認されていない申込は、管理画面の「今日やること」に出る。'],['在籍にした時','塾生メニューに切り替え、ようこそのメッセージ、ガイダンス、保護者ページ、日割りシートを自動で用意。'],['同じ電話番号','二重に申し込まれても、1人の生徒にまとめて先生に知らせる。'],['2月1日','受験生以外のまとめ払いの人に、来年度1年分の請求を自動で出す。'],['受験の年の2月末','卒業の処理。カードの請求も自動で止まる。'],['途中でやめた時','入力の途中は保存され、同じリンクを開くと続きから。']];
+$('#autos').innerHTML=AUTOS.map(a=>'<div><dt>'+a[0]+'</dt><dd>'+a[1]+'</dd></div>').join('');
+init();
+}
+</script>
+
+</body>
+</html>

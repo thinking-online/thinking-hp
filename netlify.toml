@@ -633,3 +633,11 @@
   from = "/test/*"
   to = "https://thinking-pdf-a4nxit.netlify.app/test/:splat"
   status = 200
+
+# 塾生ポータルまわりの見本ページ — /preview/<鍵>/（リンクを知っている人だけ・noindex）
+# 元ファイルは preview/<鍵>/_src/。node scripts/build-preview.js で作り直す。
+[[headers]]
+  for = "/preview/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "public, max-age=0, must-revalidate"

@@ -1,0 +1,322 @@
+<title>THINKINGのしくみ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one map of the whole system in 4 lanes (使う人 → 画面 → 仕組み → 保存場所). Pick a situation and the path lights up with numbered arrows; the steps read top to bottom beside it. Below: what each table holds, what runs automatically when, and a word list. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --sunken:#eaeef3; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5d6979; --line:#d5dbe3; --hair:#e6e9ef;
+  --accent:#2d5bd2; --accent-soft:#e7edfb; --people:#1f8a5b; --screen:#2d5bd2; --engine:#b4610d; --store:#4f6478; --ext:#8a5bd2;
+  --f:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1520;--surface:#171f2d;--sunken:#1d2635;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--line:#2c3749;--hair:#232d3d;--accent:#7ea0f0;--accent-soft:#1d2a47;--people:#4fbf8a;--screen:#7ea0f0;--engine:#e5a052;--store:#9fb2c4;--ext:#b99af0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1520;--surface:#171f2d;--sunken:#1d2635;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--line:#2c3749;--hair:#232d3d;--accent:#7ea0f0;--accent-soft:#1d2a47;--people:#4fbf8a;--screen:#7ea0f0;--engine:#e5a052;--store:#9fb2c4;--ext:#b99af0;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.8;letter-spacing:.03em;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+.head{display:flex;flex-direction:column;gap:6px;max-width:46em}
+.head .k{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--ink2)}
+.head h1{font-size:30px;line-height:1.35}
+.head p{color:var(--ink2);font-size:14.5px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:none;background:none;padding:10px 14px;font-weight:700;font-size:14.5px;color:var(--muted);white-space:nowrap;box-shadow:inset 0 -2px 0 transparent;min-height:44px}
+.tabs button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.view{display:none;flex-direction:column;gap:20px}
+.view.on{display:flex}
+
+/* 流れ */
+.scen{display:flex;gap:8px;flex-wrap:wrap}
+.scen button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--ink2);min-height:40px}
+.scen button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.flow{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.map{position:relative;background:var(--surface);border-radius:14px;padding:16px}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative;z-index:1}
+.lane{display:flex;flex-direction:column;gap:10px}
+.lane h3{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--hair)}
+.node{border:1.5px solid var(--hair);background:var(--surface);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:0;transition:opacity .2s,border-color .2s,background-color .2s;cursor:default}
+.node b{font-size:13.5px;line-height:1.5;display:flex;align-items:center;gap:6px}
+.node b i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.node small{font-size:11.5px;color:var(--muted);line-height:1.5}
+.node[data-lane="people"]{--c:var(--people)}.node[data-lane="screen"]{--c:var(--screen)}.node[data-lane="engine"]{--c:var(--engine)}.node[data-lane="store"]{--c:var(--store)}.node[data-lane="ext"]{--c:var(--ext)}
+.map.active .node{opacity:.3}
+.map.active .node.hot{opacity:1;border-color:var(--c);background:color-mix(in srgb,var(--c) 7%,var(--surface))}
+.map.active .node.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.mapin{position:relative}
+.swipe{display:none;margin:0 0 8px;font-size:12px;color:var(--muted);position:sticky;left:0;width:max-content}
+svg.arrows{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+svg.arrows path{fill:none;stroke:var(--ink2);stroke-width:1.8;opacity:.32;transition:opacity .2s,stroke-width .2s}
+svg.arrows path.cur{opacity:1;stroke:var(--accent);stroke-width:2.6}
+svg.arrows circle{fill:var(--surface);stroke:var(--ink2);stroke-width:1.5;opacity:.6}
+svg.arrows text{font-size:11px;font-weight:700;fill:var(--ink2);text-anchor:middle;dominant-baseline:central;font-family:var(--f);opacity:.75}
+svg.arrows g.cur circle{fill:var(--accent);stroke:var(--accent);opacity:1}
+svg.arrows g.cur text{fill:#fff;opacity:1}
+.steps{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.steps h2{font-size:18px;line-height:1.45}
+.steps .when{font-size:13px;color:var(--ink2)}
+.steps ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:10px 6px;border-radius:8px;cursor:pointer}
+.steps li+li{border-top:1px solid var(--hair)}
+.steps li.cur{background:var(--accent-soft)}
+.steps li .n{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.steps li.cur .n{background:var(--accent)}
+.steps li p{font-size:14px;line-height:1.75}
+.steps li .route{font-size:12px;color:var(--muted);display:block}
+.steps li .data{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.steps li .data span{font-size:11.5px;font-weight:700;color:var(--ink2);background:var(--sunken);border-radius:4px;padding:0 6px}
+.stepnav{display:flex;gap:8px}
+.stepnav button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px;font-weight:700;font-size:14px;min-height:44px}
+.stepnav button.pri{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* データ */
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.dcard{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.dcard h3{font-size:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dcard h3 small{font-size:12px;font-weight:400;color:var(--muted)}
+.dcard p{font-size:13.5px;color:var(--ink2)}
+.cols{display:flex;flex-wrap:wrap;gap:6px}
+.cols span{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 8px;color:var(--ink2)}
+.cols span.key{border-color:var(--ink);color:var(--ink);font-weight:700}
+.rw{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;font-size:13px;border-top:1px solid var(--hair);padding-top:10px}
+.rw b{color:var(--ink2);font-weight:700}
+.rule{font-size:12.5px;color:var(--ink2);background:var(--sunken);border-radius:8px;padding:8px 12px}
+
+/* 自動の時間割 */
+.tl{background:var(--surface);border-radius:14px;padding:8px 16px}
+.tl>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--hair)}
+.tl>div:first-child{border-top:none}
+.tl time{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.tl time small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.tl p{font-size:14px}
+.tl p small{display:block;font-size:12.5px;color:var(--ink2)}
+
+/* 用語 */
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.words div{background:var(--surface);border-radius:12px;padding:12px 16px}
+.words b{font-size:15px;display:block}
+.words b small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.words p{font-size:13.5px;color:var(--ink2)}
+.note{font-size:12.5px;color:var(--muted)}
+
+@media (max-width:900px){.flow{grid-template-columns:1fr}}
+@media (max-width:640px){.map{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.mapin{min-width:620px}.swipe{display:block}.lanes{gap:22px}.lane h3{font-size:10.5px;letter-spacing:0}.node{padding:6px;border-radius:8px}.node b{font-size:11.5px;gap:4px;line-height:1.4}.node b i{width:6px;height:6px}svg.arrows text{font-size:10px}.dgrid,.words{grid-template-columns:1fr}.head h1{font-size:24px}.node small{display:none}.map{padding:12px}}
+@media (prefers-reduced-motion:reduce){.node,svg.arrows path{transition:none}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <span class="k">THINKING ・ 生徒ポータルの裏側</span>
+    <h1>どこで入力して、どこを通って、どこに残るか</h1>
+    <p>エンジニアでなくても、全体を追えるようにした地図です。「流れ」で場面を選ぶと、情報が通る道が番号つきで光ります。番号を押すと、その1歩だけを確かめられます。</p>
+  </header>
+  <nav class="tabs" aria-label="見るもの"><button type="button" class="on" data-v="flow">流れ</button><button type="button" data-v="data">データの置き場所</button><button type="button" data-v="time">自動で動く時間</button><button type="button" data-v="words">言葉の意味</button></nav>
+
+  <section class="view on" id="v-flow">
+    <div class="scen" id="scen" role="radiogroup" aria-label="場面"></div>
+    <div class="flow">
+      <div class="map" id="map"><p class="swipe">図は横に動かせます</p><div class="mapin" id="mapin">
+        <div class="lanes" id="lanes"></div>
+        <svg class="arrows" id="arrows" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink2)"/></marker><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs></svg></div>
+      </div>
+      <aside class="steps" id="steps"></aside>
+    </div>
+    <div class="legend"><span><i style="background:var(--people)"></i>使う人</span><span><i style="background:var(--screen)"></i>画面</span><span><i style="background:var(--engine)"></i>仕組み（裏で動く）</span><span><i style="background:var(--store)"></i>保存場所（シート）</span><span><i style="background:var(--ext)"></i>外のサービス</span></div>
+  </section>
+
+  <section class="view" id="v-data">
+    <p class="note">保存場所は全部、塾のGoogleアカウントの中のスプレッドシートです。すべての行が「生徒ID」でつながるので、名前で照らし合わせることはありません。太い枠の項目が、行を見分けるための番号です。</p>
+    <div class="dgrid" id="dgrid"></div>
+  </section>
+
+  <section class="view" id="v-time">
+    <p class="note">人が何もしなくても、決まった時間に「タイマー」が受付係（GAS）を起こして動きます。</p>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="view" id="v-words">
+    <div class="words" id="words"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const LANES=[['people','使う人'],['screen','画面'],['engine','仕組み（裏で動く）'],['store','保存場所']];
+const NODES=[
+ ['student','people','生徒','スマホのLINEから開く'],['parent','people','保護者','LINEから開く'],['staff','people','スタッフ','パソコンで開く'],
+ ['portal','screen','生徒ポータル','やること・聞く・自習室・記録'],['ppage','screen','保護者ページ','レポート・連絡'],['admin','screen','管理画面','生徒一覧・アラート・連携'],['line','screen','LINE（Lステップ）','通知と入口のメニュー'],
+ ['gas','engine','受付係（GAS）','読み書きは全部ここを通る'],['timer','engine','タイマー','毎晩・毎週・毎月に動く'],['ai','engine','シンクの頭脳（AI）','解説・添削・文章の下書き'],['zoomin','engine','Zoomの受付（Netlify）','入退室の知らせを受け取る'],
+ ['master','store','生徒マスター','生徒・保護者・連携・科目'],['daily','store','日割りシート','週ごとの課題（今の物）'],['records','store','記録','チェック・テスト・質問・会話'],['room','store','自習室ログ','入室・退室・時間'],['requests','store','申請・連絡','お休み・Boost・科目変更'],['reports','store','レポート','週間・月間・振り返り'],
+ ['zoom','ext','Zoom','24時間の自習室'],
+];
+const LANE_OF={};NODES.forEach(n=>LANE_OF[n[0]]=n[1]);
+/* 場面：[から, へ, 何をするか, 運ぶもの] */
+const SC={
+ join:{name:'申込（保護者から）',when:'保護者が申し込んだ時（1回だけ）',steps:[
+  ['parent','line','LINEのメニュー「入塾の申込」を開いて「保護者」を選ぶ',[]],
+  ['line','ppage','LINEの中で保護者ページ（申込フォーム）が開く',['LINEの本人確認']],
+  ['ppage','gas','入力した内容を送る',['生徒の名前','学年','保護者の名前','電話','同意']],
+  ['gas','master','生徒IDを作って、生徒と保護者を登録。保護者のLINEを連携',['生徒ID','保護者のLINE']],
+  ['gas','admin','スタッフの管理画面に「新しい申込」が出る',['申込の通知']],
+  ['ppage','line','保護者が「お子さまを招待」を押し、招待がLINEで生徒へ届く',['招待（7日・1回）']],
+ ]},
+ joinS:{name:'申込（生徒から）',when:'生徒が先に申し込んだ時。保護者の同意で正式になる',steps:[
+  ['student','line','LINEのメニュー「入塾の申込」を開いて「生徒本人」を選ぶ',[]],
+  ['line','portal','生徒用の申込フォームが開く（保護者用より短い）',['LINEの本人確認']],
+  ['portal','gas','自分の情報と、保護者の名前・電話を送る',['名前','学年','保護者の名前','保護者の電話']],
+  ['gas','master','生徒IDを作って「仮申込（保護者の確認待ち）」で登録',['生徒ID','仮申込']],
+  ['portal','line','「保護者に送る」を押すと、確認のリンクをLINEで保護者に転送できる',['確認リンク（7日・1回）']],
+  ['parent','ppage','保護者がリンクを開き、内容を確かめて、規約と料金に同意',['同意','保護者のLINE']],
+  ['ppage','gas','同意を送る',[]],
+  ['gas','master','「入塾」に変わり、保護者のLINEも連携される',['在籍']],
+  ['gas','admin','管理画面に「新しい申込」。3日たっても同意がなければ「電話で確認」の知らせ',['確認待ちの日数']],
+ ]},
+ setup:{name:'初回セットアップ',when:'生徒が招待を開いた時',steps:[
+  ['student','portal','招待を開くと、生徒のポータルができる',['生徒のLINE']],
+  ['portal','gas','選択科目・志望校・生活の時間・トリセツの答えを送る',['選択科目','志望校','部活の時間']],
+  ['gas','master','生徒マスターに保存（科目は「いつから」と一緒に）',['選択科目（開始日つき）']],
+  ['gas','zoom','Zoomに生徒を登録して、専用の入室リンクを発行',['生徒ID']],
+  ['zoom','gas','専用リンクが返ってくる',['専用の入室リンク']],
+  ['gas','master','リンクを生徒マスターに保存',['入室リンク']],
+ ]},
+ daily:{name:'毎日のやること',when:'毎週の準備は日曜の夜、チェックは毎日',steps:[
+  ['timer','gas','日曜の夜、次の週の準備を始める',[]],
+  ['gas','daily','日割りシートから、次のセットの課題を1回だけ読む',['セット・科目・範囲']],
+  ['gas','records','生徒ごとの「軽い週のデータ」を作って置いておく',['生徒ごとの7日分']],
+  ['student','portal','ポータルを開く',[]],
+  ['portal','gas','今週のデータをもらう（軽いので速い）',['今週のやること']],
+  ['student','portal','終わった課題にチェックを入れる',[]],
+  ['portal','gas','チェックを送る',['課題・日付・時刻']],
+  ['gas','records','記録シートに残す',['チェック']],
+ ]},
+ ask:{name:'質問する',when:'生徒が分からない問題を送った時',steps:[
+  ['student','portal','問題の写真（あれば手元の答えも）を送る',['問題の写真','答え']],
+  ['portal','ai','写真と、生徒の弱点・今週の範囲をAIに渡す',['写真','弱点','今週の範囲']],
+  ['ai','portal','ヒント・図・解き方・よくある間違い・確認問題が返ってくる',['解説']],
+  ['portal','gas','質問の記録を送る（写真は小さくして）',['単元','結果','小さい写真']],
+  ['gas','records','記録シートに残す。間違いノートと攻略マップに使う',['質問の記録']],
+ ]},
+ room:{name:'自習室',when:'生徒がZoomに入った時・出た時',steps:[
+  ['student','portal','「自習室に入る」を押す',[]],
+  ['portal','zoom','その生徒専用のリンクでZoomに入る',['専用リンク']],
+  ['zoom','zoomin','Zoomから「誰が入った・出た」の知らせが届く',['入室・退室の時刻']],
+  ['zoomin','gas','知らせを受付係に渡す',['生徒ID','時刻']],
+  ['gas','room','自習室ログに残して、その日の時間を計算',['合計時間']],
+  ['gas','line','退室したら「今日やったのはどれ？」をLINEで送る',['声かけ']],
+ ]},
+ judge:{name:'日曜の判定と週間レポート',when:'毎週日曜 23:59',steps:[
+  ['timer','gas','日曜 23:59 に判定を始める',[]],
+  ['gas','records','今週のチェックの数を数える',['チェックの数']],
+  ['gas','requests','お休み週・Boostの連絡を確かめる（判定から外す）',['お休み週']],
+  ['gas','master','80%に届かなければ、保護者への連絡の回数を1つ増やす',['連絡の回数']],
+  ['gas','ai','週の記録から、レポートの文章の下書きを頼む',['週の数字']],
+  ['gas','reports','週間レポートを保存（PDFも作る）',['週間レポート']],
+  ['gas','line','保護者のLINEに「レポートができました」を送る',['レポートのリンク']],
+  ['parent','ppage','保護者ページでレポートを見る',[]],
+ ]},
+ absent:{name:'お休み・Boost欠席の連絡',when:'保護者が連絡した時（テスト日の20:00まで）',steps:[
+  ['parent','ppage','保護者ページの「連絡」から送る',['日にち','お休み／途中退室','理由']],
+  ['ppage','gas','受付係に送る',[]],
+  ['gas','requests','申請・連絡シートに残す（締め切り前かも記録）',['連絡の時刻']],
+  ['gas','admin','管理画面の「連絡」に出る',[]],
+  ['gas','portal','生徒のポータルにも「お休み」と反映される',[]],
+ ]},
+ month:{name:'月の振り返りと月間レポート',when:'毎月1日',steps:[
+  ['timer','gas','毎月1日に集計を始める',[]],
+  ['gas','records','先月の課題・テスト・質問を集める',['1か月分の記録']],
+  ['gas','room','先月の自習室の時間を集める',['1か月分の時間']],
+  ['gas','ai','シンクの手紙と、レポートの文章を下書き',['月の数字']],
+  ['gas','reports','生徒の振り返りと、保護者の月間レポートを保存',['振り返り','月間レポート']],
+  ['student','portal','ホームに「振り返りが届きました」',[]],
+  ['parent','ppage','保護者ページに月間レポート',[]],
+ ]},
+};
+const TABLES=[
+ {name:'生徒マスター',sub:'塾でいちばん大事な台帳',desc:'生徒1人に1行。生徒IDで、ほかの全部の表とつながる。',cols:[['生徒ID',1],'名前','学年','コース','志望校','状態（仮申込・在籍・休塾・退塾）','申し込んだ人（保護者／生徒）','入塾日','Zoomの専用リンク','生徒のLINE（連携）'],
+  w:'受付係（入塾申込・初回セットアップ・管理画面）',r:'生徒ポータル（自分の行だけ）、管理画面',rule:'名前や学年を直す時は、管理画面から。シートを直接さわらない。'},
+ {name:'保護者と連携',sub:'生徒マスターの中の別の表',desc:'保護者1人に1行。1人の生徒に3人までつながる。',cols:[['保護者ID',1],['生徒ID',1],'名前','続柄','保護者のLINE','電話（下4桁で本人確認）','登録日'],
+  w:'受付係（申込・招待・「外す」）',r:'保護者ページ（自分の子どもだけ）、管理画面',rule:'電話番号など個人情報の列は、見られる人をしぼる。'},
+ {name:'選択科目',sub:'「いつから何を取っているか」',desc:'科目を変えても、過去の週の計算が崩れないように、開始日と終了日を持つ。',cols:[['生徒ID',1],'科目','開始日','終了日'],
+  w:'受付係（初回セットアップ・科目変更）',r:'週のデータを作る時、管理画面',rule:'消さずに、終了日を入れて新しい行を足す。'},
+ {name:'日割りシート',sub:'今使っている物をそのまま',desc:'コースごとの、セット・曜日・科目・範囲。週に1回だけ読む。',cols:[['セット',1],'曜日','科目','範囲','プリントのリンク'],
+  w:'スタッフ（今までどおり）',r:'受付係（日曜の夜に1回だけ）',rule:'列の並びを変える時は、先に連絡（読み取りがずれるため）。'},
+ {name:'記録',sub:'毎日増えていく表',desc:'チェック・小テストの点・質問・添削・チャット。1つの出来事に1行。',cols:[['生徒ID',1],'日時','種類（チェック／テスト／質問…）','中身','結果'],
+  w:'受付係（ポータルからの送信）',r:'ポータル、管理画面、判定、レポート',rule:'行は消さない。間違えた時は「取り消し」の行を足す。'},
+ {name:'自習室ログ',sub:'Zoomから自動で入る',desc:'入室・退室ごとに1行。1日の合計は自動で計算。',cols:[['生徒ID',1],'入室','退室','分'],
+  w:'Zoomの受付（Netlify）→ 受付係',r:'ポータル（自習室・記録）、管理画面、レポート',rule:'手で直すのは、Zoomが落ちた時だけ（管理画面から）。'},
+ {name:'申請・連絡',sub:'保護者・生徒からの届け出',desc:'お休み週、Boostの欠席・途中退室、科目変更、休塾・退塾。',cols:[['申請ID',1],['生徒ID',1],'種類','日にち','理由','受け付けた時刻','締め切り前か'],
+  w:'受付係（保護者ページ・ポータル）',r:'判定、管理画面の「連絡」',rule:'締め切り（テスト日20:00）は、受け付けた時刻で自動判定。'},
+ {name:'レポート',sub:'週・月ごとに1つずつ',desc:'週間・月間レポートと、生徒の月の振り返り。PDFもここから作る。',cols:[['生徒ID',1],'種類','期間','数字のまとめ','文章','PDFの場所'],
+  w:'受付係（タイマーで自動）',r:'保護者ページ、生徒ポータル（振り返り）',rule:'作った後に直したい時は、管理画面から作り直す。'},
+];
+const TIMES=[
+ ['毎日 4:00','','自習室（Zoom）をいったん閉じて、開き直す','Zoomの1回の上限（30時間）を超えないように'],
+ ['毎日 10:00','','保護者の同意が3日ない仮申込を、管理画面に出す','スタッフが電話で確認したら「電話で確認済み」を押す（誰が押したか残る）'],
+ ['毎日 6:00','','全員分の「今日のやること」と置き手紙を用意','前日にできなかった課題・3日後の復習も足す'],
+ ['毎日 21:00','','自習室の入室の締め切り','この後に入っても、その日の記録にはならない'],
+ ['毎日 21:30','','週のペースが足りない生徒に、LINEで声かけ','責めずに「今日あと何個」を伝える'],
+ ['退室した時','すぐ','「今日やったのはどれ？」をLINEで送る','押すと、やることにチェックが入る'],
+ ['日曜 夜','','次の週の課題を、日割りシートから1回だけ読む','読むのは週に1回なので、シートが重くならない'],
+ ['日曜 23:59','','80%の判定・保護者への連絡・週間レポート','お休み週・締め切り前の連絡は外して判定'],
+ ['毎月 1日','','月の振り返り（生徒）と月間レポート（保護者）','シンクの手紙と、来月の目標の結果もここで'],
+];
+const WORDS=[
+ ['受付係','GAS（Google Apps Script）','Googleの中で動く小さなプログラム。画面とシートの間に立って、読み書きを全部引き受ける。画面がシートを直接さわらないので、間違って消える心配がない。'],
+ ['台帳','スプレッドシート','情報を保存しておく場所。今の日割りシートと同じGoogleスプレッドシート。'],
+ ['LINEの中のページ','LIFF','LINEの中で開くWebページ。開いた人が誰かをLINEが教えてくれるので、ログインがいらない。'],
+ ['知らせの電話','Webhook（ウェブフック）','何か起きた時に、相手のサービスから自動で届く知らせ。Zoomの入退室で使う。'],
+ ['Zoomの受付','Netlify','Zoomからの知らせを受け取る小さな窓口。Googleの受付係はZoomの知らせを直接受け取れないので、間に置く。'],
+ ['シンクの頭脳','AI（Claude）','解説・添削・レポートの文章を作る。答えや数字は記録から渡すので、作り話をしない。'],
+ ['生徒ID','','生徒1人ずつに振る番号（例：T1023）。名前が同じ生徒がいても、取り違えない。'],
+ ['タイマー','時間で動く仕組み','決まった時間に受付係を起こす目覚まし。毎晩・日曜・毎月1日に動く。'],
+];
+
+/* ===== 描く ===== */
+$('#lanes').innerHTML=LANES.map(([k,t])=>'<div class="lane"><h3>'+t+'</h3>'+NODES.filter(n=>(n[1]===k)||(k==='store'&&n[1]==='ext')).map(n=>'<div class="node" id="n-'+n[0]+'" data-lane="'+n[1]+'"><b><i></i>'+esc(n[2])+'</b><small>'+esc(n[3])+'</small></div>').join('')+'</div>').join('');
+$('#scen').innerHTML=Object.entries(SC).map(([k,v],i)=>'<button type="button" role="radio" aria-checked="'+(i===0)+'" class="'+(i===0?'on':'')+'" data-s="'+k+'">'+esc(v.name)+'</button>').join('');
+let cur='join',si=-1;
+function center(id){const m=$('#mapin').getBoundingClientRect(),r=$('#n-'+id).getBoundingClientRect();return{x:r.left-m.left+r.width/2,y:r.top-m.top+r.height/2,w:r.width/2,h:r.height/2}}
+function edge(a,b,pad){const dx=b.x-a.x,dy=b.y-a.y;if(!dx&&!dy)return{x:a.x,y:a.y};const t=Math.min((a.w+pad)/Math.abs(dx||1e-6),(a.h+pad)/Math.abs(dy||1e-6));return{x:a.x+dx*Math.min(1,t),y:a.y+dy*Math.min(1,t)}}
+function draw(){
+  const sc=SC[cur],svg=$('#arrows');svg.querySelectorAll('path.a,g.n').forEach(x=>x.remove());
+  const seen={},placed=[];
+  sc.steps.forEach((s,i)=>{const[f,t]=s;if(f===t)return;const A=center(f),B=center(t);const k=[f,t].sort().join('|');seen[k]=(seen[k]||0)+1;const bend=(seen[k]-1)*18*(f<t?1:-1);
+    let p1,p2,cx,cy,same=0;
+    if(Math.abs(A.x-B.x)<4){/* 同じ列の上下：枠の右側を回る（番号が文字に重ならない） */const side=A.x+A.w;p1={x:side+2,y:A.y};p2={x:side+4,y:B.y};cx=side+28+Math.abs(bend)*.6;cy=(A.y+B.y)/2;same=1}
+    else{p1=edge(A,B,3);p2=edge(B,A,6);const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2,len=Math.hypot(p2.x-p1.x,p2.y-p1.y)||1,nx=-(p2.y-p1.y)/len,ny=(p2.x-p1.x)/len;cx=mx+nx*(14+bend);cy=my+ny*(14+bend)}
+    const on=i===si||si<0&&false;
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M'+p1.x+' '+p1.y+' Q'+cx+' '+cy+' '+p2.x+' '+p2.y);path.setAttribute('class','a'+(i===si?' cur':''));path.setAttribute('marker-end',i===si?'url(#ahc)':'url(#ah)');svg.appendChild(path);
+    const at=t=>({x:(1-t)*(1-t)*p1.x+2*(1-t)*t*cx+t*t*p2.x,y:(1-t)*(1-t)*p1.y+2*(1-t)*t*cy+t*t*p2.y});let L=null;for(const t of (same?[.3,.5,.7,.2]:[.5,.35,.65,.25,.75])){const q=at(t);if(!placed.some(o=>Math.hypot(o.x-q.x,o.y-q.y)<22)){L=q;break}}if(!L)L=at(same?.3:.5);placed.push(L);const lx=L.x,ly=L.y;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','n'+(i===si?' cur':''));g.innerHTML='<circle cx="'+lx+'" cy="'+ly+'" r="10"/><text x="'+lx+'" y="'+ly+'">'+(i+1)+'</text>';svg.appendChild(g)});
+}
+function render(){
+  const sc=SC[cur],hot=new Set();sc.steps.forEach(s=>{hot.add(s[0]);hot.add(s[1])});
+  $('#map').classList.add('active');$$('.node').forEach(n=>{const id=n.id.slice(2);n.classList.toggle('hot',hot.has(id));n.classList.toggle('cur',si>=0&&(sc.steps[si][0]===id||sc.steps[si][1]===id))});
+  const name=id=>NODES.find(n=>n[0]===id)[2];
+  $('#steps').innerHTML='<h2>'+esc(sc.name)+'</h2><p class="when">'+esc(sc.when)+'</p><ol>'+sc.steps.map((s,i)=>'<li class="'+(i===si?'cur':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span><div><p>'+esc(s[2])+'</p><span class="route">'+esc(name(s[0]))+' → '+esc(name(s[1]))+'</span>'+(s[3].length?'<span class="data">'+s[3].map(d=>'<span>'+esc(d)+'</span>').join('')+'</span>':'')+'</div></li>').join('')+'</ol>'+
+    '<div class="stepnav"><button type="button" id="prev">前の1歩</button><button type="button" class="pri" id="next">'+(si<0?'1歩ずつ見る':si>=sc.steps.length-1?'最初から':'次の1歩')+'</button></div>';
+  $$('#steps li').forEach(li=>li.onclick=()=>{si=+li.dataset.i;render()});
+  $('#next').onclick=()=>{si=si>=sc.steps.length-1?0:si+1;render()};
+  $('#prev').onclick=()=>{si=si<=0?-1:si-1;render()};
+  draw();
+  if(si>=0){const mp=$('#map');if(mp.scrollWidth>mp.clientWidth){const p=center(sc.steps[si][0]),q=center(sc.steps[si][1]);mp.scrollTo({left:Math.max(0,(p.x+q.x)/2-mp.clientWidth/2),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+}
+$$('#scen button').forEach(b=>b.onclick=()=>{cur=b.dataset.s;si=-1;$$('#scen button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});render()});
+let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(draw,80)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+
+$('#dgrid').innerHTML=TABLES.map(t=>'<article class="dcard"><h3>'+esc(t.name)+'<small>'+esc(t.sub)+'</small></h3><p>'+esc(t.desc)+'</p><div class="cols">'+t.cols.map(c=>Array.isArray(c)?'<span class="key">'+esc(c[0])+'</span>':'<span>'+esc(c)+'</span>').join('')+'</div><div class="rw"><b>書く</b><span>'+esc(t.w)+'</span><b>見る</b><span>'+esc(t.r)+'</span></div><p class="rule">'+esc(t.rule)+'</p></article>').join('');
+$('#tl').innerHTML=TIMES.map(t=>'<div><time>'+esc(t[0])+(t[1]?'<small>'+esc(t[1])+'</small>':'')+'</time><p>'+esc(t[2])+'<small>'+esc(t[3])+'</small></p></div>').join('');
+$('#words').innerHTML=WORDS.map(w=>'<div><b>'+esc(w[0])+(w[1]?'<small>'+esc(w[1])+'</small>':'')+'</b><p>'+esc(w[2])+'</p></div>').join('');
+
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='flow')draw()});
+render();
+})();
+</script>

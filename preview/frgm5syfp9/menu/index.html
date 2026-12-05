@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>LINEのメニュー（見本）</title>
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* Layout: two phones (student / parent) showing the LINE talk screen of THINKING's account with its bottom menu. Tapping a menu button shows, on the right of each phone, what opens. Under them: the auto-reply and the time rules. */
+:root{
+  --bg:#e8ebf0;--surface:#fff;--sunken:#eef1f5;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--hair:#e3e7ed;--line:#d5dbe3;
+  --accent:#2d5bd2;--accent-soft:#e7edfb;--brand:#1a2a44;--chat:#8fa6c2;--bubble:#fff;--mine:#9be27a;
+  --f:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080c13;--surface:#171f2d;--sunken:#1d2635;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--hair:#232d3d;--line:#2c3749;--accent:#7ea0f0;--accent-soft:#1d2a47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080c13;--surface:#171f2d;--sunken:#1d2635;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--hair:#232d3d;--line:#2c3749;--accent:#7ea0f0;--accent-soft:#1d2a47;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.7;letter-spacing:.02em;padding:24px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.head{display:flex;flex-direction:column;gap:6px}
+.head .k{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--ink2)}
+.head h1{font-size:28px;line-height:1.4;text-wrap:balance}
+.head p{font-size:14.5px;color:var(--ink2);max-width:46em}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.set{display:grid;grid-template-columns:340px minmax(0,1fr);min-width:0;gap:16px;align-items:start}
+.cap{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:baseline;gap:8px}
+.cap small{font-weight:400;color:var(--muted);font-size:12px}
+/* スマホ */
+.phone{width:340px;max-width:100%;height:690px;border-radius:40px;background:var(--chat);box-shadow:0 0 0 9px #1b2230,0 20px 40px rgba(10,16,30,.18);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.sb{height:40px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:700;color:#111a2b;background:#f6f7f9}
+.lh{flex:none;height:44px;background:#f6f7f9;display:grid;grid-template-columns:36px 1fr 36px;align-items:center;padding:0 8px;border-bottom:1px solid #e1e4ea;color:#111a2b}
+.lh b{text-align:center;font-size:15px}
+.talk{flex:1;overflow:hidden;padding:12px 10px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end}
+.m{display:flex;gap:6px;align-items:flex-start;max-width:88%}
+.m .ic{width:30px;height:30px;border-radius:50%;background:#1a2a44;color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;flex:none;letter-spacing:0}
+.m .b{background:var(--bubble);color:#111a2b;border-radius:16px;padding:7px 11px;font-size:13px;line-height:1.6}
+.m .b a{display:block;margin-top:6px;background:#2d5bd2;color:#fff;text-align:center;border-radius:8px;padding:4px 0;font-weight:700;font-size:12.5px;text-decoration:none}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m.me .b{background:var(--mine)}
+.m small{align-self:flex-end;font-size:10px;color:#24324a}
+.m .b .auto{display:block;font-size:10.5px;color:#5d6979;margin-bottom:2px}
+.inp{flex:none;height:40px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid #e1e4ea;color:#5d6979;font-size:13px}
+.inp .kb{width:26px;height:26px;display:grid;place-items:center}
+.inp .fld{flex:1;background:#eef1f5;border-radius:14px;height:28px;display:flex;align-items:center;padding:0 10px}
+.inp .tg{font-size:12px;font-weight:700;color:#111a2b;display:flex;align-items:center;gap:2px;margin-left:auto}
+/* リッチメニュー：画像として作る 2500×1686 の比率 */
+.rm{flex:none;aspect-ratio:2500/1686;background:#fff;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr;gap:0;border-top:1px solid #e1e4ea;padding-bottom:16px}
+.rm button{border:none;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#111a2b;padding:6px;position:relative}
+.rm button+button{box-shadow:inset 1px 0 0 #e8ebf0}
+.rm .big{grid-column:1/-1;background:#1a2a44;color:#fff;flex-direction:row;gap:12px;justify-content:flex-start;padding:0 20px;box-shadow:none}
+.rm .big b{font-size:17px;display:block;line-height:1.3}
+.rm .big small{font-size:11px;opacity:.8;display:block}
+.rm .big img{width:58px;height:58px;object-fit:contain}
+.rm .big .arr{margin-left:auto;opacity:.8}
+.rm .s{box-shadow:inset 0 1px 0 #e8ebf0}
+.rm .s:nth-child(3){box-shadow:inset 0 1px 0 #e8ebf0,inset -1px 0 0 #e8ebf0}
+.rm .s b{font-size:14px}
+.rm .s small{font-size:10.5px;color:#5d6979;line-height:1.3;text-align:center}
+.rm .s svg{color:#2d5bd2}
+.rm button.hit{outline:3px solid #f2c94c;outline-offset:-3px;z-index:1}
+.rm button:active{filter:brightness(.95)}
+/* 押した時の説明 */
+.what{background:var(--surface);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.what h3{font-size:16px;line-height:1.45}
+.what .k2{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.what p{font-size:13.5px;color:var(--ink2)}
+.what ul{margin:0;padding-left:1.2em;font-size:13.5px;color:var(--ink2)}
+.what .ph{font-size:12.5px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rules div{background:var(--surface);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.rules b{font-size:14.5px}
+.rules p{font-size:13px;color:var(--ink2)}
+.rules .q{font-size:12.5px;background:var(--sunken);border-radius:8px;padding:6px 10px;color:var(--ink)}
+@media (max-width:1300px){.stage{grid-template-columns:1fr;max-width:760px}}
+@media (max-width:720px){.set{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}.rules{grid-template-columns:1fr}.head h1{font-size:23px}}
+@media (max-width:380px){.phone{height:640px;border-radius:28px;box-shadow:0 0 0 6px #1b2230}}
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <span class="k">THINKING ・ LINEの設定イメージ</span>
+    <h1>LINEを開くと、下にこのメニューが出ます</h1>
+    <p>生徒と保護者で、見えるメニューを分けます。ボタンは3つだけ。押すと何が開くかは、各スマホの右に出ます。下のボタンを押してみてください。</p>
+  </header>
+
+  <div class="stage">
+    <section class="set" data-who="s">
+      <div class="cap">生徒のLINE<small>入塾した時に自動で切り替わる</small></div>
+      <div class="phone">
+        <div class="sb"><span>7:02</span><span>●●● 90%</span></div>
+        <div class="lh"><span>‹</span><b>THINKING</b><span>≡</span></div>
+        <div class="talk">
+          <div class="m"><div class="ic">TH</div><div class="b">おはよう、ひなた。今日のやることは3つ（約45分）。朝のミニテストもあるよ。<a href="#" onclick="return false">今日のやることを見る</a></div><small>7:00</small></div>
+          <div class="m me"><div class="b">明日部活で休みます</div><small>既読<br>7:01</small></div>
+          <div class="m"><div class="ic">TH</div><div class="b"><span class="auto">自動の返信</span>お休みの連絡は、下の「お休み・連絡」から送ってね。10秒で終わります。</div><small>7:01</small></div>
+        </div>
+        <div class="inp"><span class="kb">⌨</span><span class="fld">Aa</span><span class="tg">メニュー ▾</span></div>
+        <div class="rm">
+          <button type="button" class="big" data-k="portal"><img src="data:image/webp;base64,UklGRpIaAABXRUJQVlA4WAoAAAAQAAAAvwAAvwAAQUxQSIUHAAAB8IVt2zKn+f9d5/3MTHC3CE6g7u7uIThEoO7u7u7tWl9/X2zqltTd3d2dZOubjUzT+Dz3dS6QDH3u55l7kS0iJkA2nBowhQJIHACmQCBhYNaVwmGMMUAyAGZdKdysi4QAjBERKdl8730K3HNWSkSMAeIHGCMiktlkr33633vzEhERY4AEgEEw+cCq2dXXffTtdwV+8+YFVdX7l8MYxA3GoHz/qurZl7/37Xf9f/vRddWzqw6cHMAgdiZdfsjpz/+2prk5z/Xsalrz6xMnHTQ+hXghNf6gk574dU1zcw8Lzzc3r/nt+dMPKU+beCFdWtvY0sE+Q1s41+1oeWDeuHSMkB4374GWDvZpCw7ZZ0dLY21pGjEqKa9p6CSpVlWV66mqliTb75s3IYO4jJx3XztJWlVVFq6qapVkZ0NNeUlsRi95pJukKv96VZLt98wZEY/MxKv+JKnKv16VZPcjS0bHAjL2qg66uva8EXEYufDRHjracdWYGEDGXNdB64hl7pKpaedGnJejOmLZcUNlCVwbuPFN7WrpqmXn40uGOTbiwlYN6aqy57kjR7mFkkNf7KGlu2rZNDsNl0ac10pLd9VybV0GDkGmPM280ulePjDBIWQWt9DS6R4+M1Xg0OjrO/NKx23bhcPhTsVjDOm47bh+tDsYfW0745g7Z6hAELmIYPR1nUr3268dDTcgw6/opMZA+fsBgSBIRRyIYOSVnYyhsvOK4QIngqoclXFUrigdOGy34045NcJTjttt6MDBc3PUGFCZqwpcAEauojKm3Q9c8Ldfe3vzEfb2/nrXRZe8R2UslatGAg6Y6tb4JL2ytdpEB4xaTY9dPQqIbk4Lra9YtsyJDBibVVVfUdXsWCCqXb5mSG8N+fUuEQGyrIXqL8qWZQJEIqUP0NJjLR8olYi2/Yihz4T8aNuodvnYdz7eJRIAJ7RRfUbZdgKACGRSI/P02jwbJ0kkm73K0G9CvrpZRK/5z2sbfPZKVK/6Tp4vVEYz4znmvUa198oBiAKZi3pUfSbk13sLJELI7l8w9JsPt4tqxku+81JlRAjO7aT6i7Lz3ACRCGTv7xn6S8jv9xZINJj+Iq2/WL44HZEFJ3XS+opl50lBVAIz7SVVX1F9aZqBRI3USb1W/US196QUJDozuZGeQjZONg6IBNs+T099b/tA3DQ7fuQpp2fE1QHn+cmDk8Xd6Q+p+oZqwybGIezwKdUvlJ9uL05PWM7QL0IunwCnpj5F6xeWT00Vl9M1bUrP1LaatEsjb6b1DcubR7o05RlV31B9ZopDmfpupXdqd33GnSHX0kuvGOTOlJf85OYhzmSWWT95s9KZkrPoqUdlXBl0vafoOSVuAJt86Ck815X00ryv3DnEkeD4Ll/5djsDN07o9pX8kWkXgPRJ3tJ1fODG0H+or3Sf4Eawx29UrzNL2vzleCcM6v7wlp6z04DX8Ykyv1PmDgt8r8Z43h91MBv2lKsx8LvWQwKvIx8dD7/rOSPted3HBxAncv5yghMIFv3peWbrL72l63g3MOCmkJ6aPyLtgiB1fLevfLm1caXLV24dLE4iVdPjKXr2AEcw7TVP4dEZN0QGXukpb88UV0vO8pRbhjqTXtTtJ1cOckbKHlcP0Z5lGXeGXEH/VH1uqribnp+z3mF5y0iHpPQeWu/I1WVcSi1sVc8I+fAkcXpqA61XqOaWptwadSfzXhHy2VnitqluovWJPP89zjGZsIJ5j7D8/yK4JtVNDP0hz/sqxPkJK5j3BsuP95UY7voWrSdY5o4ycM+gtoXWE2zjRMQAKL3f+oHVtmWIgwCLW9V6gCofqDCQOJgJK2i1+JFvbhdAYolg0wYWf9XeYwMjMTXY7NXiR95bbhAXkdTRYfF7dJNA4ly6vOi9syUk1mZ6VqnFS2nPGCBxr8yGqsVK1a6YLPGfcXeY1+KkNszOQPwg233GXi1GasPVlUgAwZATv1DV4mOtzVYCkoRm+J73WqvFRkO7eiaMJCICqczSanFRy+xMGElIGFRmqVpMVJmthJHkNJiRZZFdUSlGEhUzssVDyXdPmwxJWsxY3kNqUSAbthwASV6UHvUKqYlnyfb7NoMkskltlm2l2kSzIfnGMeVGEhpB6bJXyLxNrpBseWD7IJDERmC2yzaRvTaRNMyzpWFZRcpIgsMEZYvvaybzmjiaJ/nRkRNNAEl2GJQtvud3MtRkCZVtL6/aNzAGkvQwgvIF2bVUq4mh1rLtgfpNxgUGUgwBQcX81TkmaccDtZMDEUgRDcoX3vh4T0LYZ2+pm5QWAaS4poZNrL36uVD70HUd0nX7UPvqtYdPGZaWIp0eNKnurKve7eqy7NNqweuhBVv2qZ1dH19/1hHTB6WlmCNVMmBW/bE3ftmay7VxPdUWqlzPP3O53Pe3HXv4ZgNKUpDib4LUgK0X1tUeufKnNc39N61l4bmm5v7X/HzfMbV1i7cfmEoZ8UQABgBG7lE1u//DDn/gq2++6/vbrxuPPax6dr9Ve48xgDEGgC+IADAwRgofv+s+/e69WxmkYGNgAPFQmPWUQmEKBsSPAdM/IBuwDQBWUDgg5hIAADBWAJ0BKsAAwAA+PRyLRCIhoRLophggA8SxhDgAzL7FSEfd+a9YX9B+NvYt2f9b+fJ0B5OvVB5g/6ndMHzI/0P/nft37wXpz/sfqJfz7/kdbh6Dvl3+z9+3P7l+0NmMf4YfrH5f/3v8nv6h26Hmr2z/sWib/G/uj+E/Mr8xuhvgEfjX8q/un5Y/mNzeYA/0H+n/6H7gPjP7Aek/iBflh+XvNzUA/5t/c/+B/efYJ/4f8x/nf239w36H/kv+1/kv8j8hP8v/sP+8/wftceyb9nfZU/bRq5ApdcXit53ySw5Wxbw3D+B2M9yK4b0O8rGybzyVHbNxuK0LIOSy+/DshfNaueFBvlhyiF9BVx0RE4rncQiQ6/nw7W+IJTT/sfta24cOYqZ5MMepzyUsvNf0Uc5oYhEX6wo8p7sjMdM7uSJyV7RefI1OYLDDrVP/D9W6NNDJzOz7eK0RDVeJJYvDSuBWqz26qXrW5dTUqeSP3Nh0BS98hl1voxjt4SF2qrOmlSmaYWD29g//aSn9E9IdN1BUFTVJpP2Nk747NqxrKh6bVGTAavDh3hF99X5tBPeuUE+hSmjeEsaZ8ngXKt+3Y8Hlt9w4eRvsNRhy7+44ulWWTeI4FQ/sj1ZCnVplYwh5TkEnDaYlQwvnonk3CaKDlJdE2Ye50JqVpkPQgwgZpBVHQ7if6jA8SP+Gx0bn+HFsKNLmH1e4PTOSDtdIqHqpBIGI5OmG4hK3IjydpNMJDOEhHFGHu6zvNw5Vcvm8xEmxWZbKBYqYJ0yndP7BYlxItn1nEYhZ9RY8LSh0d/VJ+iEn1Wizq0K22YfxKFS+JP3njdUtuGIVVfzx5qD/11ZbrCItPCYI/BBpQwsipiqubOla5hUB8ztCm+kVb2LC0LjZSgQLNMsXGsh6uhIBPF6wsjP3fnyb78PridYAAP7xx9gp///4FAh8B+Hcv///gUCHwH69/OmBEVXVf1J6UpSY+nRdi21dISfrrgnid3XwYnrIfXOWNiCu8RplJN7+33alvO/j3STB/i662ptv4TpcSanASRsrsreX2PrRWkGUEZttVWIEktr+9noHyPGKPazFFCrBY32ELuUVRsgPzD3D9tFyPJT14eyXF83C4Cw2XyQbZeyzVZkf/qVxgQ0qai5+NWgrv86YOF+sil8ztABrsw/1ZKFCHgunyN0lrmIsXPDmXdC1ohwAUNu4aRtdsiAEQev/D8OE2DafLvnlHYXxOSCgIQcWABcZc48ydaK0gluKeufvCW2Sg6MH56p8/boCUtSvGBJ4rXaCxNz737xM4jtuRjyvhtU0FcsmAco/NfZ0evD5ynPXKZzWE3vs9CvT74n///4FA4ZM612IzZIYBYqW9LQ4qo8uMHqh3GOPEDOv/v41AYVOQXIVf2EgICE5IT55o519rn5bdYbW8fqda9CspJhi4foomGZIDBJC++3V7yNcui2TIpD2qpB2i4DnrOoYP5ihV5SdURvH/IZIaAvCUfgFnaKfJCzFE3oz2n8TIV582XMVy01QYqOwRQV8KmO4fjPcZviDYdgXtyfIOGrF7m9j8jQG6FzIpqb2CKgmgsj/+f3upTT2qFJwF6L2t8QgvGemwBPXkrCYezTZ7j+d5qifiTOc1Q1vdA214wBVqTvKRyuljSwRBPb9LmdT2LVl25wKH6FDs1aHnQCwiHEFdFZupropSL5opKJDIat0dmQWjQ8iAZyn97wHYvc2qw1optUFc0k4rezvdfHHdcABLpjZjd7rmugDvhJJiwmNozc5+9x3NQZ6V7YjHrSV0xPDY5BXrVMogU3tGVMVeUoVoXqcoxQoVLtDMJa0698UXeLxj2uiV6TGcu3MJKCr7uZq8EwdJejOS8fLqMI+j6hIJ9pzybNC3fu3pXmuQ6+PnAp/UShP7MiN/aVs+slSR18Rsw6YrhXO9S9/jhLJVqyB6xIN3hp7ra+WOWMCHB+Vv56/8ybqf8UIA2ayEcD6cF78lP8w2uB/3pjHiMw6wJ8HKDOUTb73NdZ/onlnF2wrWK1rlXs7Qu7MY00LKqyGPb3shr1pNbYbd4xegHuMsTcwCx8R309FbxunEwgu7hMPoZmIqPFkUQWbrsAqKLIhP/m4OWTK7l3uo380KpaurGH24GQMrsdNC2Smxds1hSlb4dSmy2IkIDxIlIZJ/YhvoANwq/75mB8HPG38xiD5vyqSvMPRmFu6Uhq7unsK+9XInOJDxN8eT6fNCGOeTA42OWNI0CDbgL5uHchWO9gN/NQddQ95kfyGfGpovGtbffp+KyIxJ8he0B00NaJWr4BKK6rhSF7u9ium3nkhifJkv7UR0DYWmF7DuGl5w566t/B7gDml8mFUmDd+FfHzx5+IIKkKwdEOqA77s9sVqyUAuP5xLHhvj05Jwly0NpgyMEx58vgqgzrFVXOh+bdYeFciFarwY/sFCdtevf7dj9xehO4eOQ2vFKVriua0O4wQxNTNqIN1UpSlAYy1jcCfb9JfCzYKfDPy/WaNaQdhk5J2MWWFSGwjZzAAB6JWxX/5LLXGX5xqV/AQByfkLkQczgYaWj2UhfWSobGmyVL4mDySxAqsLDictLSqygGdfa2B0y+w7u8eic4JRfezO0Vt6Wg5nO/w6Fn01EMMAPq81LqLKeyIluuZE8fR6rbRmWEcE5MnIu4grp0/DrW0bB7e9MaEV3bUDVAtzaOw0rFDzhlUe8Gx4mNurDDMBDF15ieUGGZ/+YyE6Z5dPJc7cIN+OuESMWMlh/2TUO5Qzp2SE7cSl0jRR/eIE7R8mUJ1nZzY0fvNbtqSalFyGLQ08b18iSfxaDywPNMiRJI3XDRwgTmfy1ApJ4moV6HG/O+FkFLU+XbhP/ylHcT5njdq7Kw2j4G9ZtcNL2k/ZyPcKVkuxMbKHBGz+MLv7i7psxXX6+6k/fY+DfxNekR+imYa4Fk5qieny9ctaWsHnlDcE3AQeEEVIDrf1sVNpW8hU1jzx+U3eNdln5X6KmFDgB2Hx8gGNczVMvHzWu+defrMprq1YAUEnk7GftMqP3SdAdpSue4RTuwp6FUINr3Ww0Tf7Uwlt8KOb1vmuqFWNcqJWSeWlv6G8ZX0ZZ/w9UA2QjF6BY9yqSuWt82LFhQ6ze1x7nrKKvrrs/fVShOXgQxsJ695rbjmikFuhttLoJGTreDB0jdTD8lXJx9bi3yVwx0dkkMzwDduL+4Aszs2GlvMSjvFs7avT6WOpD/9nO8BjFnISJayJS1HnemlTw2btewgULgWL7V4N6Mz3TxtE4VudDl/h/61EhHPxEJ0FoYYrQ5VtnIAl5lYP6pL1qMoD7sbOnW5dwj9pQvybtGxl6PRlTG32MUYmt84kbKy1SpJGPBmFAlxVX/6+tqkIuG7GTLjz45QIO4DUp92TEhfZerHLub2T4QtAfebWhSZr/tJIJcWeyWbAFakyR9nYP8jceZ+GS978x5/AMYXU/GQMfVz/7xOi87OEyusqk107ArAYYPyAIbpOXc1sPVVHQhuQEWwv8tFxWytUKwiGY3AMdHnz6IPD562X5ytVWo0iDzIEcHBuKdpuUSZlSG6qQ+rrcmvASPCU921a1pwc21hh9W1CH2tDF8Pbo0KcW2OMPQPgcyyT6Mxr6HM0gxbG4jg93Mo4k62a6Eqeauj/8eqRjqR45kmufTmscOz+lTpGe0Od7uecc0lZRAT3IfqRDxjV38TEI3fDzVdNOr3dmq4BLX3mgwgifNji2nyiB8IQmb/ciMgkzNnwfwuQ+HDg2D0jQM9jGNSRlnthQx2+iASgnmym7U6MaD/qokYX7QFOO5oimmMcLRz66zf/EAMDmfNi7hsoOO/IuNz/rctKFHmZ9znVg8j8xbM/4ONOY4tu8Gz48ENMQuVWMSDhtn8vj0LlalCBDndLlu8F8hswRXuAVKnAU/k4t4AdlkWae2Mt2NNwW6UBrX4Zmm9u2+G2YaAsgTo3vTj2cOOXI7G7U4hUZ1QOzmvdaZKNkt1whTS8l7F8K6jShtEp5yWI6K+o2CoZ+tBOV+njX9BjB0rncQ28q/Y/xoleIIby7MQhty29U7VDEGkcj54brBzpK1jGJALGaUIsjdwnrH2Mspmv6gJhhiOck4O4VGHNOlkBD29cN+53cyUQ8I3Zqk9JKdL4iQEaYewSW58eIR0ut0IBeK/IFFrmAqodtP43JCvFBfzSWv4Mi/fcq1Yy6o7SfGikwoJ0yKW8YrnOfH4fTerVW3BiYl/F0wLVaI+vXvXX21gAbdy7ICeA9DdpnjQlca4v0lhw+S2aWiR26n8vJmT4xhOmlXdCC4G9EnUE4xfVkGk+OncBql4CNr9+S7//zf+2YYGLXn0v1b4NvHQ6kbeDzxKGrRAJ6eWDxY45j12CLu3gJ+ddN7HVJX+T9RMnaiMjC7w+v8reP2emSr+7ZzSRDY8zJBIoNyO5QYFYHJOrT2gAq3uLWAYc4Ca7itRhhdC6DkWSf05UDNZiCF2g/i1CT6UX+9nezbMhjA5klRHgnk8ZSv8XsYvqLZZNug60KgmGVVF6fsu7FFFqVCMMMnnthIPVtZ8fmO4QxkZOLwMvROA3V3tYmkChoTQQ6mS2C5KMjOLNHDUoRMZvtVHcXyHE7+sfVvsFfwKgZfRV709nxeSsl8LsxhB+2KxZt1P2qwnkLN421O0HuBdxbrGRnUXRjKaAdiX88t5KYiYcIYoYknh6xRpa0uu0Kvxyzb0THidF+VAmbEG05OzEejAjgJoDY2xl4SboumLzJvL6AktnCuyk7DFb79D+lv+RV1wCtvpQ8FWtJKNNjn4sZOOOenXiSbHSyqoC0+aiejpH0Mgq9QHxddOZLMBABUFKB2qyUGjzQmTd2NMUnOPve5Ae8LnRs9BG3j6j15ItgzWBeTsXqXTCsz7GAZWRgCoIewZz0pZL0FADmlC0SL1vQjSTC3feAt+dHyZOXnsBuTlqY9JdiZ/Iz+rN7qeQyq3ABOXlVccg3x+WP5B9OuK9z8MKmMSRhMwVYkRVVP2gjmDLSQnE59I9xKFij+h8qHbC5Jd0T4t8f+fabGPYNJsOYzd//FVu2vaJuJ1PE2wj8dho8PCzBDYex4RvAQZe4r2RhXFlS+p9FV/Gs+uyh/avvLlokwSYrgQ56gq791PrZGRx33b51iFu7275LIU7cVVH0I0oxnW0w0jS4rH85vl4BH7R54BNRI4d6jf1DkIZRrG5CNtE0WGkD9cm0APNBo9hMHZpwAGLZYxa+v7mUgk+JbDUfWsmeFwjAoc32tLNlmzxCHGEiL+Lz6uEsaQpWwXY3pdjrcj8/XK2K5NP2/lnbA3MpRJrCZJ6r09ulQLkPbfA8sHte3qI1G1kauJXnPP+FsHsMpn+5FVJyxZATzFS381DROD0AN8T4iCR6FEOQIe3WzUIgdP7ofQoRcbrStPx5S+gUEBLmqlfQJ8nsRCRTHcG+2GlifNPJ7MxY3jwEZ3NSOTaBp4pbAKWaWWwD8YFhica/nDEJoFMJl/05Z8vo5QumQwXRg30d6/k2PH4Nab1cT6Sm6j4NE2mknj3kWumfG3P7JHMyt2PhXPbMfp/XZbrhfoOkY6MenvQWedL1pGRgVTT7ArkZ4iPfmpSIHwAYiG3K9rA0uNzGzVF5riI1yj+2jwC6Uzbzp97tpoDLYedMtT/T8qmD3Y75iOeOsIVbHd9RRjHFCtSR4Sxk9/LhM9XQ4KrSIlaVmU8cr5xP1C5XHSJFKlGIugR+yY/FGIBIOVh9Hh1+zVrX3jvswsAyvJZUGGqxcFw0ZbG+7byvPWLmnD/5tvbDq7K5rfwkHfM895+Oe8PZ5E4ox7eoZFCrCgoJ4RqCm2FNxnzt8st4tAAZeCq7/TOqNpBtf6Jx4fRwCt0y7+046z4Y7JjRojZHK7azlZLeFm8zvsDBiQUjGMLWNFwZWp4NXJxC1KrS9LYy8h7jVp5vRMYcwP9Hb+RHQf/uCBc1CRcUZZGpqKCyB3vRc9eu6gBV6ZSffxEDVejVZQcBVOLyqmVqWQz7ur3V0LsBSn15fyWjb3X9K8DX9Ta8ysvicgS5AbVRJObo88YOzhSiOu5GPmb8HDUpvSGf70xMASMiIBYj0//h6tN/w9UAAAAfM8F2eajjgnKzhjGMQMLT5bQmLSuPliXzwg15V8Ow7TWUySvdT5bnOPIwuc0+ftv0ty82gzITU5rhXaYEnF/cH+x2CVpbG3f19q3eEJ6WP9wBGCoFFLXcUjj7duLoi6b7jveLaI3KfYNWWkFLQvo+Xnt53eB3O2zQVhFpWlGrM/6x6Ihae1+LDqwQRBv9qfTIzlrx4JMMTt5vAjgAp1wLWJqGe2yY64u2iRqrKfEGPKmwygKH9JFjem04HUAKKuOkWFda+vhbJpJCAvS/jX4GrLL2CV+1EccCCSDDlQsKs0YV52DyWoyV5O7YAetB//w9Vn/4eqAAABygAAZf/D1QAAAAAA" alt=""><span><b>ポータルを開く</b><small>やること・聞く・自習室・記録</small></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="s" data-k="absent"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 14.5l5 0"/></svg><b>お休み・連絡</b><small>欠席・遅刻・Boost</small></button>
+          <button type="button" class="s" data-k="talk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><b>先生に相談</b><small>それ以外は何でも</small></button>
+        </div>
+      </div>
+      <div class="what" id="wS"></div>
+    </section>
+
+    <section class="set" data-who="p">
+      <div class="cap">保護者のLINE<small>お子さまとつながった時に切り替わる</small></div>
+      <div class="phone">
+        <div class="sb"><span>8:15</span><span>●●● 76%</span></div>
+        <div class="lh"><span>‹</span><b>THINKING</b><span>≡</span></div>
+        <div class="talk">
+          <div class="m"><div class="ic">TH</div><div class="b">ひなたさんの今週のレポートができました。今週は14 / 18個で、6週連続の80%クリアです。<a href="#" onclick="return false">レポートを見る</a></div><small>月 8:00</small></div>
+        </div>
+        <div class="inp"><span class="kb">⌨</span><span class="fld">Aa</span><span class="tg">メニュー ▾</span></div>
+        <div class="rm">
+          <button type="button" class="big" data-k="ppage"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin:0 7px"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span><b>お子さまの様子</b><small>レポート・今週・これまで</small></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="s" data-k="pabsent"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 14.5l5 0"/></svg><b>お休み・連絡</b><small>欠席・Boost・お休み週</small></button>
+          <button type="button" class="s" data-k="ptalk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><b>塾に相談</b><small>それ以外は何でも</small></button>
+        </div>
+      </div>
+      <div class="what" id="wP"></div>
+    </section>
+  </div>
+
+  <div class="rules">
+    <div><b>入塾前の人には、別のメニュー</b><p>友だち追加しただけの人には「入塾の申込」「体験・説明会」「塾に相談」の3つを出します。入塾すると自動で生徒用・保護者用に切り替わるので、スタッフが手で変える必要はありません。</p></div>
+    <div><b>間違えてトークに送られた時</b><p>「休み」「欠席」「遅刻」などの言葉には、自動でお休みボタンを案内します。それでも来た連絡は、受けた人が管理画面で代わりに登録します。</p><span class="q">自動の返信：お休みの連絡は、下の「お休み・連絡」から送ってね。10秒で終わります。</span></div>
+    <div><b>返信の時間</b><p>15:00〜22:30の外に「先生に相談」で送られたら、自動でこう返します。夜中にスタッフが返す必要はありません。</p><span class="q">ありがとう！今は返信の時間外なので、明日の15時以降に返すね。急ぎのお休みは「お休み・連絡」から。</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const W={
+ portal:['開くもの','ポータル（ホーム）',['今日のやること、聞く、自習室、記録','LINEのアカウントで自動で本人確認。パスワードはいらない'],'LINEの中でそのまま開きます'],
+ absent:['開くもの','お休み・連絡のフォーム',['日にちを選ぶ','「お休み」「遅刻」「Boostの途中退室」から選ぶ','理由は一言（選ぶだけでもOK）'],'送ると、受付の時刻が残り、締め切り前かどうかも自動で判定。保護者にも「ひなたさんから連絡がありました」と届きます'],
+ talk:['すること','そのままトークに書ける',['キーボードが開き、「相談：」が入った状態になる','書いたものは担当のスタッフに届く','返信は15:00〜22:30'],'勉強の質問なら、先に「ポータル → 聞く」をすすめる返事が自動で出ます'],
+ ppage:['開くもの','保護者ページ',['週間・月間のレポート','今週の様子とこれまで','このページを見られる人（家族の招待）'],'LINEのアカウントで本人確認。お子さまが2人いれば切り替えられます'],
+ pabsent:['開くもの','お休み・連絡のフォーム（保護者用）',['お休み・Boostの欠席・途中退室','お休み週（テスト期間・旅行など）','科目の変更、休塾・退塾の相談'],'テスト日の20:00までの連絡は自動で受付。過ぎた場合も記録は残ります'],
+ ptalk:['すること','そのままトークに書ける',['キーボードが開き、「相談：」が入った状態になる','お金・契約のことはてったさんへ回る','返信は24時間以内'],'送った内容は、管理画面で担当がすぐ分かるようになっています'],
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(box,k){const w=W[k];box.innerHTML='<span class="k2">'+esc(w[0])+'</span><h3>'+esc(w[1])+'</h3><ul>'+w[2].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="ph">'+esc(w[3])+'</p>'}
+document.querySelectorAll('.set').forEach(set=>{const box=set.querySelector('.what');const bs=[...set.querySelectorAll('.rm button')];
+  bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.classList.toggle('hit',x===b));show(box,b.dataset.k)});bs[0].click()});
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 見本ページの元ファイル
+
+ここにある `*.html` が、塾生ポータルまわりのデモ（Claude の Artifact と同じ中身）の正本です。
+公開URL: `https://thinking-online.com/preview/frgm5syfp9/`（リンクを知っている人だけ・noindex）
+
+## デモを直したら必ずやること
+
+1. このフォルダの該当ファイルを直す（Artifact を更新した時も、同じ中身をここに入れる）
+2. `node scripts/build-preview.js` を実行（`preview/frgm5syfp9/<名前>/index.html` と目次が作り直される）
+3. 変更をまとめて commit・push。main に入ると Netlify が自動で公開する
+
+| ファイル | 中身 |
+|---|---|
+| portal.html | 塾生ポータル |
+| parent.html | 保護者ページ |
+| join.html | 入塾の手続き |
+| menu.html | LINEのメニュー |
+| admin.html | 管理画面 |
+| system.html | 仕組み図 |

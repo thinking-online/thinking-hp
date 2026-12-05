@@ -7,7 +7,7 @@
  *   status: 'left' … 退塾した人
  *   status: 'error'… トークンが偽物・期限切れなど（ポータルはログインし直す）
  */
-import { verifyLineIdToken, whoIs, issueSession } from '../lib/session.mjs';
+import { verifyLineIdToken, whoIs, issueSession, noteUnknown } from '../lib/session.mjs';
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
@@ -16,7 +16,7 @@ export default async (req) => {
   try {
     const line = await verifyLineIdToken(idToken);
     const who = await whoIs(line.lineUserId);
-    if (!who) return Response.json({ status: 'new', lineName: line.name });
+    if (!who) { await noteUnknown(line); return Response.json({ status: 'new', lineName: line.name }); }
     if (who.role === 'none') return Response.json({ status: 'left', name: who.name });
     const s = issueSession(who);
     return Response.json({

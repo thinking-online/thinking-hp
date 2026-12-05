@@ -61,6 +61,12 @@ export async function whoIs(lineUserId) {
   return { pid: p.id, role: p.kind, name: p.name, code: st ? st.code : null, grade: st ? st.grade : null, status: st ? st.status : null };
 }
 
+/** まだ登録のない人が開いた記録を残す（失敗してもログインの返事は止めない） */
+export async function noteUnknown({ lineUserId, name, picture }) {
+  try { await db('rpc/note_unknown_login', { method: 'POST', body: JSON.stringify({ p_line_user_id: lineUserId, p_name: name, p_picture: picture }) }); }
+  catch (e) { console.error('noteUnknown', e.message); }
+}
+
 /* ---------- 通行証（JWT）を出す ---------- */
 const b64u = b => Buffer.from(b).toString('base64url');
 let keyCache = null;

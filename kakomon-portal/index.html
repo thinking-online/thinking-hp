@@ -223,7 +223,10 @@
   .skel{height:58px;border-radius:var(--radius);background:linear-gradient(90deg,#ece8df,#f4f1ea,#ece8df);background-size:200% 100%;animation:sk 1.2s infinite}
   @keyframes sk{to{background-position:-200% 0}}
   .pv{background:#fff3cd;color:#664d03;font-size:12px;text-align:center;padding:6px}
+  /* 塾生ポータルの中で開いた時は、ポータルの上の帯（‹ 塾生ポータル）だけにして、見出しを2段にしない */
+  .embed .top{display:none}
 </style>
+<script>if (/[?&]in=portal/.test(location.search) && window.parent !== window) document.documentElement.className += " embed";</script>
 </head>
 <body>
 <div class="pv" id="pv" hidden></div>

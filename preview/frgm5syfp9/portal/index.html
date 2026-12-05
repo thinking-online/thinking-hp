@@ -323,8 +323,18 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 /* 教材（ポータルの中で全部開く） */
 .vw{position:absolute;inset:0;z-index:46;background:var(--canvas);display:flex;flex-direction:column;opacity:0;transform:translateY(16px);transition:opacity .22s,transform .22s}
 .vw.on{opacity:1;transform:none}
-.vw-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;padding:8px 4px 8px 16px;background:var(--surface);border-bottom:1px solid var(--hair);flex:none}
-.vw-top b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 上の帯：左に「‹ 戻り先」（iPhone の標準と同じ形・同じ場所）、まん中に今いる所。× は使わない（何が閉じるのか分かりにくいため） */
+.vw-top{display:grid;grid-template-columns:120px minmax(0,1fr) 120px;align-items:center;gap:4px;padding:calc(4px + env(safe-area-inset-top,0px)) 4px 4px;min-height:52px;background:var(--surface);border-bottom:1px solid var(--hair);flex:none}
+.vw-back{justify-self:start;display:flex;align-items:center;gap:0;height:44px;max-width:100%;padding:0 10px 0 2px;border:none;background:none;border-radius:10px;color:var(--accent);font-size:16px;font-weight:600;letter-spacing:.02em;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.vw-back svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.vw-back span{overflow:hidden;text-overflow:ellipsis}
+.vw-back:active{background:var(--sunken)}
+.vw-back:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vw-ttl{min-width:0;text-align:center}
+/* 別のサイトを開いた時は、そのサイトの中に名前が出るので、帯は「‹ 塾生ポータル」だけにする（文字を切らない） */
+.vw-top.solo{grid-template-columns:minmax(0,1fr)}
+.vw-top.solo .vw-ttl,.vw-top.solo>span{display:none}
+.vw-top b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vw-top small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vw-top .x{width:44px;height:44px;border:none;background:none;font-size:24px;color:var(--ink2)}
 .vw-seg{display:flex;gap:4px;background:var(--sunken);border-radius:10px;padding:3px;margin:10px 16px 0;flex:none}
@@ -1949,7 +1959,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <div class="prfoot"><button class="btn" type="button" id="prSave">PDFを保存する</button><p class="prmsg" id="prMsg" role="status"></p><p class="prnote">A4サイズ。家のプリンターでも、コンビニのネットプリントでも印刷できます。</p></div>
     </section>
     <section class="vw" id="vw" hidden tabindex="-1" aria-label="教材">
-      <div class="vw-top"><div><b id="vwT"></b><small id="vwS"></small></div><button class="x" type="button" id="vwX" aria-label="閉じる">×</button></div>
+      <div class="vw-top"><button class="vw-back" type="button" id="vwX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="vwBackL">戻る</span></button><div class="vw-ttl"><b id="vwT"></b><small id="vwS"></small></div><span aria-hidden="true"></span></div>
       <div class="vw-seg" id="vwSeg" hidden></div>
       <div class="vw-body" id="vwBody"></div>
       <div class="vw-foot" id="vwFoot" hidden></div>
@@ -3410,7 +3420,11 @@ let vwCur=null;
 function vwTab(i){const o=vwCur,t=o.tabs[i];$$('#vwSeg button').forEach((b,k)=>b.classList.toggle('on',k===i));
   showPdf(t[1]);$('#vwBody').scrollTop=0;
   const f=$('#vwFoot');f.hidden=o.kind!=='pdf';f.innerHTML='<span>印刷・保存は端末のブラウザで</span><a href="'+(o.kind==='pdf'?esc(t[1]):'#')+'" target="_blank" rel="noopener">ブラウザで開く</a>'}
-function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';const seg=$('#vwSeg');
+/* 戻り先の名前：別のサイト（過去問ポータル）は「塾生ポータル」、教材はいたページの名前 */
+const VW_FROM={home:'ホーム',todo:'やること',ask:'聞く',room:'自習室',test:'記録',more:'その他'};
+function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';
+  const pg=($$('.page.on')[0]||{id:''}).id.replace('p-',''),back=o.kind==='page'?'塾生ポータル':(VW_FROM[pg]||'戻る');
+  $('#vwBackL').textContent=back;$('#vwX').setAttribute('aria-label',back+'に戻る');$('.vw-top').classList.toggle('solo',o.kind==='page');const seg=$('#vwSeg');
   if(o.tabs&&o.tabs.length>1){seg.hidden=false;seg.innerHTML=o.tabs.map((t,i)=>'<button type="button" data-vt="'+i+'">'+t[0]+'</button>').join('');$$('#vwSeg [data-vt]').forEach(b=>b.onclick=()=>vwTab(+b.dataset.vt))}else seg.hidden=true;
   if(o.kind==='page'){$('#vwFoot').hidden=true;showPage(o.url,o.title)}else vwTab(0);
   const v=$('#vw');v.hidden=false;requestAnimationFrame(()=>v.classList.add('on'))}

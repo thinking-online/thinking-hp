@@ -1415,7 +1415,11 @@ let vwCur=null;
 function vwTab(i){const o=vwCur,t=o.tabs[i];$$('#vwSeg button').forEach((b,k)=>b.classList.toggle('on',k===i));
   showPdf(t[1]);$('#vwBody').scrollTop=0;
   const f=$('#vwFoot');f.hidden=o.kind!=='pdf';f.innerHTML='<span>印刷・保存は端末のブラウザで</span><a href="'+(o.kind==='pdf'?esc(t[1]):'#')+'" target="_blank" rel="noopener">ブラウザで開く</a>'}
-function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';const seg=$('#vwSeg');
+/* 戻り先の名前：別のサイト（過去問ポータル）は「塾生ポータル」、教材はいたページの名前 */
+const VW_FROM={home:'ホーム',todo:'やること',ask:'聞く',room:'自習室',test:'記録',more:'その他'};
+function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';
+  const pg=($$('.page.on')[0]||{id:''}).id.replace('p-',''),back=o.kind==='page'?'塾生ポータル':(VW_FROM[pg]||'戻る');
+  $('#vwBackL').textContent=back;$('#vwX').setAttribute('aria-label',back+'に戻る');$('.vw-top').classList.toggle('solo',o.kind==='page');const seg=$('#vwSeg');
   if(o.tabs&&o.tabs.length>1){seg.hidden=false;seg.innerHTML=o.tabs.map((t,i)=>'<button type="button" data-vt="'+i+'">'+t[0]+'</button>').join('');$$('#vwSeg [data-vt]').forEach(b=>b.onclick=()=>vwTab(+b.dataset.vt))}else seg.hidden=true;
   if(o.kind==='page'){$('#vwFoot').hidden=true;showPage(o.url,o.title)}else vwTab(0);
   const v=$('#vw');v.hidden=false;requestAnimationFrame(()=>v.classList.add('on'))}

@@ -310,6 +310,25 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 @keyframes flip{0%{transform:scaleX(1)}50%,100%{transform:scaleX(-1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.kata{opacity:1}}
 
+
+/* 教材（ポータルの中で全部開く） */
+.vw{position:absolute;inset:0;z-index:46;background:var(--canvas);display:flex;flex-direction:column;opacity:0;transform:translateY(16px);transition:opacity .22s,transform .22s}
+.vw.on{opacity:1;transform:none}
+.vw-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;padding:8px 4px 8px 16px;background:var(--surface);border-bottom:1px solid var(--hair);flex:none}
+.vw-top b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw-top small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw-top .x{width:44px;height:44px;border:none;background:none;font-size:24px;color:var(--ink2)}
+.vw-seg{display:flex;gap:4px;background:var(--sunken);border-radius:10px;padding:3px;margin:10px 16px 0;flex:none}
+.vw-seg button{flex:1;border:none;background:none;border-radius:8px;padding:7px 0;font-size:14px;font-weight:700;color:var(--ink2)}
+.vw-seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh)}
+.vw-body{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+.vw-body iframe{border:0;width:100%;height:100%;display:block;background:#fff}
+.vw-pages{display:flex;flex-direction:column;gap:12px;padding:12px 12px 24px}
+.vw-pages canvas,.vw-ph{margin:24px 16px;background:var(--surface);border-radius:var(--r-lg);padding:20px 16px;display:flex;flex-direction:column;gap:8px;text-align:center;align-items:center}
+.vw-ph b{font-size:16px}.vw-ph p{font-size:13.5px;color:var(--ink2);line-height:1.7}
+.vw-load{position:absolute;left:0;right:0;top:0;padding:40px 16px;text-align:center;font-size:14px;color:var(--muted)}
+.vw-foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--hair);font-size:12.5px;color:var(--muted)}
+.vw-foot a{font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap;padding:8px 0}
 /* continuity */
 .streak{display:flex;flex-direction:column;gap:12px}
 .st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1603,6 +1622,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 
         <div class="group links">
           <button class="rowi stkrow" type="button" id="stkHome"><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b><small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span class="val">あと<span class="num">4</span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
@@ -1910,6 +1930,12 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       </div>
       <div class="prfoot"><button class="btn" type="button" id="prSave">PDFを保存する</button><p class="prmsg" id="prMsg" role="status"></p><p class="prnote">A4サイズ。家のプリンターでも、コンビニのネットプリントでも印刷できます。</p></div>
     </section>
+    <section class="vw" id="vw" hidden tabindex="-1" aria-label="教材">
+      <div class="vw-top"><div><b id="vwT"></b><small id="vwS"></small></div><button class="x" type="button" id="vwX" aria-label="閉じる">×</button></div>
+      <div class="vw-seg" id="vwSeg" hidden></div>
+      <div class="vw-body" id="vwBody"></div>
+      <div class="vw-foot" id="vwFoot" hidden></div>
+    </section>
     <section class="stk" id="stk" hidden tabindex="-1" aria-label="継続の記録">
       <div class="prhead"><b>継続の記録</b><button class="x" type="button" id="stkX" aria-label="閉じる">×</button></div>
       <div class="stk-body" id="stkBody"></div>
@@ -2196,7 +2222,8 @@ function renderTodo(){
     $('#todoList').innerHTML=grouped(todoDay===TODAY?[...reviewsToday(),...t]:t,'科目が選ばれていません');bindChecks($('#todoList'));
   }
   const pdfs=subs().filter(s=>s.pdf);
-  $('#prints').innerHTML=pdfs.length?pdfs.map(s=>'<a class="rowi" style="text-decoration:none;color:inherit" href="'+s.pdf[0]+'" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>問題PDF</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></a><a class="rowi" style="text-decoration:none;color:inherit" href="'+s.pdf[1]+'" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 14l2 2 4-4"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>解答PDF</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></a>').join(''):'<div class="empty">今週のプリントはありません</div>';
+  $('#prints').innerHTML=pdfs.length?pdfs.map((s,i)=>'<button class="rowi" type="button" data-pr="'+i+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>問題と解答</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>').join(''):'<div class="empty">今週のプリントはありません</div>';
+  $$('#prints [data-pr]').forEach(b=>b.onclick=()=>{const p=pdfs[+b.dataset.pr];openVw({kind:'pdf',title:p.n+'・'+p.t,sub:'今週のプリント',tabs:[['問題',p.pdf[0]],['解答',p.pdf[1]]]})});
 }
 
 /* ===== room ===== */
@@ -3267,7 +3294,7 @@ function resetTab(p){if(p==='ask'){fromNote=false;goTab('q');stage('In');tenStag
 const OV=[];let ovSkip=0;
 function ovPush(name,close){if(OV.length&&OV[OV.length-1].name===name)return;OV.push({name,close});try{history.pushState({ov:name},'')}catch(e){}}
 function ovPop(name){const i=OV.map(o=>o.name).lastIndexOf(name);if(i<0)return;const top=i===OV.length-1;OV.splice(i,1);if(top){ovSkip++;try{history.back()}catch(e){ovSkip--}}}
-window.addEventListener('popstate',()=>{if(ovSkip>0){ovSkip--;return}const t=OV.pop();if(t)t.close()});
+window.addEventListener('popstate',()=>{if(vwClosing){vwClosing=0;clearTimeout(vwTimer);return}if(ovSkip>0){ovSkip--;return}const t=OV.pop();if(t)t.close()});
 const _openChat=openChat,_closeChat=closeChat;
 openChat=function(){_openChat();ovPush('chat',_closeChat)};closeChat=function(){_closeChat();ovPop('chat')};
 $$('[data-chat]').forEach(b=>b.onclick=openChat);$('#scrim').onclick=closeChat;$('#closeSheet').onclick=closeChat;{const g=$('#grabClose');if(g)g.onclick=closeChat}
@@ -3315,6 +3342,44 @@ function renderStk(){
 function openStk(){renderStk();const o=$('#stk');o.hidden=false;$('#stkBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeStk(){$('#stk').classList.remove('on');setTimeout(()=>{$('#stk').hidden=true},RM()?0:250)}
 {const _o=openStk,_c=closeStk;openStk=function(){_o();ovPush('stk',_c)};closeStk=function(){_c();ovPop('stk')}}
+
+/* ===== 過去問ポータル：塾生ポータルの中で開く ===== */
+/* ビューア */
+let pdfLib=null;
+function loadPdfJs(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){ng(e)}};sc.onerror=ng;document.head.appendChild(sc)});return pdfLib}
+let vwTok=0;
+async function showPdf(url){const body=$('#vwBody'),tok=++vwTok;body.innerHTML='<div class="vw-load">開いています…</div>';
+  try{const lib=await loadPdfJs();const doc=await lib.getDocument({url}).promise;if(tok!==vwTok)return;body.innerHTML='<div class="vw-pages"></div>';const box=body.firstChild,W=Math.min(box.clientWidth-24,900);
+    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);if(tok!==vwTok)return;const v0=pg.getViewport({scale:1}),sc=W/v0.width*Math.min(2,window.devicePixelRatio||1),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+  }catch(e){if(tok!==vwTok)return;body.innerHTML='<iframe title="PDF" src="'+esc(url)+'"></iframe>'}}
+/* ×で閉じる時：過去問ポータルの中で進んだ分も含めて、ポータルの画面まで戻す */
+let vwClosing=0,vwTimer=0;
+function vwBackStep(){clearTimeout(vwTimer);if(!vwClosing)return;vwTimer=setTimeout(vwBackStep,350);try{history.back()}catch(e){vwClosing=0}}
+function showPage(url,title){const body=$('#vwBody');vwTok++;
+  const h=location.hostname,live=/thinking-online\.com$/.test(h)||h==='localhost'||h==='127.0.0.1';
+  if(!live){body.innerHTML='<div class="vw-ph"><b>'+esc(title)+'</b><p>ここに「'+esc(title)+'」がそのまま開きます。サイトの見本ページ（thinking-online.com）では実物が表示されます。</p></div>';return}
+  body.innerHTML='<div class="vw-load">開いています…</div><iframe title="'+esc(title)+'" src="'+esc(url)+'"></iframe>';
+  const fr=body.querySelector('iframe');fr.style.opacity='0';
+  fr.addEventListener('load',()=>{fr.style.opacity='';const l=body.querySelector('.vw-load');if(l)l.remove();
+    try{const w=fr.contentWindow,d=w.document;w.addEventListener('popstate',()=>{if(vwClosing)setTimeout(vwBackStep,0)});
+      const st=d.createElement('style');st.textContent='#pv{display:none!important}';d.head.appendChild(st)}catch(e){}},{once:true})}
+let vwCur=null;
+function vwTab(i){const o=vwCur,t=o.tabs[i];$$('#vwSeg button').forEach((b,k)=>b.classList.toggle('on',k===i));
+  showPdf(t[1]);$('#vwBody').scrollTop=0;
+  const f=$('#vwFoot');f.hidden=o.kind!=='pdf';f.innerHTML='<span>印刷・保存は端末のブラウザで</span><a href="'+(o.kind==='pdf'?esc(t[1]):'#')+'" target="_blank" rel="noopener">ブラウザで開く</a>'}
+function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';const seg=$('#vwSeg');
+  if(o.tabs&&o.tabs.length>1){seg.hidden=false;seg.innerHTML=o.tabs.map((t,i)=>'<button type="button" data-vt="'+i+'">'+t[0]+'</button>').join('');$$('#vwSeg [data-vt]').forEach(b=>b.onclick=()=>vwTab(+b.dataset.vt))}else seg.hidden=true;
+  if(o.kind==='page'){$('#vwFoot').hidden=true;showPage(o.url,o.title)}else vwTab(0);
+  const v=$('#vw');v.hidden=false;requestAnimationFrame(()=>v.classList.add('on'))}
+function closeVw(){vwTok++;$('#vw').classList.remove('on');setTimeout(()=>{$('#vw').hidden=true;$('#vwBody').innerHTML=''},RM()?0:250)}
+{const _o=openVw,_c=closeVw;openVw=function(o){_o(o);ovPush('vw',_c)};
+ closeVw=function(){const pg=vwCur&&vwCur.kind==='page';_c();
+  if(!pg)return ovPop('vw');const i=OV.map(o=>o.name).lastIndexOf('vw');if(i<0)return;const top=i===OV.length-1;OV.splice(i,1);if(top){vwClosing=1;vwBackStep()}}}
+/* 過去問ポータル。見本ではテスト用の表示（?preview=1）で開く */
+const KAKO_URL=location.protocol==='file:'?'../../../kakomon-portal/index.html?preview=1&in=portal':'/kakomon-portal/?preview=1&in=portal';
+$('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
+$('#vwX').onclick=()=>closeVw();
+
 $('#stkX').onclick=()=>closeStk();$('#stkHome').onclick=()=>openStk();$('#stkRec').onclick=()=>openStk();
 {const _rs=renderStreak;renderStreak=function(){_rs();stkHomeUpd();if(!$('#stk').hidden)renderStk()}}
 

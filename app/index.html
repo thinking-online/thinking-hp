@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>THINKING 塾生ポータル</title>
+<style>
+:root{--bg:#eef1f5;--surface:#fff;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--accent:#2d5bd2;--good:#17774e;--warn:#99520b;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1018;--surface:#151d2a;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--accent:#7ea0f0;--good:#4cc38a;--warn:#f0b35a}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:15px;line-height:1.7;display:grid;place-items:center;padding:24px 16px}
+.card{width:100%;max-width:420px;background:var(--surface);border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;gap:10px}
+h1{font-size:18px;margin:0}
+p{margin:0;color:var(--ink2)}
+.k{font-size:12px;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.ng{color:var(--warn);font-weight:700}
+a.btn,button{display:block;text-align:center;border:none;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:700;padding:14px;text-decoration:none;min-height:48px}
+</style>
+</head>
+<body>
+<main class="card" id="c" aria-live="polite">
+  <p class="k">THINKING 塾生ポータル</p>
+  <h1>確認しています…</h1>
+</main>
+<script>
+/* 新しい塾生ポータルの入口（今はログインの確認だけ。中身は見本ができ次第ここに入る） */
+var LIFF_ID = '2010454771-xOstJdRg';
+var JOIN_URL = '';  // 入塾の手続きの住所（決まったら入れる）
+var c = document.getElementById('c');
+function show(h) { c.innerHTML = '<p class="k">THINKING 塾生ポータル</p>' + h; }
+function esc(s) { return String(s || '').replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); }
+function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+load('https://static.line-scdn.net/liff/edge/2/sdk.js')
+  .then(function () { return liff.init({ liffId: LIFF_ID }); })
+  .then(function () {
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var roles = { student: '塾生', parent: '保護者', staff: '先生' };
+        if (d.status === 'ok') {
+          try { sessionStorage.setItem('tp.session', JSON.stringify({ token: d.session, exp: d.expiresAt, profile: d.profile })); } catch (e) {}
+          show('<h1>' + esc(d.profile.name) + 'さん</h1><p class="ok">ログインできました</p><p>' + roles[d.profile.role] + (d.profile.code ? '・' + esc(d.profile.code) : '') + (d.profile.grade ? '・' + esc(d.profile.grade) : '') + '</p><p class="k">新しいポータルは準備中です。今は、ログインのつながりだけ確かめています。</p>');
+        } else if (d.status === 'new') {
+          show('<h1>まだ登録がありません</h1><p>LINEの名前：' + esc(d.lineName) + '</p><p>入塾の手続きがまだの方は、案内されたリンクから申し込んでください。</p>' + (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾の手続きへ</a>' : ''));
+        } else if (d.status === 'left') {
+          show('<h1>' + esc(d.name) + 'さん</h1><p class="ng">在籍の期間が終わっています</p><p>続けたい場合は、塾生LINEで連絡してください。</p>');
+        } else {
+          show('<h1>ログインし直してください</h1><p class="ng">確認できませんでした（' + esc(d.reason) + '）</p><button type="button" onclick="liff.logout();location.reload()">ログインし直す</button>');
+        }
+      });
+  })
+  .catch(function () { show('<h1>LINEから開いてください</h1><p>このページは、塾生LINEのメニューから開くと使えます。</p>'); });
+</script>
+</body>
+</html>

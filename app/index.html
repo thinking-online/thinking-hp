@@ -5,77 +5,146 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>THINKING 塾生ポータル</title>
+<link rel="stylesheet" href="portal.css">
 <style>
-:root{
-  --bg:#e8ebf0;--surface:#fff;--sunken:#eef1f5;--ink:#111a2b;--ink2:#3d4a5c;--muted:#5d6979;--hair:#e3e7ed;--line:#d5dbe3;
-  --brand:#1a2a44;--accent:#2d5bd2;--accent-soft:#e7edfb;--on-accent:#fff;
-  --good:#17774e;--good-soft:#e3f3ec;--warn:#99520b;--warn-soft:#fbefe1;
-  --f-ja:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
-  --f-char:"Hiragino Maru Gothic ProN","Zen Maru Gothic",-apple-system,sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#080c13;--surface:#171f2d;--sunken:#121927;--ink:#e8edf5;--ink2:#c2ccda;--muted:#8d99ab;--hair:#232d3d;--line:#2c3749;
-  --brand:#dbe4f3;--accent:#7ea0f0;--accent-soft:#1d2a47;--on-accent:#0c1220;
-  --good:#4fbf8a;--good-soft:#15302a;--warn:#e5a052;--warn-soft:#33260f;color-scheme:dark}}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.8;letter-spacing:.04em;line-break:strict;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;
-  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
-  display:flex;flex-direction:column}
-.wrap{width:100%;max-width:440px;margin:0 auto;flex:1;display:flex;flex-direction:column;gap:16px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
-.top .sub{font-size:13px;color:var(--ink2)}
-.top b{display:block;font-size:20px;line-height:1.4;letter-spacing:.02em}
-.main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-bottom:8vh}
-.card{background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--hair);padding:24px 20px;display:flex;flex-direction:column;gap:14px}
-.mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.mark.g{background:var(--good-soft);color:var(--good)}
-.mark.w{background:var(--warn-soft);color:var(--warn)}
-.who{font-size:14px;color:var(--ink2)}
-h1{font-size:22px;line-height:1.45;margin:0;letter-spacing:.02em;word-break:auto-phrase;text-wrap:balance}
-p{margin:0;color:var(--ink2)}
-.meta{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:13px;font-weight:700;border-radius:6px;padding:2px 10px;background:var(--accent-soft);color:var(--accent)}
-.chip.g{background:var(--good-soft);color:var(--good)}
-.chip.w{background:var(--warn-soft);color:var(--warn)}
-.note{font-size:13px;color:var(--muted);border-top:1px solid var(--hair);padding-top:12px}
-.btn{display:flex;align-items:center;justify-content:center;border:none;border-radius:12px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:16px;padding:12px 16px;min-height:52px;text-decoration:none;width:100%;cursor:pointer}
-.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.foot{font-size:12px;color:var(--muted);text-align:center}
-.card{opacity:1;transform:none;transition:opacity .25s ease,transform .25s ease}
-.card.in{opacity:0;transform:translateY(6px)}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+/* ログインの確認（入口）。ポータルの見た目に合わせる */
+.gate{min-height:100%;display:flex;flex-direction:column;gap:16px;padding:20px 0 24px;max-width:440px;margin:0 auto}
+.gate .gtop{padding:0 4px}
+.gate .gtop span{font-size:13px;color:var(--ink2)}
+.gate .gtop b{display:block;font-size:20px;line-height:1.4;letter-spacing:.02em}
+.gate .gmain{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
+.gcard{background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--hair);padding:24px 20px;display:flex;flex-direction:column;gap:14px;transition:opacity .25s ease,transform .25s ease}
+.gcard.in{opacity:0;transform:translateY(6px)}
+.gcard h1{font-size:22px;line-height:1.45;margin:0;letter-spacing:.02em;word-break:auto-phrase;text-wrap:balance}
+.gcard p{margin:0;color:var(--ink2)}
+.gmark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.gmark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gmark.g{background:var(--good-soft);color:var(--good)}
+.gmark.w{background:var(--warn-soft);color:var(--warn)}
+.gwho{font-size:14px;color:var(--ink2)}
+.gnote{font-size:13px;color:var(--muted);border-top:1px solid var(--hair);padding-top:12px}
+.gfoot{font-size:12px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.gcard{transition:none}}
+
+/* 本番のポータルで足したもの */
+.tabbar.n3{grid-template-columns:repeat(3,1fr)}
+a.rowi,a.btn{text-decoration:none}
+a.rowi{color:var(--ink)}
+.asbar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);background:var(--sunken);border-radius:var(--r-md);padding:8px 12px}
+.asbar select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 8px}
+.empty{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh);padding:20px;display:flex;flex-direction:column;gap:6px}
+.empty b{font-size:16px}
+.empty p{margin:0;color:var(--ink2);font-size:14px}
+.cdown .val b{font-size:17px}
+.rlog{display:flex;flex-direction:column}
+.rlog div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--hair);font-size:14px}
+.rlog div:first-child{border-top:none}
+.rlog span{color:var(--ink2)}
+.rhero .rgo[aria-disabled="true"]{opacity:.5;pointer-events:none}
+.dlist{display:flex;flex-direction:column;gap:16px}
+.dlist h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.dlist h2 small{font-size:13px;color:var(--muted);font-weight:500}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top"><div><span class="sub">THINKING</span><b>塾生ポータル</b></div></header>
-  <main class="main" aria-live="polite">
-    <section class="card" id="c">
-      <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></div><h1>確認しています</h1><p>LINEのアカウントで、ご本人かどうかを確認しています。</p>
+<div class="gate" id="gate">
+  <header class="gtop"><span>THINKING</span><b>塾生ポータル</b></header>
+  <main class="gmain" aria-live="polite">
+    <section class="gcard" id="c">
+      <div class="gmark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></div><h1>確認しています</h1><p>LINEのアカウントで、ご本人かどうかを確認しています。</p>
     </section>
   </main>
-  <p class="foot">オンライン塾 THINKING</p>
+  <p class="gfoot">オンライン塾 THINKING</p>
 </div>
+
+<div class="stage" id="app" hidden>
+  <div class="device" id="device">
+    <div class="scr" id="scr">
+
+      <section class="page on" id="p-home">
+        <header class="top">
+          <div><div class="sub" id="homeDate"></div><div class="hello" id="hello"></div></div>
+        </header>
+        <div class="asbar" id="asBar" hidden></div>
+
+        <section class="today" aria-label="今日の進み具合">
+          <svg class="tring" id="tRing" viewBox="0 0 64 64" aria-hidden="true"></svg>
+          <div class="tx"><div class="k">今日</div><div class="v"><b class="num" id="tDone">0</b><small> / <span id="tAll">0</span> 終わり</small></div><div class="s" id="tLeft"></div></div>
+        </section>
+
+        <section class="focus" id="focus" aria-label="今やる"></section>
+
+        <div class="sec" id="nextHead"><span>この後<small class="hint2">押すと、先にやる</small></span><button type="button" data-go="todo">今週の全部</button></div>
+        <div class="group nextlist" id="nextList"></div>
+        <details class="donebox" id="doneBox"><summary><span id="doneSum">終わった 0個</span><svg class="chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary><div class="group" id="doneList"></div></details>
+
+        <div class="group links">
+          <div class="rowi cdown" id="cdRow" hidden><span class="tx"><b id="cdName"></b><small id="cdDate"></small></span><span class="val" id="cdVal"></span></div>
+          <a class="rowi" id="kakoOpen" href="/kakomon-portal/"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></a>
+          <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS"></small></span><span class="val" id="qcRoom"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+        </div>
+      </section>
+
+      <section class="page" id="p-todo">
+        <header class="top"><div><div class="sub" id="weekLabel"></div><h1>やること</h1></div></header>
+        <div class="dlist" id="weekList"></div>
+      </section>
+
+      <section class="page" id="p-room">
+        <header class="top"><div><div class="sub">オンライン自習室（Zoom）</div><h1>自習室</h1></div></header>
+        <section class="rhero" id="roomCard" aria-live="polite">
+          <div class="rstate"><i></i><span id="roomState"></span></div>
+          <div class="rbig num" id="roomClock">--:--</div>
+          <div class="rcap" id="roomCap"></div>
+          <a class="btn rgo" id="roomBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>自習室に入る</a>
+          <p class="rrule" id="roomNote">このボタンのリンクは、あなた専用です。ほかの人に送らないでください。</p>
+        </section>
+        <div class="sec"><span>今週の自習</span><span class="rest"><b class="num" id="wkRoomH">0</b> 時間</span></div>
+        <section class="card"><div class="wbars" id="wkBars"></div></section>
+        <div class="sec"><span>最近の入退室</span></div>
+        <section class="card"><div class="rlog" id="roomLog"></div></section>
+      </section>
+    </div>
+
+    <nav class="tabbar n3" id="tabbar" aria-label="メニュー">
+      <button type="button" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+      <button type="button" data-go="todo"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>やること<span class="badge num" id="todoBadge" hidden></span></button>
+      <button type="button" data-go="room"><svg viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h9l4 2v16"/><path d="M3 21h18M12 12h.01"/></svg>自習室</button>
+    </nav>
+    <div class="toast" id="toast"><span id="toastTx"></span></div>
+  </div>
+</div>
+
 <script>
-/* 新しい塾生ポータルの入口。今はログインの確認だけ。中身は見本ができ次第ここに入る */
+/* 新しい塾生ポータル（本番）
+ * 1. LINE でログイン → サーバーが本人か確かめて通行証（1時間）を出す
+ * 2. 読む：Supabase から直接（見られる範囲はデータベースの行の守りが決める）
+ * 3. 書く：/.netlify/functions/portal-api（通行証を確かめて、本人の分だけ）
+ */
 var LIFF_ID = '2010454771-xOstJdRg';
 var JOIN_URL = '';  // 入塾の手続きの住所（決まったら入れる）
-var c = document.getElementById('c');
+var SB_URL = 'https://kfjewvmwflpusoofigsj.supabase.co';
+var SB_KEY = 'sb_publishable_-B9fRdTiZcPUVBWXAorIXA_YCEPIvxR';  // 公開してよい鍵。読める範囲は通行証と行の守りで決まる
+
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); }
+var RM = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+/* ---------- 入口（ログインの確認） ---------- */
+var c = $('#c');
 var ROLES = { student: '塾生', parent: '保護者', staff: '先生' };
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); }
 var ICON = {
   ok: '<path d="M6 12.5l4 4 8-9"/>',
   info: '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>',
   warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'
 };
-function mark(kind, cls) { return '<div class="mark ' + (cls || '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICON[kind] + '</svg></div>'; }
+function mark(kind, cls) { return '<div class="gmark ' + (cls || '') + '" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICON[kind] + '</svg></div>'; }
 function show(h) { c.classList.add('in'); c.innerHTML = h; requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.remove('in'); }); }); }
 function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+
+var S = null; // { token, exp, profile }
 
 load('https://static.line-scdn.net/liff/edge/2/sdk.js')
   .then(function () { return liff.init({ liffId: LIFF_ID }); })
@@ -85,39 +154,328 @@ load('https://static.line-scdn.net/liff/edge/2/sdk.js')
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d.status === 'ok') {
-          var p = d.profile;
-          try { sessionStorage.setItem('tp.session', JSON.stringify({ token: d.session, exp: d.expiresAt, profile: p })); } catch (e) {}
-          show(mark('ok', 'g') +
-            '<h1>ログインできました</h1>' +
-            '<p class="who">' + esc(p.name) + ' 様</p>' +
-            '<div class="meta"><span class="chip">' + ROLES[p.role] + '</span>' + (p.code ? '<span class="chip">' + esc(p.code) + '</span>' : '') + (p.grade ? '<span class="chip">' + esc(p.grade) + '</span>' : '') + '</div>' +
-            '<p class="note">新しいポータルは現在準備中です。完成後は、このページからそのままご利用いただけます。</p>');
+          S = { token: d.session, exp: d.expiresAt, profile: d.profile };
+          if (d.profile.role === 'student' || d.profile.role === 'staff') return startPortal();
+          show(mark('ok', 'g') + '<h1>ログインできました</h1><p class="gwho">' + esc(d.profile.name) + ' 様</p>' +
+            '<p class="gnote">保護者の方のページは現在準備中です。完成後は、このページからそのままご利用いただけます。</p>');
         } else if (d.status === 'new') {
-          show(mark('info') +
-            '<h1>ご登録が見つかりません</h1>' +
-            '<p class="who">LINEのお名前：' + esc(d.lineName) + '</p>' +
+          show(mark('info') + '<h1>ご登録が見つかりません</h1><p class="gwho">LINEのお名前：' + esc(d.lineName) + '</p>' +
             '<p>入塾のお手続きがお済みでない方は、ご案内したリンクからお申し込みください。お手続きが完了すると、こちらからご利用いただけます。</p>' +
             (JOIN_URL ? '<a class="btn" href="' + JOIN_URL + '">入塾のお手続きへ</a>' : '') +
-            '<p class="note">お手続きがお済みの方は、お手数ですが塾生LINEにてお知らせください。</p>');
+            '<p class="gnote">お手続きがお済みの方は、お手数ですが塾生LINEにてお知らせください。</p>');
         } else if (d.status === 'left') {
-          show(mark('info') +
-            '<h1>ご利用期間が終了しています</h1>' +
-            '<p class="who">' + esc(d.name) + ' 様</p>' +
-            '<p>再開をご希望の場合は、塾生LINEにてご連絡ください。</p>');
+          show(mark('info') + '<h1>ご利用期間が終了しています</h1><p class="gwho">' + esc(d.name) + ' 様</p><p>再開をご希望の場合は、塾生LINEにてご連絡ください。</p>');
         } else {
-          show(mark('warn', 'w') +
-            '<h1>確認できませんでした</h1>' +
-            '<p>LINEのログインの有効期限が切れている可能性があります。お手数ですが、もう一度ログインしてください。</p>' +
-            '<button class="btn" type="button" id="again">もう一度ログインする</button>');
-          document.getElementById('again').onclick = function () { liff.logout(); location.reload(); };
+          showRetry();
         }
       });
   })
-  .catch(function () {
-    show(mark('phone') +
-      '<h1>LINEアプリから開いてください</h1>' +
-      '<p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
+  .catch(function (e) {
+    if (e && e.portal) return showRetry();
+    show(mark('phone') + '<h1>LINEアプリから開いてください</h1><p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
   });
+
+function showRetry() {
+  $('#app').hidden = true; $('#gate').hidden = false;
+  show(mark('warn', 'w') + '<h1>確認できませんでした</h1><p>LINEのログインの有効期限が切れている可能性があります。お手数ですが、もう一度ログインしてください。</p>' +
+    '<button class="btn" type="button" id="again">もう一度ログインする</button>');
+  $('#again').onclick = function () { try { liff.logout(); } catch (e) {} location.reload(); };
+}
+
+/* ---------- データ ---------- */
+function sb(path, init) {
+  init = init || {};
+  return fetch(SB_URL + '/rest/v1/' + path, {
+    method: init.method || 'GET',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' },
+    body: init.body
+  }).then(function (r) {
+    if (r.status === 401) { var e = new Error('expired'); e.portal = 1; throw e; }
+    if (!r.ok) throw new Error('read ' + r.status);
+    return r.json();
+  });
+}
+function api(body) {
+  return fetch('/.netlify/functions/portal-api', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || r.status); return d; }); });
+}
+
+/* 日本時間の日付 */
+function jst(d) { return new Date((d ? +new Date(d) : Date.now()) + 9 * 3600e3).toISOString().slice(0, 10); }
+function addDays(ymd, n) { return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10); }
+var DOW = ['日', '月', '火', '水', '木', '金', '土'];
+function dowOf(ymd) { return new Date(ymd + 'T00:00:00Z').getUTCDay(); }
+function md(ymd) { return (+ymd.slice(5, 7)) + '月' + (+ymd.slice(8, 10)) + '日'; }
+function hm(m) { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : '') : m + '分'; }
+function clock(iso) { var d = new Date(+new Date(iso) + 9 * 3600e3); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
+
+/* 科目の短い名前と色（教科） */
+var SUBJ = {
+  '英単語': ['英単', 'en'], '英熟語': ['英熟', 'en'], '英文法': ['文法', 'en'], '英語長文': ['長文', 'en'], '英文解釈': ['解釈', 'en'],
+  '現代文キーワード': ['現キ', 'ja'], '現代文': ['現文', 'ja'], '古文単語': ['古単', 'ja'], '古文法': ['古文', 'ja'], '古文': ['古文', 'ja'], '漢文': ['漢文', 'ja'],
+  '日本史': ['日史', 'so'], '世界史': ['世史', 'so'], '地理': ['地理', 'so'], '政経': ['政経', 'so'], '政経（私大）': ['政経', 'so'], '倫理': ['倫理', 'so'],
+  '数学1A': ['数IA', 'ma'], '数学2B': ['数IIB', 'ma'], '数学3': ['数III', 'ma'], '数学': ['数学', 'ma'],
+  '物理': ['物理', 'sc'], '化学': ['化学', 'sc'], '生物': ['生物', 'sc']
+};
+var GROUP = { en: 'var(--s-en)', ja: 'var(--s-ja)', so: 'var(--s-so)', ma: 'var(--s-ma)', sc: 'var(--s-sc)', rv: 'var(--warn)' };
+var MIN = { '復習': 10, '暗記': 15, '演習': 25, '講義': 30, 'テスト': 20 };
+var ORDER = ['復習', '暗記', '演習', '講義', 'テスト'];
+function meta(t) {
+  var m = SUBJ[t.subject];
+  if (!m) { var g = /英/.test(t.subject) ? 'en' : /国|古|漢|現/.test(t.subject) ? 'ja' : /史|地|政|倫|公/.test(t.subject) ? 'so' : /数/.test(t.subject) ? 'ma' : 'sc'; m = [t.subject.slice(0, 2), g]; }
+  var raw = (t.title || '') + ' ' + (t.detail || '');
+  var gen = t.genre || (/テスト/.test(raw) ? 'テスト' : /暗記|一問一答|キーワード|単語|熟語/.test(raw + t.subject) ? '暗記' : /講義/.test(raw) ? '講義' : '演習');
+  return { ab: m[0], gc: GROUP[gen === '復習' ? 'rv' : m[1]] || 'var(--accent)', gen: gen, min: t.minutes || MIN[gen] || 20 };
+}
+var zen = function (s) { return esc(s).replace(/\(/g, '（').replace(/\)/g, '）'); };
+var check = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+
+var D = { me: null, target: null, tasks: [], room: null, sessions: [], students: [] };
+var VIEW = null;  // 表示している生徒の people.id
+var TODAY = jst(), WEEK0 = addDays(TODAY, -((dowOf(TODAY) + 6) % 7)); // 月曜はじまり
+
+function startPortal() {
+  var p = S.profile;
+  var first = p.role === 'staff'
+    ? sb('students?select=person_id,code,grade,status,people!students_person_id_fkey(name)&status=eq.enrolled&order=code').then(function (rows) { D.students = rows; VIEW = rows[0] ? rows[0].person_id : null; })
+    : Promise.resolve(VIEW = p.pid);
+  return first.then(loadView).then(function () {
+    $('#gate').hidden = true; $('#app').hidden = false;
+    renderAll();
+  });
+}
+
+function loadView() {
+  if (!VIEW) { D.me = null; return Promise.resolve(); }
+  var since = new Date(Date.parse(WEEK0 + 'T00:00:00+09:00') - 7 * 86400e3).toISOString();
+  var isStu = S.profile.role === 'student';
+  return Promise.all([
+    sb('people?select=name,students!students_person_id_fkey(code,grade)&id=eq.' + VIEW),
+    sb('targets?select=university,exam_date&student_id=eq.' + VIEW + '&order=rank&limit=1'),
+    sb('tasks?select=id,day,subject,title,detail,genre,minutes,sort,done_at,later&student_id=eq.' + VIEW + '&day=gte.' + WEEK0 + '&day=lte.' + addDays(WEEK0, 6) + '&order=day,sort'),
+    isStu ? sb('rpc/my_study_room', { method: 'POST', body: '{}' })
+          : sb('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + VIEW),
+    sb('room_sessions?select=joined_at,left_at,source&student_id=eq.' + VIEW + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=200')
+  ]).then(function (r) {
+    var me = r[0][0] || {}; var st = Array.isArray(me.students) ? me.students[0] : me.students;
+    D.me = { name: me.name || '', code: st && st.code, grade: st && st.grade };
+    D.target = r[1][0] || null;
+    D.tasks = r[2];
+    var links = (r[3] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= TODAY); });
+    links.sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
+    D.room = links[0] ? links[0].join_url : null;
+    D.sessions = r[4];
+  });
+}
+
+/* ---------- 表示 ---------- */
+var focusId = null;
+function todayTasks() {
+  var L = D.tasks.filter(function (t) { return t.day === TODAY; });
+  return L.sort(function (a, b) {
+    if (a.later !== b.later) return a.later ? 1 : -1;
+    return (ORDER.indexOf(meta(a).gen) - ORDER.indexOf(meta(b).gen)) || (a.sort - b.sort);
+  });
+}
+
+function renderAll() { renderHome(); renderTodo(); renderRoom(); }
+
+function renderHome() {
+  var p = S.profile, H = new Date().getHours();
+  $('#homeDate').textContent = md(TODAY) + '（' + DOW[dowOf(TODAY)] + '）';
+  var greet = H < 11 && H >= 5 ? 'おはよう' : H < 18 && H >= 11 ? 'こんにちは' : 'こんばんは';
+  var given = D.me && D.me.name ? D.me.name.split(/\s+/).pop() : '';
+  $('#hello').textContent = p.role === 'staff' ? (D.me ? D.me.name + 'さんの画面' : '先生の画面') : greet + (given ? '、' + given : '');
+
+  // 先生：見る生徒を選ぶ
+  var ab = $('#asBar');
+  if (p.role === 'staff') {
+    ab.hidden = false;
+    ab.innerHTML = D.students.length
+      ? '<span>表示中</span><select id="asSel" aria-label="表示する生徒">' + D.students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === VIEW ? ' selected' : '') + '>' + esc(s.code + ' ' + (n || '')) + '</option>'; }).join('') + '</select>'
+      : '<span>在籍している生徒はまだいません</span>';
+    var sel = $('#asSel'); if (sel) sel.onchange = function () { VIEW = sel.value; focusId = null; loadView().then(renderAll).catch(fail); };
+  }
+
+  var L = todayTasks(), open = L.filter(function (t) { return !t.done_at; }), fin = L.filter(function (t) { return t.done_at; });
+  var r = 26, C = 2 * Math.PI * r, pc = L.length ? fin.length / L.length : 0;
+  $('#tRing').innerHTML = '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--sunken)" stroke-width="8"/>' + (pc > 0 ? '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--good)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (C * pc) + ' ' + C + '" transform="rotate(-90 32 32)"/>' : '') + '<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">' + Math.round(pc * 100) + '%</text>';
+  $('#tDone').textContent = fin.length; $('#tAll').textContent = L.length;
+  var mins = open.reduce(function (a, t) { return a + meta(t).min; }, 0);
+  $('#tLeft').textContent = !L.length ? '今日のやることは、まだ入っていません' : open.length ? '残り ' + open.length + '個・約' + hm(mins) : '今日の分は全部終わり';
+
+  // 今やる
+  if (!open.some(function (t) { return t.id === focusId; })) focusId = open[0] ? open[0].id : null;
+  var f = open.filter(function (t) { return t.id === focusId; })[0];
+  var fx = $('#focus');
+  if (f) {
+    var seq = fin.concat(open);
+    var pan = function (t) {
+      var m = meta(t);
+      return '<div class="fpan' + (t === f ? ' on' : '') + '" data-k="' + t.id + '" style="--gc:' + m.gc + '" aria-label="' + esc(t.subject) + '">' +
+        '<div class="fmain"><span class="sblk lg">' + esc(m.ab) + '</span><div class="tx"><b>' + esc(t.subject) + '</b><span class="gtag' + (m.gen === '復習' ? ' rv' : '') + '">' + m.gen + '・約' + m.min + '分</span></div></div>' +
+        '<p class="fwhat"><b>' + zen(t.title) + '</b>' + (t.detail ? '<span>' + zen(t.detail) + '</span>' : '') + '</p>' +
+        '<button class="btn fdone" type="button" data-fdone="' + t.id + '">' + check + '終わった</button></div>';
+    };
+    fx.style.setProperty('--gc', meta(f).gc);
+    fx.innerHTML = '<div class="steps" role="list" aria-label="今日の順番">' + seq.map(function (t) {
+        var d = !!t.done_at, cur = t === f, m = meta(t);
+        return '<button type="button" role="listitem" class="sq' + (d ? ' d' : '') + (cur ? ' cur' : '') + '" style="--gc:' + m.gc + '" ' + (d ? 'disabled' : 'data-pick="' + t.id + '"') + ' aria-label="' + esc(t.subject) + (d ? '（終わり）' : cur ? '（今やる）' : '') + '"><span>' + esc(m.ab) + '</span>' + (d ? '<i>' + check + '</i>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="fk"><span class="fk-k">今やる</span><span class="fk-n"><b class="num">' + (fin.length + 1) + 'つ目</b><span class="num"> / ' + L.length + '</span></span></div>' +
+      '<div class="fsw' + (open.length < 2 ? ' one' : '') + '" id="fSw">' + open.map(pan).join('') + '</div>' +
+      (open.length > 1 ? '<div class="fhint"><button type="button" data-fstep="-1" aria-label="前のやること">‹ 前</button><span id="fHintT">左右にずらして選べる</span><button type="button" data-fstep="1" aria-label="次のやること">次 ›</button></div>' : '') +
+      (open.length > 1 ? '<button class="later" type="button" data-later>後にする（最後に回す）</button>' : '');
+    fx.hidden = false;
+  } else {
+    fx.style.removeProperty('--gc');
+    fx.innerHTML = L.length ? '<div class="empty"><b>今日の分は、全部終わり</b><p>おつかれさまでした。</p></div>' : '<div class="empty"><b>今日のやることは、まだありません</b><p>先生が入れると、ここに出ます。</p></div>';
+  }
+  renderRest(L, open, fin);
+  bindFocusSwipe(L, open);
+  var lt = $('[data-later]'); if (lt) lt.onclick = function () { setTask(focusId, 'later'); };
+  $$('#focus [data-fdone]').forEach(function (b) { b.onclick = function () { setTask(b.dataset.fdone, 'done'); }; });
+
+  // 志望校まで
+  var cd = $('#cdRow'), tg = D.target;
+  cd.hidden = !(tg && tg.exam_date);
+  if (tg && tg.exam_date) {
+    var days = Math.round((Date.parse(tg.exam_date) - Date.parse(TODAY)) / 86400e3);
+    $('#cdName').textContent = tg.university; $('#cdDate').textContent = '試験日 ' + md(tg.exam_date);
+    $('#cdVal').innerHTML = days >= 0 ? 'あと<b class="num">' + days + '</b>日' : '終了';
+  }
+
+  var openN = open.length, bd = $('#todoBadge'); bd.textContent = openN || ''; bd.hidden = !openN;
+}
+
+function renderRest(L, open, fin) {
+  var rest = open.filter(function (t) { return t.id !== focusId; });
+  $('#nextHead').hidden = !rest.length; $('#nextList').hidden = !rest.length;
+  $('#nextList').innerHTML = rest.map(function (t) { return rowMini(t, false); }).join('');
+  $('#doneBox').hidden = !fin.length; $('#doneSum').textContent = '終わった ' + fin.length + '個';
+  $('#doneList').innerHTML = fin.map(function (t) { return rowMini(t, true); }).join('');
+  bindChecks($('#nextList')); bindChecks($('#doneList'));
+  $$('#nextList [data-focus]').forEach(function (b) { b.onclick = function () { $('#focus').scrollIntoView({ block: 'nearest', behavior: RM() ? 'auto' : 'smooth' }); fGo(b.dataset.focus, true); }; });
+}
+function rowMini(t, isDone) {
+  var m = meta(t);
+  return '<div class="nrow' + (isDone ? ' done' : '') + '" style="--gc:' + m.gc + '"><button type="button" class="nmain" data-focus="' + t.id + '"' + (isDone ? ' disabled' : '') + '><span class="sblk sm2">' + esc(m.ab) + '</span><span class="tx"><b>' + esc(t.subject) + '</b><small>' + esc(t.title + (t.detail ? ' ' + t.detail : '')) + '・約' + m.min + '分</small></span></button><label class="nchk"><input type="checkbox" data-id="' + t.id + '"' + (isDone ? ' checked' : '') + ' aria-label="' + esc(t.subject) + 'を終わりにする"><span class="box">' + check + '</span></label></div>';
+}
+function bindChecks(root) { $$('input[data-id]', root).forEach(function (x) { x.onchange = function () { setTask(x.dataset.id, x.checked ? 'done' : 'undo'); }; }); }
+
+var fGo = function () {};
+function bindFocusSwipe(L, open) {
+  var sw = $('#fSw'); if (!sw) return; var pans = [].slice.call(sw.children);
+  var idxOf = function (k) { return Math.max(0, pans.findIndex(function (p) { return p.dataset.k === k; })); };
+  var markK = function (k) {
+    focusId = k; pans.forEach(function (p) { p.classList.toggle('on', p.dataset.k === k); });
+    $$('#focus .sq').forEach(function (b) { b.classList.toggle('cur', b.dataset.pick === k); });
+    var cs = $('#focus .sq.cur'); if (cs) { var w = cs.parentElement; w.scrollTo({ left: Math.max(0, cs.offsetLeft - w.clientWidth / 2 + cs.offsetWidth / 2), behavior: RM() ? 'auto' : 'smooth' }); }
+    var i = idxOf(k); $$('#focus [data-fstep]').forEach(function (b) { b.disabled = (+b.dataset.fstep < 0 ? i === 0 : i === pans.length - 1); });
+    renderRest(L, open, L.filter(function (t) { return t.done_at; }));
+  };
+  var stepW = function () { return pans.length > 1 ? pans[1].offsetLeft - pans[0].offsetLeft : sw.clientWidth; };
+  fGo = function (k, smooth) { var i = idxOf(k); sw.scrollTo({ left: i * stepW(), behavior: smooth && !RM() ? 'smooth' : 'auto' }); markK(pans[i].dataset.k); };
+  sw.scrollLeft = idxOf(focusId) * stepW(); markK(focusId);
+  var tm = 0;
+  sw.addEventListener('scroll', function () { clearTimeout(tm); tm = setTimeout(function () { var i = Math.max(0, Math.min(pans.length - 1, Math.round(sw.scrollLeft / stepW()))), k = pans[i].dataset.k; if (k !== focusId) markK(k); }, 90); }, { passive: true });
+  $$('#focus [data-pick]').forEach(function (b) { b.onclick = function () { fGo(b.dataset.pick, true); }; });
+  $$('#focus [data-fstep]').forEach(function (b) { b.onclick = function () { var i = idxOf(focusId) + (+b.dataset.fstep); if (pans[i]) fGo(pans[i].dataset.k, true); }; });
+}
+
+/* やることを書きかえる：先に画面を変えて、だめだったら戻す */
+function setTask(id, op) {
+  var t = D.tasks.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+  var before = { done_at: t.done_at, later: t.later };
+  if (op === 'done') t.done_at = new Date().toISOString();
+  if (op === 'undo') t.done_at = null;
+  if (op === 'later') { t.later = true; focusId = null; }
+  renderAll();
+  if (op === 'done') toast('おつかれさまでした。次に進みましょう');
+  if (op === 'later') toast('最後に回しました');
+  api({ op: op, id: id }).then(function (r) { t.done_at = r.done_at; t.later = r.later; })
+    .catch(function (e) {
+      t.done_at = before.done_at; t.later = before.later; renderAll();
+      if (/session|expired/.test(e.message)) return showRetry();
+      toast('保存できませんでした。通信を確かめて、もう一度お試しください');
+    });
+}
+
+var toastT;
+function toast(s) { $('#toastTx').textContent = s; $('#toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { $('#toast').classList.remove('on'); }, 2600); }
+
+function renderTodo() {
+  $('#weekLabel').textContent = md(WEEK0) + '〜' + md(addDays(WEEK0, 6));
+  var h = '';
+  for (var i = 0; i < 7; i++) {
+    var day = addDays(WEEK0, i), L = D.tasks.filter(function (t) { return t.day === day; });
+    if (!L.length) continue;
+    var n = L.filter(function (t) { return t.done_at; }).length;
+    h += '<section><h2>' + md(day) + '（' + DOW[dowOf(day)] + '）' + (day === TODAY ? '・今日' : '') + '<small>' + n + ' / ' + L.length + '</small></h2><div class="group">' +
+      L.map(function (t) { return rowMini(t, !!t.done_at); }).join('') + '</div></section>';
+  }
+  $('#weekList').innerHTML = h || '<div class="empty"><b>今週のやることは、まだありません</b><p>先生が入れると、ここに出ます。</p></div>';
+  bindChecks($('#weekList'));
+  $$('#weekList [data-focus]').forEach(function (b) { b.disabled = true; });
+}
+
+/* 自習室：入退室の記録から、日ごとの時間を出す（入ったままの回は今まで） */
+function minutesByDay() {
+  var by = {}, now = Date.now();
+  D.sessions.forEach(function (s) {
+    var a = +new Date(s.joined_at), b = s.left_at ? +new Date(s.left_at) : (jst(s.joined_at) === TODAY ? now : a);
+    while (a < b) {
+      var day = jst(a), end = Math.min(b, Date.parse(addDays(day, 1) + 'T00:00:00+09:00'));
+      by[day] = (by[day] || 0) + (end - a) / 60000; a = end;
+    }
+  });
+  return by;
+}
+var roomTimer;
+function renderRoom() {
+  var by = minutesByDay(), today = by[TODAY] || 0;
+  var openS = D.sessions.filter(function (s) { return !s.left_at && jst(s.joined_at) === TODAY; })[0];
+  var card = $('#roomCard'); card.className = 'rhero ' + (openS ? 'in' : today ? 'done' : 'pre');
+  var btn = $('#roomBtn');
+  if (D.room) { btn.href = D.room; btn.removeAttribute('aria-disabled'); } else { btn.href = '#'; btn.setAttribute('aria-disabled', 'true'); }
+  $('#roomNote').textContent = D.room ? 'このボタンのリンクは、あなた専用です。ほかの人に送らないでください。' : '自習室のリンクは準備中です。用意ができると、ここから入れます。';
+  clearInterval(roomTimer);
+  if (openS) {
+    $('#roomState').textContent = '入室中';
+    var tick = function () { var sec = Math.floor((Date.now() - new Date(openS.joined_at)) / 1000); $('#roomClock').textContent = Math.floor(sec / 3600) + ':' + String(Math.floor(sec / 60) % 60).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
+    tick(); roomTimer = setInterval(tick, 1000);
+    $('#roomCap').textContent = clock(openS.joined_at) + ' に入室しました';
+    $('#qcRoom').textContent = '入室中'; $('#qcRoomS').textContent = clock(openS.joined_at) + 'から自習中';
+  } else if (today) {
+    $('#roomState').textContent = '今日の自習'; $('#roomClock').textContent = hm(today); $('#roomCap').textContent = '退室の時刻は、Zoomの記録から自動で入ります';
+    $('#qcRoom').textContent = hm(today); $('#qcRoomS').textContent = '今日の自習時間';
+  } else {
+    $('#roomState').textContent = '未入室'; $('#roomClock').textContent = '0分'; $('#roomCap').textContent = '入ると、時間が自動で記録されます';
+    $('#qcRoom').textContent = '未入室'; $('#qcRoomS').textContent = 'Zoomの自習室';
+  }
+  var wk = [], tot = 0; for (var i = 0; i < 7; i++) { var d = addDays(WEEK0, i), v = by[d] || 0; wk.push([d, v]); tot += v; }
+  var mx = Math.max(120, Math.max.apply(null, wk.map(function (x) { return x[1]; })));
+  $('#wkRoomH').textContent = (tot / 60).toFixed(1);
+  $('#wkBars').innerHTML = wk.map(function (x) { var fut = x[0] > TODAY; return '<div class="wb' + (x[0] === TODAY ? ' today' : '') + (fut ? ' fut' : '') + '"><span class="wv num">' + (x[1] ? Math.floor(x[1] / 60) + ':' + String(Math.round(x[1]) % 60).padStart(2, '0') : fut ? '' : '—') + '</span><span class="wt"><i style="height:' + (x[1] / mx * 100) + '%"></i></span><span class="wd">' + DOW[dowOf(x[0])] + '</span></div>'; }).join('');
+  var log = D.sessions.slice(0, 8);
+  $('#roomLog').innerHTML = log.length ? log.map(function (s) { return '<div><span>' + md(jst(s.joined_at)) + '（' + DOW[dowOf(jst(s.joined_at))] + '）</span><b class="num">' + clock(s.joined_at) + ' 〜 ' + (s.left_at ? clock(s.left_at) : '入室中') + '</b></div>'; }).join('') : '<div><span>まだ記録はありません</span></div>';
+}
+
+function go(p) {
+  $$('.page').forEach(function (x) { x.classList.toggle('on', x.id === 'p-' + p); });
+  $$('#tabbar button').forEach(function (x) { x.classList.toggle('on', x.dataset.go === p); });
+  $('#scr').scrollTop = 0;
+}
+$$('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+
+function fail(e) { if (e && e.portal) return showRetry(); toast('読み込めませんでした。少し待ってから開き直してください'); }
+
+/* 1時間で通行証が切れる。切れる前に開き直した時のため、表に戻ったら日付と通行証を見直す */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden || !S) return;
+  if (Date.now() > S.exp - 60e3) return location.reload();
+  if (jst() !== TODAY) location.reload();
+});
 </script>
 </body>
 </html>

@@ -101,8 +101,8 @@ rep('<button class="rowi stkrow" type="button" id="stkHome">', '<button class="r
 rep("$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';", "$('#qcRoomS').textContent='入室は21:00まで';");
 rep('<div class="rpeople">', '<div class="rpeople" hidden>');
 // レベルとランキングはまだ見本だけ（XP の記録ができるまで本番では出さない）
-rep('<section class="lvc" id="lvCard" aria-label="レベル"></section>', '<section class="lvc" id="lvCard" aria-label="レベル" hidden></section>');
-rep('<button class="rowi" type="button" id="lvHome">', '<button class="rowi" type="button" id="lvHome" hidden>');
+rep('<button class="lvc" type="button" id="lvCard"', '<button class="lvc" type="button" id="lvCard" hidden');
+rep("const x=gotXp;gotXp=0;", "const x=TP.real?0:gotXp;gotXp=0;");
 
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');

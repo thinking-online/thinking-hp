@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-7123230609.css">
+<link rel="stylesheet" href="p-b50e47fc5d.css">
 </head>
 <body>
 
@@ -74,7 +74,6 @@
         <details class="donebox" id="doneBox"><summary><span id="doneSum">終わった 0個</span><svg class="chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary><div class="group" id="doneList"></div></details>
 
         <div class="group links">
-          <button class="rowi" type="button" id="lvHome" hidden><span class="tx"><b>レベル</b><small id="lvHomeS"></small></span><span class="val num" id="lvHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi stkrow" type="button" id="stkHome" hidden><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -138,7 +137,7 @@
       <!-- TEST -->
       <section class="page" id="p-test">
         <header class="top"><div><div class="sub">続けた記録と、テストの結果</div><h1>記録</h1></div><button class="avbtn gear" type="button" data-go="more" aria-label="設定とその他"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></header>
-        <section class="lvc" id="lvCard" aria-label="レベル" hidden></section>
+        <button class="lvc" type="button" id="lvCard" hidden aria-label="レベルとランキングを開く"></button>
         <section class="clear" aria-label="連続クリア週">
           <div class="c-top">
             <div><div class="k">連続クリア週</div><div class="v num"><span id="cwN">7</span><small>週</small></div><div class="s">自己ベスト <b class="num">9</b> 週</div></div>
@@ -391,8 +390,8 @@
       <div class="vw-body" id="vwBody"></div>
       <div class="vw-foot" id="vwFoot" hidden></div>
     </section>
-    <section class="stk" id="rkv" hidden tabindex="-1" aria-label="ランキング">
-      <div class="prhead"><b>ランキング</b><button class="x" type="button" id="rkX" aria-label="閉じる">×</button></div>
+    <section class="stk" id="rkv" hidden tabindex="-1" aria-label="レベルとランキング">
+      <div class="prhead"><b>レベルとランキング</b><button class="x" type="button" id="rkX" aria-label="閉じる">×</button></div>
       <div class="stk-body" id="rkBody"></div>
     </section>
     <section class="stk" id="stk" hidden tabindex="-1" aria-label="継続の記録">
@@ -419,7 +418,7 @@
   </div>
 </div>
 
-<script src="p-1ceb7a4b76.js" defer></script>
+<script src="p-b31004e4a8.js" defer></script>
 <script src="p-ac0982f8b3.js" defer></script>
 </body>
 </html>

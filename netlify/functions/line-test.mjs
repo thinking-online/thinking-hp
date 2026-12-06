@@ -15,12 +15,12 @@ export default async (req) => {
   let b = {};
   try { b = await req.json(); } catch { /* 空でよい */ }
   let to = { personId: who.pid, name: '先生' };
-  if (b.student) {
-    const r = await db('students?select=person_id,code,people(name,line_user_id)&code=eq.' + encodeURIComponent(b.student));
-    if (!r[0]) return Response.json({ error: 'no_student' }, { status: 404 });
-    to = { personId: r[0].person_id, lineUserId: r[0].people.line_user_id, name: r[0].people.name };
-  }
   try {
+    if (b.student) {
+      const r = await db('students?select=person_id,code,people!students_person_id_fkey(name,line_user_id)&code=eq.' + encodeURIComponent(b.student));
+      if (!r[0]) return Response.json({ error: 'no_student' }, { status: 404 });
+      to = { personId: r[0].person_id, lineUserId: r[0].people.line_user_id, name: r[0].people.name };
+    }
     const res = await sendLine(to, 'THINKING の新しいポータルからの、送り方の試しです。\nこの知らせが届いていれば、設定は正しくできています。', { kind: 'test' });
     return Response.json(res);
   } catch (e) {

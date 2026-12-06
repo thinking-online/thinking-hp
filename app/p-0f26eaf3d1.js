@@ -334,18 +334,27 @@ $('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準
 /* ===== tests ===== */
 const MINI={eitan:92,eijuku:85,eibun:74,gkw:88,kotan:80,kobun:66,nihon:83,sekai:78,chiri:84,seikei:81,su1a:72,su2b:69};
 function renderTest(){
-  const ss=subs();const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:0;
-  $('#miniAvg').innerHTML=avg.toFixed(1)+'<small style="font-size:18px">%</small>';
+  const real=!!(window.TP&&TP.real);
+  // 本番で、まだ小テストの結果がない間は、見本の数字（グラフ・科目別・ランキング）を出さない
+  $('#testEmpty').hidden=!real;$('#testSeg').hidden=real;
+  $('#recEmpty').hidden=!real;$('#recDemo').hidden=real;if(real)$('#recEmpty .cav').innerHTML=charSVG('happy');
+  if(real){['#segMini','#segMap','#segReal'].forEach(q=>$(q).style.display='none');$('#testEmpty .cav').innerHTML=charSVG('normal');return}
+  const ss=subs().filter(s=>Number.isFinite(MINI[s.k]));const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:NaN;
+  $('#miniAvg').innerHTML=Number.isFinite(avg)?avg.toFixed(1)+'<small style="font-size:18px">%</small>':'--';
   $('#scores').innerHTML=ss.map(s=>{const v=MINI[s.k],low=v<80;return '<div class="score'+(low?' low':'')+'"><span>'+esc(s.n)+'</span><div class="bar"><i class="'+(low?'low':'')+'" style="width:'+v+'%"></i><b></b></div><span class="pt">'+v+'</span></div>'}).join('')||'<div class="empty">科目が選ばれていません</div>';
   const lows=ss.filter(s=>MINI[s.k]<80);
   $('#makeup').hidden=!lows.length;
   $('#makeup').innerHTML='<span class="cav" style="width:28px;flex:none">'+charSVG('think')+'</span><span><b>補講の案内</b>　'+lows.map(s=>esc(s.n)).join('・')+' が80%未満でした。補講は 2/11（木）20:00〜。その前に、間違えた所をシンクと見直そ。</span>';
   const R=[['みお',97.4],['そうた',96.1],['Haru',95.8],['りん',94.9],['けい',94.2]];
-  $('#rank').innerHTML=R.map((r,i)=>'<div class="rowi"><span class="no">'+(i+1)+'</span><span class="tx"><b>'+r[0]+'</b></span><span class="pt">'+r[1]+'</span></div>').join('')+'<div class="rowi me"><span class="no" style="color:var(--accent)">31</span><span class="tx"><b>'+TP.given+'（あなた）</b><small>146人中・上位21%・前回から ↑9</small></span><span class="pt">'+avg.toFixed(1)+'</span></div>';
+  $('#rank').innerHTML=R.map((r,i)=>'<div class="rowi"><span class="no">'+(i+1)+'</span><span class="tx"><b>'+r[0]+'</b></span><span class="pt">'+r[1]+'</span></div>').join('')+'<div class="rowi me"><span class="no" style="color:var(--accent)">31</span><span class="tx"><b>'+TP.given+'（あなた）</b><small>146人中・上位21%・前回から ↑9</small></span><span class="pt">'+(Number.isFinite(avg)?avg.toFixed(1):'--')+'</span></div>';
   line($('#chMini'),[['既存06',71],['既存07',76],['既存08',74],['セット1',79],['セット2',Math.round(avg*10)/10]],60,100,80,'80%ライン','%');
   line($('#chReal'),[['第1回',54.2],['第2回',56.9],['第3回',58.6]],45,65,null,null,'');
 }
 function line(el,data,lo,hi,ref,refLbl,unit){
+  data=(data||[]).filter(d=>d&&Number.isFinite(d[1]));
+  if(!data.length){el.innerHTML='<p class="chart-empty">まだ記録がありません</p>';return}
+  {const mn=Math.min(...data.map(d=>d[1])),mx=Math.max(...data.map(d=>d[1])),st=(hi-lo)/4||10;
+   while(mn<lo)lo-=st;while(mx>hi)hi+=st}
   const W=360,Hh=150,pl=30,pr=14,pt=14,pb=24,y=v=>pt+(Hh-pt-pb)*(1-(v-lo)/(hi-lo)),x=i=>pl+(W-pl-pr)*(data.length>1?i/(data.length-1):.5);
   let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="推移">';
   const step=(hi-lo)/4;for(let g=lo;g<=hi+.01;g+=step)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--hair)"/><text class="ax" x="'+(pl-6)+'" y="'+(y(g)+4)+'" text-anchor="end">'+Math.round(g)+'</text>';

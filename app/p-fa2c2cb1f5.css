@@ -1613,6 +1613,12 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .pnote .pa{stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
 .pnote p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
 .pnote p b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
+.chart svg{overflow:hidden}
+.recdemo{display:contents}
+.testempty{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
+.testempty .cav{width:44px}
+.testempty b{display:block;font-size:15px}.testempty p{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.chart-empty{margin:0;padding:24px 0;text-align:center;font-size:13px;color:var(--muted)}
 .demo2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
 /* ===== シンクの見せ方：丸い台をやめて、白いふちどり＋やわらかい影（どの背景にもなじむ） ===== */

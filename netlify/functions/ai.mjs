@@ -92,15 +92,23 @@ export default async (req) => {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
   };
-  const client = own ? new Anthropic({ apiKey: own, baseURL: 'https://api.anthropic.com' }) : new Anthropic();
-  const route = own ? 'own' : 'gateway';
+  let client = own ? new Anthropic({ apiKey: own, baseURL: 'https://api.anthropic.com' }) : new Anthropic();
+  let route = own ? 'own' : 'gateway';
+  // 塾の鍵が期限切れ・取り消しの時は、Netlify の鍵に切り替えて止めない（先生に1日1回 LINE で知らせる）
+  const fallback = async e => {
+    if (route !== 'own' || !(e && (e.status === 401 || e.status === 403)) || !process.env.ANTHROPIC_API_KEY) return false;
+    client = new Anthropic(); route = 'gateway-fallback';
+    await alertKey(e.status).catch(x => console.error('ai alert', x.message));
+    return true;
+  };
   const userText = typeof b.messages === 'object' && Array.isArray(b.messages) ? (b.messages[b.messages.length - 1] || {}).content : '';
 
   // JSON がほしい時：まとめて返す
   if (kind === 'json') {
     try {
-      const stream = client.beta.messages.stream(params);
-      const msg = await stream.finalMessage();
+      let msg;
+      try { msg = await client.beta.messages.stream(params).finalMessage(); }
+      catch (e) { if (!(await fallback(e))) throw e; msg = await client.beta.messages.stream(params).finalMessage(); }
       await logCall(who, kind, msg, route);
       if (msg.stop_reason === 'refusal') return Response.json({ error: 'refusal' }, { status: 422 });
       const text = msg.content.filter(c => c.type === 'text').map(c => c.text).join('');
@@ -116,9 +124,9 @@ export default async (req) => {
     async start(ctrl) {
       let all = '';
       try {
-        const stream = client.beta.messages.stream(params);
-        stream.on('text', d => { all += d; ctrl.enqueue(enc.encode(d)); });
-        const msg = await stream.finalMessage();
+        const go = () => { const st = client.beta.messages.stream(params); st.on('text', d => { all += d; ctrl.enqueue(enc.encode(d)); }); return st.finalMessage(); };
+        let msg;
+        try { msg = await go(); } catch (e) { if (all || !(await fallback(e))) throw e; msg = await go(); }
         await logCall(who, kind, msg, route);
         if (msg.stop_reason === 'refusal' && !all) ctrl.enqueue(enc.encode('ごめん、それはうまく答えられない。別の聞き方で聞いてみて'));
         if (kind === 'chat' && who.role === 'student' && userText && all) {
@@ -135,6 +143,18 @@ export default async (req) => {
   });
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 };
+
+async function alertKey(status) {
+  const today = jstDay(), key = 'ai_key_alert';
+  const rows = await db('settings?select=value&key=eq.' + key);
+  if (rows[0] && rows[0].value && rows[0].value.day === today) return;
+  await db('settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ key, value: { day: today, status } }) });
+  const staff = await db('people?select=id,name,line_user_id&kind=eq.staff&line_user_id=not.is.null&limit=1');
+  if (!staff[0]) return;
+  const { sendLine } = await import('../lib/line.mjs');
+  await sendLine({ personId: staff[0].id, lineUserId: staff[0].line_user_id, name: staff[0].name },
+    '【ポータル】Claude API の鍵が使えなくなっています（' + status + '）。期限切れか取り消しの可能性があります。\nシンクは止めずに Netlify 側の鍵で動かしています。Claude Console で鍵を作り直し、Netlify の THINKING_ANTHROPIC_KEY を入れ替えてください。', { kind: 'ai_key' });
+}
 
 async function countToday(pid, since) {
   const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/ai_calls?select=id&person_id=eq.' + pid + '&at=gte.' + encodeURIComponent(since), {

@@ -247,7 +247,7 @@ async function aboutStudent(who) {
     db('targets?select=rank,university,faculty,exam_date&student_id=eq.' + who.pid + '&order=rank&limit=3'),
     db('tasks?select=subject,title,detail,genre,done_at,later&student_id=eq.' + who.pid + '&day=eq.' + today + '&order=sort'),
     db('room_sessions?select=joined_at,left_at&student_id=eq.' + who.pid + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(weekAgo)),
-    db('tasks?select=day,done_at&student_id=eq.' + who.pid + '&day=gte.' + jstDay(new Date(Date.now() - 7 * 86400e3)) + '&day=lt.' + today),
+    db('tasks?select=day,done_at&mine=is.false&student_id=eq.' + who.pid + '&day=gte.' + jstDay(new Date(Date.now() - 7 * 86400e3)) + '&day=lt.' + today),
   ]);
   const s = st[0] || {};
   const L = [];

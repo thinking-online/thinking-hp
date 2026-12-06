@@ -41,7 +41,7 @@ export async function analyze(pid, day) {
   const [st, tg, tasks, room] = await Promise.all([
     db('students?select=grade,people!students_person_id_fkey(name)&person_id=eq.' + pid),
     db('targets?select=rank,university,exam_date&student_id=eq.' + pid + '&order=rank&limit=3'),
-    db('tasks?select=day,subject,title,minutes,done_at&student_id=eq.' + pid + '&day=gte.' + from + '&day=lte.' + addD(mon, 6) + '&order=day,sort&limit=3000'),
+    db('tasks?select=day,subject,title,minutes,done_at&mine=is.false&student_id=eq.' + pid + '&day=gte.' + from + '&day=lte.' + addD(mon, 6) + '&order=day,sort&limit=3000'),
     db('room_sessions?select=joined_at,left_at&student_id=eq.' + pid + '&joined_at=gte.' + encodeURIComponent(new Date(Date.parse(addD(day, -56) + 'T00:00:00+09:00')).toISOString()) + '&order=joined_at&limit=3000'),
   ]);
   const s = st[0] || {};

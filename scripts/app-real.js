@@ -408,7 +408,7 @@
     if (sub) sub.textContent = [window.TP.given, st && st.grade, st && st.track && st.track !== '未定' ? st.track : ''].filter(Boolean).join('・');
     var from = st && (st.start_date || (st.enrolled_at && jst(st.enrolled_at)));
     Promise.all([
-      fetch(SB_URL + '/rest/v1/tasks?select=id&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
+      fetch(SB_URL + '/rest/v1/tasks?select=id&mine=is.false&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
         .then(function (r) { var m = /\/(\d+)/.exec(r.headers.get('content-range') || ''); return m ? +m[1] : 0; }).catch(function () { return 0; }),
       sb('room_sessions?select=joined_at,left_at,source&student_id=eq.' + view + '&limit=5000').catch(function () { return []; }),
       sb('quiz_scores?select=day,subject,pct&student_id=eq.' + view + '&order=day.desc&limit=800').catch(function () { return []; }),

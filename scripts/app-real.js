@@ -305,12 +305,15 @@
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
         sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
-        sb('students?select=grade,track,start_date,enrolled_at&person_id=eq.' + view).catch(function () { return []; })
+        sb('students?select=grade,track,start_date,enrolled_at&person_id=eq.' + view).catch(function () { return []; }),
+        sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; })
       ]).then(function (r) {
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
+        // シンクのひとこと（毎晩、記録を分析して作っておいたもの）
+        window.TP.buddy = r[7] && r[7][0] ? r[7][0].lines : null;
         // 志望校と試験日（記録の「合格までの道のり」・設定の「志望校」）
         window.TP.targets = (r[5] || []).map(function (t) { return { university: t.university, faculty: t.faculty || '', exam_date: t.exam_date || '' }; });
         window.TP.saveTargets = function (list) {

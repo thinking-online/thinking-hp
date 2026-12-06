@@ -1938,7 +1938,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         <section class="alert" id="alertBox" role="status" hidden></section>
         <section class="sbub" id="sBub" aria-live="polite">
           <button type="button" class="sbub-av" id="sBubAv" aria-label="シンクの次のひとこと"></button>
-          <div class="sbub-in"><button type="button" class="sbub-tx" id="sBubTx"></button><button type="button" class="sbub-talk" data-chat>話しかける</button></div>
+          <div class="sbub-in"><button type="button" class="sbub-tx" id="sBubTx"></button></div>
         </section>
         <section class="today" aria-label="今日の進み具合">
           <svg class="tring" id="tRing" viewBox="0 0 64 64" aria-hidden="true"></svg>
@@ -2578,12 +2578,21 @@ function bindFocusSwipe(L,open){const sw=$('#fSw');if(!sw)return;const pans=[...
   $$('#focus [data-pick]').forEach(b=>b.onclick=()=>{learnPick(L.find(x=>x.key===b.dataset.pick));fGo(b.dataset.pick,true)});
   $$('#focus [data-fstep]').forEach(b=>b.onclick=()=>{const i=idxOf(focusKey)+(+b.dataset.fstep);if(pans[i])fGo(pans[i].dataset.k,true)});
   if(store.get('fSwiped',0)){const h=$('#fHintT');if(h)h.textContent=''}}
-/* シンクのひとこと：データだけで作る（AI は使わない＝0円）。押すと次のひとことへ */
+/* シンクのひとこと。押すと次のひとことへ
+   1. 毎晩、記録（課題のペース・曜日や科目の傾向・自習室に来る時間）を分析して作っておいたもの（netlify/lib/buddy.mjs）。今の場面に合うものを先に出す
+   2. 足りない分は、画面のプログラムで作る（AI なし）
+   開くたびに AI を呼ばないので、何回開いてもお金は増えない */
 let bubI=0;
+const DEMO_BUDDY={morning:['朝に1個終わらせた日は、達成率が高い。今日も英語の1個から','4日続けて課題を終わらせてる。今日つなげたら5日'],day:['古文の達成率がこの2週間で54%。昼は古文単語の1個だけやっておこう','今週は80%まであと少し。夜にまとめてやるより、今1個'],evening:['いつも自習室は20時台。今日もその時間に入って、残りを片付けよう','課題を終わらせるのはたいてい22時ごろ。今日は1時間早く終わらせてみよう'],night:['もう遅いから、今日はここまで。明日は英語から始めよう'],room:['自習室、入ったね。いつもより早い。この勢いで数学までいこう'],done:['今日の分、全部終わった。古文も入れて終えたのは今週はじめて']};
+function bubSlot(h,inRoom,allDone){return inRoom?'room':allDone?'done':h>=4&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<23?'evening':'night'}
+function bubFmt(t){return esc(t).replace(/(\d+)(個|日|%|時間|回|分)/g,'<b>$1$2</b>')}
 function bubbleLines(){const s=stats(),L=todayList(),open=L.filter(x=>!done.has(x.key)),out=[];
   const h=new Date().getHours(),hi=h>=4&&h<10?'おはよう':h<17?'おつかれ':h<23?'こんばんは':'夜おそくまでおつかれ';
   const nm=(window.TP&&TP.real)?(TP.given||''):'ゆうき';
   const room=window.TP&&TP.room;
+  const bud=(window.TP&&TP.real)?TP.buddy:DEMO_BUDDY;
+  if(bud){const sl=bubSlot(h,room&&room.in,L.length&&!open.length),order=[sl].concat(sl==='room'||sl==='done'?[bubSlot(h)]:[]);
+    order.forEach(k=>(bud[k]||[]).forEach(t=>{if(typeof t==='string'&&t)out.push(bubFmt(t))}))}
   if(room&&room.in)out.push('自習室、いま入ってるね。その調子');
   if(L.length&&open.length)out.push('今日の残りは<b>'+open.length+'個</b>。'+esc((open[0].s&&open[0].s.n)||'上')+'からいく？');
   else if(L.length)out.push('今日の分、もう全部終わってる。えらい');

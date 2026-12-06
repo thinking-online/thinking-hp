@@ -2809,7 +2809,7 @@ async function myAdd(){
     if(todoDay!==d&&d>=TODAY)todoDay=d;
     renderAll();toast(myDayLabel(d)+'のやることに足しました','happy');
   }catch(e){myBusy=false;
-    myErr=e&&e.code==='too_many'?'この日は、もう20個あります。どれか終わらせるか消してから足してください。':e&&e.code==='bad_day'?'この日には足せません。今日より後の日を選んでください。':'保存できませんでした。通信を確かめて、もう一度押してください。';
+    myErr=e&&e.code==='read_only'?'見るだけのアカウントなので、足せません。':e&&e.code==='too_many'?'この日は、もう20個あります。どれか終わらせるか消してから足してください。':e&&e.code==='bad_day'?'この日には足せません。今日より後の日を選んでください。':'保存できませんでした。通信を確かめて、もう一度押してください。';
     renderMyAdd()}
 }
 async function myDel(key){
@@ -2820,7 +2820,7 @@ async function myDel(key){
     SUBJ.splice(SUBJ.indexOf(row),1);sel.delete(k);done.delete(key);delete ABBR[k];if(window.TP&&TP.ids)delete TP.ids[key];
     if(!(window.TP&&TP.real))save();
     renderAll();toast('消しました','normal');
-  }catch(e){toast('消せませんでした。もう一度お試しください','think')}
+  }catch(e){toast(e&&e.code==='read_only'?'見るだけのアカウントなので、消せません':'消せませんでした。もう一度お試しください','think')}
 }
 function bindMyDel(root){root.querySelectorAll('[data-mydel]').forEach(b=>b.onclick=()=>{const key=b.dataset.mydel;
   if(myAsk!==key){myAsk=key;clearTimeout(myAskT);root.querySelectorAll('.mydel.ask').forEach(x=>{x.classList.remove('ask');x.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'});
@@ -3202,7 +3202,7 @@ $('#goalAdd').onclick=()=>{if(goalDraft.length<3){goalDraft.push({university:'',
 $('#goalF').onsubmit=async e=>{e.preventDefault();const list=goalDraft.map(g=>({university:String(g.university||'').trim(),faculty:String(g.faculty||'').trim(),exam_date:g.exam_date||''})).filter(g=>g.university);
   const bt=$('#goalSave');bt.disabled=true;bt.textContent='保存しています…';
   try{await saveGoals(list);toast('志望校を保存しました','happy');$('#moreMain').hidden=false;$('#sub-goal').hidden=true;renderMore();renderRoad();renderBubble()}
-  catch(x){toast('保存できませんでした。もう一度お試しください','think')}
+  catch(x){toast(x&&x.code==='read_only'?'見るだけのアカウントなので、保存できません':'保存できませんでした。もう一度お試しください','think')}
   bt.disabled=false;bt.textContent='保存する'};
 
 /* ===== continuity: streaks, tickets, effort league, accumulated time ===== */

@@ -68,6 +68,26 @@
   function login() { return liffInit()
     .then(function () {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      return invite().then(function (stop) { if (!stop) return signIn(); });
+    }); }
+
+  /* スタッフの招待リンク（?invite=…）：開いた人の LINE をスタッフとして登録してから、ふつうに入る */
+  function invite() {
+    var t = (location.search.match(/[?&]invite=([A-Za-z0-9_-]+)/) || [])[1];
+    if (!t) return Promise.resolve(false);
+    return fetch('/.netlify/functions/staff-invite', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken(), invite: t }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === 'ok') { try { history.replaceState(null, '', location.pathname); } catch (e) {} return false; }
+        var msg = { used: 'この招待リンクは、すでに使われています。', expired: 'この招待リンクは、期限が切れています。', taken: 'このLINEは、生徒・保護者として登録されているため、スタッフにはできません。', bad: 'この招待リンクは使えません。' }[d.status];
+        if (!msg) return showRetry(), true;
+        show(mark('info') + '<h1>スタッフの登録ができませんでした</h1><p>' + msg + '</p><p class="gnote">お手数ですが、塾長に新しい招待リンクをお願いしてください。</p>');
+        return true;
+      });
+  }
+
+  function signIn() {
+    return liffInit().then(function () {
       return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
@@ -104,11 +124,14 @@
     });
   }
   function api(body) {
+    // 見るだけのスタッフは、書きかえを送らない（サーバーでも断る）
+    if (S.profile && S.profile.ro) { var x = new Error('read_only'); x.code = 'read_only'; return Promise.reject(x); }
     return fetch('/.netlify/functions/portal-api', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error || r.status); if (r.status === 401) e.portal = 1; throw e; } return d; }); });
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error || r.status); e.code = d.error; if (r.status === 401) e.portal = 1; throw e; } return d; }); });
   }
   function note(t) { var x = $('#toastTx'), w = $('#toast'); if (!x || !w) return; x.textContent = t; w.classList.add('on'); setTimeout(function () { w.classList.remove('on'); }, 3200); }
-  function writeFail(e) { if (e && e.portal) { keep(null); return showRetry(); } note('保存できませんでした。通信を確かめて、もう一度お試しください'); }
+  var RO_MSG = '見るだけのアカウントなので、変更は保存されません';
+  function writeFail(e) { if (e && e.portal) { keep(null); return showRetry(); } note(e && e.code === 'read_only' ? RO_MSG : '保存できませんでした。通信を確かめて、もう一度お試しください'); }
 
   /* ---------- シンク（AI）：見本の sample(…) / sample.json(…) を、サーバーの /.netlify/functions/ai につなぐ ---------- */
   function aiErr(code) { var e = new Error(code); e.code = code; return e; }
@@ -452,7 +475,7 @@
     }
     if (p.role === 'staff') {
       var bar = document.createElement('div'); bar.className = 'asbar';
-      bar.innerHTML = '<span>表示中</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc((n || s.code) + (s.grade ? '（' + s.grade + '）' : '') + '　' + s.code) + '</option>'; }).join('') + '</select>';
+      bar.innerHTML = '<span>' + (p.ro ? '表示中（見るだけ）' : '表示中') + '</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc((n || s.code) + (s.grade ? '（' + s.grade + '）' : '') + '　' + s.code) + '</option>'; }).join('') + '</select>';
       var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
       bar.querySelector('select').onchange = function (e) { try { sessionStorage.setItem('tp.as', e.target.value); } catch (x) {} location.reload(); };
     }

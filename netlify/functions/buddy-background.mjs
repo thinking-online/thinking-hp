@@ -18,7 +18,7 @@ export default async (req) => {
   } else {
     let who;
     try { who = verifySession(req.headers.get('authorization')); } catch { return; }
-    if (who.role !== 'staff') return;
+    if (who.role !== 'staff' || who.ro) return;
     // 先生の試し：保存せずに作って、ai_jobs に置く（ai?job= で見る）。trial で事実を渡すこともできる
     if (UUID.test(String(b.job || ''))) {
       await db('ai_jobs', { method: 'POST', body: JSON.stringify({ id: b.job, person_id: who.pid, status: 'running' }) });

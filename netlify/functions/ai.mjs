@@ -40,7 +40,7 @@ async function pickModel(b, who) {
   const over = await db('settings?select=value&key=eq.ai_models').then(x => x[0] && x[0].value && x[0].value[task]).catch(() => null);
   if (over) r = { ...r, ...over };
   // 先生だけ：比べるための試し（b.try = { model, effort }）
-  if (who.role === 'staff' && b.try && MODELS.includes(b.try.model)) r = { ...r, ...b.try };
+  if (who.role === 'staff' && !who.ro && b.try && MODELS.includes(b.try.model)) r = { ...r, ...b.try };
   if (!MODELS.includes(r.model)) r.model = ROUTES[task].model;
   if (!['low', 'medium', 'high'].includes(r.effort)) r.effort = 'medium';
   return { task, ...r };

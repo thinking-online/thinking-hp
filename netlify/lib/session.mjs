@@ -48,8 +48,10 @@ export async function whoIs(lineUserId) {
   if (!p) return null;
   const st = Array.isArray(p.students) ? p.students[0] : p.students;
   if (p.kind === 'student' && (!st || st.status === 'left')) return { pid: p.id, role: 'none', name: p.name, reason: st ? 'left' : 'no_student' };
-  if (p.kind === 'staff' && !(Array.isArray(p.staff) ? p.staff[0] : p.staff)) return { pid: p.id, role: 'none', name: p.name, reason: 'no_staff' };
-  return { pid: p.id, role: p.kind, name: p.name, code: st ? st.code : null, grade: st ? st.grade : null, status: st ? st.status : null };
+  const sf = Array.isArray(p.staff) ? p.staff[0] : p.staff;
+  if (p.kind === 'staff' && !sf) return { pid: p.id, role: 'none', name: p.name, reason: 'no_staff' };
+  // ro … 見るだけのスタッフ（生徒の画面は見られるが、書きかえはできない）
+  return { pid: p.id, role: p.kind, name: p.name, code: st ? st.code : null, grade: st ? st.grade : null, status: st ? st.status : null, ro: p.kind === 'staff' && sf.role === 'viewer' };
 }
 
 /** まだ登録のない人が開いた記録を残す（失敗してもログインの返事は止めない） */
@@ -69,7 +71,7 @@ function signingKey() {
   return keyCache;
 }
 
-export function issueSession({ pid, role }, { ttl = 3600, now = Math.floor(Date.now() / 1000) } = {}) {
+export function issueSession({ pid, role, ro }, { ttl = 3600, now = Math.floor(Date.now() / 1000) } = {}) {
   if (!['student', 'parent', 'staff'].includes(role)) throw new AuthError('no_role');
   const { kid, key } = signingKey();
   const head = { alg: 'ES256', typ: 'JWT', kid };
@@ -77,6 +79,7 @@ export function issueSession({ pid, role }, { ttl = 3600, now = Math.floor(Date.
     iss: env('SUPABASE_URL') + '/auth/v1', aud: 'authenticated', role: 'authenticated',
     sub: pid, pid, app_role: role, iat: now, exp: now + ttl,
   };
+  if (ro) body.ro = true;
   const data = b64u(JSON.stringify(head)) + '.' + b64u(JSON.stringify(body));
   const sig = crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' });
   return { token: data + '.' + b64u(sig), expiresAt: (now + ttl) * 1000 };
@@ -104,5 +107,8 @@ export function verifySession(header, now = Math.floor(Date.now() / 1000)) {
   const body = JSON.parse(Buffer.from(b, 'base64url'));
   if (!body.exp || body.exp < now) throw new AuthError('expired');
   if (body.aud !== 'authenticated' || !body.pid) throw new AuthError('bad_session');
-  return { pid: body.pid, role: body.app_role };
+  return { pid: body.pid, role: body.app_role, ro: !!body.ro };
 }
+
+/** 書きかえてよい人か（見るだけのスタッフは断る） */
+export function mustWrite(who) { if (who && who.ro) throw new AuthError('read_only'); }

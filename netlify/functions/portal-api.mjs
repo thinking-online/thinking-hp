@@ -12,7 +12,7 @@
  * { op: 'remove', id } … 自分で足したやることを消す（塾が出したやることは消せない）
  *   student は先生が生徒の画面を見ている時だけ（生徒は自分の分だけ）
  */
-import { verifySession, AuthError } from '../lib/session.mjs';
+import { verifySession, mustWrite, AuthError } from '../lib/session.mjs';
 import { db } from '../lib/db.mjs';
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -25,6 +25,7 @@ export default async (req) => {
   let b;
   try { b = await req.json(); } catch { return Response.json({ error: 'bad_json' }, { status: 400 }); }
   try {
+    mustWrite(who);   // 見るだけのスタッフは、ここで断る（read_only）
     if (['done', 'undo', 'later'].includes(b.op)) return Response.json(await task(who, b));
     if (b.op === 'targets') return Response.json(await targets(who, b));
     if (b.op === 'add') return Response.json(await addMine(who, b));

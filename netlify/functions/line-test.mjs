@@ -11,7 +11,7 @@ export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
   let who;
   try { who = verifySession(req.headers.get('authorization')); } catch { return Response.json({ error: 'auth' }, { status: 401 }); }
-  if (who.role !== 'staff') return Response.json({ error: 'not_allowed' }, { status: 403 });
+  if (who.role !== 'staff' || who.ro) return Response.json({ error: 'not_allowed' }, { status: 403 });
   let b = {};
   try { b = await req.json(); } catch { /* 空でよい */ }
   let to = { personId: who.pid, name: '先生' };

@@ -22,7 +22,7 @@ export default async (req) => {
     return Response.json({
       status: 'ok',
       session: s.token, expiresAt: s.expiresAt,
-      profile: { pid: who.pid, role: who.role, name: who.name, code: who.code, grade: who.grade, studentStatus: who.status, picture: line.picture },
+      profile: { pid: who.pid, role: who.role, ro: !!who.ro, name: who.name, code: who.code, grade: who.grade, studentStatus: who.status, picture: line.picture },
     }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     if (e.code) return Response.json({ status: 'error', reason: e.code }, { status: 401 });

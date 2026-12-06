@@ -139,6 +139,27 @@
       return r;
     }, function (e) { throw (e && e.name === 'AbortError') ? aiErr('cancelled') : e; });
   }
+  /* 写真の解説・添削のように時間がかかるものは、サーバーの裏で考えてもらい（ai-background）、できたら取りに行く。
+     ふつうの口だと、考えている途中で通信が切れることがあるため */
+  function aiJob(body, o) {
+    var id = (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
+    body.job = id; body.async = true;
+    var t0 = Date.now(), H = { Authorization: 'Bearer ' + S.token };
+    var wait = function (ms) { return new Promise(function (ok, ng) { var t = setTimeout(ok, ms); if (o.signal) o.signal.addEventListener('abort', function () { clearTimeout(t); ng(aiErr('cancelled')); }, { once: true }); }); };
+    function poll() {
+      if (o.signal && o.signal.aborted) return Promise.reject(aiErr('cancelled'));
+      if (Date.now() - t0 > 300000) return Promise.reject(aiErr('timeout'));
+      return fetch('/.netlify/functions/ai?job=' + id, { headers: H, signal: o.signal }).then(function (r) {
+        if (r.status === 401) throw aiErr('expired');
+        return r.ok ? r.json() : { status: 'waiting' };
+      }, function (e) { if (e && e.name === 'AbortError') throw aiErr('cancelled'); return { status: 'waiting' }; }).then(function (d) {
+        if (d.status === 'done') { if (d.http === 200 && d.result && d.result.json !== undefined) return d.result.json; throw aiErr((d.result && d.result.error) || 'server'); }
+        if (d.status === 'error') throw aiErr('server');
+        return wait(Date.now() - t0 < 20000 ? 1500 : 2500).then(poll);
+      });
+    }
+    return aiCall(body, o).then(function () { return wait(2500); }).then(poll);
+  }
   function aiBridge() {
     var f = function (m, o) {
       o = o || {};
@@ -156,7 +177,7 @@
         return pump();
       }).catch(function (e) { if (e && e.name === 'AbortError') throw aiErr('cancelled'); throw e; });
     };
-    f.json = function (p, o) { return aiCall({ kind: 'json', prompt: String(p) }, o).then(function (r) { return r.json(); }).then(function (d) { return d.json; }); };
+    f.json = function (p, o) { return aiJob({ kind: 'json', prompt: String(p) }, o || {}); };
     f.limits = function () { return Promise.resolve({ images: true }); };
     return f;
   }

@@ -303,12 +303,23 @@
         p.role === 'student' ? sb('rpc/my_study_room', { method: 'POST', body: '{}' })
           : sb('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + view),
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
-        sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; })
+        sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
+        sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
+        sb('students?select=grade,track,start_date,enrolled_at&person_id=eq.' + view).catch(function () { return []; })
       ]).then(function (r) {
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
+        // 志望校と試験日（記録の「合格までの道のり」・設定の「志望校」）
+        window.TP.targets = (r[5] || []).map(function (t) { return { university: t.university, faculty: t.faculty || '', exam_date: t.exam_date || '' }; });
+        window.TP.saveTargets = function (list) {
+          return api({ op: 'targets', list: list, student: p.role === 'staff' ? view : undefined }).then(function (d) {
+            window.TP.targets = (d.list || []).map(function (t) { return { university: t.university, faculty: t.faculty || '', exam_date: t.exam_date || '' }; });
+          });
+        };
+        // THINKINGでの記録（入塾からの日数・チェックした課題・自習室）。少しあとで読む
+        legacy(view, r[6] && r[6][0]);
         // シンクとの前の会話（14日分）。チャットを開いた時にだけ読む（ふだんは軽いまま）
         window.TP.loadChat = function () { return sb('chat_messages?select=role,content,created_at&student_id=eq.' + view + '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 14 * 86400e3).toISOString()) + '&order=created_at.desc&limit=60'); };
         $('#gate').hidden = true; $('#tpStage').hidden = false;
@@ -370,6 +381,23 @@
   });
 
   /* 見本で決め打ちになっている文字を、今日の日付に直す */
+  function legacy(view, st) {
+    var sub = document.querySelector('#p-more .top .sub');
+    if (sub) sub.textContent = [window.TP.given, st && st.grade, st && st.track && st.track !== '未定' ? st.track : ''].filter(Boolean).join('・');
+    var from = st && (st.start_date || (st.enrolled_at && jst(st.enrolled_at)));
+    Promise.all([
+      fetch(SB_URL + '/rest/v1/tasks?select=id&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
+        .then(function (r) { var m = /\/(\d+)/.exec(r.headers.get('content-range') || ''); return m ? +m[1] : 0; }).catch(function () { return 0; }),
+      sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&limit=5000').catch(function () { return []; })
+    ]).then(function (r) {
+      var min = 0, days = {};
+      // 前の仕組みの記録（legacy）は入った時刻だけなので、日数にだけ数える
+      r[1].forEach(function (s) { days[jst(s.joined_at)] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) min += m; });
+      window.TP.legacy = { days: from ? Math.max(1, Math.round((Date.parse(jst()) - Date.parse(from)) / 86400e3) + 1) : 0, tasks: r[0], roomH: Math.round(min / 60), roomDays: Object.keys(days).length };
+      if (window.__TP_REFRESH) window.__TP_REFRESH(); else { var k = $('#lgK'); if (k) { k.textContent = 'THINKINGでの記録' + (window.TP.legacy.days ? '・' + window.TP.legacy.days + '日目' : ''); $('#lgTasks').textContent = r[0]; $('#lgRoom').textContent = window.TP.legacy.roomH + 'h'; $('#lgDays').textContent = window.TP.legacy.roomDays; } }
+    });
+  }
+
   function after(TP, p, students, view, mon) {
     var DOWJ = ['月', '火', '水', '木', '金', '土', '日'];
     var hd = $('#homeDate'); if (hd) hd.textContent = TP.dates[TP.today].replace('/', '月') + '日（' + DOWJ[TP.today] + '）';

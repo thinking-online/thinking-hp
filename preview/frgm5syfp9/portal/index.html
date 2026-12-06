@@ -221,6 +221,15 @@ a{text-underline-offset:.25em}
 .tip.on{opacity:1}
 
 /* more */
+.goalf{display:flex;flex-direction:column;gap:14px}
+.goalf .gnote{font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.7}
+.goalf form{display:flex;flex-direction:column;gap:12px}
+.grow{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.grow .gh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink2)}
+.grow .gh button{border:none;background:none;font:inherit;font-size:12px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;min-height:32px;cursor:pointer}
+.grow input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.grow .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.grow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2);min-width:0}
 .legacy{background:var(--brand);color:var(--surface);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:12px}
 .legacy .k{font-size:12px;opacity:.75;font-weight:700;letter-spacing:.06em}
 .legacy .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -434,6 +443,16 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 
 /* ホームの組み方：数字が主役、カードは並べて比べる物だけ */
 .hello{font-size:14px;color:var(--ink2)}
+.top .avbtn.cav[data-chat]{display:none}
+.sbub{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start}
+.sbub-av{width:48px;height:48px;border:none;background:none;padding:0;cursor:pointer}.sbub-av img{width:100%;height:auto;display:block}
+.sbub-in{position:relative;background:var(--surface);border-radius:4px 16px 16px 16px;box-shadow:var(--sh);padding:12px 14px 10px;min-width:0}
+.sbub-tx{display:block;width:100%;text-align:left;border:none;background:none;padding:0;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);cursor:pointer}
+.sbub-tx b{font-weight:700}
+.sbub-talk{display:inline-block;margin-top:6px;border:none;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.sbub-in.flip .sbub-tx{animation:sbIn .22s ease-out}
+@keyframes sbIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sbub-in.flip .sbub-tx{animation:none}}
 .hero{padding:8px 4px 4px}
 .hero .lbl{font-size:13px;color:var(--ink2);font-weight:700}
 .wk .big{font-size:56px}
@@ -456,6 +475,24 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 .rec3 .s{font-size:12px;color:var(--muted);line-height:1.5}
 .road{padding:0 4px}
 .road p{font-size:13px;color:var(--ink2);line-height:1.7}
+.rd-line{position:relative;height:56px;margin:4px 8px 0}
+.rd-line::before{content:"";position:absolute;left:0;right:0;top:22px;height:4px;border-radius:2px;background:var(--sunken)}
+.rd-line .pt{position:absolute;top:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--ink2);white-space:nowrap}
+.rd-line .pt i{width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);box-sizing:border-box}
+.rd-line .pt.now i{background:var(--ink);border-color:var(--ink)}
+.rd-line .pt.now{left:0;transform:none;align-items:flex-start}
+.rd-line .pt.last{transform:translateX(-100%);align-items:flex-end}
+.rd-list{display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.rd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.rd-row:first-child{border-top:none}
+.rd-row small{display:block;font-size:12px;color:var(--muted)}
+.rd-row b{display:block;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.rd-row .dl{text-align:right;white-space:nowrap}
+.rd-row .dl strong{font-family:var(--f-num);font-size:24px;line-height:1.1}
+.rd-row .dl span{font-size:12px;color:var(--ink2)}
+.rd-row .nod{border:none;background:none;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.rd-empty{display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh);padding:16px}
+.rd-empty p{font-size:14px;color:var(--ink2)}
 .links .rowi .val{font-weight:700;font-size:15px;white-space:nowrap}
 .btn{border-radius:var(--r-md);min-height:48px}
 .card{box-shadow:none;border:1px solid var(--line)}
@@ -1899,6 +1936,10 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         </header>
 
         <section class="alert" id="alertBox" role="status" hidden></section>
+        <section class="sbub" id="sBub" aria-live="polite">
+          <button type="button" class="sbub-av" id="sBubAv" aria-label="シンクの次のひとこと"></button>
+          <div class="sbub-in"><button type="button" class="sbub-tx" id="sBubTx"></button><button type="button" class="sbub-talk" data-chat>話しかける</button></div>
+        </section>
         <section class="today" aria-label="今日の進み具合">
           <svg class="tring" id="tRing" viewBox="0 0 64 64" aria-hidden="true"></svg>
           <div class="tx"><div class="k">今日</div><div class="v"><b class="num" id="tDone">0</b><small> / <span id="tAll">0</span> 終わり</small></div><div class="s" id="tLeft"></div></div>
@@ -2010,17 +2051,9 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <li><time class="num">2/7</time><div><b>古文単語 必修1〜25 を攻略</b><small>1回目 76% → 再テスト 90%</small></div></li>
           <li><time class="num">2/2</time><div><b>連続クリア週が 7週に</b><small>入塾してから一番長い</small></div></li>
         </ul>
-        <div class="sec"><span>合格までの道のり</span><span class="rest">本番まで <b class="num">367</b> 日</span></div>
-        <section class="road" aria-label="合格までの道のり">
-          <div class="track"><i style="width:4%"></i>
-            <span class="mk now" style="left:4%"><b>いま</b>セット3</span>
-            <span class="mk" style="left:49%"><b>8月</b>過去問を始める</span>
-            <span class="mk" style="left:93%"><b>1月</b>共通テスト</span>
-            <span class="mk end" style="left:100%"><b>2/12</b>本番</span>
-          </div>
-          <p>全50セットくらいのうち、いま3つ目。今週の80%で、この線が1マス進みます。</p>
-        </section>
         </div>
+        <div class="sec"><span>合格までの道のり</span><span class="rest" id="roadRest"></span></div>
+        <section class="road" id="road" aria-label="合格までの道のり"></section>
         <div class="sec"><span>テスト</span></div>
         <section class="testempty" id="testEmpty" hidden><span class="cav"></span><div><b>小テストの結果は、ここに出ます</b><p>週末の小テストを受けると、点数・科目別・伸びが、ここにたまっていきます。</p></div></section>
         <div class="seg" id="testSeg" role="tablist" style="grid-template-columns:repeat(3,1fr)"><button class="on" type="button" data-seg="mini" role="tab">小テスト</button><button type="button" data-seg="map" role="tab">攻略マップ</button><button type="button" data-seg="real" role="tab">実力テスト</button></div>
@@ -2166,15 +2199,16 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         <header class="top"><div><button class="back" type="button" data-go="test" style="padding:0">‹ 記録</button><div class="sub">ゆうき・高3・文系</div><h1>設定とその他</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
         <div id="moreMain" style="display:flex;flex-direction:column;gap:16px">
           <section class="legacy">
-            <div class="k">THINKINGでの記録・98日目</div>
-            <div class="grid"><div><b id="lgTasks">486</b><small>チェックした課題</small></div><div><b>58h</b><small>自習室</small></div><div><b>312</b><small><span class="bn">シンク</span>の記憶</small></div></div>
-            <p>ここにある記録と<span class="bn">シンク</span>の記憶は、THINKINGを続けている限りずっと使えます。続けるほど、<span class="bn">シンク</span>はゆうきのことを分かっていきます。</p>
+            <div class="k" id="lgK">THINKINGでの記録・98日目</div>
+            <div class="grid"><div><b id="lgTasks">486</b><small>終えた課題</small></div><div><b id="lgRoom">58h</b><small>自習室</small></div><div><b id="lgDays">41</b><small>自習室に来た日</small></div></div>
+            <p>ここにある記録は、THINKINGを続けている限りずっと残ります。</p>
           </section>
           <div class="group">
-            <button class="rowi" type="button" data-sub="tori"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="tx"><b>トリセツ</b><small>第3版・2/1更新・<span class="bn">シンク</span>が毎月書き直す</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="tori" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="tx"><b>トリセツ</b><small>第3版・2/1更新・<span class="bn">シンク</span>が毎月書き直す</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="buddy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 3.1 8 7s-3.6 7-8 7c-.9 0-1.8-.1-2.6-.4L5 18.5l1.2-3.6C4.8 13.6 4 11.9 4 10c0-3.9 3.6-7 8-7z"/><path d="M9 10h.01M15 10h.01"/></svg></span><span class="tx"><b>相棒の名前</b><small id="bnSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="rowi" type="button" data-sub="subj"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="tx"><b>受講科目</b><small id="subjSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="rowi" type="button" data-sub="line"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span><span class="tx"><b>LINE通知</b><small><span class="bn">シンク</span>から自動で届く・保護者への週報</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="subj" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="tx"><b>受講科目</b><small id="subjSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="goal"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="tx"><b>志望校</b><small id="goalSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="line" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span><span class="tx"><b>LINE通知</b><small><span class="bn">シンク</span>から自動で届く・保護者への週報</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
         </div>
         <div id="sub-tori" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -2200,6 +2234,16 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           </section>
           <div class="sec"><span>送った質問</span></div>
           <div class="group" id="asked"><div class="rowi"><span class="tx"><b>前置詞＋関係詞の見分け方</b><small>2/3 送信・てった先生が回答済み</small></span><span class="pill good">回答あり</span></div></div>
+        </div>
+        <div id="sub-goal" hidden style="display:flex;flex-direction:column;gap:16px">
+          <button class="back" type="button" data-backsub>‹ その他</button>
+          <section class="card goalf">
+            <div><b style="font-size:17px">志望校と試験日</b><p class="gnote">上から第1志望です。試験日を入れると、記録の「合格までの道のり」に本番までの日数が出ます。</p></div>
+            <form id="goalF" novalidate><div id="goalRows"></div>
+              <button type="button" class="qlink" id="goalAdd">志望校を足す</button>
+              <button class="btn" type="submit" id="goalSave">保存する</button>
+            </form>
+          </section>
         </div>
         <div id="sub-buddy" hidden style="display:flex;flex-direction:column;gap:16px">
           <button class="back" type="button" data-backsub>‹ その他</button>
@@ -2534,8 +2578,25 @@ function bindFocusSwipe(L,open){const sw=$('#fSw');if(!sw)return;const pans=[...
   $$('#focus [data-pick]').forEach(b=>b.onclick=()=>{learnPick(L.find(x=>x.key===b.dataset.pick));fGo(b.dataset.pick,true)});
   $$('#focus [data-fstep]').forEach(b=>b.onclick=()=>{const i=idxOf(focusKey)+(+b.dataset.fstep);if(pans[i])fGo(pans[i].dataset.k,true)});
   if(store.get('fSwiped',0)){const h=$('#fHintT');if(h)h.textContent=''}}
+/* シンクのひとこと：データだけで作る（AI は使わない＝0円）。押すと次のひとことへ */
+let bubI=0;
+function bubbleLines(){const s=stats(),L=todayList(),open=L.filter(x=>!done.has(x.key)),out=[];
+  const h=new Date().getHours(),hi=h>=4&&h<10?'おはよう':h<17?'おつかれ':h<23?'こんばんは':'夜おそくまでおつかれ';
+  const nm=(window.TP&&TP.real)?(TP.given||''):'ゆうき';
+  const room=window.TP&&TP.room;
+  if(room&&room.in)out.push('自習室、いま入ってるね。その調子');
+  if(L.length&&open.length)out.push('今日の残りは<b>'+open.length+'個</b>。'+esc((open[0].s&&open[0].s.n)||'上')+'からいく？');
+  else if(L.length)out.push('今日の分、もう全部終わってる。えらい');
+  if(s.total){if(s.need===0)out.push('今週の80%はもうクリア。この調子で');else out.push('今週の80%まで、あと<b>'+s.need+'個</b>');}
+  const g1=goals()[0],nx=(g1&&g1.exam_date&&daysTo(g1.exam_date)>=0)?g1:nextExam();if(nx){const d=daysTo(nx.exam_date);out.push(d===0?'今日は'+esc(gname(nx))+'の本番。いってらっしゃい':esc(nx.university)+'の本番まで、あと<b>'+d+'日</b>')}
+  else out.push('志望校の試験日を入れると、本番まであと何日か数えるよ');
+  if(!out.length)out.push('わからない問題があったら、写真で聞いてね');
+  return {hi:hi+(nm?'、'+esc(nm):''),lines:out};}
+function renderBubble(flip){const el=$('#sBubTx');if(!el)return;const b=bubbleLines(),i=bubI%b.lines.length;
+  el.innerHTML=b.hi+'。'+b.lines[i];const box=el.parentNode;if(flip){box.classList.remove('flip');void box.offsetWidth;box.classList.add('flip')}}
+function nextBubble(){bubI++;renderBubble(true)}
 function renderHome(){
-  const s=stats();
+  const s=stats();renderBubble();
   $('#hello').textContent=(H<11&&H>=5?'おはよう':H<18&&H>=11?'こんにちは':'こんばんは')+'、ゆうき';
   const L=todayList(),open=L.filter(x=>!done.has(x.key)),fin=L.filter(x=>done.has(x.key));
   // 今日のリング
@@ -2767,11 +2828,48 @@ function renderMore(){
   $('#subjSum').textContent=subs().map(s=>s.n).join('・')||'未選択';
   $('#subjList').innerHTML=SUBJ.map(s=>'<label class="rowi" style="cursor:pointer"><span class="ic" style="background:var(--sunken);color:'+GROUP[s.g][1]+';font-weight:700;font-size:12px">'+GROUP[s.g][0]+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>今週：'+esc(s.t)+'</small></span><span class="switch"><input type="checkbox" data-subj="'+s.k+'"'+(sel.has(s.k)?' checked':'')+' aria-label="'+esc(s.n)+'"><span></span></span></label>').join('');
   $$('[data-subj]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.subj):sel.delete(c.dataset.subj);save();renderAll()});
-  $('#lgTasks').textContent=473+done.size;
+  if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;$('#lgRoom').textContent=g.roomH+'h';$('#lgDays').textContent=g.roomDays}}
+  else $('#lgTasks').textContent=473+done.size;
+  {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }
-function openSub(k){$('#moreMain').hidden=true;['tori','ask','subj','line','buddy'].forEach(x=>$('#sub-'+x).hidden=x!==k);$('#scr').scrollTop=0;if(k==='line')renderLine();if(k==='buddy')renderBn()}
+function openSub(k){$('#moreMain').hidden=true;['tori','ask','subj','line','buddy','goal'].forEach(x=>$('#sub-'+x).hidden=x!==k);$('#scr').scrollTop=0;if(k==='line')renderLine();if(k==='buddy')renderBn();if(k==='goal')renderGoalForm()}
 $$('[data-sub]').forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
-$$('[data-backsub]').forEach(b=>b.onclick=()=>{$('#moreMain').hidden=false;['tori','ask','subj','line'].forEach(x=>$('#sub-'+x).hidden=true)});
+$$('[data-backsub]').forEach(b=>b.onclick=()=>{$('#moreMain').hidden=false;['tori','ask','subj','line','buddy','goal'].forEach(x=>$('#sub-'+x).hidden=true);renderMore()});
+
+/* ===== 志望校と試験日 ===== */
+const DEMO_GOALS=()=>{const y=new Date().getFullYear()+(new Date().getMonth()>=2?1:0);return[{university:'早稲田大学',faculty:'文化構想学部',exam_date:y+'-02-12'},{university:'明治大学',faculty:'文学部',exam_date:y+'-02-09'}]};
+function goals(){return (window.TP&&TP.real)?(TP.targets||[]):store.get('goals',DEMO_GOALS())}
+async function saveGoals(list){if(window.TP&&TP.real){await TP.saveTargets(list)}else store.set('goals',list)}
+const todayYmd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysTo=ymd=>Math.round((Date.parse(ymd+'T00:00:00Z')-Date.parse(todayYmd()+'T00:00:00Z'))/86400e3);
+const mdj=ymd=>{const d=new Date(ymd+'T00:00:00Z');return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+'日月火水木金土'[d.getUTCDay()]+'）'};
+const gname=g=>g.university+(g.faculty?' '+g.faculty:'');
+function nextExam(){return goals().filter(g=>g.exam_date&&daysTo(g.exam_date)>=0).sort((a,b)=>a.exam_date<b.exam_date?-1:1)[0]||null}
+function renderRoad(){const el=$('#road');if(!el)return;const G=goals(),nx=nextExam();
+  $('#roadRest').innerHTML=nx?'本番まで <b class="num">'+daysTo(nx.exam_date)+'</b> 日':'';
+  if(!G.length){el.innerHTML='<div class="rd-empty"><p>志望校と試験日を入れると、本番まであと何日かがここに出ます。</p><button class="btn" type="button" id="roadGo">志望校を入れる</button></div>';$('#roadGo').onclick=()=>{go('more');openSub('goal')};return}
+  const dated=G.filter(g=>g.exam_date&&daysTo(g.exam_date)>=0),far=Math.max(30,...dated.map(g=>daysTo(g.exam_date)));
+  const line=dated.length?'<div class="rd-line" aria-hidden="true"><span class="pt now"><i></i>今日</span>'+dated.map(g=>{const x=daysTo(g.exam_date)/far*100;return '<span class="pt'+(x>85?' last':'')+'" style="left:'+x.toFixed(1)+'%"><i></i>'+esc(mdj(g.exam_date).replace(/（.）/,''))+'</span>'}).join('')+'</div>':'';
+  el.innerHTML=line+'<div class="rd-list">'+G.map((g,i)=>{const d=g.exam_date?daysTo(g.exam_date):null;
+    return '<div class="rd-row"><div style="min-width:0"><small>第'+(i+1)+'志望</small><b>'+esc(gname(g))+'</b>'+(g.exam_date?'<small>'+esc(mdj(g.exam_date))+'</small>':'')+'</div>'+
+      (d!=null&&d>=0?'<div class="dl"><span>あと</span> <strong>'+d+'</strong><span> 日</span></div>':d!=null?'<div class="dl"><span>終わりました</span></div>':'<button type="button" class="nod" data-goalgo>試験日を入れる</button>')+'</div>'}).join('')+'</div>';
+  $$('#road [data-goalgo]').forEach(b=>b.onclick=()=>{go('more');openSub('goal')})}
+let goalDraft=null;
+function renderGoalForm(){goalDraft=goals().map(g=>Object.assign({},g));if(!goalDraft.length)goalDraft.push({university:'',faculty:'',exam_date:''});drawGoalRows()}
+function drawGoalRows(){const min=todayYmd();
+  $('#goalRows').innerHTML=goalDraft.map((g,i)=>'<div class="grow"><div class="gh"><span>第'+(i+1)+'志望</span>'+(goalDraft.length>1?'<button type="button" data-grm="'+i+'">外す</button>':'')+'</div>'+
+    '<label>大学<input data-gf="university" data-gi="'+i+'" value="'+esc(g.university||'')+'" maxlength="60" placeholder="例：早稲田大学" autocomplete="off"></label>'+
+    '<div class="g2"><label>学部・学科<input data-gf="faculty" data-gi="'+i+'" value="'+esc(g.faculty||'')+'" maxlength="60" placeholder="例：教育学部" autocomplete="off"></label>'+
+    '<label>試験日<input type="date" data-gf="exam_date" data-gi="'+i+'" value="'+esc(g.exam_date||'')+'" min="'+min+'"></label></div></div>').join('');
+  $('#goalAdd').hidden=goalDraft.length>=3;
+  $$('#goalRows [data-gf]').forEach(x=>x.oninput=()=>{goalDraft[+x.dataset.gi][x.dataset.gf]=x.value});
+  $$('#goalRows [data-grm]').forEach(b=>b.onclick=()=>{goalDraft.splice(+b.dataset.grm,1);drawGoalRows()})}
+$('#goalAdd').onclick=()=>{if(goalDraft.length<3){goalDraft.push({university:'',faculty:'',exam_date:''});drawGoalRows()}};
+$('#goalF').onsubmit=async e=>{e.preventDefault();const list=goalDraft.map(g=>({university:String(g.university||'').trim(),faculty:String(g.faculty||'').trim(),exam_date:g.exam_date||''})).filter(g=>g.university);
+  const bt=$('#goalSave');bt.disabled=true;bt.textContent='保存しています…';
+  try{await saveGoals(list);toast('志望校を保存しました','happy');$('#moreMain').hidden=false;$('#sub-goal').hidden=true;renderMore();renderRoad();renderBubble()}
+  catch(x){toast('保存できませんでした。もう一度お試しください','think')}
+  bt.disabled=false;bt.textContent='保存する'};
 
 /* ===== continuity: streaks, tickets, effort league, accumulated time ===== */
 const WEEK_STREAK=7, WEEK_BEST=9, TOTAL_WEEKS=16, BASE_HOURS=186.5, TEAM_BASE=182;
@@ -3141,7 +3239,7 @@ async function savePDF(){const btn=$('#prSave'),msg=$('#prMsg');btn.disabled=tru
 $('#prOpen').onclick=openPrint;$('#prClose').onclick=closePrint;$('#prSave').onclick=savePDF;
 $$('[data-pk]').forEach(b=>b.onclick=()=>{prKind=b.dataset.pk;$$('[data-pk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 $$('[data-pc]').forEach(b=>b.onclick=()=>{prMono=b.dataset.pc==='mono';$$('[data-pc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
-function renderAll(){renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
+function renderAll(){renderRoad();renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
 
 /* ===== シンク chat sheet ===== */
 const log=$('#log');let lastFrom=null,sceneEl=null,sceneFrom=null,sample=null,busy=false,ctl=null,greeted=false;const turns=store.get('turns',[]);
@@ -3747,6 +3845,7 @@ window.addEventListener('popstate',()=>{if(vwClosing){vwClosing=0;clearTimeout(v
 const _openChat=openChat,_closeChat=closeChat;
 openChat=function(){_openChat();ovPush('chat',_closeChat)};closeChat=function(){_closeChat();ovPop('chat')};
 $$('[data-chat]').forEach(b=>b.onclick=openChat);$('#scrim').onclick=closeChat;$('#closeSheet').onclick=closeChat;{const g=$('#grabClose');if(g)g.onclick=closeChat}
+{$('#sBubTx').onclick=nextBubble;$('#sBubAv').onclick=nextBubble;$('#sBubAv').innerHTML=charSVG('happy')}
 const _openMR=openMR,_closeMR=closeMR;
 openMR=function(i){_openMR(i);ovPush('mr',_closeMR)};closeMR=function(){_closeMR();ovPop('mr')};$('#mrX').onclick=closeMR;
 const _openPrint=openPrint,_closePrint=closePrint;

@@ -217,8 +217,25 @@ function bindFocusSwipe(L,open){const sw=$('#fSw');if(!sw)return;const pans=[...
   $$('#focus [data-pick]').forEach(b=>b.onclick=()=>{learnPick(L.find(x=>x.key===b.dataset.pick));fGo(b.dataset.pick,true)});
   $$('#focus [data-fstep]').forEach(b=>b.onclick=()=>{const i=idxOf(focusKey)+(+b.dataset.fstep);if(pans[i])fGo(pans[i].dataset.k,true)});
   if(store.get('fSwiped',0)){const h=$('#fHintT');if(h)h.textContent=''}}
+/* シンクのひとこと：データだけで作る（AI は使わない＝0円）。押すと次のひとことへ */
+let bubI=0;
+function bubbleLines(){const s=stats(),L=todayList(),open=L.filter(x=>!done.has(x.key)),out=[];
+  const h=new Date().getHours(),hi=h>=4&&h<10?'おはよう':h<17?'おつかれ':h<23?'こんばんは':'夜おそくまでおつかれ';
+  const nm=(window.TP&&TP.real)?(TP.given||''):''+TP.given+'';
+  const room=window.TP&&TP.room;
+  if(room&&room.in)out.push('自習室、いま入ってるね。その調子');
+  if(L.length&&open.length)out.push('今日の残りは<b>'+open.length+'個</b>。'+esc((open[0].s&&open[0].s.n)||'上')+'からいく？');
+  else if(L.length)out.push('今日の分、もう全部終わってる。えらい');
+  if(s.total){if(s.need===0)out.push('今週の80%はもうクリア。この調子で');else out.push('今週の80%まで、あと<b>'+s.need+'個</b>');}
+  const g1=goals()[0],nx=(g1&&g1.exam_date&&daysTo(g1.exam_date)>=0)?g1:nextExam();if(nx){const d=daysTo(nx.exam_date);out.push(d===0?'今日は'+esc(gname(nx))+'の本番。いってらっしゃい':esc(nx.university)+'の本番まで、あと<b>'+d+'日</b>')}
+  else out.push('志望校の試験日を入れると、本番まであと何日か数えるよ');
+  if(!out.length)out.push('わからない問題があったら、写真で聞いてね');
+  return {hi:hi+(nm?'、'+esc(nm):''),lines:out};}
+function renderBubble(flip){const el=$('#sBubTx');if(!el)return;const b=bubbleLines(),i=bubI%b.lines.length;
+  el.innerHTML=b.hi+'。'+b.lines[i];const box=el.parentNode;if(flip){box.classList.remove('flip');void box.offsetWidth;box.classList.add('flip')}}
+function nextBubble(){bubI++;renderBubble(true)}
 function renderHome(){
-  const s=stats();
+  const s=stats();renderBubble();
   $('#hello').textContent=(H<11&&H>=5?'おはよう':H<18&&H>=11?'こんにちは':'こんばんは')+(TP.given?'、'+TP.given:'');
   const L=todayList(),open=L.filter(x=>!done.has(x.key)),fin=L.filter(x=>done.has(x.key));
   // 今日のリング
@@ -449,11 +466,48 @@ function renderMore(){
   $('#subjSum').textContent=subs().map(s=>s.n).join('・')||'未選択';
   $('#subjList').innerHTML=SUBJ.map(s=>'<label class="rowi" style="cursor:pointer"><span class="ic" style="background:var(--sunken);color:'+GROUP[s.g][1]+';font-weight:700;font-size:12px">'+GROUP[s.g][0]+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>今週：'+esc(s.t)+'</small></span><span class="switch"><input type="checkbox" data-subj="'+s.k+'"'+(sel.has(s.k)?' checked':'')+' aria-label="'+esc(s.n)+'"><span></span></span></label>').join('');
   $$('[data-subj]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.subj):sel.delete(c.dataset.subj);save();renderAll()});
-  $('#lgTasks').textContent=473+done.size;
+  if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;$('#lgRoom').textContent=g.roomH+'h';$('#lgDays').textContent=g.roomDays}}
+  else $('#lgTasks').textContent=473+done.size;
+  {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }
-function openSub(k){$('#moreMain').hidden=true;['tori','ask','subj','line','buddy'].forEach(x=>$('#sub-'+x).hidden=x!==k);$('#scr').scrollTop=0;if(k==='line')renderLine();if(k==='buddy')renderBn()}
+function openSub(k){$('#moreMain').hidden=true;['tori','ask','subj','line','buddy','goal'].forEach(x=>$('#sub-'+x).hidden=x!==k);$('#scr').scrollTop=0;if(k==='line')renderLine();if(k==='buddy')renderBn();if(k==='goal')renderGoalForm()}
 $$('[data-sub]').forEach(b=>b.onclick=()=>openSub(b.dataset.sub));
-$$('[data-backsub]').forEach(b=>b.onclick=()=>{$('#moreMain').hidden=false;['tori','ask','subj','line'].forEach(x=>$('#sub-'+x).hidden=true)});
+$$('[data-backsub]').forEach(b=>b.onclick=()=>{$('#moreMain').hidden=false;['tori','ask','subj','line','buddy','goal'].forEach(x=>$('#sub-'+x).hidden=true);renderMore()});
+
+/* ===== 志望校と試験日 ===== */
+const DEMO_GOALS=()=>{const y=new Date().getFullYear()+(new Date().getMonth()>=2?1:0);return[{university:'早稲田大学',faculty:'文化構想学部',exam_date:y+'-02-12'},{university:'明治大学',faculty:'文学部',exam_date:y+'-02-09'}]};
+function goals(){return (window.TP&&TP.real)?(TP.targets||[]):store.get('goals',DEMO_GOALS())}
+async function saveGoals(list){if(window.TP&&TP.real){await TP.saveTargets(list)}else store.set('goals',list)}
+const todayYmd=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysTo=ymd=>Math.round((Date.parse(ymd+'T00:00:00Z')-Date.parse(todayYmd()+'T00:00:00Z'))/86400e3);
+const mdj=ymd=>{const d=new Date(ymd+'T00:00:00Z');return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+'日月火水木金土'[d.getUTCDay()]+'）'};
+const gname=g=>g.university+(g.faculty?' '+g.faculty:'');
+function nextExam(){return goals().filter(g=>g.exam_date&&daysTo(g.exam_date)>=0).sort((a,b)=>a.exam_date<b.exam_date?-1:1)[0]||null}
+function renderRoad(){const el=$('#road');if(!el)return;const G=goals(),nx=nextExam();
+  $('#roadRest').innerHTML=nx?'本番まで <b class="num">'+daysTo(nx.exam_date)+'</b> 日':'';
+  if(!G.length){el.innerHTML='<div class="rd-empty"><p>志望校と試験日を入れると、本番まであと何日かがここに出ます。</p><button class="btn" type="button" id="roadGo">志望校を入れる</button></div>';$('#roadGo').onclick=()=>{go('more');openSub('goal')};return}
+  const dated=G.filter(g=>g.exam_date&&daysTo(g.exam_date)>=0),far=Math.max(30,...dated.map(g=>daysTo(g.exam_date)));
+  const line=dated.length?'<div class="rd-line" aria-hidden="true"><span class="pt now"><i></i>今日</span>'+dated.map(g=>{const x=daysTo(g.exam_date)/far*100;return '<span class="pt'+(x>85?' last':'')+'" style="left:'+x.toFixed(1)+'%"><i></i>'+esc(mdj(g.exam_date).replace(/（.）/,''))+'</span>'}).join('')+'</div>':'';
+  el.innerHTML=line+'<div class="rd-list">'+G.map((g,i)=>{const d=g.exam_date?daysTo(g.exam_date):null;
+    return '<div class="rd-row"><div style="min-width:0"><small>第'+(i+1)+'志望</small><b>'+esc(gname(g))+'</b>'+(g.exam_date?'<small>'+esc(mdj(g.exam_date))+'</small>':'')+'</div>'+
+      (d!=null&&d>=0?'<div class="dl"><span>あと</span> <strong>'+d+'</strong><span> 日</span></div>':d!=null?'<div class="dl"><span>終わりました</span></div>':'<button type="button" class="nod" data-goalgo>試験日を入れる</button>')+'</div>'}).join('')+'</div>';
+  $$('#road [data-goalgo]').forEach(b=>b.onclick=()=>{go('more');openSub('goal')})}
+let goalDraft=null;
+function renderGoalForm(){goalDraft=goals().map(g=>Object.assign({},g));if(!goalDraft.length)goalDraft.push({university:'',faculty:'',exam_date:''});drawGoalRows()}
+function drawGoalRows(){const min=todayYmd();
+  $('#goalRows').innerHTML=goalDraft.map((g,i)=>'<div class="grow"><div class="gh"><span>第'+(i+1)+'志望</span>'+(goalDraft.length>1?'<button type="button" data-grm="'+i+'">外す</button>':'')+'</div>'+
+    '<label>大学<input data-gf="university" data-gi="'+i+'" value="'+esc(g.university||'')+'" maxlength="60" placeholder="例：早稲田大学" autocomplete="off"></label>'+
+    '<div class="g2"><label>学部・学科<input data-gf="faculty" data-gi="'+i+'" value="'+esc(g.faculty||'')+'" maxlength="60" placeholder="例：教育学部" autocomplete="off"></label>'+
+    '<label>試験日<input type="date" data-gf="exam_date" data-gi="'+i+'" value="'+esc(g.exam_date||'')+'" min="'+min+'"></label></div></div>').join('');
+  $('#goalAdd').hidden=goalDraft.length>=3;
+  $$('#goalRows [data-gf]').forEach(x=>x.oninput=()=>{goalDraft[+x.dataset.gi][x.dataset.gf]=x.value});
+  $$('#goalRows [data-grm]').forEach(b=>b.onclick=()=>{goalDraft.splice(+b.dataset.grm,1);drawGoalRows()})}
+$('#goalAdd').onclick=()=>{if(goalDraft.length<3){goalDraft.push({university:'',faculty:'',exam_date:''});drawGoalRows()}};
+$('#goalF').onsubmit=async e=>{e.preventDefault();const list=goalDraft.map(g=>({university:String(g.university||'').trim(),faculty:String(g.faculty||'').trim(),exam_date:g.exam_date||''})).filter(g=>g.university);
+  const bt=$('#goalSave');bt.disabled=true;bt.textContent='保存しています…';
+  try{await saveGoals(list);toast('志望校を保存しました','happy');$('#moreMain').hidden=false;$('#sub-goal').hidden=true;renderMore();renderRoad();renderBubble()}
+  catch(x){toast('保存できませんでした。もう一度お試しください','think')}
+  bt.disabled=false;bt.textContent='保存する'};
 
 /* ===== continuity: streaks, tickets, effort league, accumulated time ===== */
 const WEEK_STREAK=7, WEEK_BEST=9, TOTAL_WEEKS=16, BASE_HOURS=186.5, TEAM_BASE=182;
@@ -823,7 +877,7 @@ async function savePDF(){const btn=$('#prSave'),msg=$('#prMsg');btn.disabled=tru
 $('#prOpen').onclick=openPrint;$('#prClose').onclick=closePrint;$('#prSave').onclick=()=>TP.print(prKind,prMono);window.__TP_PAGES=(k,m)=>prPages(k,m);
 $$('[data-pk]').forEach(b=>b.onclick=()=>{prKind=b.dataset.pk;$$('[data-pk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 $$('[data-pc]').forEach(b=>b.onclick=()=>{prMono=b.dataset.pc==='mono';$$('[data-pc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
-function renderAll(){renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
+function renderAll(){renderRoad();renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
 
 /* ===== シンク chat sheet ===== */
 const log=$('#log');let lastFrom=null,sceneEl=null,sceneFrom=null,sample=null,busy=false,ctl=null,greeted=false;const turns=store.get('turns',[]);
@@ -1429,6 +1483,7 @@ window.addEventListener('popstate',()=>{if(vwClosing){vwClosing=0;clearTimeout(v
 const _openChat=openChat,_closeChat=closeChat;
 openChat=function(){_openChat();ovPush('chat',_closeChat)};closeChat=function(){_closeChat();ovPop('chat')};
 $$('[data-chat]').forEach(b=>b.onclick=openChat);$('#scrim').onclick=closeChat;$('#closeSheet').onclick=closeChat;{const g=$('#grabClose');if(g)g.onclick=closeChat}
+{$('#sBubTx').onclick=nextBubble;$('#sBubAv').onclick=nextBubble;$('#sBubAv').innerHTML=charSVG('happy')}
 const _openMR=openMR,_closeMR=closeMR;
 openMR=function(i){_openMR(i);ovPush('mr',_closeMR)};closeMR=function(){_closeMR();ovPop('mr')};$('#mrX').onclick=closeMR;
 const _openPrint=openPrint,_closePrint=closePrint;

@@ -45,7 +45,8 @@ async function pickModel(b, who) {
   if (!['low', 'medium', 'high'].includes(r.effort)) r.effort = 'medium';
   return { task, ...r };
 }
-const DAILY_LIMIT = 60;           // 1人1日（日本時間）あたりの回数
+const DAILY_LIMIT = 60;           // 1人1日（日本時間）あたりの回数（全部合わせて）
+const CHAT_LIMIT = 20;            // そのうち、シンクとの会話
 const MAX_IMAGES = 6;  // 囲んだ問題＋続きの写真3枚＋手元の答え
 const MAX_IMAGE_B64 = 7_000_000;  // 1枚あたり（base64 の文字数）
 const IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -104,6 +105,7 @@ export async function handle(who, b) {
   const since = new Date(Date.parse(jstDay() + 'T00:00:00+09:00')).toISOString();
   const n = await countToday(who.pid, since);
   if (n >= DAILY_LIMIT) return Response.json({ error: 'limit' }, { status: 429 });
+  if (kind === 'chat' && await countToday(who.pid, since, '&task=eq.chat') >= CHAT_LIMIT) return Response.json({ error: 'limit' }, { status: 429 });
 
   // 届いた中身をそろえる
   const images = (Array.isArray(b.images) ? b.images : []).slice(0, MAX_IMAGES)
@@ -206,8 +208,8 @@ async function alertKey(status) {
     '【ポータル】Claude API の鍵が使えなくなっています（' + status + '）。期限切れか取り消しの可能性があります。\nシンクは止めずに Netlify 側の鍵で動かしています。Claude Console で鍵を作り直し、Netlify の THINKING_ANTHROPIC_KEY を入れ替えてください。', { kind: 'ai_key' });
 }
 
-async function countToday(pid, since) {
-  const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/ai_calls?select=id&person_id=eq.' + pid + '&at=gte.' + encodeURIComponent(since), {
+async function countToday(pid, since, more = '') {
+  const r = await fetch(process.env.SUPABASE_URL + '/rest/v1/ai_calls?select=id&person_id=eq.' + pid + '&at=gte.' + encodeURIComponent(since) + more, {
     method: 'HEAD', headers: { apikey: process.env.SUPABASE_SECRET_KEY, Prefer: 'count=exact' },
   });
   const m = /\/(\d+)$/.exec(r.headers.get('content-range') || '');

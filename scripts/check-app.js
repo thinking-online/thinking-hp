@@ -41,7 +41,7 @@ const DEMO = ['80%はもうクリア', '名詞の穴', '今月4回質問して�
   }
   // シンクと話す（本番の AI の口につながるか）
   await p.click('#tabbar [data-go="home"]'); await p.waitForTimeout(200);
-  await p.click('[data-chat]'); await p.waitForTimeout(600);
+  await p.click('.sbub-talk'); await p.waitForTimeout(600);
   await p.fill('#msg', 'おはよう'); await p.press('#msg', 'Enter'); await p.waitForTimeout(1500);
   const said = await p.evaluate(() => document.querySelector('#log').innerText);
   for (const w of DEMO) if (said.includes(w)) bad.push('シンク：「' + w + '」');

@@ -207,6 +207,15 @@ a{text-underline-offset:.25em}
 .tip.on{opacity:1}
 
 /* more */
+.goalf{display:flex;flex-direction:column;gap:14px}
+.goalf .gnote{font-size:13px;color:var(--ink2);margin-top:4px;line-height:1.7}
+.goalf form{display:flex;flex-direction:column;gap:12px}
+.grow{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.grow .gh{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink2)}
+.grow .gh button{border:none;background:none;font:inherit;font-size:12px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;min-height:32px;cursor:pointer}
+.grow input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.grow .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.grow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2);min-width:0}
 .legacy{background:var(--brand);color:var(--surface);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:12px}
 .legacy .k{font-size:12px;opacity:.75;font-weight:700;letter-spacing:.06em}
 .legacy .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -420,6 +429,16 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 
 /* ホームの組み方：数字が主役、カードは並べて比べる物だけ */
 .hello{font-size:14px;color:var(--ink2)}
+.top .avbtn.cav[data-chat]{display:none}
+.sbub{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start}
+.sbub-av{width:48px;height:48px;border:none;background:none;padding:0;cursor:pointer}.sbub-av img{width:100%;height:auto;display:block}
+.sbub-in{position:relative;background:var(--surface);border-radius:4px 16px 16px 16px;box-shadow:var(--sh);padding:12px 14px 10px;min-width:0}
+.sbub-tx{display:block;width:100%;text-align:left;border:none;background:none;padding:0;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);cursor:pointer}
+.sbub-tx b{font-weight:700}
+.sbub-talk{display:inline-block;margin-top:6px;border:none;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.sbub-in.flip .sbub-tx{animation:sbIn .22s ease-out}
+@keyframes sbIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sbub-in.flip .sbub-tx{animation:none}}
 .hero{padding:8px 4px 4px}
 .hero .lbl{font-size:13px;color:var(--ink2);font-weight:700}
 .wk .big{font-size:56px}
@@ -442,6 +461,24 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 .rec3 .s{font-size:12px;color:var(--muted);line-height:1.5}
 .road{padding:0 4px}
 .road p{font-size:13px;color:var(--ink2);line-height:1.7}
+.rd-line{position:relative;height:56px;margin:4px 8px 0}
+.rd-line::before{content:"";position:absolute;left:0;right:0;top:22px;height:4px;border-radius:2px;background:var(--sunken)}
+.rd-line .pt{position:absolute;top:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--ink2);white-space:nowrap}
+.rd-line .pt i{width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--accent);box-sizing:border-box}
+.rd-line .pt.now i{background:var(--ink);border-color:var(--ink)}
+.rd-line .pt.now{left:0;transform:none;align-items:flex-start}
+.rd-line .pt.last{transform:translateX(-100%);align-items:flex-end}
+.rd-list{display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.rd-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.rd-row:first-child{border-top:none}
+.rd-row small{display:block;font-size:12px;color:var(--muted)}
+.rd-row b{display:block;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.rd-row .dl{text-align:right;white-space:nowrap}
+.rd-row .dl strong{font-family:var(--f-num);font-size:24px;line-height:1.1}
+.rd-row .dl span{font-size:12px;color:var(--ink2)}
+.rd-row .nod{border:none;background:none;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+.rd-empty{display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh);padding:16px}
+.rd-empty p{font-size:14px;color:var(--ink2)}
 .links .rowi .val{font-weight:700;font-size:15px;white-space:nowrap}
 .btn{border-radius:var(--r-md);min-height:48px}
 .card{box-shadow:none;border:1px solid var(--line)}

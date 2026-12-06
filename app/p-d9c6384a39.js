@@ -215,8 +215,18 @@
 
     // やること：科目ごとに1行。同じ日に同じ科目が2つある時は、行を分ける
     var rows = {}, n = 0;
+    TP.week = []; for (var w = 0; w < 7; w++) TP.week.push(addDays(mon, w));
     tasks.forEach(function (t) {
       var di = Math.round((Date.parse(t.day) - Date.parse(mon)) / 86400e3); if (di < 0 || di > 6) return;
+      // 自分で足したやること：1つずつ別の行（「自分で追加」のまとまり）
+      if (t.mine) {
+        var mk = 'my_' + t.id.replace(/-/g, '').slice(0, 12), md = ['', '', '', '', '', '', ''];
+        md[di] = t.title;
+        TP.subj.push({ k: mk, n: t.subject || '自分で追加', g: 'my', d: md, t: '', mine: true, id: t.id });
+        TP.abbr[mk] = (t.subject || '自分').slice(0, 2); TP.ids[di + '-' + mk] = t.id;
+        if (t.done_at) TP.done.push(di + '-' + mk);
+        return;
+      }
       var info = KNOWN[t.subject] || guess(t.subject, ++n), base = info[0], k = base, j = 1;
       while (rows[k] && rows[k].d[di]) k = base + '_' + (++j);
       if (!rows[k]) { rows[k] = { k: k, n: t.subject, g: info[2], d: ['', '', '', '', '', '', ''], t: '' }; TP.abbr[k] = info[1]; TP.subj.push(rows[k]); }
@@ -228,12 +238,13 @@
       if (t.done_at) TP.done.push(key);
       if (t.later && di === TP.today) TP.later.push(key);
     });
+    TP.subj = TP.subj.filter(function (x) { return !x.mine; }).concat(TP.subj.filter(function (x) { return x.mine; }));   // 自分で足した物は最後
     TP.genreOf = function (k, raw) { return TP.gmap[k + '|' + raw] || null; };
 
     // 今週の小テストの範囲と教材（日割りシートから写した物）
     TP.testDay = plan.length ? plan[0].test_day : null;
     plan.forEach(function (w) {
-      var info = KNOWN[w.subject], row = TP.subj.filter(function (x) { return x.n === w.subject; })[0];
+      var info = KNOWN[w.subject], row = TP.subj.filter(function (x) { return x.n === w.subject && !x.mine; })[0];
       if (!row) return;
       row.t = w.test_range || '';
       if (w.pdfs && w.pdfs.length) { row.pdf = w.pdfs; row.pdfk = w.pdf_kinds || []; }
@@ -299,7 +310,7 @@
       var since = new Date(Math.min(startOf(mon), startOf(today.slice(0, 8) + '01'))).toISOString();
       return Promise.all([
         sb('people?select=name&id=eq.' + view),
-        sb('tasks?select=id,day,subject,title,detail,genre,sort,done_at,later&student_id=eq.' + view + '&day=gte.' + mon + '&day=lte.' + addDays(mon, 6) + '&order=day,sort'),
+        sb('tasks?select=id,day,subject,title,detail,genre,sort,done_at,later,mine&student_id=eq.' + view + '&day=gte.' + mon + '&day=lte.' + addDays(mon, 6) + '&order=day,sort'),
         p.role === 'student' ? sb('rpc/my_study_room', { method: 'POST', body: '{}' })
           : sb('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + view),
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
@@ -316,6 +327,13 @@
         window.TP.buddy = r[7] && r[7][0] ? r[7][0].lines : null;
         // 志望校と試験日（記録の「合格までの道のり」・設定の「志望校」）
         window.TP.targets = (r[5] || []).map(function (t) { return { university: t.university, faculty: t.faculty || '', exam_date: t.exam_date || '' }; });
+        window.TP.addMine = function (t) {
+          return api({ op: 'add', day: t.day, subject: t.subject, title: t.title, student: p.role === 'staff' ? view : undefined }).then(function (d) {
+            if (d.error) { var e = new Error(d.error); e.code = d.error; throw e; }
+            return d.task;
+          });
+        };
+        window.TP.removeMine = function (id) { return api({ op: 'remove', id: id }); };
         window.TP.saveTargets = function (list) {
           return api({ op: 'targets', list: list, student: p.role === 'staff' ? view : undefined }).then(function (d) {
             window.TP.targets = (d.list || []).map(function (t) { return { university: t.university, faculty: t.faculty || '', exam_date: t.exam_date || '' }; });
@@ -393,9 +411,19 @@
       fetch(SB_URL + '/rest/v1/tasks?select=id&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
         .then(function (r) { var m = /\/(\d+)/.exec(r.headers.get('content-range') || ''); return m ? +m[1] : 0; }).catch(function () { return 0; }),
       sb('room_sessions?select=joined_at,left_at,source&student_id=eq.' + view + '&limit=5000').catch(function () { return []; }),
-      sb('quiz_scores?select=day,subject,pct&student_id=eq.' + view + '&order=day.desc&limit=800').catch(function () { return []; })
+      sb('quiz_scores?select=day,subject,pct&student_id=eq.' + view + '&order=day.desc&limit=800').catch(function () { return []; }),
+      sb('quiz_schedule?select=day,subject,range,material&order=day').catch(function () { return []; })
     ]).then(function (r) {
       window.TP.quiz = (r[2] || []).filter(function (x) { return x.pct != null; });
+      window.TP.sched = r[3] || [];
+      // 小テストのランキング（ペンネームだけ）。科目を渡すと、その科目の順位
+      var rk = {};
+      window.TP.rank = function (subject) {
+        var k = subject || '';
+        if (!rk[k]) rk[k] = sb('rpc/quiz_rank', { method: 'POST', body: JSON.stringify({ p_student: view, p_subject: subject || null }) })
+          .catch(function (e) { delete rk[k]; throw e; });
+        return rk[k];
+      };
       var min = 0, days = {};
       // 前の仕組みの記録（legacy）は入った時刻だけなので、日数にだけ数える
       r[1].forEach(function (s) { days[jst(s.joined_at)] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) min += m; });

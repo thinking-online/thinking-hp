@@ -23,7 +23,7 @@ function genreOf(k,raw){const g0=TP.genreOf(k,raw);if(g0)return g0;
   if(/講義/.test(raw))return '講義';
   return '演習';
 }
-const GROUP={rv:['復習','var(--warn)'],en:['英語','var(--s-en)'],ja:['国語','var(--s-ja)'],so:['社会','var(--s-so)'],ma:['数学','var(--s-ma)'],sc:['理科','var(--s-sc)']};
+const GROUP={rv:['復習','var(--warn)'],en:['英語','var(--s-en)'],ja:['国語','var(--s-ja)'],so:['社会','var(--s-so)'],ma:['数学','var(--s-ma)'],sc:['理科','var(--s-sc)'],my:['自分で追加','var(--accent)']};
 const DEFAULT_SEL=['eitan','eijuku','eibun','gkw','kotan','kobun','nihon'];
 const DEFAULT_DONE=['0-eitan','0-eijuku','0-eibun','0-gkw','0-kotan','0-kobun','1-eitan','1-eijuku','1-eibun','1-gkw','1-kotan','2-eitan','2-kotan'];
 let sel=new Set(TP.subj.map(s=>s.k));
@@ -34,7 +34,7 @@ const tasksOn=d=>d>5?[]:subs().filter(s=>s.d[d]).map(s=>({key:d+'-'+s.k,s,raw:s.
 function split(raw){const i=raw.indexOf('｜');return i<0?[raw,'']:[raw.slice(0,i),raw.slice(i+1)]}
 function stats(){
   let total=0,dn=0,due=0,dueDone=0;
-  for(let d=0;d<6;d++){const t=tasksOn(d);total+=t.length;const c=t.filter(x=>done.has(x.key)).length;dn+=c;if(d<=TODAY){due+=t.length;dueDone+=c}}
+  for(let d=0;d<6;d++){const t=tasksOn(d).filter(x=>!x.s.mine);total+=t.length;const c=t.filter(x=>done.has(x.key)).length;dn+=c;if(d<=TODAY){due+=t.length;dueDone+=c}}
   const pct=total?Math.round(dn/total*100):0, goal=Math.ceil(total*.8), need=Math.max(0,goal-dn);
   const daysLeft=Math.max(1,6-TODAY); // 水〜土
   const proj=due?Math.min(100,Math.round(dueDone/due*100)):0;
@@ -87,6 +87,7 @@ function renderBoard(){
     if(s.g!==last){last=s.g;h+='<tr class="gr" style="--gc:'+GROUP[s.g][1]+'"><th colspan="8"><span class="gico">'+GROUP[s.g][0][0]+'</span>'+GROUP[s.g][0]+'</th></tr>'}
     h+='<tr style="--gc:'+GROUP[s.g][1]+'"><th scope="row"><span class="sblk sm">'+ABBR[s.k]+'</span></th>';
     for(let d=0;d<7;d++){
+      if(s.mine&&!s.d[d]){h+='<td></td>';continue}
       if(d===6){h+='<td><button type="button" class="bk test" data-bd="6" aria-label="'+esc(s.n)+' 小テスト">テ</button></td>';continue}
       const key=d+'-'+s.k,on=done.has(key),st=on?'done':d<TODAY?'late':d===TODAY?'now':'next';
       h+='<td><button type="button" class="bk '+st+(d===todoDay?' col':'')+'" data-bd="'+d+'" aria-label="'+esc(s.n)+' '+DATES[d]+' '+({done:'できた',late:'まだ',now:'今日',next:'これから'})[st]+'">'+(on?'<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>':'')+'</button></td>';
@@ -98,17 +99,18 @@ function renderBoard(){
   $$('#board [data-bd]').forEach(b=>b.onclick=()=>{todoDay=+b.dataset.bd;renderTodo()});
 }
 function taskRow(x){const[mt,rg]=split(x.raw);const on=done.has(x.key);
+  if(x.s.mine&&x.s.n==='自分で追加')return '<label class="task'+(on?' done':'')+'" style="--gc:'+GROUP.my[1]+'"><span class="sblk">自分</span><span class="tx"><span class="sn">'+esc(x.raw)+'</span></span><input type="checkbox" data-key="'+x.key+'"'+(on?' checked':'')+' aria-label="'+esc(x.raw)+'"><span class="box">'+check+'</span></label>';
   const zen=t=>esc(t).replace(/\(/g,'（').replace(/\)/g,'）');
   const chunks=t=>(x.s.g==='rv'?t.split('・'):[t]).map(c=>'<span class="ch">'+zen(c)+'</span>').join('');
   const detail=!rg?chunks(mt):(mt===x.s.n?chunks(rg):'<b class="ch">'+zen(mt)+'</b>'+chunks(rg));
-  const gk=x.s.og||x.s.g, gen=x.s.g==='rv'?'復習':genreOf(x.s.k,x.raw);
-  return '<label class="task'+(on?' done':'')+'" style="--gc:'+GROUP[gk][1]+'"><span class="sblk">'+(ABBR[x.s.k]||esc(x.s.n.slice(0,2)))+'</span><span class="tx"><span class="sn">'+esc(x.s.n)+'<span class="gtag'+(gen==='復習'?' rv':'')+'">'+gen+'</span></span><span class="rg">'+detail+'</span></span><input type="checkbox" data-key="'+x.key+'"'+(on?' checked':'')+' aria-label="'+esc(x.s.n)+'"><span class="box">'+check+'</span></label>'}
+  const gk=x.s.og||x.s.g, gen=x.s.mine?'':x.s.g==='rv'?'復習':genreOf(x.s.k,x.raw);
+  return '<label class="task'+(on?' done':'')+'" style="--gc:'+GROUP[gk][1]+'"><span class="sblk">'+(ABBR[x.s.k]||esc(x.s.n.slice(0,2)))+'</span><span class="tx"><span class="sn">'+esc(x.s.n)+(gen?'<span class="gtag'+(gen==='復習'?' rv':'')+'">'+gen+'</span>':'')+'</span><span class="rg">'+detail+'</span></span><input type="checkbox" data-key="'+x.key+'"'+(on?' checked':'')+' aria-label="'+esc(x.s.n)+'"><span class="box">'+check+'</span></label>'}
 /* tasks grouped by 教科 (英語・国語・社会・数学), 科目 as the row title */
 function grouped(list,emptyMsg){
   if(!list.length)return '<div class="group"><div class="empty">'+emptyMsg+'</div></div>';
-  return ['rv','en','ja','so','ma'].map(g=>{const t=list.filter(x=>x.s.g===g);if(!t.length)return '';
+  return ['rv','en','ja','so','ma','sc','my'].map(g=>{const t=list.filter(x=>x.s.g===g);if(!t.length)return '';
     const c=t.filter(x=>done.has(x.key)).length,G=GROUP[g];
-    return '<section class="group tg'+(c===t.length?' all':'')+'" style="--gc:'+G[1]+'" aria-label="'+G[0]+'"><div class="ghead"><span class="gico">'+G[0][0]+'</span><span class="gt"><b>'+G[0]+'</b>'+(g==='rv'?'<small class="gnote">'+bn()+'が追加。達成率の外</small>':'')+'</span><span class="gc num">'+(c===t.length?'完了 ':'')+c+' / '+t.length+'</span><span class="gbar"><i style="width:'+(c/t.length*100)+'%"></i></span></div>'+t.map(taskRow).join('')+'</section>'}).join('');
+    return '<section class="group tg'+(c===t.length?' all':'')+'" style="--gc:'+G[1]+'" aria-label="'+G[0]+'"><div class="ghead"><span class="gico">'+G[0][0]+'</span><span class="gt"><b>'+G[0]+'</b>'+(g==='rv'?'<small class="gnote">'+bn()+'が追加。達成率の外</small>':g==='my'?'<small class="gnote">週の80%には数えません</small>':'')+'</span><span class="gc num">'+(c===t.length?'完了 ':'')+c+' / '+t.length+'</span><span class="gbar"><i style="width:'+(c/t.length*100)+'%"></i></span></div>'+t.map(x=>g==='my'?'<div class="myrow">'+taskRow(x)+'<button type="button" class="mydel" data-mydel="'+esc(x.key)+'" aria-label="'+esc(x.raw)+'を消す"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>':taskRow(x)).join('')+'</section>'}).join('');
 }
 let gotXp=0;
 function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;const w=ME.week[1],per=Math.max(1,Math.round(w[3]/Math.max(1,stats().total)));const d=on?Math.min(per,w[3]-w[2]):-Math.min(per,w[2]);
@@ -293,6 +295,69 @@ function renderHome(){
 
 /* ===== todo ===== */
 let todoDay=TODAY;
+/* ===== 自分で足すやること =====
+   1つずつ別の行（まとまり「自分で追加」）。本番はサーバーに保存、見本はこの端末だけ */
+const MY_MAX=60;
+let myOpen=false,myDraft={title:'',subject:'',day:null},myBusy=false,myErr='',myAsk=null,myAskT=null;
+function myRow(t){const k='my_'+String(t.id).replace(/-/g,'').slice(0,12);
+  if(!SUBJ.some(s=>s.k===k)){const d=['','','','','','',''];d[t.di]=t.title;
+    SUBJ.push({k,n:t.subject||'自分で追加',g:'my',d,t:'',mine:true,id:t.id});ABBR[k]=(t.subject||'自分').slice(0,2);
+    if(window.TP&&TP.ids)TP.ids[t.di+'-'+k]=t.id}
+  sel.add(k);return k}
+if(!(window.TP&&TP.real))store.get('mine',[]).forEach(myRow);
+const myDays=()=>{const a=[];for(let d=Math.max(0,TODAY);d<=5;d++)a.push(d);return a};
+const myDayLabel=d=>d===TODAY?'今日':d===TODAY+1?'明日':DOW[d]+' '+DATES[d];
+function renderMyAdd(){
+  const el=$('#myAdd');if(!el)return;
+  const days=myDays();
+  if(!days.length){el.innerHTML='';return}
+  if(!myOpen){el.innerHTML='<button type="button" class="myadd-go" id="myGo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>やることを足す</button>';
+    $('#myGo').onclick=()=>{myOpen=true;myErr='';if(myDraft.day==null||!days.includes(myDraft.day))myDraft.day=days.includes(todoDay)?todoDay:days[0];renderMyAdd();const i=$('#myT');if(i)i.focus()};return}
+  if(!days.includes(myDraft.day))myDraft.day=days[0];
+  const sj=[...new Set(SUBJ.filter(s=>!s.mine&&s.g!=='rv'&&sel.has(s.k)).map(s=>s.n))];
+  const len=[...myDraft.title].length;
+  el.innerHTML='<form class="myadd" id="myF" novalidate><div class="mh"><b>やることを足す</b><small>週の80%には数えません</small></div>'+
+    '<label class="mf"><span>やること</span><input id="myT" maxlength="'+MY_MAX+'" autocomplete="off" enterkeyhint="done" placeholder="例：英単語 1〜100 をもう1周" value="'+esc(myDraft.title)+'"><span class="cnt" id="myCnt">'+len+' / '+MY_MAX+'</span></label>'+
+    '<div class="mf"><span>いつ</span><div class="mychips" role="radiogroup" aria-label="いつ">'+days.map(d=>'<button type="button" role="radio" aria-checked="'+(d===myDraft.day)+'" class="'+(d===myDraft.day?'on':'')+'" data-myd="'+d+'">'+esc(myDayLabel(d))+'</button>').join('')+'</div></div>'+
+    (sj.length?'<div class="mf"><span>科目（選ばなくても大丈夫）</span><div class="mychips" role="radiogroup" aria-label="科目">'+sj.map(n=>'<button type="button" role="radio" aria-checked="'+(n===myDraft.subject)+'" class="'+(n===myDraft.subject?'on':'')+'" data-mys="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div></div>':'')+
+    (myErr?'<p class="err" role="alert">'+esc(myErr)+'</p>':'')+
+    '<div class="mb"><button type="button" class="btn ghost" id="myX">やめる</button><button type="submit" class="btn" id="myOk"'+(len&&!myBusy?'':' disabled')+'>'+(myBusy?'保存しています…':esc(myDayLabel(myDraft.day))+'に足す')+'</button></div></form>';
+  const t=$('#myT');
+  t.oninput=()=>{myDraft.title=t.value.slice(0,MY_MAX);const n=[...t.value.trim()].length;$('#myCnt').textContent=[...t.value].length+' / '+MY_MAX;$('#myOk').disabled=!n||myBusy};
+  $$('#myF [data-myd]').forEach(b=>b.onclick=()=>{myDraft.day=+b.dataset.myd;renderMyAdd()});
+  $$('#myF [data-mys]').forEach(b=>b.onclick=()=>{myDraft.subject=myDraft.subject===b.dataset.mys?'':b.dataset.mys;renderMyAdd()});
+  $('#myX').onclick=()=>{myOpen=false;myErr='';renderMyAdd()};
+  $('#myF').onsubmit=e=>{e.preventDefault();myAdd()};
+}
+async function myAdd(){
+  const title=myDraft.title.replace(/\s+/g,' ').trim(),d=myDraft.day;
+  if(!title||myBusy||d==null)return;
+  myBusy=true;myErr='';renderMyAdd();
+  try{
+    let t;
+    if(window.TP&&TP.real){const r=await TP.addMine({day:TP.week[d],subject:myDraft.subject,title});t={id:r.id,di:d,subject:r.subject,title:r.title}}
+    else{t={id:'d'+Date.now(),di:d,subject:myDraft.subject,title};store.set('mine',[...store.get('mine',[]),t])}
+    myRow(t);myBusy=false;myOpen=false;myDraft={title:'',subject:'',day:d};
+    if(todoDay!==d&&d>=TODAY)todoDay=d;
+    renderAll();toast(myDayLabel(d)+'のやることに足しました','happy');
+  }catch(e){myBusy=false;
+    myErr=e&&e.code==='too_many'?'この日は、もう20個あります。どれか終わらせるか消してから足してください。':e&&e.code==='bad_day'?'この日には足せません。今日より後の日を選んでください。':'保存できませんでした。通信を確かめて、もう一度押してください。';
+    renderMyAdd()}
+}
+async function myDel(key){
+  const k=key.slice(key.indexOf('-')+1),row=SUBJ.find(s=>s.k===k);if(!row)return;
+  try{
+    if(window.TP&&TP.real)await TP.removeMine(row.id);
+    else store.set('mine',store.get('mine',[]).filter(x=>x.id!==row.id));
+    SUBJ.splice(SUBJ.indexOf(row),1);sel.delete(k);done.delete(key);delete ABBR[k];if(window.TP&&TP.ids)delete TP.ids[key];
+    if(!(window.TP&&TP.real))save();
+    renderAll();toast('消しました','normal');
+  }catch(e){toast('消せませんでした。もう一度お試しください','think')}
+}
+function bindMyDel(root){root.querySelectorAll('[data-mydel]').forEach(b=>b.onclick=()=>{const key=b.dataset.mydel;
+  if(myAsk!==key){myAsk=key;clearTimeout(myAskT);root.querySelectorAll('.mydel.ask').forEach(x=>{x.classList.remove('ask');x.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'});
+    b.classList.add('ask');b.textContent='消す';myAskT=setTimeout(()=>{myAsk=null;b.classList.remove('ask');b.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>'},3000);return}
+  clearTimeout(myAskT);myAsk=null;b.disabled=true;myDel(key)})}
 function renderTodo(){
   renderBoard();
   $('#todoTitle').textContent=DATES[todoDay]+'（'+DOW[todoDay]+'）'+(todoDay===TODAY?'・今日':'');
@@ -305,10 +370,11 @@ function renderTodo(){
   }else{
     const t=tasksOn(todoDay),c=t.filter(x=>done.has(x.key)).length;
     $('#todoCount').textContent=c+' / '+t.length;
-    const G={};(todoDay===TODAY?[...reviewsToday(),...t]:t).forEach(x=>{const g=x.s.g==='rv'?'復習':genreOf(x.s.k,x.raw);G[g]=(G[g]||0)+1});
+    const G={};(todoDay===TODAY?[...reviewsToday(),...t]:t).filter(x=>!x.s.mine).forEach(x=>{const g=x.s.g==='rv'?'復習':genreOf(x.s.k,x.raw);G[g]=(G[g]||0)+1});
     $('#genreSum').innerHTML=['復習','暗記','講義','演習'].filter(g=>G[g]).map(g=>'<span>'+g+' <b class="num">'+G[g]+'</b></span>').join('');
-    $('#todoList').innerHTML=grouped(todoDay===TODAY?[...reviewsToday(),...t]:t,'科目が選ばれていません');bindChecks($('#todoList'));
+    $('#todoList').innerHTML=grouped(todoDay===TODAY?[...reviewsToday(),...t]:t,(window.TP&&TP.real)?'この日のやることは、まだありません':'科目が選ばれていません');bindChecks($('#todoList'));bindMyDel($('#todoList'));
   }
+  renderMyAdd();
   const pdfs=subs().filter(s=>s.pdf);
   $('#prints').innerHTML=pdfs.length?pdfs.map((s,i)=>'<button class="rowi" type="button" data-pr="'+i+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>'+esc(pdfTabs(s).map(t=>t[0]).join('と'))+'</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>').join(''):'<div class="empty">今週のプリントはありません</div>';
   $$('#prints [data-pr]').forEach(b=>b.onclick=()=>openPdfOf(pdfs[+b.dataset.pr]));
@@ -365,22 +431,126 @@ function renderRoom(){
 $('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};
 
 /* ===== tests ===== */
-/* 本番の小テスト：科目ごとに、最新の得点率・最近8回の棒・直近4回の平均（その前の4回との差） */
+/* 本番の小テスト：3つに切りかえ
+   小テスト … いちばん新しい週の平均（1回目の点）と推移、科目ごとの最近の点
+   攻略マップ … 小テストスケジュールの範囲ごとに、いちばん良かった点の色（80%以上で攻略）
+   ランキング … 週ごと（ペンネームだけ）。サーバーで集計した物を読む
+   点数の日付から、その週の日曜（小テストの日）を出して、スケジュールの範囲につなぐ */
 const QZ_ORDER=['英単語','英熟語','英文法','古文単語','古文法','現代文読解','数学1A','数学2B','日本史','世界史'];
-function renderQuiz(){const Q=(window.TP&&TP.quiz)||[];if(!Q.length)return false;
-  const by={};Q.forEach(x=>{(by[x.subject]=by[x.subject]||[]).push(x)});
-  Object.values(by).forEach(a=>a.sort((p,q)=>p.day<q.day?-1:1));
-  const lastDay=Q.reduce((a,x)=>x.day>a?x.day:a,'');
-  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x.pct,0)/a.length):null;
-  const subj=Object.keys(by).filter(k=>by[k].some(x=>x.day>=addDaysYmd(lastDay,-90))).sort((a,b)=>(QZ_ORDER.indexOf(a)+99)%99-(QZ_ORDER.indexOf(b)+99)%99);
-  if(!subj.length)return false;
-  $('#quizReal').innerHTML='<div class="qz-head"><span>最新の小テスト</span><b>'+esc(mdj(lastDay))+'</b></div><div class="qz-list">'+subj.map(k=>{
-    const a=by[k],l=a[a.length-1],r8=a.slice(-8),n4=avg(a.slice(-4)),p4=a.length>=8?avg(a.slice(-8,-4)):null,d=p4==null?null:n4-p4;
-    return '<div class="qz-row"><div class="nm"><b>'+esc(k)+'</b><small>直近4回の平均 '+n4+'%'+(d?'　<span class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'')+d+'</span>':'')+'</small></div>'+
-      '<div class="qz-bars" aria-hidden="true">'+r8.map((x,i)=>'<i class="'+(i===r8.length-1?'last':'')+'" style="height:'+Math.max(2,Math.round(x.pct/100*28))+'px"></i>').join('')+'</div>'+
-      '<div class="pc">'+l.pct+'<small>%</small></div></div>'}).join('')+'</div>'+
-    '<p class="qz-note">右の数字は、その科目のいちばん新しい得点率です。棒は最近8回分。</p>';
+const qzOrd=k=>{const i=QZ_ORDER.indexOf(k);return i<0?99:i};
+const sunOf=ymd=>{const d=new Date(ymd+'T00:00:00Z');return addDaysYmd(ymd,-d.getUTCDay())};
+const md=ymd=>(+ymd.slice(5,7))+'/'+(+ymd.slice(8,10));
+const pctBand=v=>v>=90?'b4':v>=80?'b3':v>=70?'b2':'b1';
+const QZ={tab:'sum',subj:null,sel:null,rk:''};
+function qzData(){
+  const Q=(window.TP&&TP.quiz)||[],SC=(window.TP&&TP.sched)||[];
+  const sched={};SC.forEach(x=>{sched[x.day+'|'+x.subject]=x});
+  // 週×科目：1回目と、その週のうちの再テスト（いちばん良い点）
+  const wk={};
+  Q.slice().sort((p,q)=>p.day<q.day?-1:p.day>q.day?1:0).forEach(x=>{
+    const w=sunOf(x.day),key=w+'|'+x.subject,e=wk[key];
+    if(!e)wk[key]={w,subject:x.subject,day:x.day,pct:x.pct,re:null,range:sched[key]?sched[key].range:''};
+    else e.re=e.re==null?x.pct:Math.max(e.re,x.pct);
+  });
+  const E=Object.values(wk),weeks=[...new Set(E.map(e=>e.w))].sort();
+  const subjects=[...new Set(E.map(e=>e.subject))].sort((a,b)=>qzOrd(a)-qzOrd(b));
+  const today=jstYmd(),dow=new Date(today+'T00:00:00Z').getUTCDay(),cur=addDaysYmd(today,(7-dow)%7);
+  return {E,weeks,subjects,sched,SC,cur,today};
+}
+function jstYmd(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function renderQuiz(){
+  const D=qzData();if(!D.E.length)return false;
+  const el=$('#quizReal');
+  if(!el.dataset.built){el.dataset.built='1';
+    el.innerHTML='<div class="seg" role="tablist" aria-label="テストの表示" style="grid-template-columns:repeat(3,1fr)"><button type="button" role="tab" data-qz="sum">小テスト</button><button type="button" role="tab" data-qz="map">攻略マップ</button><button type="button" role="tab" data-qz="rank">ランキング</button></div>'+
+      '<div class="qz-pane" id="qzSum"></div><div class="qz-pane" id="qzMap"></div><div class="qz-pane" id="qzRank"></div>';
+    $$('#quizReal [data-qz]').forEach(b=>b.onclick=()=>{QZ.tab=b.dataset.qz;renderQuiz()});
+  }
+  $$('#quizReal [data-qz]').forEach(b=>{const on=b.dataset.qz===QZ.tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  ['sum','map','rank'].forEach(t=>{$('#qz'+t[0].toUpperCase()+t.slice(1)).hidden=t!==QZ.tab});
+  if(QZ.tab==='sum')qzSum(D);else if(QZ.tab==='map')qzMap(D);else qzRank(D);
   return true}
+function qzSum(D){
+  const avgOf=w=>{const a=D.E.filter(e=>e.w===w);return a.length?a.reduce((s,e)=>s+e.pct,0)/a.length:null};
+  const last=D.weeks[D.weeks.length-1],prev=D.weeks[D.weeks.length-2],la=avgOf(last),pa=prev?avgOf(prev):null;
+  const n=D.E.filter(e=>e.w===last).length,dl=pa==null?null:Math.round((la-pa)*10)/10;
+  let h='<section class="card qz-hero"><div class="top"><div><div class="k">'+esc(mdj(last))+'の小テスト・'+n+'科目</div><div class="big">'+la.toFixed(1)+'<small>%</small></div><div class="s">受けた科目の平均（1回目の点）</div></div>'+
+    (dl==null?'':'<span class="pill '+(dl>=0?'good':'info')+'">前回 '+(dl>0?'+':dl<0?'−':'±')+Math.abs(dl).toFixed(1)+'pt</span>')+'</div><div class="chart" id="qzChart"></div></section>';
+  h+='<div class="qz-sec"><span>科目別</span><span class="rest">押すと、その科目の攻略マップ</span></div><div class="qz-list">'+D.subjects.map(k=>{
+    const a=D.E.filter(e=>e.subject===k).sort((p,q)=>p.w<q.w?-1:1),l=a[a.length-1],r8=a.slice(-8);
+    const sub=(l.w===last?'':md(l.w)+'・')+(l.range||'')+(l.re!=null&&l.re>l.pct?'　<span class="re2">再 '+l.re+'%</span>':'');
+    return '<button type="button" class="qz-row" data-qs="'+esc(k)+'"><span class="nm"><b>'+esc(k)+'</b><small>'+(sub||'範囲の記録なし')+'</small></span>'+
+      '<span class="qz-bars" aria-hidden="true">'+r8.map((x,i)=>'<i class="'+(i===r8.length-1?'last':'')+'" style="height:'+Math.max(2,Math.round(x.pct/100*28))+'px"></i>').join('')+'</span>'+
+      '<span class="pc'+(l.pct<80?' low':'')+'">'+l.pct+'<small>%</small></span></button>'}).join('')+'</div>'+
+    '<p class="qz-note">右の数字は、その科目のいちばん新しい点（1回目）。棒は最近8回分です。</p>';
+  $('#qzSum').innerHTML=h;
+  line($('#qzChart'),D.weeks.slice(-8).map(w=>[md(w),Math.round(avgOf(w)*10)/10]),60,100,80,'80%','%');
+  $$('#qzSum [data-qs]').forEach(b=>b.onclick=()=>{QZ.tab='map';QZ.subj=b.dataset.qs;QZ.sel=null;renderQuiz();$('#quizReal').scrollIntoView({block:'start',behavior:'smooth'})});
+}
+// 科目の範囲（スケジュールに出る順・同じ範囲は1つにまとめる）と、その範囲の点
+function qzUnits(D,k){
+  const list=[],by={};
+  D.SC.filter(x=>x.subject===k).forEach(x=>{if(!by[x.range]){by[x.range]={range:x.range,days:[],att:[],material:x.material};list.push(by[x.range])}by[x.range].days.push(x.day)});
+  D.E.filter(e=>e.subject===k&&by[e.range]).forEach(e=>{by[e.range].att.push(e)});
+  list.forEach(u=>{u.att.sort((p,q)=>p.day<q.day?-1:1);const all=u.att.flatMap(e=>[e.pct].concat(e.re!=null?[e.re]:[]));u.best=all.length?Math.max(...all):null;
+    u.next=u.days.find(d=>d>=D.today)||null;u.cls=u.best!=null?pctBand(u.best):u.days.includes(D.cur)?'cur':'fut'});
+  return list}
+function qzMap(D){
+  const subs=D.subjects.filter(k=>k!=='現代文読解'&&D.SC.some(x=>x.subject===k));
+  if(!subs.length){$('#qzMap').innerHTML='<p class="qz-wait">範囲の表がまだ読み込めていません</p>';return}
+  if(!subs.includes(QZ.subj))QZ.subj=subs[0];
+  const U={};subs.forEach(k=>U[k]=qzUnits(D,k));
+  let tested=0,clear=0,review=0;subs.forEach(k=>U[k].forEach(u=>{if(u.best==null)return;tested++;if(u.best>=80)clear++;else review++}));
+  const cols=[...new Set(D.SC.map(x=>x.day))].filter(d=>d<=D.cur).sort().slice(-6);
+  let h='<section class="mapsum"><div><div class="k">テストを受けた範囲のうち</div><div class="big num">'+clear+'<small> / '+tested+' 攻略</small></div></div>'+(review?'<span class="pill warn">80%未満 '+review+'範囲</span>':'')+'</section>'+
+    '<div class="scale" aria-label="色の見方"><span><i class="b4"></i>90%〜</span><span><i class="b3"></i>80%〜</span><span><i class="b2"></i>70%〜</span><span><i class="b1"></i>〜69%</span><span><i class="cur"></i>今週</span><span><i class="fut"></i>まだ受けていない</span></div>'+
+    '<div class="qz-sec"><span>最近6回</span><span class="rest">行を押すと、その科目の全範囲</span></div>'+
+    '<div class="mx-wrap"><table class="mx" aria-label="科目と週ごとの点"><thead><tr><th scope="col">科目</th>'+cols.map(d=>'<th scope="col" class="num">'+md(d)+'</th>').join('')+'<th scope="col" class="r">攻略</th></tr></thead><tbody>'+
+    D.subjects.map(k=>{const inMap=subs.includes(k);
+      return '<tr'+(inMap?' data-qm="'+esc(k)+'" tabindex="0"':'')+' class="'+(k===QZ.subj?'on':'')+'"><th scope="row">'+esc(k)+'</th>'+cols.map(d=>{const e=D.E.find(x=>x.w===d&&x.subject===k);
+        const cls=e?pctBand(e.pct):d===D.cur?'cur':'fut';return '<td><span class="c '+cls+'" title="'+esc(md(d)+(e&&e.range?'・'+e.range:''))+'">'+(e?'<b class="num">'+e.pct+'</b>':d===D.cur?'今週':'')+(e&&e.re!=null&&e.re>e.pct?'<i class="re">再</i>':'')+'</span></td>'}).join('')+
+        '<td class="r num">'+(inMap?U[k].filter(u=>u.best!=null&&u.best>=80).length+'<small>/'+U[k].length+'</small>':'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  const us=U[QZ.subj],cl=us.filter(u=>u.best!=null&&u.best>=80).length;
+  if(QZ.sel==null||!us[QZ.sel]){let i=us.findIndex(u=>u.best!=null&&u.best<80);if(i<0)i=us.findIndex(u=>u.cls==='cur');if(i<0)i=0;QZ.sel=i}
+  h+='<div class="qz-sec"><span>'+esc(QZ.subj)+'の全範囲</span><span class="rest">攻略 <b class="num">'+cl+'</b> / '+us.length+'</span></div>'+
+    '<div class="subjchips" role="tablist" aria-label="科目">'+subs.map(k=>'<button type="button" role="tab" aria-selected="'+(k===QZ.subj)+'" class="'+(k===QZ.subj?'on':'')+'" data-qc="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div>'+
+    '<div class="ugrid" aria-label="'+esc(QZ.subj)+'の範囲">'+us.map((u,i)=>'<button type="button" class="t '+u.cls+(i===QZ.sel?' sel':'')+'" data-qt="'+i+'" aria-label="'+esc(u.range+(u.best!=null?'・'+u.best+'%':''))+'"><span class="n num">'+(i+1)+'</span><span class="v">'+(u.best!=null?'<b class="num">'+u.best+'</b>':u.cls==='cur'?'今週':'')+'</span></button>').join('')+'</div>';
+  const u=us[QZ.sel];
+  let d='<div class="dh"><span class="c '+u.cls+'">'+(u.best!=null?'<b class="num">'+u.best+'</b>':u.cls==='cur'?'今週':'—')+'</span><div style="min-width:0"><small>'+esc(QZ.subj)+'・'+(QZ.sel+1)+'番目の範囲</small><b>'+esc(u.range)+'</b></div></div>';
+  if(u.att.length){d+='<div class="qz-att">'+u.att.map(e=>'<div class="sc"><span>'+esc(md(e.day))+'</span><div class="bar"><i class="'+pctBand(e.pct)+'" style="width:'+e.pct+'%"></i><em></em></div><b class="num">'+e.pct+'%</b></div>'+
+      (e.re!=null?'<div class="sc"><span>再テスト</span><div class="bar"><i class="'+pctBand(e.re)+'" style="width:'+e.re+'%"></i><em></em></div><b class="num">'+e.re+'%</b></div>':'')).join('')+'</div>';
+    d+='<p>'+(u.best>=80?'攻略済みです。':'まだ80%に届いていません。間違えた所を見直しておこう。')+(u.next?'次にこの範囲が出るのは '+esc(mdj(u.next))+'。':'')+'</p>'}
+  else d+='<p>'+(u.cls==='cur'?'今週の範囲です。'+esc(mdj(D.cur))+'の小テストで結果が入ります。':u.next?esc(mdj(u.next))+'の小テストに出る範囲です。':'この範囲は、まだ受けた記録がありません。')+'</p>';
+  const m=String(u.material||'').trim();
+  if(m){const urls=m.split(/\s+/).filter(x=>/^https:\/\//.test(x));
+    d+=urls.length?'<div class="qz-mat">'+urls.map((x,i)=>'<a href="'+esc(x)+'" target="_blank" rel="noopener">教材を開く'+(urls.length>1?'（'+(i+1)+'）':'')+'</a>').join('')+'</div>':'<p>教材：'+esc(m)+'</p>'}
+  h+='<section class="card udetail">'+d+'</section><p class="qz-note">80%以上で攻略。同じ範囲は何週かあとにまた出るので、そこで取り返せます。現代文読解は毎回全範囲なので、上の表だけに出ます。</p>';
+  $('#qzMap').innerHTML=h;
+  $$('#qzMap [data-qm]').forEach(r=>{const go=()=>{QZ.subj=r.dataset.qm;QZ.sel=null;renderQuiz()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $$('#qzMap [data-qc]').forEach(b=>b.onclick=()=>{QZ.subj=b.dataset.qc;QZ.sel=null;renderQuiz()});
+  $$('#qzMap [data-qt]').forEach(b=>b.onclick=()=>{QZ.sel=+b.dataset.qt;renderQuiz()});
+}
+function qzRank(D){
+  const chips=['',...D.subjects];if(!chips.includes(QZ.rk))QZ.rk='';
+  const el=$('#qzRank');
+  el.innerHTML='<div class="subjchips" role="tablist" aria-label="ランキングの科目">'+chips.map(k=>'<button type="button" role="tab" aria-selected="'+(k===QZ.rk)+'" class="'+(k===QZ.rk?'on':'')+'" data-qr="'+esc(k)+'">'+(k?esc(k):'総合')+'</button>').join('')+'</div><div id="qzRkBody"><p class="qz-wait">読み込み中…</p></div>';
+  $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{QZ.rk=b.dataset.qr;renderQuiz()});
+  const want=QZ.rk,body=()=>$('#qzRkBody');
+  if(!(window.TP&&TP.rank)){body().innerHTML='<p class="qz-wait">ランキングはまだ出せません</p>';return}
+  TP.rank(want||null).then(r=>{
+    if(QZ.tab!=='rank'||QZ.rk!==want||!body())return;
+    if(!r||!r.top||!r.top.length){body().innerHTML='<p class="qz-wait">この科目は、まだ人数が少ないのでランキングがありません</p>';return}
+    const me=r.me,mv=me&&r.prev?r.prev-me.rk:null;
+    let h='<section class="card qz-me"><div style="min-width:0"><div class="k">'+esc(mdj(r.week))+'の小テスト・'+(want?esc(want):'総合')+'</div>'+
+      (me?'<div class="big">'+me.rk+'<small>位 / '+r.total+'人</small></div>':'<div class="big" style="font-size:24px">ランキング外</div>')+'</div>'+
+      '<div class="side">'+(me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%'+(mv?'<br><span class="'+(mv>0?'up':'')+'">前回から '+(mv>0?'↑':'↓')+Math.abs(mv)+'</span>':''):'')+'</div></section>';
+    if(!me)h+='<p class="qz-note">'+(want?'この週の'+esc(want)+'を受けると、ここに順位が出ます。':'総合は、その週に3科目以上受けた人で出しています。')+'</p>';
+    h+='<div class="qz-sec"><span>上位</span><span class="rest">'+r.total+'人中</span></div><div class="group rank">'+r.top.map(x=>'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b></span><span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>').join('')+
+      (me&&!r.top.some(x=>x.me)?'<div class="rowi me"><span class="no">'+me.rk+'</span><span class="tx"><b>'+esc(me.pen||'あなた')+'（あなた）</b></span><span class="pt">'+Number(me.avg).toFixed(1)+'</span></div>':'')+'</div>'+
+      '<p class="qz-note">1回目の点の平均で並べています（再テストは入りません）。'+(want?'':'総合は3科目以上受けた人。')+'名前はペンネームで出ます。</p>';
+    body().innerHTML=h;
+  }).catch(()=>{if(QZ.tab!=='rank'||QZ.rk!==want||!body())return;body().innerHTML='<div class="qz-wait">ランキングを読み込めませんでした<br><button type="button" id="qzRkRe">もう一度</button></div>';$('#qzRkRe').onclick=()=>renderQuiz()});
+}
 function addDaysYmd(ymd,n){const d=new Date(ymd+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const MINI={eitan:92,eijuku:85,eibun:74,gkw:88,kotan:80,kobun:66,nihon:83,sekai:78,chiri:84,seikei:81,su1a:72,su2b:69};
 function renderTest(){

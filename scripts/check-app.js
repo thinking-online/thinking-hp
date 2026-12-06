@@ -24,7 +24,7 @@ const LOOKS = () => {
   const page = document.querySelector('.page.on'); if (!page) return out;
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '')) + '「' + (e.textContent || '').trim().slice(0, 14) + '」';
   // 1. 文字の重なり：文字を直に持つ要素どうし
-  const T = [...page.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); const own = vis(e); return { e, r: own && own.width > 2 && own.height > 2 && rg.getBoundingClientRect() }; }).filter(x => x.r && x.r.width);   // 読み上げ用の見えない文字（1px）は除く
+  const T = [...page.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); const own = vis(e); const tr = rg.getBoundingClientRect(), clip = own && getComputedStyle(e).overflowX !== 'visible'; return { e, r: own && own.width > 2 && own.height > 2 && (clip ? { left: Math.max(tr.left, own.left), right: Math.min(tr.right, own.right), top: Math.max(tr.top, own.top), bottom: Math.min(tr.bottom, own.bottom), width: Math.min(tr.right, own.right) - Math.max(tr.left, own.left) } : tr) }; }).filter(x => x.r && x.r.width);   // 読み上げ用の見えない文字（1px）は除く
   for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
     const a = T[i], b = T[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
     const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
@@ -56,9 +56,13 @@ const LOOKS = () => {
   });
   await p.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
   await p.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f1', role: 'student', name: '見本 太郎', code: 'T0001', grade: '高3' } } }));
-  await p.route('**/.netlify/functions/portal-api', r => r.fulfill({ json: {} }));
+  globalThis.APIREQ = []; await p.route('**/.netlify/functions/portal-api', r => { const b = JSON.parse(r.request().postData() || '{}'); APIREQ.push(b); return r.fulfill({ json: b.op === 'add' ? { task: { id: '11111111-2222-3333-4444-555555555555', day: b.day, subject: b.subject || '自分で追加', title: b.title } } : b.op === 'remove' ? { id: b.id } : {} }); });
   globalThis.AIREQ=[];await p.route(/\/\.netlify\/functions\/ai(\?.*)?$/, r => { if (r.request().method() === 'GET') return r.fulfill({ json: { status: 'done', http: 200, result: { json: { ok: 1 } } } }); const b=JSON.parse(r.request().postData()); AIREQ.push(b); return b.async ? r.fulfill({ status: 202, json: { job: b.job } }) : b.kind==='json' ? r.fulfill({ json: { json: { ok: 1 } } }) : r.fulfill({ contentType: 'text/plain', body: 'おはよ！\n\n今日もいこう' }); });
-  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/quiz_scores?') ? [...Array(10)].flatMap((_, i) => ['英単語', '英熟語', '英文法', '古文単語', '現代文読解', '世界史'].map((s, j) => ({ day: '2026-' + String(9 + (i >> 2)).padStart(2, '0') + '-' + String(1 + (i % 4) * 7).padStart(2, '0'), subject: s, pct: (37 * i + 19 * j) % 61 + 40 }))) : r.request().url().includes('/targets?') ? [{ rank: 1, university: '早稲田大学', faculty: '教育学部', exam_date: '2027-02-16' }, { rank: 2, university: '早稲田大学', faculty: '商学部', exam_date: '2027-02-21' }, { rank: 3, university: '東京外国語大学国際社会学部国際社会学科', faculty: '北西ヨーロッパ地域', exam_date: '2027-02-25' }] : r.request().url().includes('/buddy_lines?') ? [{ lines: Object.fromEntries(['morning', 'day', 'evening', 'night', 'room', 'done'].map(k => [k, ['夜の分析のひとこと（' + k + '）']])) }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
+  // 小テストの範囲（日曜ごと）とランキングの見本。長い範囲名・長いペンネームも入れて、はみ出さないか見る
+  const QSCHED = [], QSUB = ['英単語', '英熟語', '英文法', '古文単語', '現代文読解', '世界史'];
+  for (let t = Date.parse('2026-08-30'), n = 0; t <= Date.parse('2027-01-31'); t += 7 * 864e5, n++) QSUB.forEach((s, j) => QSCHED.push({ day: new Date(t).toISOString().slice(0, 10), subject: s, range: s === '現代文読解' ? '全範囲' : j === 2 && n % 3 === 0 ? '助動詞｜各論（まし）/各論（らし）/各論（めり）/各論（なり（伝聞・推定））/各論（じ）' : '標準｜' + ((n % 9) * 100 + 1) + '〜' + ((n % 9) * 100 + 100), material: j === 0 ? 'https://utagesystem.example/a.pdf' : j === 5 ? '一問一答 世界史 ターゲット 4000 三訂版' : null }));
+  const QRANK = { week: '2026-11-29', total: 35, need: 3, prev: 30, me: { rk: 26, avg: 76.4, c: 9, pen: 'みほん' }, top: [...Array(10)].map((_, i) => ({ rk: i + 1, avg: 100 - i * 1.3, me: false, pen: i === 2 ? 'ニンバス2000ニンバス2000ニンバス' : 'ペン' + (i + 1) })) };
+  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/quiz_scores?') ? [...Array(10)].flatMap((_, i) => ['英単語', '英熟語', '英文法', '古文単語', '現代文読解', '世界史'].map((s, j) => ({ day: '2026-' + String(9 + (i >> 2)).padStart(2, '0') + '-' + String(1 + (i % 4) * 7).padStart(2, '0'), subject: s, pct: (37 * i + 19 * j) % 61 + 40 }))) : r.request().url().includes('/quiz_schedule?') ? QSCHED : r.request().url().includes('/rpc/quiz_rank') ? QRANK : r.request().url().includes('/targets?') ? [{ rank: 1, university: '早稲田大学', faculty: '教育学部', exam_date: '2027-02-16' }, { rank: 2, university: '早稲田大学', faculty: '商学部', exam_date: '2027-02-21' }, { rank: 3, university: '東京外国語大学国際社会学部国際社会学科', faculty: '北西ヨーロッパ地域', exam_date: '2027-02-25' }] : r.request().url().includes('/buddy_lines?') ? [{ lines: Object.fromEntries(['morning', 'day', 'evening', 'night', 'room', 'done'].map(k => [k, ['夜の分析のひとこと（' + k + '）']])) }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
   await p.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
   await p.goto('https://thinking-online.com/app/');
   await p.waitForSelector('#tpStage:not([hidden])'); await p.waitForTimeout(500);
@@ -79,12 +83,51 @@ const LOOKS = () => {
   // 記録：前の小テストの点数が科目ごとに出るか
   await p.click('#tabbar [data-go="test"]'); await p.waitForTimeout(400);
   if (!(await p.evaluate(() => { const q = document.querySelector('#quizReal'); return q && !q.hidden && q.querySelectorAll('.qz-row').length === 6; }))) bad.push('記録：小テストの点数が出ていない');
+  if (!(await p.evaluate(() => document.querySelector('#qzChart svg')))) bad.push('記録：小テストの推移のグラフが出ていない');
+  // 攻略マップ：範囲ごとのマス・最近6回の表・選んだ範囲の中身
+  await p.click('#quizReal [data-qz="map"]'); await p.waitForTimeout(300);
+  const mp = await p.evaluate(() => [document.querySelectorAll('#qzMap .ugrid .t').length, document.querySelectorAll('#qzMap .mx tbody tr').length, !!document.querySelector('#qzMap .udetail .dh')]);
+  if (!(mp[0] > 3 && mp[1] === 6 && mp[2])) bad.push('記録：攻略マップが出ていない ' + JSON.stringify(mp));
+  await p.click('#qzMap [data-qc="英文法"]'); await p.waitForTimeout(200);
+  await p.click('#qzMap [data-qt="0"]'); await p.waitForTimeout(200);
+  for (const m of await p.evaluate(LOOKS)) bad.push('攻略マップ：' + m);
+  if (process.env.SHOT) { await p.evaluate(() => document.querySelector('#quizReal').scrollIntoView()); await p.waitForTimeout(300); await p.screenshot({ path: process.env.SHOT.replace('.png', '-map.png') }); }
+  if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push('攻略マップ：横にはみ出している');
+  // ランキング：上位10人と自分の順位
+  await p.click('#quizReal [data-qz="rank"]'); await p.waitForTimeout(400);
+  const rk = await p.evaluate(() => [document.querySelectorAll('#qzRank .rank .rowi').length, (document.querySelector('#qzRank .qz-me') || {}).innerText || '']);
+  if (!(rk[0] === 11 && rk[1].includes('26'))) bad.push('記録：ランキングが出ていない ' + JSON.stringify(rk));
+  for (const m of await p.evaluate(LOOKS)) bad.push('ランキング：' + m);
+  if (process.env.SHOT) await (await p.$('#quizReal')).screenshot({ path: process.env.SHOT.replace('.png', '-rank.png') });
+  await p.click('#quizReal [data-qz="sum"]'); await p.waitForTimeout(200);
+  if (process.env.SHOT) await (await p.$('#quizReal')).screenshot({ path: process.env.SHOT.replace('.png', '-quiz.png') });
   await p.click('#tabbar [data-go="home"]'); await p.waitForTimeout(200);
   // 吹き出しを押すと次のひとことへ。吹き出しそのものが動き続けたり、裏返ったりしない
   await p.evaluate(() => document.querySelector('#sBubTx').click()); await p.waitForTimeout(700);
   const bubAnim = await p.evaluate(() => { const e = document.querySelector('.sbub-in'), c = getComputedStyle(e); return c.animationName + ' ' + c.transform; });
   if (bubAnim !== 'none none') bad.push('シンク：吹き出しを押すとおかしな動き（' + bubAnim + '）');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  // やること：自分で足して、消せるか（長い文でもはみ出さない）
+  await p.click('#tabbar [data-go="todo"]'); await p.waitForTimeout(300);
+  if (await p.$('#myGo')) {
+    await p.click('#myGo'); await p.waitForTimeout(200);
+    await p.fill('#myT', '英単語ターゲット1900の1〜100をもう1周して、間違えた単語だけノートにまとめる');
+    const chip = await p.$('#myF [data-mys]'); if (chip) await chip.click();
+    for (const m of await p.evaluate(LOOKS)) bad.push('やることを足す：' + m);
+    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push('やることを足す：横にはみ出している');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '-add.png') });
+    await p.click('#myOk'); await p.waitForTimeout(500);
+    const add = APIREQ.find(x => x.op === 'add');
+    if (!add || !/^\d{4}-\d{2}-\d{2}$/.test(add.day)) bad.push('やること：足した物がサーバーに届いていない ' + JSON.stringify(add));
+    const row = await p.$('#todoList .myrow');
+    if (!row) bad.push('やること：足した物が一覧に出ていない');
+    else {
+      for (const m of await p.evaluate(LOOKS)) bad.push('自分で追加：' + m);
+      if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '-mine.png') });
+      await p.click('#todoList .mydel'); await p.waitForTimeout(150); await p.click('#todoList .mydel'); await p.waitForTimeout(400);
+      if (!APIREQ.some(x => x.op === 'remove') || await p.$('#todoList .myrow')) bad.push('やること：自分で足した物を消せない');
+    }
+  } else if (await p.evaluate(() => TP.today <= 5)) bad.push('やること：「やることを足す」がない');
   // 聞く：写真の問題を AI に送れるか
   await p.click('#sheet .x, #sheetX').catch(() => {}); await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(400);
   await p.evaluate(() => { const sh = document.querySelector('#sheet'); if (sh && !sh.hidden && typeof closeChat === 'function') closeChat(); });

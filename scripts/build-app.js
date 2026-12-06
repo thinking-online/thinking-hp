@@ -44,12 +44,12 @@ repRe(/\}\)\(\);\s*<\/script>\s*$/, '};\n</script>\n');
 repRe(/const DATES=\[[^\]]*\], DOW=(\[[^\]]*\]), TODAY=\d+;/, 'const DATES=TP.dates, DOW=$1, TODAY=TP.today;');
 repRe(/const SUBJ=\[[\s\S]*?\n\];/, 'const SUBJ=TP.subj;');
 repRe(/const ABBR=\{[^}]*\};/, 'const ABBR=TP.abbr;');
-rep("ma:['数学','var(--s-ma)']};", "ma:['数学','var(--s-ma)'],sc:['理科','var(--s-sc)']};");
+rep("ma:['数学','var(--s-ma)'],my:", "ma:['数学','var(--s-ma)'],sc:['理科','var(--s-sc)'],my:");
 rep('function genreOf(k,raw){', 'function genreOf(k,raw){const g0=TP.genreOf(k,raw);if(g0)return g0;');
 rep("let sel=new Set(store.get('sel',DEFAULT_SEL));", 'let sel=new Set(TP.subj.map(s=>s.k));');
 rep("let done=new Set(store.get('done',DEFAULT_DONE));", 'let done=new Set(TP.done);');
 rep("const save=()=>{store.set('sel',[...sel]);store.set('done',[...done])};", 'const save=()=>TP.save(done);');
-rep('const tasksOn=d=>d>5?[]:subs().map(s=>({key:d+\'-\'+s.k,s,raw:s.d[d]}));', 'const tasksOn=d=>d>5?[]:subs().filter(s=>s.d[d]).map(s=>({key:d+\'-\'+s.k,s,raw:s.d[d]}));');
+rep('const tasksOn=d=>d>5?[]:subs().filter(s=>!s.mine||s.d[d]).map(s=>({key:d+\'-\'+s.k,s,raw:s.d[d]}));', 'const tasksOn=d=>d>5?[]:subs().filter(s=>s.d[d]).map(s=>({key:d+\'-\'+s.k,s,raw:s.d[d]}));');
 rep("later=store.get('later_'+DATES[TODAY],[]);", 'later=TP.later.slice();');
 rep("store.set('later_'+DATES[TODAY],later);", 'TP.setLater(later);');
 // 日曜は残りの日が0日になるので、割り算が壊れないようにする

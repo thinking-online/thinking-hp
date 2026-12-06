@@ -58,3 +58,6 @@ insert into targets (student_id, rank, university, faculty, exam_date)
 select st.person_id, t.rank, t.u, t.f, t.d::date from students st,
   (values (1, '早稲田大学', '教育学部', '2027-02-16'), (2, '早稲田大学', '商学部', '2027-02-21'), (3, '明治大学', '政治経済学部', '2027-02-08')) t(rank, u, f, d)
  where st.code = 'T0001' and not exists (select 1 from targets x where x.student_id = st.person_id);
+
+-- 新しいメニュー（最新版から）
+insert into features (key, label, note) values ('nav2', '新しいメニュー', 'ホーム／やること／テスト／自習室／マイページ。聞くは右上') on conflict do nothing;

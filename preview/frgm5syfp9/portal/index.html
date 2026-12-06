@@ -762,6 +762,12 @@ table.mx{width:100%;border-collapse:collapse;font-size:13px;letter-spacing:0}
 
 /* 情報を減らしたホーム */
 .hbtns{display:flex;gap:8px}
+/* 右上の「聞く」（どの画面でも同じ場所） */
+.askbtn{flex:none;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 16px 0 12px;border:none;border-radius:21px;background:var(--surface);box-shadow:var(--sh);color:var(--ink);font:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;-webkit-tap-highlight-color:transparent}
+.askbtn svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.askbtn:active{background:var(--sunken)}
+.top .back.askback{margin-bottom:2px}
+.nav2 #p-more .top .sub{min-height:1.5em}
 .avbtn.gear{color:var(--ink2)}
 .avbtn.gear svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 .streakline{font-size:13px;color:var(--ink2);margin-top:8px}
@@ -3440,6 +3446,42 @@ $('#askSend').onclick=()=>{const v=qv();$('#asked').insertAdjacentHTML('afterbeg
 
 /* ===== navigation ===== */
 function go(p){if(p==='test'&&!countedTest){countedTest=true;setTimeout(()=>['#cwN','#kpWeeks','#kpHours','#kpUnits'].forEach(k=>countUp($(k))),60)}if(p==='more'){$('#moreMain').hidden=false;['tori','ask','subj','line','buddy'].forEach(x=>{const e=$('#sub-'+x);if(e)e.hidden=true})}$$('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));$$('#tabbar button').forEach(x=>x.classList.toggle('on',x.dataset.go===p));$('#scr').scrollTop=0;if(p==='todo')renderTodo()}
+/* ===== メニュー：ホーム／やること／テスト／自習室／マイページ。「聞く」は右上（どの画面でも同じ場所）
+   テスト … 小テスト（結果・攻略マップ・ランキング）と、合格までの道のり
+   マイページ … レベル・続けた記録と、設定（志望校・相棒の名前など）
+   本番では、最新版を先に見る生徒（features の nav2）から ===== */
+let navBack='home';
+function nav2(){
+  document.documentElement.classList.add('nav2');
+  const SV=(d)=>'<svg viewBox="0 0 24 24">'+d+'</svg>';
+  const tb=$('#tabbar'),bt=k=>tb.querySelector('[data-go="'+k+'"]');
+  const t=bt('test');t.innerHTML=SV('<path d="M9 3.5h6v3H9z"/><path d="M7.5 5H5.5v15.5h13V5h-2"/><path d="M9 13.5l2 2 4-4"/>')+'テスト';tb.insertBefore(t,bt('room'));
+  bt('ask').remove();
+  const me=document.createElement('button');me.type='button';me.dataset.go='more';me.innerHTML=SV('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.3-3.6 4.2-5.6 7.5-5.6s6.2 2 7.5 5.6"/>')+'マイページ';tb.appendChild(me);
+  // テスト：小テストを上に、合格までの道のりをその下に
+  const pt=$('#p-test'),th=pt.querySelector('.top');
+  th.querySelector('h1').textContent='テスト';th.querySelector('.sub').textContent='小テストの結果と、合格までの道のり';
+  const gear=th.querySelector('.gear');if(gear)gear.remove();
+  const road=$('#road'),roadSec=road.previousElementSibling,qSec=$('#quizReal').previousElementSibling;
+  qSec.querySelector('span').textContent='小テスト';
+  const lastQ=$('#segReal')||$('#testEmpty');lastQ.after(roadSec,road);
+  // マイページ：レベルと続けた記録を、設定の上へ
+  const pm=$('#p-more'),mh=pm.querySelector('.top'),mm=$('#moreMain');
+  const bk=mh.querySelector('.back');if(bk)bk.remove();mh.querySelector('h1').textContent='マイページ';
+  const recSec=document.createElement('div');recSec.className='sec';recSec.innerHTML='<span>続けた記録</span>';
+  mm.prepend($('#lvCard'),recSec,$('#recEmpty'),$('#recDemo'));
+  $$('#p-more [data-backsub]').forEach(b=>b.textContent='‹ マイページ');
+  // 右上：シンクの顔・カメラ・歯車は「聞く」1つにまとめる（聞くの画面の中で、写真で聞く・シンクと話す・間違いノート）
+  const ASK=SV('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.3a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9M12 13.6h.01"/>')+'聞く';
+  $$('.page:not(#p-ask) .top').forEach(h=>{
+    h.querySelectorAll('.avbtn.cam,.avbtn.cav[data-chat]').forEach(x=>x.remove());
+    let box=h.querySelector('.hbtns');if(!box){box=document.createElement('div');box.className='hbtns';h.appendChild(box)}
+    const a=document.createElement('button');a.type='button';a.className='askbtn';a.setAttribute('aria-label','わからない問題を聞く');a.innerHTML=ASK;
+    a.onclick=()=>{navBack=curPage==='ask'?navBack:curPage;go('ask');$$('#tabbar button').forEach(x=>x.classList.remove('on'))};box.appendChild(a)});
+  const ah=$('#p-ask .top > div'),ab=document.createElement('button');ab.type='button';ab.className='back askback';ab.style.padding='0';ab.textContent='‹ 戻る';
+  ab.onclick=()=>go(navBack||'home');ah.prepend(ab);
+}
+if(!(window.TP&&TP.real)||TP.on('nav2'))nav2();
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go==='todo'&&b.closest('#tabbar'))todoDay=TODAY;go(b.dataset.go)}));
 /* ===== 印刷用PDF（ライブラリなし：紙面をキャンバスに描いて、そのままPDFに書き出す） ===== */
 const PR={W:1240,H:1754,mm:1240/210,font:'"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif'};

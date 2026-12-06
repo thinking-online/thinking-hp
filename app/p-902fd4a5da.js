@@ -119,7 +119,7 @@
   function sKana(s) { return (s.people && s.people.name_kana) || ''; }
   function sortStudents(rows) {
     return rows.slice().sort(function (a, b) {
-      return gradeRank(a.grade) - gradeRank(b.grade) || (sKana(a) || sNm(a)).localeCompare(sKana(b) || sNm(b), 'ja') || (a.code < b.code ? -1 : 1);
+      return (b.beta ? 1 : 0) - (a.beta ? 1 : 0) || gradeRank(a.grade) - gradeRank(b.grade) || (sKana(a) || sNm(a)).localeCompare(sKana(b) || sNm(b), 'ja') || (a.code < b.code ? -1 : 1);
     });
   }
   // 探す時の形をそろえる：全角半角・カタカナ→ひらがな・空白なし・小文字
@@ -149,12 +149,13 @@
   }
   function picker(students, view) {
     var g = '', q = '';
-    var counts = {}; students.forEach(function (s) { var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; counts[k] = (counts[k] || 0) + 1; });
+    var counts = {}; students.forEach(function (s) { if (s.beta) return; var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; counts[k] = (counts[k] || 0) + 1; });
+    var nReal = students.filter(function (s) { return !s.beta; }).length;
     var chips = [''].concat(GRADES.filter(function (k) { return counts[k]; }), counts['その他'] ? ['その他'] : []);
     var el = document.createElement('div'); el.className = 'stpk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '生徒を選ぶ');
-    el.innerHTML = '<div class="stpk-top"><div class="stpk-h"><b>生徒を選ぶ</b><span>' + students.length + '人</span><button type="button" class="stpk-x" aria-label="閉じる">' + IC.x + '</button></div>' +
+    el.innerHTML = '<div class="stpk-top"><div class="stpk-h"><b>生徒を選ぶ</b><span>' + nReal + '人</span><button type="button" class="stpk-x" aria-label="閉じる">' + IC.x + '</button></div>' +
       '<label class="stpk-q">' + IC.s + '<input type="search" enterkeyhint="go" autocomplete="off" placeholder="名前・ふりがな・番号で探す" aria-label="生徒を探す"><button type="button" class="clr" aria-label="消す" hidden>' + IC.x + '</button></label>' +
-      '<div class="stpk-chips" role="tablist" aria-label="学年">' + chips.map(function (k) { return '<button type="button" role="tab" data-g="' + esc(k) + '">' + (k || 'すべて') + '<em>' + (k ? counts[k] : students.length) + '</em></button>'; }).join('') + '</div></div>' +
+      '<div class="stpk-chips" role="tablist" aria-label="学年">' + chips.map(function (k) { return '<button type="button" role="tab" data-g="' + esc(k) + '">' + (k || 'すべて') + '<em>' + (k ? counts[k] : nReal) + '</em></button>'; }).join('') + '</div></div>' +
       '<div class="stpk-list"></div>';
     document.body.appendChild(el);
     var inp = el.querySelector('input'), list = el.querySelector('.stpk-list'), clr = el.querySelector('.clr'), shown = [];
@@ -186,8 +187,12 @@
       else if (f) h = '<div class="stpk-sec"><span>見つかった生徒</span><span>' + shown.length + '人</span></div><div class="stpk-g">' + shown.map(row).join('') + '</div>';
       else {
         var rec = recentGet().map(function (id) { return students.find(function (s) { return s.person_id === id; }); }).filter(function (s) { return s && (!g || s.grade === g || (g === 'その他' && GRADES.indexOf(s.grade) < 0)); }).slice(0, 5);
+        // 最新版の見本（見本 太郎）は、いつもいちばん上。すぐ戻れるように
+        var pin = students.filter(function (s) { return s.beta; });
+        if (pin.length && !g) h += '<div class="stpk-sec"><span>最新版の見本</span></div><div class="stpk-g">' + pin.map(row).join('') + '</div>';
+        rec = rec.filter(function (s) { return !s.beta; });
         if (rec.length && !g) h += '<div class="stpk-sec"><span>最近見た生徒</span></div><div class="stpk-g">' + rec.map(row).join('') + '</div>';
-        var groups = {}; shown.forEach(function (s) { var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; (groups[k] = groups[k] || []).push(s); });
+        var groups = {}; shown.forEach(function (s) { if (s.beta) return; var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; (groups[k] = groups[k] || []).push(s); });
         chips.slice(1).forEach(function (k) { if (groups[k]) h += '<div class="stpk-sec"><span>' + esc(k) + '</span><span>' + groups[k].length + '人</span></div><div class="stpk-g">' + groups[k].map(row).join('') + '</div>'; });
       }
       list.innerHTML = h;

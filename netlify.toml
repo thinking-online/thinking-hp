@@ -30,6 +30,13 @@
 # ---------------------------------------------------------------------------
 
 # 301: 旧 URL → 正規パス
+# 塾生ポータルのプリント（PDF）：教材の置き場はほかのサイトから読めないので、ここを通して読む（全ページをポータルの中で見るため）
+[[redirects]]
+  from = "/app/pdf/*"
+  to = "https://d27rnpuamwvieu.cloudfront.net/pdf/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/index.html"
   to = "/"

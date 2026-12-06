@@ -386,7 +386,12 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 .vw-body{flex:1;overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
 .vw-body iframe{border:0;width:100%;height:100%;display:block;background:#fff}
 .vw-pages{display:flex;flex-direction:column;gap:12px;padding:12px 12px 24px}
-.vw-pages canvas,.vw-ph{margin:24px 16px;background:var(--surface);border-radius:var(--r-lg);padding:20px 16px;display:flex;flex-direction:column;gap:8px;text-align:center;align-items:center}
+.vw-pg{position:relative;background:#fff;border-radius:6px;box-shadow:var(--sh);overflow:hidden}
+.vw-pg canvas{display:block;width:100%;height:100%}
+.vw-pg>span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#8a93a3}
+.vw-cnt{position:sticky;top:10px;z-index:2;align-self:center;margin-bottom:-38px;height:28px;padding:0 12px;border-radius:14px;background:rgba(20,26,38,.72);color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .25s}
+.vw-cnt.dim{opacity:0}
+.vw-ph{margin:24px 16px;background:var(--surface);border-radius:var(--r-lg);padding:20px 16px;display:flex;flex-direction:column;gap:8px;text-align:center;align-items:center}
 .vw-ph b{font-size:16px}.vw-ph p{font-size:13.5px;color:var(--ink2);line-height:1.7}
 .vw-load{position:absolute;left:0;right:0;top:0;padding:40px 16px;text-align:center;font-size:14px;color:var(--muted)}
 .vw-foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--hair);font-size:12.5px;color:var(--muted)}
@@ -4509,10 +4514,30 @@ function closeStk(){$('#stk').classList.remove('on');setTimeout(()=>{$('#stk').h
 let pdfLib=null;
 function loadPdfJs(){if(pdfLib)return pdfLib;pdfLib=new Promise((ok,ng)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){ng(e)}};sc.onerror=ng;document.head.appendChild(sc)});return pdfLib}
 let vwTok=0;
+/* プリント（PDF）：全部のページを、ポータルの中で上から順に見られる
+   ・教材の置き場（cloudfront）はほかのサイトから読めないので、本番は /app/pdf/ を通して読む（netlify.toml）
+   ・ページが多くても重くならないように、見えそうなページだけを描く。離れたページは描いた絵を捨てる
+   ・上の真ん中に「3 / 12 ページ」 */
+const PDF_SRC='https://d27rnpuamwvieu.cloudfront.net/pdf/';
+function pdfUrl(u){const h=location.hostname;return u.indexOf(PDF_SRC)===0&&(/thinking-online\.com$/.test(h)||/netlify\.app$/.test(h))?'/app/pdf/'+u.slice(PDF_SRC.length):u}
 async function showPdf(url){const body=$('#vwBody'),tok=++vwTok;body.innerHTML='<div class="vw-load">開いています…</div>';
-  try{const lib=await loadPdfJs();const doc=await lib.getDocument({url}).promise;if(tok!==vwTok)return;body.innerHTML='<div class="vw-pages"></div>';const box=body.firstChild,W=Math.min(box.clientWidth-24,900);
-    for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);if(tok!==vwTok)return;const v0=pg.getViewport({scale:1}),sc=W/v0.width*Math.min(2,window.devicePixelRatio||1),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
-  }catch(e){if(tok!==vwTok)return;body.innerHTML='<iframe title="PDF" src="'+esc(url)+'"></iframe>'}}
+  try{const lib=await loadPdfJs();const doc=await lib.getDocument({url:pdfUrl(url)}).promise;if(tok!==vwTok)return;
+    const N=doc.numPages,p1=await doc.getPage(1);if(tok!==vwTok)return;
+    body.innerHTML='<div class="vw-pages">'+(N>1?'<div class="vw-cnt" id="vwCnt">1 / '+N+' ページ</div>':'')+'</div>';
+    const box=body.firstChild,W=Math.min(box.clientWidth-24,900),v1=p1.getViewport({scale:1}),dpr=Math.min(2,window.devicePixelRatio||1);
+    const pgs=[];for(let i=1;i<=N;i++){const d=document.createElement('div');d.className='vw-pg';d.dataset.n=i;d.style.aspectRatio=v1.width+' / '+v1.height;d.innerHTML='<span>'+i+' ページ</span>';box.appendChild(d);pgs.push(d)}
+    const drawn=new Map();let busy=Promise.resolve();
+    const draw=n=>{if(drawn.has(n))return;drawn.set(n,null);busy=busy.then(async()=>{if(tok!==vwTok||!drawn.has(n))return;
+      const pg=n===1?p1:await doc.getPage(n);const v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:W/v0.width*dpr}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+      const el=pgs[n-1];el.style.aspectRatio=v0.width+' / '+v0.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      if(tok!==vwTok||!drawn.has(n))return;el.replaceChildren(c);drawn.set(n,c)}).catch(()=>{})};
+    const drop=n=>{const c=drawn.get(n);drawn.delete(n);if(c){const el=pgs[n-1];el.innerHTML='<span>'+n+' ページ</span>';c.width=c.height=0}};
+    const cnt=$('#vwCnt');let dimT=0;
+    const io=new IntersectionObserver(es=>{if(tok!==vwTok){io.disconnect();return}es.forEach(e=>{const n=+e.target.dataset.n;if(e.isIntersecting)draw(n);else if(drawn.size>8)drop(n)})},{root:body,rootMargin:'150% 0px'});
+    pgs.forEach(d=>io.observe(d));
+    if(cnt)body.onscroll=()=>{const mid=body.scrollTop+body.clientHeight/3;let k=1;for(const d of pgs){if(d.offsetTop<=mid)k=+d.dataset.n;else break}
+      cnt.textContent=k+' / '+N+' ページ';cnt.classList.remove('dim');clearTimeout(dimT);dimT=setTimeout(()=>cnt.classList.add('dim'),1400)};
+  }catch(e){if(tok!==vwTok)return;body.onscroll=null;body.innerHTML='<iframe title="PDF" src="'+esc(url)+'"></iframe>'}}
 /* ×で閉じる時：過去問ポータルの中で進んだ分も含めて、ポータルの画面まで戻す */
 let vwClosing=0,vwTimer=0;
 function vwBackStep(){clearTimeout(vwTimer);if(!vwClosing)return;vwTimer=setTimeout(vwBackStep,350);try{history.back()}catch(e){vwClosing=0}}
@@ -4539,7 +4564,8 @@ function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o
   if(o.tabs&&o.tabs.length>1){seg.hidden=false;seg.innerHTML=o.tabs.map((t,i)=>'<button type="button" data-vt="'+i+'">'+t[0]+'</button>').join('');$$('#vwSeg [data-vt]').forEach(b=>b.onclick=()=>vwTab(+b.dataset.vt))}else seg.hidden=true;
   if(o.kind==='page'){$('#vwFoot').hidden=true;showPage(o.url,o.title)}else vwTab(0);
   const v=$('#vw');v.hidden=false;requestAnimationFrame(()=>v.classList.add('on'))}
-function closeVw(){vwTok++;$('#vw').classList.remove('on');setTimeout(()=>{$('#vw').hidden=true;$('#vwBody').innerHTML=''},RM()?0:250)}
+window.thinkingDemo=Object.assign(window.thinkingDemo||{},{pdf:u=>openVw({kind:'pdf',title:'プリント',sub:'今週のプリント',tabs:[['問題',u]]})});
+function closeVw(){vwTok++;$('#vwBody').onscroll=null;$('#vw').classList.remove('on');setTimeout(()=>{$('#vw').hidden=true;$('#vwBody').innerHTML=''},RM()?0:250)}
 {const _o=openVw,_c=closeVw;openVw=function(o){_o(o);ovPush('vw',_c)};
  closeVw=function(){const pg=vwCur&&vwCur.kind==='page';_c();
   if(!pg)return ovPop('vw');const i=OV.map(o=>o.name).lastIndexOf('vw');if(i<0)return;const top=i===OV.length-1;OV.splice(i,1);if(top){vwClosing=1;vwBackStep()}}}

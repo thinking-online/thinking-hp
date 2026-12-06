@@ -10,6 +10,8 @@
  * 先生が開いた時は、上で選んだ生徒の画面を見られる。
  */
 (function () {
+  // 本当の時刻（通行証の期限は、見本の日付にしても本当の時刻で確かめる）
+  var REAL_NOW = Date.now.bind(Date);
   var LIFF_ID = '2010454771-xOstJdRg';
   var JOIN_URL = '';  // 入塾の手続きの住所（決まったら入れる）
   var SB_URL = 'https://kfjewvmwflpusoofigsj.supabase.co';
@@ -43,7 +45,7 @@
 
   /* 通行証は1時間。開くたびに LINE の確認をやり直すと遅いので、切れるまでは端末に持っておいて使い回す */
   var KEEP = 'tp.sess';
-  function kept() { try { var v = JSON.parse(localStorage.getItem(KEEP) || 'null'); return v && v.exp > Date.now() + 5 * 60e3 ? v : null; } catch (e) { return null; } }
+  function kept() { try { var v = JSON.parse(localStorage.getItem(KEEP) || 'null'); return v && v.exp > REAL_NOW() + 5 * 60e3 ? v : null; } catch (e) { return null; } }
   function keep(v) { try { v ? localStorage.setItem(KEEP, JSON.stringify(v)) : localStorage.removeItem(KEEP); } catch (e) {} }
   var liffReady = null;
   function liffInit() {
@@ -55,7 +57,7 @@
   if (PRINT) {
     try { S = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent((location.hash.match(/[#&]s=([^&]+)/) || [])[1] || ''))))); } catch (e) { S = null; }
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    if (!S || !(S.exp > Date.now())) S = null;
+    if (!S || !(S.exp > REAL_NOW())) S = null;
   } else S = kept();
   if (PRINT && !S) show(mark('warn', 'w') + '<h1>印刷の画面を開けませんでした</h1><p>時間がたって、ログインの有効期限が切れています。塾生ポータルに戻って、もう一度「印刷する」を押してください。</p>');
   else (S ? start().then(function () { liffInit().catch(function () {}); }) : login())
@@ -141,7 +143,7 @@
     if (!cur) return;
     var bar = document.createElement('div'); bar.className = 'asbar';
     bar.innerHTML = '<button type="button" class="as-nav" data-d="-1" aria-label="前の生徒"' + (i > 0 ? '' : ' disabled') + '>' + IC.l + '</button>' +
-      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + (cur.beta ? '<span class="as-ro as-beta">最新版</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
+      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + (cur.beta ? '<span class="as-ro as-beta">最新版</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code, cur.beta ? '2/3（水）の画面' : ''].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
       '<button type="button" class="as-nav" data-d="1" aria-label="次の生徒"' + (i < students.length - 1 ? '' : ' disabled') + '>' + IC.r + '</button>';
     var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
     Array.prototype.forEach.call(bar.querySelectorAll('.as-nav'), function (b) { b.onclick = function () { var s = students[i + +b.dataset.d]; if (s) goStudent(s.person_id); }; });
@@ -310,6 +312,23 @@
   function dowMon(ymd) { return (new Date(ymd + 'T00:00:00Z').getUTCDay() + 6) % 7; } // 月=0 … 日=6
   function startOf(ymd) { return Date.parse(ymd + 'T00:00:00+09:00'); }
 
+  /* ---------- 見本の生徒は、日割りが毎日決まっている時期（1/31の後）の日付で見せる ----------
+     先生が見本 太郎を開いた時だけ。時刻（何時何分）はそのままで、日付だけを SAMPLE_DAY にずらす */
+  var SAMPLE_DAY = '2027-02-03', FAKED = false;
+  function fakeDay(ymd) {
+    var off = startOf(ymd) - startOf(jst()), RD = Date;
+    if (!off) return;
+    FAKED = true;
+    function D() {
+      var a = Array.prototype.slice.call(arguments);
+      if (!(this instanceof D)) return new RD(RD.now() + off).toString();
+      if (!a.length) return new RD(RD.now() + off);
+      return new (Function.prototype.bind.apply(RD, [null].concat(a)))();
+    }
+    D.prototype = RD.prototype; D.now = function () { return RD.now() + off; }; D.UTC = RD.UTC; D.parse = RD.parse;
+    window.Date = D;
+  }
+
   /* ---------- 科目：見本の科目の印（キー・短い名前・教科）にそろえる ---------- */
   var KNOWN = {
     '英単語': ['eitan', '英単', 'en'], '英熟語': ['eijuku', '英熟', 'en'], '英文法': ['eibun', '文法', 'en'],
@@ -365,6 +384,7 @@
 
     // 今週の小テストの範囲と教材（日割りシートから写した物）
     TP.testDay = plan.length ? plan[0].test_day : null;
+    TP.planRows = plan;
     plan.forEach(function (w) {
       var info = KNOWN[w.subject], row = TP.subj.filter(function (x) { return x.n === w.subject && !x.mine; })[0];
       if (!row) return;
@@ -424,6 +444,7 @@
         students = sortStudents(rows);
         var want = Q.get('as'); try { want = want || sessionStorage.getItem('tp.as'); } catch (e) {}
         view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
+        if (rows.some(function (r) { return r.person_id === view && r.beta; })) fakeDay(SAMPLE_DAY);
       });
     }
     return first.then(function () {
@@ -526,7 +547,7 @@
       liffInit().then(function () {
         if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
         var d = liff.getDecodedIDToken();
-        if (!d || d.exp * 1000 < Date.now() + 60e3) { keep(null); liff.logout(); liff.login({ redirectUri: location.href }); return; }
+        if (!d || d.exp * 1000 < REAL_NOW() + 60e3) { keep(null); liff.logout(); liff.login({ redirectUri: location.href }); return; }
         src.postMessage({ type: 'kp-token', token: liff.getIDToken() }, location.origin);
       }).catch(function () { src.postMessage({ type: 'kp-token', token: '' }, location.origin); });
     }
@@ -547,6 +568,11 @@
     ]).then(function (r) {
       window.TP.quiz = (r[2] || []).filter(function (x) { return x.pct != null; });
       window.TP.sched = r[3] || [];
+      // 見本の日付（1/31の後）は小テストの範囲表にまだ無いので、その週の計画の範囲を足す
+      if (FAKED) (window.TP.planRows || []).forEach(function (w) {
+        if (w.test_day && !window.TP.sched.some(function (q) { return q.day === w.test_day && q.subject === w.subject; }))
+          window.TP.sched.push({ day: w.test_day, subject: w.subject, range: w.test_range, material: (w.pdfs || []).join(' ') });
+      });
       // 小テストのランキング（ペンネームと学年だけ）。科目・学年を渡すと、その中の順位
       var rk = {};
       window.TP.rank = function (subject, grade) {
@@ -581,7 +607,7 @@
     if (p.role === 'staff') staffBar(p, students, view);
     // 通行証は1時間。切れたあとに戻ってきたら、開き直す
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && (Date.now() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();
+      if (!document.hidden && (REAL_NOW() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();
     });
   }
 })();

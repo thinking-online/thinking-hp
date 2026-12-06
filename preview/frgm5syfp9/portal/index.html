@@ -1435,11 +1435,12 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .rk-xp{text-align:right;font-weight:700;white-space:nowrap}
 .rk-xp small{font-family:var(--f-ja);font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
 .rk-gap{text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--hair);line-height:28px}
-.rk-pf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 16px 12px 56px;background:var(--sunken)}
+.rk-pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:4px 16px 14px 56px;background:var(--sunken)}
 .rk-pf.me{background:var(--accent-soft)}
 .rk-pf div{display:flex;flex-direction:column;min-width:0}
-.rk-pf b{font-size:16px;line-height:1.3;white-space:nowrap}
-.rk-pf small{font-size:12px;color:var(--muted)}
+.rk-pf b{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-pf b i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);margin-left:2px}
+.rk-pf small{font-size:12px;color:var(--muted);white-space:nowrap}
 .rk-note{font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px}
 .rk-seg{grid-template-columns:repeat(3,1fr)}
 .qchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;flex:none}
@@ -1464,6 +1465,15 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .rk-nm small.up{color:var(--accent);font-weight:600}
 .rk-more{width:100%;border:none;border-top:1px solid var(--hair);background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:700;min-height:44px}
 .rk-pf{padding-left:52px}
+.pen{flex-wrap:wrap;row-gap:0}.pen>*{white-space:nowrap}
+/* 狭い画面（320px など）：Lv の列をやめて、名前を広く。Lv は名前の下の称号の横に */
+.rk-sl{display:none}
+@media (max-width:359px){
+  .rk-row,.rk-th{grid-template-columns:28px minmax(0,1fr) 30px 62px;gap:8px}
+  .rk-row>.rk-l,.rk-th>span:nth-child(4){display:none}
+  .rk-sl{display:inline}
+  .rk-pf{padding-left:16px}
+}
 .lvd2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px;flex:none}
 .lvd2 .lv-em{width:48px;height:48px;border-radius:10px}.lvd2 .lv-em b{font-size:22px}.lvd2 .lv-em small{font-size:10px}
 .lvd2 .mid{min-width:0;display:flex;flex-direction:column;gap:4px}.lvd2 .mid b{font-size:16px;line-height:1.3}.lvd2 .mid small{font-size:12px;color:var(--muted)}
@@ -2388,7 +2398,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <div class="vw-foot" id="vwFoot" hidden></div>
     </section>
     <section class="stk fs" id="fs" hidden tabindex="-1" aria-label="はじめての設定">
-      <div class="fs-top"><span class="fs-dots" id="fsDots" aria-hidden="true"><i></i><i></i><i></i></span><button class="fs-skip" type="button" id="fsSkip">あとで</button></div>
+      <div class="fs-top"><span class="fs-dots" id="fsDots" aria-hidden="true"><i></i><i></i></span><button class="fs-skip" type="button" id="fsSkip">あとで</button></div>
       <div class="stk-body fs-body" id="fsBody"></div>
     </section>
     <section class="stk" id="qin" hidden tabindex="-1" aria-label="小テストの正答率">
@@ -4290,16 +4300,16 @@ let rkAllOpen=false;
 function renderRk(){
   const all=rkRows(),i=all.findIndex(z=>z.p===ME),me=all[i],up=all[i-1],qz=rkMode==='quiz',SN=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
   const val=v=>qz?v+'%':nf(v);
-  const pfHtml=x=>'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>';
+  const pfHtml=x=>'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'<i>XP</i></b><small>累計</small></div><div><b class="num">'+nf(x.hours)+'<i>時間</i></b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'<i>回</i></b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'<i>個</i></b><small>トロフィー</small></div></div>';
   const row=(z,n)=>{const x=z.p,l=lvOf(x.total),op=rkOpen===n;
-    const sub=x.me?'<small class="up"><span class="you">自分</span>'+(up?i+'位まで'+nf(up.v-me.v+1)+(qz?'%':'XP'):'いちばん上')+'</small>':'<small>'+esc(titleOf(l))+'</small>';
+    const sub=x.me?'<small class="up"><span class="you">自分</span>'+(up?i+'位まで'+nf(up.v-me.v+1)+(qz?'%':'XP'):'いちばん上')+'</small>':'<small>'+esc(titleOf(l))+'<span class="rk-sl">・Lv'+l+'</span></small>';
     return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' m'+(n+1):'')+'">'+(n+1)+'</span>'+
       '<span class="rk-nm"><b>'+esc(x.pen||'あなた')+'</b>'+sub+'</span>'+
       '<span class="rk-g">'+x.g+'</span><span class="rk-l num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+val(z.v)+'</span></button>'+(op?pfHtml(x):'')};
   const QLINE=90;
-  const idx=qz?all.map((z,k)=>z.v>=QLINE?k:-1).filter(k=>k>=0).slice(0,10):rkAllOpen?all.map((_,k)=>k):[...new Set([0,1,2,i-1,i,i+1])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
+  const idx=qz?all.map((z,k)=>z.v>=QLINE?k:-1).filter(k=>k>=0).slice(0,10):[...new Set([0,1,2,3,4,i-2,i-1,i,i+1,i+2])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
   let list='',prev=-1;idx.forEach(k=>{if(k>prev+1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';list+=row(all[k],k);prev=k});
-  if(!qz&&!rkAllOpen&&prev<all.length-1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';
+  if(!qz&&prev<all.length-1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';
   const {l,b,pct}=lvHead(),wk=ME.week.reduce((n,x)=>n+x[2],0);
   $('#rkBody').innerHTML=
     '<section class="lvd2"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
@@ -4307,15 +4317,13 @@ function renderRk(){
       '<div class="tot"><small>累計</small><b class="num">'+nf(ME.total)+'<small>XP</small></b></div></section>'+
     '<section class="wk4"><h3>今週の XP<small><b class="num">'+nf(wk)+'</b>XP</small></h3><dl>'+ME.week.map(x=>'<div><dt>'+x[0]+'</dt><dd><b class="num">'+x[2]+'</b><small class="num">/ '+x[3]+'</small></dd></div>').join('')+'</dl></section>'+
     (ME.pen?'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><small>変えたい時は先生へ</small></div>'
-      :penStep==='ok'?'<section class="penset"><b>「'+esc(penDraft)+'」で決めますか？</b><p>一度決めると、自分では変えられません。ランキングでずっとこの名前になります。</p><div class="pen2"><button class="btn ghost" type="button" id="penBack">直す</button><button class="btn" type="button" id="penOk">これで決める</button></div></section>'
-      :'<section class="penset"><b>ランキングに出る名前を決めよう</b><p>ほかの生徒に見えるのは、ペンネームと学年だけ。本名は出ません。</p><form class="pen1" id="penF"><input id="penI" maxlength="10" placeholder="例：よるのとら" value="'+esc(penDraft)+'" aria-label="ペンネーム" autocomplete="off"><button class="btn" type="submit">決める</button></form></section>')+
-    '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
+      :'')+
+    '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].filter(m=>!(window.TP&&TP.real&&m[0]==='quiz')).map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
     (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')">'+esc(SN[k].n)+'</button>').join('')+'</div>'+
       '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>'+(me.v>=QLINE?'9割をこえた':'あと '+(QLINE-me.v)+'% で9割')+'</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+((me.v-QT[rkSubj].prev)>0?'+':'')+(me.v-QT[rkSubj].prev)+'</b>先週より</div></section>'+
       '<div class="sec"><span>9割をこえた人</span><span class="rest">2/7（日）の小テスト</span></div>':'')+
-    (qz&&!idx.length?'<p class="rk-note">今回は9割をこえた人がいません。次はあなたが最初の1人に。</p>':'<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+
-      (qz?'':'<button class="rk-more" type="button" id="rkMore">'+(rkAllOpen?'たたむ':'全員を見る（'+all.length+'人）')+'</button>')+'</div>')+
-    '<p class="rk-note">'+(qz?'名前が出るのは9割をこえた人だけです。点数が低い人の名前や、全体の平均は出しません。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
+    (qz&&!idx.length?'<p class="rk-note">今回は9割をこえた人がいません。次はあなたが最初の1人に。</p>':'<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+'</div>')+
+    '<p class="rk-note">'+(qz?'名前が出るのは9割をこえた人だけです。点数が低い人の名前や、全体の平均は出しません。':rkMode==='month'?'上位5人と、あなたの前後2人ずつを出しています。毎月1日に0から始まります。':'上位5人と、あなたの前後2人ずつを出しています。入塾してからためた XP で、下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
     '<section class="nbc"><h3>先週いちばん伸びた人<small>小テスト平均の上がり幅</small></h3><ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num">'+(k+1)+'</span><span>'+esc(z[0])+'</span><b class="num">'+z[1]+'pt</b></li>').join('')+'</ol></section>';
   $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;rkAllOpen=false;renderRk()});
   $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;rkAllOpen=false;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
@@ -4461,7 +4469,7 @@ $('#bnSum').textContent=bn();
 /* ===== はじめての設定：相棒の名前 → ペンネーム → できあがり（あとで、もできる） ===== */
 let fsStep=0,fsBn='',fsPen='',fsPenOk=false,fsErr='';
 function renderFs(){
-  $$('#fsDots i').forEach((d,k)=>d.classList.toggle('on',k<=fsStep));$('#fsSkip').hidden=fsStep===2;
+  $$('#fsDots i').forEach((d,k)=>d.classList.toggle('on',k<=(fsStep?1:0)));$('#fsSkip').hidden=fsStep===2;
   const B=$('#fsBody');
   if(fsStep===0){
     B.innerHTML='<span class="fs-fig">'+charFull('happy')+'</span><h2 class="fs-h">これから毎日いっしょに<br>勉強する相棒です</h2><p class="fs-p">名前を付けてあげてください。<br>付けた名前は、あなたの画面だけで使います。</p>'+
@@ -4469,7 +4477,7 @@ function renderFs(){
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsNext">'+(fsBn.trim()?'「'+esc(fsBn.trim())+'」にする':'「シンク」のままにする')+'</button></div>';
     const i=$('#fsBnI');i.oninput=()=>{fsBn=[...i.value].slice(0,8).join('');$('#fsBnC').textContent=[...fsBn].length+' / 8';$('#fsNext').textContent=fsBn.trim()?'「'+fsBn.trim()+'」にする':'「シンク」のままにする'};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fsNext').click()}};
-    $('#fsNext').onclick=()=>{setBn(fsBn);fsStep=1;renderFs()};
+    $('#fsNext').onclick=()=>{setBn(fsBn);fsStep=2;renderFs()};
   }else if(fsStep===1&&!fsPenOk){
     B.innerHTML='<span class="fs-fig">'+charFull('think')+'</span><h2 class="fs-h">ランキングに出る<br>ペンネームを決めよう</h2><p class="fs-p">ほかの生徒に見えるのは、ペンネームと学年だけ。<br>本名は出ません。</p>'+
       '<input class="fs-in" id="fsPenI" maxlength="10" placeholder="例：よるのとら" autocomplete="off" enterkeyhint="next" aria-label="ペンネーム" value="'+esc(fsPen)+'"><div class="fs-meta"><span'+(fsErr?' class="fs-err"':'')+'>'+(fsErr||'一度決めると、自分では変えられません')+'</span><span id="fsPenC">'+[...fsPen].length+' / 10</span></div>'+
@@ -4484,17 +4492,16 @@ function renderFs(){
     $('#fsBack').onclick=()=>{fsPenOk=false;renderFs();$('#fsPenI').focus()};
     $('#fsOk').onclick=()=>{store.set('pen1',fsPen);if(typeof ME!=='undefined')ME.pen=fsPen;fsStep=2;renderFs()};
   }else{
-    const pen=store.get('pen1','');
+    const pen=(typeof ME!=='undefined'&&ME.pen)||'';
     B.innerHTML='<span class="fs-fig">'+charFull('cheer')+'</span><h2 class="fs-h">準備ができました</h2><p class="fs-p">'+esc(bn())+'が、今日のやることを<br>用意して待っています。</p>'+
-      '<div class="fs-sum"><div><span>相棒の名前</span><b>'+esc(bn())+'</b></div><div><span>ペンネーム</span>'+(pen?'<b>'+esc(pen)+'</b>':'<em>まだ決めていない</em>')+'</div></div>'+
-      (pen?'':'<p class="fs-p" style="font-size:13px">ペンネームを決めるまで、ほかの人のランキングにあなたは出ません。記録のレベルから、いつでも決められます。</p>')+
+      '<div class="fs-sum"><div><span>相棒の名前</span><b>'+esc(bn())+'</b></div>'+(pen?'<div><span>ランキングの名前</span><b>'+esc(pen)+'</b></div>':'')+'</div>'+
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsEnd">はじめる</button></div>';
     $('#fsEnd').onclick=()=>closeFs();
   }
 }
 function openFs(){fsStep=0;fsBn=store.get('buddy','')||'';fsPen='';fsPenOk=false;fsErr='';if(store.get('pen1',''))fsStep=0;renderFs();const o=$('#fs');o.hidden=false;$('#fsBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeFs(){store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
-$('#fsSkip').onclick=()=>{if(fsStep===0){fsStep=1;renderFs()}else{fsStep=2;renderFs()}};
+$('#fsSkip').onclick=()=>{fsStep=2;renderFs()};
 window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs()});
 applyBuddy();
 if(!store.get('setup1',0)&&!(window.TP&&TP.real))setTimeout(openFs,600);

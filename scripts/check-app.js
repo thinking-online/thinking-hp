@@ -19,9 +19,12 @@ const DEMO = ['80%はもうクリア', '関係代名詞 whose', '関係副詞 wh
  *   2. 枠（線や背景のある箱）から中身がはみ出している（例：iPhone の日付欄）
  *   3. ずっと動き続けている（飾りの動きは、止まるものだけにする決まり）
  */
-const LOOKS = () => {
-  const out = [], vis = e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight * 3) return null; const c = getComputedStyle(e); return c.visibility === 'hidden' || +c.opacity === 0 ? null : r; };
-  const page = document.querySelector('.page.on'); if (!page) return out;
+const LOOKS = (root) => {
+  const out = [], vis = e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight * 3) return null; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity === 0) return null;
+    // スクロールする枠の外（見出しの裏へ流れた行など）は、見えていないので数えない
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowY !== 'visible') { const ar = a.getBoundingClientRect(); if (r.bottom <= ar.top + 1 || r.top >= ar.bottom - 1) return null; } }
+    return r; };
+  const page = document.querySelector(root || '.page.on'); if (!page) return out;
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '')) + '「' + (e.textContent || '').trim().slice(0, 14) + '」';
   // 1. 文字の重なり：文字を直に持つ要素どうし
   const T = [...page.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); const own = vis(e); const tr = rg.getBoundingClientRect(), clip = own && getComputedStyle(e).overflowX !== 'visible'; return { e, r: own && own.width > 2 && own.height > 2 && (clip ? { left: Math.max(tr.left, own.left), right: Math.min(tr.right, own.right), top: Math.max(tr.top, own.top), bottom: Math.min(tr.bottom, own.bottom), width: Math.min(tr.right, own.right) - Math.max(tr.left, own.left) } : tr) }; }).filter(x => x.r && x.r.width);   // 読み上げ用の見えない文字（1px）は除く
@@ -39,7 +42,20 @@ const LOOKS = () => {
     const s = getComputedStyle(c); if (s.overflowX !== 'visible') return;
     const cr = c.getBoundingClientRect(); if (r.right > cr.right + 1.5 || r.left < cr.left - 1.5) out.push('枠からはみ出している ' + name(e) + ' が ' + name(c) + ' から');
   });
-  // 3. 動き続けるもの
+  // 3. 短い言葉（見出し・ラベル・数字）が途中で改行されている（「自習した時／間」のような折り返し）
+  for (const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT); w.nextNode();) {
+    const n = w.currentNode, t = n.nodeValue.trim(); if (!t || t.length > 9 || !vis(n.parentElement) || n.parentElement.closest('.sr,[data-jw],p,li')) continue;   // 読み上げ用の見えない文字・文章（行で折り返す物）は除く
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    const tops = new Set([...rg.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top / 4)));
+    if (tops.size > 1) out.push('短い言葉が途中で改行されている ' + name(n.parentElement));
+  }
+  // 4. 文字が箱からはみ出している（1行のまま、となりへ食いこむ）
+  page.querySelectorAll('*').forEach(e => {
+    if (!vis(e) || !e.children.length && !(e.textContent || '').trim()) return;
+    const c = getComputedStyle(e); if (c.whiteSpace !== 'nowrap' || c.textOverflow === 'ellipsis') return;
+    if (e.scrollWidth > e.clientWidth + 1 && c.overflowX === 'visible') out.push('文字が箱からはみ出している ' + name(e));
+  });
+  // 5. 動き続けるもの
   page.querySelectorAll('*').forEach(e => { const c = getComputedStyle(e); if (c.animationIterationCount.split(',').some(x => x.trim() === 'infinite') && c.animationName !== 'none' && c.animationPlayState !== 'paused' && vis(e)) out.push('ずっと動いている ' + name(e)); });
   return [...new Set(out)].slice(0, 8);
 };
@@ -195,6 +211,28 @@ const LOOKS = () => {
       for (const m of await q.evaluate(LOOKS)) bad.push('新しいメニュー・' + nm + '：' + m);
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-n2' + tab + '.png') });
     }
+    const fk = await q.evaluate(() => [TP.week[0], TP.today, document.querySelector('.asbar').innerText.includes('2/3（水）')]);
+    if (fk.join() !== '2027-02-01,2,true') bad.push('見本の生徒：2/3（水）の画面になっていない ' + fk.join());
+    for (const w of [390, 320]) {
+      await q.setViewportSize({ width: w, height: 844 });
+      await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(200);
+      await q.click('#lvCard'); await q.waitForTimeout(400);
+      if (!(await q.evaluate(() => !document.querySelector('#rkv').hidden))) { bad.push('レベルとランキング：開かない（' + w + 'px）'); if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-lverr.png') }); continue; }
+      for (const md of ['month', 'total']) {
+        await q.click('#rkBody [data-rm="' + md + '"]'); await q.waitForTimeout(150);
+        const rows = await q.$$eval('#rkBody .rk-row', a => a.length);
+        if (rows > 11) bad.push('ランキング（' + md + '）：全員が出ている ' + rows + '人');
+        for (const sel of ['#rkBody .rk-row', '#rkBody .rk-row.me']) {
+          if (!(await q.$(sel))) continue;
+          await q.click(sel); await q.waitForTimeout(150);
+          for (const m of await q.evaluate(LOOKS, '#rkv')) bad.push('レベルとランキング（' + w + 'px・' + md + '）：' + m);
+          if (process.env.SHOT && w === 320 && md === 'total') await q.screenshot({ path: process.env.SHOT.replace('.png', '-lv320.png') });
+          await q.click(sel); await q.waitForTimeout(100);
+        }
+      }
+      await q.click('#rkX'); await q.waitForTimeout(300);
+    }
+    await q.setViewportSize({ width: 390, height: 844 });
     await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(200);
     await q.click('#p-room .askbtn'); await q.waitForTimeout(250);
     const onAsk = await q.evaluate(() => document.querySelector('#p-ask').classList.contains('on'));

@@ -94,13 +94,16 @@ const LOOKS = () => {
   await p.click('#qzMap [data-qc="英文法"]'); await p.waitForTimeout(200);
   await p.click('#qzMap [data-qt="0"]'); await p.waitForTimeout(200);
   for (const m of await p.evaluate(LOOKS)) bad.push('攻略マップ：' + m);
-  if (process.env.SHOT) { await p.evaluate(() => document.querySelector('#quizReal').scrollIntoView()); await p.waitForTimeout(300); await p.screenshot({ path: process.env.SHOT.replace('.png', '-map.png') }); }
+  if (process.env.SHOT) { await p.evaluate(() => document.querySelector('#quizReal').scrollIntoView()); await p.waitForTimeout(300); await p.screenshot({ path: process.env.SHOT.replace('.png', '-map.png') }); await p.evaluate(() => document.querySelector('#qzMap .udetail').scrollIntoView({block:'center'})); await p.waitForTimeout(200); await p.screenshot({ path: process.env.SHOT.replace('.png', '-note.png') }); }
   if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push('攻略マップ：横にはみ出している');
   // ランキング：上位10人と自分の順位
   await p.click('#quizReal [data-qz="rank"]'); await p.waitForTimeout(400);
-  const rk = await p.evaluate(() => [document.querySelectorAll('#qzRank .rank .rowi').length, (document.querySelector('#qzRank .qz-me') || {}).innerText || '']);
+  const rk = await p.evaluate(() => [document.querySelectorAll('#qzRkList .rowi').length, (document.querySelector('#qzRank .qz-me') || {}).innerText || '']);
   if (!(rk[0] === 10 && rk[1].includes('26'))) bad.push('記録：ランキングが出ていない ' + JSON.stringify(rk));
   // 科目を切りかえても、高さが変わらない（下がガクッと動かない）
+  const gap0 = await p.evaluate(() => [document.querySelector('#qzRkGap').innerText, document.querySelector('#qzRkMe').innerText]);
+  if (!gap0[0].includes('10位まで') || !gap0[1].includes('26')) bad.push('ランキング：10位までの差・自分の行が出ていない ' + JSON.stringify(gap0));
+  if (process.env.SHOT) { await p.evaluate(() => document.querySelector('#qzRkMe').scrollIntoView({block:'center'})); await p.waitForTimeout(150); await p.screenshot({ path: process.env.SHOT.replace('.png', '-rkme.png') }); }
   const h0 = await p.evaluate(() => document.querySelector('#qzRkBody').getBoundingClientRect().height);
   await p.click('#qzRank [data-qr="英単語"]'); await p.waitForTimeout(400);
   const h1 = await p.evaluate(() => [document.querySelector('#qzRkBody').getBoundingClientRect().height, document.querySelector('#qzRkBig').innerText]);
@@ -120,6 +123,8 @@ const LOOKS = () => {
   if (bubAnim !== 'none none') bad.push('シンク：吹き出しを押すとおかしな動き（' + bubAnim + '）');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   if (process.env.SHOT) { await p.evaluate(() => document.querySelector('#sheetGo').scrollIntoView({block:'center'})); await p.waitForTimeout(150); await p.screenshot({ path: process.env.SHOT.replace('.png', '-links.png') }); }
+  // 日本語の文は、言葉の途中で折り返さない（<wbr> が入っている）
+  if (!(await p.evaluate(() => [...document.querySelectorAll('.qz-note')].some(e => e.innerHTML.includes('<wbr>'))))) bad.push('文の折り返し：<wbr> が入っていない');
   if (await p.evaluate(() => document.querySelector('#sheetGo').hidden)) bad.push('ホーム：THINKINGシートへのリンクが出ていない');
   if (!(await p.$('#qzRank [data-qg="高3"]'))) bad.push('ランキング：学年でしぼれない');
   // やること：自分で足して、消せるか（長い文でもはみ出さない）

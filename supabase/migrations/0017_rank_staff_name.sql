@@ -30,7 +30,7 @@ begin
     'total', (select count(*) from r where wk = w),
     'top', (select coalesce(jsonb_agg(jsonb_build_object('rk', r.rk, 'pen', coalesce(st.pen_name, 'THINKING生'), 'nm', case when app.is_staff() then pp.name end, 'g', coalesce(st.grade, ''), 'avg', round(r.a, 1), 'me', r.student_id = p_student) order by r.rk, st.pen_name), '[]'::jsonb)
               from r join students st on st.person_id = r.student_id join people pp on pp.id = r.student_id where r.wk = w and r.rk <= 10),
-    'me', (select jsonb_build_object('rk', r.rk, 'avg', round(r.a, 1), 'c', r.c, 'pen', coalesce(st.pen_name, ''), 'g', coalesce(st.grade, '')) from r join students st on st.person_id = r.student_id where r.wk = w and r.student_id = p_student),
+    'me', (select jsonb_build_object('rk', r.rk, 'avg', round(r.a, 1), 'c', r.c, 'pen', coalesce(st.pen_name, ''), 'g', coalesce(st.grade, ''), 'nm', case when app.is_staff() then pp.name end) from r join students st on st.person_id = r.student_id join people pp on pp.id = r.student_id where r.wk = w and r.student_id = p_student),
     'prev', (select r.rk from r where r.wk = w - 7 and r.student_id = p_student),
     'grade', (select grade from students where person_id = p_student),
     'need', need)

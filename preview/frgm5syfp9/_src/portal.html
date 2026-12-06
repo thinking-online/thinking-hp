@@ -48,6 +48,9 @@ h1,h2,h3,p{margin:0}
 h1,h2{text-wrap:balance}
 h1,h2,h3{font-feature-settings:"palt"}
 p{text-wrap:pretty}
+/* 日本語の文：言葉の途中で折り返さない（「また出／るので」にしない）。
+   区切りは下の jwBreaks が <wbr> で入れる。入りきらない長い言葉だけは、はみ出さずに折れる */
+p,small,li,dd,.qz-note,.gnote,.sbub-tx,#toastTx,[data-jw]{word-break:keep-all}
 em{font-style:normal;font-weight:700}
 a{text-underline-offset:.25em}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1819,6 +1822,9 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .qz-me .side{text-align:right;font-size:13px;color:var(--ink2);line-height:1.6}
 .qz-me .side b{font-family:var(--f-num);font-size:18px;color:var(--ink)}
 .qz-me .side .up{color:var(--good);font-weight:700}
+.qz-me .gap{grid-column:1/-1;height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--hair);padding-top:10px;font-size:13px;color:var(--ink2);line-height:1.6}
+.qz-me .gap b{font-family:var(--f-num);font-size:16px;line-height:1;color:var(--ink);margin-right:2px}
+.qz .rank .rowi.info .tx b{font-size:13px;font-weight:500;color:var(--muted)}
 .qz .rank .rowi .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qz .rank .rowi .tx .pn{margin-left:8px;font-size:12px;font-weight:600;color:var(--muted)}
 .qz .rank .rowi .gr{flex:none;font-size:12px;font-weight:600;color:var(--muted);min-width:2.6em;text-align:right}
@@ -2418,6 +2424,28 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* ===== 日本語の折り返し =====
+   iPhone（LINE）は言葉の切れ目が分からないので、文節の切れ目に <wbr> を入れる。
+   切れ目：句読点のあと／ひらがな2文字以上のあとに、漢字・カタカナ・数字・かっこが来る所
+   （「取り返す」のような送りがな1文字では切らない。は・が・を・で・も・へ の1文字のあとは切る）。画面に入った文に自動で付く */
+const JW_SEL='p,small,li,dd,.qz-note,.gnote,.sbub-tx,#toastTx,[data-jw]',JW_SKIP='input,textarea,svg,script,style,[contenteditable]';
+function jwCuts(t){const cuts=[];let run=0;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(i>0&&/[、。！？!?」』）)]/.test(t[i-1])&&!/[、。！？!?」』）)ー]/.test(c))cuts.push(i);
+    else if((run>=2||run===1&&/[はがをでもへ]/.test(t[i-1]))&&/[一-龯々〆ァ-ヴヵヶ0-9０-９A-Za-zＡ-Ｚ「『（(]/.test(c))cuts.push(i);
+    run=/[ぁ-ゖ]/.test(c)?run+1:0}
+  return cuts}
+function jwText(n){const t=n.nodeValue;if(!t||t.length<8)return;const p=n.parentElement;
+  if(!p||!p.closest(JW_SEL)||p.closest(JW_SKIP))return;
+  const cuts=jwCuts(t);if(!cuts.length)return;
+  const f=document.createDocumentFragment();let a=0;
+  cuts.forEach(i=>{f.appendChild(document.createTextNode(t.slice(a,i)));f.appendChild(document.createElement('wbr'));a=i});
+  f.appendChild(document.createTextNode(t.slice(a)));p.replaceChild(f,n)}
+function jwIn(root){if(root.nodeType===3)return jwText(root);if(root.nodeType!==1)return;
+  const els=root.matches(JW_SEL)?[root,...root.querySelectorAll(JW_SEL)]:root.closest(JW_SEL)?[root]:root.querySelectorAll(JW_SEL);
+  els.forEach(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(jwText)})}
+new MutationObserver(ms=>ms.forEach(m=>m.type==='characterData'?jwText(m.target):m.addedNodes.forEach(jwIn))).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+jwIn(document.body);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const DRILL_ON=false; /* 問題集は一旦なし。true で戻る */
@@ -2948,7 +2976,7 @@ function qzMap(D){
     '<div class="subjchips" role="tablist" aria-label="科目">'+subs.map(k=>'<button type="button" role="tab" aria-selected="'+(k===QZ.subj)+'" class="'+(k===QZ.subj?'on':'')+'" data-qc="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div>'+
     '<div class="ugrid" aria-label="'+esc(QZ.subj)+'の範囲">'+us.map((u,i)=>'<button type="button" class="t '+u.cls+(i===QZ.sel?' sel':'')+'" data-qt="'+i+'" aria-label="'+esc(u.range+(u.best!=null?'・'+u.best+'%':''))+'"><span class="n num">'+(i+1)+'</span><span class="v">'+(u.best!=null?'<b class="num">'+u.best+'</b>':u.cls==='cur'?'今週':'')+'</span></button>').join('')+'</div>';
   const u=us[QZ.sel];
-  let d='<div class="dh"><span class="c '+u.cls+'">'+(u.best!=null?'<b class="num">'+u.best+'</b>':u.cls==='cur'?'今週':'—')+'</span><div style="min-width:0"><small>'+esc(QZ.subj)+'・'+(QZ.sel+1)+'番目の範囲</small><b>'+esc(u.range)+'</b></div></div>';
+  let d='<div class="dh"><span class="c '+u.cls+'">'+(u.best!=null?'<b class="num">'+u.best+'</b>':u.cls==='cur'?'今週':'—')+'</span><div style="min-width:0"><small>'+esc(QZ.subj)+'・'+(QZ.sel+1)+'番目の範囲</small><b data-jw>'+esc(u.range)+'</b></div></div>';
   if(u.att.length){d+='<div class="qz-att">'+u.att.map(e=>'<div class="sc"><span>'+esc(md(e.day))+'</span><div class="bar"><i class="'+pctBand(e.pct)+'" style="width:'+e.pct+'%"></i><em></em></div><b class="num">'+e.pct+'%</b></div>'+
       (e.re!=null?'<div class="sc"><span>再テスト</span><div class="bar"><i class="'+pctBand(e.re)+'" style="width:'+e.re+'%"></i><em></em></div><b class="num">'+e.re+'%</b></div>':'')).join('')+'</div>';
     d+='<p>'+(u.best>=80?'攻略済みです。':'まだ80%に届いていません。間違えた所を見直しておこう。')+(u.next?'次にこの範囲が出るのは '+esc(mdj(u.next))+'。':'')+'</p>'}
@@ -2971,8 +2999,9 @@ function qzRank(D){
   if(el.dataset.sig!==sig){el.dataset.sig=sig;
     el.innerHTML='<div class="subjchips" id="qzRkChips" role="tablist" aria-label="ランキングの科目">'+chips.map(k=>'<button type="button" role="tab" data-qr="'+esc(k)+'">'+(k?esc(k):'総合')+'</button>').join('')+'</div>'+
       (myG?'<div class="seg qz-rg" role="tablist" aria-label="学年"><button type="button" role="tab" data-qg="">全学年</button><button type="button" role="tab" data-qg="'+esc(myG)+'">'+esc(myG)+'だけ</button></div>':'')+
-      '<div id="qzRkBody" class="qz-rkb"><section class="card qz-me"><div style="min-width:0"><div class="k" id="qzRkK">&nbsp;</div><div class="big" id="qzRkBig">&nbsp;</div></div><div class="side" id="qzRkSide"></div></section>'+
+      '<div id="qzRkBody" class="qz-rkb"><section class="card qz-me"><div style="min-width:0"><div class="k" id="qzRkK">&nbsp;</div><div class="big" id="qzRkBig">&nbsp;</div></div><div class="side" id="qzRkSide"></div><div class="gap" id="qzRkGap">&nbsp;</div></section>'+
       '<div class="qz-sec"><span>上位10人</span><span class="rest" id="qzRkN"></span></div><div class="group rank" id="qzRkList">'+Array.from({length:10},(_,i)=>'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>&nbsp;</b></span><span class="pt"></span></div>').join('')+'</div>'+
+      '<div class="group rank qz-rkme" id="qzRkMe"><div class="rowi info"><span class="tx"><b>&nbsp;</b></span></div></div>'+
       '<p class="qz-note" id="qzRkNote">1回目の点の平均で並べています（再テストは入りません）。総合は、その週に3科目以上受けた人。名前はペンネームで出ます。</p></div>';
     $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{if(QZ.rk===b.dataset.qr)return;QZ.rk=b.dataset.qr;qzRankLoad()});
     $$('#qzRank [data-qg]').forEach(b=>b.onclick=()=>{if((QZ.rg||'')===b.dataset.qg)return;QZ.rg=b.dataset.qg;qzRankLoad()});
@@ -2992,14 +3021,23 @@ function qzRankLoad(){
     $('#qzRkK').textContent=r?mdj(r.week)+'の小テスト・'+scope:scope;
     $('#qzRkBig').innerHTML=me?me.rk+'<small>位 / '+r.total+'人</small>':'<span class="out">—</span><small>'+(r?'この週は対象外':'まだ人数が少ないため、ありません')+'</small>';
     $('#qzRkSide').innerHTML=me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%<br><span class="'+(mv>0?'up':'')+'">'+(mv?'前回から '+(mv>0?'↑':'↓')+Math.abs(mv):'&nbsp;')+'</span>':'&nbsp;<br>&nbsp;';
+    $('#qzRkGap').innerHTML=qzGap(me,top);
     $('#qzRkN').textContent=r?r.total+'人中':'';
+    const row=x=>'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+(x.nm?esc(x.nm)+'<span class="pn">'+esc(x.pen)+'</span>':esc(x.pen)+(x.me?'（あなた）':''))+'</b></span>'+(x.g?'<span class="gr">'+esc(x.g)+'</span>':'')+'<span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>';
+    const info=t=>'<div class="rowi info"><span class="tx"><b>'+t+'</b></span></div>';
+    $('#qzRkMe').innerHTML=me&&me.rk>10?row({...me,me:true}):me?info('あなたは上位10人に入っています'):info(r?'この週は、あなたの順位はありません':'&nbsp;');
     $('#qzRkList').innerHTML=Array.from({length:10},(_,i)=>{const x=top[i];
-      return x?'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+(x.nm?esc(x.nm)+'<span class="pn">'+esc(x.pen)+'</span>':esc(x.pen)+(x.me?'（あなた）':''))+'</b></span>'+(x.g?'<span class="gr">'+esc(x.g)+'</span>':'')+'<span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>'
+      return x?row(x)
         :'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>—</b></span><span class="pt"></span></div>'}).join('');
     qzRankWarm(wg);
   }).catch(()=>{if(QZ.rk!==want||(QZ.rg||'')!==wg)return;body.classList.remove('busy');body.removeAttribute('aria-busy');
     $('#qzRkK').textContent='読み込めませんでした';$('#qzRkBig').innerHTML='<button type="button" class="qz-retry" id="qzRkRe">もう一度</button>';$('#qzRkRe').onclick=()=>qzRankLoad()});
 }
+/* 上との差：10位の外なら10位まで、10位の中なら1つ上まで、1位なら2位との差 */
+function qzGap(me,top){if(!me)return '&nbsp;';const a=Number(me.avg),f=v=>'<b>'+Math.max(0,v).toFixed(1)+'</b>ポイント';
+  if(me.rk>10){const t=top[top.length-1];return t?'10位まで あと '+f(t.avg-a):'&nbsp;'}
+  if(me.rk===1){const s=top.find(x=>Number(x.avg)<a);return s?'2位と '+f(a-s.avg)+'差':'1位です'}
+  const up=top.filter(x=>Number(x.avg)>a).pop();return up?'1つ上（'+up.rk+'位）まで あと '+f(up.avg-a):'&nbsp;'}
 // ほかの科目も先に読んでおく（押した時にすぐ出るように）。1つずつ順番に
 let qzWarmed={};
 function qzRankWarm(wg){if(qzWarmed[wg]||!(window.TP&&TP.rank))return;qzWarmed[wg]=1;

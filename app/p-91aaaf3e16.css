@@ -1212,7 +1212,7 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .mr[data-th="r"]::before{width:340px;height:340px;right:-200px;bottom:-60px;background:none;box-shadow:inset 0 0 0 40px rgba(255,255,255,.07)}
 .mr[data-th="y"]::before{width:220px;height:220px;right:-80px;top:60px;background:rgba(255,255,255,.25)}
 .mr>*{position:relative;z-index:1}
-.lead{font-family:var(--f-disp);font-weight:800;font-size:26px;line-height:1.4;word-break:auto-phrase;letter-spacing:.02em}
+.mr .lead{font-family:var(--f-disp);font-weight:800;font-size:26px;line-height:1.4;word-break:auto-phrase;letter-spacing:.02em}
 .mp .hero>b,.mc-m{font-family:var(--f-big);font-weight:800;letter-spacing:-.04em}
 .mp .hero>b{font-size:104px;line-height:.95}
 .mp .hero>b small{font-family:var(--f-disp);font-size:28px;letter-spacing:0;color:var(--ink2)}
@@ -1600,6 +1600,14 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .psg sup{font-size:10px;font-weight:700;color:var(--accent);margin-left:2px}
 .mlist{margin:0;padding-left:1.3em;font-size:13px;color:var(--ink2)}
 .sent.ko .chunk em{font-style:normal;font-size:11px;color:var(--muted)}
+.tnote{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.pnote{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;background:var(--sunken);border-radius:var(--r-md);padding:12px}
+.pnote svg{width:40px;height:48px;display:block}
+.pnote .pf{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.pnote .pq{stroke:var(--ink2);stroke-width:2.4;stroke-linecap:round}
+.pnote .pa{stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
+.pnote p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.pnote p b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
 .demo2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
 /* ===== シンクの見せ方：丸い台をやめて、白いふちどり＋やわらかい影（どの背景にもなじむ） ===== */

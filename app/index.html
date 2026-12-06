@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-91451ecd55.css">
+<link rel="stylesheet" href="p-91aaaf3e16.css">
 </head>
 <body>
 
@@ -236,7 +236,7 @@
           <p class="pknote">参考書、プリント、過去問、ノート。どの科目でも。スクリーンショットでも大丈夫。</p>
           <input type="file" id="askFile" accept="image/*" capture="environment" hidden>
           <input type="file" id="askLib" accept="image/*" hidden>
-          <div class="demo2"><button class="btn ghost" type="button" id="askDemo">例の英語で試す</button><button class="btn ghost" type="button" id="askDemoM">例の数学で試す</button></div>
+          <div class="demo2" hidden><button class="btn ghost" type="button" id="askDemo">例の英語で試す</button><button class="btn ghost" type="button" id="askDemoM">例の数学で試す</button></div>
           <section class="ncard" id="askHist" aria-label="間違いノート"></section>
           <button type="button" class="habitgo" id="habitGo"></button>
         </div>
@@ -271,17 +271,17 @@
             <section class="tstep"><div class="th"><span class="tn">1</span><b>何の問題？</b></div>
               <div class="seg3" role="radiogroup" aria-label="問題の出し方"><button type="button" class="on" data-ps="photo" role="radio" aria-checked="true">問題を撮る</button><button type="button" data-ps="same" role="radio" aria-checked="false">答案と一緒</button><button type="button" data-ps="type" role="radio" aria-checked="false">入力する</button></div>
               <div id="ps-photo" hidden><p class="pkh" id="tenQLab">問題のページ<small>問題文と、字数・語数の指定が入るように</small></p><div class="pick sm"><label class="pk main" for="tenQFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>撮る</b></label><label class="pk" for="tenQLib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><b>アルバム</b></label></div><input type="file" id="tenQFile" accept="image/*" capture="environment" hidden><input type="file" id="tenQLib" accept="image/*" hidden></div>
-              <p id="ps-same" class="lead" hidden>問題文が答案と同じ写真に写っている時はこちら。答案の写真から、問題文も一緒に読み取ります。問題文と答案が1枚に入るように撮ってください。</p>
+              <div id="ps-same" class="pnote" hidden><svg viewBox="0 0 40 48" aria-hidden="true"><rect x="1" y="1" width="38" height="46" rx="4" class="pf"/><path d="M8 9h24M8 14h18" class="pq"/><path d="M8 24h24M8 29h24M8 34h20M8 39h14" class="pa"/></svg><p><b>問題文と答案を、1枚の写真に</b>次の「自分の答案」で撮った写真から、問題文も一緒に読み取ります。</p></div>
               <div id="ps-type" class="field" hidden><label for="tenProbIn">問題文<small>字数・語数の指定も入れてください</small></label><textarea id="tenProbIn" rows="3" placeholder="例：あなたが大切にしている物について、60語程度の英語で書きなさい。"></textarea></div>
                 <div class="field"><label for="tenKind">答案の種類</label><select id="tenKind"><option>英作文</option><option>和訳</option><option>数学の記述</option><option>国語の記述</option><option>小論文</option></select></div>
             </section>
             <section class="tstep"><div class="th"><span class="tn">2</span><b>自分の答案</b></div>
               <div class="seg3 two" role="radiogroup" aria-label="答案の出し方"><button type="button" class="on" data-as="photo" role="radio" aria-checked="true">写真</button><button type="button" data-as="type" role="radio" aria-checked="false">打つ</button></div>
               <div id="as-photo"><p class="pkh">答案の写真<small>手書きのままで大丈夫。4枚まで</small></p><div class="pick sm"><label class="pk main" for="tenFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>撮る</b></label><label class="pk" for="tenLib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><b>アルバム</b></label></div><input type="file" id="tenFile" accept="image/*" capture="environment" hidden><input type="file" id="tenLib" accept="image/*" multiple hidden><div class="thumbs" id="tenThumbs"></div></div>
-              <div id="as-type" class="field" hidden><label for="tenText">答案を入力<small id="tenCount">0語</small></label><textarea id="tenText" rows="6" placeholder="英作文は、打った方が読み間違いがなく、安く早く返ってきます"></textarea></div>
+              <div id="as-type" class="field" hidden><label for="tenText">答案を入力<small id="tenCount">0語</small></label><textarea id="tenText" rows="6" placeholder="例：I think that students should have a part-time job, because..."></textarea><p class="tnote">打つと手書きの読み間違いが起きないので、赤ペンがぴったり正確になり、返ってくるのも早くなります。</p></div>
             </section>
             <button class="btn" type="button" id="tenNext" disabled>読み取りを確認する</button>
-            <button class="btn ghost" type="button" id="tenDemo">例の答案で試す</button>
+            <button class="btn ghost" type="button" id="tenDemo" hidden>例の答案で試す</button>
             <section class="ncard" id="tenHist" aria-label="これまでの添削"></section>
           </div>
           <div id="tenRead" class="askstage" hidden>

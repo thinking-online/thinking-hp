@@ -3168,10 +3168,11 @@ function fmt(t){return esc(noMd(t)).replace(/\n/g,'<br>')}
 function setChips(a){const c=$('#chips');c.innerHTML='';a.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>send(x);c.appendChild(b)})}
 async function sayLines(lines,mood='normal',scene='type'){showScene(scene);await wait(1100);for(let i=0;i<lines.length;i++){if(i){showScene('type');await wait(500+lines[i].length*12)}hideScene();addMsg('char',fmt(lines[i]),mood)}hideScene()}
 function greet(){const s=stats(),open=tasksOn(TODAY).filter(x=>!done.has(x.key));
+  function hello(){const h=new Date().getHours();return h>=4&&h<10?'おはよう':h<17?'おつかれ':h<23?'こんばんは':'夜おそくまでおつかれ'}
   if(window.TP&&TP.real){const nm=TP.given?TP.given+'、':'';const any=tasksOn(TODAY).length;
-    sayLines(any?[nm+'おつかれ',open.length?'今日の残りは'+open.length+'個。どれからいく？':'今日の分、もう全部終わってる。えらい']:[nm+'おつかれ','勉強のこと、今日のこと、ちょっとした相談でも。なんでも聞いて'],'happy','book');
+    sayLines(any?[nm+hello(),open.length?'今日の残りは'+open.length+'個。どれからいく？':'今日の分、もう全部終わってる。えらい']:[nm+hello(),'勉強のこと、今日のこと、ちょっとした相談でも。なんでも聞いて'],'happy','book');
     setChips(['今日なにからやる？','わからない問題がある','やる気が出ない','自習室の使い方']);return}
-  sayLines(s.need?['ゆうき、おつかれ','今週いま'+s.pct+'%。80%まであと'+s.need+'個で、今日の残りは'+open.length+'個。','どれからいく？']:['おつかれ。今週の80%はもうクリア','日曜の小テスト、英文法と古文法だけ一緒に見とく？'],'happy','book');
+  sayLines(s.need?['ゆうき、'+hello(),'今週いま'+s.pct+'%。80%まであと'+s.need+'個で、今日の残りは'+open.length+'個。','どれからいく？']:[hello()+'。今週の80%はもうクリア','日曜の小テスト、英文法と古文法だけ一緒に見とく？'],'happy','book');
   setChips(['今日なにからやる？','古文法むずい','自習室いつ入ればいい？','つかれた…'])}
 function context(){const s=stats();const open=tasksOn(TODAY).filter(x=>!done.has(x.key)).map(x=>x.s.n+'：'+x.raw).join('\n');
   return 'あなたは「'+bn()+'」。オンライン塾THINKINGの塾生ポータルに住む相棒キャラ。タメ口で、LINEのように短く（1つの吹き出し50字以内、1〜3個、空行区切り）。説教しない。数字で具体的に励ます。問題の答えはすぐ言わずヒントで考えさせる。つらそうなら勉強の話をやめて、てった先生や保護者に話すよう伝える。\n塾のルール：やることリストは週単位。日曜に達成率80%未満だと保護者に連絡がいく。小テストは日曜、80%未満は補講。自習室はZoomで、21:00までに入室、22:00以降に退室すると記録。\n'+bn()+'の役目：保護者に連絡がいく前に、本人が自分で立て直せるよう助ける。\n\n生徒：ゆうき（高3・文系・早稲田志望）。今日は2/10（水）、セット3。\n今週の達成：'+s.dn+'/'+s.total+'（'+s.pct+'%）。保護者への連絡はこれまで'+PARENT_ALERTS.length+'回（9回目で最終警告、10回目で退塾）。脅さず、事実と今日やれることをセットで伝える。連続クリア週：'+WEEK_STREAK+'週（週80%でつながる。クリアで'+(WEEK_STREAK+1)+'週）。80%まであと'+s.need+'個。今のペースだと'+s.proj+'%。\n前回の小テスト：英文法74%、古文法66%（補講対象）、ほかは80%以上。\n今日まだ終わってないやること：\n'+(open||'なし')}

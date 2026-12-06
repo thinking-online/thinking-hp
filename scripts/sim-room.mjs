@@ -23,6 +23,14 @@ export const CASES = [
   ['Boost中に抜けて15分後に戻る', [s('20:55', '21:20'), s('21:35', '22:00')]],
   ['Boost中に21:30で抜けて戻らない', [s('20:55', '21:30')]],
   ['Boost中に3分・4分・5分と何度も抜ける（合計12分）', [s('20:55', '21:10'), s('21:13', '21:25'), s('21:29', '21:40'), s('21:45', '22:00')]],
+  ['Wi-Fiが悪くて1〜2分の切れが6回', [s('20:55', '21:08'), s('21:09', '21:15'), s('21:17', '21:22'), s('21:23', '21:31'), s('21:33', '21:40'), s('21:41', '21:50'), s('21:52', '22:00')]],
+  ['トイレ8分＋飲み物を取りに7分＋電話で6分（合計21分）', [s('20:55', '21:10'), s('21:18', '21:30'), s('21:37', '21:45'), s('21:51', '22:00')]],
+  ['トイレ9分を2回（合計18分）', [s('20:55', '21:15'), s('21:24', '21:40'), s('21:49', '22:00')]],
+  ['スマホからパソコンへ持ちかえ（1分のすき間）', [s('20:55', '21:20'), s('21:21', '22:00')]],
+  ['21:50に抜けて戻らない（10分早い）', [s('20:55', '21:50')]],
+  ['21:56に抜ける（終わり4分前）', [s('20:55', '21:56')]],
+  ['ここ3日に休んだ生徒・20:45に入る', [s('20:45', '22:00')], null, false, [], true],
+  ['ここ3日に休んだ生徒・入らない', [], null, false, [], true],
   ['21:55に抜ける（終わり5分前）', [s('20:55', '21:55')]],
   ['夕方30分だけ、Boostは休み（連絡なし）', [s('17:00', '17:30')]],
   ['休む連絡あり・入らない', [], { kind: 'off' }],
@@ -41,8 +49,8 @@ export const CASES = [
 
 if (import.meta.url === 'file://' + process.argv[1]) {
   let i = 0;
-  for (const [name, sessions, excuse, holiday, unsureAt] of CASES) {
-    const r = simulate({ day: D, sessions, excuse, holiday, unsureAt });
+  for (const [name, sessions, excuse, holiday, unsureAt, atRisk] of CASES) {
+    const r = simulate({ day: D, sessions, excuse, holiday, unsureAt, atRisk });
     console.log(String(++i).padStart(2) + '. ' + name);
     console.log('    Boost：' + r.boost + '　その日：' + r.day + '（' + r.total + '分）' + (r.check ? '・先生が確かめる印' : ''));
     console.log('    LINE：' + (r.messages.length ? r.messages.join(' ／ ') : '送らない'));

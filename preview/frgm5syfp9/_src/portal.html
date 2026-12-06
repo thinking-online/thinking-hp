@@ -1753,6 +1753,22 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .qdone .big .xp b{color:var(--accent)}
 .qnote{font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px;margin:0}
 
+.qz{display:flex;flex-direction:column;gap:10px}
+.qz-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;color:var(--ink2)}
+.qz-head b{font-family:var(--f-num);font-size:15px;color:var(--ink)}
+.qz-list{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.qz-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.qz-row:first-child{border-top:none}
+.qz-row .nm{min-width:0}
+.qz-row .nm b{display:block;font-size:15px;line-height:1.4}
+.qz-row .nm small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.qz-row .nm small .up{color:var(--good);font-weight:700}.qz-row .nm small .dn{color:var(--ink2);font-weight:700}
+.qz-bars{display:flex;align-items:flex-end;gap:3px;height:28px}
+.qz-bars i{display:block;width:5px;border-radius:2px 2px 0 0;background:var(--line)}
+.qz-bars i.last{background:var(--accent)}
+.qz-row .pc{min-width:52px;text-align:right;font-family:var(--f-num);font-size:22px;font-weight:700;line-height:1}
+.qz-row .pc small{font-size:12px;font-weight:600;color:var(--ink2);margin-left:1px}
+.qz-note{font-size:12px;color:var(--muted);line-height:1.6}
 .testempty{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
 .testempty .cav{width:44px}
 .testempty b{display:block;font-size:15px}.testempty p{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
@@ -2043,6 +2059,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         <div class="sec"><span>合格までの道のり</span><span class="rest" id="roadRest"></span></div>
         <section class="road" id="road" aria-label="合格までの道のり"></section>
         <div class="sec"><span>テスト</span></div>
+        <section class="qz" id="quizReal" hidden aria-label="小テストの結果"></section>
         <section class="testempty" id="testEmpty" hidden><span class="cav"></span><div><b>小テストの結果は、ここに出ます</b><p>週末の小テストを受けると、点数・科目別・伸びが、ここにたまっていきます。</p></div></section>
         <div class="seg" id="testSeg" role="tablist" style="grid-template-columns:repeat(3,1fr)"><button class="on" type="button" data-seg="mini" role="tab">小テスト</button><button type="button" data-seg="map" role="tab">攻略マップ</button><button type="button" data-seg="real" role="tab">実力テスト</button></div>
         <div id="segMap" style="display:none;flex-direction:column;gap:16px">
@@ -2715,13 +2732,31 @@ $('#roomBtn').onclick=()=>{room={in:true,since:Date.now()};store.set('room',room
 $('#roomLeave').onclick=()=>{const m=Math.max(1,Math.round((Date.now()-room.since)/60000));room={in:false,last:'1:24'};store.set('room',room);renderRoom();toast('おつかれさま。今日の自習は1時間24分（デモの値）','happy')};
 
 /* ===== tests ===== */
+/* 本番の小テスト：科目ごとに、最新の得点率・最近8回の棒・直近4回の平均（その前の4回との差） */
+const QZ_ORDER=['英単語','英熟語','英文法','古文単語','古文法','現代文読解','数学1A','数学2B','日本史','世界史'];
+function renderQuiz(){const Q=(window.TP&&TP.quiz)||[];if(!Q.length)return false;
+  const by={};Q.forEach(x=>{(by[x.subject]=by[x.subject]||[]).push(x)});
+  Object.values(by).forEach(a=>a.sort((p,q)=>p.day<q.day?-1:1));
+  const lastDay=Q.reduce((a,x)=>x.day>a?x.day:a,'');
+  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x.pct,0)/a.length):null;
+  const subj=Object.keys(by).filter(k=>by[k].some(x=>x.day>=addDaysYmd(lastDay,-90))).sort((a,b)=>(QZ_ORDER.indexOf(a)+99)%99-(QZ_ORDER.indexOf(b)+99)%99);
+  if(!subj.length)return false;
+  $('#quizReal').innerHTML='<div class="qz-head"><span>最新の小テスト</span><b>'+esc(mdj(lastDay))+'</b></div><div class="qz-list">'+subj.map(k=>{
+    const a=by[k],l=a[a.length-1],r8=a.slice(-8),n4=avg(a.slice(-4)),p4=a.length>=8?avg(a.slice(-8,-4)):null,d=p4==null?null:n4-p4;
+    return '<div class="qz-row"><div class="nm"><b>'+esc(k)+'</b><small>直近4回の平均 '+n4+'%'+(d?'　<span class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'')+d+'</span>':'')+'</small></div>'+
+      '<div class="qz-bars" aria-hidden="true">'+r8.map((x,i)=>'<i class="'+(i===r8.length-1?'last':'')+'" style="height:'+Math.max(2,Math.round(x.pct/100*28))+'px"></i>').join('')+'</div>'+
+      '<div class="pc">'+l.pct+'<small>%</small></div></div>'}).join('')+'</div>'+
+    '<p class="qz-note">右の数字は、その科目のいちばん新しい得点率です。棒は最近8回分。</p>';
+  return true}
+function addDaysYmd(ymd,n){const d=new Date(ymd+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const MINI={eitan:92,eijuku:85,eibun:74,gkw:88,kotan:80,kobun:66,nihon:83,sekai:78,chiri:84,seikei:81,su1a:72,su2b:69};
 function renderTest(){
   const real=!!(window.TP&&TP.real);
   // 本番で、まだ小テストの結果がない間は、見本の数字（グラフ・科目別・ランキング）を出さない
   $('#testEmpty').hidden=!real;$('#testSeg').hidden=real;
   $('#recEmpty').hidden=!real;$('#recDemo').hidden=real;if(real)$('#recEmpty .cav').innerHTML=charSVG('happy');
-  if(real){['#segMini','#segMap','#segReal'].forEach(q=>$(q).style.display='none');$('#testEmpty .cav').innerHTML=charSVG('normal');return}
+  if(real){['#segMini','#segMap','#segReal'].forEach(q=>$(q).style.display='none');$('#testEmpty .cav').innerHTML=charSVG('normal');
+    const has=renderQuiz();$('#testEmpty').hidden=has;$('#quizReal').hidden=!has;return}
   const ss=subs().filter(s=>Number.isFinite(MINI[s.k]));const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:NaN;
   $('#miniAvg').innerHTML=Number.isFinite(avg)?avg.toFixed(1)+'<small style="font-size:18px">%</small>':'--';
   $('#scores').innerHTML=ss.map(s=>{const v=MINI[s.k],low=v<80;return '<div class="score'+(low?' low':'')+'"><span>'+esc(s.n)+'</span><div class="bar"><i class="'+(low?'low':'')+'" style="width:'+v+'%"></i><b></b></div><span class="pt">'+v+'</span></div>'}).join('')||'<div class="empty">科目が選ばれていません</div>';
@@ -3234,6 +3269,8 @@ async function savePDF(){const btn=$('#prSave'),msg=$('#prMsg');btn.disabled=tru
 $('#prOpen').onclick=openPrint;$('#prClose').onclick=closePrint;$('#prSave').onclick=savePDF;
 $$('[data-pk]').forEach(b=>b.onclick=()=>{prKind=b.dataset.pk;$$('[data-pk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 $$('[data-pc]').forEach(b=>b.onclick=()=>{prMono=b.dataset.pc==='mono';$$('[data-pc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
+/* 本番：あとから届く記録（THINKINGでの記録・小テストの点数）で、記録の画面だけ描き直す */
+window.__TP_REFRESH=()=>{renderTest();renderMore()};
 function renderAll(){renderRoad();renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
 
 /* ===== シンク chat sheet ===== */

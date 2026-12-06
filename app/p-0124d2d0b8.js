@@ -391,8 +391,10 @@
     Promise.all([
       fetch(SB_URL + '/rest/v1/tasks?select=id&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
         .then(function (r) { var m = /\/(\d+)/.exec(r.headers.get('content-range') || ''); return m ? +m[1] : 0; }).catch(function () { return 0; }),
-      sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&limit=5000').catch(function () { return []; })
+      sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&limit=5000').catch(function () { return []; }),
+      sb('quiz_scores?select=day,subject,pct&student_id=eq.' + view + '&order=day.desc&limit=800').catch(function () { return []; })
     ]).then(function (r) {
+      window.TP.quiz = (r[2] || []).filter(function (x) { return x.pct != null; });
       var min = 0, days = {};
       // 前の仕組みの記録（legacy）は入った時刻だけなので、日数にだけ数える
       r[1].forEach(function (s) { days[jst(s.joined_at)] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) min += m; });

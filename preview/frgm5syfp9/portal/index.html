@@ -267,6 +267,7 @@ a{text-underline-offset:.25em}
 button.x{border:none;background:var(--sunken);width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1.2;color:var(--ink2)}
 .sheet .grab{display:block;border:none;padding:0;cursor:pointer;width:56px;height:6px;border-radius:3px;background:var(--line);margin:8px auto 4px;outline-offset:8px}
 .log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0;position:relative}
+.dsep{align-self:center;margin:8px 0 0;padding:2px 12px;border-radius:10px;background:var(--sunken);font-size:12px;font-weight:600;color:var(--muted)}.dsep.old{background:none;font-weight:500}
 .msg{display:flex;align-items:flex-end;gap:8px}
 .msg.me{justify-content:flex-end}
 .msg .mini{width:28px;height:28px;flex:none}
@@ -3122,7 +3123,7 @@ function renderAll(){renderHome();setTimeout(()=>{firstPaint=false},0);renderTod
 /* ===== シンク chat sheet ===== */
 const log=$('#log');let lastFrom=null,sceneEl=null,sceneFrom=null,sample=null,busy=false,ctl=null,greeted=false;const turns=store.get('turns',[]);
 let sheetT;
-function openChat(){clearTimeout(sheetT);const sh=$('#sheet');sh.hidden=false;void sh.offsetWidth;sh.classList.add('on');$('#scrim').classList.add('on');if(!greeted){greeted=true;greet()}setTimeout(()=>$('#msg').focus({preventScroll:true}),300)}
+function openChat(){clearTimeout(sheetT);const sh=$('#sheet');sh.hidden=false;void sh.offsetWidth;sh.classList.add('on');$('#scrim').classList.add('on');if(!greeted){greeted=true;if(window.TP&&TP.real&&TP.loadChat)pastChat().then(fresh=>{if(fresh)greet()});else greet()}setTimeout(()=>$('#msg').focus({preventScroll:true}),300)}
 function closeChat(){const sh=$('#sheet');sh.classList.remove('on');$('#scrim').classList.remove('on');clearTimeout(sheetT);sheetT=setTimeout(()=>{if(!sh.classList.contains('on'))sh.hidden=true},340)}
 $('#grabClose').onclick=closeChat;
 $$('[data-chat]').forEach(b=>b.onclick=openChat);$('#scrim').onclick=closeChat;$('#closeSheet').onclick=closeChat;
@@ -3132,14 +3133,26 @@ const nowT=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()
 const REACT_RULES=[[/終わ|おわ|できた|解けた|入った|合格|上がった/,'👏'],[/疲|つかれ|しんど|眠|ねむ|だる/,'🫶'],[/むず|わから|分から|なんで|どう|[?？]/,'🤔'],[/やる|頑張|がんば|いける|今日/,'🔥'],[/笑|w{2,}|草|おもろ/,'😂'],[/ありがと|感謝|たすか/,'❤️']];
 function reactTo(b,t){const r=REACT_RULES.find(([re])=>re.test(t));const em=r?r[1]:['👍','👀','🙌'][t.length%3];b.parentElement.querySelector('.reacts').insertAdjacentHTML('beforeend','<span class="react by-shink"><span class="cav" aria-hidden="true">'+charSVG('happy')+'</span>'+em+'</span>')}
 let moodT;function moodTo(m){if(!m||m==='normal')return;paintChars(m);$$('.avbtn.cav,#sheetAv').forEach(e=>{e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')});clearTimeout(moodT);moodT=setTimeout(()=>paintChars('normal'),4000)}
-function addMsg(from,html,mood){if(from==='char')moodTo(mood);
+function addMsg(from,html,mood,at){if(from==='char'&&!at)moodTo(mood);
   const r=document.createElement('div');r.className='msg '+from;
   const st=document.createElement('div');st.className='st';
   const b=document.createElement('div');b.className='bub';b.tabIndex=0;b.innerHTML=html;st.appendChild(b);
-  st.insertAdjacentHTML('beforeend','<div class="reacts"></div><div class="meta">'+nowT()+'</div>');
+  st.insertAdjacentHTML('beforeend','<div class="reacts"></div><div class="meta">'+(at||nowT())+'</div>');
   if(from==='char'){const a=document.createElement('div');a.className='mini cav'+(lastFrom==='char'?' ghost':'');a.innerHTML=charSVG(mood||'normal');r.appendChild(a);r.appendChild(st);reactable(b)}else r.appendChild(st);
   log.appendChild(r);lastFrom=from;log.scrollTop=log.scrollHeight;return b;
 }
+/* 本番：前の会話（14日分）をデータベースから読んで並べる。ログインし直しても消えない。
+   戻り値：あいさつを出すか（最後の会話から3時間以上たっていれば出す） */
+async function pastChat(){let rows=[];try{rows=await TP.loadChat()}catch(e){return true}
+  if(!rows.length)return true;rows=rows.slice().reverse();
+  const W='日月火水木金土',dk=t=>{const d=new Date(Date.parse(t)+9*3600e3);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+W[d.getUTCDay()]+'）'},hm=t=>{const d=new Date(Date.parse(t)+9*3600e3);return d.getUTCHours()+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+  const top=document.createElement('p');top.className='dsep old';top.textContent='この14日の会話';log.appendChild(top);
+  let day='';rows.forEach(m=>{const k=dk(m.created_at);if(k!==day){day=k;const d=document.createElement('p');d.className='dsep';d.textContent=k;log.appendChild(d);lastFrom=null}
+    if(m.role==='student')addMsg('me',fmt(m.content),null,hm(m.created_at));
+    else m.content.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>addMsg('char',fmt(x),'normal',hm(m.created_at)))});
+  if(!turns.length){rows.slice(-10).forEach(m=>turns.push({role:m.role==='student'?'user':'assistant',content:m.content}));while(turns.length&&turns[0].role!=='user')turns.shift()}
+  const now=document.createElement('p');now.className='dsep';now.textContent='今日';if(day!==dk(new Date().toISOString()))log.appendChild(now);
+  log.scrollTop=log.scrollHeight;return Date.now()-Date.parse(rows[rows.length-1].created_at)>3*3600e3}
 function showScene(k){hideScene();sceneFrom=lastFrom;const[c,svg]=SCENES[k];sceneEl=document.createElement('div');sceneEl.className='scene';sceneEl.innerHTML='<div class="mini" style="width:28px"></div><div class="boxs">'+svg+'<div class="cap">'+c+'</div></div>';log.appendChild(sceneEl);lastFrom=null;log.scrollTop=log.scrollHeight;const s=$('#status');s.className='status busy';s.lastElementChild.textContent=k==='type'?'入力中…':k==='think'?'考え中…':'記録を見てる…'}
 function hideScene(){if(sceneEl){sceneEl.remove();sceneEl=null;lastFrom=sceneFrom}const s=$('#status');s.className='status';s.lastElementChild.textContent='オンライン'}
 let picker=null;

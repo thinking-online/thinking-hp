@@ -27,7 +27,7 @@ const DEMO = ['80%はもうクリア', '日曜の小テスト、英文法', 'ゆ
   await p.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f1', role: 'student', name: '見本 太郎', code: 'T0001', grade: '高3' } } }));
   await p.route('**/.netlify/functions/portal-api', r => r.fulfill({ json: {} }));
   globalThis.AIREQ=[];await p.route('**/.netlify/functions/ai', r => { const b=JSON.parse(r.request().postData()); AIREQ.push(b); return b.kind==='json' ? r.fulfill({ json: { json: { ok: 1 } } }) : r.fulfill({ contentType: 'text/plain', body: 'おはよ！\n\n今日もいこう' }); });
-  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : [] }));
+  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
   await p.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
   await p.goto('https://thinking-online.com/app/');
   await p.waitForSelector('#tpStage:not([hidden])'); await p.waitForTimeout(500);
@@ -45,6 +45,7 @@ const DEMO = ['80%はもうクリア', '日曜の小テスト、英文法', 'ゆ
   await p.fill('#msg', 'おはよう'); await p.press('#msg', 'Enter'); await p.waitForTimeout(1500);
   const said = await p.evaluate(() => document.querySelector('#log').innerText);
   for (const w of DEMO) if (said.includes(w)) bad.push('シンク：「' + w + '」');
+  if (!said.includes('古文単語おわった') || !said.includes('この14日の会話')) bad.push('シンク：前の会話が出ていない');
   if (!AIREQ.some(x => x.kind === 'chat') || !said.includes('今日もいこう')) bad.push('シンク：AI の口につながっていない ' + JSON.stringify(AIREQ).slice(0, 200) + ' / ' + said.slice(-80));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   // 聞く：写真の問題を AI に送れるか

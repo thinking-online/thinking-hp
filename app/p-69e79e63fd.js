@@ -288,6 +288,8 @@
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
+        // シンクとの前の会話（14日分）。チャットを開いた時にだけ読む（ふだんは軽いまま）
+        window.TP.loadChat = function () { return sb('chat_messages?select=role,content,created_at&student_id=eq.' + view + '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 14 * 86400e3).toISOString()) + '&order=created_at.desc&limit=60'); };
         $('#gate').hidden = true; $('#tpStage').hidden = false;
         // 画面の文字に残っている見本の名前を、本人の名前にする
         var tw = document.createTreeWalker($('#tpStage'), NodeFilter.SHOW_TEXT), nd;

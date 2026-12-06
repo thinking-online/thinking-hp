@@ -1049,7 +1049,12 @@ button { font: inherit; color: inherit; }
   font: 700 clamp(36px, 7vw, 52px)/1.1 var(--serif);
 }
 .plan__price .now small { font-size: .4em; margin-left: 4px; }
-.plan__price .tax { display: block; margin-top: 4px; color: var(--ink-mute); font-size: 12px; }
+.plan__price .tax { display: block; margin-top: 4px; color: var(--gold-bright); font-size: 13px; font-weight: 700; }
+.plan__gap {
+  margin: 0 0 14px;
+  color: var(--ink-dim);
+  font: 700 13.5px/1.7 var(--mincho);
+}
 .plan__limit {
   display: inline-block; margin: 12px 0 18px; padding: 6px 12px;
   border: 1px solid var(--crimson);

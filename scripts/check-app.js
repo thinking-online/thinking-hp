@@ -231,6 +231,20 @@ const LOOKS = (root) => {
         }
       }
       await q.click('#rkX'); await q.waitForTimeout(300);
+      // 継続の記録（見本の生徒は演出のボタンも）
+      await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(200);
+      await q.click('#stkHome'); await q.waitForTimeout(400);
+      for (const m of await q.evaluate(LOOKS, '#stk')) bad.push('継続の記録（' + w + 'px）：' + m);
+      if (!(await q.$('#skDemo1'))) bad.push('継続の記録：見本の生徒に演出のボタンがない');
+      else if (w === 390) {
+        await q.click('#skDemo1'); await q.waitForTimeout(3200);
+        const cel = await q.evaluate(() => [!document.querySelector('#stkC').hidden, document.querySelector('#stkT1').innerText]);
+        if (!cel[0] || !cel[1]) bad.push('継続の記録：80%クリアの演出が出ない ' + cel.join());
+        if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-cele.png') });
+        await q.click('#stkGo'); await q.waitForTimeout(400);
+      }
+      if (process.env.SHOT) { await q.evaluate(() => document.querySelector('#stkBody').scrollTop = 300); await q.waitForTimeout(100); await q.screenshot({ path: process.env.SHOT.replace('.png', '-stk' + w + '.png') }); }
+      await q.click('#stkX'); await q.waitForTimeout(300);
     }
     await q.setViewportSize({ width: 390, height: 844 });
     await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(200);

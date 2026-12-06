@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-2fa8313417.css">
+<link rel="stylesheet" href="p-ead4292db3.css">
 </head>
 <body>
 
@@ -238,9 +238,9 @@
             <label class="pk main" for="askFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>カメラで撮る</b></label>
             <label class="pk" for="askLib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg><b>アルバムから選ぶ</b></label>
           </div>
-          <p class="pknote">参考書、プリント、過去問、ノート。どの科目でも。スクリーンショットでも大丈夫。</p>
+          <p class="pknote">参考書、プリント、過去問、ノート。どの科目でも。スクリーンショットでも大丈夫。問題が2ページにまたがる時は、アルバムからまとめて選べます。</p>
           <input type="file" id="askFile" accept="image/*" capture="environment" hidden>
-          <input type="file" id="askLib" accept="image/*" hidden>
+          <input type="file" id="askLib" accept="image/*" multiple hidden>
           <div class="demo2" hidden><button class="btn ghost" type="button" id="askDemo">例の英語で試す</button><button class="btn ghost" type="button" id="askDemoM">例の数学で試す</button></div>
           <section class="ncard" id="askHist" aria-label="間違いノート"></section>
           <button type="button" class="habitgo" id="habitGo"></button>
@@ -250,6 +250,11 @@
           <p class="lead">四すみの丸を動かして、聞きたい問題だけを囲んでください。<small>写っている問題が1つなら、そのままで大丈夫です。</small></p>
           <div class="cropbox" id="cropBox"><img id="cropImg" alt="撮った問題"><div class="sel" id="cropSel" hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
           <button type="button" class="cropall" id="cropAll">写真全体にもどす</button>
+          <section class="morep" id="moreP" aria-label="続きの写真">
+            <div class="kh"><b>続きの写真</b><small>問題が次のページに続く時や、図・表が別の時に。3枚まで</small></div>
+            <div class="mstrip" id="mStrip"></div>
+            <input type="file" id="moreFile" accept="image/*" capture="environment" hidden><input type="file" id="moreLib" accept="image/*" multiple hidden>
+          </section>
           <div class="field"><label for="askNote">どこが分からない？<small>空でもOK</small></label><textarea id="askNote" placeholder="例：なんで which じゃないのか分からない"></textarea></div>
           <section class="keybox" id="keyBox">
             <div class="kh"><b>手元の答え</b><small>あれば。参考書・問題集・過去問の解答や解説ページ</small></div>
@@ -454,7 +459,7 @@
   </div>
 </div>
 
-<script src="p-ca95ec407e.js" defer></script>
+<script src="p-663d9b3f0a.js" defer></script>
 <script src="p-a54348b6dc.js" defer></script>
 </body>
 </html>

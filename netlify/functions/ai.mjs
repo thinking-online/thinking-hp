@@ -20,7 +20,7 @@ import { db } from '../lib/db.mjs';
 
 const MODEL = 'claude-opus-5-5';
 const DAILY_LIMIT = 60;           // 1人1日（日本時間）あたりの回数
-const MAX_IMAGES = 4;
+const MAX_IMAGES = 6;  // 囲んだ問題＋続きの写真3枚＋手元の答え
 const MAX_IMAGE_B64 = 7_000_000;  // 1枚あたり（base64 の文字数）
 const IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 

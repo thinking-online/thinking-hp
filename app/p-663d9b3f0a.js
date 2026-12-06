@@ -1104,12 +1104,24 @@ function demoSheet(){
 }
 async function loadImage(blob){askBlob=blob;if(askURL)URL.revokeObjectURL(askURL);askURL=URL.createObjectURL(blob);const im=$('#cropImg');im.onload=()=>{if(!askRect){askRect=Object.assign({},CROP_ALL);drawSel()}};im.src=askURL;askRect=null;$('#cropSel').hidden=true;stage('Crop')}
 const CROP_ALL={x:.05,y:.04,w:.9,h:.92};
-$('#askFile').onchange=$('#askLib').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)loadImage(f);e.target.value=''};
+$('#askFile').onchange=$('#askLib').onchange=e=>{const fs=[...(e.target.files||[])];if(fs[0]){moreReset();loadImage(fs[0]);fs.slice(1).forEach(moreAdd)}e.target.value=''};
+/* 続きの写真（1枚目の続きのページ・図・表）。囲まずにそのまま送る */
+let askMore=[];const MORE_MAX=3;
+function moreAdd(f){if(askMore.length>=MORE_MAX){toast('続きの写真は'+MORE_MAX+'枚までです','think');return}askMore.push({f,u:URL.createObjectURL(f)});moreRender()}
+function moreReset(){askMore.forEach(m=>URL.revokeObjectURL(m.u));askMore=[];moreRender()}
+function moreRender(){const el=$('#mStrip');if(!el)return;
+  el.innerHTML=askMore.map((m,i)=>'<div class="mt"><img src="'+m.u+'" alt="続きの写真'+(i+2)+'枚目"><span>'+(i+2)+'枚目</span><button type="button" data-mrm="'+i+'" aria-label="'+(i+2)+'枚目を外す"></button></div>').join('')+
+    (askMore.length<MORE_MAX?'<label class="madd" for="moreLib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>アルバム</label><label class="madd" for="moreFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>撮る</label>':'');
+  $$('#mStrip [data-mrm]').forEach(b=>b.onclick=()=>{const m=askMore.splice(+b.dataset.mrm,1)[0];if(m)URL.revokeObjectURL(m.u);moreRender()})}
+$('#moreFile').onchange=$('#moreLib').onchange=e=>{[...(e.target.files||[])].forEach(moreAdd);e.target.value=''};
+const moreBlobs=()=>askMore.map(m=>m.f);
+const morePrompt=()=>askMore.length?'\n\n【続きの写真】2枚目'+(askMore.length>1?'〜'+(askMore.length+1)+'枚目':'')+'は、1枚目と同じ問題の続き（次のページ・図・表など）。1枚目と合わせて1つの問題として読む。':'';
+moreRender();
 let askDemoKind='en';
 async function mathSheet(){const c=document.createElement('canvas');c.width=900;c.height=260;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,260);g.fillStyle='#111';g.font='bold 26px sans-serif';g.fillText('問1',40,70);g.font='28px serif';g.fillText('関数  y = x² − 4x + 3  (0 ≦ x ≦ 3)  の',40,130);g.fillText('最大値と最小値を求めよ。',40,180);return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
 $('#askDemoM').onclick=async()=>{askDemoKind='math';await loadImage(await mathSheet());setTimeout(()=>{askRect={x:.02,y:.1,w:.96,h:.8};drawSel()},60)};
 $('#askDemo').onclick=async()=>{askDemoKind='en';await loadImage(await demoSheet());/* 問3 を囲んだ状態から始める */setTimeout(()=>{const b=$('#cropBox').getBoundingClientRect();askRect={x:.02,y:.5,w:.9,h:.25};drawSel()},60)};
-$('#askBack').onclick=()=>{keyReset();stage('In')};
+$('#askBack').onclick=()=>{keyReset();moreReset();stage('In')};
 function drawSel(){const s=$('#cropSel');if(!askRect){s.hidden=true;return}s.hidden=false;s.style.left=askRect.x*100+'%';s.style.top=askRect.y*100+'%';s.style.width=askRect.w*100+'%';s.style.height=askRect.h*100+'%'}
 (function(){const box=$('#cropBox');let drag=null;const MIN=.08;
   const pt=e=>{const b=box.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),y:Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))}};
@@ -1141,7 +1153,7 @@ const norm=t=>String(t||'').replace(/[\s①-⑳()（）.。、,「」]/g,'').toL
 async function verifyAI(d){
   const list=(d.checks||[]).map(c=>({m:c.method,r:c.result,d:c.detail}));
   try{
-    const v=await sample.json('画像の問題を、説明を書かずに自分で解いて、答えだけを返す。JSONで：{"answer":"答え","how":"どう確かめたか20字以内"}',{images:[await cropBlob()],modelTier:'quick',cache:false});
+    const v=await sample.json('画像の問題を、説明を書かずに自分で解いて、答えだけを返す。JSONで：{"answer":"答え","how":"どう確かめたか20字以内"}'+morePrompt(),{images:[await cropBlob(),...moreBlobs()],modelTier:'quick',cache:false});
     const a=norm(v.answer),b=norm(d.answer),same=!!a&&(a===b||b.includes(a)||a.includes(b));
     d._alt=v.answer;list.unshift({m:'別のモデルで解き直し',r:same?'一致':'不一致',d:'答え：'+v.answer+(v.how?'（'+v.how+'）':'')});
     if(!same)d.confidence='low';
@@ -1152,7 +1164,7 @@ async function verifyAI(d){
 /* 検算で答えが割れた時だけ：一番賢いモデルでじっくり解き直して、多数決で決める */
 async function tieBreak(d){
   try{
-    const t=await sample.json('画像の問題を、時間をかけて慎重に解く。途中で2通りの方法で確かめる。最後に答えだけをJSONで：{"answer":"答え"}',{images:[await cropBlob()],modelTier:'complex',effort:'high',cache:false});
+    const t=await sample.json('画像の問題を、時間をかけて慎重に解く。途中で2通りの方法で確かめる。最後に答えだけをJSONで：{"answer":"答え"}'+morePrompt(),{images:[await cropBlob(),...moreBlobs()],modelTier:'complex',effort:'high',cache:false});
     const a=norm(t.answer),main=norm(d.answer),alt=norm(d._alt),eq=(x,y)=>!!x&&!!y&&(x===y||x.includes(y)||y.includes(x));
     if(eq(a,main)){d.confidence='high';return d}
     if(eq(a,alt)){const r=await askAI('検算の結果、正しい答えは「'+d._alt+'」だと確認できた。この答えになるように、解説を最初から作り直して。');r.confidence='high';return r}
@@ -1173,12 +1185,12 @@ $('#keyFile').onchange=$('#keyLib').onchange=e=>{const f=e.target.files&&e.targe
 function keyReset(){askKey=null;if(askKeyURL)URL.revokeObjectURL(askKeyURL);askKeyURL='';$('#keyText').value='';keyRender()}
 const hasKey=()=>!!(askKey||$('#keyText').value.trim());
 function keyPrompt(){const t=$('#keyText').value.trim();if(!askKey&&!t)return '';
-  return '\n\n【手元の正式な解答】'+(t?'生徒が入力した答え：「'+t+'」。':'')+(askKey?'2枚目の画像は、生徒の参考書・問題集の解答（と解説）のページ。':'')+'これを正しい答えとして扱い、絶対に否定しない。自分の解き方がこの答えと合わない時は、自分の解き方を見直して、この答えにたどり着く正しい道すじで説明する。解答ページに解説がある時は、その解説の流れを生かしながら、省かれている理由や途中の式を補って、もっと分かりやすくする。checks には、この解答と照らし合わせた結果も書く。';}
+  return '\n\n【手元の正式な解答】'+(t?'生徒が入力した答え：「'+t+'」。':'')+(askKey?'最後の画像は、生徒の参考書・問題集の解答（と解説）のページ。':'')+'これを正しい答えとして扱い、絶対に否定しない。自分の解き方がこの答えと合わない時は、自分の解き方を見直して、この答えにたどり着く正しい道すじで説明する。解答ページに解説がある時は、その解説の流れを生かしながら、省かれている理由や途中の式を補って、もっと分かりやすくする。checks には、この解答と照らし合わせた結果も書く。';}
 async function askAI(extra){
   const blob=await cropBlob();askCtl=new AbortController();
   const note=$('#askNote').value.trim();
   const prompt=ASK_RULES.replace('__STU__',(window.TP&&TP.real)?'生徒のことは、別に渡す「この生徒のこと」を使う。':'生徒：'+TP.given+'（高3・文系・早稲田志望）。英文法は関係詞まで進んでいて、前置詞＋関係詞が弱い。今週はセット3「分詞・関係詞」。').replace(/シンク/g,bn())+(note?'\n\n生徒のひとこと：'+note:'')+keyPrompt()+(extra?'\n\n'+extra:'');
-  return sample.json(prompt,{images:askKey?[blob,askKey]:[blob],signal:askCtl.signal,modelTier:'complex',effort:'high'});
+  return sample.json(prompt+morePrompt(),{images:[blob,...moreBlobs(),...(askKey?[askKey]:[])],signal:askCtl.signal,modelTier:'complex',effort:'high'});
 }
 /* AIが使えない時の、デモ用の解説（問2・問3） */
 const DEMO={
@@ -1314,18 +1326,19 @@ function renderAnswer(full,fromHist){
     if(done&&d.summary&&d.summary.rule)h+='<section class="sumcard"><small>これだけ覚える</small><b>'+fmtM(d.summary.rule)+'</b>'+((d.summary.tips||[]).length?'<ol>'+d.summary.tips.map(t=>'<li>'+fmtM(t)+'</li>').join('')+'</ol>':'')+'</section>';
     if(fromHist)h+='<div class="histbar"><span>'+esc(curHist.when)+' の解説（保存したもの）</span><button class="btn ghost" type="button" data-fb="retry">答えをかくして、もう一度解く</button></div>';
     if(!(fromHist||stepI>=((d.steps||[]).length-1))){}else if(d.check&&d.check.q)h+='<section class="check"><b>確認の1問</b><p style="font-size:15px">'+fmtM(d.check.q)+'</p><div class="opts">'+(d.check.choices||[]).map((c,i)=>'<button type="button" data-ck="'+i+'">'+fmtM(c)+'</button>').join('')+'</div><p class="res" id="ckRes" hidden></p></section>';
-    h+='<div class="fbrow"><button class="btn ghost" type="button" data-fb="easy">もっとかんたんに</button><button class="btn ghost" type="button" data-fb="sim">似た問題を出して</button><button class="btn ghost" type="button" data-fb="other">別の解き方で</button><button class="btn" type="button" data-fb="ok">分かった</button></div>';
+    h+='<div class="fbrow"><button class="btn ghost" type="button" data-fb="easy">もっとかんたんに</button><button class="btn" type="button" data-fb="ok">分かった</button></div><button type="button" class="fbmore" id="fbMore" aria-expanded="false">ほかの頼み方</button><div class="fbrow" id="fbMoreRow" hidden><button class="btn ghost" type="button" data-fb="sim">似た問題を出して</button><button class="btn ghost" type="button" data-fb="other">別の解き方で</button></div>';
     h+='<p class="saved">この質問は「'+esc(d.unit||'')+'」として記録しました。攻略マップと、くせの分析に反映されます。</p>';
   }
   $('#askOut').innerHTML=h;stage('Out');typesetIn($('#askOut'));
   const ns=$('#nextStep');if(ns)ns.onclick=()=>{stepI++;renderAnswer(true,fromHist);const c=$('#askOut .steps2 li.cur')||$('#askOut .steps2 li:last-child');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})};
   const as=$('#allSteps');if(as)as.onclick=()=>{stepI=99;renderAnswer(true,fromHist)};
-  $('#newQ').onclick=()=>{curHist=null;fromNote=false;keyReset();stage('In')};
+  $('#newQ').onclick=()=>{curHist=null;fromNote=false;keyReset();moreReset();stage('In')};
   {const bn=$('#backNote');if(bn)bn.onclick=()=>backToNote()}
   const nx=$('#nextHint');if(nx)nx.onclick=()=>{askHintI++;renderAnswer(false)};
   const sa=$('#showAll');if(sa)sa.onclick=()=>{stepI=0;renderAnswer(true)};
   $$('#askOut [data-ck]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ck,ok=i===d.check.correct;$$('#askOut [data-ck]').forEach(x=>x.classList.remove('ok','ng'));b.classList.add(ok?'ok':'ng');const r=$('#ckRes');r.hidden=false;r.innerHTML=(ok?'正解。':'おしい。')+fmtM(d.check.why);typesetIn(r);if(curHist&&curHist.type==='q'){curHist.res=ok?'確認問題も正解':'確認問題を間違えた';curHist.status=ok?'done':'yet';saveHist();renderHist()}});
   $$('#askOut [data-fb]').forEach(b=>b.onclick=()=>feedback(b.dataset.fb));
+  {const fm=$('#fbMore');if(fm)fm.onclick=()=>{const r=$('#fbMoreRow');r.hidden=!r.hidden;fm.setAttribute('aria-expanded',String(!r.hidden));fm.textContent=r.hidden?'ほかの頼み方':'閉じる'}}
   $$('#askOut [data-say]').forEach(b=>b.onclick=()=>{if(ttsA)ttsA.speak(b.dataset.say,{language:'en'}).catch(()=>{})});
 }
 async function feedback(k){

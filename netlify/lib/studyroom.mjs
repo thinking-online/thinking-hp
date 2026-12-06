@@ -9,6 +9,7 @@
  *   4. 在籍している生徒と会議の登録をそろえる（入塾した人は登録して専用リンクを保存、退塾した人は外す）
  *
  * スイッチ：settings の zoom.enabled が true の時だけ動く。切り替えの日まではオフ。
+ *         zoom.only（番号の並び）があると、その生徒だけを登録する（試し用。外すと在籍の全員）
  * 何回動いても同じ結果になるように作ってある（途中で止まっても、次の見回りで続きをやる）。
  */
 import * as Z from './zoom.mjs';
@@ -74,7 +75,9 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
   }
 
   // 4. 登録をそろえる
-  const students = await db('students?select=person_id,code,people!students_person_id_fkey(name)&status=eq.enrolled&order=code');
+  //    zoom.only に番号の並び（例 ["T0001"]）があれば、その生徒だけ登録する（切り替え前の試し用）
+  let students = await db('students?select=person_id,code,people!students_person_id_fkey(name)&status=eq.enrolled&order=code');
+  if (Array.isArray(cfg.only)) students = students.filter(s => cfg.only.includes(s.code));
   const enrolled = new Map(students.map(s => [s.person_id, s]));
   for (const room of rooms) {
     const links = await db('zoom_links?select=student_id,registrant_id&meeting_id=eq.' + room.meeting_id);

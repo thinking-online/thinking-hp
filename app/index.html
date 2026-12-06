@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-e8f1ba77bb.css">
+<link rel="stylesheet" href="p-f58bff0abd.css">
 </head>
 <body>
 
@@ -256,10 +256,10 @@
             <input type="file" id="keyFile" accept="image/*" capture="environment" hidden><input type="file" id="keyLib" accept="image/*" hidden>
             <div class="kthumb" id="keyThumb" hidden></div>
             <input id="keyText" class="tin" placeholder="または答えだけ入力（例：②、x=3）" autocomplete="off" aria-label="答えを入力">
-            <p class="khint">答えがあると、シンクはその答えを正しいものとして、そこにたどり着く解き方を説明します。解答の解説が分かりにくい時も、写真を送ればかみくだきます。</p>
+            <p class="khint">答えがあると、<span class="bn">シンク</span>はその答えを正しいものとして、そこにたどり着く解き方を説明します。解答の解説が分かりにくい時も、写真を送ればかみくだきます。</p>
           </section>
           <div class="seg2" role="radiogroup" aria-label="解説の出し方"><button type="button" class="on" data-mode="hint" role="radio" aria-checked="true">ヒントから</button><button type="button" data-mode="full" role="radio" aria-checked="false">最初から全部</button></div>
-          <button class="btn" type="button" id="askGo">この部分をシンクに聞く</button>
+          <button class="btn" type="button" id="askGo">この部分を<span class="bn">シンク</span>に聞く</button>
           <button class="btn ghost" type="button" id="askBack">撮り直す</button>
         </div>
 
@@ -291,7 +291,7 @@
           </div>
           <div id="tenRead" class="askstage" hidden>
             <section class="tstep"><div class="th"><span class="tn">3</span><b>読み取りの確認</b></div>
-              <p class="lead">シンクはこう読み取りました。違う所があれば直してから、添削に進んでください。手書きの読み間違いで、書いていないミスを指摘しないためです。</p>
+              <p class="lead"><span class="bn">シンク</span>はこう読み取りました。違う所があれば直してから、添削に進んでください。手書きの読み間違いで、書いていないミスを指摘しないためです。</p>
               <div class="field"><label for="tenProb">問題</label><textarea id="tenProb" rows="2"></textarea></div>
               <div class="field"><label for="tenTrans">答案</label><textarea id="tenTrans" rows="6"></textarea></div>
               <p class="saved" id="tenKey"></p>
@@ -319,13 +319,14 @@
         <div id="moreMain" style="display:flex;flex-direction:column;gap:16px">
           <section class="legacy">
             <div class="k">THINKINGでの記録・98日目</div>
-            <div class="grid"><div><b id="lgTasks">486</b><small>チェックした課題</small></div><div><b>58h</b><small>自習室</small></div><div><b>312</b><small>シンクの記憶</small></div></div>
-            <p>ここにある記録とシンクの記憶は、THINKINGを続けている限りずっと使えます。続けるほど、シンクはゆうきのことを分かっていきます。</p>
+            <div class="grid"><div><b id="lgTasks">486</b><small>チェックした課題</small></div><div><b>58h</b><small>自習室</small></div><div><b>312</b><small><span class="bn">シンク</span>の記憶</small></div></div>
+            <p>ここにある記録と<span class="bn">シンク</span>の記憶は、THINKINGを続けている限りずっと使えます。続けるほど、<span class="bn">シンク</span>はゆうきのことを分かっていきます。</p>
           </section>
           <div class="group">
-            <button class="rowi" type="button" data-sub="tori"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="tx"><b>トリセツ</b><small>第3版・2/1更新・シンクが毎月書き直す</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="tori"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="tx"><b>トリセツ</b><small>第3版・2/1更新・<span class="bn">シンク</span>が毎月書き直す</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="buddy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 3.1 8 7s-3.6 7-8 7c-.9 0-1.8-.1-2.6-.4L5 18.5l1.2-3.6C4.8 13.6 4 11.9 4 10c0-3.9 3.6-7 8-7z"/><path d="M9 10h.01M15 10h.01"/></svg></span><span class="tx"><b>相棒の名前</b><small id="bnSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="subj"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="tx"><b>受講科目</b><small id="subjSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="rowi" type="button" data-sub="line"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span><span class="tx"><b>LINE通知</b><small>シンクから自動で届く・保護者への週報</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" data-sub="line"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span><span class="tx"><b>LINE通知</b><small><span class="bn">シンク</span>から自動で届く・保護者への週報</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
         </div>
         <div id="sub-tori" hidden style="display:flex;flex-direction:column;gap:16px">
@@ -342,15 +343,21 @@
         <div id="sub-ask" hidden style="display:flex;flex-direction:column;gap:16px">
           <button class="back" type="button" data-backsub>‹ その他</button>
           <section class="card" style="display:flex;flex-direction:column;gap:16px">
-            <div><b style="font-size:17px">先生に質問する</b><p style="font-size:13px;color:var(--ink2);margin-top:4px">3つを埋めると送れます。送る前にシンクが添削できます。</p></div>
+            <div><b style="font-size:17px">先生に質問する</b><p style="font-size:13px;color:var(--ink2);margin-top:4px">3つを埋めると送れます。送る前に<span class="bn">シンク</span>が添削できます。</p></div>
             <div class="field"><label for="q1"><span class="n">1</span>聞きたいことの結論<small>一文で</small></label><textarea id="q1" placeholder="例：長文の最後の設問で毎回落とすのを直したい"></textarea></div>
             <div class="field"><label for="q2"><span class="n">2</span>何に悩んでいるのか<small>具体的に</small></label><textarea id="q2" placeholder="例：最後の段落になると焦って読み飛ばしてしまう"></textarea></div>
             <div class="field"><label for="q3"><span class="n">3</span>自分はどうした方がいいと考えているか</label><textarea id="q3" placeholder="例：設問を先に読んでおけばいいのかなと思っている"></textarea></div>
             <div class="fb" id="askFb" hidden><span class="cav" id="fbAv"></span><span id="fbText"></span></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" type="button" id="askCheck">シンクに見てもらう</button><button class="btn" type="button" id="askSend" disabled>先生に送る</button></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" type="button" id="askCheck"><span class="bn">シンク</span>に見てもらう</button><button class="btn" type="button" id="askSend" disabled>先生に送る</button></div>
           </section>
           <div class="sec"><span>送った質問</span></div>
           <div class="group" id="asked"><div class="rowi"><span class="tx"><b>前置詞＋関係詞の見分け方</b><small>2/3 送信・てった先生が回答済み</small></span><span class="pill good">回答あり</span></div></div>
+        </div>
+        <div id="sub-buddy" hidden style="display:flex;flex-direction:column;gap:16px">
+          <button class="back" type="button" data-backsub>‹ その他</button>
+          <section class="bnbox"><span class="bnfig" id="bnFig"></span><form class="bnform" id="bnF"><label for="bnI">相棒の名前</label><div class="bnrow"><input id="bnI" maxlength="8" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">決める</button></div><small id="bnCnt">8文字まで</small></form></section>
+          <p class="bnnote">名前は、あなたのポータルの中だけで使われます。ほかの生徒には見えません。LINE の知らせや保護者のページでは「シンク」のままです。何回でも変えられます。</p>
+          <button class="qlink" type="button" id="bnReset">「シンク」に戻す</button>
         </div>
         <div id="sub-subj" hidden style="display:flex;flex-direction:column;gap:16px">
           <button class="back" type="button" data-backsub>‹ その他</button>
@@ -359,7 +366,7 @@
         </div>
         <div id="sub-line" hidden style="display:flex;flex-direction:column;gap:16px">
           <button class="back" type="button" data-backsub>‹ その他</button>
-          <p style="font-size:13px;color:var(--ink2);padding:0 4px">先生が手で送らなくても、記録を見てシンクが自動で送ります。下は今日（2/10）に届く予定のメッセージです。</p>
+          <p style="font-size:13px;color:var(--ink2);padding:0 4px">先生が手で送らなくても、記録を見て<span class="bn">シンク</span>が自動で送ります。下は今日（2/10）に届く予定のメッセージです。</p>
           <div class="seg"><button class="on" type="button" data-lt="me">ゆうきに届く</button><button type="button" data-lt="parent">保護者に届く</button></div>
           <div class="lp"><div class="lh"><span class="cav" id="lpAv"></span><span id="lpName">THINKING（シンク）</span></div><div class="body" id="lpBody"></div></div>
           <div class="sec"><span>届くタイミング</span></div>
@@ -396,6 +403,10 @@
       <div class="vw-seg" id="vwSeg" hidden></div>
       <div class="vw-body" id="vwBody"></div>
       <div class="vw-foot" id="vwFoot" hidden></div>
+    </section>
+    <section class="stk fs" id="fs" hidden tabindex="-1" aria-label="はじめての設定">
+      <div class="fs-top"><span class="fs-dots" id="fsDots" aria-hidden="true"><i></i><i></i><i></i></span><button class="fs-skip" type="button" id="fsSkip">あとで</button></div>
+      <div class="stk-body fs-body" id="fsBody"></div>
     </section>
     <section class="stk" id="qin" hidden tabindex="-1" aria-label="小テストの正答率">
       <div class="prhead"><b id="qinT">小テストの結果</b><button class="x" type="button" id="qinX" aria-label="閉じる">×</button></div>
@@ -434,7 +445,7 @@
     <div class="scrim" id="scrim"></div>
     <section class="sheet" id="sheet" aria-label="シンクとのチャット" hidden>
       <button class="grab" type="button" id="grabClose" aria-label="チャットを閉じる"></button>
-      <div class="sh"><span class="av cav" id="sheetAv"></span><span class="nm"><b>シンク</b><span class="status" id="status"><i></i><span>オンライン</span></span></span><button class="x" type="button" id="closeSheet" aria-label="閉じる">×</button></div>
+      <div class="sh"><span class="av cav" id="sheetAv"></span><span class="nm"><b><span class="bn">シンク</span></b><span class="status" id="status"><i></i><span>オンライン</span></span></span><button class="x" type="button" id="closeSheet" aria-label="閉じる">×</button></div>
       <div class="log" id="log" aria-live="polite"></div>
       <div class="chips" id="chips"></div>
       <form class="comp" id="comp"><input id="msg" autocomplete="off" placeholder="シンクに話しかける" aria-label="メッセージ"><button class="send" id="sendBtn" aria-label="送信">↑</button></form>
@@ -442,7 +453,7 @@
   </div>
 </div>
 
-<script src="p-dc96ebd63b.js" defer></script>
-<script src="p-ac0982f8b3.js" defer></script>
+<script src="p-b682d8358d.js" defer></script>
+<script src="p-9aa4a8274e.js" defer></script>
 </body>
 </html>

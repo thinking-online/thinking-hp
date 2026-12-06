@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // 見本にしかない言葉（本物の生徒の画面には出てはいけない）
-const DEMO = ['ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'くじら', 'しろくま', 'ちくわ', '既存06', '146人中', '上位21%', '前回から ↑9',
+const DEMO = ['80%はもうクリア', '日曜の小テスト、英文法', 'ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'くじら', 'しろくま', 'ちくわ', '既存06', '146人中', '上位21%', '前回から ↑9',
   '連続クリア週', '4週全部クリア', '保護者への連絡', '減らない記録', 'できるようになったこと', '第3回 実力テスト', '補講の案内', 'いま' + '12人'];
 
 (async () => {
@@ -26,6 +26,7 @@ const DEMO = ['ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'く�
   await p.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
   await p.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f1', role: 'student', name: '見本 太郎', code: 'T0001', grade: '高3' } } }));
   await p.route('**/.netlify/functions/portal-api', r => r.fulfill({ json: {} }));
+  globalThis.AIREQ=[];await p.route('**/.netlify/functions/ai', r => { const b=JSON.parse(r.request().postData()); AIREQ.push(b); return b.kind==='json' ? r.fulfill({ json: { json: { ok: 1 } } }) : r.fulfill({ contentType: 'text/plain', body: 'おはよ！\n\n今日もいこう' }); });
   await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : [] }));
   await p.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
   await p.goto('https://thinking-online.com/app/');
@@ -38,8 +39,26 @@ const DEMO = ['ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'く�
     for (const w of DEMO) if (text.includes(w)) bad.push(tab + '：「' + w + '」');
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(tab + '：横にはみ出している');
   }
+  // シンクと話す（本番の AI の口につながるか）
+  await p.click('#tabbar [data-go="home"]'); await p.waitForTimeout(200);
+  await p.click('[data-chat]'); await p.waitForTimeout(600);
+  await p.fill('#msg', 'おはよう'); await p.press('#msg', 'Enter'); await p.waitForTimeout(1500);
+  const said = await p.evaluate(() => document.querySelector('#log').innerText);
+  for (const w of DEMO) if (said.includes(w)) bad.push('シンク：「' + w + '」');
+  if (!AIREQ.some(x => x.kind === 'chat') || !said.includes('今日もいこう')) bad.push('シンク：AI の口につながっていない ' + JSON.stringify(AIREQ).slice(0, 200) + ' / ' + said.slice(-80));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  // 聞く：写真の問題を AI に送れるか
+  await p.click('#sheet .x, #sheetX').catch(() => {}); await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(400);
+  await p.evaluate(() => { const sh = document.querySelector('#sheet'); if (sh && !sh.hidden && typeof closeChat === 'function') closeChat(); });
+  await p.click('#tabbar [data-go="ask"]'); await p.waitForTimeout(300);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64');
+  await p.setInputFiles('#askLib', { name: 'q.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(500);
+  await p.click('#askGo'); await p.waitForTimeout(2500);
+  const ak = AIREQ.filter(x => x.kind === 'json' && x.images && x.images.length);
+  if (!ak.length) bad.push('聞く：写真が AI に届いていない ' + JSON.stringify(AIREQ.map(x => [x.kind, (x.images || []).length])));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '-ask.png') });
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   if (bad.length) { console.error('本番に見本が出ています\n  ' + bad.join('\n  ')); process.exit(1); }
-  console.log('本番のポータル：見本の名前・数字は出ていません（5つのタブ）');
+  console.log('本番のポータル：見本の名前・数字は出ていません（5つのタブ）／シンクは AI の口につながっています');
 })();

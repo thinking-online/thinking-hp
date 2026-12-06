@@ -110,6 +110,57 @@
   function note(t) { var x = $('#toastTx'), w = $('#toast'); if (!x || !w) return; x.textContent = t; w.classList.add('on'); setTimeout(function () { w.classList.remove('on'); }, 3200); }
   function writeFail(e) { if (e && e.portal) { keep(null); return showRetry(); } note('保存できませんでした。通信を確かめて、もう一度お試しください'); }
 
+  /* ---------- シンク（AI）：見本の sample(…) / sample.json(…) を、サーバーの /.netlify/functions/ai につなぐ ---------- */
+  function aiErr(code) { var e = new Error(code); e.code = code; return e; }
+  function toB64(img) {
+    // Blob / dataURL を、長い辺 1568px までの JPEG にして base64 で送る（写真が大きすぎると遅くなるため）
+    return new Promise(function (ok, ng) {
+      var url = typeof img === 'string' ? img : URL.createObjectURL(img), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1568 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        if (typeof img !== 'string') URL.revokeObjectURL(url);
+        ok({ type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.88).split(',')[1] });
+      };
+      im.onerror = function () { ng(aiErr('bad_image')); };
+      im.src = url;
+    });
+  }
+  function aiCall(body, o) {
+    o = o || {};
+    return Promise.all((o.images || []).map(toB64)).then(function (imgs) {
+      body.images = imgs; body.tier = o.modelTier === 'complex' ? 'complex' : 'quick'; if (o.effort) body.effort = o.effort;
+      return fetch('/.netlify/functions/ai', { method: 'POST', signal: o.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(body) });
+    }).then(function (r) {
+      if (r.status === 503) throw aiErr('sampling_disabled');
+      if (r.status === 401) throw aiErr('expired');
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (d) { throw aiErr(d.error || 'server'); });
+      return r;
+    }, function (e) { throw (e && e.name === 'AbortError') ? aiErr('cancelled') : e; });
+  }
+  function aiBridge() {
+    var f = function (m, o) {
+      o = o || {};
+      var arr = Array.isArray(m), body = arr ? { kind: 'chat', messages: m } : { kind: 'text', prompt: String(m) };
+      return aiCall(body, o).then(function (r) {
+        var rd = r.body.getReader(), dec = new TextDecoder(), acc = '';
+        function pump() {
+          return rd.read().then(function (x) {
+            if (x.done) { acc += dec.decode(); if (acc.indexOf('\u0000ERR') >= 0) throw aiErr('server'); return arr ? { text: acc } : acc; }
+            acc += dec.decode(x.value, { stream: true });
+            if (acc.indexOf('\u0000ERR') < 0 && o.onText) try { o.onText({ text: acc }); } catch (e) { /* 画面の都合 */ }
+            return pump();
+          });
+        }
+        return pump();
+      }).catch(function (e) { if (e && e.name === 'AbortError') throw aiErr('cancelled'); throw e; });
+    };
+    f.json = function (p, o) { return aiCall({ kind: 'json', prompt: String(p) }, o).then(function (r) { return r.json(); }).then(function (d) { return d.json; }); };
+    f.limits = function () { return Promise.resolve({ images: true }); };
+    return f;
+  }
+
   /* ---------- 日付（日本時間） ---------- */
   function jst(d) { return new Date((d == null ? Date.now() : +new Date(d)) + 9 * 3600e3).toISOString().slice(0, 10); }
   function addDays(ymd, n) { return new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10); }
@@ -241,6 +292,7 @@
         // 画面の文字に残っている見本の名前を、本人の名前にする
         var tw = document.createTreeWalker($('#tpStage'), NodeFilter.SHOW_TEXT), nd;
         while ((nd = tw.nextNode())) if (nd.nodeValue.indexOf('ゆうき') >= 0) nd.nodeValue = nd.nodeValue.split('ゆうき').join(window.TP.given || 'あなた');
+        window.claude = { use: function (n) { return n === 'sample' ? Promise.resolve(aiBridge()) : Promise.reject(new Error('none')); } };
         window.__TP_RUN();
         after(window.TP, p, students, view, mon);
         if (PRINT) printMode(PRINT, Q.get('mono') === '1');

@@ -1,0 +1,8 @@
+{
+  "name": "thinking-hp",
+  "private": true,
+  "description": "サイトは静的HTML。ここに書くのは Netlify Functions が使う部品だけ",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

@@ -354,6 +354,9 @@ def render_question(q, anchor: str = "") -> str:
                                  ["", ""])))
     if q.get("note"):
         out.append(callout("verm", "【要注意の罠】", paras(q["note"]), "trap"))
+    if q.get("alt_note"):
+        # 市販の解答と異なる読みも成り立つ場合の補足（正解の説明より目立たせない）
+        out.append(callout("navy", "【別の解釈について】", paras(q["alt_note"]), "small"))
     out.append("</div></div>")
     return "".join(out)
 

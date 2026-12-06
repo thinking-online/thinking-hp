@@ -1,89 +1,110 @@
 /**
  * 自習室のルール（判定と LINE の知らせ）。データベースにも LINE にも触らない、ただの計算。
- * 同じ入力なら必ず同じ答えになるので、全部のパターンを前もって試せる（scripts/sim-room.mjs）。
+ * 同じ入力なら必ず同じ答えになるので、全部のパターンを前もって試せる（node scripts/sim-room.mjs）。
  *
- * 1日の区切りは朝5時。深夜（0:00〜4:59）の自習は前の日に数える。
- * 迷ったら送らない：Zoom からの知らせが届いていない疑いがある時、休みの週、夜遅く（22:00〜7:00）は送らない。
+ * ルール
+ *   - Boost：毎日 21:00〜22:00、全員参加。21:05 までに入れば遅刻ではない。抜けていた時間が合わせて10分までなら出席
+ *   - 積み上げ：その日（朝5時〜翌朝5時）に合わせて30分以上いた
+ *   - 休む・遅れる・途中で抜ける時は、その日の 20:00 までに連絡（連絡があれば知らせも送らない）
+ *   - 迷ったら送らない：夜遅く（22:00〜7:00）、休みの週、Zoom の知らせが届いていない疑いがある時は送らない
+ *   - 保護者への連絡（回数）は、まだ決めていない。ここでは判定だけを出す
  */
 export const RULES = {
-  dayStart: '05:00',   // 1日の区切り
-  deadline: '21:00',   // 入室の締め切り
-  nudgeAt: '20:30',    // まだ入っていない人に知らせる時刻
-  minMinutes: 30,      // この分数いたら「積み上げた日」
-  grace: 10,           // 抜けてもこの分数のうちに戻れば、つながっている扱い（通信の切れ・入り直し）
-  quietFrom: '22:00',  // この時刻から朝までは送らない
+  dayStart: '05:00',   // 1日の区切り（深夜の自習は前の日）
+  boostFrom: '21:00',  // Boost
+  boostTo: '22:00',
+  lateOk: 5,           // 21:05 までに入れば遅刻ではない
+  awayOk: 10,          // Boost 中に抜けていてよい合計の分数（通信の切れ・トイレなど）
+  minMinutes: 30,      // この分数いたら「積み上げ」
+  nudgeAt: '20:30',    // まだ入っていない人へ
+  startedAt: '21:06',  // Boost が始まっても入っていない人へ
+  awayAfter: 5,        // Boost 中に抜けて、この分数たっても戻らない人へ
+  quietFrom: '22:00',  // ここから朝までは送らない
   quietTo: '07:00',
-  returnWindow: 30,    // 戻る知らせで示す「◯時◯分までに戻ろう」の長さ
-  lateLead: 30,        // 「遅れて入る」連絡がある日は、その時刻のこの分数前に知らせる
   maxPerDay: 2,        // 1人1日に送る数の上限
-  longSession: 300,    // 1回のつながりがこの分数を超えたら、先生が確かめる印を付ける（つないだまま寝た・抜けた知らせが来ない）
+  longSession: 300,    // 1回のつながりがこれを超えたら、先生が確かめる印（つないだまま寝た・抜けた知らせが来ない）
 };
 
 const MIN = 60e3;
 const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
-const fmt = t => { const d = new Date(t + 9 * 3600e3); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+const jstMin = t => { const d = new Date(t + 9 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+export const fmt = t => { const m = jstMin(t); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
 
-/** その自習日（YYYY-MM-DD）の、日本時間の時刻 → ミリ秒。'21:00' はその日、'01:00' は翌日の深夜 */
+/** その自習日の、日本時間の時刻 → ミリ秒。'21:00' はその日、'01:00' は翌日の深夜 */
 export function at(day, time, R = RULES) {
-  const base = Date.parse(day + 'T00:00:00+09:00');
   let m = hm(time); if (m < hm(R.dayStart)) m += 24 * 60;
-  return base + m * MIN;
+  return Date.parse(day + 'T00:00:00+09:00') + m * MIN;
 }
 
-/** 出入り（重なり・入り直しを合わせる）→ その日の中の区間 */
-function spans(sessions, day, now, R) {
-  const a0 = at(day, R.dayStart, R), a1 = a0 + 24 * 60 * MIN;
+/** 出入り（重なりを合わせる）→ [from, to] の区間。まだ入っている回は now まで */
+function spans(sessions, a0, a1, now) {
   const xs = sessions.map(s => [Math.max(+new Date(s.join), a0), Math.min(s.leave ? +new Date(s.leave) : now, a1, now)])
     .filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
   const out = [];
-  for (const [a, b] of xs) {
-    const last = out[out.length - 1];
-    if (last && a <= last[1]) last[1] = Math.max(last[1], b); else out.push([a, b]);
-  }
+  for (const [a, b] of xs) { const l = out[out.length - 1]; if (l && a <= l[1]) l[1] = Math.max(l[1], b); else out.push([a, b]); }
   return out;
 }
+const covered = (sp, a, b) => sp.reduce((n, [x, y]) => n + Math.max(0, Math.min(y, b) - Math.max(x, a)), 0);
 
 /**
  * ある時刻（now）での、その日の状態と、今送るべき知らせ。
- * sessions: [{join, leave|null}]  excuse: null | {kind:'off'} | {kind:'late', time:'22:00'}
- * sent: その日にもう送った知らせの種類 ['nudge', 'return']
- * opts: { holiday, unsure }  unsure = Zoom の知らせが届いていない疑い
+ * excuse: null | {kind:'off'}（休む） | {kind:'late', time:'21:30'}（遅れて入る） | {kind:'leave', time:'21:30'}（途中で抜ける）
+ * sent: その日にもう送った知らせの種類
  */
 export function evaluate({ day, sessions, excuse = null, sent = [], now, holiday = false, unsure = false }, R = RULES) {
-  const sp = spans(sessions, day, now, R);
-  const total = Math.floor(sp.reduce((n, [a, b]) => n + (b - a), 0) / MIN);
-  const raw = sessions.filter(s => !s.leave || +new Date(s.leave) > +new Date(s.join));
-  const isIn = raw.some(s => !s.leave && +new Date(s.join) <= now);
-  const first = sp.length ? sp[0][0] : null;
-  const lastLeave = !isIn && sp.length ? sp[sp.length - 1][1] : null;
-  const deadline = excuse && excuse.kind === 'late' ? at(day, excuse.time, R) : at(day, R.deadline, R);
-
-  let status;
-  if (holiday) status = '休みの週';
-  else if (excuse && excuse.kind === 'off') status = 'お休み（連絡あり）';
-  else if (first == null) status = now >= deadline ? '未入室' : 'まだ';
-  else if (first > deadline) status = '遅れて入室';
-  else if (total >= R.minMinutes) status = '積み上げ';
-  else status = '短い';
+  const a0 = at(day, R.dayStart, R), a1 = a0 + 24 * 60 * MIN;
+  const b0 = at(day, R.boostFrom, R), b1 = at(day, R.boostTo, R);
+  const sp = spans(sessions, a0, a1, now);
+  const total = Math.floor(covered(sp, a0, a1) / MIN);
+  const isIn = sessions.some(s => !s.leave && +new Date(s.join) <= now);
   const check = sp.some(([a, b]) => b - a > R.longSession * MIN);
+  const ex = excuse ? excuse.kind : null;
 
-  const send = [];
-  const quiet = (() => { const m = (new Date(now + 9 * 3600e3).getUTCHours() * 60 + new Date(now + 9 * 3600e3).getUTCMinutes()); return m >= hm(R.quietFrom) || m < hm(R.quietTo); })();
-  const can = !holiday && !(excuse && excuse.kind === 'off') && !unsure && !quiet && sent.length < R.maxPerDay;
+  // Boost の判定（22:00 を過ぎてから決まる。それまでは「途中」）
+  let boost;
+  const bsp = sp.filter(([a, b]) => b > b0 && a < b1);
+  if (holiday) boost = '休みの週';
+  else if (ex === 'off') boost = '欠席（連絡あり）';
+  else if (now < b0) boost = 'これから';
+  else {
+    const end = Math.min(now, b1);
+    const firstIn = bsp.length ? Math.max(bsp[0][0], b0) : null;
+    const lateBy = firstIn == null ? null : Math.floor((firstIn - b0) / MIN);
+    const away = firstIn == null ? 0 : Math.floor(((end - firstIn) - covered(sp, firstIn, end)) / MIN);
+    const late = lateBy != null && lateBy > R.lateOk, out = away > R.awayOk;
+    if (firstIn == null) boost = now >= b1 ? '欠席' : (now >= b0 + R.lateOk * MIN ? 'まだ入っていない' : 'これから');
+    else boost = [late ? '遅刻' + (ex === 'late' ? '（連絡あり）' : '') : '', out ? '途中退室' + (ex === 'leave' ? '（連絡あり）' : '') : ''].filter(Boolean).join('・') || (now >= b1 ? '出席' : '出席中');
+    boost = { label: boost, lateBy, away };
+  }
+  if (typeof boost === 'string') boost = { label: boost, lateBy: null, away: 0 };
 
-  // 1. まだ入っていない（20:30。遅れる連絡がある日は、その時刻の30分前）
-  const nudgeAt = excuse && excuse.kind === 'late' ? deadline - R.lateLead * MIN : at(day, R.nudgeAt, R);
-  if (can && !sent.includes('nudge') && first == null && !isIn && now >= nudgeAt && now < deadline) {
-    send.push({ kind: 'nudge', text: '入室の締め切りは' + fmt(deadline) + '。今日の分、ここから始めよう' });
+  const day_ = holiday ? '休みの週' : total >= R.minMinutes ? '積み上げ' : total ? '短い' : (ex === 'off' ? 'お休み（連絡あり）' : '未入室');
+
+  // 知らせ
+  const send = [], m = jstMin(now);
+  const quiet = m >= hm(R.quietFrom) || m < hm(R.quietTo);
+  const can = !holiday && ex !== 'off' && !unsure && !quiet && sent.length < R.maxPerDay;
+  const everIn = sp.length > 0;
+  const lateUntil = ex === 'late' ? at(day, excuse.time, R) : null;
+  if (can) {
+    // 1. 20:30 まだ今日1回も入っていない（遅れる連絡がある日は送らない）
+    if (!sent.includes('nudge') && !everIn && !isIn && ex !== 'late' && now >= at(day, R.nudgeAt, R) && now < b0) {
+      send.push({ kind: 'nudge', text: '21:00からBoost。21:05までに入ろう' });
+    }
+    // 2. Boost が始まったのに入っていない（遅れる連絡がある日は、その時刻を過ぎても入っていない時）
+    const startAt = lateUntil ? lateUntil + R.lateOk * MIN : at(day, R.startedAt, R);
+    if (!send.length && !sent.includes('started') && !isIn && now >= startAt && now < b1 && !bsp.some(([, b]) => b > (lateUntil || b0))) {
+      send.push({ kind: 'started', text: 'Boostが始まってるよ。今から入ろう' });
+    }
+    // 3. Boost 中に抜けて、5分たっても戻らない（抜ける連絡がある日は送らない）
+    const lastOut = !isIn && bsp.length ? bsp[bsp.length - 1][1] : null;
+    if (!send.length && !sent.includes('away') && ex !== 'leave' && lastOut && lastOut < b1 && now >= lastOut + R.awayAfter * MIN && now < b1) {
+      const left = Math.max(0, R.awayOk - boost.away);
+      const by = now + left * MIN;
+      send.push({ kind: 'away', text: left > 0 ? 'Boost中だよ。' + fmt(by) + 'までに戻れば出席のまま' : 'Boost中だよ。今から戻ろう' });
+    }
   }
-  // 2. 入ったのに、30分に届かないまま抜けた（10分待って戻らなければ）
-  if (can && !sent.includes('return') && !send.length && lastLeave && total < R.minMinutes && first <= deadline && now >= lastLeave + R.grace * MIN) {
-    const need = R.minMinutes - total;
-    const latest = at(day, R.quietFrom, R) - need * MIN;            // 夜遅くになる前に届く、いちばん遅い戻り
-    const by = Math.min(now + R.returnWindow * MIN, latest);
-    if (by >= now + 5 * MIN) send.push({ kind: 'return', text: '今日はあと' + need + '分で積み上げ。' + fmt(by) + 'までに戻ろう' });
-  }
-  return { status, total, isIn, check, send };
+  return { day: day_, boost: boost.label, total, isIn, check, send };
 }
 
 /** 1日を1分ずつ進めて、いつ何を送るかを全部出す（試すため） */
@@ -91,9 +112,10 @@ export function simulate({ day, sessions, excuse, holiday, unsureAt = [] }, R = 
   const a0 = at(day, R.dayStart, R), sent = [], log = [];
   for (let t = a0; t < a0 + 24 * 60 * MIN; t += MIN) {
     const unsure = unsureAt.some(([a, b]) => t >= at(day, a, R) && t < at(day, b, R));
-    const r = evaluate({ day, sessions: sessions.filter(s => +new Date(s.join) <= t).map(s => ({ join: s.join, leave: s.leave && +new Date(s.leave) <= t ? s.leave : null })), excuse, sent, now: t, holiday, unsure }, R);
-    for (const m of r.send) { sent.push(m.kind); log.push(fmt(t) + ' ' + m.text); }
+    const now = sessions.filter(s => +new Date(s.join) <= t).map(s => ({ join: s.join, leave: s.leave && +new Date(s.leave) <= t ? s.leave : null }));
+    const r = evaluate({ day, sessions: now, excuse, sent, now: t, holiday, unsure }, R);
+    for (const x of r.send) { sent.push(x.kind); log.push(fmt(t) + ' ' + x.text); }
   }
   const end = evaluate({ day, sessions, excuse, sent, now: a0 + 24 * 60 * MIN - MIN, holiday }, R);
-  return { status: end.status, total: end.total, check: end.check, messages: log };
+  return { day: end.day, boost: end.boost, total: end.total, check: end.check, messages: log };
 }

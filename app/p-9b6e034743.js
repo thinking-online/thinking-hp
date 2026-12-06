@@ -135,7 +135,7 @@ function grouped(list,emptyMsg){
     return '<section class="group tg'+(c===t.length?' all':'')+'" style="--gc:'+G[1]+'" aria-label="'+G[0]+'"><div class="ghead"><span class="gico">'+G[0][0]+'</span><span class="gt"><b>'+G[0]+'</b>'+(g==='rv'?'<small class="gnote">'+bn()+'が追加。達成率の外</small>':g==='my'?'<small class="gnote">週の80%には数えません</small>':'')+'</span><span class="gc num">'+(c===t.length?'完了 ':'')+c+' / '+t.length+'</span><span class="gbar"><i style="width:'+(c/t.length*100)+'%"></i></span></div>'+t.map(x=>g==='my'?'<div class="myrow">'+taskRow(x)+'<button type="button" class="mydel" data-mydel="'+esc(x.key)+'" aria-label="'+esc(x.raw)+'を消す"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>':taskRow(x)).join('')+'</section>'}).join('');
 }
 let gotXp=0;
-function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;const w=ME.week[1],per=Math.max(1,Math.round(w[3]/Math.max(1,stats().total)));const d=on?Math.min(per,w[3]-w[2]):-Math.min(per,w[2]);
+function taskXp(on){if(!TP.on('lv')||typeof ME==='undefined')return 0;const w=ME.week[1],per=Math.max(1,Math.round(w[3]/Math.max(1,stats().total)));const d=on?Math.min(per,w[3]-w[2]):-Math.min(per,w[2]);
   const l0=lvOf(ME.total);w[2]+=d;ME.total+=d;ME.month+=d;renderLv();return on&&d>0?(lvOf(ME.total)>l0?-d:d):0}
 function bindChecks(root){root.querySelectorAll('input[data-key]').forEach(c=>c.onchange=()=>{c.checked?done.add(c.dataset.key):done.delete(c.dataset.key);save();gotXp=taskXp(c.checked);renderAll();if(c.checked){if(gotXp<0&&!skPlaying){const l=lvOf(ME.total)-1;gotXp=0;playLv(l)}else celebrate()}})}
 let toastT;
@@ -434,7 +434,7 @@ function renderRoom(){
     const left=Math.ceil((dl-now)/60000);
     if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
-    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent='入室は21:00まで';
+    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=TP.on('people')?'いま'+NOW_IN.length+'人が自習中':'入室は21:00まで';
     roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
   }
   // 今週の棒
@@ -658,7 +658,7 @@ const UNITS={
 };
 const uStatus=u=>u[0]>=3?(u[0]===3?'doing':'todo'):((u[3]!=null?u[3]:u[2])>=80?'clear':'review');
 let mapSubj=null;
-function reviewsToday(){if(TP.real)return [];return subs().flatMap(s=>(UNITS[s.k]||[]).filter(u=>uStatus(u)==='review').map(u=>({key:'rv-'+s.k+'-'+u[0],s:{n:s.n,g:'rv',k:s.k,og:s.g},raw:u[1].replace(/｜/g,'・')+'｜1回目 '+u[2]+'%・間違えた問題だけ解き直す'})))}
+function reviewsToday(){if(!TP.on('reviews'))return [];return subs().flatMap(s=>(UNITS[s.k]||[]).filter(u=>uStatus(u)==='review').map(u=>({key:'rv-'+s.k+'-'+u[0],s:{n:s.n,g:'rv',k:s.k,og:s.g},raw:u[1].replace(/｜/g,'・')+'｜1回目 '+u[2]+'%・間違えた問題だけ解き直す'})))}
 const TOTAL_SETS=48, REST_SETS=[5], TEST1=new Date(2027,0,31);
 const band=v=>v>=90?'b4':v>=80?'b3':v>=70?'b2':'b1';
 const best=u=>u[3]!=null?u[3]:u[2];
@@ -801,7 +801,7 @@ function cover(m){
 function renderShelf(){
   $('#shelf').innerHTML=MONTHS.map((m,i)=>'<button type="button" class="cvr'+(i===0?' new':'')+'" style="--mc:'+COVER[m.color]+'" data-mr="'+i+'" aria-label="'+m.m+'の振り返り">'+cover(m)+(i===0&&!mrSeen.includes(m.id)?'<span class="cv-dot">未読</span>':'')+'</button>').join('')+'<div class="cvr next"><span class="cv-m num">2<small>月</small></span><span class="cv-t">3月1日に届く</span></div>';
   $$('[data-mr]').forEach(b=>b.onclick=()=>openMR(+b.dataset.mr));
-  const m=MONTHS[0],h=$('#mrHome');h.hidden=TP.real||mrSeen.includes(m.id);
+  const m=MONTHS[0],h=$('#mrHome');h.hidden=!TP.on('mr')||mrSeen.includes(m.id);
   h.innerHTML='<span class="cvr mini" style="--mc:'+COVER[m.color]+'">'+cover(m)+'</span><span class="mh-tx"><b>'+m.m+'の振り返りが届きました</b><small>'+esc(m.title)+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   h.onclick=()=>openMR(0);
 }
@@ -930,7 +930,7 @@ function renderStreak(){
 
 function renderLeague(){
   // 本番：みんなの合計はまだ出せないので隠す。積み上げは 12/6 から
-  if(window.TP&&TP.real){$('#teamSec').hidden=true;$('#teamCard').hidden=true;$('#accFrom').textContent=+ACC_FROM.slice(5,7)+'/'+(+ACC_FROM.slice(8))+'から'}
+  if(!TP.on('team')){$('#teamSec').hidden=true;$('#teamCard').hidden=true}if(window.TP&&TP.real){$('#accFrom').textContent=+ACC_FROM.slice(5,7)+'/'+(+ACC_FROM.slice(8))+'から'}
   const n=NOW_IN.length+(room.in?1:0);$('#presN').textContent=n;
   $('#faces').innerHTML=(room.in?'<i class="me">'+esc(TP.given.slice(0,1))+'</i>':'')+NOW_IN.slice(0,5).map(x=>'<i>'+esc(x[0])+'</i>').join('')+'<i>+'+(NOW_IN.length-5)+'</i>';
   const h=accH();$('#accH').textContent=h.toFixed(1);$('#accBar').style.width=Math.min(100,h/200*100)+'%';
@@ -1249,7 +1249,7 @@ function renderHist(){
   const a=$('#histAll');if(a)a.onclick=()=>goHist({kind:'all',subj:''});
   const t=$('#tenAll');if(t)t.onclick=()=>goHist({kind:'all',subj:'',type:'ten'});
   /* くせの分析は、本当の質問の記録がたまるまで本番では出さない（今は見本の中身だけ） */
-  if(window.TP&&TP.real){$('#habitGo').hidden=true}
+  if(!TP.on('habit')){$('#habitGo').hidden=true}
   $('#habitGo').onclick=()=>{goTab('habit');renderHabit();$('#scr').scrollTop=0};
 }
 function goHist(f){histF=Object.assign({kind:'all',subj:''},f||{});go('ask');askSub('hist');$$('[data-at]').forEach(x=>{const on=x.dataset.at==='hist';x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!=='hist');renderHistPage();$('#scr').scrollTop=0}
@@ -2008,7 +2008,7 @@ function closeFs(){store.set('setup1',1);const o=$('#fs');o.classList.remove('on
 $('#fsSkip').onclick=()=>{if(fsStep===0){fsStep=1;renderFs()}else{fsStep=2;renderFs()}};
 window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs()});
 applyBuddy();
-if(!store.get('setup1',0)&&!(window.TP&&TP.real))setTimeout(openFs,600);
+if(!store.get('setup1',0)&&TP.on('setup'))setTimeout(openFs,600);
 
 $('#rkX').onclick=()=>closeRk();$('#lvCard').onclick=()=>openRk();renderLv();
 $('#stkX').onclick=()=>closeStk();$('#stkHome').onclick=()=>openStk();$('#stkRec').onclick=()=>openStk();

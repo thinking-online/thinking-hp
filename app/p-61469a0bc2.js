@@ -141,7 +141,7 @@
     if (!cur) return;
     var bar = document.createElement('div'); bar.className = 'asbar';
     bar.innerHTML = '<button type="button" class="as-nav" data-d="-1" aria-label="前の生徒"' + (i > 0 ? '' : ' disabled') + '>' + IC.l + '</button>' +
-      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
+      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + (cur.beta ? '<span class="as-ro as-beta">最新版</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
       '<button type="button" class="as-nav" data-d="1" aria-label="次の生徒"' + (i < students.length - 1 ? '' : ' disabled') + '>' + IC.r + '</button>';
     var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
     Array.prototype.forEach.call(bar.querySelectorAll('.as-nav'), function (b) { b.onclick = function () { var s = students[i + +b.dataset.d]; if (s) goStudent(s.person_id); }; });
@@ -173,7 +173,7 @@
     }
     function row(s) {
       var on = s.person_id === view, sub = s.pen_name ? sKana(s) + (sKana(s) ? '・' : '') + 'ペンネーム ' + s.pen_name : sKana(s);
-      return '<button type="button" class="stpk-r' + (on ? ' cur' : '') + '" data-id="' + esc(s.person_id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="t"><b>' + esc(sNm(s)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+      return '<button type="button" class="stpk-r' + (on ? ' cur' : '') + '" data-id="' + esc(s.person_id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="t"><b>' + esc(sNm(s)) + (s.beta ? '<span class="as-ro as-beta">最新版</span>' : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
         '<span class="m">' + esc(s.grade || '') + '<span>' + esc(s.code) + '</span></span></button>';
     }
     function paint() {
@@ -415,7 +415,7 @@
     var p = S.profile, students = [], view = p.pid;
     var first = Promise.resolve();
     if (p.role === 'staff') {
-      first = sb('students?select=person_id,code,grade,pen_name,people!students_person_id_fkey(name,name_kana)&status=eq.enrolled&order=code').then(function (rows) {
+      first = sb('students?select=person_id,code,grade,pen_name,beta,people!students_person_id_fkey(name,name_kana)&status=eq.enrolled&order=code').then(function (rows) {
         students = sortStudents(rows);
         var want = Q.get('as'); try { want = want || sessionStorage.getItem('tp.as'); } catch (e) {}
         view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
@@ -433,13 +433,18 @@
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
         sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
-        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url&person_id=eq.' + view).catch(function () { return []; }),
-        sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; })
+        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url,beta&person_id=eq.' + view).catch(function () { return []; }),
+        sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; }),
+        sb('features?select=key,stage').catch(function () { return []; })
       ]).then(function (r) {
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
+        // 機能のスイッチ：all は全員、beta は最新版を先に見る見本の生徒（見本 太郎）だけ
+        window.TP.beta = !!(r[6] && r[6][0] && r[6][0].beta);
+        window.TP.ft = {}; (r[8] || []).forEach(function (f) { window.TP.ft[f.key] = f.stage; });
+        window.TP.on = function (k) { var st = window.TP.ft[k]; return st === 'all' || (st === 'beta' && window.TP.beta); };
         // シンクのひとこと（毎晩、記録を分析して作っておいたもの）
         window.TP.buddy = r[7] && r[7][0] ? r[7][0].lines : null;
         // 志望校と試験日（記録の「合格までの道のり」・設定の「志望校」）
@@ -470,6 +475,7 @@
         while ((nd = tw.nextNode())) if (nd.nodeValue.indexOf('ゆうき') >= 0) nd.nodeValue = nd.nodeValue.split('ゆうき').join(window.TP.given || 'あなた');
         window.claude = { use: function (n) { return n === 'sample' ? Promise.resolve(aiBridge()) : Promise.reject(new Error('none')); } };
         window.__TP_RUN();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ft]'), function (e) { if (window.TP.on(e.dataset.ft)) e.hidden = false; });
         after(window.TP, p, students, view, mon);
         if (PRINT) printMode(PRINT, Q.get('mono') === '1');
       });

@@ -60,7 +60,7 @@ rep("store.set('later_'+DATES[TODAY],later);", 'TP.setLater(later);');
 rep('const daysLeft=6-TODAY;', 'const daysLeft=Math.max(1,6-TODAY);');
 rep('remDays=6-TODAY,', 'remDays=Math.max(1,6-TODAY),');
 // 小テストの復習（単元の成績から作る分）は、本物の成績が入るまで出さない
-rep('function reviewsToday(){return subs()', 'function reviewsToday(){if(TP.real)return [];return subs()');
+rep('function reviewsToday(){return subs()', "function reviewsToday(){if(!TP.on('reviews'))return [];return subs()");
 
 /* ---------- 名前 ---------- */
 rep("'、ゆうき';", "(TP.given?'、'+TP.given:'');");
@@ -100,13 +100,17 @@ rep('<small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span
   '<small><span id="qtDay"></span>・<span id="qcSubj">7</span>科目</small></span><span class="val" id="qtVal">あと<span class="num" id="qtLeft"></span>日</span>');
 rep('<button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b>', '<button class="rowi" type="button" data-go="test" id="qtRow" hidden><span class="tx"><b>次の小テスト</b>');
 // 月の振り返り・継続の記録・ほかの人の自習中は、記録がたまるまで出さない
-rep('h.hidden=mrSeen.includes(m.id);', 'h.hidden=TP.real||mrSeen.includes(m.id);');
-rep('<button class="rowi stkrow" type="button" id="stkHome">', '<button class="rowi stkrow" type="button" id="stkHome" hidden>');
-rep("$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';", "$('#qcRoomS').textContent='入室は21:00まで';");
-rep('<div class="rpeople">', '<div class="rpeople" hidden>');
+rep('h.hidden=mrSeen.includes(m.id);', "h.hidden=!TP.on('mr')||mrSeen.includes(m.id);");
+rep('<button class="rowi stkrow" type="button" id="stkHome">', '<button class="rowi stkrow" type="button" id="stkHome" data-ft="streak" hidden>');
+rep("$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';", "$('#qcRoomS').textContent=TP.on('people')?'いま'+NOW_IN.length+'人が自習中':'入室は21:00まで';");
+rep('<div class="rpeople">', '<div class="rpeople" data-ft="people" hidden>');
 // レベルとランキングはまだ見本だけ（XP の記録ができるまで本番では出さない）
-rep('<button class="lvc" type="button" id="lvCard"', '<button class="lvc" type="button" id="lvCard" hidden');
-rep("function taskXp(on){if(typeof ME==='undefined')return 0;", "function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;");
+rep('<button class="lvc" type="button" id="lvCard"', '<button class="lvc" type="button" id="lvCard" data-ft="lv" hidden');
+rep("function taskXp(on){if(typeof ME==='undefined')return 0;", "function taskXp(on){if(!TP.on('lv')||typeof ME==='undefined')return 0;");
+// 最新版の機能（見本の生徒だけに先に出す。features の表で切りかえる。TP.on は app-real.js）
+rep("if(window.TP&&TP.real){$('#habitGo').hidden=true}", "if(!TP.on('habit')){$('#habitGo').hidden=true}");
+rep("if(window.TP&&TP.real){$('#teamSec').hidden=true;$('#teamCard').hidden=true;", "if(!TP.on('team')){$('#teamSec').hidden=true;$('#teamCard').hidden=true}if(window.TP&&TP.real){");
+rep("if(!store.get('setup1',0)&&!(window.TP&&TP.real))setTimeout(openFs,600)", "if(!store.get('setup1',0)&&TP.on('setup'))setTimeout(openFs,600)");
 
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');

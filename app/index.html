@@ -45,6 +45,7 @@
 .as-who .t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-who .t i{font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .as-who .s{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sunken);color:var(--ink2)}
+.as-beta{background:var(--accent-soft)!important;color:var(--accent)!important}
 .as-ro{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--sunken);color:var(--ink2);font-size:10px;line-height:16px;vertical-align:1px}
 /* 生徒を選ぶ（全画面） */
 .stpk{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .18s ease,transform .18s ease}
@@ -125,7 +126,7 @@
         <details class="donebox" id="doneBox"><summary><span id="doneSum">終わった 0個</span><svg class="chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary><div class="group" id="doneList"></div></details>
 
         <div class="group links">
-          <button class="rowi stkrow" type="button" id="stkHome" hidden><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi stkrow" type="button" id="stkHome" data-ft="streak" hidden><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="sheetGo" hidden><span class="tx"><b>THINKINGシート</b><small>これまでの記録・ブラウザで開きます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -154,7 +155,7 @@
           <div class="rbig num" id="roomClock">--:--</div>
           <div class="rcap" id="roomCap"></div>
           <div class="rprog" id="roomProg" hidden><div class="rp-bar"><i id="roomBar"></i></div><div class="rp-lab"><span id="roomFrom"></span><span>22:00 記録OK</span></div></div>
-          <div class="rpeople" hidden><span class="faces" id="faces"></span><span><b class="num" id="presN">12</b>人が自習中<small id="presWho">そうた・みお も来てる</small></span></div>
+          <div class="rpeople" data-ft="people" hidden><span class="faces" id="faces"></span><span><b class="num" id="presN">12</b>人が自習中<small id="presWho">そうた・みお も来てる</small></span></div>
           <button class="btn rgo" id="roomBtn" type="button"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>自習室に入る</button>
           <button class="btn ghost" id="roomLeave" type="button" hidden>（デモ）Zoomを退出した</button>
           <button class="rtodo" id="roomTodo" type="button" data-go="home" hidden></button>
@@ -190,7 +191,7 @@
       <!-- TEST -->
       <section class="page" id="p-test">
         <header class="top"><div><div class="sub">続けた記録と、テストの結果</div><h1>記録</h1></div><button class="avbtn gear" type="button" data-go="more" aria-label="設定とその他"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></header>
-        <button class="lvc" type="button" id="lvCard" hidden aria-label="レベルとランキングを開く"></button>
+        <button class="lvc" type="button" id="lvCard" data-ft="lv" hidden aria-label="レベルとランキングを開く"></button>
         <section class="testempty" id="recEmpty" hidden><span class="cav"></span><div><b>記録は、今日からたまっていきます</b><p>やることの達成、自習室の時間、小テストの結果が、週ごと・月ごとにここに残ります。</p></div></section>
         <div class="recdemo" id="recDemo">
         <section class="clear" aria-label="連続クリア週">
@@ -516,7 +517,7 @@
   </div>
 </div>
 
-<script src="p-8c89378f88.js" defer></script>
-<script src="p-7d31fb11c8.js" defer></script>
+<script src="p-9b6e034743.js" defer></script>
+<script src="p-61469a0bc2.js" defer></script>
 </body>
 </html>

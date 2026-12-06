@@ -174,14 +174,17 @@ const LOOKS = () => {
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', ro: true, name: '見本 先生' } } }));
     const sent = []; await q.route('**/.netlify/functions/portal-api', r => { sent.push(r.request().postData()); r.fulfill({ status: 403, json: { error: 'read_only' } }); });
     const NM = [['山田 太郎', 'やまだ たろう', '高3'], ['山本 花', 'やまもと はな', '高3'], ['佐藤 一', 'さとう はじめ', '高2'], ['長谷川 ありさ', 'はせがわ ありさ', '既卒'], ['鈴木 二郎', 'すずき じろう', '高1'], ['田中 三奈子ジェニファー', 'たなか みなこじぇにふぁー', 'その他']];
-    const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン' }] : [] }); });
+    const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, beta: i === 0, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
     const bar = await q.evaluate(() => { const e = document.querySelector('.asbar'); return e ? e.innerText : ''; });
     if (!bar.includes('見るだけ') || !bar.includes('T')) bad.push('先生：表示中の生徒の欄が出ていない ' + bar);
     for (const m of await q.evaluate(LOOKS)) bad.push('先生のホーム：' + m);
+    // 見本の生徒（最新版）：beta の機能が出て、off の機能は出ない
+    const ft = await q.evaluate(() => [!document.querySelector('#lvCard').hidden, !document.querySelector('#stkHome').hidden, TP.on('habit'), document.querySelector('.asbar').innerText.includes('最新版')]);
+    if (ft.join() !== 'true,true,false,true') bad.push('最新版：見本の生徒に機能が出ていない ' + ft.join());
     await q.click('.asbar .as-who'); await q.waitForTimeout(300);
     await q.fill('.stpk input', 'ヤマモト'); await q.waitForTimeout(150);
     const found = await q.evaluate(() => [...document.querySelectorAll('.stpk-list .stpk-r')].map(e => e.innerText.split('\n')[0]));

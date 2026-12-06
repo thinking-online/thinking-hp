@@ -1406,43 +1406,38 @@ function renderLv(){
     '<span class="mid"><b>'+esc(titleOf(l))+'</b><span class="lv-bar"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>Lv'+(l+1)+'まで あと <span class="num">'+nf(b-ME.total)+'</span> XP</small></span>'+
     '<span class="rk">今月<b class="num">'+rkPos('month')+'位</b></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
 }
+let rkAllOpen=false;
 function renderRk(){
-  const all=rkRows(),i=all.findIndex(z=>z.p===ME),me=all[i],up=all[i-1],qz=rkMode==='quiz';
-  const val=v=>qz?v+'<small>%</small>':nf(v)+'<small>XP</small>';
+  const all=rkRows(),i=all.findIndex(z=>z.p===ME),me=all[i],up=all[i-1],qz=rkMode==='quiz',SN=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
+  const val=v=>qz?v+'%':nf(v);
+  const pfHtml=x=>'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>';
   const row=(z,n)=>{const x=z.p,l=lvOf(x.total),op=rkOpen===n;
-    return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num">'+(n+1)+'</span>'+
-      '<span class="rk-t num'+(l>=30?' hi':'')+'"><small>Lv</small>'+l+'</span>'+
-      '<span class="rk-nm"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b><small>'+x.g+'・'+esc(titleOf(l))+'</small></span>'+
-      '<span class="rk-xp num">'+val(z.v)+'</span></button>'+
-      (op?'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>':'')};
-  const pod='<div class="pod">'+[1,0,2].map(n=>{const z=all[n];if(!z)return '<div></div>';const x=z.p,l=lvOf(x.total);
-    return '<button class="pd p'+(n+1)+(x.me?' me':'')+'" type="button" data-pf="'+n+'"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span><span class="nm">'+esc(x.pen)+'</span><small>'+x.g+'</small><span class="val num">'+val(z.v)+'</span><span class="blk num">'+(n+1)+'</span></button>'}).join('')+'</div>';
-  const pf=rkOpen>=0&&rkOpen<3?(()=>{const x=all[rkOpen].p;return '<div class="rk-pf'+(x.me?' me':'')+'" style="padding-left:16px;border-radius:0 0 var(--r-lg) var(--r-lg)"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>'})():'';
-  const list=all.slice(3,10).map((z,k)=>row(z,k+3)).join('')+(i>=10?'<div class="rk-gap" aria-hidden="true">⋯</div>'+all.slice(i-1,i+2).map((z,k)=>row(z,i-1+k)).join(''):'');
-  const SN=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
+    const sub=x.me?'<small class="up"><span class="you">自分</span>'+(up?i+'位まで'+nf(up.v-me.v+1)+(qz?'%':'XP'):'いちばん上')+'</small>':'<small>'+esc(titleOf(l))+'</small>';
+    return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' m'+(n+1):'')+'">'+(n+1)+'</span>'+
+      '<span class="rk-nm"><b>'+esc(x.pen)+'</b>'+sub+'</span>'+
+      '<span class="rk-g">'+x.g+'</span><span class="rk-l num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+val(z.v)+'</span></button>'+(op?pfHtml(x):'')};
+  const idx=rkAllOpen?all.map((_,k)=>k):[...new Set([0,1,2,i-1,i,i+1])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
+  let list='',prev=-1;idx.forEach(k=>{if(k>prev+1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';list+=row(all[k],k);prev=k});
+  if(!rkAllOpen&&prev<all.length-1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';
   const {l,b,pct}=lvHead(),wk=ME.week.reduce((n,x)=>n+x[2],0);
   $('#rkBody').innerHTML=
-    '<section class="lvd"><div class="lv-top"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
-    '<div class="lv-tx"><b>'+esc(titleOf(l))+'</b><small>累計 <span class="num">'+nf(ME.total)+'</span> XP</small></div></div>'+
-    '<div class="lv-bar" role="img" aria-label="次のレベルまで '+Math.round(pct)+'%"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
-    '<div class="lv-next"><span>Lv'+(l+1)+'まで あと <b class="num">'+nf(b-ME.total)+'</b> XP</span><span class="num">'+nf(ME.total)+' / '+nf(b)+'</span></div>'+
-    '<div class="lv-wk"><div class="lv-wh"><span>今週の XP</span><b class="num">'+nf(wk)+'</b></div>'+
-    ME.week.map(x=>'<div class="lv-p"><span>'+x[0]+'</span><span class="bar"><i style="width:'+(x[2]/x[3]*100).toFixed(1)+'%"></i></span><span class="n num"><b>'+x[2]+'</b> / '+x[3]+'</span></div>').join('')+'</div></section>'+
+    '<section class="lvd2"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
+      '<div class="mid"><b>'+esc(titleOf(l))+'</b><span class="lv-bar" role="img" aria-label="次のレベルまで '+Math.round(pct)+'%"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>Lv'+(l+1)+'まで あと <span class="num">'+nf(b-ME.total)+'</span> XP</small></div>'+
+      '<div class="tot"><small>累計</small><b class="num">'+nf(ME.total)+'<small>XP</small></b></div></section>'+
+    '<section class="wk4"><h3>今週の XP<small><b class="num">'+nf(wk)+'</b>XP</small></h3><dl>'+ME.week.map(x=>'<div><dt>'+x[0]+'</dt><dd><b class="num">'+x[2]+'</b><small class="num">/ '+x[3]+'</small></dd></div>').join('')+'</dl></section>'+
     (penEdit?'<form class="pen" id="penF"><input id="penI" maxlength="10" value="'+esc(ME.pen)+'" aria-label="ペンネーム"><button type="submit">決める</button></form>'
       :'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><button type="button" id="penE">変える</button></div>')+
     '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
-    (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')"><i></i>'+esc(SN[k].n)+'</button>').join('')+'</div>'+
-      '<p class="qhead">2/7（日）の小テスト・受けた人 '+all.length+'人</p>':'')+
-    pod+pf+
-    '<section class="rk-me"><div class="v num">'+(i+1)+'<small>位</small></div><p>'+(qz?esc(SN[rkSubj].n)+'は <b class="num">'+me.v+'</b>%。':rkMode==='month'?'今月 <b class="num">'+nf(me.v)+'</b> XP。':'累計 <b class="num">'+nf(me.v)+'</b> XP。')+
-      (up?'あと <b class="num">'+nf(up.v-me.v+1)+'</b>'+(qz?'%':' XP')+' で '+i+'位'+(rkMode==='month'?'（Boost '+Math.ceil((up.v-me.v+1)/20)+'回ぶん）':''):'いちばん上')+'</p></section>'+
-    (list?'<div class="rk-list">'+list+'</div>':'')+
-    '<p class="rk-note">'+(qz?'先週の小テストの正答率。同じ科目を受けた人の中での順位です。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
-    '<div class="sec"><span>先週いちばん伸びた人</span><span class="rest">小テストの平均</span></div>'+
-    '<ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num top">'+(k+1)+'</span><span>'+CUP+esc(z[0])+'</span><b class="num">'+z[1]+'</b></li>').join('')+'</ol>';
-  $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;renderRk()});
-  $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
+    (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')">'+esc(SN[k].n)+'</button>').join('')+'</div>'+
+      '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>2/7（日）の小テスト</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+(i+1)+'位</b>'+all.length+'人中</div></section>':'')+
+    '<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+
+      '<button class="rk-more" type="button" id="rkMore">'+(rkAllOpen?'たたむ':'全員を見る（'+all.length+'人）')+'</button></div>'+
+    '<p class="rk-note">'+(qz?'同じ科目を受けた人の中での順位です。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
+    '<section class="nbc"><h3>先週いちばん伸びた人<small>小テスト平均の上がり幅</small></h3><ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num">'+(k+1)+'</span><span>'+esc(z[0])+'</span><b class="num">'+z[1]+'pt</b></li>').join('')+'</ol></section>';
+  $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;rkAllOpen=false;renderRk()});
+  $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;rkAllOpen=false;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
   $$('#rkBody [data-pf]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pf;rkOpen=rkOpen===n?-1:n;renderRk()});
+  $('#rkMore').onclick=()=>{rkAllOpen=!rkAllOpen;rkOpen=-1;renderRk()};
   const pe=$('#penE');if(pe)pe.onclick=()=>{penEdit=true;renderRk();const t=$('#penI');t.focus();t.select()};
   const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(v){ME.pen=v;store.set('pen',v);}penEdit=false;renderRk();renderLv()};
 }
@@ -1562,23 +1557,20 @@ function skSparks(sel){
 /* レベルアップ：輪が満ちる → 数字がひとつ上がる → 火花 → 称号 */
 async function playLv(from){
   if(skPlaying)return;skPlaying=true;
-  const to=from+1,c=$('#lvU'),arc=$('#lvArc'),a=xpAt(from),b=xpAt(to);
+  const to=from+1,c=$('#lvU'),nt=LV_T.find(t=>t[0]===to),nx=LV_T.find(t=>t[0]>to);
   c.classList.remove('out');c.hidden=false;ovPush('lvu',()=>lvClose(true));
-  ['#lvBg','#lvRoll','#lvT1','#lvT2','#lvTi','#lvGo'].forEach(q=>$(q).classList.remove('on'));
-  $('#lvFrom').textContent=from;$('#lvTo').textContent=to;
-  const nt=LV_T.find(t=>t[0]===to),nx=LV_T.find(t=>t[0]>to);
-  $('#lvT2').innerHTML='次の Lv'+(to+1)+' まで <span class="num">'+nf(xpAt(to+1)-ME.total)+'</span> XP';
-  $('#lvTi').innerHTML=nt?'新しい称号　<b>'+esc(nt[1])+'</b>':'称号「'+esc(titleOf(to))+'」'+(nx?'・次の称号は Lv'+nx[0]:'');
-  const p1=Math.max(0,Math.min(1,(ME.total-b)/(xpAt(to+1)-b))),off=p=>arc.setAttribute('stroke-dashoffset',578*(1-p));
-  // 前のレベルの残り（直前の状態）から始める
-  const pr=Math.max(0,Math.min(.97,(ME.total-8-a)/(b-a)));off(pr);
+  ['#lvBg','#lvT1','#lvF','#lvRoll','#lvCh','#lvTi','#lvT2','#lvGo'].forEach(q=>$(q).classList.remove('on'));
+  $('#lvF').innerHTML='Lv'+from+' → <b>Lv'+to+'</b>';$('#lvFrom').textContent=from;$('#lvTo').textContent=to;
+  $('#lvCh').innerHTML=charSVG('happy');
+  $('#lvTi').innerHTML=nt?'<small>新しい称号</small>「'+esc(nt[1])+'」':'称号「'+esc(titleOf(to))+'」';
+  $('#lvT2').innerHTML='次の Lv'+(to+1)+' まで <span class="num">'+nf(xpAt(to+1)-ME.total)+'</span> XP'+(nx&&!nt?'・次の称号は Lv'+nx[0]:'');
   requestAnimationFrame(()=>$('#lvBg').classList.add('on'));
-  await skWait(300);
-  await skTween(650,t=>off(pr+(1-pr)*skEase(t)));
-  $('#lvRoll').classList.add('on');skSparks('#lvCv');if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
-  await skWait(320);await skTween(380,t=>off(1-(1-p1)*skEase(t)));
-  $('#lvT1').classList.add('on');$('#lvT2').classList.add('on');await skWait(200);$('#lvTi').classList.add('on');
-  await skWait(300);$('#lvGo').classList.add('on');skPlaying=false;
+  await skWait(200);$('#lvT1').classList.add('on');$('#lvF').classList.add('on');
+  await skWait(450);$('#lvRoll').classList.add('on');
+  await skWait(380);skSparks('#lvCv');if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  $('#lvCh').classList.add('on');
+  await skWait(320);$('#lvTi').classList.add('on');$('#lvT2').classList.add('on');
+  await skWait(350);$('#lvGo').classList.add('on');skPlaying=false;
 }
 function lvClose(fromBack){const c=$('#lvU');if(c.hidden)return;c.classList.add('out');setTimeout(()=>{c.hidden=true;c.classList.remove('out')},RM()?0:300);if(!fromBack)ovPop('lvu')}
 $('#lvGo').onclick=()=>lvClose(false);

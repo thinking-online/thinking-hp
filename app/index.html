@@ -33,8 +33,55 @@
 .gnote{font-size:13px;color:var(--muted);border-top:1px solid var(--hair);padding-top:12px}
 .gfoot{font-size:12px;color:var(--muted);text-align:center}
 @media (prefers-reduced-motion:reduce){.gcard{transition:none}}
-.asbar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);background:var(--sunken);border-radius:var(--r-md);padding:8px 12px}
-.asbar select{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 8px}
+/* 先生（スタッフ）：表示している生徒と、切りかえ */
+.asbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:stretch}
+.asbar button{font:inherit;color:var(--ink);background:var(--surface);border:0;box-shadow:0 0 0 1px var(--hair);border-radius:12px;min-height:56px;-webkit-tap-highlight-color:transparent}
+.asbar .as-nav{display:grid;place-items:center;color:var(--ink2)}
+.asbar .as-nav:disabled{color:var(--line)}
+.asbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.asbar .as-who{display:flex;align-items:center;gap:10px;padding:6px 12px;text-align:left;min-width:0}
+.as-who .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.as-who .t small{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.as-who .t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-who .t i{font-style:normal;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-who .s{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--sunken);color:var(--ink2)}
+.as-ro{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--sunken);color:var(--ink2);font-size:10px;line-height:16px;vertical-align:1px}
+/* 生徒を選ぶ（全画面） */
+.stpk{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .18s ease,transform .18s ease}
+.stpk.on{opacity:1;transform:none}
+.stpk-top{flex:none;min-width:0;width:100%;background:var(--bg);padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--hair)}
+.stpk-h{display:flex;align-items:center;gap:8px}
+.stpk-h b{flex:1;font-size:18px;letter-spacing:.02em}
+.stpk-h span{font-size:13px;color:var(--muted)}
+.stpk-x{width:44px;height:44px;margin-right:-10px;border:0;background:none;color:var(--ink2);display:grid;place-items:center}
+.stpk-x svg,.stpk-q svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stpk-q{position:relative;display:block}
+.stpk-q svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.stpk-q input{width:100%;height:48px;border:0;box-shadow:0 0 0 1px var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:0 44px 0 42px;-webkit-appearance:none;appearance:none}
+.stpk-q input:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.stpk-q .clr{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.stpk-chips{min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.stpk-chips::-webkit-scrollbar{display:none}
+.stpk-chips button{flex:none;height:36px;padding:0 12px;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:18px;background:var(--surface);color:var(--ink2);font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+.stpk-chips button.on{background:var(--brand);color:var(--surface);box-shadow:none}
+.stpk-chips button em{font-style:normal;font-weight:500;margin-left:4px;opacity:.7}
+.stpk-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.stpk-sec{font-size:12px;font-weight:700;color:var(--muted);padding:16px 4px 6px;display:flex;justify-content:space-between}
+.stpk-g{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--hair);overflow:hidden}
+.stpk-r{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;-webkit-tap-highlight-color:transparent}
+.stpk-r+.stpk-r{box-shadow:inset 0 1px 0 var(--hair)}
+.stpk-r:active{background:var(--sunken)}
+.stpk-r .t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.stpk-r .t b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stpk-r .t small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stpk-r .m{flex:none;text-align:right;font-size:12px;color:var(--ink2);line-height:1.35}
+.stpk-r .m span{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.stpk-r.cur{background:var(--accent-soft)}
+.stpk-r.cur .t b{color:var(--accent)}
+.stpk-r.busy{opacity:.5}
+.stpk-r mark{background:none;color:var(--accent);font-weight:800}
+.stpk-empty{padding:48px 16px;text-align:center;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){.stpk{transition:none}}
 </style>
 <div class="gate" id="gate">
   <header class="gtop"><span>THINKING</span><b>塾生ポータル</b></header>
@@ -470,6 +517,6 @@
 </div>
 
 <script src="p-8c89378f88.js" defer></script>
-<script src="p-a539fc038c.js" defer></script>
+<script src="p-7d31fb11c8.js" defer></script>
 </body>
 </html>

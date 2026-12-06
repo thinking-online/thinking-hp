@@ -110,6 +110,100 @@
         });
     }); }
 
+  /* ---------- 先生（スタッフ）：生徒の切りかえ ----------
+     ホームの上に「いま見ている生徒」。押すと全画面で探せる（名前・ふりがな・番号・ペンネーム、学年でしぼる）。
+     左右の矢印で、前・次の生徒へ。最近見た生徒は上に出る（この端末だけ） */
+  var GRADES = ['高3', '高2', '高1', '既卒'];
+  function gradeRank(g) { var i = GRADES.indexOf(g); return i < 0 ? GRADES.length : i; }
+  function sNm(s) { return (s.people && s.people.name) || s.code; }
+  function sKana(s) { return (s.people && s.people.name_kana) || ''; }
+  function sortStudents(rows) {
+    return rows.slice().sort(function (a, b) {
+      return gradeRank(a.grade) - gradeRank(b.grade) || (sKana(a) || sNm(a)).localeCompare(sKana(b) || sNm(b), 'ja') || (a.code < b.code ? -1 : 1);
+    });
+  }
+  // 探す時の形をそろえる：全角半角・カタカナ→ひらがな・空白なし・小文字
+  function fold(t) {
+    return String(t || '').normalize('NFKC').replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/\s+/g, '').toLowerCase();
+  }
+  function recentGet() { try { return JSON.parse(localStorage.getItem('tpa.staff.recent') || '[]'); } catch (e) { return []; } }
+  function goStudent(pid) {
+    try { sessionStorage.setItem('tp.as', pid); } catch (x) {}
+    try { var r = recentGet().filter(function (x) { return x !== pid; }); r.unshift(pid); localStorage.setItem('tpa.staff.recent', JSON.stringify(r.slice(0, 5))); } catch (x) {}
+    location.reload();
+  }
+  var IC = {
+    l: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>', r: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+    s: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  function staffBar(p, students, view) {
+    var i = students.findIndex(function (s) { return s.person_id === view; }), cur = students[i];
+    if (!cur) return;
+    var bar = document.createElement('div'); bar.className = 'asbar';
+    bar.innerHTML = '<button type="button" class="as-nav" data-d="-1" aria-label="前の生徒"' + (i > 0 ? '' : ' disabled') + '>' + IC.l + '</button>' +
+      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
+      '<button type="button" class="as-nav" data-d="1" aria-label="次の生徒"' + (i < students.length - 1 ? '' : ' disabled') + '>' + IC.r + '</button>';
+    var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
+    Array.prototype.forEach.call(bar.querySelectorAll('.as-nav'), function (b) { b.onclick = function () { var s = students[i + +b.dataset.d]; if (s) goStudent(s.person_id); }; });
+    bar.querySelector('.as-who').onclick = function () { picker(students, view); };
+  }
+  function picker(students, view) {
+    var g = '', q = '';
+    var counts = {}; students.forEach(function (s) { var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; counts[k] = (counts[k] || 0) + 1; });
+    var chips = [''].concat(GRADES.filter(function (k) { return counts[k]; }), counts['その他'] ? ['その他'] : []);
+    var el = document.createElement('div'); el.className = 'stpk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '生徒を選ぶ');
+    el.innerHTML = '<div class="stpk-top"><div class="stpk-h"><b>生徒を選ぶ</b><span>' + students.length + '人</span><button type="button" class="stpk-x" aria-label="閉じる">' + IC.x + '</button></div>' +
+      '<label class="stpk-q">' + IC.s + '<input type="search" enterkeyhint="go" autocomplete="off" placeholder="名前・ふりがな・番号で探す" aria-label="生徒を探す"><button type="button" class="clr" aria-label="消す" hidden>' + IC.x + '</button></label>' +
+      '<div class="stpk-chips" role="tablist" aria-label="学年">' + chips.map(function (k) { return '<button type="button" role="tab" data-g="' + esc(k) + '">' + (k || 'すべて') + '<em>' + (k ? counts[k] : students.length) + '</em></button>'; }).join('') + '</div></div>' +
+      '<div class="stpk-list"></div>';
+    document.body.appendChild(el);
+    var inp = el.querySelector('input'), list = el.querySelector('.stpk-list'), clr = el.querySelector('.clr'), shown = [];
+    var bodyOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    function close() { el.classList.remove('on'); document.body.style.overflow = bodyOverflow; document.removeEventListener('keydown', onKey); setTimeout(function () { el.remove(); }, 200); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    function hit(s, f) {
+      if (!f) return { ok: true };
+      var nm = fold(sNm(s)), kn = fold(sKana(s)), cd = fold(s.code), pn = fold(s.pen_name);
+      if (nm.indexOf(f) >= 0) return { ok: true, at: 'nm' };
+      if (kn.indexOf(f) >= 0) return { ok: true, at: 'kn' };
+      if (cd.indexOf(f) >= 0) return { ok: true, at: 'cd' };
+      if (pn && pn.indexOf(f) >= 0) return { ok: true, at: 'pn' };
+      return { ok: false };
+    }
+    function row(s) {
+      var on = s.person_id === view, sub = s.pen_name ? sKana(s) + (sKana(s) ? '・' : '') + 'ペンネーム ' + s.pen_name : sKana(s);
+      return '<button type="button" class="stpk-r' + (on ? ' cur' : '') + '" data-id="' + esc(s.person_id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="t"><b>' + esc(sNm(s)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+        '<span class="m">' + esc(s.grade || '') + '<span>' + esc(s.code) + '</span></span></button>';
+    }
+    function paint() {
+      var f = fold(q);
+      Array.prototype.forEach.call(el.querySelectorAll('[data-g]'), function (b) { var on = b.dataset.g === g; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      clr.hidden = !q;
+      shown = students.filter(function (s) { var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; return (!g || k === g) && hit(s, f).ok; });
+      var h = '';
+      if (!shown.length) h = '<p class="stpk-empty">' + (q ? '「' + esc(q) + '」に当てはまる生徒はいません' : 'この学年の生徒はいません') + '</p>';
+      else if (f) h = '<div class="stpk-sec"><span>見つかった生徒</span><span>' + shown.length + '人</span></div><div class="stpk-g">' + shown.map(row).join('') + '</div>';
+      else {
+        var rec = recentGet().map(function (id) { return students.find(function (s) { return s.person_id === id; }); }).filter(function (s) { return s && (!g || s.grade === g || (g === 'その他' && GRADES.indexOf(s.grade) < 0)); }).slice(0, 5);
+        if (rec.length && !g) h += '<div class="stpk-sec"><span>最近見た生徒</span></div><div class="stpk-g">' + rec.map(row).join('') + '</div>';
+        var groups = {}; shown.forEach(function (s) { var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; (groups[k] = groups[k] || []).push(s); });
+        chips.slice(1).forEach(function (k) { if (groups[k]) h += '<div class="stpk-sec"><span>' + esc(k) + '</span><span>' + groups[k].length + '人</span></div><div class="stpk-g">' + groups[k].map(row).join('') + '</div>'; });
+      }
+      list.innerHTML = h;
+    }
+    inp.oninput = function () { q = inp.value; paint(); list.scrollTop = 0; };
+    inp.onkeydown = function (e) { if (e.key === 'Enter' && shown.length && fold(q)) { e.preventDefault(); pick(shown[0].person_id); } };
+    clr.onclick = function (e) { e.preventDefault(); inp.value = q = ''; paint(); inp.focus(); };
+    Array.prototype.forEach.call(el.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { g = b.dataset.g; paint(); list.scrollTop = 0; }; });
+    el.querySelector('.stpk-x').onclick = close;
+    function pick(id) { if (id === view) return close(); var r = list.querySelector('[data-id="' + id + '"]'); if (r) r.classList.add('busy'); goStudent(id); }
+    list.onclick = function (e) { var r = e.target.closest('.stpk-r'); if (r) pick(r.dataset.id); };
+    paint();
+    requestAnimationFrame(function () { el.classList.add('on'); });
+    var c = list.querySelector('.stpk-r.cur'); if (c && !recentGet().length) c.scrollIntoView({ block: 'center' });
+  }
+
   /* ---------- 読み書き ---------- */
   function sb(path, init) {
     init = init || {};
@@ -321,8 +415,8 @@
     var p = S.profile, students = [], view = p.pid;
     var first = Promise.resolve();
     if (p.role === 'staff') {
-      first = sb('students?select=person_id,code,grade,people!students_person_id_fkey(name)&status=eq.enrolled&order=code').then(function (rows) {
-        students = rows;
+      first = sb('students?select=person_id,code,grade,pen_name,people!students_person_id_fkey(name,name_kana)&status=eq.enrolled&order=code').then(function (rows) {
+        students = sortStudents(rows);
         var want = Q.get('as'); try { want = want || sessionStorage.getItem('tp.as'); } catch (e) {}
         view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
       });
@@ -473,12 +567,7 @@
       if (left > 0) $('#qtLeft').textContent = left; else $('#qtVal').textContent = left === 0 ? '今日' : '';
       $('#qtRow').hidden = false;
     }
-    if (p.role === 'staff') {
-      var bar = document.createElement('div'); bar.className = 'asbar';
-      bar.innerHTML = '<span>' + (p.ro ? '表示中（見るだけ）' : '表示中') + '</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc((n || s.code) + (s.grade ? '（' + s.grade + '）' : '') + '　' + s.code) + '</option>'; }).join('') + '</select>';
-      var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
-      bar.querySelector('select').onchange = function (e) { try { sessionStorage.setItem('tp.as', e.target.value); } catch (x) {} location.reload(); };
-    }
+    if (p.role === 'staff') staffBar(p, students, view);
     // 通行証は1時間。切れたあとに戻ってきたら、開き直す
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && (Date.now() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();

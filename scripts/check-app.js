@@ -160,6 +160,46 @@ const LOOKS = () => {
   const ak = AIREQ.filter(x => x.kind === 'json' && x.images && x.images.length);
   if (!ak.length) bad.push('聞く：写真が AI に届いていない ' + JSON.stringify(AIREQ.map(x => [x.kind, (x.images || []).length])));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '-ask.png') });
+  // 先生（見るだけのスタッフ）：生徒の切りかえ（名前・ふりがなで探せる）と、書きかえが送られないこと
+  {
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+    q.on('pageerror', e => errs.push('先生：' + e.message));
+    await q.clock.setFixedTime(new Date('2026-12-07T08:30:00+09:00'));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', ro: true, name: '見本 先生' } } }));
+    const sent = []; await q.route('**/.netlify/functions/portal-api', r => { sent.push(r.request().postData()); r.fulfill({ status: 403, json: { error: 'read_only' } }); });
+    const NM = [['山田 太郎', 'やまだ たろう', '高3'], ['山本 花', 'やまもと はな', '高3'], ['佐藤 一', 'さとう はじめ', '高2'], ['長谷川 ありさ', 'はせがわ ありさ', '既卒'], ['鈴木 二郎', 'すずき じろう', '高1'], ['田中 三奈子ジェニファー', 'たなか みなこじぇにふぁー', 'その他']];
+    const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン' }] : [] }); });
+    await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
+    await q.goto('https://thinking-online.com/app/');
+    await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
+    const bar = await q.evaluate(() => { const e = document.querySelector('.asbar'); return e ? e.innerText : ''; });
+    if (!bar.includes('見るだけ') || !bar.includes('T')) bad.push('先生：表示中の生徒の欄が出ていない ' + bar);
+    for (const m of await q.evaluate(LOOKS)) bad.push('先生のホーム：' + m);
+    await q.click('.asbar .as-who'); await q.waitForTimeout(300);
+    await q.fill('.stpk input', 'ヤマモト'); await q.waitForTimeout(150);
+    const found = await q.evaluate(() => [...document.querySelectorAll('.stpk-list .stpk-r')].map(e => e.innerText.split('\n')[0]));
+    if (!found.length || !found.every(x => x.startsWith('山本'))) bad.push('先生：カタカナのふりがなで探せない ' + JSON.stringify(found));
+    await q.fill('.stpk input', 't1003'); await q.waitForTimeout(150);
+    if ((await q.$$('.stpk-list .stpk-r')).length !== 1) bad.push('先生：番号で探せない');
+    await q.fill('.stpk input', ''); await q.click('.stpk [data-g="高3"]'); await q.waitForTimeout(150);
+    const g3 = await q.evaluate(() => [...document.querySelectorAll('.stpk-list .stpk-r .m')].every(e => e.innerText.startsWith('高3')));
+    if (!g3) bad.push('先生：学年でしぼれない');
+    await q.click('.stpk [data-g=""]'); await q.waitForTimeout(150);
+    for (const m of await q.evaluate(LOOKS)) bad.push('生徒を選ぶ：' + m);
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-pick.png') });
+    await q.click('.stpk-x'); await q.waitForTimeout(300);
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-staff.png') });
+    const ro = await q.evaluate(() => TP.addMine({ day: TP.week[0], subject: '', title: 'x' }).then(() => 'saved', e => e.code));
+    if (ro !== 'read_only' || sent.length) bad.push('先生：見るだけなのに書きかえが送られる ' + ro + ' ' + sent.length);
+    await q.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   if (bad.length) { console.error('本番に見本が出ています\n  ' + bad.join('\n  ')); process.exit(1); }

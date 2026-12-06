@@ -24,11 +24,11 @@ import { db } from '../lib/db.mjs';
  * settings 'ai_models' に { ask: { model, effort } } のように書けば、作り直さずに差し替えられる
  */
 export const ROUTES = {
-  ask:    { model: 'claude-opus-5-5',   effort: 'medium' }, // 写真の質問の解説（いちばん大事）
+  ask:    { model: 'claude-sonnet-5-5', effort: 'high' },   // 写真の質問の解説（Opus と比べて6問とも正解・解説の質も同じくらいだった）
+  verify: { model: 'claude-opus-5-5',   effort: 'low' },    // 解説の答えを、別の AI（Opus）で確かめる。答えだけなので安い
   tie:    { model: 'claude-opus-5-5',   effort: 'high' },   // 確かめで答えが割れた時の解き直し（まれ）
-  ten:    { model: 'claude-opus-5-5',   effort: 'medium' }, // 答案の添削・採点
-  drill:  { model: 'claude-opus-5-5',   effort: 'medium' }, // 問題集の4択づくり（答えが1つに決まる必要がある）
-  verify: { model: 'claude-sonnet-5-5', effort: 'medium' }, // 解説の答えを別の AI で確かめる
+  ten:    { model: 'claude-opus-5-5',   effort: 'medium' }, // 手書き答案の添削・採点（読み取りが難しいので Opus）
+  drill:  { model: 'claude-sonnet-5-5', effort: 'high' },   // 問題集の4択づくり
   read:   { model: 'claude-sonnet-5-5', effort: 'low' },    // 答案の写真の文字起こし
   chat:   { model: 'claude-sonnet-5-5', effort: 'low' },    // シンクとの会話
   line:   { model: 'claude-haiku-5-5',  effort: 'low' },    // 画面のひとこと

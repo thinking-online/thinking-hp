@@ -562,7 +562,7 @@ function qzRankLoad(){
     $('#qzRkSide').innerHTML=me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%<br><span class="'+(mv>0?'up':'')+'">'+(mv?'前回から '+(mv>0?'↑':'↓')+Math.abs(mv):'&nbsp;')+'</span>':'&nbsp;<br>&nbsp;';
     $('#qzRkN').textContent=r?r.total+'人中':'';
     $('#qzRkList').innerHTML=Array.from({length:10},(_,i)=>{const x=top[i];
-      return x?'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b></span>'+(x.g?'<span class="gr">'+esc(x.g)+'</span>':'')+'<span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>'
+      return x?'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+(x.nm?esc(x.nm)+'<span class="pn">'+esc(x.pen)+'</span>':esc(x.pen)+(x.me?'（あなた）':''))+'</b></span>'+(x.g?'<span class="gr">'+esc(x.g)+'</span>':'')+'<span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>'
         :'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>—</b></span><span class="pt"></span></div>'}).join('');
     qzRankWarm(wg);
   }).catch(()=>{if(QZ.rk!==want||(QZ.rg||'')!==wg)return;body.classList.remove('busy');body.removeAttribute('aria-busy');

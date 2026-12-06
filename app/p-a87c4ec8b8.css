@@ -1815,6 +1815,7 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .qz-me .side b{font-family:var(--f-num);font-size:18px;color:var(--ink)}
 .qz-me .side .up{color:var(--good);font-weight:700}
 .qz .rank .rowi .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz .rank .rowi .tx .pn{margin-left:8px;font-size:12px;font-weight:600;color:var(--muted)}
 .qz .rank .rowi .gr{flex:none;font-size:12px;font-weight:600;color:var(--muted);min-width:2.6em;text-align:right}
 .qz .rank .rowi .pt{min-width:3.2em;text-align:right}
 .qz .rank .rowi.none .tx b,.qz .rank .rowi.none .no{color:var(--line)}

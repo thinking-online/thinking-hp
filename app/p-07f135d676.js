@@ -504,7 +504,7 @@ function renderRoad(){const el=$('#road');if(!el)return;const G=goals(),nx=nextE
 let goalDraft=null;
 function renderGoalForm(){goalDraft=goals().map(g=>Object.assign({},g));if(!goalDraft.length)goalDraft.push({university:'',faculty:'',exam_date:''});drawGoalRows()}
 function drawGoalRows(){const min=todayYmd();
-  $('#goalRows').innerHTML=goalDraft.map((g,i)=>'<div class="grow"><div class="gh"><span>第'+(i+1)+'志望</span>'+(goalDraft.length>1?'<button type="button" data-grm="'+i+'">外す</button>':'')+'</div>'+
+  $('#goalRows').innerHTML=goalDraft.map((g,i)=>'<div class="gcard"><div class="gh"><span>第'+(i+1)+'志望</span>'+(goalDraft.length>1?'<button type="button" data-grm="'+i+'">外す</button>':'')+'</div>'+
     '<label>大学<input data-gf="university" data-gi="'+i+'" value="'+esc(g.university||'')+'" maxlength="60" placeholder="例：早稲田大学" autocomplete="off"></label>'+
     '<div class="g2"><label>学部・学科<input data-gf="faculty" data-gi="'+i+'" value="'+esc(g.faculty||'')+'" maxlength="60" placeholder="例：教育学部" autocomplete="off"></label>'+
     '<label>試験日<input type="date" data-gf="exam_date" data-gi="'+i+'" value="'+esc(g.exam_date||'')+'" min="'+min+'"></label></div></div>').join('');

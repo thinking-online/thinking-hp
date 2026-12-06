@@ -164,6 +164,7 @@ ${A.facts.map(f => '- ' + f).join('\n')}
 - 友だちのような短い話し言葉（〜だね、〜しよう）。敬語は使わない。
 - 事実を並べるだけにしない。「傾向 → だから今こうしよう」か「できたことを具体的に認める」のどちらかの形にする。
 - 理屈が通ることだけ書く。事実と事実を無理につなげない。
+- 事実にない科目名・教材名は書かない。
 - 説教しない。責めない。「〜しなきゃ」「サボ」のような言い方はしない。
 - あいさつ（おはよう等）と名前は書かない（画面が先に付ける）。
 - 絵文字・記号の飾り（★♪、！の連続）・アスタリスクは使わない。
@@ -193,6 +194,9 @@ const z2h = s => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0
 export function clean(raw, A) {
   const base = (z2h(A.facts.join(' ')).match(/\d+/g) || []);
   const nums = new Set(base.concat(base.map(n => String(+n + 1))));   // 「9日続いてる → 今日で10日目」は許す
+  nums.add('1');                                                        // 「1個だけ」は小さな一歩の言い方
+  const facts = A.facts.join(' ');
+  const SUBJ = /英語|英文法|英単語|長文|数学|数[IⅠ12ⅡAB]|国語|現代文|現文|古文|漢文|物理|化学|生物|地学|日本史|世界史|地理|政経|政治|倫理|公共|情報|小論文/g;
   const seen = new Set(), out = {};
   for (const k of SLOTS) {
     out[k] = [];
@@ -205,6 +209,7 @@ export function clean(raw, A) {
       if (/^(おはよ|こんにち|こんばん|やあ|ねえ)/.test(t)) continue;
       if (/[*＊#`★☆♪♡]|[!！]{2,}|\p{Extended_Pictographic}|サボ|しなきゃ|ダメ/u.test(t)) continue;
       if ((t.match(/\d+/g) || []).some(x => !nums.has(x))) continue;   // 事実にない数字は使わない
+      if ((t.match(SUBJ) || []).some(x => !facts.includes(x))) continue;   // 事実にない科目は使わない
       if (seen.has(t)) continue;
       seen.add(t); out[k].push(t);
     }

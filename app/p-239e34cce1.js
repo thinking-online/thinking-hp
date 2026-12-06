@@ -232,7 +232,7 @@ function renderHome(){
       '<div class="fmain"><span class="sblk lg">'+(ABBR[x.s.k]||'')+'</span><div class="tx"><b>'+esc(x.s.n)+'</b><span class="gtag'+(gn==='復習'?' rv':'')+'">'+gn+'・約'+MIN[gn]+'分</span></div></div>'+
       '<p class="fwhat">'+(mt2===x.s.n?'':'<b>'+esc(mt2.replace(/\(/g,'（').replace(/\)/g,'）'))+'</b>')+'<span>'+esc((rg2||'').replace(/\(/g,'（').replace(/\)/g,'）'))+'</span></p>'+
       '<div class="ftip"><span class="cav">'+charSVG('happy')+'</span><span>'+TIP[gn]+'</span></div>'+
-      (pd?'<div class="fsub"><a class="btn ghost" href="'+pd[0]+'" target="_blank" rel="noopener">プリントを開く</a></div>':'')+
+      (pd?'<div class="fsub"><button class="btn ghost" type="button" data-fpdf="'+x.s.k+'">プリントを開く</button></div>':'')+
       '<button class="btn fdone" type="button" data-fdone="'+x.key+'"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>終わった</button></div>'};
     $('#focus').innerHTML='<div class="steps" role="list" aria-label="今日の順番">'+seq.map(x=>{const d=done.has(x.key),cur=x===f,gk=x.s.og||x.s.g;return '<button type="button" role="listitem" class="sq'+(d?' d':'')+(cur?' cur':'')+'" style="--gc:'+GROUP[gk][1]+'" '+(d?'disabled':'data-pick="'+x.key+'"')+' aria-label="'+esc(x.s.n)+(d?'（終わり）':cur?'（今やる）':'')+'"><span>'+(ABBR[x.s.k]||'')+'</span>'+(d?'<i><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></i>':'')+'</button>'}).join('')+'</div>'+
       '<div class="fk"><span class="fk-k">今やる</span><span class="fk-n"><b class="num">'+(fin.length+1)+'つ目</b><span class="num"> / '+L.length+'</span></span></div>'+
@@ -245,6 +245,7 @@ function renderHome(){
   renderRest(L,open,fin);
   bindFocusSwipe(L,open);
   const lt=$('[data-later]');if(lt)lt.onclick=()=>{const k=focusKey;later=later.filter(x=>x!==k).concat(k);TP.setLater(later);const x=L.find(z=>z.key===k);if(x&&pref[x.s.k]>0){pref[x.s.k]--;store.set('orderPref',pref)}focusKey=null;renderHome();toast('最後にまわしたよ。次はこれ','happy')};
+  $$('#focus [data-fpdf]').forEach(b=>b.onclick=()=>openPdfOf(SUBJ.find(z=>z.k===b.dataset.fpdf)));
   $$('#focus [data-fdone]').forEach(fd=>fd.onclick=()=>{done.add(fd.dataset.fdone);save();focusKey=null;renderAll();celebrate()});
   renderAlert();
   $('#qcSubj').textContent=subs().length;
@@ -271,8 +272,8 @@ function renderTodo(){
     $('#todoList').innerHTML=grouped(todoDay===TODAY?[...reviewsToday(),...t]:t,'科目が選ばれていません');bindChecks($('#todoList'));
   }
   const pdfs=subs().filter(s=>s.pdf);
-  $('#prints').innerHTML=pdfs.length?pdfs.map((s,i)=>'<button class="rowi" type="button" data-pr="'+i+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>問題と解答</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>').join(''):'<div class="empty">今週のプリントはありません</div>';
-  $$('#prints [data-pr]').forEach(b=>b.onclick=()=>{const p=pdfs[+b.dataset.pr];openVw({kind:'pdf',title:p.n+'・'+p.t,sub:'今週のプリント',tabs:[['問題',p.pdf[0]],['解答',p.pdf[1]]]})});
+  $('#prints').innerHTML=pdfs.length?pdfs.map((s,i)=>'<button class="rowi" type="button" data-pr="'+i+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>'+esc(pdfTabs(s).map(t=>t[0]).join('と'))+'</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>').join(''):'<div class="empty">今週のプリントはありません</div>';
+  $$('#prints [data-pr]').forEach(b=>b.onclick=()=>openPdfOf(pdfs[+b.dataset.pr]));
 }
 
 /* ===== room ===== */
@@ -307,7 +308,7 @@ function renderRoom(){
     const left=Math.ceil((dl-now)/60000);
     if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
-    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';
+    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent='入室は21:00まで';
     roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
   }
   // 今週の棒
@@ -473,7 +474,7 @@ function cover(m){
 function renderShelf(){
   $('#shelf').innerHTML=MONTHS.map((m,i)=>'<button type="button" class="cvr'+(i===0?' new':'')+'" style="--mc:'+COVER[m.color]+'" data-mr="'+i+'" aria-label="'+m.m+'の振り返り">'+cover(m)+(i===0&&!mrSeen.includes(m.id)?'<span class="cv-dot">未読</span>':'')+'</button>').join('')+'<div class="cvr next"><span class="cv-m num">2<small>月</small></span><span class="cv-t">3月1日に届く</span></div>';
   $$('[data-mr]').forEach(b=>b.onclick=()=>openMR(+b.dataset.mr));
-  const m=MONTHS[0],h=$('#mrHome');h.hidden=mrSeen.includes(m.id);
+  const m=MONTHS[0],h=$('#mrHome');h.hidden=TP.real||mrSeen.includes(m.id);
   h.innerHTML='<span class="cvr mini" style="--mc:'+COVER[m.color]+'">'+cover(m)+'</span><span class="mh-tx"><b>'+m.m+'の振り返りが届きました</b><small>'+esc(m.title)+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   h.onclick=()=>openMR(0);
 }
@@ -1417,6 +1418,9 @@ function vwTab(i){const o=vwCur,t=o.tabs[i];$$('#vwSeg button').forEach((b,k)=>b
   const f=$('#vwFoot');f.hidden=o.kind!=='pdf';f.innerHTML='<span>印刷・保存は端末のブラウザで</span><a href="'+(o.kind==='pdf'?esc(t[1]):'#')+'" target="_blank" rel="noopener">ブラウザで開く</a>'}
 /* 戻り先の名前：別のサイト（過去問ポータル）は「塾生ポータル」、教材はいたページの名前 */
 const VW_FROM={home:'ホーム',todo:'やること',ask:'聞く',room:'自習室',test:'記録',more:'その他'};
+// プリント：範囲・問題・解答のタブ（種類が分からない時は、1枚目が問題・2枚目が解答）
+function pdfTabs(s){return (s.pdf||[]).map((u,i)=>[(s.pdfk&&s.pdfk[i])||(s.pdf.length===1?'プリント':['問題','解答'][i])||'プリント '+(i+1),u])}
+function openPdfOf(s){if(s&&s.pdf)openVw({kind:'pdf',title:s.n+'・'+s.t,sub:'今週のプリント',tabs:pdfTabs(s)})}
 function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';
   const pg=($$('.page.on')[0]||{id:''}).id.replace('p-',''),back=o.kind==='page'?'塾生ポータル':(VW_FROM[pg]||'戻る');
   $('#vwBackL').textContent=back;$('#vwX').setAttribute('aria-label',back+'に戻る');$('.vw-top').classList.toggle('solo',o.kind==='page');const seg=$('#vwSeg');

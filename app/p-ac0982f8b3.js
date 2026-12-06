@@ -121,7 +121,11 @@
     '英単語': ['eitan', '英単', 'en'], '英熟語': ['eijuku', '英熟', 'en'], '英文法': ['eibun', '文法', 'en'],
     '現代文キーワード': ['gkw', '現キ', 'ja'], '古文単語': ['kotan', '古単', 'ja'], '古文法': ['kobun', '古文', 'ja'],
     '日本史': ['nihon', '日史', 'so'], '世界史': ['sekai', '世史', 'so'], '地理': ['chiri', '地理', 'so'],
-    '政経': ['seikei', '政経', 'so'], '政経（私大）': ['seikei', '政経', 'so'], '数学1A': ['su1a', '数IA', 'ma'], '数学2B': ['su2b', '数IIB', 'ma']
+    '政経': ['seikei', '政経', 'so'], '政経（私大）': ['seikei', '政経', 'so'], '数学1A': ['su1a', '数IA', 'ma'], '数学2B': ['su2b', '数IIB', 'ma'],
+    '英文解釈': ['eikai', '解釈', 'en'], '英語長文': ['choubun', '長文', 'en'], '漢字': ['kanji', '漢字', 'ja'], '現代文読解': ['gendoku', '現読', 'ja'],
+    '古文読解': ['kodoku', '古読', 'ja'], '漢文': ['kanbun', '漢文', 'ja'], '漢文知識': ['kanbun', '漢文', 'ja'], '漢文読解': ['kandoku', '漢読', 'ja'],
+    '歴史総合': ['rekiso', '歴総', 'so'], '数学3C': ['su3c', '数IIIC', 'ma'], '情報': ['joho', '情報', 'sc'],
+    '生物基礎': ['seikiso', '生基', 'sc'], '化学基礎': ['kakiso', '化基', 'sc'], '物理基礎': ['butsukiso', '物基', 'sc'], '地学基礎': ['chikiso', '地基', 'sc']
   };
   function guess(name, i) {
     var g = /英/.test(name) ? 'en' : /国|古|漢|現/.test(name) ? 'ja' : /史|地|政|倫|公/.test(name) ? 'so' : /数/.test(name) ? 'ma' : 'sc';
@@ -129,7 +133,7 @@
   }
 
   /* ---------- 見本が使う形にそろえる ---------- */
-  function build(me, tasks, link, sessions) {
+  function build(me, tasks, link, sessions, plan) {
     var today = jst(), mon = addDays(today, -dowMon(today));
     var TP = {
       real: true, today: dowMon(today), dates: [], subj: [], abbr: {}, done: [], later: [], gmap: {}, ids: {},
@@ -153,6 +157,16 @@
       if (t.later && di === TP.today) TP.later.push(key);
     });
     TP.genreOf = function (k, raw) { return TP.gmap[k + '|' + raw] || null; };
+
+    // 今週の小テストの範囲と教材（日割りシートから写した物）
+    TP.testDay = plan.length ? plan[0].test_day : null;
+    plan.forEach(function (w) {
+      var info = KNOWN[w.subject], row = TP.subj.filter(function (x) { return x.n === w.subject; })[0];
+      if (!row) return;
+      row.t = w.test_range || '';
+      if (w.pdfs && w.pdfs.length) { row.pdf = w.pdfs; row.pdfk = w.pdf_kinds || []; }
+      if (info) TP.abbr[row.k] = info[1];
+    });
 
     var saved = new Set(TP.done);
     TP.save = function (done) {
@@ -216,11 +230,12 @@
         sb('tasks?select=id,day,subject,title,detail,genre,sort,done_at,later&student_id=eq.' + view + '&day=gte.' + mon + '&day=lte.' + addDays(mon, 6) + '&order=day,sort'),
         p.role === 'student' ? sb('rpc/my_study_room', { method: 'POST', body: '{}' })
           : sb('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + view),
-        sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500')
+        sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
+        sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; })
       ]).then(function (r) {
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
-        window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3]);
+        window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
         $('#gate').hidden = true; $('#tpStage').hidden = false;
         // 画面の文字に残っている見本の名前を、本人の名前にする
@@ -285,6 +300,13 @@
     var hd = $('#homeDate'); if (hd) hd.textContent = TP.dates[TP.today].replace('/', '月') + '日（' + DOWJ[TP.today] + '）';
     var ts = document.querySelector('#p-todo .top .sub'); if (ts) ts.textContent = TP.dates[0] + '〜' + TP.dates[6];
     var cal = document.querySelector('#calN'); if (cal && cal.closest('.sec')) { var lab = cal.closest('.sec').querySelector('span'); if (lab) lab.textContent = TP.month + '月の自習室'; }
+    // 次の小テスト（日割りの小テストの日）
+    if (TP.testDay) {
+      var td = TP.testDay, left = Math.round((Date.parse(td) - Date.parse(jst())) / 86400e3);
+      $('#qtDay').textContent = (+td.slice(5, 7)) + '/' + (+td.slice(8, 10)) + '（' + DOWJ[dowMon(td)] + '）';
+      if (left > 0) $('#qtLeft').textContent = left; else $('#qtVal').textContent = left === 0 ? '今日' : '';
+      $('#qtRow').hidden = false;
+    }
     if (p.role === 'staff') {
       var bar = document.createElement('div'); bar.className = 'asbar';
       bar.innerHTML = '<span>表示中</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc(s.code + ' ' + (n || '')) + '</option>'; }).join('') + '</select>';

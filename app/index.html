@@ -74,10 +74,10 @@
         <details class="donebox" id="doneBox"><summary><span id="doneSum">終わった 0個</span><svg class="chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary><div class="group" id="doneList"></div></details>
 
         <div class="group links">
-          <button class="rowi stkrow" type="button" id="stkHome"><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi stkrow" type="button" id="stkHome" hidden><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b><small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span class="val">あと<span class="num">4</span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi" type="button" data-go="test" id="qtRow" hidden><span class="tx"><b>次の小テスト</b><small><span id="qtDay"></span>・<span id="qcSubj">7</span>科目</small></span><span class="val" id="qtVal">あと<span class="num" id="qtLeft"></span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
       </section>
 
@@ -101,7 +101,7 @@
           <div class="rbig num" id="roomClock">--:--</div>
           <div class="rcap" id="roomCap"></div>
           <div class="rprog" id="roomProg" hidden><div class="rp-bar"><i id="roomBar"></i></div><div class="rp-lab"><span id="roomFrom"></span><span>22:00 記録OK</span></div></div>
-          <div class="rpeople"><span class="faces" id="faces"></span><span><b class="num" id="presN">12</b>人が自習中<small id="presWho">そうた・みお も来てる</small></span></div>
+          <div class="rpeople" hidden><span class="faces" id="faces"></span><span><b class="num" id="presN">12</b>人が自習中<small id="presWho">そうた・みお も来てる</small></span></div>
           <button class="btn rgo" id="roomBtn" type="button"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>自習室に入る</button>
           <button class="btn ghost" id="roomLeave" type="button" hidden>（デモ）Zoomを退出した</button>
           <button class="rtodo" id="roomTodo" type="button" data-go="home" hidden></button>
@@ -413,7 +413,7 @@
   </div>
 </div>
 
-<script src="p-a8031eecb3.js" defer></script>
-<script src="p-0168dd921d.js" defer></script>
+<script src="p-239e34cce1.js" defer></script>
+<script src="p-ac0982f8b3.js" defer></script>
 </body>
 </html>

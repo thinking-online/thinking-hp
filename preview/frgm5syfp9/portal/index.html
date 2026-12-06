@@ -1627,8 +1627,52 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .pnote .pa{stroke:var(--accent);stroke-width:1.6;stroke-linecap:round}
 .pnote p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
 .pnote p b{display:block;font-size:14px;color:var(--ink);margin-bottom:2px}
-.chart svg{overflow:hidden}
+
 .recdemo{display:contents}
+.qcall{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--accent);border-radius:var(--r-lg);padding:12px 16px;font:inherit;color:var(--ink);min-height:68px}
+.qcall .qd{width:44px;height:44px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.qcall .qd small{font-size:10px;font-weight:700;opacity:.85}.qcall .qd b{font-size:20px}
+.qcall .tx b{display:block;font-size:15px}.qcall .tx small{display:block;font-size:12px;color:var(--muted)}
+.qcall .chev{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2}
+.qhd{display:flex;flex-direction:column;gap:2px;padding:0 4px}
+.qhd b{font-size:20px}.qhd p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.qlist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;flex:none}
+.qrow{display:grid;grid-template-columns:4px minmax(0,1fr) 104px;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-top:1px solid var(--hair)}
+.qrow:first-child{border-top:none}
+.qrow>i{align-self:stretch;border-radius:2px;background:var(--qc)}
+.qnm{min-width:0}.qnm b{display:block;font-size:15px;line-height:1.4}
+.qnm small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qskip{border:none;background:none;padding:4px 0 0;font:inherit;font-size:12px;font-weight:600;color:var(--accent);min-height:28px}
+.qrow.off .qskip{color:var(--ink2)}
+.qval{display:flex;align-items:center;height:52px;border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:0 12px}
+.qval input{width:100%;min-width:0;border:none;background:none;outline:none;font:inherit;font-family:var(--f-num);font-size:24px;font-weight:700;text-align:right;color:var(--ink);padding:0}
+.qval input::placeholder{color:var(--line)}
+.qval span{font-size:14px;font-weight:700;color:var(--muted);margin-left:4px}
+.qval:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--surface)}
+.qrow.err .qval{border-color:var(--crit);box-shadow:0 0 0 1px var(--crit)}
+.qrow.off .qval{opacity:.4}
+.qerr{grid-column:2/4;margin:-4px 0 0;font-size:12px;color:var(--crit)}
+.qfoot{position:sticky;bottom:-40px;margin:0 -16px -40px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--canvas);border-top:1px solid var(--hair);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.qfoot .cnt{font-size:13px;color:var(--ink2);line-height:1.3}.qfoot .cnt b{display:block;font-size:20px;color:var(--ink)}
+.qfoot .btn{min-height:52px}
+.qfoot.two{grid-template-columns:1fr 2fr}
+.qok .qrow{grid-template-columns:4px minmax(0,1fr) auto auto}
+.qok .val{font-family:var(--f-num);font-size:20px;font-weight:700;text-align:right}.qok .val small{font-size:12px;color:var(--muted);margin-left:2px}
+.qok .val.none{font-family:var(--f-ja);font-size:13px;font-weight:600;color:var(--muted)}
+.qok .df{font-size:12px;font-weight:700;min-width:3.4em;text-align:right;color:var(--muted)}
+.qok .df.up{color:var(--good)}.qok .df.dn{color:var(--warn)}
+.qavg{display:flex;justify-content:space-between;align-items:baseline;padding:12px 16px;border-top:1px solid var(--line);background:var(--sunken);font-size:13px;font-weight:700;color:var(--ink2)}
+.qavg b{font-size:22px;color:var(--ink)}
+.qdone{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:24px 8px 8px}
+.qdone .cav{width:96px}
+.qdone h3{margin:8px 0 0;font-size:22px}
+.qdone p{margin:0;font-size:14px;color:var(--ink2);line-height:1.7}
+.qdone .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:8px}
+.qdone .big div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column}
+.qdone .big b{font-size:26px;line-height:1.2}.qdone .big small{font-size:12px;color:var(--muted)}
+.qdone .big .xp b{color:var(--accent)}
+.qnote{font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px;margin:0}
+
 .testempty{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
 .testempty .cav{width:44px}
 .testempty b{display:block;font-size:15px}.testempty p{margin:2px 0 0;font-size:13px;line-height:1.6;color:var(--ink2)}
@@ -1929,6 +1973,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <p class="mapnote">80%未満の単元は、3日後・1週間後・1か月後にやることリストへ自動で戻ってきます。再テストで80%を超えたら攻略です。</p>
         </div>
         <div id="segMini" style="display:flex;flex-direction:column;gap:16px">
+          <button type="button" class="qcall" id="qinGo"><span class="qd"><small>日</small><b class="num">14</b></span><span class="tx"><b>小テストの正答率を入れる</b><small>2/14（日）の小テスト・Drokke の結果を見ながら</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <section class="card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
               <div><div style="font-size:13px;color:var(--muted);font-weight:500">セット2・2/7（日）</div><div class="num" style="font-size:40px;font-weight:700;color:var(--brand);line-height:1.1" id="miniAvg">--</div><div style="font-size:13px;color:var(--ink2)">選択科目の平均正答率</div></div>
@@ -2127,6 +2172,10 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <div class="vw-seg" id="vwSeg" hidden></div>
       <div class="vw-body" id="vwBody"></div>
       <div class="vw-foot" id="vwFoot" hidden></div>
+    </section>
+    <section class="stk" id="qin" hidden tabindex="-1" aria-label="小テストの正答率">
+      <div class="prhead"><b>小テストの正答率</b><button class="x" type="button" id="qinX" aria-label="閉じる">×</button></div>
+      <div class="stk-body" id="qinBody"></div>
     </section>
     <section class="stk" id="rkv" hidden tabindex="-1" aria-label="レベルとランキング">
       <div class="prhead"><b>レベルとランキング</b><button class="x" type="button" id="rkX" aria-label="閉じる">×</button></div>
@@ -3656,6 +3705,57 @@ function renderRk(){
 }
 function openRk(){rkOpen=-1;renderRk();const o=$('#rkv');o.hidden=false;$('#rkBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeRk(){const o=$('#rkv');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
+/* ---------- 小テストの正答率を入れる（Google フォームの代わり） ----------
+   科目はその生徒の今週の科目だけ。正答率は 0〜100 の整数。受けていない科目は「受けていない」。
+   入れる → 確かめる → 送る。送ったあとも、締め切り（次の土曜 23:59）までは直せる。 */
+let qinV={},qinStep='in',qinSent=false;
+const QIN_PREV=k=>MINI[k];
+function qinState(){const ss=subs(),bad=ss.filter(x=>{const v=qinV[x.k];return v!==undefined&&v!=='skip'&&v!==''&&(+v>100)});
+  const done=ss.filter(x=>{const v=qinV[x.k];return v==='skip'||(v!==undefined&&v!==''&&+v<=100)});return {ss,bad,done}}
+function qinFoot(){const {ss,bad,done}=qinState(),c=$('#qinCnt'),b=$('#qinNext');if(!c)return;
+  c.innerHTML='<b class="num">'+done.length+' / '+ss.length+'</b>科目';b.disabled=done.length<ss.length||bad.length>0;
+  b.textContent=done.length<ss.length?'あと'+(ss.length-done.length)+'科目':'確かめる'}
+function renderQin(){
+  const ss=subs(),col=s=>'var(--s-'+s.g+')';
+  if(qinStep==='in'){
+    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）の小テスト</b><p>Drokke の結果画面を見ながら、科目ごとの正答率（%）を入れてください。</p></div>'+
+      '<div class="qlist">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',err=!off&&v!==undefined&&v!==''&&+v>100;
+        return '<div class="qrow'+(off?' off':'')+(err?' err':'')+'" data-row="'+s.k+'" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b><small>'+esc(s.t||'')+'</small>'+
+        '<button type="button" class="qskip" data-qskip="'+s.k+'" aria-pressed="'+off+'">'+(off?'受けた科目にもどす':'受けていない')+'</button></div>'+
+        '<label class="qval"><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" placeholder="0" aria-label="'+esc(s.n)+'の正答率" data-qk="'+s.k+'" value="'+(off||v===undefined?'':esc(v))+'"'+(off?' disabled':'')+'><span>%</span></label>'+
+        (err?'<p class="qerr">0〜100 で入れてください</p>':'')+'</div>'}).join('')+'</div>'+
+      '<p class="qnote">「受けていない」にした科目は、点数の記録にも順位にも入りません。</p>'+
+      '<div class="qfoot"><span class="cnt" id="qinCnt"></span><button class="btn" type="button" id="qinNext" disabled>確かめる</button></div>';
+    const ins=$$('#qinBody [data-qk]');
+    ins.forEach((t,i)=>{
+      t.oninput=()=>{const d=t.value.replace(/[^0-9０-９]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).slice(0,3);if(d!==t.value)t.value=d;qinV[t.dataset.qk]=d;
+        const row=t.closest('.qrow'),err=d!==''&&+d>100;row.classList.toggle('err',err);let e=row.querySelector('.qerr');if(err&&!e){e=document.createElement('p');e.className='qerr';e.textContent='0〜100 で入れてください';row.appendChild(e)}else if(!err&&e)e.remove();qinFoot()};
+      t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=ins.slice(i+1).find(x=>!x.disabled);nx?nx.focus():t.blur()}}});
+    $$('#qinBody [data-qskip]').forEach(b=>b.onclick=()=>{const k=b.dataset.qskip;qinV[k]=qinV[k]==='skip'?'':'skip';const y=$('#qinBody').scrollTop;renderQin();$('#qinBody').scrollTop=y});
+    $('#qinNext').onclick=()=>{qinStep='ok';renderQin();$('#qinBody').scrollTop=0};qinFoot();
+  }else if(qinStep==='ok'){
+    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=got.length?got.reduce((a,s)=>a+ +qinV[s.k],0)/got.length:NaN;
+    $('#qinBody').innerHTML='<div class="qhd"><b>この内容で送りますか？</b><p>Drokke の画面と、数字が同じかを見てください。</p></div>'+
+      '<div class="qlist qok">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',pv=QIN_PREV(s.k),d=off||!Number.isFinite(pv)?null:+v-pv;
+        return '<div class="qrow" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b></div>'+
+          '<span class="df'+(d>0?' up':d<0?' dn':'')+'">'+(d==null?'':(d>0?'+':'')+d)+'</span>'+
+          (off?'<span class="val none">受けていない</span>':'<span class="val num">'+(+v)+'<small>%</small></span>')+'</div>'}).join('')+
+      '<div class="qavg"><span>平均（受けた '+got.length+'科目）</span><b class="num">'+(Number.isFinite(avg)?avg.toFixed(1)+'%':'--')+'</b></div></div>'+
+      '<p class="qnote">左の小さい数字は、前回との差です。</p>'+
+      '<div class="qfoot two"><button class="btn ghost" type="button" id="qinBack">直す</button><button class="btn" type="button" id="qinSend">この内容で送る</button></div>';
+    $('#qinBack').onclick=()=>{qinStep='in';renderQin()};
+    $('#qinSend').onclick=()=>{qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;$('#qinGo .tx b').textContent='小テストの正答率（送りました）';$('#qinGo .tx small').textContent='土曜 23:59 までなら直せます'};
+  }else{
+    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=got.reduce((a,s)=>a+ +qinV[s.k],0)/Math.max(1,got.length),pv=ss.reduce((a,s)=>a+MINI[s.k],0)/Math.max(1,ss.length),xp=Math.round(Math.min(200,avg*1.6+Math.max(0,avg-pv)*5));
+    $('#qinBody').innerHTML='<div class="qdone"><span class="cav">'+charSVG('happy')+'</span><h3>送りました</h3><p>おつかれさま。間違えた所は、今週のうちにシンクと見直そう。</p>'+
+      '<div class="big"><div><b class="num">'+avg.toFixed(1)+'<small style="font-size:14px">%</small></b><small>今回の平均（前回より '+(avg-pv>=0?'+':'')+(avg-pv).toFixed(1)+'）</small></div><div class="xp"><b class="num">+'+xp+'</b><small>小テストの XP</small></div></div></div>'+
+      '<p class="qnote" style="text-align:center">まちがえて入れた時は、土曜 23:59 までならここから直せます。</p>'+
+      '<button class="btn" type="button" id="qinEnd" style="flex:none">閉じる</button><button class="btn ghost" type="button" id="qinFix" style="flex:none">入れた数字を直す</button>';
+    $('#qinFix').onclick=()=>{qinStep='in';renderQin()};$('#qinEnd').onclick=()=>closeQin();
+  }
+}
+function openQin(){qinStep=qinSent?'done':'in';renderQin();const o=$('#qin');o.hidden=false;$('#qinBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
+function closeQin(){const o=$('#qin');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
 function renderStk(){
   const {st,clear,n}=skNow();const nx=SK_MS.find(m=>m[0]>n)||[n+4,''],pv=[...SK_MS].reverse().find(m=>m[0]<=n)||[0,''];
   const best=Math.max(WEEK_BEST,n),days=skDays();
@@ -3726,6 +3826,8 @@ $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url
 $('#vwX').onclick=()=>closeVw();
 
 {const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}
+{const _o=openQin,_c=closeQin;openQin=function(){_o();ovPush('qin',_c)};closeQin=function(){_c();ovPop('qin')}}
+$('#qinX').onclick=()=>closeQin();$('#qinGo').onclick=()=>openQin();
 $('#rkX').onclick=()=>closeRk();$('#lvCard').onclick=()=>openRk();renderLv();
 $('#stkX').onclick=()=>closeStk();$('#stkHome').onclick=()=>openStk();$('#stkRec').onclick=()=>openStk();
 {const _rs=renderStreak;renderStreak=function(){_rs();stkHomeUpd();if(!$('#stk').hidden)renderStk()}}

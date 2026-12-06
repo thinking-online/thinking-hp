@@ -547,7 +547,13 @@ table.mx{width:100%;border-collapse:collapse;font-size:13px;letter-spacing:0}
 .lead{font-size:14px;color:var(--ink2)}
 .cropbox{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:var(--surface)}
 .cropbox img{display:block;width:100%;height:auto;pointer-events:none}
-.cropbox .sel{position:absolute;border:2px solid var(--accent);background:rgba(45,91,210,.08);border-radius:4px}
+.cropbox .sel{position:absolute;border:2px solid #fff;outline:1.5px solid var(--accent);box-shadow:0 0 0 9999px rgba(10,18,32,.42);cursor:move;touch-action:none}
+.cropbox .sel i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none}
+.cropbox .sel i::after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-sizing:border-box}
+.cropbox .sel i[data-h=nw]{left:0;top:0;cursor:nwse-resize}.cropbox .sel i[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+.cropbox .sel i[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.cropbox .sel i[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+#askCrop .lead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.cropall{display:block;margin:6px 0 0 auto;border:none;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:6px 2px;cursor:pointer}
 .seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--sunken);border-radius:8px;padding:4px}
 .seg2 button{border:none;background:none;border-radius:6px;padding:8px;font-weight:700;font-size:14px;color:var(--muted);min-height:40px}
 .seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}

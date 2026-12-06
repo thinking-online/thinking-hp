@@ -552,7 +552,13 @@ table.mx{width:100%;border-collapse:collapse;font-size:13px;letter-spacing:0}
 .lead{font-size:14px;color:var(--ink2)}
 .cropbox{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:var(--surface)}
 .cropbox img{display:block;width:100%;height:auto;pointer-events:none}
-.cropbox .sel{position:absolute;border:2px solid var(--accent);background:rgba(45,91,210,.08);border-radius:4px}
+.cropbox .sel{position:absolute;border:2px solid #fff;outline:1.5px solid var(--accent);box-shadow:0 0 0 9999px rgba(10,18,32,.42);cursor:move;touch-action:none}
+.cropbox .sel i{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;touch-action:none}
+.cropbox .sel i::after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--accent);box-sizing:border-box}
+.cropbox .sel i[data-h=nw]{left:0;top:0;cursor:nwse-resize}.cropbox .sel i[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+.cropbox .sel i[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.cropbox .sel i[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+#askCrop .lead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.cropall{display:block;margin:6px 0 0 auto;border:none;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;padding:6px 2px;cursor:pointer}
 .seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--sunken);border-radius:8px;padding:4px}
 .seg2 button{border:none;background:none;border-radius:6px;padding:8px;font-weight:700;font-size:14px;color:var(--muted);min-height:40px}
 .seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
@@ -2063,8 +2069,9 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         </div>
 
         <div id="askCrop" class="askstage" hidden>
-          <p class="lead">聞きたい問題を、指でなぞって囲んでください。</p>
-          <div class="cropbox" id="cropBox"><img id="cropImg" alt="撮った問題"><div class="sel" id="cropSel" hidden></div></div>
+          <p class="lead">四すみの丸を動かして、聞きたい問題だけを囲んでください。<small>写っている問題が1つなら、そのままで大丈夫です。</small></p>
+          <div class="cropbox" id="cropBox"><img id="cropImg" alt="撮った問題"><div class="sel" id="cropSel" hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+          <button type="button" class="cropall" id="cropAll">写真全体にもどす</button>
           <div class="field"><label for="askNote">どこが分からない？<small>空でもOK</small></label><textarea id="askNote" placeholder="例：なんで which じゃないのか分からない"></textarea></div>
           <section class="keybox" id="keyBox">
             <div class="kh"><b>手元の答え</b><small>あれば。参考書・問題集・過去問の解答や解説ページ</small></div>
@@ -3388,7 +3395,8 @@ function demoSheet(){
   L.forEach(([t,y,f])=>{g.font=f;g.fillText(t,40,y)});
   return new Promise(r=>c.toBlob(b=>r(b),'image/png'));
 }
-async function loadImage(blob){askBlob=blob;if(askURL)URL.revokeObjectURL(askURL);askURL=URL.createObjectURL(blob);$('#cropImg').src=askURL;askRect=null;$('#cropSel').hidden=true;stage('Crop')}
+async function loadImage(blob){askBlob=blob;if(askURL)URL.revokeObjectURL(askURL);askURL=URL.createObjectURL(blob);const im=$('#cropImg');im.onload=()=>{if(!askRect){askRect=Object.assign({},CROP_ALL);drawSel()}};im.src=askURL;askRect=null;$('#cropSel').hidden=true;stage('Crop')}
+const CROP_ALL={x:.05,y:.04,w:.9,h:.92};
 $('#askFile').onchange=$('#askLib').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)loadImage(f);e.target.value=''};
 let askDemoKind='en';
 async function mathSheet(){const c=document.createElement('canvas');c.width=900;c.height=260;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,260);g.fillStyle='#111';g.font='bold 26px sans-serif';g.fillText('問1',40,70);g.font='28px serif';g.fillText('関数  y = x² − 4x + 3  (0 ≦ x ≦ 3)  の',40,130);g.fillText('最大値と最小値を求めよ。',40,180);return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
@@ -3396,11 +3404,24 @@ $('#askDemoM').onclick=async()=>{askDemoKind='math';await loadImage(await mathSh
 $('#askDemo').onclick=async()=>{askDemoKind='en';await loadImage(await demoSheet());/* 問3 を囲んだ状態から始める */setTimeout(()=>{const b=$('#cropBox').getBoundingClientRect();askRect={x:.02,y:.5,w:.9,h:.25};drawSel()},60)};
 $('#askBack').onclick=()=>{keyReset();stage('In')};
 function drawSel(){const s=$('#cropSel');if(!askRect){s.hidden=true;return}s.hidden=false;s.style.left=askRect.x*100+'%';s.style.top=askRect.y*100+'%';s.style.width=askRect.w*100+'%';s.style.height=askRect.h*100+'%'}
-(function(){const box=$('#cropBox');let st=null;
+(function(){const box=$('#cropBox');let drag=null;const MIN=.08;
   const pt=e=>{const b=box.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),y:Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))}};
-  box.addEventListener('pointerdown',e=>{st=pt(e);box.setPointerCapture(e.pointerId);askRect={x:st.x,y:st.y,w:0,h:0};drawSel()});
-  box.addEventListener('pointermove',e=>{if(!st)return;const q=pt(e);askRect={x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};drawSel()});
-  box.addEventListener('pointerup',()=>{st=null;if(askRect&&(askRect.w<.04||askRect.h<.03)){askRect=null;drawSel()}});
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  box.addEventListener('pointerdown',e=>{const q=pt(e),h=e.target.dataset&&e.target.dataset.h;box.setPointerCapture(e.pointerId);e.preventDefault();
+    if(h&&askRect)drag={h,r:Object.assign({},askRect)};
+    else if(askRect&&e.target.closest('#cropSel'))drag={h:'move',r:Object.assign({},askRect),q};
+    else{drag={h:'new',q};askRect={x:q.x,y:q.y,w:0,h:0};drawSel()}});
+  box.addEventListener('pointermove',e=>{if(!drag)return;const q=pt(e),r=drag.r;
+    if(drag.h==='new'){askRect={x:Math.min(drag.q.x,q.x),y:Math.min(drag.q.y,q.y),w:Math.abs(q.x-drag.q.x),h:Math.abs(q.y-drag.q.y)}}
+    else if(drag.h==='move'){askRect={x:clamp(r.x+q.x-drag.q.x,0,1-r.w),y:clamp(r.y+q.y-drag.q.y,0,1-r.h),w:r.w,h:r.h}}
+    else{let x1=r.x,y1=r.y,x2=r.x+r.w,y2=r.y+r.h;
+      if(drag.h.includes('w'))x1=clamp(q.x,0,x2-MIN);if(drag.h.includes('e'))x2=clamp(q.x,x1+MIN,1);
+      if(drag.h.includes('n'))y1=clamp(q.y,0,y2-MIN);if(drag.h.includes('s'))y2=clamp(q.y,y1+MIN,1);
+      askRect={x:x1,y:y1,w:x2-x1,h:y2-y1}}
+    drawSel()});
+  const end=()=>{if(drag&&drag.h==='new'&&askRect&&(askRect.w<.04||askRect.h<.03)){askRect=Object.assign({},CROP_ALL);drawSel()}drag=null};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  $('#cropAll').onclick=()=>{askRect=Object.assign({},CROP_ALL);drawSel()};
 })();
 $$('[data-mode]').forEach(b=>b.onclick=()=>{askMode=b.dataset.mode;$$('[data-mode]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})});
 async function cropBlob(){

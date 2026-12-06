@@ -391,13 +391,15 @@
     Promise.all([
       fetch(SB_URL + '/rest/v1/tasks?select=id&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
         .then(function (r) { var m = /\/(\d+)/.exec(r.headers.get('content-range') || ''); return m ? +m[1] : 0; }).catch(function () { return 0; }),
-      sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&limit=5000').catch(function () { return []; }),
+      sb('room_sessions?select=joined_at,left_at,source&student_id=eq.' + view + '&limit=5000').catch(function () { return []; }),
       sb('quiz_scores?select=day,subject,pct&student_id=eq.' + view + '&order=day.desc&limit=800').catch(function () { return []; })
     ]).then(function (r) {
       window.TP.quiz = (r[2] || []).filter(function (x) { return x.pct != null; });
       var min = 0, days = {};
       // 前の仕組みの記録（legacy）は入った時刻だけなので、日数にだけ数える
       r[1].forEach(function (s) { days[jst(s.joined_at)] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) min += m; });
+      // 積み上げた時間：新しい自習室の記録が始まった 2026/12/6 から（それより前・前の仕組みの記録は数えない）
+      window.TP.accMin = r[1].reduce(function (a, s) { if (!s.left_at || s.source === 'legacy' || jst(s.joined_at) < '2026-12-06') return a; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; return a + (m > 0 && m < 24 * 60 ? m : 0); }, 0);
       window.TP.legacy = { days: from ? Math.max(1, Math.round((Date.parse(jst()) - Date.parse(from)) / 86400e3) + 1) : 0, tasks: r[0], roomH: Math.round(min / 60), roomDays: Object.keys(days).length };
       if (window.__TP_REFRESH) window.__TP_REFRESH(); else { var k = $('#lgK'); if (k) { k.textContent = 'THINKINGでの記録' + (window.TP.legacy.days ? '・' + window.TP.legacy.days + '日目' : ''); $('#lgTasks').textContent = r[0]; $('#lgRoom').textContent = window.TP.legacy.roomH + 'h'; $('#lgDays').textContent = window.TP.legacy.roomDays; } }
     });

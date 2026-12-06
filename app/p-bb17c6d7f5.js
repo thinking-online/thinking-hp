@@ -539,6 +539,9 @@ const WEEK_STREAK=7, WEEK_BEST=9, TOTAL_WEEKS=16, BASE_HOURS=186.5, TEAM_BASE=18
 const PAST_WEEKS=['ok','ok','ok','ng','ok','ok','rw','ok','ok','ok','ok','ok'];
 const NOW_IN=['そうた','みお','Haru','けい','りん','あおい','たくみ','ゆい','こはく','れん','さき','いつき'];
 const roomMin=()=>TP.closedMin+(room.in?Math.floor((Date.now()-room.since)/60000):0);
+/* 積み上げた時間。本番は 2026/12/6（新しい自習室の記録が始まった日）からの合計＋いま入っている分 */
+const ACC_FROM='2026-12-06';
+const accH=()=>(window.TP&&TP.real)?((TP.accMin||0)+(room.in?Math.floor((Date.now()-room.since)/60000):0))/60:BASE_HOURS+roomMin()/60;
 const todayMet=()=>tasksOn(TODAY).some(x=>done.has(x.key))||roomMin()>=15||!!room.last;
 
 /* ===== 毎月の振り返り ===== */
@@ -695,16 +698,18 @@ function renderStreak(){
   const row=(k,a,b,unit,fmt)=>{const d=b-a,same=Math.abs(d)<0.05*Math.max(1,Math.abs(a)),up=d>0;return '<div class="cw"><span class="cl">'+k+'</span><span class="cv"><small>先週 '+fmt(a)+'</small><b class="num">'+fmt(b)+'</b></span><span class="pill '+(same?'info':up?'good':'warn')+'">'+(same?'先週と同じ':up?'↑ '+fmt(Math.abs(d)):'あと '+fmt(Math.abs(d))+'で並ぶ')+'</span></div>'};
   $('#cmpw').innerHTML=row('やることの達成',lastPct,st.pct,'%',v=>v+'%')+row('自習室',lastRoom,thisRoom,'',v=>(v/60).toFixed(1)+'h')+row('質問して解決',lastQ,thisQ,'',v=>v+'件');
   // 減らない記録
-  const hrs=BASE_HOURS+roomMin()/60,units=subs().reduce((a,x)=>a+(UNITS[x.k]||[]).filter(u=>uStatus(u)==='clear').length,0);
+  const hrs=accH(),units=subs().reduce((a,x)=>a+(UNITS[x.k]||[]).filter(u=>uStatus(u)==='clear').length,0);
   $('#kpWeeks').textContent=TOTAL_WEEKS+(clear?1:0);$('#kpHours').textContent=hrs.toFixed(1);$('#kpUnits').textContent=units;
   $('#kpAv').innerHTML=charSVG('happy');
   const nextW=20-(TOTAL_WEEKS+(clear?1:0));$('#kpNext').textContent='通算クリア20週で、'+bn()+'に新しい表情が増える。あと'+nextW+'週';
 }
 
 function renderLeague(){
+  // 本番：みんなの合計はまだ出せないので隠す。積み上げは 12/6 から
+  if(window.TP&&TP.real){$('#teamSec').hidden=true;$('#teamCard').hidden=true;$('#accFrom').textContent=+ACC_FROM.slice(5,7)+'/'+(+ACC_FROM.slice(8))+'から'}
   const n=NOW_IN.length+(room.in?1:0);$('#presN').textContent=n;
   $('#faces').innerHTML=(room.in?'<i class="me">'+esc(TP.given.slice(0,1))+'</i>':'')+NOW_IN.slice(0,5).map(x=>'<i>'+esc(x[0])+'</i>').join('')+'<i>+'+(NOW_IN.length-5)+'</i>';
-  const h=BASE_HOURS+roomMin()/60;$('#accH').textContent=h.toFixed(1);$('#accBar').style.width=Math.min(100,h/200*100)+'%';
+  const h=accH();$('#accH').textContent=h.toFixed(1);$('#accBar').style.width=Math.min(100,h/200*100)+'%';
   $('#accNext').textContent='200時間で'+bn()+'に新しい表情が増える。あと '+(200-h).toFixed(1)+' 時間';
   // みんなで目指す
   const mine=(WEEK_ROOM.slice(0,TODAY).reduce((a,v)=>a+v,0)+(room.last?84:roomMin()))/60,team=TEAM_BASE+mine,goal=300;
@@ -903,7 +908,7 @@ $('#prOpen').onclick=openPrint;$('#prClose').onclick=closePrint;$('#prSave').onc
 $$('[data-pk]').forEach(b=>b.onclick=()=>{prKind=b.dataset.pk;$$('[data-pk]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 $$('[data-pc]').forEach(b=>b.onclick=()=>{prMono=b.dataset.pc==='mono';$$('[data-pc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))});prPreview()});
 /* 本番：あとから届く記録（THINKINGでの記録・小テストの点数）で、記録の画面だけ描き直す */
-window.__TP_REFRESH=()=>{renderTest();renderMore()};
+window.__TP_REFRESH=()=>{renderTest();renderMore();renderLeague()};
 function renderAll(){renderRoad();renderHome();setTimeout(()=>{firstPaint=false},0);renderTodo();renderTest();renderMore();renderStreak();renderLeague();renderMap();renderShelf();renderGoalLine()}
 
 /* ===== シンク chat sheet ===== */
@@ -1666,7 +1671,7 @@ function renderStk(){
     if(wi<0)cl=(d*7%10<7)?'a':'';else if(wi<=TODAY){const t=tasksOn(wi);cl=t.some(x=>done.has(x.key))?'a':''}else cl='f';
     if(wi===TODAY)cl='t'+(tasksOn(wi).some(x=>done.has(x.key))?' a':'');cal+='<i class="'+cl+'">'+d+'</i>'}
   const act=(cal.match(/class="a"|class="t a"/g)||[]).length;
-  const hrs=BASE_HOURS+roomMin()/60,qn=(askHistory||[]).filter(h=>h.type==='q').length,units=subs().reduce((a,x)=>a+(UNITS[x.k]||[]).filter(u=>uStatus(u)==='clear').length,0);
+  const hrs=accH(),qn=(askHistory||[]).filter(h=>h.type==='q').length,units=subs().reduce((a,x)=>a+(UNITS[x.k]||[]).filter(u=>uStatus(u)==='clear').length,0);
   $('#stkBody').innerHTML=
    '<section class="sk-hero">'+charFull(clear?'fire':'cheer')+'<div class="sk-num num">'+n+'</div><div class="sk-lbl">週連続で80%クリア</div><small>'+(n>=best?'自己ベスト更新中':'自己ベストは'+best+'週。あと'+(best-n+1)+'週で更新')+'</small>'+
    '<div class="sk-wk">'+days.map(d=>'<span>'+d.w+'</span>').join('')+days.map(d=>'<i class="'+d.cl+'">'+d.lab+'</i>').join('')+'</div>'+

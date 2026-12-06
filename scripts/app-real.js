@@ -130,7 +130,7 @@
   function aiCall(body, o) {
     o = o || {};
     return Promise.all((o.images || []).map(toB64)).then(function (imgs) {
-      body.images = imgs; body.tier = o.modelTier === 'complex' ? 'complex' : 'quick'; if (o.effort) body.effort = o.effort;
+      body.images = imgs; body.tier = o.modelTier === 'complex' ? 'complex' : 'quick'; if (o.effort) body.effort = o.effort; if (o.task) body.task = o.task;
       return fetch('/.netlify/functions/ai', { method: 'POST', signal: o.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(body) });
     }).then(function (r) {
       if (r.status === 503) throw aiErr('sampling_disabled');

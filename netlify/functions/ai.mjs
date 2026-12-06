@@ -18,7 +18,33 @@ import Anthropic from '@anthropic-ai/sdk';
 import { verifySession } from '../lib/session.mjs';
 import { db } from '../lib/db.mjs';
 
-const MODEL = 'claude-opus-5-5';
+/*
+ * 使い方（task）ごとの AI と考える深さ。品質が売りの所だけ一番賢い Opus、ほかは安い AI にして無駄にかけない
+ *   料金（100万トークンあたり 入力／出力）：Opus 5.5 $4/$20、Sonnet 5.5 $2/$10、Haiku 5.5 $0.10/$0.50
+ * settings 'ai_models' に { ask: { model, effort } } のように書けば、作り直さずに差し替えられる
+ */
+export const ROUTES = {
+  ask:    { model: 'claude-opus-5-5',   effort: 'medium' }, // 写真の質問の解説（いちばん大事）
+  tie:    { model: 'claude-opus-5-5',   effort: 'high' },   // 確かめで答えが割れた時の解き直し（まれ）
+  ten:    { model: 'claude-opus-5-5',   effort: 'medium' }, // 答案の添削・採点
+  drill:  { model: 'claude-opus-5-5',   effort: 'medium' }, // 問題集の4択づくり（答えが1つに決まる必要がある）
+  verify: { model: 'claude-sonnet-5-5', effort: 'medium' }, // 解説の答えを別の AI で確かめる
+  read:   { model: 'claude-sonnet-5-5', effort: 'low' },    // 答案の写真の文字起こし
+  chat:   { model: 'claude-sonnet-5-5', effort: 'low' },    // シンクとの会話
+  line:   { model: 'claude-haiku-5-5',  effort: 'low' },    // 画面のひとこと
+};
+const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'];
+async function pickModel(b, who) {
+  const task = ROUTES[b.task] ? b.task : b.kind === 'chat' ? 'chat' : b.tier === 'complex' ? 'ask' : 'verify';
+  let r = { ...ROUTES[task] };
+  const over = await db('settings?select=value&key=eq.ai_models').then(x => x[0] && x[0].value && x[0].value[task]).catch(() => null);
+  if (over) r = { ...r, ...over };
+  // 先生だけ：比べるための試し（b.try = { model, effort }）
+  if (who.role === 'staff' && b.try && MODELS.includes(b.try.model)) r = { ...r, ...b.try };
+  if (!MODELS.includes(r.model)) r.model = ROUTES[task].model;
+  if (!['low', 'medium', 'high'].includes(r.effort)) r.effort = 'medium';
+  return { task, ...r };
+}
 const DAILY_LIMIT = 60;           // 1人1日（日本時間）あたりの回数
 const MAX_IMAGES = 6;  // 囲んだ問題＋続きの写真3枚＋手元の答え
 const MAX_IMAGE_B64 = 7_000_000;  // 1枚あたり（base64 の文字数）
@@ -104,17 +130,17 @@ export async function handle(who, b) {
     { type: 'text', text: CORE, cache_control: { type: 'ephemeral' } },
     { type: 'text', text: '## この生徒のこと（本当の記録・' + jstDay() + ' 時点）\n' + (facts || '（まだ記録がありません）') + (memory ? '\n\n## これまでの会話（古い順・要点）\n' + memory : '') },
   ];
-  const complex = b.tier === 'complex';
-  const effort = ['low', 'medium', 'high'].includes(b.effort) ? b.effort : complex ? 'high' : 'low';
+  const rt = await pickModel(b, who);
+  const big = rt.model === 'claude-opus-5-5' && rt.effort !== 'low';
   const params = {
-    model: MODEL,
-    max_tokens: complex ? 32000 : 8000,
+    model: rt.model,
+    max_tokens: big ? 32000 : 16000,
     system,
     messages,
     thinking: { type: 'adaptive' },
-    output_config: { effort },
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
+    output_config: { effort: rt.effort },
+    // 断られた時は別の AI が引き継ぐ（Haiku はこの仕組みがない）
+    ...(rt.model === 'claude-haiku-5-5' ? {} : { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }),
   };
   let client = own ? new Anthropic({ apiKey: own, baseURL: 'https://api.anthropic.com' }) : new Anthropic();
   let route = own ? 'own' : 'gateway';
@@ -133,7 +159,7 @@ export async function handle(who, b) {
       let msg;
       try { msg = await client.beta.messages.stream(params).finalMessage(); }
       catch (e) { if (!(await fallback(e))) throw e; msg = await client.beta.messages.stream(params).finalMessage(); }
-      await logCall(who, kind, msg, route);
+      await logCall(who, kind, msg, route, rt.task);
       if (msg.stop_reason === 'refusal') return Response.json({ error: 'refusal' }, { status: 422 });
       const text = msg.content.filter(c => c.type === 'text').map(c => c.text).join('');
       const json = parseJson(text);
@@ -151,7 +177,7 @@ export async function handle(who, b) {
         const go = () => { const st = client.beta.messages.stream(params); st.on('text', d => { all += d; ctrl.enqueue(enc.encode(d)); }); return st.finalMessage(); };
         let msg;
         try { msg = await go(); } catch (e) { if (all || !(await fallback(e))) throw e; msg = await go(); }
-        await logCall(who, kind, msg, route);
+        await logCall(who, kind, msg, route, rt.task);
         if (msg.stop_reason === 'refusal' && !all) ctrl.enqueue(enc.encode('ごめん、それはうまく答えられない。別の聞き方で聞いてみて'));
         if (kind === 'chat' && who.role === 'student' && userText && all) {
           await db('chat_messages', { method: 'POST', body: JSON.stringify([
@@ -188,10 +214,10 @@ async function countToday(pid, since) {
   return m ? +m[1] : 0;
 }
 
-async function logCall(who, kind, msg, route) {
+async function logCall(who, kind, msg, route, task) {
   const u = msg.usage || {};
   await db('ai_calls', { method: 'POST', body: JSON.stringify({
-    person_id: who.pid, kind, route, model: msg.model, stop_reason: msg.stop_reason,
+    person_id: who.pid, kind, route, task, model: msg.model, stop_reason: msg.stop_reason,
     input_tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0), output_tokens: u.output_tokens || 0,
   }) }).catch(e => console.error('ai log', e.message));
 }

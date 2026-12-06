@@ -2981,7 +2981,7 @@ $('#askCheck').onclick=async()=>{
   const v=qv();const fb=$('#askFb'),tx=$('#fbText');fb.hidden=false;
   if(sample){
     tx.textContent='見てる…';
-    try{await sample('あなたは塾の相棒キャラ「'+bn()+'」。タメ口、短く。生徒が先生に送る質問を、3つの型（①聞きたいことの結論 ②何に悩んでいるか ③自分はどうした方が良いと考えているか）で添削する。代わりに書き直さず、足りない所を問い返す形で、各項目に1行ずつ、最後に「送ってOK」か「もう一歩」を1行。全体で4行以内。\n\n①'+(v[0]||'（空欄）')+'\n②'+(v[1]||'（空欄）')+'\n③'+(v[2]||'（空欄）'),{modelTier:'quick',cache:false,onText:({text})=>{tx.textContent=text}});return}catch(e){if(e&&['not_granted','sampling_disabled'].includes(e.code))sample=null}
+    try{await sample('あなたは塾の相棒キャラ「'+bn()+'」。タメ口、短く。生徒が先生に送る質問を、3つの型（①聞きたいことの結論 ②何に悩んでいるか ③自分はどうした方が良いと考えているか）で添削する。代わりに書き直さず、足りない所を問い返す形で、各項目に1行ずつ、最後に「送ってOK」か「もう一歩」を1行。全体で4行以内。\n\n①'+(v[0]||'（空欄）')+'\n②'+(v[1]||'（空欄）')+'\n③'+(v[2]||'（空欄）'),{task:'line',modelTier:'quick',cache:false,onText:({text})=>{tx.textContent=text}});return}catch(e){if(e&&['not_granted','sampling_disabled'].includes(e.code))sample=null}
   }
   const tips=[];
   tips.push(v[0].length<6?'① 結論がまだない。「何をどうしたい」を一文で言うと？':'① 結論は伝わる。');
@@ -3196,7 +3196,7 @@ async function send(text,hidden){
   turns.push({role:'user',content:t});while(turns.length>14)turns.shift();
   if(sample){busy=true;ctl=new AbortController();$('#sendBtn').textContent='■';
     showScene(/[?？]|むず|わから|どう/.test(t)?'think':'type');let bubs=[];let started=false;
-    try{const r=await sample([{role:'user',content:context()},...turns],{modelTier:'quick',cache:false,signal:ctl.signal,onText:({text})=>{const parts=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;if(!started){started=true;hideScene()}parts.forEach((p,i)=>{if(!bubs[i])bubs[i]=addMsg('char',fmt(p),'normal');else bubs[i].innerHTML=fmt(p)});log.scrollTop=log.scrollHeight}});
+    try{const r=await sample([{role:'user',content:context()},...turns],{task:'chat',modelTier:'quick',cache:false,signal:ctl.signal,onText:({text})=>{const parts=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;if(!started){started=true;hideScene()}parts.forEach((p,i)=>{if(!bubs[i])bubs[i]=addMsg('char',fmt(p),'normal');else bubs[i].innerHTML=fmt(p)});log.scrollTop=log.scrollHeight}});
       turns.push({role:'assistant',content:r.text});store.set('turns',turns)}
     catch(e){hideScene();turns.pop();if(e&&['not_granted','sampling_disabled','not_declared'].includes(e.code)){sample=null;scripted(t)}else if(!(e&&e.code==='cancelled'))addMsg('char','うまくつながらなかった。もう一回送って？','normal')}
     finally{hideScene();busy=false;$('#sendBtn').textContent='↑'}
@@ -3317,7 +3317,7 @@ $('#tenNext').onclick=async()=>{
   let prob=tenPS==='type'?$('#tenProbIn').value.trim():'',trans=tenAS==='type'?$('#tenText').value.trim():'';
   if(sample&&askImgOK&&(tenAS==='photo'||tenPS!=='type')){
     try{const imgs=[...(tenPS==='photo'&&tenQ?[tenQ]:[]),...(tenAS==='photo'?tenA:[])];
-      const r=await sample.json('画像を文字に起こすだけの仕事。'+(tenPS==='photo'?'1枚目は問題、2枚目以降は生徒の手書き答案。':tenPS==='same'?'答案の画像に問題文も写っている。':'画像は生徒の手書き答案。')+'直したり補ったりせず、書いてある通りに起こす（スペルミスもそのまま）。読めない所は［？］にする。JSONだけ：{"problem":"問題文（なければ空）","answer":"答案の文字起こし"}',{images:imgs,modelTier:'quick',cache:false});
+      const r=await sample.json('画像を文字に起こすだけの仕事。'+(tenPS==='photo'?'1枚目は問題、2枚目以降は生徒の手書き答案。':tenPS==='same'?'答案の画像に問題文も写っている。':'画像は生徒の手書き答案。')+'直したり補ったりせず、書いてある通りに起こす（スペルミスもそのまま）。読めない所は［？］にする。JSONだけ：{"problem":"問題文（なければ空）","answer":"答案の文字起こし"}',{images:imgs,task:'read',modelTier:'quick',cache:false});
       if(!prob)prob=r.problem||'';if(!trans)trans=r.answer||'';}catch(e){toast('読み取りにつながらなかったので、デモの読み取りを出します','think')}}
   else await new Promise(r=>setTimeout(r,1200));
   if(!trans)trans=TEN_DEMO_TEXT;if(!prob)prob=TEN_BANK[0].task;
@@ -3335,7 +3335,7 @@ $('#tenGo').onclick=async()=>{
   if(tenURL)URL.revokeObjectURL(tenURL);tenURL=img?URL.createObjectURL(img):'';
   $('#tenScene').innerHTML=SCENES.type[1];$('#tenWait .waitbox p').textContent='答案を読んで、赤ペンを入れてる…';$('#tenSub').textContent=sample&&askImgOK?'1分くらいかかることがあります':'デモ：用意した添削を表示します';tenStage('Wait');
   let d=TEN_DEMO;
-  if(sample&&(askImgOK||!img)){try{d=await sample.json('あなたは塾の相棒キャラ「'+bn()+'」で、添削のうまい先生。\n問題：'+prob+'\n'+'答案の種類：'+$('#tenKind').value+'。模範解答は自分で作ってから採点する。\n'+'生徒の答案（生徒が確認した文字起こし。これを正とする）：\n'+trans+'\n\n良い所も1つ以上見つける。'+(img?'直す所は、画像の答案の中の位置（左上0,0・右下1,1の割合）も付ける。':'位置は付けなくてよい（x,yは0）。')+'次の形のJSONだけ：{"score":点,"max":満点,"summary":"講評2文","marks":[{"x":0.1,"y":0.3,"type":"fix|good","quote":"答案の該当部分そのまま","fix":"直した形（goodは空）","comment":"理由1文"}],"rewrite":"直した全文","next":"次に意識すること1文"}',Object.assign({modelTier:'default',cache:false},img?{images:[img]}:{}))}catch(e){if((window.TP&&TP.real)){toast(aiFailMsg(e),'think');tenStage('Read');return}toast('AIにつながらなかったので、デモの添削を出します','think')}}
+  if(sample&&(askImgOK||!img)){try{d=await sample.json('あなたは塾の相棒キャラ「'+bn()+'」で、添削のうまい先生。\n問題：'+prob+'\n'+'答案の種類：'+$('#tenKind').value+'。模範解答は自分で作ってから採点する。\n'+'生徒の答案（生徒が確認した文字起こし。これを正とする）：\n'+trans+'\n\n良い所も1つ以上見つける。'+(img?'直す所は、画像の答案の中の位置（左上0,0・右下1,1の割合）も付ける。':'位置は付けなくてよい（x,yは0）。')+'次の形のJSONだけ：{"score":点,"max":満点,"summary":"講評2文","marks":[{"x":0.1,"y":0.3,"type":"fix|good","quote":"答案の該当部分そのまま","fix":"直した形（goodは空）","comment":"理由1文"}],"rewrite":"直した全文","next":"次に意識すること1文"}',Object.assign({task:'ten',modelTier:'default',cache:false},img?{images:[img]}:{}))}catch(e){if((window.TP&&TP.real)){toast(aiFailMsg(e),'think');tenStage('Read');return}toast('AIにつながらなかったので、デモの添削を出します','think')}}
   else await new Promise(r=>setTimeout(r,2200));
   showTen(d,trans);
 };
@@ -3375,7 +3375,7 @@ function drillHome(){
 }
 async function startDrill(x){
   let qs=DRILL_REL,note='';
-  if(sample&&!(x.u[1]==='前置詞＋関係詞')){try{const r=await sample.json('高3の受験生向けに、'+x.s.n+'「'+x.u[1]+'」の4択問題を5問つくる。大学入試の標準レベル。1問ずつ自分で解いて、答えが1つに決まることを確かめてから出す。JSONだけ：{"questions":[{"q":"問題文","choices":["4つ"],"correct":0,"why":"解説1文"}]}',{modelTier:'default',cache:{gcTime:86400000}});if(r&&r.questions&&r.questions.length)qs=r.questions.slice(0,5)}catch(e){note='（AIにつながらなかったので、関係詞の5問を出します）'}}
+  if(sample&&!(x.u[1]==='前置詞＋関係詞')){try{const r=await sample.json('高3の受験生向けに、'+x.s.n+'「'+x.u[1]+'」の4択問題を5問つくる。大学入試の標準レベル。1問ずつ自分で解いて、答えが1つに決まることを確かめてから出す。JSONだけ：{"questions":[{"q":"問題文","choices":["4つ"],"correct":0,"why":"解説1文"}]}',{task:'drill',modelTier:'default',cache:{gcTime:86400000}});if(r&&r.questions&&r.questions.length)qs=r.questions.slice(0,5)}catch(e){note='（AIにつながらなかったので、関係詞の5問を出します）'}}
   else if(!(x.u[1]==='前置詞＋関係詞'))note='（デモでは関係詞の5問を出します）';
   drill={x,qs,i:0,ok:0,note,answered:false};$('#drillHome').hidden=true;$('#drillRun').hidden=false;drillQ();
 }
@@ -3464,7 +3464,7 @@ const norm=t=>String(t||'').replace(/[\s①-⑳()（）.。、,「」]/g,'').toL
 async function verifyAI(d){
   const list=(d.checks||[]).map(c=>({m:c.method,r:c.result,d:c.detail}));
   try{
-    const v=await sample.json('画像の問題を、説明を書かずに自分で解いて、答えだけを返す。JSONで：{"answer":"答え","how":"どう確かめたか20字以内"}'+morePrompt(),{images:[await cropBlob(),...moreBlobs()],modelTier:'quick',cache:false});
+    const v=await sample.json('画像の問題を、説明を書かずに自分で解いて、答えだけを返す。JSONで：{"answer":"答え","how":"どう確かめたか20字以内"}'+morePrompt(),{images:[await cropBlob(),...moreBlobs()],task:'verify',modelTier:'quick',cache:false});
     const a=norm(v.answer),b=norm(d.answer),same=!!a&&(a===b||b.includes(a)||a.includes(b));
     d._alt=v.answer;list.unshift({m:'別のモデルで解き直し',r:same?'一致':'不一致',d:'答え：'+v.answer+(v.how?'（'+v.how+'）':'')});
     if(!same)d.confidence='low';
@@ -3475,7 +3475,7 @@ async function verifyAI(d){
 /* 検算で答えが割れた時だけ：一番賢いモデルでじっくり解き直して、多数決で決める */
 async function tieBreak(d){
   try{
-    const t=await sample.json('画像の問題を、時間をかけて慎重に解く。途中で2通りの方法で確かめる。最後に答えだけをJSONで：{"answer":"答え"}'+morePrompt(),{images:[await cropBlob(),...moreBlobs()],modelTier:'complex',effort:'high',cache:false});
+    const t=await sample.json('画像の問題を、時間をかけて慎重に解く。途中で2通りの方法で確かめる。最後に答えだけをJSONで：{"answer":"答え"}'+morePrompt(),{images:[await cropBlob(),...moreBlobs()],task:'tie',modelTier:'complex',effort:'high',cache:false});
     const a=norm(t.answer),main=norm(d.answer),alt=norm(d._alt),eq=(x,y)=>!!x&&!!y&&(x===y||x.includes(y)||y.includes(x));
     if(eq(a,main)){d.confidence='high';return d}
     if(eq(a,alt)){const r=await askAI('検算の結果、正しい答えは「'+d._alt+'」だと確認できた。この答えになるように、解説を最初から作り直して。');r.confidence='high';return r}
@@ -3501,7 +3501,7 @@ async function askAI(extra){
   const blob=await cropBlob();askCtl=new AbortController();
   const note=$('#askNote').value.trim();
   const prompt=ASK_RULES.replace('__STU__',(window.TP&&TP.real)?'生徒のことは、別に渡す「この生徒のこと」を使う。':'生徒：ゆうき（高3・文系・早稲田志望）。英文法は関係詞まで進んでいて、前置詞＋関係詞が弱い。今週はセット3「分詞・関係詞」。').replace(/シンク/g,bn())+(note?'\n\n生徒のひとこと：'+note:'')+keyPrompt()+(extra?'\n\n'+extra:'');
-  return sample.json(prompt+morePrompt(),{images:[blob,...moreBlobs(),...(askKey?[askKey]:[])],signal:askCtl.signal,modelTier:'complex',effort:'high'});
+  return sample.json(prompt+morePrompt(),{images:[blob,...moreBlobs(),...(askKey?[askKey]:[])],signal:askCtl.signal,task:'ask',modelTier:'complex',effort:'high'});
 }
 /* AIが使えない時の、デモ用の解説（問2・問3） */
 const DEMO={

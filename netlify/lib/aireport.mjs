@@ -33,11 +33,14 @@ async function all(path) {
   }
 }
 
+const TASK_JA = { ask: '写真の質問（解説）', verify: '解説の確かめ', tie: '解き直し', ten: '添削', read: '答案の文字起こし', drill: '問題集づくり', chat: '会話', line: 'ひとこと' };
 export async function compute(month) {
   const B = { usd_jpy: 155, in_per_m: 4, out_per_m: 20, ...(await setting('ai_budget', {})) };
-  const usd = c => (c.input_tokens * B.in_per_m + c.output_tokens * B.out_per_m) / 1e6;
+  // 単価（100万トークンあたりのドル）。AI ごとに違う。分からないものは Opus の値で見積もる
+  const PRICE = { 'claude-opus-5-5': [4, 20], 'claude-sonnet-5-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5], ...(B.prices || {}) };
+  const usd = c => { const p = PRICE[c.model] || [B.in_per_m, B.out_per_m]; return (c.input_tokens * p[0] + c.output_tokens * p[1]) / 1e6; };
   const [a, z] = range(month), [pa] = range(prevMonth(month));
-  const rows = await all('ai_calls?select=at,person_id,kind,route,input_tokens,output_tokens&at=gte.' + encodeURIComponent(pa.toISOString()) + '&at=lt.' + encodeURIComponent(z.toISOString()) + '&order=at');
+  const rows = await all('ai_calls?select=at,person_id,kind,task,model,route,input_tokens,output_tokens&at=gte.' + encodeURIComponent(pa.toISOString()) + '&at=lt.' + encodeURIComponent(z.toISOString()) + '&order=at');
   const cur = rows.filter(r => Date.parse(r.at) >= +a), prev = rows.filter(r => Date.parse(r.at) < +a);
   const sum = L => L.reduce((s, c) => s + usd(c), 0);
   const people = new Map();
@@ -47,9 +50,9 @@ export async function compute(month) {
   const nm = new Map(names.map(p => [p.id, p.name + (p.kind === 'staff' ? '（先生）' : '')]));
   const days = new Array(range(month)[1].getTime() - a.getTime() > 0 ? Math.round((z - a) / 86400e3) : 30).fill(0);
   for (const c of cur) days[jst(c.at).getUTCDate() - 1] += usd(c);
-  const kinds = {}; for (const c of cur) { const k = c.kind === 'chat' ? '会話' : c.kind === 'json' ? '聞く・添削など' : 'そのほか'; kinds[k] = kinds[k] || { n: 0, usd: 0 }; kinds[k].n++; kinds[k].usd += usd(c); }
+  const kinds = {}; for (const c of cur) { const k = TASK_JA[c.task] || (c.kind === 'chat' ? '会話' : c.kind === 'json' ? '聞く・添削など' : 'そのほか'); kinds[k] = kinds[k] || { n: 0, usd: 0 }; kinds[k].n++; kinds[k].usd += usd(c); }
   // 残高の見込み（塾の鍵で払った分だけ引く）
-  const spentSince = await all('ai_calls?select=input_tokens,output_tokens,route&route=eq.own&at=gte.' + encodeURIComponent(B.base_at || '2000-01-01'));
+  const spentSince = await all('ai_calls?select=model,input_tokens,output_tokens,route&route=eq.own&at=gte.' + encodeURIComponent(B.base_at || '2000-01-01'));
   const balance = B.base_usd != null ? B.base_usd - sum(spentSince) : null;
   return {
     month, B, total: sum(cur), calls: cur.length, prevTotal: sum(prev), prevCalls: prev.length,
@@ -117,7 +120,7 @@ ${Object.entries(R.kinds).map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + v.
 ${R.top.map(p => '<tr><td>' + esc(p.name) + '</td><td>' + p.n + '回</td><td>' + yen(p.usd, B) + '</td></tr>').join('') || '<tr><td colspan="3">—</td></tr>'}
 </tbody></table>
 <p class="note">
-・額は、使ったトークン数 × 単価（入力 $${B.in_per_m}・出力 $${B.out_per_m}／100万トークン）で出した見込みです。1ドル ${B.usd_jpy}円で計算しています。<br>
+・額は、使ったトークン数 × AI ごとの単価（100万トークンあたり、Opus 5.5 は入力 $4・出力 $20、Sonnet 5.5 は $2・$10、Haiku 5.5 は $0.10・$0.50）で出した見込みです。1ドル ${B.usd_jpy}円で計算しています。<br>
 ・このうち塾の Claude API の鍵で払った分：${dol(R.own)}${R.gateway > 0.005 ? '／Netlify 側の鍵で払った分：' + dol(R.gateway) : ''}<br>
 ・残高の見込みは、${R.baseAt ? esc(jst(R.baseAt).toISOString().slice(0, 10)) : '—'} に Claude Console で見た残高 ${R.baseUsd != null ? dol(R.baseUsd) : '—'} から、塾の鍵で使った分を引いたものです。同じ組織でほかの用途にも使うと、実際の残高はこれより少なくなります。正しい残高は Claude Console のダッシュボードで確かめてください。<br>
 ・作成：${esc(jst(new Date().toISOString()).toISOString().slice(0, 16).replace('T', ' '))}（日本時間）

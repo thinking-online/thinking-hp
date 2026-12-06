@@ -1327,8 +1327,13 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 /* ランキング */
 .pen{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-height:44px}
 .pen b{color:var(--ink);font-size:15px}
-.pen button{margin-left:auto;border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;min-height:44px;padding:0 4px}
-.pen input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
+.pen small{margin-left:auto;font-size:12px;color:var(--muted)}
+.penset{background:var(--surface);border:1px solid var(--accent);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:8px;flex:none}
+.penset b{font-size:16px}.penset p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.pen1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
+.pen1 .btn,.pen2 .btn{min-height:44px;padding:0 16px;width:auto}
+.pen2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pen1 input{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
 .rk-list,.pen{flex:none}
 .rk-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .rk-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 5.2em;gap:12px;align-items:center;width:100%;padding:8px 16px;border:none;border-top:1px solid var(--hair);background:none;text-align:left;min-height:52px}
@@ -3557,7 +3562,7 @@ const lvOf=x=>Math.max(1,Math.floor(Math.sqrt(x/30)));
 const xpAt=l=>30*l*l;
 const titleOf=l=>LV_T.filter(t=>l>=t[0]).pop()[1];
 const nf=n=>Math.round(n).toLocaleString('ja-JP');
-const ME={me:true,pen:store.get('pen','しんかい'),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
+const ME={me:true,pen:store.get('pen1',''),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
   week:[['習慣','Boost 6回',120,140],['やること','平均 74%',252,340],['自習時間','15時間',150,350],['小テスト','平均81%・伸び+2',96,200]]};
 const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
   const P=['よるのとら','まめしば','はるかぜ','ぴの','くじら','そらまめ','ネオ','かもめ','りんご飴','しろくま','たぬき','ゆず胡椒','とうふ','みかん','こはる','ルカ','ひつじ','あんず','カイ','もぐら','ちくわ','ひばり','マロン','つばめ','ほたる','すずめ','らいち','おもち','キリン','なぎ','ぺんぎん','ふくろう','ミント','ことり','ゆきみ','ポテト','うみねこ','とんぼ','あおば'];
@@ -3566,7 +3571,7 @@ const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
     return {pen,g:i===0?'既卒':G[Math.floor(rn()*G.length)],total,month,hours:Math.round(total/52),boost:Math.round(total/150),trophies:i===0?41:Math.floor(rn()*rn()*16)}})})();
 const NOBI=[['ちくわ','+18'],['まめしば','+14'],['ゆず胡椒','+11']];
 const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7l-1-3h-5z"/></svg>';
-let rkMode='month',rkOpen=-1,penEdit=false,rkSubj='eitan';
+let rkMode='month',rkOpen=-1,penStep='',penDraft='',rkSubj='eitan';
 /* 小テストの科目別：先週の正答率。同じ科目を受けた人の中での順位 */
 const QT_S=['eitan','eijuku','eibun','gkw','kotan','kobun','nihon'];
 const QT=(()=>{let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,o={},me=[86,92,78,71,95,64,83],pv=[78,92,81,60,90,52,83];
@@ -3590,7 +3595,7 @@ function renderRk(){
   const row=(z,n)=>{const x=z.p,l=lvOf(x.total),op=rkOpen===n;
     const sub=x.me?'<small class="up"><span class="you">自分</span>'+(up?i+'位まで'+nf(up.v-me.v+1)+(qz?'%':'XP'):'いちばん上')+'</small>':'<small>'+esc(titleOf(l))+'</small>';
     return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' m'+(n+1):'')+'">'+(n+1)+'</span>'+
-      '<span class="rk-nm"><b>'+esc(x.pen)+'</b>'+sub+'</span>'+
+      '<span class="rk-nm"><b>'+esc(x.pen||'あなた')+'</b>'+sub+'</span>'+
       '<span class="rk-g">'+x.g+'</span><span class="rk-l num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+val(z.v)+'</span></button>'+(op?pfHtml(x):'')};
   const QLINE=90;
   const idx=qz?all.map((z,k)=>z.v>=QLINE?k:-1).filter(k=>k>=0).slice(0,10):rkAllOpen?all.map((_,k)=>k):[...new Set([0,1,2,i-1,i,i+1])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
@@ -3602,8 +3607,9 @@ function renderRk(){
       '<div class="mid"><b>'+esc(titleOf(l))+'</b><span class="lv-bar" role="img" aria-label="次のレベルまで '+Math.round(pct)+'%"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>Lv'+(l+1)+'まで あと <span class="num">'+nf(b-ME.total)+'</span> XP</small></div>'+
       '<div class="tot"><small>累計</small><b class="num">'+nf(ME.total)+'<small>XP</small></b></div></section>'+
     '<section class="wk4"><h3>今週の XP<small><b class="num">'+nf(wk)+'</b>XP</small></h3><dl>'+ME.week.map(x=>'<div><dt>'+x[0]+'</dt><dd><b class="num">'+x[2]+'</b><small class="num">/ '+x[3]+'</small></dd></div>').join('')+'</dl></section>'+
-    (penEdit?'<form class="pen" id="penF"><input id="penI" maxlength="10" value="'+esc(ME.pen)+'" aria-label="ペンネーム"><button type="submit">決める</button></form>'
-      :'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><button type="button" id="penE">変える</button></div>')+
+    (ME.pen?'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><small>変えたい時は先生へ</small></div>'
+      :penStep==='ok'?'<section class="penset"><b>「'+esc(penDraft)+'」で決めますか？</b><p>一度決めると、自分では変えられません。ランキングでずっとこの名前になります。</p><div class="pen2"><button class="btn ghost" type="button" id="penBack">直す</button><button class="btn" type="button" id="penOk">これで決める</button></div></section>'
+      :'<section class="penset"><b>ランキングに出る名前を決めよう</b><p>ほかの生徒に見えるのは、ペンネームと学年だけ。本名は出ません。</p><form class="pen1" id="penF"><input id="penI" maxlength="10" placeholder="例：よるのとら" value="'+esc(penDraft)+'" aria-label="ペンネーム" autocomplete="off"><button class="btn" type="submit">決める</button></form></section>')+
     '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
     (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')">'+esc(SN[k].n)+'</button>').join('')+'</div>'+
       '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>'+(me.v>=QLINE?'9割をこえた':'あと '+(QLINE-me.v)+'% で9割')+'</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+((me.v-QT[rkSubj].prev)>0?'+':'')+(me.v-QT[rkSubj].prev)+'</b>先週より</div></section>'+
@@ -3616,8 +3622,9 @@ function renderRk(){
   $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;rkAllOpen=false;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
   $$('#rkBody [data-pf]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pf;rkOpen=rkOpen===n?-1:n;renderRk()});
   const rm=$('#rkMore');if(rm)rm.onclick=()=>{rkAllOpen=!rkAllOpen;rkOpen=-1;renderRk()};
-  const pe=$('#penE');if(pe)pe.onclick=()=>{penEdit=true;renderRk();const t=$('#penI');t.focus();t.select()};
-  const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(v){ME.pen=v;store.set('pen',v);}penEdit=false;renderRk();renderLv()};
+  const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(!v){$('#penI').focus();return}penDraft=v;penStep='ok';renderRk()};
+  const pb=$('#penBack');if(pb)pb.onclick=()=>{penStep='';renderRk();const t=$('#penI');t.focus()};
+  const po=$('#penOk');if(po)po.onclick=()=>{ME.pen=penDraft;store.set('pen1',penDraft);penStep='';renderRk();toast('ペンネームは「'+penDraft+'」に決まりました','happy')};
 }
 function openRk(){rkOpen=-1;renderRk();const o=$('#rkv');o.hidden=false;$('#rkBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeRk(){const o=$('#rkv');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}

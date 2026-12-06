@@ -1322,8 +1322,13 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 /* ランキング */
 .pen{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-height:44px}
 .pen b{color:var(--ink);font-size:15px}
-.pen button{margin-left:auto;border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;min-height:44px;padding:0 4px}
-.pen input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
+.pen small{margin-left:auto;font-size:12px;color:var(--muted)}
+.penset{background:var(--surface);border:1px solid var(--accent);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:8px;flex:none}
+.penset b{font-size:16px}.penset p{margin:0;font-size:13px;line-height:1.6;color:var(--ink2)}
+.pen1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:4px}
+.pen1 .btn,.pen2 .btn{min-height:44px;padding:0 16px;width:auto}
+.pen2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pen1 input{min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
 .rk-list,.pen{flex:none}
 .rk-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .rk-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 5.2em;gap:12px;align-items:center;width:100%;padding:8px 16px;border:none;border-top:1px solid var(--hair);background:none;text-align:left;min-height:52px}

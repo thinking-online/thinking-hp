@@ -1001,7 +1001,7 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .cv-band{position:absolute;left:0;right:0;top:0;height:40px;background:var(--mc);opacity:.9}
 .cv-m{font-size:30px;font-weight:700;line-height:1}
 .cv-m small{font-family:var(--f-ja);font-size:13px;margin-left:2px}
-.cv-t{font-size:11.5px;line-height:1.5;font-weight:700;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.cv-t{word-break:keep-all;overflow-wrap:anywhere;font-size:11.5px;line-height:1.45;font-weight:700;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
 .cv-w{display:flex;gap:3px}
 .cv-w i{width:12px;height:6px;border-radius:2px;background:var(--sunken)}
 .cv-w i.ok{background:var(--good)}.cv-w i.rw{background:var(--muted);opacity:.5}
@@ -1548,7 +1548,15 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .sk-rules b,.sk-what b{white-space:nowrap}
 .sk-rules ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
 .sk-rules li{font-size:12.5px;line-height:1.65;color:var(--ink2)}.sk-rules li b{color:var(--ink)}
-.sk-demob{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-demob .btn{min-height:44px;font-size:13px;padding:0 8px;width:auto}
+.sk-demo{background:var(--warn-soft);border:1px dashed var(--warn);border-radius:16px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.sk-demoh{display:flex;align-items:center;gap:8px}.sk-demoh b{font-size:14px}
+.sk-staff{font-size:11px;font-weight:800;color:var(--surface);background:var(--warn);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.sk-demo p{margin:0;font-size:12px;color:var(--ink2)}
+.sk-demob{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-demob .btn{min-height:44px;font-size:13px;padding:0 8px;width:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+/* 継続の記録は、マイページ（レベルの下）へ */
+.mylinks:has(> [hidden]:only-child){display:none}
+.sk-demob .btn{white-space:nowrap}
+@media (max-width:359px){.sk-demob{grid-template-columns:1fr}}
 .sk-hero .chfull{width:96px;height:96px;object-fit:contain}
 .sk-num{font-family:var(--f-big);font-weight:800;font-size:64px;line-height:1;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sk-lbl{font-size:15px;font-weight:700}

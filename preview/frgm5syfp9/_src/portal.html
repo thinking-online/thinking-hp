@@ -1006,7 +1006,7 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .cv-band{position:absolute;left:0;right:0;top:0;height:40px;background:var(--mc);opacity:.9}
 .cv-m{font-size:30px;font-weight:700;line-height:1}
 .cv-m small{font-family:var(--f-ja);font-size:13px;margin-left:2px}
-.cv-t{font-size:11.5px;line-height:1.5;font-weight:700;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.cv-t{word-break:keep-all;overflow-wrap:anywhere;font-size:11.5px;line-height:1.45;font-weight:700;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
 .cv-w{display:flex;gap:3px}
 .cv-w i{width:12px;height:6px;border-radius:2px;background:var(--sunken)}
 .cv-w i.ok{background:var(--good)}.cv-w i.rw{background:var(--muted);opacity:.5}
@@ -1553,7 +1553,15 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .sk-rules b,.sk-what b{white-space:nowrap}
 .sk-rules ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
 .sk-rules li{font-size:12.5px;line-height:1.65;color:var(--ink2)}.sk-rules li b{color:var(--ink)}
-.sk-demob{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-demob .btn{min-height:44px;font-size:13px;padding:0 8px;width:auto}
+.sk-demo{background:var(--warn-soft);border:1px dashed var(--warn);border-radius:16px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.sk-demoh{display:flex;align-items:center;gap:8px}.sk-demoh b{font-size:14px}
+.sk-staff{font-size:11px;font-weight:800;color:var(--surface);background:var(--warn);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.sk-demo p{margin:0;font-size:12px;color:var(--ink2)}
+.sk-demob{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-demob .btn{min-height:44px;font-size:13px;padding:0 8px;width:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+/* 継続の記録は、マイページ（レベルの下）へ */
+.mylinks:has(> [hidden]:only-child){display:none}
+.sk-demob .btn{white-space:nowrap}
+@media (max-width:359px){.sk-demob{grid-template-columns:1fr}}
 .sk-hero .chfull{width:96px;height:96px;object-fit:contain}
 .sk-num{font-family:var(--f-big);font-weight:800;font-size:64px;line-height:1;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .sk-lbl{font-size:15px;font-weight:700}
@@ -3292,8 +3300,13 @@ let mrSeen=store.get('mrSeen',[]),mrCur=null,mrPage=0,mrGoal=store.get('mrGoal',
 const mAvg=m=>m.tests?Math.round(m.tests.reduce((a,t)=>a+t[1],0)/m.tests.length*10)/10:m.avg;
 const mClear=m=>m.weeks.filter(w=>w==='ok').length;
 const CHK16='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+// 振り返りの題は、区切りの良い所だけで折り返す（「4週全部クリアし／た月」にしない）
+const MR_BR={'4週全部クリアした月':'4週全部/クリアした月','THINKINGに入った月':'THINKINGに/入った月','やることリストを始めた月':'やること/リストを/始めた月',
+ '初めて80%を超えた月':'初めて80%を/超えた月','夏期講習で一番自習した月':'夏期講習で/一番自習した月','小テストに慣れた月':'小テストに/慣れた月',
+ '自習室が30時間を超えた月':'自習室が/30時間を/超えた月','自習室デビューの月':'自習室/デビューの月','質問を20回した月':'質問を/20回した月','連続クリアが始まった月':'連続クリアが/始まった月'};
+const mrT=t=>(MR_BR[t]||t).split('/').map(esc).join('<wbr>');
 function cover(m){
-  return '<span class="cv-y num">'+m.y+'</span><span class="cv-m num">'+m.m.replace('月','')+'<small>月</small></span><span class="cv-t">'+esc(m.title)+'</span><span class="cv-w">'+m.weeks.map(w=>'<i class="'+w+'"></i>').join('')+'</span>';
+  return '<span class="cv-y num">'+m.y+'</span><span class="cv-m num">'+m.m.replace('月','')+'<small>月</small></span><span class="cv-t">'+mrT(m.title)+'</span><span class="cv-w">'+m.weeks.map(w=>'<i class="'+w+'"></i>').join('')+'</span>';
 }
 function renderShelf(){
   $('#shelf').innerHTML=MONTHS.map((m,i)=>'<button type="button" class="cvr'+(i===0?' new':'')+'" style="--mc:'+COVER[m.color]+'" data-mr="'+i+'" aria-label="'+m.m+'の振り返り">'+cover(m)+(i===0&&!mrSeen.includes(m.id)?'<span class="cv-dot">未読</span>':'')+'</button>').join('')+'<div class="cvr next"><span class="cv-m num">2<small>月</small></span><span class="cv-t">3月1日に届く</span></div>';
@@ -3513,7 +3526,10 @@ function nav2(){
   const pm=$('#p-more'),mh=pm.querySelector('.top'),mm=$('#moreMain');
   const bk=mh.querySelector('.back');if(bk)bk.remove();mh.querySelector('h1').textContent='マイページ';
   const recSec=document.createElement('div');recSec.className='sec';recSec.innerHTML='<span>続けた記録</span>';
-  mm.prepend($('#lvCard'),recSec,$('#recEmpty'),$('#recDemo'));
+  const myl=document.createElement('div');myl.className='group mylinks';myl.appendChild($('#stkHome'));
+  mm.prepend($('#lvCard'),recSec,myl,$('#recEmpty'),$('#recDemo'));
+  // 記録の中の「連続クリア週」は、上の継続の記録と同じ物なので出さない
+  const cw=$('#recDemo .clear');if(cw)cw.hidden=true;
   $$('#p-more [data-backsub]').forEach(b=>b.textContent='‹ マイページ');
   // 右上：シンクの顔・カメラ・歯車は「聞く」1つにまとめる（聞くの画面の中で、写真で聞く・シンクと話す・間違いノート）
   const ASK=SV('<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.3a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9M12 13.6h.01"/>')+'聞く';
@@ -4443,6 +4459,7 @@ function renderStk(){
     return '<div class="skd '+cl+'"><span class="w">'+(d===TODAY?'今日':w)+'</span><i>'+(t.length?(all?SK_CHK:'')+'<b class="num">'+c+'</b><small>/'+t.length+'</small>':'<small>なし</small>')+'</i><small>'+DATES[d]+'</small></div>'}).join('');
   const NG='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   $('#stkBody').innerHTML=
+   (!(window.TP&&TP.real)||(window.TP&&TP.beta)?'<section class="sk-demo" aria-label="スタッフ用：演出の確認"><div class="sk-demoh"><span class="sk-staff">スタッフ用</span><b>演出を確認する</b></div><p>生徒には出ません。見本の生徒の時だけ表示しています。</p><div class="sk-demob"><button class="btn" type="button" id="skDemo1">80%クリアした時</button><button class="btn" type="button" id="skDemo2">レベルが上がった時</button></div></section>':'')+
    '<section class="sk-hero">'+charFull(clear?'fire':'cheer')+
      '<p class="sk-what">やることを<b>80%以上</b>終えた週が</p>'+
      '<div class="sk-big"><b class="sk-num num">'+n+'</b><span>週 連続</span></div>'+
@@ -4470,7 +4487,7 @@ function renderStk(){
      '<li>しめきりは<b>日曜23:59</b>。1日休んでも、週で80%なら切れません。</li>'+
      '<li>保護者がフォームで連絡した「お休みの週」は、数えず、切れもしません。</li>'+
      '<li>自分で足したやることは、80%の計算に入りません。</li></ul></section>'+
-   (!(window.TP&&TP.real)||(window.TP&&TP.beta)?'<section class="sk-card sk-demo"><h3>演出を見る<small>見本の生徒だけ</small></h3><div class="sk-demob"><button class="btn ghost" type="button" id="skDemo1">80%クリアした時</button><button class="btn ghost" type="button" id="skDemo2">レベルが上がった時</button></div></section>':'');
+   '';
   const d1=$('#skDemo1');if(d1)d1.onclick=()=>playStk(true);
   const d2=$('#skDemo2');if(d2)d2.onclick=()=>window.thinkingDemo.lv();
 }

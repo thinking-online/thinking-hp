@@ -232,7 +232,8 @@ const LOOKS = (root) => {
       }
       await q.click('#rkX'); await q.waitForTimeout(300);
       // 継続の記録（見本の生徒は演出のボタンも）
-      await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(200);
+      await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(200);
+      if (!(await q.evaluate(() => !!document.querySelector('#p-more #stkHome') && !document.querySelector('#p-home #stkHome')))) bad.push('継続の記録：マイページに無い');
       await q.click('#stkHome'); await q.waitForTimeout(400);
       for (const m of await q.evaluate(LOOKS, '#stk')) bad.push('継続の記録（' + w + 'px）：' + m);
       if (!(await q.$('#skDemo1'))) bad.push('継続の記録：見本の生徒に演出のボタンがない');
@@ -243,7 +244,7 @@ const LOOKS = (root) => {
         if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-cele.png') });
         await q.click('#stkGo'); await q.waitForTimeout(400);
       }
-      if (process.env.SHOT) { await q.evaluate(() => document.querySelector('#stkBody').scrollTop = 300); await q.waitForTimeout(100); await q.screenshot({ path: process.env.SHOT.replace('.png', '-stk' + w + '.png') }); }
+      if (process.env.SHOT) { if (w === 390) await q.screenshot({ path: process.env.SHOT.replace('.png', '-stktop.png') }); await q.evaluate(() => document.querySelector('#stkBody').scrollTop = 300); await q.waitForTimeout(100); await q.screenshot({ path: process.env.SHOT.replace('.png', '-stk' + w + '.png') }); }
       await q.click('#stkX'); await q.waitForTimeout(300);
     }
     await q.setViewportSize({ width: 390, height: 844 });

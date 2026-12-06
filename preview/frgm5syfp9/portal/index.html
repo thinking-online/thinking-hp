@@ -454,9 +454,9 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 .sbub-tx{display:block;width:100%;text-align:left;border:none;background:none;padding:0;font:inherit;font-size:15px;line-height:1.6;color:var(--ink);cursor:pointer}
 .sbub-tx b{font-weight:700}
 .sbub-talk{display:inline-block;margin-top:6px;border:none;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
-.sbub-in.flip .sbub-tx{animation:sbIn .22s ease-out}
+.sbub-in.sbnew .sbub-tx{animation:sbIn .22s ease-out}
 @keyframes sbIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.sbub-in.flip .sbub-tx{animation:none}}
+@media (prefers-reduced-motion:reduce){.sbub-in.sbnew .sbub-tx{animation:none}}
 .hero{padding:8px 4px 4px}
 .hero .lbl{font-size:13px;color:var(--ink2);font-weight:700}
 .wk .big{font-size:56px}
@@ -2606,7 +2606,7 @@ function bubbleLines(){const s=stats(),L=todayList(),open=L.filter(x=>!done.has(
   if(!out.length)out.push('わからない問題があったら、写真で聞いてね');
   return {hi:hi+(nm?'、'+esc(nm):''),lines:out};}
 function renderBubble(flip){const el=$('#sBubTx');if(!el)return;const b=bubbleLines(),i=bubI%b.lines.length;
-  el.innerHTML=b.hi+'。'+b.lines[i];const box=el.parentNode;if(flip){box.classList.remove('flip');void box.offsetWidth;box.classList.add('flip')}}
+  el.innerHTML=b.hi+'。'+b.lines[i];const box=el.parentNode;if(flip){box.classList.remove('sbnew');void box.offsetWidth;box.classList.add('sbnew')}}
 function nextBubble(){bubI++;renderBubble(true)}
 function renderHome(){
   const s=stats();renderBubble();

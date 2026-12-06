@@ -44,6 +44,10 @@ const DEMO = ['80%はもうクリア', '朝に1個終わらせた日', '古文�
   const said = await p.evaluate(() => document.querySelector('#sBubTx').innerText);
   if (!said.includes('夜の分析のひとこと')) bad.push('シンク：毎晩のひとことが出ていない「' + said + '」');
   if (await p.$('.sbub-talk')) bad.push('シンク：「話しかける」が残っている');
+  // 吹き出しを押すと次のひとことへ。吹き出しそのものが動き続けたり、裏返ったりしない
+  await p.evaluate(() => document.querySelector('#sBubTx').click()); await p.waitForTimeout(700);
+  const bubAnim = await p.evaluate(() => { const e = document.querySelector('.sbub-in'), c = getComputedStyle(e); return c.animationName + ' ' + c.transform; });
+  if (bubAnim !== 'none none') bad.push('シンク：吹き出しを押すとおかしな動き（' + bubAnim + '）');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   // 聞く：写真の問題を AI に送れるか
   await p.click('#sheet .x, #sheetX').catch(() => {}); await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(400);

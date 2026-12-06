@@ -241,7 +241,7 @@ function bubbleLines(){const s=stats(),L=todayList(),open=L.filter(x=>!done.has(
   if(!out.length)out.push('わからない問題があったら、写真で聞いてね');
   return {hi:hi+(nm?'、'+esc(nm):''),lines:out};}
 function renderBubble(flip){const el=$('#sBubTx');if(!el)return;const b=bubbleLines(),i=bubI%b.lines.length;
-  el.innerHTML=b.hi+'。'+b.lines[i];const box=el.parentNode;if(flip){box.classList.remove('flip');void box.offsetWidth;box.classList.add('flip')}}
+  el.innerHTML=b.hi+'。'+b.lines[i];const box=el.parentNode;if(flip){box.classList.remove('sbnew');void box.offsetWidth;box.classList.add('sbnew')}}
 function nextBubble(){bubI++;renderBubble(true)}
 function renderHome(){
   const s=stats();renderBubble();

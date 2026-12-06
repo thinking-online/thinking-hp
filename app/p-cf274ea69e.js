@@ -610,7 +610,7 @@ function renderTest(){
   const real=!!(window.TP&&TP.real);
   // 本番で、まだ小テストの結果がない間は、見本の数字（グラフ・科目別・ランキング）を出さない
   $('#testEmpty').hidden=!real;$('#testSeg').hidden=real;
-  $('#recEmpty').hidden=!real;$('#recDemo').hidden=real;if(real)$('#recEmpty .cav').innerHTML=charSVG('happy');
+  const recR=real&&!TP.on('record');$('#recEmpty').hidden=!recR;$('#recDemo').hidden=recR;if(recR)$('#recEmpty .cav').innerHTML=charSVG('happy');
   if(real){['#segMini','#segMap','#segReal'].forEach(q=>$(q).style.display='none');$('#testEmpty .cav').innerHTML=charSVG('normal');
     const has=renderQuiz();$('#testEmpty').hidden=has;$('#quizReal').hidden=!has;return}
   const ss=subs().filter(s=>Number.isFinite(MINI[s.k]));const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:NaN;

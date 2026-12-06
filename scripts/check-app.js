@@ -175,7 +175,7 @@ const LOOKS = () => {
     const sent = []; await q.route('**/.netlify/functions/portal-api', r => { sent.push(r.request().postData()); r.fulfill({ status: 403, json: { error: 'read_only' } }); });
     const NM = [['山田 太郎', 'やまだ たろう', '高3'], ['山本 花', 'やまもと はな', '高3'], ['佐藤 一', 'さとう はじめ', '高2'], ['長谷川 ありさ', 'はせがわ ありさ', '既卒'], ['鈴木 二郎', 'すずき じろう', '高1'], ['田中 三奈子ジェニファー', 'たなか みなこじぇにふぁー', 'その他']];
     const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, beta: i === 0, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
@@ -199,6 +199,7 @@ const LOOKS = () => {
     if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-pick.png') });
     await q.click('.stpk-x'); await q.waitForTimeout(300);
     if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-staff.png') });
+    if (process.env.SHOT2) { await q.click('#tabbar [data-go="test"]'); await q.waitForTimeout(600); const H = await q.evaluate(() => document.querySelector('#p-test').scrollHeight); await q.setViewportSize({ width: 390, height: Math.min(H + 100, 6000) }); await q.waitForTimeout(300); await q.screenshot({ path: process.env.SHOT2, fullPage: true }); await q.setViewportSize({ width: 390, height: 844 }); await q.click('#tabbar [data-go="home"]'); }
     const ro = await q.evaluate(() => TP.addMine({ day: TP.week[0], subject: '', title: 'x' }).then(() => 'saved', e => e.code));
     if (ro !== 'read_only' || sent.length) bad.push('先生：見るだけなのに書きかえが送られる ' + ro + ' ' + sent.length);
     await q.close();

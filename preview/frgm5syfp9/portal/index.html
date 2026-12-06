@@ -3537,11 +3537,11 @@ function fmtM(s){
 }
 let mjP=null;
 function loadMath(){if(mjP)return mjP;
-  mjP=new Promise((res,rej)=>{window.MathJax={tex:{inlineMath:[],displayMath:[]},svg:{fontCache:'local'},startup:{typeset:false,ready:()=>{MathJax.startup.defaultReady();MathJax.startup.promise.then(res)}}};
+  mjP=new Promise((res,rej)=>{window.MathJax={options:{enableAssistiveMml:false},tex:{inlineMath:[],displayMath:[]},svg:{fontCache:'local'},startup:{typeset:false,ready:()=>{MathJax.startup.defaultReady();MathJax.startup.promise.then(res)}}};
     const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js';sc.async=true;sc.onerror=rej;document.head.appendChild(sc)});
   return mjP}
 function typesetIn(root){const els=[...root.querySelectorAll('.mx:not(.done)')];if(!els.length)return;
-  loadMath().then(()=>{els.forEach(e=>{try{const n=MathJax.tex2svg(e.dataset.tex,{display:e.classList.contains('disp')});e.textContent='';e.appendChild(n);e.classList.add('done')}catch(_){}})}).catch(()=>{})}
+  loadMath().then(()=>{els.forEach(e=>{try{const dp=e.classList.contains('disp'),tx=dp?e.dataset.tex:e.dataset.tex.replace(/\\displaystyle\s*/g,'');const n=MathJax.tex2svg(tx,{display:dp});n.querySelectorAll('mjx-assistive-mml').forEach(x=>x.remove());e.setAttribute('role','img');e.setAttribute('aria-label',e.textContent);e.textContent='';e.appendChild(n);e.classList.add('done')}catch(_){}})}).catch(()=>{})}
 /* グラフ：式は数字と x と + - * / ^ ( ) と sin cos sqrt などだけを許す */
 function compileFn(expr){const s=String(expr).replace(/\s+/g,'');if(!/^[0-9+\-*\/^().]*$/.test(s.replace(/sin|cos|tan|sqrt|abs|log|exp|pi|x/g,'')))return null;
   const js=s.replace(/\^/g,'**').replace(/(\d)(x|\()/g,'$1*$2').replace(/(sin|cos|tan|sqrt|abs|log|exp)\(/g,'Math.$1(').replace(/pi/g,'Math.PI');
@@ -3568,7 +3568,7 @@ function figureHTML(d){
   let h='<section class="diag"><div class="dt">図で見る</div>';
   if(d.type==='english'&&d.chunks&&d.chunks.length)h+='<div class="sent">'+d.chunks.map(c=>'<span class="chunk'+(c.role==='節'?' par':'')+'" style="--rc:'+(RC[c.role]||'var(--line)')+'"><span>'+esc(c.text)+'</span><small>'+(RL[c.role]||esc(c.role||''))+'</small></span>').join('')+'</div>';
   if(d.type==='plot')h+=plotSVG(d);
-  if(d.type==='math'&&d.lines)h+='<div class="mathl">'+d.lines.map(l=>fmtM('$$'+l+'$$')).join('')+'</div>';
+  if(d.type==='math'&&d.lines)h+='<div class="mathl">'+d.lines.map(l=>fmtM('$$'+String(l).trim().replace(/^\$+|\$+$/g,'')+'$$')).join('')+'</div>';
   if(d.type==='flow'&&d.items)h+='<ol class="flow">'+d.items.map(t=>'<li>'+fmtM(t)+'</li>').join('')+'</ol>';
   if(d.type==='marks'&&d.passage){let t=esc(d.passage);(d.marks||[]).forEach((m,i)=>{const q=esc(m.quote);if(q&&t.includes(q))t=t.replace(q,'<mark>'+q+'<sup>'+(i+1)+'</sup></mark>')});h+='<p class="psg">'+t+'</p><ol class="mlist">'+(d.marks||[]).map(m=>'<li>'+esc(m.label||'')+'</li>').join('')+'</ol>'}
   if(d.type==='kobun'&&d.tokens)h+='<div class="sent ko">'+d.tokens.map(c=>'<span class="chunk"><span>'+esc(c.w)+'</span><small>'+esc(c.pos||'')+'</small>'+(c.note?'<em>'+esc(c.note)+'</em>':'')+'</span>').join('')+'</div>';

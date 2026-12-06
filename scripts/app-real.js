@@ -287,7 +287,7 @@
     var p = S.profile, students = [], view = p.pid;
     var first = Promise.resolve();
     if (p.role === 'staff') {
-      first = sb('students?select=person_id,code,people!students_person_id_fkey(name)&status=eq.enrolled&order=code').then(function (rows) {
+      first = sb('students?select=person_id,code,grade,people!students_person_id_fkey(name)&status=eq.enrolled&order=code').then(function (rows) {
         students = rows;
         var want = Q.get('as'); try { want = want || sessionStorage.getItem('tp.as'); } catch (e) {}
         view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
@@ -415,7 +415,7 @@
     }
     if (p.role === 'staff') {
       var bar = document.createElement('div'); bar.className = 'asbar';
-      bar.innerHTML = '<span>表示中</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc(s.code + ' ' + (n || '')) + '</option>'; }).join('') + '</select>';
+      bar.innerHTML = '<span>表示中</span><select aria-label="表示する生徒">' + students.map(function (s) { var n = s.people && s.people.name; return '<option value="' + s.person_id + '"' + (s.person_id === view ? ' selected' : '') + '>' + esc((n || s.code) + (s.grade ? '（' + s.grade + '）' : '') + '　' + s.code) + '</option>'; }).join('') + '</select>';
       var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
       bar.querySelector('select').onchange = function (e) { try { sessionStorage.setItem('tp.as', e.target.value); } catch (x) {} location.reload(); };
     }

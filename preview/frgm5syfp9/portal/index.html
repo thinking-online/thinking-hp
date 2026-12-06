@@ -1308,6 +1308,71 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .stk{position:absolute;inset:0;z-index:44;background:var(--canvas);display:flex;flex-direction:column;opacity:0;transform:translateY(16px);transition:opacity .22s,transform .22s}
 .stk.on{opacity:1;transform:none}
 .stk-body{flex:1;overflow-y:auto;padding:4px 16px 40px;display:flex;flex-direction:column;gap:12px}
+/* レベル（XP）：下がらない。今週の内わけは4つの柱（割合で数えるので、科目の数で差がつかない） */
+.lvc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:12px}
+.lv-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.lv-em{width:60px;height:60px;border-radius:12px;background:var(--ink);color:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.lv-em small{font-size:12px;font-weight:700;opacity:.7}
+.lv-em b{font-size:28px;font-weight:700}
+.lv-tx b{display:block;font-size:17px;line-height:1.35}
+.lv-tx small{display:block;font-size:12px;color:var(--ink2)}
+.lv-rk{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;line-height:1.3;min-height:48px;justify-content:center}
+.lv-rk b{font-size:20px;color:var(--ink)}
+.lv-bar{height:10px;background:var(--sunken);border-radius:4px;overflow:hidden}
+.lv-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.lv-next{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2);margin-top:-4px}
+.lv-next span:last-child{color:var(--muted)}
+.lv-wk{border-top:1px solid var(--hair);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.lv-wh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--ink2)}
+.lv-wh b{font-size:20px;color:var(--ink)}
+.lv-p{display:grid;grid-template-columns:5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:13px}
+.lv-p .bar{height:6px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.lv-p .bar i{display:block;height:100%;background:var(--ink2);border-radius:3px}
+.lv-p .n{text-align:right;color:var(--muted);white-space:nowrap}
+.lv-p .n b{color:var(--ink);font-weight:600}
+.lv-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--ink2);background:var(--sunken);border-radius:8px;padding:8px 12px}
+.lv-step b{color:var(--ink)}
+/* ランキング */
+.pen{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-height:44px}
+.pen b{color:var(--ink);font-size:15px}
+.pen button{margin-left:auto;border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;min-height:44px;padding:0 4px}
+.pen input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
+.rk-me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px}
+.rk-me .v{font-size:36px;font-weight:700;line-height:1.1}
+.rk-me .v small{font-family:var(--f-ja);font-size:15px;margin-left:2px}
+.rk-me p{font-size:13px;color:var(--ink2);line-height:1.6}
+.rk-me p b{color:var(--ink)}
+.rk-list,.rk-me,.tro,.pen{flex:none}
+.rk-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.rk-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 5.2em;gap:12px;align-items:center;width:100%;padding:8px 16px;border:none;border-top:1px solid var(--hair);background:none;text-align:left;min-height:52px}
+.rk-list>.rk-row:first-child{border-top:none}
+.rk-row.me{background:var(--accent-soft)}
+.rk-row[aria-expanded="true"]{background:var(--sunken)}
+.rk-row.me[aria-expanded="true"]{background:var(--accent-soft)}
+.rk-no{font-weight:700;color:var(--muted);text-align:center;font-size:14px}
+.rk-no.top{color:var(--ink);font-size:18px}
+.rk-nm{min-width:0}
+.rk-nm b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-nm small{display:block;font-size:12px;color:var(--muted)}
+.rk-lv{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--ink2);white-space:nowrap}
+.rk-lv.hi{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.rk-xp{text-align:right;font-weight:700;white-space:nowrap}
+.rk-xp small{font-family:var(--f-ja);font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+.rk-gap{text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--hair);line-height:28px}
+.rk-pf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 16px 12px 56px;background:var(--sunken)}
+.rk-pf.me{background:var(--accent-soft)}
+.rk-pf div{display:flex;flex-direction:column;min-width:0}
+.rk-pf b{font-size:16px;line-height:1.3;white-space:nowrap}
+.rk-pf small{font-size:12px;color:var(--muted)}
+.rk-note{font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px}
+.tro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tro>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tro h3{font-size:13px;display:flex;align-items:center;gap:4px;margin:0}
+.tro h3 svg{width:16px;height:16px;stroke:var(--warn);fill:none;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.tro ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.tro li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.tro li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tro li.me{font-weight:700;color:var(--accent)}
 .sk-hero{background:var(--surface);border-radius:16px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .sk-hero .chfull{width:96px;height:96px;object-fit:contain}
 .sk-num{font-family:var(--f-big);font-weight:800;font-size:64px;line-height:1;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -1649,6 +1714,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         <details class="donebox" id="doneBox"><summary><span id="doneSum">終わった 0個</span><svg class="chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></summary><div class="group" id="doneList"></div></details>
 
         <div class="group links">
+          <button class="rowi" type="button" id="lvHome"><span class="tx"><b>レベル</b><small id="lvHomeS"></small></span><span class="val num" id="lvHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi stkrow" type="button" id="stkHome"><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -1712,6 +1778,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <!-- TEST -->
       <section class="page" id="p-test">
         <header class="top"><div><div class="sub">続けた記録と、テストの結果</div><h1>記録</h1></div><button class="avbtn gear" type="button" data-go="more" aria-label="設定とその他"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></header>
+        <section class="lvc" id="lvCard" aria-label="レベル"></section>
         <section class="clear" aria-label="連続クリア週">
           <div class="c-top">
             <div><div class="k">連続クリア週</div><div class="v num"><span id="cwN">7</span><small>週</small></div><div class="s">自己ベスト <b class="num">9</b> 週</div></div>
@@ -1963,6 +2030,10 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <div class="vw-seg" id="vwSeg" hidden></div>
       <div class="vw-body" id="vwBody"></div>
       <div class="vw-foot" id="vwFoot" hidden></div>
+    </section>
+    <section class="stk" id="rkv" hidden tabindex="-1" aria-label="ランキング">
+      <div class="prhead"><b>ランキング</b><button class="x" type="button" id="rkX" aria-label="閉じる">×</button></div>
+      <div class="stk-body" id="rkBody"></div>
     </section>
     <section class="stk" id="stk" hidden tabindex="-1" aria-label="継続の記録">
       <div class="prhead"><b>継続の記録</b><button class="x" type="button" id="stkX" aria-label="閉じる">×</button></div>
@@ -3372,6 +3443,68 @@ const SK_MS=[[1,'はじめの1週'],[4,'1か月'],[8,'2か月'],[12,'3か月'],[
 function skNow(){const st=stats(),clear=st.need===0;return{st,clear,n:WEEK_STREAK+(clear?1:0)}}
 function skDays(){return DOW.map((w,d)=>{if(d>5)return{w,cl:'',lab:''};const t=tasksOn(d),c=t.filter(x=>done.has(x.key)).length;const cl=(t.length&&c===t.length)?'on':c>0?'part':'';return{w,cl:cl+(d===TODAY?' td':''),lab:cl==='on'?SK_CHK:cl==='part'?c+'/'+t.length:''}})}
 function stkHomeUpd(){const k=skNow(),a=$('#stkHomeV'),b=$('#stkHomeS');if(!a)return;a.textContent=k.n+'週連続';b.textContent=k.clear?'今週はクリア済み':'今週クリアで'+(k.n+1)+'週'}
+/* ---------- レベルとランキング（XP） ----------
+   XP は下がらない。今週の分は4つの柱（習慣・やること・自習時間・小テスト）で、どれも割合で数え、柱ごとに上限がある。
+   国公立で科目が多くても、私大で少なくても、同じだけやれば同じ XP。必要な XP は 30×レベルの2乗。
+   ランキングは「今月」（毎月の戦い）と「累計」（積み重ね）の2つ。名前はペンネームと学年だけ。 */
+const LV_T=[[1,'はじめの一歩'],[10,'一人前'],[20,'熟練'],[30,'達人'],[40,'伝説']];
+const lvOf=x=>Math.max(1,Math.floor(Math.sqrt(x/30)));
+const xpAt=l=>30*l*l;
+const titleOf=l=>LV_T.filter(t=>l>=t[0]).pop()[1];
+const nf=n=>Math.round(n).toLocaleString('ja-JP');
+const ME={me:true,pen:store.get('pen','しんかい'),g:'高2',total:4795,month:2140,hours:186.5,boost:58,trophies:3,
+  week:[['習慣','Boost 6回',120,140],['やること','平均 74%',252,340],['自習時間','15時間',150,350],['小テスト','平均81%・伸び+2',96,200]]};
+const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+  const P=['よるのとら','まめしば','はるかぜ','ぴの','くじら','そらまめ','ネオ','かもめ','りんご飴','しろくま','たぬき','ゆず胡椒','とうふ','みかん','こはる','ルカ','ひつじ','あんず','カイ','もぐら','ちくわ','ひばり','マロン','つばめ','ほたる','すずめ','らいち','おもち','キリン','なぎ','ぺんぎん','ふくろう','ミント','ことり','ゆきみ','ポテト','うみねこ','とんぼ','あおば'];
+  const G=['高1','高2','高2','高3','高3','既卒'];
+  return P.map((pen,i)=>{const total=i===0?61240:i===1?44810:Math.round(600+rn()*rn()*38000);const month=i===4?2930:i===20?2660:Math.round(260+rn()*2500);
+    return {pen,g:i===0?'既卒':G[Math.floor(rn()*G.length)],total,month,hours:Math.round(total/52),boost:Math.round(total/150),trophies:i===0?41:Math.floor(rn()*rn()*16)}})})();
+const TRO=[['自習時間','時間',[['よるのとら','31.5'],['くじら','27.0'],[ME.pen,'24.5']]],['伸び','pt',[['ちくわ','+18'],['まめしば','+14'],['ゆず胡椒','+11']]],['小テスト','%',[['はるかぜ','98.6'],['ネオ','97.9'],['ルカ','97.1']]]];
+const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7l-1-3h-5z"/></svg>';
+let rkMode='month',rkOpen=-1,penEdit=false;
+function rkAll(){return RK.concat([ME]).slice().sort((a,b)=>b[rkMode]-a[rkMode])}
+function rkPos(mode){return RK.concat([ME]).filter(x=>x[mode]>ME[mode]).length+1}
+function renderLv(){
+  const l=lvOf(ME.total),a=xpAt(l),b=xpAt(l+1),pct=Math.min(100,(ME.total-a)/(b-a)*100),wk=ME.week.reduce((n,x)=>n+x[2],0),pos=rkPos('month');
+  $('#lvCard').innerHTML='<div class="lv-top"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
+    '<div class="lv-tx"><b>'+esc(titleOf(l))+'</b><small>'+esc(ME.pen)+'（'+ME.g+'）</small><small>累計 <span class="num">'+nf(ME.total)+'</span> XP</small></div>'+
+    '<button class="lv-rk" type="button" data-rk aria-label="今月のランキング '+pos+'位">今月<b class="num">'+pos+'位</b></button></div>'+
+    '<div class="lv-bar" role="img" aria-label="次のレベルまで '+Math.round(pct)+'%"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
+    '<div class="lv-next"><span>Lv'+(l+1)+'まで あと <b class="num">'+nf(b-ME.total)+'</b> XP</span><span class="num">'+nf(ME.total)+' / '+nf(b)+'</span></div>'+
+    '<div class="lv-wk"><div class="lv-wh"><span>今週の XP</span><b class="num">'+nf(wk)+'</b></div>'+
+    ME.week.map(x=>'<div class="lv-p"><span>'+x[0]+'</span><span class="bar"><i style="width:'+(x[2]/x[3]*100).toFixed(1)+'%"></i></span><span class="n num"><b>'+x[2]+'</b> / '+x[3]+'</span></div>').join('')+'</div>'+
+    '<p class="lv-step"><span class="cav">'+charSVG('happy')+'</span><span>今夜の Boost で <b>+20</b>、自習室にあと1時間で <b>+10</b>。今週の伸びしろは自習時間</span></p>'+
+    '<button class="btn ghost" type="button" data-rk>ランキングを見る</button>';
+  $$('#lvCard [data-rk]').forEach(b=>b.onclick=openRk);
+  $('#lvHomeV').textContent='Lv'+l;$('#lvHomeS').textContent='今月 '+pos+'位・次のレベルまで '+nf(b-ME.total)+' XP';
+}
+function renderRk(){
+  const all=rkAll(),i=all.indexOf(ME),me=all[i],up=all[i-1];
+  const row=(x,n)=>{const l=lvOf(x.total),op=rkOpen===n;
+    return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' top':'')+'">'+(n+1)+'</span>'+
+      '<span class="rk-nm"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b><small>'+x.g+'・'+esc(titleOf(l))+'</small></span>'+
+      '<span class="rk-lv num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+nf(x[rkMode])+'<small>XP</small></span></button>'+
+      (op?'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>':'')};
+  const top=all.slice(0,10).map(row).join('');
+  const near=i>=10?'<div class="rk-gap" aria-hidden="true">⋯</div>'+all.slice(i-1,i+2).map((x,k)=>row(x,i-1+k)).join(''):'';
+  $('#rkBody').innerHTML=
+    (penEdit?'<form class="pen" id="penF"><input id="penI" maxlength="10" value="'+esc(ME.pen)+'" aria-label="ペンネーム"><button type="submit">決める</button></form>'
+      :'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><button type="button" id="penE">変える</button></div>')+
+    '<div class="seg" role="tablist"><button type="button" role="tab" data-rm="month" class="'+(rkMode==='month'?'on':'')+'" aria-selected="'+(rkMode==='month')+'">今月</button><button type="button" role="tab" data-rm="total" class="'+(rkMode==='total'?'on':'')+'" aria-selected="'+(rkMode==='total')+'">累計</button></div>'+
+    '<section class="rk-me"><div class="v num">'+(i+1)+'<small>位</small></div><p>'+(rkMode==='month'?'今月 <b class="num">'+nf(me.month)+'</b> XP。':'累計 <b class="num">'+nf(me.total)+'</b> XP。')+
+      (up?'あと <b class="num">'+nf(up[rkMode]-me[rkMode]+1)+'</b> XP で '+i+'位'+(rkMode==='month'?'（Boost '+Math.ceil((up[rkMode]-me[rkMode]+1)/20)+'回ぶん）':''):'いちばん上')+'</p></section>'+
+    '<div class="rk-list">'+top+near+'</div>'+
+    '<p class="rk-note">'+(rkMode==='month'?'今月は2月1日から。毎月1日に0から始まるので、入ったばかりでも上を狙えます。':'入塾してからためた XP。下がることはありません。')+
+      'XP はやることも小テストも割合で数えるので、科目の数がちがっても、同じだけやれば同じだけたまります。名前を押すと、その人の積み重ねが見られます。</p>'+
+    '<div class="sec"><span>先週のトロフィー</span><span class="rest">月曜の朝に決まる</span></div>'+
+    '<div class="tro">'+TRO.map(t=>'<div><h3>'+CUP+t[0]+'</h3><ol>'+t[2].map(z=>'<li'+(z[0]===ME.pen?' class="me"':'')+'><span>'+esc(z[0])+'</span><b class="num">'+z[1]+'</b></li>').join('')+'</ol></div>').join('')+'</div>';
+  $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;renderRk()});
+  $$('#rkBody [data-pf]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pf;rkOpen=rkOpen===n?-1:n;renderRk()});
+  const pe=$('#penE');if(pe)pe.onclick=()=>{penEdit=true;renderRk();const t=$('#penI');t.focus();t.select()};
+  const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(v){ME.pen=v;store.set('pen',v);TRO[0][2][2][0]=v}penEdit=false;renderRk();renderLv()};
+}
+function openRk(){rkOpen=-1;renderRk();const o=$('#rkv');o.hidden=false;$('#rkBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
+function closeRk(){const o=$('#rkv');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
 function renderStk(){
   const {st,clear,n}=skNow();const nx=SK_MS.find(m=>m[0]>n)||[n+4,''],pv=[...SK_MS].reverse().find(m=>m[0]<=n)||[0,''];
   const best=Math.max(WEEK_BEST,n),days=skDays();
@@ -3441,6 +3574,8 @@ const KAKO_URL=location.protocol==='file:'?'../../../kakomon-portal/index.html?p
 $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
 $('#vwX').onclick=()=>closeVw();
 
+{const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}
+$('#rkX').onclick=()=>closeRk();$('#lvHome').onclick=()=>openRk();renderLv();
 $('#stkX').onclick=()=>closeStk();$('#stkHome').onclick=()=>openStk();$('#stkRec').onclick=()=>openStk();
 {const _rs=renderStreak;renderStreak=function(){_rs();stkHomeUpd();if(!$('#stk').hidden)renderStk()}}
 

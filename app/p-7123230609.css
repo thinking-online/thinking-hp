@@ -1294,6 +1294,71 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .stk{position:absolute;inset:0;z-index:44;background:var(--canvas);display:flex;flex-direction:column;opacity:0;transform:translateY(16px);transition:opacity .22s,transform .22s}
 .stk.on{opacity:1;transform:none}
 .stk-body{flex:1;overflow-y:auto;padding:4px 16px 40px;display:flex;flex-direction:column;gap:12px}
+/* レベル（XP）：下がらない。今週の内わけは4つの柱（割合で数えるので、科目の数で差がつかない） */
+.lvc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:12px}
+.lv-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.lv-em{width:60px;height:60px;border-radius:12px;background:var(--ink);color:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.lv-em small{font-size:12px;font-weight:700;opacity:.7}
+.lv-em b{font-size:28px;font-weight:700}
+.lv-tx b{display:block;font-size:17px;line-height:1.35}
+.lv-tx small{display:block;font-size:12px;color:var(--ink2)}
+.lv-rk{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--ink2);display:flex;flex-direction:column;align-items:center;line-height:1.3;min-height:48px;justify-content:center}
+.lv-rk b{font-size:20px;color:var(--ink)}
+.lv-bar{height:10px;background:var(--sunken);border-radius:4px;overflow:hidden}
+.lv-bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.lv-next{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink2);margin-top:-4px}
+.lv-next span:last-child{color:var(--muted)}
+.lv-wk{border-top:1px solid var(--hair);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.lv-wh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--ink2)}
+.lv-wh b{font-size:20px;color:var(--ink)}
+.lv-p{display:grid;grid-template-columns:5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:13px}
+.lv-p .bar{height:6px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.lv-p .bar i{display:block;height:100%;background:var(--ink2);border-radius:3px}
+.lv-p .n{text-align:right;color:var(--muted);white-space:nowrap}
+.lv-p .n b{color:var(--ink);font-weight:600}
+.lv-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--ink2);background:var(--sunken);border-radius:8px;padding:8px 12px}
+.lv-step b{color:var(--ink)}
+/* ランキング */
+.pen{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);min-height:44px}
+.pen b{color:var(--ink);font-size:15px}
+.pen button{margin-left:auto;border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;min-height:44px;padding:0 4px}
+.pen input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 12px}
+.rk-me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 16px}
+.rk-me .v{font-size:36px;font-weight:700;line-height:1.1}
+.rk-me .v small{font-family:var(--f-ja);font-size:15px;margin-left:2px}
+.rk-me p{font-size:13px;color:var(--ink2);line-height:1.6}
+.rk-me p b{color:var(--ink)}
+.rk-list,.rk-me,.tro,.pen{flex:none}
+.rk-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.rk-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 5.2em;gap:12px;align-items:center;width:100%;padding:8px 16px;border:none;border-top:1px solid var(--hair);background:none;text-align:left;min-height:52px}
+.rk-list>.rk-row:first-child{border-top:none}
+.rk-row.me{background:var(--accent-soft)}
+.rk-row[aria-expanded="true"]{background:var(--sunken)}
+.rk-row.me[aria-expanded="true"]{background:var(--accent-soft)}
+.rk-no{font-weight:700;color:var(--muted);text-align:center;font-size:14px}
+.rk-no.top{color:var(--ink);font-size:18px}
+.rk-nm{min-width:0}
+.rk-nm b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-nm small{display:block;font-size:12px;color:var(--muted)}
+.rk-lv{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--ink2);white-space:nowrap}
+.rk-lv.hi{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.rk-xp{text-align:right;font-weight:700;white-space:nowrap}
+.rk-xp small{font-family:var(--f-ja);font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+.rk-gap{text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--hair);line-height:28px}
+.rk-pf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 16px 12px 56px;background:var(--sunken)}
+.rk-pf.me{background:var(--accent-soft)}
+.rk-pf div{display:flex;flex-direction:column;min-width:0}
+.rk-pf b{font-size:16px;line-height:1.3;white-space:nowrap}
+.rk-pf small{font-size:12px;color:var(--muted)}
+.rk-note{font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px}
+.tro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tro>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tro h3{font-size:13px;display:flex;align-items:center;gap:4px;margin:0}
+.tro h3 svg{width:16px;height:16px;stroke:var(--warn);fill:none;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.tro ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.tro li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.tro li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tro li.me{font-weight:700;color:var(--accent)}
 .sk-hero{background:var(--surface);border-radius:16px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .sk-hero .chfull{width:96px;height:96px;object-fit:contain}
 .sk-num{font-family:var(--f-big);font-weight:800;font-size:64px;line-height:1;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}

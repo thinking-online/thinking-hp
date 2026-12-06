@@ -305,7 +305,7 @@
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
         sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
-        sb('students?select=grade,track,start_date,enrolled_at&person_id=eq.' + view).catch(function () { return []; }),
+        sb('students?select=grade,track,start_date,enrolled_at,pen_name&person_id=eq.' + view).catch(function () { return []; }),
         sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; })
       ]).then(function (r) {
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
@@ -322,6 +322,7 @@
           });
         };
         // THINKINGでの記録（入塾からの日数・チェックした課題・自習室）。少しあとで読む
+        window.TP.pen = (r[6] && r[6][0] && r[6][0].pen_name) || '';
         legacy(view, r[6] && r[6][0]);
         // シンクとの前の会話（14日分）。チャットを開いた時にだけ読む（ふだんは軽いまま）
         window.TP.loadChat = function () { return sb('chat_messages?select=role,content,created_at&student_id=eq.' + view + '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 14 * 86400e3).toISOString()) + '&order=created_at.desc&limit=60'); };

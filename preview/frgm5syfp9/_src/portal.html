@@ -3815,6 +3815,9 @@ async function feedback(k){
   if(k==='easy'){askData=Object.assign({},d,{steps:[{title:'まず1つだけ見る',text:'（　）の後ろに、名詞が抜けている穴があるかどうか。'},{title:'穴がない時',text:'穴がないなら where や when の仲間。場所なら where。'},{title:'たとえるなら',text:'which は「穴うめ係」、where は「場所の案内係」。穴がなければ案内係の出番。'}]});renderAnswer(true);return}
   askData=Object.assign({},DEMO.q3,{question:'This is the park (   ) we played as children.',hints:['（　）の後ろ「we played as children」に、名詞の穴はある？','play は目的語がなくても成り立つので、穴はないね。','穴がなくて、the park（場所）を説明できる語は？'],answer:'where',check:DEMO.q3.check});askCropURL='';askHintI=0;renderAnswer(false);
 }
+// 本番：見本の3件（質問2つ・添削1つ）は出さない。前に保存されてしまった分も消す
+if(window.TP&&TP.real&&askHistory){const demoU=[DEMO.q2.unit,DEMO.q3.unit,'英作文演習（セット3）'];const n=askHistory.length;askHistory=askHistory.filter(h=>!(demoU.includes(h.unit)&&['2/9','2/8','2/6'].includes(h.when)));if(askHistory.length!==n)saveHist()}
+if(!askHistory&&window.TP&&TP.real)askHistory=[];
 if(!askHistory){
   askHistory=[
     {id:3,type:'q',unit:DEMO.q2.unit,subject:'英文法',when:'2/9',res:'確認問題を間違えた',status:'yet',data:DEMO.q2,img:''},
@@ -3912,7 +3915,7 @@ const lvOf=x=>Math.max(1,Math.floor(Math.sqrt(x/30)));
 const xpAt=l=>30*l*l;
 const titleOf=l=>LV_T.filter(t=>l>=t[0]).pop()[1];
 const nf=n=>Math.round(n).toLocaleString('ja-JP');
-const ME={me:true,pen:store.get('pen1',''),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
+const ME={me:true,pen:(window.TP&&TP.real)?(TP.pen||''):store.get('pen1',''),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
   week:[['習慣','Boost 6回',120,140],['やること','平均 74%',252,340],['自習時間','15時間',150,350],['小テスト','平均81%・伸び+2',96,200]]};
 const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
   const P=['よるのとら','まめしば','はるかぜ','ぴの','くじら','そらまめ','ネオ','かもめ','りんご飴','しろくま','たぬき','ゆず胡椒','とうふ','みかん','こはる','ルカ','ひつじ','あんず','カイ','もぐら','ちくわ','ひばり','マロン','つばめ','ほたる','すずめ','らいち','おもち','キリン','なぎ','ぺんぎん','ふくろう','ミント','ことり','ゆきみ','ポテト','うみねこ','とんぼ','あおば'];

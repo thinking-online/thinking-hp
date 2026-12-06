@@ -78,7 +78,20 @@ const LOOKS = (root) => {
     const off = (top + bot) / 2 - (r.top + r.bottom) / 2;
     if (Math.abs(off) > 3) out.push('箱の中の文字が真ん中にない（' + (off < 0 ? '上' : '下') + 'に' + Math.abs(off).toFixed(1) + 'px）' + name(e));
   });
-  // 6. 動き続けるもの
+  // 6. 文字が背景にとけて読みにくい（文字の色と、その下の背景の色の差が小さい）
+  //    わざと薄くしている物（半透明・押せない・これから先の日など opacity を下げた物）は除く
+  const rgb = c => { const m = c.match(/[\d.]+/g); if (!m) return null; const v = m.map(Number); if (/^color\(srgb/.test(c)) { const [r, g, b, a] = v; return [r * 255, g * 255, b * 255].concat(a == null ? [] : [a]); } return v; };   // color-mix は color(srgb 0〜1) で返る
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const bgOf = e => { for (let a = e; a; a = a.parentElement) { const s = getComputedStyle(a), c = rgb(s.backgroundColor); if (s.backgroundImage !== 'none') return null; if (c && (c.length < 4 || c[3] > .9)) return c.slice(0, 3); } return [255, 255, 255]; };
+  for (const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT); w.nextNode();) {
+    const n = w.currentNode, e = n.parentElement; if (!n.nodeValue.trim() || !vis(e) || e.closest('.sr,[disabled],[aria-disabled="true"]')) continue;
+    let faded = false; for (let a = e; a && a !== document.body; a = a.parentElement) if (+getComputedStyle(a).opacity < .95) { faded = true; break; }
+    if (faded) continue;
+    const fc = rgb(getComputedStyle(e).color), bg = bgOf(e); if (!fc || !bg || (fc[3] != null && fc[3] < .95)) continue;
+    const L1 = lum(fc.slice(0, 3)), L2 = lum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+    if (cr < 3) out.push('文字が読みにくい（色の差 ' + cr.toFixed(1) + '）' + name(e));
+  }
+  // 7. 動き続けるもの
   page.querySelectorAll('*').forEach(e => { const c = getComputedStyle(e); if (c.animationIterationCount.split(',').some(x => x.trim() === 'infinite') && c.animationName !== 'none' && c.animationPlayState !== 'paused' && vis(e)) out.push('ずっと動いている ' + name(e)); });
   return [...new Set(out)].slice(0, 8);
 };

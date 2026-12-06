@@ -103,9 +103,14 @@ function grouped(list,emptyMsg){
     const c=t.filter(x=>done.has(x.key)).length,G=GROUP[g];
     return '<section class="group tg'+(c===t.length?' all':'')+'" style="--gc:'+G[1]+'" aria-label="'+G[0]+'"><div class="ghead"><span class="gico">'+G[0][0]+'</span><span class="gt"><b>'+G[0]+'</b>'+(g==='rv'?'<small class="gnote">シンクが追加。達成率の外</small>':'')+'</span><span class="gc num">'+(c===t.length?'完了 ':'')+c+' / '+t.length+'</span><span class="gbar"><i style="width:'+(c/t.length*100)+'%"></i></span></div>'+t.map(taskRow).join('')+'</section>'}).join('');
 }
-function bindChecks(root){root.querySelectorAll('input[data-key]').forEach(c=>c.onchange=()=>{c.checked?done.add(c.dataset.key):done.delete(c.dataset.key);save();renderAll();if(c.checked)celebrate()})}
+let gotXp=0;
+function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;const w=ME.week[1],per=Math.max(1,Math.round(w[3]/Math.max(1,stats().total)));const d=on?Math.min(per,w[3]-w[2]):-Math.min(per,w[2]);
+  const l0=lvOf(ME.total);w[2]+=d;ME.total+=d;ME.month+=d;renderLv();return on&&d>0?(lvOf(ME.total)>l0?-d:d):0}
+function bindChecks(root){root.querySelectorAll('input[data-key]').forEach(c=>c.onchange=()=>{c.checked?done.add(c.dataset.key):done.delete(c.dataset.key);save();gotXp=taskXp(c.checked);renderAll();if(c.checked){if(gotXp<0&&!skPlaying){const l=lvOf(ME.total)-1;gotXp=0;playLv(l)}else celebrate()}})}
 let toastT;
-function toast(t,m='happy'){$('#toastAv').innerHTML=charSVG(m);$('#toastTx').textContent=t;$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
+function toast(t,m='happy'){$('#toastAv').innerHTML=charSVG(m);const x=gotXp;gotXp=0;
+  if(x<0){t='レベルアップ！ Lv'+lvOf(ME.total)+'になった';m='cheer'}
+  $('#toastTx').innerHTML=(x?'<b class="txp num">+'+Math.abs(x)+' XP</b>':'')+esc(t);$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
 let celeT;function showCele(t,sub){const c=$('#cele');if(!c)return;c.innerHTML='<div class="cele-in"><span class="cf" aria-hidden="true">'+Array.from({length:14},(_,i)=>'<i style="--x:'+(((i*37)%100)-50)+'px;--r:'+((i*53)%360)+'deg;--d:'+(i%5)*.05+'s;--c:'+['#2d5bd2','#f2b84b','#1f8a5b','#e86f8f'][i%4]+'"></i>').join('')+'</span>'+charFull('cheer')+'<b>'+esc(t)+'</b><span>'+esc(sub)+'</span></div>';c.hidden=false;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');clearTimeout(celeT);celeT=setTimeout(()=>{c.hidden=true},2600)}
 window.thinkingDemo={cele:()=>playStk(true)};
 function celebrate(){const s=stats();const today=tasksOn(TODAY),left=today.filter(x=>!done.has(x.key)).length;
@@ -232,7 +237,7 @@ function renderHome(){
       '<div class="fmain"><span class="sblk lg">'+(ABBR[x.s.k]||'')+'</span><div class="tx"><b>'+esc(x.s.n)+'</b><span class="gtag'+(gn==='復習'?' rv':'')+'">'+gn+'・約'+MIN[gn]+'分</span></div></div>'+
       '<p class="fwhat">'+(mt2===x.s.n?'':'<b>'+esc(mt2.replace(/\(/g,'（').replace(/\)/g,'）'))+'</b>')+'<span>'+esc((rg2||'').replace(/\(/g,'（').replace(/\)/g,'）'))+'</span></p>'+
       '<div class="ftip"><span class="cav">'+charSVG('happy')+'</span><span>'+TIP[gn]+'</span></div>'+
-      (pd?'<div class="fsub"><a class="btn ghost" href="'+pd[0]+'" target="_blank" rel="noopener">プリントを開く</a></div>':'')+
+      (pd?'<div class="fsub"><button class="btn ghost" type="button" data-fpdf="'+x.s.k+'">プリントを開く</button></div>':'')+
       '<button class="btn fdone" type="button" data-fdone="'+x.key+'"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg>終わった</button></div>'};
     $('#focus').innerHTML='<div class="steps" role="list" aria-label="今日の順番">'+seq.map(x=>{const d=done.has(x.key),cur=x===f,gk=x.s.og||x.s.g;return '<button type="button" role="listitem" class="sq'+(d?' d':'')+(cur?' cur':'')+'" style="--gc:'+GROUP[gk][1]+'" '+(d?'disabled':'data-pick="'+x.key+'"')+' aria-label="'+esc(x.s.n)+(d?'（終わり）':cur?'（今やる）':'')+'"><span>'+(ABBR[x.s.k]||'')+'</span>'+(d?'<i><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></i>':'')+'</button>'}).join('')+'</div>'+
       '<div class="fk"><span class="fk-k">今やる</span><span class="fk-n"><b class="num">'+(fin.length+1)+'つ目</b><span class="num"> / '+L.length+'</span></span></div>'+
@@ -245,6 +250,7 @@ function renderHome(){
   renderRest(L,open,fin);
   bindFocusSwipe(L,open);
   const lt=$('[data-later]');if(lt)lt.onclick=()=>{const k=focusKey;later=later.filter(x=>x!==k).concat(k);TP.setLater(later);const x=L.find(z=>z.key===k);if(x&&pref[x.s.k]>0){pref[x.s.k]--;store.set('orderPref',pref)}focusKey=null;renderHome();toast('最後にまわしたよ。次はこれ','happy')};
+  $$('#focus [data-fpdf]').forEach(b=>b.onclick=()=>openPdfOf(SUBJ.find(z=>z.k===b.dataset.fpdf)));
   $$('#focus [data-fdone]').forEach(fd=>fd.onclick=()=>{done.add(fd.dataset.fdone);save();focusKey=null;renderAll();celebrate()});
   renderAlert();
   $('#qcSubj').textContent=subs().length;
@@ -271,8 +277,8 @@ function renderTodo(){
     $('#todoList').innerHTML=grouped(todoDay===TODAY?[...reviewsToday(),...t]:t,'科目が選ばれていません');bindChecks($('#todoList'));
   }
   const pdfs=subs().filter(s=>s.pdf);
-  $('#prints').innerHTML=pdfs.length?pdfs.map((s,i)=>'<button class="rowi" type="button" data-pr="'+i+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>問題と解答</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>').join(''):'<div class="empty">今週のプリントはありません</div>';
-  $$('#prints [data-pr]').forEach(b=>b.onclick=()=>{const p=pdfs[+b.dataset.pr];openVw({kind:'pdf',title:p.n+'・'+p.t,sub:'今週のプリント',tabs:[['問題',p.pdf[0]],['解答',p.pdf[1]]]})});
+  $('#prints').innerHTML=pdfs.length?pdfs.map((s,i)=>'<button class="rowi" type="button" data-pr="'+i+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><span class="tx"><b>'+esc(s.n)+'・'+esc(s.t)+'</b><small>'+esc(pdfTabs(s).map(t=>t[0]).join('と'))+'</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>').join(''):'<div class="empty">今週のプリントはありません</div>';
+  $$('#prints [data-pr]').forEach(b=>b.onclick=()=>openPdfOf(pdfs[+b.dataset.pr]));
 }
 
 /* ===== room ===== */
@@ -307,7 +313,7 @@ function renderRoom(){
     const left=Math.ceil((dl-now)/60000);
     if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
-    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';
+    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent='入室は21:00まで';
     roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
   }
   // 今週の棒
@@ -328,18 +334,27 @@ $('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準
 /* ===== tests ===== */
 const MINI={eitan:92,eijuku:85,eibun:74,gkw:88,kotan:80,kobun:66,nihon:83,sekai:78,chiri:84,seikei:81,su1a:72,su2b:69};
 function renderTest(){
-  const ss=subs();const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:0;
-  $('#miniAvg').innerHTML=avg.toFixed(1)+'<small style="font-size:18px">%</small>';
+  const real=!!(window.TP&&TP.real);
+  // 本番で、まだ小テストの結果がない間は、見本の数字（グラフ・科目別・ランキング）を出さない
+  $('#testEmpty').hidden=!real;$('#testSeg').hidden=real;
+  $('#recEmpty').hidden=!real;$('#recDemo').hidden=real;if(real)$('#recEmpty .cav').innerHTML=charSVG('happy');
+  if(real){['#segMini','#segMap','#segReal'].forEach(q=>$(q).style.display='none');$('#testEmpty .cav').innerHTML=charSVG('normal');return}
+  const ss=subs().filter(s=>Number.isFinite(MINI[s.k]));const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:NaN;
+  $('#miniAvg').innerHTML=Number.isFinite(avg)?avg.toFixed(1)+'<small style="font-size:18px">%</small>':'--';
   $('#scores').innerHTML=ss.map(s=>{const v=MINI[s.k],low=v<80;return '<div class="score'+(low?' low':'')+'"><span>'+esc(s.n)+'</span><div class="bar"><i class="'+(low?'low':'')+'" style="width:'+v+'%"></i><b></b></div><span class="pt">'+v+'</span></div>'}).join('')||'<div class="empty">科目が選ばれていません</div>';
   const lows=ss.filter(s=>MINI[s.k]<80);
   $('#makeup').hidden=!lows.length;
   $('#makeup').innerHTML='<span class="cav" style="width:28px;flex:none">'+charSVG('think')+'</span><span><b>補講の案内</b>　'+lows.map(s=>esc(s.n)).join('・')+' が80%未満でした。補講は 2/11（木）20:00〜。その前に、間違えた所をシンクと見直そ。</span>';
   const R=[['みお',97.4],['そうた',96.1],['Haru',95.8],['りん',94.9],['けい',94.2]];
-  $('#rank').innerHTML=R.map((r,i)=>'<div class="rowi"><span class="no">'+(i+1)+'</span><span class="tx"><b>'+r[0]+'</b></span><span class="pt">'+r[1]+'</span></div>').join('')+'<div class="rowi me"><span class="no" style="color:var(--accent)">31</span><span class="tx"><b>'+TP.given+'（あなた）</b><small>146人中・上位21%・前回から ↑9</small></span><span class="pt">'+avg.toFixed(1)+'</span></div>';
+  $('#rank').innerHTML=R.map((r,i)=>'<div class="rowi"><span class="no">'+(i+1)+'</span><span class="tx"><b>'+r[0]+'</b></span><span class="pt">'+r[1]+'</span></div>').join('')+'<div class="rowi me"><span class="no" style="color:var(--accent)">31</span><span class="tx"><b>'+TP.given+'（あなた）</b><small>146人中・上位21%・前回から ↑9</small></span><span class="pt">'+(Number.isFinite(avg)?avg.toFixed(1):'--')+'</span></div>';
   line($('#chMini'),[['既存06',71],['既存07',76],['既存08',74],['セット1',79],['セット2',Math.round(avg*10)/10]],60,100,80,'80%ライン','%');
   line($('#chReal'),[['第1回',54.2],['第2回',56.9],['第3回',58.6]],45,65,null,null,'');
 }
 function line(el,data,lo,hi,ref,refLbl,unit){
+  data=(data||[]).filter(d=>d&&Number.isFinite(d[1]));
+  if(!data.length){el.innerHTML='<p class="chart-empty">まだ記録がありません</p>';return}
+  {const mn=Math.min(...data.map(d=>d[1])),mx=Math.max(...data.map(d=>d[1])),st=(hi-lo)/4||10;
+   while(mn<lo)lo-=st;while(mx>hi)hi+=st}
   const W=360,Hh=150,pl=30,pr=14,pt=14,pb=24,y=v=>pt+(Hh-pt-pb)*(1-(v-lo)/(hi-lo)),x=i=>pl+(W-pl-pr)*(data.length>1?i/(data.length-1):.5);
   let s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="推移">';
   const step=(hi-lo)/4;for(let g=lo;g<=hi+.01;g+=step)s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(g)+'" y2="'+y(g)+'" stroke="var(--hair)"/><text class="ax" x="'+(pl-6)+'" y="'+(y(g)+4)+'" text-anchor="end">'+Math.round(g)+'</text>';
@@ -473,7 +488,7 @@ function cover(m){
 function renderShelf(){
   $('#shelf').innerHTML=MONTHS.map((m,i)=>'<button type="button" class="cvr'+(i===0?' new':'')+'" style="--mc:'+COVER[m.color]+'" data-mr="'+i+'" aria-label="'+m.m+'の振り返り">'+cover(m)+(i===0&&!mrSeen.includes(m.id)?'<span class="cv-dot">未読</span>':'')+'</button>').join('')+'<div class="cvr next"><span class="cv-m num">2<small>月</small></span><span class="cv-t">3月1日に届く</span></div>';
   $$('[data-mr]').forEach(b=>b.onclick=()=>openMR(+b.dataset.mr));
-  const m=MONTHS[0],h=$('#mrHome');h.hidden=mrSeen.includes(m.id);
+  const m=MONTHS[0],h=$('#mrHome');h.hidden=TP.real||mrSeen.includes(m.id);
   h.innerHTML='<span class="cvr mini" style="--mc:'+COVER[m.color]+'">'+cover(m)+'</span><span class="mh-tx"><b>'+m.m+'の振り返りが届きました</b><small>'+esc(m.title)+'</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   h.onclick=()=>openMR(0);
 }
@@ -886,11 +901,23 @@ function histRow(h){
 }
 function bindHist(root){root.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>openHist(askHistory.find(h=>String(h.id)===b.dataset.h)))}
 function renderHist(){
-  const L=(askHistory||[]).slice(0,3);
-  $('#askHist').innerHTML=L.length?L.map(histRow).join('')+'<button type="button" class="drow" id="histAll"><span class="tx"><b>すべての履歴を見る</b><small>'+askHistory.length+'件・押すと、そのときの解説がそのまま開く</small></span></button>':'<div class="empty">まだ質問はありません</div>';
-  bindHist($('#askHist'));const a=$('#histAll');if(a)a.onclick=()=>goHist({kind:'all',subj:''});
+  const all=(askHistory||[]).filter(h=>DRILL_ON||h.type!=='drill'),yet=all.filter(h=>h.status!=='done').length;
+  const CHEV='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+  const Q=all.filter(h=>h.type==='q').slice(0,3);
+  $('#askHist').innerHTML='<div class="nc-h"><div><b>間違いノート</b><small>聞いた問題は、ぜんぶここに残る</small></div><div class="nc-n"><span class="'+(yet?'ng':'')+'"><b class="num">'+yet+'</b>まだ</span><span><b class="num">'+(all.length-yet)+'</b>分かった</span></div></div>'+
+    (Q.length?Q.map(histRow).join(''):'<p class="empty">まだ質問はありません。撮って聞くと、ここにたまっていきます。</p>')+
+    (all.length?'<button type="button" class="nc-all" id="histAll">ノートを開く（'+all.length+'件）'+CHEV+'</button>':'');
+  const T=all.filter(h=>h.type==='ten');
+  $('#tenHist').innerHTML='<div class="nc-h"><div><b>これまでの添削</b><small>押すと、赤ペンがそのまま開く</small></div></div>'+
+    (T.length?T.slice(0,2).map(histRow).join(''):'<p class="empty">まだ添削はありません。</p>')+
+    (T.length>2?'<button type="button" class="nc-all" id="tenAll">すべての添削を見る（'+T.length+'件）'+CHEV+'</button>':'');
+  $('#habitGo').innerHTML='<span class="cav">'+charSVG('think')+'</span><span><b>シンクが見つけた、くせ</b><small>関係詞の「名詞の穴」で迷うことが多い</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+  bindHist($('#askHist'));bindHist($('#tenHist'));
+  const a=$('#histAll');if(a)a.onclick=()=>goHist({kind:'all',subj:''});
+  const t=$('#tenAll');if(t)t.onclick=()=>goHist({kind:'all',subj:'',type:'ten'});
+  $('#habitGo').onclick=()=>{goTab('habit');renderHabit();$('#scr').scrollTop=0};
 }
-function goHist(f){histF=Object.assign({kind:'all',subj:''},f||{});go('ask');$$('[data-at]').forEach(x=>{const on=x.dataset.at==='hist';x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!=='hist');renderHistPage();$('#scr').scrollTop=0}
+function goHist(f){histF=Object.assign({kind:'all',subj:''},f||{});go('ask');askSub('hist');$$('[data-at]').forEach(x=>{const on=x.dataset.at==='hist';x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!=='hist');renderHistPage();$('#scr').scrollTop=0}
 /* 開き直す：保存した中身を表示するだけ（AIは呼ばない） */
 function openHist(h){
   if(!h)return;curHist=h;
@@ -898,10 +925,12 @@ function openHist(h){
   else if(h.type==='ten'){goTab('ten');if(tenURL&&tenURL.startsWith('blob:'))URL.revokeObjectURL(tenURL);tenURL=h.img||'';showTen(h.data,h.trans,true)}
   else{goTab('drill');drillHome()}
 }
-function goTab(k){$$('[data-at]').forEach(x=>{const on=x.dataset.at===k;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(x=>$('#at-'+x).hidden=x!==k)}
+function askSub(k){const sub=k==='hist'||k==='habit';$('#askSeg').hidden=sub;$("#askUp").hidden=!sub}
+function goTab(k){askSub(k);$$('[data-at]').forEach(x=>{const on=x.dataset.at===k;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(x=>$('#at-'+x).hidden=x!==k)}
 renderHist();
 let ttsA=null;if(window.claude&&claude.use)claude.use('tts').then(t=>{ttsA=t}).catch(()=>{});
-$$('[data-at]').forEach(b=>b.onclick=()=>{$$('[data-at]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!==b.dataset.at);if(b.dataset.at==='drill')drillHome();if(b.dataset.at==='hist')renderHistPage();if(b.dataset.at==='habit')renderHabit();$('#scr').scrollTop=0});
+$("#askUp").onclick=()=>{fromNote=false;goTab("q");renderHist();$('#scr').scrollTop=0};
+$$('[data-at]').forEach(b=>b.onclick=()=>{askSub(b.dataset.at);$$('[data-at]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!==b.dataset.at);if(b.dataset.at==='drill')drillHome();if(b.dataset.at==='hist')renderHistPage();if(b.dataset.at==='habit')renderHabit();$('#scr').scrollTop=0});
 
 /* ---- 添削：答案に赤ペン（位置つきの指摘） ---- */
 function tenStage(k){['In','Read','Wait','Out'].forEach(x=>$('#ten'+x).hidden=x!==k);$('#scr').scrollTop=0}
@@ -1366,6 +1395,132 @@ const SK_MS=[[1,'はじめの1週'],[4,'1か月'],[8,'2か月'],[12,'3か月'],[
 function skNow(){const st=stats(),clear=st.need===0;return{st,clear,n:WEEK_STREAK+(clear?1:0)}}
 function skDays(){return DOW.map((w,d)=>{if(d>5)return{w,cl:'',lab:''};const t=tasksOn(d),c=t.filter(x=>done.has(x.key)).length;const cl=(t.length&&c===t.length)?'on':c>0?'part':'';return{w,cl:cl+(d===TODAY?' td':''),lab:cl==='on'?SK_CHK:cl==='part'?c+'/'+t.length:''}})}
 function stkHomeUpd(){const k=skNow(),a=$('#stkHomeV'),b=$('#stkHomeS');if(!a)return;a.textContent=k.n+'週連続';b.textContent=k.clear?'今週はクリア済み':'今週クリアで'+(k.n+1)+'週'}
+/* ---------- レベルとランキング（XP） ----------
+   XP は下がらない。今週の分は4つの柱（習慣・やること・自習時間・小テスト）で、どれも割合で数え、柱ごとに上限がある。
+   国公立で科目が多くても、私大で少なくても、同じだけやれば同じ XP。必要な XP は 30×レベルの2乗。
+   ランキングは「今月」（毎月の戦い）と「累計」（積み重ね）の2つ。名前はペンネームと学年だけ。 */
+const LV_T=[[1,'はじめの一歩'],[10,'一人前'],[20,'熟練'],[30,'達人'],[40,'伝説']];
+const lvOf=x=>Math.max(1,Math.floor(Math.sqrt(x/30)));
+const xpAt=l=>30*l*l;
+const titleOf=l=>LV_T.filter(t=>l>=t[0]).pop()[1];
+const nf=n=>Math.round(n).toLocaleString('ja-JP');
+const ME={me:true,pen:store.get('pen1',''),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
+  week:[['習慣','Boost 6回',120,140],['やること','平均 74%',252,340],['自習時間','15時間',150,350],['小テスト','平均81%・伸び+2',96,200]]};
+const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
+  const P=['よるのとら','まめしば','はるかぜ','ぴの','くじら','そらまめ','ネオ','かもめ','りんご飴','しろくま','たぬき','ゆず胡椒','とうふ','みかん','こはる','ルカ','ひつじ','あんず','カイ','もぐら','ちくわ','ひばり','マロン','つばめ','ほたる','すずめ','らいち','おもち','キリン','なぎ','ぺんぎん','ふくろう','ミント','ことり','ゆきみ','ポテト','うみねこ','とんぼ','あおば'];
+  const G=['高1','高2','高2','高3','高3','既卒'];
+  return P.map((pen,i)=>{const total=i===0?61240:i===1?44810:Math.round(600+rn()*rn()*38000);const month=i===4?2930:i===20?2660:Math.round(260+rn()*2500);
+    return {pen,g:i===0?'既卒':G[Math.floor(rn()*G.length)],total,month,hours:Math.round(total/52),boost:Math.round(total/150),trophies:i===0?41:Math.floor(rn()*rn()*16)}})})();
+const NOBI=[['ちくわ','+18'],['まめしば','+14'],['ゆず胡椒','+11']];
+const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7l-1-3h-5z"/></svg>';
+let rkMode='month',rkOpen=-1,penStep='',penDraft='',rkSubj='eitan';
+/* 小テストの科目別：先週の正答率。同じ科目を受けた人の中での順位 */
+const QT_S=['eitan','eijuku','eibun','gkw','kotan','kobun','nihon'];
+const QT=(()=>{let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,o={},me=[86,92,78,71,95,64,83],pv=[78,92,81,60,90,52,83];
+  QT_S.forEach((k,j)=>{o[k]={me:me[j],prev:pv[j],rows:RK.filter(()=>rn()<.5).map(x=>({p:x,v:Math.round(48+rn()*52)}))}});return o})();
+function rkRows(){if(rkMode==='quiz'){const q=QT[rkSubj];return q.rows.concat([{p:ME,v:q.me}]).sort((a,b)=>b.v-a.v)}
+  return RK.concat([ME]).map(x=>({p:x,v:x[rkMode]})).sort((a,b)=>b.v-a.v)}
+function rkAll(){return RK.concat([ME]).slice().sort((a,b)=>b[rkMode]-a[rkMode])}
+function rkPos(mode){return RK.concat([ME]).filter(x=>x[mode]>ME[mode]).length+1}
+function lvHead(){const l=lvOf(ME.total),a=xpAt(l),b=xpAt(l+1);return {l,b,pct:Math.min(100,(ME.total-a)/(b-a)*100)}}
+function renderLv(){
+  const {l,b,pct}=lvHead();
+  $('#lvCard').innerHTML='<span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
+    '<span class="mid"><b>'+esc(titleOf(l))+'</b><span class="lv-bar"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>Lv'+(l+1)+'まで あと <span class="num">'+nf(b-ME.total)+'</span> XP</small></span>'+
+    '<span class="rk">今月<b class="num">'+rkPos('month')+'位</b></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+}
+let rkAllOpen=false;
+function renderRk(){
+  const all=rkRows(),i=all.findIndex(z=>z.p===ME),me=all[i],up=all[i-1],qz=rkMode==='quiz',SN=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
+  const val=v=>qz?v+'%':nf(v);
+  const pfHtml=x=>'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>';
+  const row=(z,n)=>{const x=z.p,l=lvOf(x.total),op=rkOpen===n;
+    const sub=x.me?'<small class="up"><span class="you">自分</span>'+(up?i+'位まで'+nf(up.v-me.v+1)+(qz?'%':'XP'):'いちばん上')+'</small>':'<small>'+esc(titleOf(l))+'</small>';
+    return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' m'+(n+1):'')+'">'+(n+1)+'</span>'+
+      '<span class="rk-nm"><b>'+esc(x.pen||'あなた')+'</b>'+sub+'</span>'+
+      '<span class="rk-g">'+x.g+'</span><span class="rk-l num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+val(z.v)+'</span></button>'+(op?pfHtml(x):'')};
+  const QLINE=90;
+  const idx=qz?all.map((z,k)=>z.v>=QLINE?k:-1).filter(k=>k>=0).slice(0,10):rkAllOpen?all.map((_,k)=>k):[...new Set([0,1,2,i-1,i,i+1])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
+  let list='',prev=-1;idx.forEach(k=>{if(k>prev+1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';list+=row(all[k],k);prev=k});
+  if(!qz&&!rkAllOpen&&prev<all.length-1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';
+  const {l,b,pct}=lvHead(),wk=ME.week.reduce((n,x)=>n+x[2],0);
+  $('#rkBody').innerHTML=
+    '<section class="lvd2"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
+      '<div class="mid"><b>'+esc(titleOf(l))+'</b><span class="lv-bar" role="img" aria-label="次のレベルまで '+Math.round(pct)+'%"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>Lv'+(l+1)+'まで あと <span class="num">'+nf(b-ME.total)+'</span> XP</small></div>'+
+      '<div class="tot"><small>累計</small><b class="num">'+nf(ME.total)+'<small>XP</small></b></div></section>'+
+    '<section class="wk4"><h3>今週の XP<small><b class="num">'+nf(wk)+'</b>XP</small></h3><dl>'+ME.week.map(x=>'<div><dt>'+x[0]+'</dt><dd><b class="num">'+x[2]+'</b><small class="num">/ '+x[3]+'</small></dd></div>').join('')+'</dl></section>'+
+    (ME.pen?'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><small>変えたい時は先生へ</small></div>'
+      :penStep==='ok'?'<section class="penset"><b>「'+esc(penDraft)+'」で決めますか？</b><p>一度決めると、自分では変えられません。ランキングでずっとこの名前になります。</p><div class="pen2"><button class="btn ghost" type="button" id="penBack">直す</button><button class="btn" type="button" id="penOk">これで決める</button></div></section>'
+      :'<section class="penset"><b>ランキングに出る名前を決めよう</b><p>ほかの生徒に見えるのは、ペンネームと学年だけ。本名は出ません。</p><form class="pen1" id="penF"><input id="penI" maxlength="10" placeholder="例：よるのとら" value="'+esc(penDraft)+'" aria-label="ペンネーム" autocomplete="off"><button class="btn" type="submit">決める</button></form></section>')+
+    '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
+    (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')">'+esc(SN[k].n)+'</button>').join('')+'</div>'+
+      '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>'+(me.v>=QLINE?'9割をこえた':'あと '+(QLINE-me.v)+'% で9割')+'</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+((me.v-QT[rkSubj].prev)>0?'+':'')+(me.v-QT[rkSubj].prev)+'</b>先週より</div></section>'+
+      '<div class="sec"><span>9割をこえた人</span><span class="rest">2/7（日）の小テスト</span></div>':'')+
+    (qz&&!idx.length?'<p class="rk-note">今回は9割をこえた人がいません。次はあなたが最初の1人に。</p>':'<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+
+      (qz?'':'<button class="rk-more" type="button" id="rkMore">'+(rkAllOpen?'たたむ':'全員を見る（'+all.length+'人）')+'</button>')+'</div>')+
+    '<p class="rk-note">'+(qz?'名前が出るのは9割をこえた人だけです。点数が低い人の名前や、全体の平均は出しません。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
+    '<section class="nbc"><h3>先週いちばん伸びた人<small>小テスト平均の上がり幅</small></h3><ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num">'+(k+1)+'</span><span>'+esc(z[0])+'</span><b class="num">'+z[1]+'pt</b></li>').join('')+'</ol></section>';
+  $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;rkAllOpen=false;renderRk()});
+  $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;rkAllOpen=false;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
+  $$('#rkBody [data-pf]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pf;rkOpen=rkOpen===n?-1:n;renderRk()});
+  const rm=$('#rkMore');if(rm)rm.onclick=()=>{rkAllOpen=!rkAllOpen;rkOpen=-1;renderRk()};
+  const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(!v){$('#penI').focus();return}penDraft=v;penStep='ok';renderRk()};
+  const pb=$('#penBack');if(pb)pb.onclick=()=>{penStep='';renderRk();const t=$('#penI');t.focus()};
+  const po=$('#penOk');if(po)po.onclick=()=>{ME.pen=penDraft;store.set('pen1',penDraft);penStep='';renderRk();toast('ペンネームは「'+penDraft+'」に決まりました','happy')};
+}
+function openRk(){rkOpen=-1;renderRk();const o=$('#rkv');o.hidden=false;$('#rkBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
+function closeRk(){const o=$('#rkv');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
+/* ---------- 小テストの正答率を入れる（Google フォームの代わり） ----------
+   科目はその生徒の今週の科目だけ。正答率は 0〜100 の整数。受けていない科目は「受けていない」。
+   入れる → 確かめる → 送る。送ったあとも、締め切り（次の土曜 23:59）までは直せる。 */
+let qinV={},qinStep='in',qinSent=false;
+const QIN_PREV=k=>MINI[k];
+function qinState(){const ss=subs(),bad=ss.filter(x=>{const v=qinV[x.k];return v!==undefined&&v!=='skip'&&v!==''&&(+v>100)});
+  const done=ss.filter(x=>{const v=qinV[x.k];return v==='skip'||(v!==undefined&&v!==''&&+v<=100)});return {ss,bad,done}}
+function qinFoot(){const {ss,bad,done}=qinState(),c=$('#qinCnt'),b=$('#qinNext');if(!c)return;
+  c.innerHTML='<small>対応済み</small><b class="num">'+done.length+' / '+ss.length+'</b>';b.disabled=done.length<ss.length||bad.length>0;
+  b.textContent=bad.length?'数字を直してください':done.length<ss.length?'あと'+(ss.length-done.length)+'科目':'入力内容を確認'}
+function renderQin(){
+  const ss=subs(),col=s=>'var(--s-'+s.g+')',avgOf=L=>L.length?L.reduce((a,s)=>a+ +qinV[s.k],0)/L.length:NaN,prevAvg=ss.reduce((a,s)=>a+MINI[s.k],0)/Math.max(1,ss.length);
+  const sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d);
+  $('#qinT').textContent=qinStep==='ok'?'入力内容の確認':qinStep==='done'?'':'小テストの結果';
+  if(qinStep==='in'){
+    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）</b><p>Drokke の結果画面に出ている正答率を、そのまま入れてください。</p></div>'+
+      '<div class="qlist">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',err=!off&&v!==undefined&&v!==''&&+v>100;
+        return '<div class="qrow'+(off?' off':'')+(err?' err':'')+'" data-row="'+s.k+'" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b><small>'+esc(s.t||'')+'</small></div>'+
+        '<label class="qval">'+(off?'<em>受けていない</em>':'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" placeholder="--" aria-label="'+esc(s.n)+'の正答率" data-qk="'+s.k+'" value="'+(v===undefined?'':esc(v))+'"><span>%</span>')+'</label>'+
+        '<button type="button" class="qskip" data-qskip="'+s.k+'" aria-pressed="'+off+'">'+(off?'受けた':'受けていない')+'</button>'+
+        (err?'<p class="qerr">0〜100 の整数で入れてください</p>':'')+'</div>'}).join('')+'</div>'+
+      '<p class="qnote">「受けていない」にした科目は、記録にも順位にも入りません。</p>'+
+      '<div class="qfoot"><span class="cnt" id="qinCnt"></span><button class="btn" type="button" id="qinNext" disabled>入力内容を確認</button></div>';
+    const ins=$$('#qinBody [data-qk]');
+    ins.forEach((t,i)=>{
+      t.oninput=()=>{const d=t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'').slice(0,3);if(d!==t.value)t.value=d;qinV[t.dataset.qk]=d;
+        const row=t.closest('.qrow'),err=d!==''&&+d>100;row.classList.toggle('err',err);let e=row.querySelector('.qerr');if(err&&!e){e=document.createElement('p');e.className='qerr';e.textContent='0〜100 の整数で入れてください';row.appendChild(e)}else if(!err&&e)e.remove();qinFoot()};
+      t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=ins[i+1];nx?nx.focus():t.blur()}}});
+    $$('#qinBody [data-qskip]').forEach(b=>b.onclick=()=>{const k=b.dataset.qskip;qinV[k]=qinV[k]==='skip'?'':'skip';const y=$('#qinBody').scrollTop;renderQin();$('#qinBody').scrollTop=y});
+    $('#qinNext').onclick=()=>{qinStep='ok';renderQin();$('#qinBody').scrollTop=0};qinFoot();
+  }else if(qinStep==='ok'){
+    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=avgOf(got),d=Math.round((avg-prevAvg)*10)/10;
+    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）の小テスト</b><p>Drokke の画面と、数字が同じか見てください。</p></div>'+
+      '<div class="qlist qok"><div class="qth"><span></span><span>科目</span><span>前回差</span><span>正答率</span></div>'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',pv=MINI[s.k],df=off||!Number.isFinite(pv)?null:+v-pv;
+        return '<div class="qrow" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b></div>'+
+          (off?'<span class="val none" style="grid-column:3/5">受けていない</span>':'<span class="df num'+(df>0?' up':df<0?' dn':'')+'">'+(df==null?'':sg(df))+'</span><span class="val num">'+(+v)+'<small>%</small></span>')+'</div>'}).join('')+
+      '<div class="qavg"><span>平均（受けた '+got.length+'科目）</span><b class="num">'+(Number.isFinite(avg)?avg.toFixed(1)+'%':'--')+'</b><em class="num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</em></div></div>'+
+      '<div class="qfoot two"><button class="btn ghost" type="button" id="qinBack">直す</button><button class="btn" type="button" id="qinSend">この内容で送る</button></div>';
+    $('#qinBack').onclick=()=>{qinStep='in';renderQin()};
+    $('#qinSend').onclick=()=>{qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;const st=$('#qinSt');st.textContent='送信済み・土曜 23:59 まで修正できます';st.classList.add('ok')};
+  }else{
+    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=avgOf(got),d=Math.round((avg-prevAvg)*10)/10,xp=Math.round(Math.min(200,avg*1.6+Math.max(0,d)*5));
+    $('#qinBody').innerHTML='<div class="qdone"><span class="cav">'+charSVG('happy')+'</span><h3>送信しました</h3><span class="sub">2/14（日）の小テスト</span>'+
+      '<div class="qres"><b class="v num">'+avg.toFixed(1)+'<small>%</small></b><span class="l">今回の平均</span><span class="d num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</span><span class="x num">+'+xp+' XP</span></div></div>'+
+      '<button class="btn" type="button" id="qinEnd" style="flex:none;min-height:52px">記録に戻る</button>'+
+      '<button class="qlink" type="button" id="qinFix">結果を修正する</button><p class="qnote" style="text-align:center;margin-top:-8px">土曜 23:59 まで修正できます。</p>';
+    $('#qinFix').onclick=()=>{qinStep='in';renderQin()};$('#qinEnd').onclick=()=>closeQin();
+  }
+}
+function openQin(){qinStep=qinSent?'done':'in';renderQin();const o=$('#qin');o.hidden=false;$('#qinBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
+function closeQin(){const o=$('#qin');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
 function renderStk(){
   const {st,clear,n}=skNow();const nx=SK_MS.find(m=>m[0]>n)||[n+4,''],pv=[...SK_MS].reverse().find(m=>m[0]<=n)||[0,''];
   const best=Math.max(WEEK_BEST,n),days=skDays();
@@ -1417,6 +1572,9 @@ function vwTab(i){const o=vwCur,t=o.tabs[i];$$('#vwSeg button').forEach((b,k)=>b
   const f=$('#vwFoot');f.hidden=o.kind!=='pdf';f.innerHTML='<span>印刷・保存は端末のブラウザで</span><a href="'+(o.kind==='pdf'?esc(t[1]):'#')+'" target="_blank" rel="noopener">ブラウザで開く</a>'}
 /* 戻り先の名前：別のサイト（過去問ポータル）は「塾生ポータル」、教材はいたページの名前 */
 const VW_FROM={home:'ホーム',todo:'やること',ask:'聞く',room:'自習室',test:'記録',more:'その他'};
+// プリント：範囲・問題・解答のタブ（種類が分からない時は、1枚目が問題・2枚目が解答）
+function pdfTabs(s){return (s.pdf||[]).map((u,i)=>[(s.pdfk&&s.pdfk[i])||(s.pdf.length===1?'プリント':['問題','解答'][i])||'プリント '+(i+1),u])}
+function openPdfOf(s){if(s&&s.pdf)openVw({kind:'pdf',title:s.n+'・'+s.t,sub:'今週のプリント',tabs:pdfTabs(s)})}
 function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';
   const pg=($$('.page.on')[0]||{id:''}).id.replace('p-',''),back=o.kind==='page'?'塾生ポータル':(VW_FROM[pg]||'戻る');
   $('#vwBackL').textContent=back;$('#vwX').setAttribute('aria-label',back+'に戻る');$('.vw-top').classList.toggle('solo',o.kind==='page');const seg=$('#vwSeg');
@@ -1432,6 +1590,10 @@ const KAKO_URL='/kakomon-portal/?in=portal';
 $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
 $('#vwX').onclick=()=>closeVw();
 
+{const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}
+{const _o=openQin,_c=closeQin;openQin=function(){_o();ovPush('qin',_c)};closeQin=function(){_c();ovPop('qin')}}
+$('#qinX').onclick=()=>closeQin();$('#qinGo').onclick=()=>openQin();
+$('#rkX').onclick=()=>closeRk();$('#lvCard').onclick=()=>openRk();renderLv();
 $('#stkX').onclick=()=>closeStk();$('#stkHome').onclick=()=>openStk();$('#stkRec').onclick=()=>openStk();
 {const _rs=renderStreak;renderStreak=function(){_rs();stkHomeUpd();if(!$('#stk').hidden)renderStk()}}
 
@@ -1462,8 +1624,8 @@ async function playStk(demo){
   if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
   await skWait(200);$('#stkGo').classList.add('on');skPlaying=false;
 }
-function skSparks(){
-  if(RM())return;const cv=$('#stkCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+function skSparks(sel){
+  if(RM())return;const cv=$(sel||'#stkCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
   const cx=r.width/2,cy=r.height*.34,P=[],cols=['#f2c94c','#ffffff','#ffe08a','#bcd0ff'];
   for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,sp=2.5+Math.random()*4.5;P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,r:1.5+Math.random()*2.5,c:cols[i%4],rot:Math.random()*6,sq:i%3===0})}
   const s0=performance.now();
@@ -1472,6 +1634,27 @@ function skSparks(){
       if(p.sq){x.save();x.translate(p.x,p.y);x.rotate(p.rot+t*6);x.fillRect(-p.r,-p.r*.5,p.r*2,p.r);x.restore()}else{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}});
     if(t<1.4)requestAnimationFrame(f);else x.clearRect(0,0,r.width,r.height)})(s0);
 }
+/* レベルアップ：輪が満ちる → 数字がひとつ上がる → 火花 → 称号 */
+async function playLv(from){
+  if(skPlaying)return;skPlaying=true;
+  const to=from+1,c=$('#lvU'),nt=LV_T.find(t=>t[0]===to),nx=LV_T.find(t=>t[0]>to);
+  c.classList.remove('out');c.hidden=false;ovPush('lvu',()=>lvClose(true));
+  ['#lvBg','#lvT1','#lvF','#lvRoll','#lvCh','#lvTi','#lvT2','#lvGo'].forEach(q=>$(q).classList.remove('on'));
+  $('#lvF').innerHTML='Lv'+from+' → <b>Lv'+to+'</b>';$('#lvFrom').textContent=from;$('#lvTo').textContent=to;
+  $('#lvCh').innerHTML=charSVG('happy');
+  $('#lvTi').innerHTML=nt?'<small>新しい称号</small>「'+esc(nt[1])+'」':'称号「'+esc(titleOf(to))+'」';
+  $('#lvT2').innerHTML='次の Lv'+(to+1)+' まで <span class="num">'+nf(xpAt(to+1)-ME.total)+'</span> XP'+(nx&&!nt?'・次の称号は Lv'+nx[0]:'');
+  requestAnimationFrame(()=>$('#lvBg').classList.add('on'));
+  await skWait(200);$('#lvT1').classList.add('on');$('#lvF').classList.add('on');
+  await skWait(450);$('#lvRoll').classList.add('on');
+  await skWait(380);skSparks('#lvCv');if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  $('#lvCh').classList.add('on');
+  await skWait(320);$('#lvTi').classList.add('on');$('#lvT2').classList.add('on');
+  await skWait(350);$('#lvGo').classList.add('on');skPlaying=false;
+}
+function lvClose(fromBack){const c=$('#lvU');if(c.hidden)return;c.classList.add('out');setTimeout(()=>{c.hidden=true;c.classList.remove('out')},RM()?0:300);if(!fromBack)ovPop('lvu')}
+$('#lvGo').onclick=()=>lvClose(false);
+window.thinkingDemo.lv=()=>playLv(lvOf(ME.total));
 function skClose(fromBack){const c=$('#stkC');if(c.hidden)return;c.classList.add('out');setTimeout(()=>{c.hidden=true;c.classList.remove('out')},RM()?0:300);if(!fromBack)ovPop('stkc')}
 $('#stkGo').onclick=()=>skClose(false);
 

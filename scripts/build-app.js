@@ -90,6 +90,20 @@ repRe(/const KAKO_URL=[^;]*;/, "const KAKO_URL='/kakomon-portal/?in=portal';");
 rep("$('#prSave').onclick=savePDF;", "$('#prSave').onclick=()=>TP.print(prKind,prMono);window.__TP_PAGES=(k,m)=>prPages(k,m);");
 rep('<button class="btn" type="button" id="prSave">PDFを保存する</button>', '<button class="btn" type="button" id="prSave">印刷する</button>');
 
+/* ---------- まだ本物のデータが無い所は、見本の数字を出さない ---------- */
+// 次の小テスト：日付と残りの日数は app-real.js が日割りから入れる
+rep('<small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span class="val">あと<span class="num">4</span>日</span>',
+  '<small><span id="qtDay"></span>・<span id="qcSubj">7</span>科目</small></span><span class="val" id="qtVal">あと<span class="num" id="qtLeft"></span>日</span>');
+rep('<button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b>', '<button class="rowi" type="button" data-go="test" id="qtRow" hidden><span class="tx"><b>次の小テスト</b>');
+// 月の振り返り・継続の記録・ほかの人の自習中は、記録がたまるまで出さない
+rep('h.hidden=mrSeen.includes(m.id);', 'h.hidden=TP.real||mrSeen.includes(m.id);');
+rep('<button class="rowi stkrow" type="button" id="stkHome">', '<button class="rowi stkrow" type="button" id="stkHome" hidden>');
+rep("$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';", "$('#qcRoomS').textContent='入室は21:00まで';");
+rep('<div class="rpeople">', '<div class="rpeople" hidden>');
+// レベルとランキングはまだ見本だけ（XP の記録ができるまで本番では出さない）
+rep('<button class="lvc" type="button" id="lvCard"', '<button class="lvc" type="button" id="lvCard" hidden');
+rep("function taskXp(on){if(typeof ME==='undefined')return 0;", "function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;");
+
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');
 rep('<div class="stage" id="tpStage" hidden>', gate + '\n<div class="stage" id="tpStage" hidden>');

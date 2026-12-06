@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-67f975c369.css">
+<link rel="stylesheet" href="p-91451ecd55.css">
 </head>
 <body>
 
@@ -223,9 +223,10 @@
 
       <!-- ASK: AI explanation -->
       <section class="page" id="p-ask">
-        <header class="top"><div><div class="sub">わからない問題・添削・見直し</div><h1>聞く</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
+        <header class="top"><div><div class="sub">わからない問題と、答案の添削</div><h1>聞く</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
 
-        <div class="seg4" role="tablist" aria-label="シンクに聞く"><button type="button" class="on" data-at="q" role="tab" aria-selected="true">質問</button><button type="button" data-at="ten" role="tab" aria-selected="false">添削</button><button type="button" data-at="habit" role="tab" aria-selected="false">くせ</button><button type="button" data-at="hist" role="tab" aria-selected="false">履歴</button></div>
+        <div class="seg askseg" id="askSeg" role="tablist" aria-label="シンクに聞く"><button type="button" class="on" data-at="q" role="tab" aria-selected="true">質問</button><button type="button" data-at="ten" role="tab" aria-selected="false">添削</button></div>
+        <button type="button" class="backlink asksub" id="askUp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>聞く</button>
         <div id="at-q" class="askstage">
         <div id="askIn" class="askstage">
           <div class="pick">
@@ -236,8 +237,8 @@
           <input type="file" id="askFile" accept="image/*" capture="environment" hidden>
           <input type="file" id="askLib" accept="image/*" hidden>
           <div class="demo2"><button class="btn ghost" type="button" id="askDemo">例の英語で試す</button><button class="btn ghost" type="button" id="askDemoM">例の数学で試す</button></div>
-          <div class="sec"><span>これまでの質問</span></div>
-          <div class="group" id="askHist"></div>
+          <section class="ncard" id="askHist" aria-label="間違いノート"></section>
+          <button type="button" class="habitgo" id="habitGo"></button>
         </div>
 
         <div id="askCrop" class="askstage" hidden>
@@ -281,6 +282,7 @@
             </section>
             <button class="btn" type="button" id="tenNext" disabled>読み取りを確認する</button>
             <button class="btn ghost" type="button" id="tenDemo">例の答案で試す</button>
+            <section class="ncard" id="tenHist" aria-label="これまでの添削"></section>
           </div>
           <div id="tenRead" class="askstage" hidden>
             <section class="tstep"><div class="th"><span class="tn">3</span><b>読み取りの確認</b></div>
@@ -431,7 +433,7 @@
   </div>
 </div>
 
-<script src="p-6147992247.js" defer></script>
+<script src="p-81cc02eac7.js" defer></script>
 <script src="p-ac0982f8b3.js" defer></script>
 </body>
 </html>

@@ -1680,6 +1680,22 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 #at-hist{display:flex;flex-direction:column;gap:16px}
 .nhead h2{font-size:20px;line-height:1.4}
 .nhead p{font-size:13px;color:var(--ink2);margin-top:2px}
+.askseg{flex:none}
+.asksub{align-self:flex-start;margin:-4px 0 -4px -4px}
+.ncard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-top:8px}
+.nc-h{display:flex;align-items:center;gap:12px;padding:12px 16px 8px}
+.nc-h b{font-size:16px}.nc-h small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.nc-n{margin-left:auto;display:flex;gap:12px;text-align:center;line-height:1.2}
+.nc-n span{display:flex;flex-direction:column;font-size:11px;color:var(--muted);font-weight:600}
+.nc-n span b{font-size:20px;color:var(--ink)}
+.nc-n span.ng b{color:color-mix(in srgb,var(--warn) 85%,var(--ink))}
+.nc-all{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;border:none;border-top:1px solid var(--hair);background:none;color:var(--accent);font:inherit;font-size:14px;font-weight:700}
+.nc-all svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.ncard .empty{padding:12px 16px 16px;font-size:13px;color:var(--muted)}
+.habitgo{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;gap:12px;align-items:center;width:100%;text-align:left;background:var(--sunken);border:none;border-radius:var(--r-lg);padding:12px 16px;margin-top:12px;font:inherit;color:var(--ink);min-height:64px}
+.habitgo .cav{width:40px}
+.habitgo b{display:block;font-size:14px}.habitgo small{display:block;font-size:13px;color:var(--ink2);line-height:1.6}
+.habitgo svg.chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
 .nsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border-radius:12px;padding:12px 0}
 .nsum>div{display:flex;flex-direction:column;align-items:center;gap:0}
 .nsum>div+div{border-left:1px solid var(--hair)}
@@ -1920,9 +1936,10 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 
       <!-- ASK: AI explanation -->
       <section class="page" id="p-ask">
-        <header class="top"><div><div class="sub">わからない問題・添削・見直し</div><h1>聞く</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
+        <header class="top"><div><div class="sub">わからない問題と、答案の添削</div><h1>聞く</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
 
-        <div class="seg4" role="tablist" aria-label="シンクに聞く"><button type="button" class="on" data-at="q" role="tab" aria-selected="true">質問</button><button type="button" data-at="ten" role="tab" aria-selected="false">添削</button><button type="button" data-at="habit" role="tab" aria-selected="false">くせ</button><button type="button" data-at="hist" role="tab" aria-selected="false">履歴</button></div>
+        <div class="seg askseg" id="askSeg" role="tablist" aria-label="シンクに聞く"><button type="button" class="on" data-at="q" role="tab" aria-selected="true">質問</button><button type="button" data-at="ten" role="tab" aria-selected="false">添削</button></div>
+        <button type="button" class="backlink asksub" id="askUp" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>聞く</button>
         <div id="at-q" class="askstage">
         <div id="askIn" class="askstage">
           <div class="pick">
@@ -1933,8 +1950,8 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <input type="file" id="askFile" accept="image/*" capture="environment" hidden>
           <input type="file" id="askLib" accept="image/*" hidden>
           <div class="demo2"><button class="btn ghost" type="button" id="askDemo">例の英語で試す</button><button class="btn ghost" type="button" id="askDemoM">例の数学で試す</button></div>
-          <div class="sec"><span>これまでの質問</span></div>
-          <div class="group" id="askHist"></div>
+          <section class="ncard" id="askHist" aria-label="間違いノート"></section>
+          <button type="button" class="habitgo" id="habitGo"></button>
         </div>
 
         <div id="askCrop" class="askstage" hidden>
@@ -1978,6 +1995,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
             </section>
             <button class="btn" type="button" id="tenNext" disabled>読み取りを確認する</button>
             <button class="btn ghost" type="button" id="tenDemo">例の答案で試す</button>
+            <section class="ncard" id="tenHist" aria-label="これまでの添削"></section>
           </div>
           <div id="tenRead" class="askstage" hidden>
             <section class="tstep"><div class="th"><span class="tn">3</span><b>読み取りの確認</b></div>
@@ -3037,11 +3055,23 @@ function histRow(h){
 }
 function bindHist(root){root.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>openHist(askHistory.find(h=>String(h.id)===b.dataset.h)))}
 function renderHist(){
-  const L=(askHistory||[]).slice(0,3);
-  $('#askHist').innerHTML=L.length?L.map(histRow).join('')+'<button type="button" class="drow" id="histAll"><span class="tx"><b>すべての履歴を見る</b><small>'+askHistory.length+'件・押すと、そのときの解説がそのまま開く</small></span></button>':'<div class="empty">まだ質問はありません</div>';
-  bindHist($('#askHist'));const a=$('#histAll');if(a)a.onclick=()=>goHist({kind:'all',subj:''});
+  const all=(askHistory||[]).filter(h=>DRILL_ON||h.type!=='drill'),yet=all.filter(h=>h.status!=='done').length;
+  const CHEV='<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+  const Q=all.filter(h=>h.type==='q').slice(0,3);
+  $('#askHist').innerHTML='<div class="nc-h"><div><b>間違いノート</b><small>聞いた問題は、ぜんぶここに残る</small></div><div class="nc-n"><span class="'+(yet?'ng':'')+'"><b class="num">'+yet+'</b>まだ</span><span><b class="num">'+(all.length-yet)+'</b>分かった</span></div></div>'+
+    (Q.length?Q.map(histRow).join(''):'<p class="empty">まだ質問はありません。撮って聞くと、ここにたまっていきます。</p>')+
+    (all.length?'<button type="button" class="nc-all" id="histAll">ノートを開く（'+all.length+'件）'+CHEV+'</button>':'');
+  const T=all.filter(h=>h.type==='ten');
+  $('#tenHist').innerHTML='<div class="nc-h"><div><b>これまでの添削</b><small>押すと、赤ペンがそのまま開く</small></div></div>'+
+    (T.length?T.slice(0,2).map(histRow).join(''):'<p class="empty">まだ添削はありません。</p>')+
+    (T.length>2?'<button type="button" class="nc-all" id="tenAll">すべての添削を見る（'+T.length+'件）'+CHEV+'</button>':'');
+  $('#habitGo').innerHTML='<span class="cav">'+charSVG('think')+'</span><span><b>シンクが見つけた、くせ</b><small>関係詞の「名詞の穴」で迷うことが多い</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
+  bindHist($('#askHist'));bindHist($('#tenHist'));
+  const a=$('#histAll');if(a)a.onclick=()=>goHist({kind:'all',subj:''});
+  const t=$('#tenAll');if(t)t.onclick=()=>goHist({kind:'all',subj:'',type:'ten'});
+  $('#habitGo').onclick=()=>{goTab('habit');renderHabit();$('#scr').scrollTop=0};
 }
-function goHist(f){histF=Object.assign({kind:'all',subj:''},f||{});go('ask');$$('[data-at]').forEach(x=>{const on=x.dataset.at==='hist';x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!=='hist');renderHistPage();$('#scr').scrollTop=0}
+function goHist(f){histF=Object.assign({kind:'all',subj:''},f||{});go('ask');askSub('hist');$$('[data-at]').forEach(x=>{const on=x.dataset.at==='hist';x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!=='hist');renderHistPage();$('#scr').scrollTop=0}
 /* 開き直す：保存した中身を表示するだけ（AIは呼ばない） */
 function openHist(h){
   if(!h)return;curHist=h;
@@ -3049,10 +3079,12 @@ function openHist(h){
   else if(h.type==='ten'){goTab('ten');if(tenURL&&tenURL.startsWith('blob:'))URL.revokeObjectURL(tenURL);tenURL=h.img||'';showTen(h.data,h.trans,true)}
   else{goTab('drill');drillHome()}
 }
-function goTab(k){$$('[data-at]').forEach(x=>{const on=x.dataset.at===k;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(x=>$('#at-'+x).hidden=x!==k)}
+function askSub(k){const sub=k==='hist'||k==='habit';$('#askSeg').hidden=sub;$("#askUp").hidden=!sub}
+function goTab(k){askSub(k);$$('[data-at]').forEach(x=>{const on=x.dataset.at===k;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});['q','ten','drill','habit','hist'].forEach(x=>$('#at-'+x).hidden=x!==k)}
 renderHist();
 let ttsA=null;if(window.claude&&claude.use)claude.use('tts').then(t=>{ttsA=t}).catch(()=>{});
-$$('[data-at]').forEach(b=>b.onclick=()=>{$$('[data-at]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!==b.dataset.at);if(b.dataset.at==='drill')drillHome();if(b.dataset.at==='hist')renderHistPage();if(b.dataset.at==='habit')renderHabit();$('#scr').scrollTop=0});
+$("#askUp").onclick=()=>{fromNote=false;goTab("q");renderHist();$('#scr').scrollTop=0};
+$$('[data-at]').forEach(b=>b.onclick=()=>{askSub(b.dataset.at);$$('[data-at]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b))});['q','ten','drill','habit','hist'].forEach(k=>$('#at-'+k).hidden=k!==b.dataset.at);if(b.dataset.at==='drill')drillHome();if(b.dataset.at==='hist')renderHistPage();if(b.dataset.at==='habit')renderHabit();$('#scr').scrollTop=0});
 
 /* ---- 添削：答案に赤ペン（位置つきの指摘） ---- */
 function tenStage(k){['In','Read','Wait','Out'].forEach(x=>$('#ten'+x).hidden=x!==k);$('#scr').scrollTop=0}
@@ -3538,8 +3570,8 @@ const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 
 let rkMode='month',rkOpen=-1,penEdit=false,rkSubj='eitan';
 /* 小テストの科目別：先週の正答率。同じ科目を受けた人の中での順位 */
 const QT_S=['eitan','eijuku','eibun','gkw','kotan','kobun','nihon'];
-const QT=(()=>{let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,o={},me=[86,92,78,71,95,64,83];
-  QT_S.forEach((k,j)=>{o[k]={me:me[j],rows:RK.filter(()=>rn()<.5).map(x=>({p:x,v:Math.round(48+rn()*52)}))}});return o})();
+const QT=(()=>{let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,o={},me=[86,92,78,71,95,64,83],pv=[78,92,81,60,90,52,83];
+  QT_S.forEach((k,j)=>{o[k]={me:me[j],prev:pv[j],rows:RK.filter(()=>rn()<.5).map(x=>({p:x,v:Math.round(48+rn()*52)}))}});return o})();
 function rkRows(){if(rkMode==='quiz'){const q=QT[rkSubj];return q.rows.concat([{p:ME,v:q.me}]).sort((a,b)=>b.v-a.v)}
   return RK.concat([ME]).map(x=>({p:x,v:x[rkMode]})).sort((a,b)=>b.v-a.v)}
 function rkAll(){return RK.concat([ME]).slice().sort((a,b)=>b[rkMode]-a[rkMode])}
@@ -3561,9 +3593,10 @@ function renderRk(){
     return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' m'+(n+1):'')+'">'+(n+1)+'</span>'+
       '<span class="rk-nm"><b>'+esc(x.pen)+'</b>'+sub+'</span>'+
       '<span class="rk-g">'+x.g+'</span><span class="rk-l num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+val(z.v)+'</span></button>'+(op?pfHtml(x):'')};
-  const idx=rkAllOpen?all.map((_,k)=>k):[...new Set([0,1,2,i-1,i,i+1])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
+  const QLINE=90;
+  const idx=qz?all.map((z,k)=>z.v>=QLINE?k:-1).filter(k=>k>=0).slice(0,10):rkAllOpen?all.map((_,k)=>k):[...new Set([0,1,2,i-1,i,i+1])].filter(k=>k>=0&&k<all.length).sort((a,b)=>a-b);
   let list='',prev=-1;idx.forEach(k=>{if(k>prev+1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';list+=row(all[k],k);prev=k});
-  if(!rkAllOpen&&prev<all.length-1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';
+  if(!qz&&!rkAllOpen&&prev<all.length-1)list+='<div class="rk-gap" aria-hidden="true">⋮</div>';
   const {l,b,pct}=lvHead(),wk=ME.week.reduce((n,x)=>n+x[2],0);
   $('#rkBody').innerHTML=
     '<section class="lvd2"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
@@ -3574,15 +3607,16 @@ function renderRk(){
       :'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><button type="button" id="penE">変える</button></div>')+
     '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
     (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')">'+esc(SN[k].n)+'</button>').join('')+'</div>'+
-      '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>2/7（日）の小テスト</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+(i+1)+'位</b>'+all.length+'人中</div></section>':'')+
-    '<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+
-      '<button class="rk-more" type="button" id="rkMore">'+(rkAllOpen?'たたむ':'全員を見る（'+all.length+'人）')+'</button></div>'+
-    '<p class="rk-note">'+(qz?'同じ科目を受けた人の中での順位です。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
+      '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>'+(me.v>=QLINE?'9割をこえた':'あと '+(QLINE-me.v)+'% で9割')+'</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+((me.v-QT[rkSubj].prev)>0?'+':'')+(me.v-QT[rkSubj].prev)+'</b>先週より</div></section>'+
+      '<div class="sec"><span>9割をこえた人</span><span class="rest">2/7（日）の小テスト</span></div>':'')+
+    (qz&&!idx.length?'<p class="rk-note">今回は9割をこえた人がいません。次はあなたが最初の1人に。</p>':'<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+
+      (qz?'':'<button class="rk-more" type="button" id="rkMore">'+(rkAllOpen?'たたむ':'全員を見る（'+all.length+'人）')+'</button>')+'</div>')+
+    '<p class="rk-note">'+(qz?'名前が出るのは9割をこえた人だけです。点数が低い人の名前や、全体の平均は出しません。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
     '<section class="nbc"><h3>先週いちばん伸びた人<small>小テスト平均の上がり幅</small></h3><ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num">'+(k+1)+'</span><span>'+esc(z[0])+'</span><b class="num">'+z[1]+'pt</b></li>').join('')+'</ol></section>';
   $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;rkAllOpen=false;renderRk()});
   $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;rkAllOpen=false;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
   $$('#rkBody [data-pf]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pf;rkOpen=rkOpen===n?-1:n;renderRk()});
-  $('#rkMore').onclick=()=>{rkAllOpen=!rkAllOpen;rkOpen=-1;renderRk()};
+  const rm=$('#rkMore');if(rm)rm.onclick=()=>{rkAllOpen=!rkAllOpen;rkOpen=-1;renderRk()};
   const pe=$('#penE');if(pe)pe.onclick=()=>{penEdit=true;renderRk();const t=$('#penI');t.focus();t.select()};
   const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(v){ME.pen=v;store.set('pen',v);}penEdit=false;renderRk();renderLv()};
 }

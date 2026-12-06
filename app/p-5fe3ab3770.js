@@ -10,7 +10,7 @@ function applyBuddy(){const n=bn();document.querySelectorAll('.bn').forEach(e=>e
     if(e.hasAttribute('aria-label')&&!e.dataset.bna&&e.getAttribute('aria-label').includes('シンク'))e.dataset.bna=e.getAttribute('aria-label');
     if(e.hasAttribute('placeholder')&&!e.dataset.bnp&&e.getAttribute('placeholder').includes('シンク'))e.dataset.bnp=e.getAttribute('placeholder');
     if(e.dataset.bna)e.setAttribute('aria-label',e.dataset.bna.replace(/シンク/g,n));if(e.dataset.bnp)e.setAttribute('placeholder',e.dataset.bnp.replace(/シンク/g,n))})}
-const store={get(k,d){try{const v=localStorage.getItem('tp.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tp.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('tpa.'+TP.view+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('tpa.'+TP.view+'.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ===== week data: セット3 from 日割り入力(高3&既卒/文系) — the real portal ships this as one small JSON per course per week ===== */
 const DATES=TP.dates, DOW=['月','火','水','木','金','土','日'], TODAY=TP.today;
@@ -441,7 +441,7 @@ const qzOrd=k=>{const i=QZ_ORDER.indexOf(k);return i<0?99:i};
 const sunOf=ymd=>{const d=new Date(ymd+'T00:00:00Z');return addDaysYmd(ymd,-d.getUTCDay())};
 const md=ymd=>(+ymd.slice(5,7))+'/'+(+ymd.slice(8,10));
 const pctBand=v=>v>=90?'b4':v>=80?'b3':v>=70?'b2':'b1';
-const QZ={tab:'sum',subj:null,sel:null,rk:''};
+const QZ={tab:'sum',subj:null,sel:null,rk:'',rg:''};
 function qzData(){
   const Q=(window.TP&&TP.quiz)||[],SC=(window.TP&&TP.sched)||[];
   const sched={};SC.forEach(x=>{sched[x.day+'|'+x.subject]=x});
@@ -530,27 +530,48 @@ function qzMap(D){
   $$('#qzMap [data-qc]').forEach(b=>b.onclick=()=>{QZ.subj=b.dataset.qc;QZ.sel=null;renderQuiz()});
   $$('#qzMap [data-qt]').forEach(b=>b.onclick=()=>{QZ.sel=+b.dataset.qt;renderQuiz()});
 }
+/* ランキング：形（自分の欄・10行・注意書き）はいつも同じ。切りかえても高さが変わらない
+   読み込む間は前の中身を薄くして残す。科目の並びは作り直さない（横スクロールの位置が戻らない） */
 function qzRank(D){
   const chips=['',...D.subjects];if(!chips.includes(QZ.rk))QZ.rk='';
-  const el=$('#qzRank');
-  el.innerHTML='<div class="subjchips" role="tablist" aria-label="ランキングの科目">'+chips.map(k=>'<button type="button" role="tab" aria-selected="'+(k===QZ.rk)+'" class="'+(k===QZ.rk?'on':'')+'" data-qr="'+esc(k)+'">'+(k?esc(k):'総合')+'</button>').join('')+'</div><div id="qzRkBody"><p class="qz-wait">読み込み中…</p></div>';
-  $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{QZ.rk=b.dataset.qr;renderQuiz()});
-  const want=QZ.rk,body=()=>$('#qzRkBody');
-  if(!(window.TP&&TP.rank)){body().innerHTML='<p class="qz-wait">ランキングはまだ出せません</p>';return}
-  TP.rank(want||null).then(r=>{
-    if(QZ.tab!=='rank'||QZ.rk!==want||!body())return;
-    if(!r||!r.top||!r.top.length){body().innerHTML='<p class="qz-wait">この科目は、まだ人数が少ないのでランキングがありません</p>';return}
-    const me=r.me,mv=me&&r.prev?r.prev-me.rk:null;
-    let h='<section class="card qz-me"><div style="min-width:0"><div class="k">'+esc(mdj(r.week))+'の小テスト・'+(want?esc(want):'総合')+'</div>'+
-      (me?'<div class="big">'+me.rk+'<small>位 / '+r.total+'人</small></div>':'<div class="big" style="font-size:24px">ランキング外</div>')+'</div>'+
-      '<div class="side">'+(me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%'+(mv?'<br><span class="'+(mv>0?'up':'')+'">前回から '+(mv>0?'↑':'↓')+Math.abs(mv)+'</span>':''):'')+'</div></section>';
-    if(!me)h+='<p class="qz-note">'+(want?'この週の'+esc(want)+'を受けると、ここに順位が出ます。':'総合は、その週に3科目以上受けた人で出しています。')+'</p>';
-    h+='<div class="qz-sec"><span>上位</span><span class="rest">'+r.total+'人中</span></div><div class="group rank">'+r.top.map(x=>'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b></span><span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>').join('')+
-      (me&&!r.top.some(x=>x.me)?'<div class="rowi me"><span class="no">'+me.rk+'</span><span class="tx"><b>'+esc(me.pen||'あなた')+'（あなた）</b></span><span class="pt">'+Number(me.avg).toFixed(1)+'</span></div>':'')+'</div>'+
-      '<p class="qz-note">1回目の点の平均で並べています（再テストは入りません）。'+(want?'':'総合は3科目以上受けた人。')+'名前はペンネームで出ます。</p>';
-    body().innerHTML=h;
-  }).catch(()=>{if(QZ.tab!=='rank'||QZ.rk!==want||!body())return;body().innerHTML='<div class="qz-wait">ランキングを読み込めませんでした<br><button type="button" id="qzRkRe">もう一度</button></div>';$('#qzRkRe').onclick=()=>renderQuiz()});
+  const myG=(window.TP&&TP.grade)||'';if(!myG)QZ.rg='';
+  const el=$('#qzRank'),sig=chips.join('|')+'#'+myG;
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;
+    el.innerHTML='<div class="subjchips" id="qzRkChips" role="tablist" aria-label="ランキングの科目">'+chips.map(k=>'<button type="button" role="tab" data-qr="'+esc(k)+'">'+(k?esc(k):'総合')+'</button>').join('')+'</div>'+
+      (myG?'<div class="seg qz-rg" role="tablist" aria-label="学年"><button type="button" role="tab" data-qg="">全学年</button><button type="button" role="tab" data-qg="'+esc(myG)+'">'+esc(myG)+'だけ</button></div>':'')+
+      '<div id="qzRkBody" class="qz-rkb"><section class="card qz-me"><div style="min-width:0"><div class="k" id="qzRkK">&nbsp;</div><div class="big" id="qzRkBig">&nbsp;</div></div><div class="side" id="qzRkSide"></div></section>'+
+      '<div class="qz-sec"><span>上位10人</span><span class="rest" id="qzRkN"></span></div><div class="group rank" id="qzRkList">'+Array.from({length:10},(_,i)=>'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>&nbsp;</b></span><span class="pt"></span></div>').join('')+'</div>'+
+      '<p class="qz-note" id="qzRkNote">1回目の点の平均で並べています（再テストは入りません）。総合は、その週に3科目以上受けた人。名前はペンネームで出ます。</p></div>';
+    $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{if(QZ.rk===b.dataset.qr)return;QZ.rk=b.dataset.qr;qzRankLoad()});
+    $$('#qzRank [data-qg]').forEach(b=>b.onclick=()=>{if((QZ.rg||'')===b.dataset.qg)return;QZ.rg=b.dataset.qg;qzRankLoad()});
+  }
+  qzRankLoad();
 }
+function qzRankLoad(){
+  const want=QZ.rk,wg=QZ.rg||'',body=$('#qzRkBody');if(!body)return;
+  $$('#qzRank [data-qr]').forEach(b=>{const on=b.dataset.qr===want;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $$('#qzRank [data-qg]').forEach(b=>{const on=b.dataset.qg===wg;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  if(!(window.TP&&TP.rank)){$('#qzRkK').textContent='ランキングはまだ出せません';return}
+  body.classList.add('busy');body.setAttribute('aria-busy','true');
+  TP.rank(want||null,wg||null).then(r=>{
+    if(QZ.rk!==want||(QZ.rg||'')!==wg)return;
+    body.classList.remove('busy');body.removeAttribute('aria-busy');
+    const top=(r&&r.top)||[],me=r&&r.me,mv=me&&r.prev?r.prev-me.rk:null,scope=(want||'総合')+(wg?'・'+wg:'');
+    $('#qzRkK').textContent=r?mdj(r.week)+'の小テスト・'+scope:scope;
+    $('#qzRkBig').innerHTML=me?me.rk+'<small>位 / '+r.total+'人</small>':'<span class="out">—</span><small>'+(r?'この週は対象外':'まだ人数が少ないため、ありません')+'</small>';
+    $('#qzRkSide').innerHTML=me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%<br><span class="'+(mv>0?'up':'')+'">'+(mv?'前回から '+(mv>0?'↑':'↓')+Math.abs(mv):'&nbsp;')+'</span>':'&nbsp;<br>&nbsp;';
+    $('#qzRkN').textContent=r?r.total+'人中':'';
+    $('#qzRkList').innerHTML=Array.from({length:10},(_,i)=>{const x=top[i];
+      return x?'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b></span>'+(x.g?'<span class="gr">'+esc(x.g)+'</span>':'')+'<span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>'
+        :'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>—</b></span><span class="pt"></span></div>'}).join('');
+    qzRankWarm(wg);
+  }).catch(()=>{if(QZ.rk!==want||(QZ.rg||'')!==wg)return;body.classList.remove('busy');body.removeAttribute('aria-busy');
+    $('#qzRkK').textContent='読み込めませんでした';$('#qzRkBig').innerHTML='<button type="button" class="qz-retry" id="qzRkRe">もう一度</button>';$('#qzRkRe').onclick=()=>qzRankLoad()});
+}
+// ほかの科目も先に読んでおく（押した時にすぐ出るように）。1つずつ順番に
+let qzWarmed={};
+function qzRankWarm(wg){if(qzWarmed[wg]||!(window.TP&&TP.rank))return;qzWarmed[wg]=1;
+  const ks=[...new Set(['',...qzData().subjects])];ks.reduce((p,k)=>p.then(()=>TP.rank(k||null,wg||null).catch(()=>{})),Promise.resolve())}
 function addDaysYmd(ymd,n){const d=new Date(ymd+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const MINI={eitan:92,eijuku:85,eibun:74,gkw:88,kotan:80,kobun:66,nihon:83,sekai:78,chiri:84,seikei:81,su1a:72,su2b:69};
 function renderTest(){
@@ -660,6 +681,7 @@ function renderMap(){
 
 /* ===== more ===== */
 function renderMore(){
+  {const g=$('#sheetGo'),u=window.TP&&TP.real&&TP.sheetUrl;if(g){g.hidden=!u;g.onclick=u?()=>TP.openOut(TP.sheetUrl,'THINKINGシートを開きます'):null}}
   $('#subjSum').textContent=subs().map(s=>s.n).join('・')||'未選択';
   $('#subjList').innerHTML=SUBJ.map(s=>'<label class="rowi" style="cursor:pointer"><span class="ic" style="background:var(--sunken);color:'+GROUP[s.g][1]+';font-weight:700;font-size:12px">'+GROUP[s.g][0]+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>今週：'+esc(s.t)+'</small></span><span class="switch"><input type="checkbox" data-subj="'+s.k+'"'+(sel.has(s.k)?' checked':'')+' aria-label="'+esc(s.n)+'"><span></span></span></label>').join('');
   $$('[data-subj]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.subj):sel.delete(c.dataset.subj);save();renderAll()});

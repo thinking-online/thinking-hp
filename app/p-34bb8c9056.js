@@ -316,7 +316,7 @@
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
         sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
-        sb('students?select=grade,track,start_date,enrolled_at,pen_name&person_id=eq.' + view).catch(function () { return []; }),
+        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url&person_id=eq.' + view).catch(function () { return []; }),
         sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; })
       ]).then(function (r) {
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
@@ -341,6 +341,9 @@
         };
         // THINKINGでの記録（入塾からの日数・チェックした課題・自習室）。少しあとで読む
         window.TP.pen = (r[6] && r[6][0] && r[6][0].pen_name) || '';
+        // 既存生だけ：前の THINKING シート（LINE の中ではなく、ふつうのブラウザで開く）
+        window.TP.sheetUrl = (r[6] && r[6][0] && r[6][0].sheet_url) || '';
+        window.TP.openOut = function (url, msg) { if (/^https:\/\/docs\.google\.com\//.test(url)) openExternal(url, msg); };
         legacy(view, r[6] && r[6][0]);
         // シンクとの前の会話（14日分）。チャットを開いた時にだけ読む（ふだんは軽いまま）
         window.TP.loadChat = function () { return sb('chat_messages?select=role,content,created_at&student_id=eq.' + view + '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 14 * 86400e3).toISOString()) + '&order=created_at.desc&limit=60'); };
@@ -416,11 +419,11 @@
     ]).then(function (r) {
       window.TP.quiz = (r[2] || []).filter(function (x) { return x.pct != null; });
       window.TP.sched = r[3] || [];
-      // 小テストのランキング（ペンネームだけ）。科目を渡すと、その科目の順位
+      // 小テストのランキング（ペンネームと学年だけ）。科目・学年を渡すと、その中の順位
       var rk = {};
-      window.TP.rank = function (subject) {
-        var k = subject || '';
-        if (!rk[k]) rk[k] = sb('rpc/quiz_rank', { method: 'POST', body: JSON.stringify({ p_student: view, p_subject: subject || null }) })
+      window.TP.rank = function (subject, grade) {
+        var k = (subject || '') + '|' + (grade || '');
+        if (!rk[k]) rk[k] = sb('rpc/quiz_rank', { method: 'POST', body: JSON.stringify({ p_student: view, p_subject: subject || null, p_grade: grade || null }) })
           .catch(function (e) { delete rk[k]; throw e; });
         return rk[k];
       };
@@ -429,6 +432,7 @@
       r[1].forEach(function (s) { days[jst(s.joined_at)] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) min += m; });
       // 積み上げた時間：新しい自習室の記録が始まった 2026/12/6 から（それより前・前の仕組みの記録は数えない）
       window.TP.accMin = r[1].reduce(function (a, s) { if (!s.left_at || s.source === 'legacy' || jst(s.joined_at) < '2026-12-06') return a; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; return a + (m > 0 && m < 24 * 60 ? m : 0); }, 0);
+      window.TP.grade = (st && st.grade) || '';
       window.TP.legacy = { days: from ? Math.max(1, Math.round((Date.parse(jst()) - Date.parse(from)) / 86400e3) + 1) : 0, tasks: r[0], roomH: Math.round(min / 60), roomDays: Object.keys(days).length };
       if (window.__TP_REFRESH) window.__TP_REFRESH(); else { var k = $('#lgK'); if (k) { k.textContent = 'THINKINGでの記録' + (window.TP.legacy.days ? '・' + window.TP.legacy.days + '日目' : ''); $('#lgTasks').textContent = r[0]; $('#lgRoom').textContent = window.TP.legacy.roomH + 'h'; $('#lgDays').textContent = window.TP.legacy.roomDays; } }
     });

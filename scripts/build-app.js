@@ -46,6 +46,10 @@ repRe(/const SUBJ=\[[\s\S]*?\n\];/, 'const SUBJ=TP.subj;');
 repRe(/const ABBR=\{[^}]*\};/, 'const ABBR=TP.abbr;');
 rep("ma:['数学','var(--s-ma)'],my:", "ma:['数学','var(--s-ma)'],sc:['理科','var(--s-sc)'],my:");
 rep('function genreOf(k,raw){', 'function genreOf(k,raw){const g0=TP.genreOf(k,raw);if(g0)return g0;');
+// この端末の保存（質問の履歴・相棒の名前など）は、本番では生徒ごとに分ける。
+// 見本（/preview）と同じ thinking-online.com の保存場所なので、分けないと見本の中身や、先生の端末で見た別の生徒の分が混ざる
+rep("localStorage.getItem('tp.'+k)", "localStorage.getItem('tpa.'+TP.view+'.'+k)");
+rep("localStorage.setItem('tp.'+k,", "localStorage.setItem('tpa.'+TP.view+'.'+k,");
 rep("let sel=new Set(store.get('sel',DEFAULT_SEL));", 'let sel=new Set(TP.subj.map(s=>s.k));');
 rep("let done=new Set(store.get('done',DEFAULT_DONE));", 'let done=new Set(TP.done);');
 rep("const save=()=>{store.set('sel',[...sel]);store.set('done',[...done])};", 'const save=()=>TP.save(done);');

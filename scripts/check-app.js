@@ -61,9 +61,12 @@ const LOOKS = () => {
   // 小テストの範囲（日曜ごと）とランキングの見本。長い範囲名・長いペンネームも入れて、はみ出さないか見る
   const QSCHED = [], QSUB = ['英単語', '英熟語', '英文法', '古文単語', '現代文読解', '世界史'];
   for (let t = Date.parse('2026-08-30'), n = 0; t <= Date.parse('2027-01-31'); t += 7 * 864e5, n++) QSUB.forEach((s, j) => QSCHED.push({ day: new Date(t).toISOString().slice(0, 10), subject: s, range: s === '現代文読解' ? '全範囲' : j === 2 && n % 3 === 0 ? '助動詞｜各論（まし）/各論（らし）/各論（めり）/各論（なり（伝聞・推定））/各論（じ）' : '標準｜' + ((n % 9) * 100 + 1) + '〜' + ((n % 9) * 100 + 100), material: j === 0 ? 'https://utagesystem.example/a.pdf' : j === 5 ? '一問一答 世界史 ターゲット 4000 三訂版' : null }));
-  const QRANK = { week: '2026-11-29', total: 35, need: 3, prev: 30, me: { rk: 26, avg: 76.4, c: 9, pen: 'みほん' }, top: [...Array(10)].map((_, i) => ({ rk: i + 1, avg: 100 - i * 1.3, me: false, pen: i === 2 ? 'ニンバス2000ニンバス2000ニンバス' : 'ペン' + (i + 1) })) };
-  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/quiz_scores?') ? [...Array(10)].flatMap((_, i) => ['英単語', '英熟語', '英文法', '古文単語', '現代文読解', '世界史'].map((s, j) => ({ day: '2026-' + String(9 + (i >> 2)).padStart(2, '0') + '-' + String(1 + (i % 4) * 7).padStart(2, '0'), subject: s, pct: (37 * i + 19 * j) % 61 + 40 }))) : r.request().url().includes('/quiz_schedule?') ? QSCHED : r.request().url().includes('/rpc/quiz_rank') ? QRANK : r.request().url().includes('/targets?') ? [{ rank: 1, university: '早稲田大学', faculty: '教育学部', exam_date: '2027-02-16' }, { rank: 2, university: '早稲田大学', faculty: '商学部', exam_date: '2027-02-21' }, { rank: 3, university: '東京外国語大学国際社会学部国際社会学科', faculty: '北西ヨーロッパ地域', exam_date: '2027-02-25' }] : r.request().url().includes('/buddy_lines?') ? [{ lines: Object.fromEntries(['morning', 'day', 'evening', 'night', 'room', 'done'].map(k => [k, ['夜の分析のひとこと（' + k + '）']])) }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
+  const QRANK2 = { week: '2026-11-29', total: 3, need: 1, prev: null, me: null, top: [{ rk: 1, avg: 100, me: false, pen: 'ひとり', g: '高2' }] };
+  const QRANK = { week: '2026-11-29', total: 35, need: 3, prev: 30, me: { rk: 26, avg: 76.4, c: 9, pen: 'みほん' }, top: [...Array(10)].map((_, i) => ({ rk: i + 1, avg: 100 - i * 1.3, me: false, g: i % 3 ? '高3' : '既卒', pen: i === 2 ? 'ニンバス2000ニンバス2000ニンバス' : 'ペン' + (i + 1) })) };
+  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/quiz_scores?') ? [...Array(10)].flatMap((_, i) => ['英単語', '英熟語', '英文法', '古文単語', '現代文読解', '世界史'].map((s, j) => ({ day: '2026-' + String(9 + (i >> 2)).padStart(2, '0') + '-' + String(1 + (i % 4) * 7).padStart(2, '0'), subject: s, pct: (37 * i + 19 * j) % 61 + 40 }))) : r.request().url().includes('/students?') ? [{ grade: '高3', pen_name: 'みほん', sheet_url: 'https://docs.google.com/spreadsheets/d/x' }] : r.request().url().includes('/quiz_schedule?') ? QSCHED : r.request().url().includes('/rpc/quiz_rank') ? (JSON.parse(r.request().postData() || '{}').p_subject ? QRANK2 : QRANK) : r.request().url().includes('/targets?') ? [{ rank: 1, university: '早稲田大学', faculty: '教育学部', exam_date: '2027-02-16' }, { rank: 2, university: '早稲田大学', faculty: '商学部', exam_date: '2027-02-21' }, { rank: 3, university: '東京外国語大学国際社会学部国際社会学科', faculty: '北西ヨーロッパ地域', exam_date: '2027-02-25' }] : r.request().url().includes('/buddy_lines?') ? [{ lines: Object.fromEntries(['morning', 'day', 'evening', 'night', 'room', 'done'].map(k => [k, ['夜の分析のひとこと（' + k + '）']])) }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
   await p.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
+  // 同じ端末で見本を開いた後でも、見本の質問の履歴が本番の生徒に出ないか
+  await p.addInitScript(() => { try { localStorage.setItem('tp.askHist2', JSON.stringify([{ id: 9, type: 'q', unit: '見本の端末に残った質問', subject: '英文法', when: '2/9', res: 'x', status: 'yet', img: '' }])); } catch (e) {} });
   await p.goto('https://thinking-online.com/app/');
   await p.waitForSelector('#tpStage:not([hidden])'); await p.waitForTimeout(500);
 
@@ -96,7 +99,13 @@ const LOOKS = () => {
   // ランキング：上位10人と自分の順位
   await p.click('#quizReal [data-qz="rank"]'); await p.waitForTimeout(400);
   const rk = await p.evaluate(() => [document.querySelectorAll('#qzRank .rank .rowi').length, (document.querySelector('#qzRank .qz-me') || {}).innerText || '']);
-  if (!(rk[0] === 11 && rk[1].includes('26'))) bad.push('記録：ランキングが出ていない ' + JSON.stringify(rk));
+  if (!(rk[0] === 10 && rk[1].includes('26'))) bad.push('記録：ランキングが出ていない ' + JSON.stringify(rk));
+  // 科目を切りかえても、高さが変わらない（下がガクッと動かない）
+  const h0 = await p.evaluate(() => document.querySelector('#qzRkBody').getBoundingClientRect().height);
+  await p.click('#qzRank [data-qr="英単語"]'); await p.waitForTimeout(400);
+  const h1 = await p.evaluate(() => [document.querySelector('#qzRkBody').getBoundingClientRect().height, document.querySelector('#qzRkBig').innerText]);
+  if (Math.abs(h0 - h1[0]) > 1 || !h1[1].includes('対象外')) bad.push('ランキング：科目で高さが変わる ' + h0 + ' → ' + JSON.stringify(h1));
+  await p.click('#qzRank [data-qr=""]'); await p.waitForTimeout(300);
   for (const m of await p.evaluate(LOOKS)) bad.push('ランキング：' + m);
   if (process.env.SHOT) await (await p.$('#quizReal')).screenshot({ path: process.env.SHOT.replace('.png', '-rank.png') });
   await p.click('#quizReal [data-qz="sum"]'); await p.waitForTimeout(200);
@@ -107,6 +116,8 @@ const LOOKS = () => {
   const bubAnim = await p.evaluate(() => { const e = document.querySelector('.sbub-in'), c = getComputedStyle(e); return c.animationName + ' ' + c.transform; });
   if (bubAnim !== 'none none') bad.push('シンク：吹き出しを押すとおかしな動き（' + bubAnim + '）');
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  if (await p.evaluate(() => document.querySelector('#sheetGo').hidden)) bad.push('その他：THINKINGシートへのリンクが出ていない');
+  if (!(await p.$('#qzRank [data-qg="高3"]'))) bad.push('ランキング：学年でしぼれない');
   // やること：自分で足して、消せるか（長い文でもはみ出さない）
   await p.click('#tabbar [data-go="todo"]'); await p.waitForTimeout(300);
   if (await p.$('#myGo')) {
@@ -128,6 +139,8 @@ const LOOKS = () => {
       if (!APIREQ.some(x => x.op === 'remove') || await p.$('#todoList .myrow')) bad.push('やること：自分で足した物を消せない');
     }
   } else if (await p.evaluate(() => TP.today <= 5)) bad.push('やること：「やることを足す」がない');
+  await p.click('#tabbar [data-go="ask"]'); await p.waitForTimeout(300);
+  if (await p.evaluate(() => document.querySelector('#askHist').innerText.includes('見本の端末に残った質問'))) bad.push('聞く：端末に残った別の質問の履歴が、間違いノートに出ている');
   // 聞く：写真の問題を AI に送れるか
   await p.click('#sheet .x, #sheetX').catch(() => {}); await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(400);
   await p.evaluate(() => { const sh = document.querySelector('#sheet'); if (sh && !sh.hidden && typeof closeChat === 'function') closeChat(); });

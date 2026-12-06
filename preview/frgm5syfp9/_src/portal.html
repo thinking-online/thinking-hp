@@ -8,6 +8,8 @@
   --bg:#e8ebf0; --canvas:#f3f5f8; --surface:#ffffff; --sunken:#eef1f5; --ink:#111a2b; --ink2:#3d4a5c; --muted:#6c7889; --hair:#e3e7ed; --line:#d5dbe3;
   --brand:#1a2a44; --accent:#2d5bd2; --accent-soft:#e7edfb; --on-accent:#ffffff;
   --good:#1f8a5b; --good-soft:#e3f3ec; --warn:#b4610d; --warn-soft:#fbefe1; --crit:#c2372a;
+  /* 点数の色（攻略マップ）：高い点は静かに、見直しが要る所だけ目に入る。べた塗りにしない */
+  --sc4-bg:#d9efe3; --sc4-fg:#156339; --sc3-bg:#eef7f2; --sc3-fg:#2c7650; --sc2-bg:#fcf0de; --sc2-fg:#94560f; --sc1-bg:#f8dcc2; --sc1-fg:#8a4006; --sc-bar4:#2f9a68; --sc-bar3:#79c39d; --sc-bar2:#e3a557; --sc-bar1:#c8641a;
   --s-en:#2d5bd2; --s-ja:#d1503d; --s-so:#1f8a5b; --s-ma:#4f6478; --s-sc:#c27a12;
   --char:#2c4a78; --face:#f3f6fb; --eye:#16203a; --cheek:#f2a7a0; --bulb:#f2c94c; --laptop:#9aa7ba;
   --r-lg:12px; --r-md:8px; --r-sm:6px;
@@ -22,6 +24,7 @@
   --bg:#080c13; --canvas:#0f1520; --surface:#171f2d; --sunken:#121927; --ink:#e8edf5; --ink2:#c2ccda; --muted:#8d99ab; --hair:#232d3d; --line:#2c3749;
   --brand:#dbe4f3; --accent:#7ea0f0; --accent-soft:#1d2a47; --on-accent:#0c1220;
   --good:#4fbf8a; --good-soft:#15302a; --warn:#e5a052; --warn-soft:#33260f; --crit:#ef7466;
+  --sc4-bg:#1b3a2d; --sc4-fg:#86d9af; --sc3-bg:#15271f; --sc3-fg:#6fbf96; --sc2-bg:#30250f; --sc2-fg:#e2ae6c; --sc1-bg:#45290f; --sc1-fg:#f1b678; --sc-bar4:#4fbf8a; --sc-bar3:#3f8f68; --sc-bar2:#c98d43; --sc-bar1:#e5a052;
   --s-en:#7ea0f0; --s-ja:#ee8a78; --s-so:#4fbf8a; --s-ma:#9fb2c4; --s-sc:#e5a052;
   --char:#5b80b8; --face:#e9eef6; --laptop:#6b7a90;
   --sh:0 0 0 1px var(--hair); color-scheme:dark}}
@@ -29,6 +32,7 @@
   --bg:#080c13; --canvas:#0f1520; --surface:#171f2d; --sunken:#121927; --ink:#e8edf5; --ink2:#c2ccda; --muted:#8d99ab; --hair:#232d3d; --line:#2c3749;
   --brand:#dbe4f3; --accent:#7ea0f0; --accent-soft:#1d2a47; --on-accent:#0c1220;
   --good:#4fbf8a; --good-soft:#15302a; --warn:#e5a052; --warn-soft:#33260f; --crit:#ef7466;
+  --sc4-bg:#1b3a2d; --sc4-fg:#86d9af; --sc3-bg:#15271f; --sc3-fg:#6fbf96; --sc2-bg:#30250f; --sc2-fg:#e2ae6c; --sc1-bg:#45290f; --sc1-fg:#f1b678; --sc-bar4:#4fbf8a; --sc-bar3:#3f8f68; --sc-bar2:#c98d43; --sc-bar1:#e5a052;
   --s-en:#7ea0f0; --s-ja:#ee8a78; --s-so:#4fbf8a; --s-ma:#9fb2c4; --s-sc:#e5a052;
   --char:#5b80b8; --face:#e9eef6; --laptop:#6b7a90;
   --sh:0 0 0 1px var(--hair); color-scheme:dark}
@@ -517,11 +521,12 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 .scale{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:var(--ink2);padding:0 4px}
 .scale span{display:inline-flex;align-items:center;gap:4px}
 .scale i{width:16px;height:12px;border-radius:2px;display:inline-block;box-sizing:border-box}
-.b4{background:var(--good);color:#fff}
-.b3{background:var(--good-soft);color:var(--good)}
-.b2{background:var(--warn-soft);color:var(--warn)}
-.b1{background:var(--warn);color:#fff}
-.cur{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+.b4{background:var(--sc4-bg);color:var(--sc4-fg)}
+.b3{background:var(--sc3-bg);color:var(--sc3-fg)}
+.b2{background:var(--sc2-bg);color:var(--sc2-fg)}
+.b1{background:var(--sc1-bg);color:var(--sc1-fg)}
+.bar i.b4,.sc .bar i.b4{background:var(--sc-bar4)}.bar i.b3,.sc .bar i.b3{background:var(--sc-bar3)}.bar i.b2,.sc .bar i.b2{background:var(--sc-bar2)}.bar i.b1,.sc .bar i.b1{background:var(--sc-bar1)}
+.cur{background:var(--accent-soft);color:var(--accent)}
 .fut{background:var(--sunken);color:var(--muted)}
 .off{background:repeating-linear-gradient(135deg,var(--sunken) 0 4px,var(--surface) 4px 8px);color:var(--muted)}
 .mx-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
@@ -534,14 +539,14 @@ table.mx{width:100%;border-collapse:collapse;font-size:13px;letter-spacing:0}
 .mx .ib{display:inline-block}
 .mx tbody tr{border-top:1px solid var(--hair);cursor:pointer}
 .mx tbody tr.on{background:var(--sunken)}
-.mx .c{position:relative;display:grid;place-items:center;width:34px;height:32px;margin:0 auto;border-radius:4px;font-size:12px;font-weight:700}
-.mx .c b{font-size:14px}
+.mx .c{position:relative;display:grid;place-items:center;width:34px;height:30px;margin:0 auto;border-radius:6px;font-size:11px;font-weight:700}
+.mx .c b{font-size:13px;font-weight:700}
 .re{position:absolute;top:1px;right:2px;font-style:normal;font-size:8px;line-height:1;font-weight:700;opacity:.85}
 .ugrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.ugrid .t{position:relative;border:none;border-radius:4px;aspect-ratio:1/0.82;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-width:0}
+.ugrid .t{position:relative;border:none;border-radius:6px;aspect-ratio:1/0.82;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;min-width:0}
 .ugrid .t .n{position:absolute;top:2px;left:4px;font-size:9px;font-weight:600;opacity:.7}
 .ugrid .t .v{font-size:12px;font-weight:700}
-.ugrid .t .v b{font-size:16px}
+.ugrid .t .v b{font-size:15px;font-weight:700}
 .ugrid .t.sel{outline:2px solid var(--ink);outline-offset:1px}
 .udetail{display:flex;flex-direction:column;gap:8px}
 .udetail .dh{display:flex;gap:12px;align-items:center}
@@ -1801,7 +1806,8 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .qz-sec{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;font-weight:700;color:var(--ink2);padding:0 4px}
 .qz-sec .rest{font-weight:500;color:var(--muted);font-size:12px;text-align:right}
 .qz .mx tbody th{max-width:none;white-space:nowrap}
-.qz .ugrid .t{color:inherit;font:inherit}
+.qz .ugrid .t{font:inherit}
+.qz .ugrid .t.fut{color:var(--muted)}
 .qz .ugrid .t .v{font-size:11px}
 .qz-att{display:flex;flex-direction:column;gap:6px}
 .qz-mat{display:flex;flex-wrap:wrap;gap:8px}
@@ -1814,6 +1820,15 @@ t-m.mx.disp{display:block;text-align:center;overflow-x:auto;padding:4px 0;white-
 .qz-me .side b{font-family:var(--f-num);font-size:18px;color:var(--ink)}
 .qz-me .side .up{color:var(--good);font-weight:700}
 .qz .rank .rowi .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz .rank .rowi .gr{flex:none;font-size:12px;font-weight:600;color:var(--muted);min-width:2.6em;text-align:right}
+.qz .rank .rowi .pt{min-width:3.2em;text-align:right}
+.qz .rank .rowi.none .tx b,.qz .rank .rowi.none .no{color:var(--line)}
+.qz-rkb{display:flex;flex-direction:column;gap:16px;transition:opacity .15s}
+.qz-rkb.busy{opacity:.5}
+.qz-me{min-height:96px}
+.qz-me .big .out{color:var(--muted)}
+.qz-rg{grid-template-columns:1fr 1fr;max-width:280px}
+.qz-retry{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:40px;padding:0 16px;font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
 .qz-wait{padding:20px 16px;font-size:13px;color:var(--muted);text-align:center}
 .qz-wait button{margin-top:8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:40px;padding:0 16px;font-size:13px;font-weight:700;color:var(--ink)}
 .testempty{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
@@ -2261,6 +2276,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
             <button class="rowi" type="button" data-sub="buddy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 3.1 8 7s-3.6 7-8 7c-.9 0-1.8-.1-2.6-.4L5 18.5l1.2-3.6C4.8 13.6 4 11.9 4 10c0-3.9 3.6-7 8-7z"/><path d="M9 10h.01M15 10h.01"/></svg></span><span class="tx"><b>相棒の名前</b><small id="bnSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="subj" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="tx"><b>受講科目</b><small id="subjSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="goal"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="tx"><b>志望校</b><small id="goalSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" id="sheetGo" hidden><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><span class="tx"><b>THINKINGシート</b><small>これまでの記録（前の仕組み）</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="line" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span><span class="tx"><b>LINE通知</b><small><span class="bn">シンク</span>から自動で届く・保護者への週報</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
         </div>
@@ -2856,7 +2872,7 @@ const qzOrd=k=>{const i=QZ_ORDER.indexOf(k);return i<0?99:i};
 const sunOf=ymd=>{const d=new Date(ymd+'T00:00:00Z');return addDaysYmd(ymd,-d.getUTCDay())};
 const md=ymd=>(+ymd.slice(5,7))+'/'+(+ymd.slice(8,10));
 const pctBand=v=>v>=90?'b4':v>=80?'b3':v>=70?'b2':'b1';
-const QZ={tab:'sum',subj:null,sel:null,rk:''};
+const QZ={tab:'sum',subj:null,sel:null,rk:'',rg:''};
 function qzData(){
   const Q=(window.TP&&TP.quiz)||[],SC=(window.TP&&TP.sched)||[];
   const sched={};SC.forEach(x=>{sched[x.day+'|'+x.subject]=x});
@@ -2945,27 +2961,48 @@ function qzMap(D){
   $$('#qzMap [data-qc]').forEach(b=>b.onclick=()=>{QZ.subj=b.dataset.qc;QZ.sel=null;renderQuiz()});
   $$('#qzMap [data-qt]').forEach(b=>b.onclick=()=>{QZ.sel=+b.dataset.qt;renderQuiz()});
 }
+/* ランキング：形（自分の欄・10行・注意書き）はいつも同じ。切りかえても高さが変わらない
+   読み込む間は前の中身を薄くして残す。科目の並びは作り直さない（横スクロールの位置が戻らない） */
 function qzRank(D){
   const chips=['',...D.subjects];if(!chips.includes(QZ.rk))QZ.rk='';
-  const el=$('#qzRank');
-  el.innerHTML='<div class="subjchips" role="tablist" aria-label="ランキングの科目">'+chips.map(k=>'<button type="button" role="tab" aria-selected="'+(k===QZ.rk)+'" class="'+(k===QZ.rk?'on':'')+'" data-qr="'+esc(k)+'">'+(k?esc(k):'総合')+'</button>').join('')+'</div><div id="qzRkBody"><p class="qz-wait">読み込み中…</p></div>';
-  $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{QZ.rk=b.dataset.qr;renderQuiz()});
-  const want=QZ.rk,body=()=>$('#qzRkBody');
-  if(!(window.TP&&TP.rank)){body().innerHTML='<p class="qz-wait">ランキングはまだ出せません</p>';return}
-  TP.rank(want||null).then(r=>{
-    if(QZ.tab!=='rank'||QZ.rk!==want||!body())return;
-    if(!r||!r.top||!r.top.length){body().innerHTML='<p class="qz-wait">この科目は、まだ人数が少ないのでランキングがありません</p>';return}
-    const me=r.me,mv=me&&r.prev?r.prev-me.rk:null;
-    let h='<section class="card qz-me"><div style="min-width:0"><div class="k">'+esc(mdj(r.week))+'の小テスト・'+(want?esc(want):'総合')+'</div>'+
-      (me?'<div class="big">'+me.rk+'<small>位 / '+r.total+'人</small></div>':'<div class="big" style="font-size:24px">ランキング外</div>')+'</div>'+
-      '<div class="side">'+(me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%'+(mv?'<br><span class="'+(mv>0?'up':'')+'">前回から '+(mv>0?'↑':'↓')+Math.abs(mv)+'</span>':''):'')+'</div></section>';
-    if(!me)h+='<p class="qz-note">'+(want?'この週の'+esc(want)+'を受けると、ここに順位が出ます。':'総合は、その週に3科目以上受けた人で出しています。')+'</p>';
-    h+='<div class="qz-sec"><span>上位</span><span class="rest">'+r.total+'人中</span></div><div class="group rank">'+r.top.map(x=>'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b></span><span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>').join('')+
-      (me&&!r.top.some(x=>x.me)?'<div class="rowi me"><span class="no">'+me.rk+'</span><span class="tx"><b>'+esc(me.pen||'あなた')+'（あなた）</b></span><span class="pt">'+Number(me.avg).toFixed(1)+'</span></div>':'')+'</div>'+
-      '<p class="qz-note">1回目の点の平均で並べています（再テストは入りません）。'+(want?'':'総合は3科目以上受けた人。')+'名前はペンネームで出ます。</p>';
-    body().innerHTML=h;
-  }).catch(()=>{if(QZ.tab!=='rank'||QZ.rk!==want||!body())return;body().innerHTML='<div class="qz-wait">ランキングを読み込めませんでした<br><button type="button" id="qzRkRe">もう一度</button></div>';$('#qzRkRe').onclick=()=>renderQuiz()});
+  const myG=(window.TP&&TP.grade)||'';if(!myG)QZ.rg='';
+  const el=$('#qzRank'),sig=chips.join('|')+'#'+myG;
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;
+    el.innerHTML='<div class="subjchips" id="qzRkChips" role="tablist" aria-label="ランキングの科目">'+chips.map(k=>'<button type="button" role="tab" data-qr="'+esc(k)+'">'+(k?esc(k):'総合')+'</button>').join('')+'</div>'+
+      (myG?'<div class="seg qz-rg" role="tablist" aria-label="学年"><button type="button" role="tab" data-qg="">全学年</button><button type="button" role="tab" data-qg="'+esc(myG)+'">'+esc(myG)+'だけ</button></div>':'')+
+      '<div id="qzRkBody" class="qz-rkb"><section class="card qz-me"><div style="min-width:0"><div class="k" id="qzRkK">&nbsp;</div><div class="big" id="qzRkBig">&nbsp;</div></div><div class="side" id="qzRkSide"></div></section>'+
+      '<div class="qz-sec"><span>上位10人</span><span class="rest" id="qzRkN"></span></div><div class="group rank" id="qzRkList">'+Array.from({length:10},(_,i)=>'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>&nbsp;</b></span><span class="pt"></span></div>').join('')+'</div>'+
+      '<p class="qz-note" id="qzRkNote">1回目の点の平均で並べています（再テストは入りません）。総合は、その週に3科目以上受けた人。名前はペンネームで出ます。</p></div>';
+    $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{if(QZ.rk===b.dataset.qr)return;QZ.rk=b.dataset.qr;qzRankLoad()});
+    $$('#qzRank [data-qg]').forEach(b=>b.onclick=()=>{if((QZ.rg||'')===b.dataset.qg)return;QZ.rg=b.dataset.qg;qzRankLoad()});
+  }
+  qzRankLoad();
 }
+function qzRankLoad(){
+  const want=QZ.rk,wg=QZ.rg||'',body=$('#qzRkBody');if(!body)return;
+  $$('#qzRank [data-qr]').forEach(b=>{const on=b.dataset.qr===want;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $$('#qzRank [data-qg]').forEach(b=>{const on=b.dataset.qg===wg;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  if(!(window.TP&&TP.rank)){$('#qzRkK').textContent='ランキングはまだ出せません';return}
+  body.classList.add('busy');body.setAttribute('aria-busy','true');
+  TP.rank(want||null,wg||null).then(r=>{
+    if(QZ.rk!==want||(QZ.rg||'')!==wg)return;
+    body.classList.remove('busy');body.removeAttribute('aria-busy');
+    const top=(r&&r.top)||[],me=r&&r.me,mv=me&&r.prev?r.prev-me.rk:null,scope=(want||'総合')+(wg?'・'+wg:'');
+    $('#qzRkK').textContent=r?mdj(r.week)+'の小テスト・'+scope:scope;
+    $('#qzRkBig').innerHTML=me?me.rk+'<small>位 / '+r.total+'人</small>':'<span class="out">—</span><small>'+(r?'この週は対象外':'まだ人数が少ないため、ありません')+'</small>';
+    $('#qzRkSide').innerHTML=me?'平均 <b>'+Number(me.avg).toFixed(1)+'</b>%<br><span class="'+(mv>0?'up':'')+'">'+(mv?'前回から '+(mv>0?'↑':'↓')+Math.abs(mv):'&nbsp;')+'</span>':'&nbsp;<br>&nbsp;';
+    $('#qzRkN').textContent=r?r.total+'人中':'';
+    $('#qzRkList').innerHTML=Array.from({length:10},(_,i)=>{const x=top[i];
+      return x?'<div class="rowi'+(x.me?' me':'')+'"><span class="no">'+x.rk+'</span><span class="tx"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b></span>'+(x.g?'<span class="gr">'+esc(x.g)+'</span>':'')+'<span class="pt">'+Number(x.avg).toFixed(1)+'</span></div>'
+        :'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>—</b></span><span class="pt"></span></div>'}).join('');
+    qzRankWarm(wg);
+  }).catch(()=>{if(QZ.rk!==want||(QZ.rg||'')!==wg)return;body.classList.remove('busy');body.removeAttribute('aria-busy');
+    $('#qzRkK').textContent='読み込めませんでした';$('#qzRkBig').innerHTML='<button type="button" class="qz-retry" id="qzRkRe">もう一度</button>';$('#qzRkRe').onclick=()=>qzRankLoad()});
+}
+// ほかの科目も先に読んでおく（押した時にすぐ出るように）。1つずつ順番に
+let qzWarmed={};
+function qzRankWarm(wg){if(qzWarmed[wg]||!(window.TP&&TP.rank))return;qzWarmed[wg]=1;
+  const ks=[...new Set(['',...qzData().subjects])];ks.reduce((p,k)=>p.then(()=>TP.rank(k||null,wg||null).catch(()=>{})),Promise.resolve())}
 function addDaysYmd(ymd,n){const d=new Date(ymd+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 const MINI={eitan:92,eijuku:85,eibun:74,gkw:88,kotan:80,kobun:66,nihon:83,sekai:78,chiri:84,seikei:81,su1a:72,su2b:69};
 function renderTest(){
@@ -3075,6 +3112,7 @@ function renderMap(){
 
 /* ===== more ===== */
 function renderMore(){
+  {const g=$('#sheetGo'),u=window.TP&&TP.real&&TP.sheetUrl;if(g){g.hidden=!u;g.onclick=u?()=>TP.openOut(TP.sheetUrl,'THINKINGシートを開きます'):null}}
   $('#subjSum').textContent=subs().map(s=>s.n).join('・')||'未選択';
   $('#subjList').innerHTML=SUBJ.map(s=>'<label class="rowi" style="cursor:pointer"><span class="ic" style="background:var(--sunken);color:'+GROUP[s.g][1]+';font-weight:700;font-size:12px">'+GROUP[s.g][0]+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>今週：'+esc(s.t)+'</small></span><span class="switch"><input type="checkbox" data-subj="'+s.k+'"'+(sel.has(s.k)?' checked':'')+' aria-label="'+esc(s.n)+'"><span></span></span></label>').join('');
   $$('[data-subj]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.subj):sel.delete(c.dataset.subj);save();renderAll()});

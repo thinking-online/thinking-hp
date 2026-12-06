@@ -1547,7 +1547,7 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .skd>small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 .sk-leg i.pt{background:var(--accent-soft)}
 .sk-ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:-6px}
-.sk-ms div>i{display:flex;align-items:baseline;justify-content:center;gap:1px}.sk-ms i b{font-size:15px}.sk-ms i small{font-size:10px;font-weight:700}
+.sk-ms div>i{display:flex;align-items:center;justify-content:center}.sk-ms i>span{display:inline-flex;align-items:baseline;gap:1px;line-height:1}.sk-ms i b{font-size:15px}.sk-ms i small{font-size:10px;font-weight:700}
 .sk-ms div.done>i{background:var(--accent);color:var(--on-accent)}
 .sk-ms .done i svg{width:14px;height:14px;stroke-width:3;stroke-linejoin:round}
 .sk-rules b,.sk-what b{white-space:nowrap}

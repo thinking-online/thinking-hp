@@ -1561,7 +1561,7 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .skd>small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 .sk-leg i.pt{background:var(--accent-soft)}
 .sk-ax{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:-6px}
-.sk-ms div>i{display:flex;align-items:baseline;justify-content:center;gap:1px}.sk-ms i b{font-size:15px}.sk-ms i small{font-size:10px;font-weight:700}
+.sk-ms div>i{display:flex;align-items:center;justify-content:center}.sk-ms i>span{display:inline-flex;align-items:baseline;gap:1px;line-height:1}.sk-ms i b{font-size:15px}.sk-ms i small{font-size:10px;font-weight:700}
 .sk-ms div.done>i{background:var(--accent);color:var(--on-accent)}
 .sk-ms .done i svg{width:14px;height:14px;stroke-width:3;stroke-linejoin:round}
 .sk-rules b,.sk-what b{white-space:nowrap}
@@ -4488,14 +4488,14 @@ function renderStk(){
      '<div class="sk-leg"><span><i class="ok"></i>その日の分を全部終えた</span><span><i class="pt"></i>一部終えた</span><span><i></i>まだ</span></div></section>'+
    '<section class="sk-card"><h3>連続のバッジ<small>'+(nx[1]?'次は <b>'+nx[0]+'週連続</b>（あと'+(nx[0]-n)+'週）':'')+'</small></h3>'+
      '<div class="sk-prog" role="img" aria-label="次のバッジまで あと'+(nx[0]-n)+'週"><i style="width:'+Math.round((n-pv[0])/Math.max(1,nx[0]-pv[0])*100)+'%"></i></div>'+
-     '<div class="sk-ms">'+SK_MS.map(m=>{const cl=m[0]<=n?'done':m===nx?'next':'';return '<div class="'+cl+'"><i><b class="num">'+m[0]+'</b><small>週</small></i><span>'+m[1]+'</span></div>'}).join('')+'</div></section>'+
+     '<div class="sk-ms">'+SK_MS.map(m=>{const cl=m[0]<=n?'done':m===nx?'next':'';return '<div class="'+cl+'"><i><span><b class="num">'+m[0]+'</b><small>週</small></span></i><span>'+m[1]+'</span></div>'}).join('')+'</div></section>'+
    '<section class="sk-card"><h3>これまでの13週<small>クリアした週 通算 <b>'+(TOTAL_WEEKS+(clear?1:0))+'</b>週</small></h3><div class="sk-weeks">'+PAST_WEEKS.map((w,i)=>'<i class="'+w+'" title="'+(12-i)+'週前">'+(w==='ok'?SK_CHK:w==='rw'?'休':'')+'</i>').join('')+'<i class="cur'+(clear?' ok':'')+'" title="今週">'+(clear?SK_CHK:st.pct+'%')+'</i></div>'+
      '<div class="sk-ax"><span>12週前</span><span>今週</span></div>'+
      '<div class="sk-leg"><span><i class="ok"></i>クリア（80%以上）</span><span><i></i>届かなかった</span><span><i class="rw"></i>お休みの週</span></div></section>'+
    '<section class="sk-card"><h3>'+mon+'月に勉強した日<small><b>'+act+'</b>日</small></h3><p class="sk-cap">やることを1つでも終えた日に色が付きます。点線は今日です。</p><div class="sk-cal">'+cal+'</div></section>'+
    '<section class="sk-card"><h3>これまでの合計<small>入塾してから</small></h3><div class="sk-stats">'+
      '<div><span>クリアした週</span><b>'+(TOTAL_WEEKS+(clear?1:0))+'<small>週</small></b></div><div><span>自習室にいた時間</span><b>'+Math.floor(hrs)+'<small>時間</small></b></div>'+
-     '<div><span>'+esc(bn())+'に質問した数</span><b>'+qn+'<small>回</small></b></div><div><span>クリアした単元</span><b>'+units+'<small>個</small></b></div></div></section>'+
+     '<div><span>質問した数</span><b>'+qn+'<small>回</small></b></div><div><span>クリアした単元</span><b>'+units+'<small>個</small></b></div></div></section>'+
    '<section class="sk-card sk-rules"><h3>つながり方のルール</h3><ul>'+
      '<li>月曜〜日曜の1週間で、その週のやることの<b>80%以上</b>を終えるとクリア。連続が1週ふえます。</li>'+
      '<li>しめきりは<b>日曜23:59</b>。1日休んでも、週で80%なら切れません。</li>'+

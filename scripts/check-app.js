@@ -25,9 +25,13 @@ const LOOKS = (root) => {
     for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowY !== 'visible') { const ar = a.getBoundingClientRect(); if (r.bottom <= ar.top + 1 || r.top >= ar.bottom - 1) return null; } }
     return r; };
   const page = document.querySelector(root || '.page.on'); if (!page) return out;
+  // スクロールする枠で切られた後の、見えている部分
+  const clipOf = e => { let b = { left: -1e9, right: 1e9, top: -1e9, bottom: 1e9 }; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowY !== 'visible') { const ar = a.getBoundingClientRect(); b = { left: Math.max(b.left, ar.left), right: Math.min(b.right, ar.right), top: Math.max(b.top, ar.top), bottom: Math.min(b.bottom, ar.bottom) }; } } return b; };
   const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '')) + '「' + (e.textContent || '').trim().slice(0, 14) + '」';
   // 1. 文字の重なり：文字を直に持つ要素どうし
-  const T = [...page.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); const own = vis(e); const tr = rg.getBoundingClientRect(), clip = own && getComputedStyle(e).overflowX !== 'visible'; return { e, r: own && own.width > 2 && own.height > 2 && (clip ? { left: Math.max(tr.left, own.left), right: Math.min(tr.right, own.right), top: Math.max(tr.top, own.top), bottom: Math.min(tr.bottom, own.bottom), width: Math.min(tr.right, own.right) - Math.max(tr.left, own.left) } : tr) }; }).filter(x => x.r && x.r.width);   // 読み上げ用の見えない文字（1px）は除く
+  const T = [...page.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); const own = vis(e); const tr = rg.getBoundingClientRect(), clip = own && getComputedStyle(e).overflowX !== 'visible'; const k = clipOf(e), bx = clip ? { left: Math.max(k.left, own.left), right: Math.min(k.right, own.right), top: Math.max(k.top, own.top), bottom: Math.min(k.bottom, own.bottom) } : k;
+    const cr = { left: Math.max(tr.left, bx.left), right: Math.min(tr.right, bx.right), top: Math.max(tr.top, bx.top), bottom: Math.min(tr.bottom, bx.bottom) }; cr.width = cr.right - cr.left;
+    return { e, r: own && own.width > 2 && own.height > 2 && cr.bottom - cr.top > 0 && cr }; }).filter(x => x.r && x.r.width > 0);   // 読み上げ用の見えない文字（1px）は除く
   for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
     const a = T[i], b = T[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
     const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
@@ -55,10 +59,40 @@ const LOOKS = (root) => {
     const c = getComputedStyle(e); if (c.whiteSpace !== 'nowrap' || c.textOverflow === 'ellipsis') return;
     if (e.scrollWidth > e.clientWidth + 1 && c.overflowX === 'visible') out.push('文字が箱からはみ出している ' + name(e));
   });
-  // 5. 動き続けるもの
+  // 5. 箱（色や枠のある四角・丸）の中の文字が、上下の真ん中にない（上や下に寄っている）
+  page.querySelectorAll('*').forEach(e => {
+    const r = vis(e); if (!r || r.height > 72 || r.height < 18) return;
+    const c = getComputedStyle(e), boxy = (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || parseFloat(c.borderTopWidth) > 0 || c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0;
+    if (!boxy || !(e.textContent || '').trim() || e.querySelector('input,textarea,select')) return;
+    if (Math.abs(parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) > 1) return;   // わざと上下の余白を変えている物は除く
+    // 角に置いた小さな印（position:absolute）は数えない
+    const rs = [];
+    for (const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); w.nextNode();) {
+      const n = w.currentNode; if (!n.nodeValue.trim()) continue;
+      let abs = false; for (let a = n.parentElement; a && a !== e; a = a.parentElement) if (/absolute|fixed/.test(getComputedStyle(a).position)) { abs = true; break; }
+      if (abs) continue; const rg = document.createRange(); rg.selectNodeContents(n); rs.push(...[...rg.getClientRects()].filter(x => x.width > 1 && x.height > 1));
+    }
+    if (!rs.length) return;
+    const top = Math.min(...rs.map(x => x.top)), bot = Math.max(...rs.map(x => x.bottom));
+    if (bot - top > r.height * .8) return;
+    const off = (top + bot) / 2 - (r.top + r.bottom) / 2;
+    if (Math.abs(off) > 3) out.push('箱の中の文字が真ん中にない（' + (off < 0 ? '上' : '下') + 'に' + Math.abs(off).toFixed(1) + 'px）' + name(e));
+  });
+  // 6. 動き続けるもの
   page.querySelectorAll('*').forEach(e => { const c = getComputedStyle(e); if (c.animationIterationCount.split(',').some(x => x.trim() === 'infinite') && c.animationName !== 'none' && c.animationPlayState !== 'paused' && vis(e)) out.push('ずっと動いている ' + name(e)); });
   return [...new Set(out)].slice(0, 8);
 };
+
+// 中でスクロールする画面（ランキング・継続の記録など）は、下まで少しずつ動かして全部を見る
+async function looksAll(pg, root, body) {
+  const out = [], H = await pg.evaluate(s => { const e = document.querySelector(s); return [e.scrollHeight, e.clientHeight]; }, body);
+  for (let y = 0; y < H[0]; y += Math.max(200, H[1] * 0.7)) {
+    await pg.evaluate(([s, y]) => { document.querySelector(s).scrollTop = y; }, [body, y]); await pg.waitForTimeout(60);
+    out.push(...await pg.evaluate(LOOKS, root));
+  }
+  await pg.evaluate(s => { document.querySelector(s).scrollTop = 0; }, body);
+  return [...new Set(out)];
+}
 
 (async () => {
   const b = await chromium.launch();
@@ -225,7 +259,7 @@ const LOOKS = (root) => {
         for (const sel of ['#rkBody .rk-row', '#rkBody .rk-row.me']) {
           if (!(await q.$(sel))) continue;
           await q.click(sel); await q.waitForTimeout(150);
-          for (const m of await q.evaluate(LOOKS, '#rkv')) bad.push('レベルとランキング（' + w + 'px・' + md + '）：' + m);
+          for (const m of await looksAll(q, '#rkv', '#rkBody')) bad.push('レベルとランキング（' + w + 'px・' + md + '）：' + m);
           if (process.env.SHOT && w === 320 && md === 'total') await q.screenshot({ path: process.env.SHOT.replace('.png', '-lv320.png') });
           await q.click(sel); await q.waitForTimeout(100);
         }
@@ -235,7 +269,7 @@ const LOOKS = (root) => {
       await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(200);
       if (!(await q.evaluate(() => !!document.querySelector('#p-more #stkHome') && !document.querySelector('#p-home #stkHome')))) bad.push('継続の記録：マイページに無い');
       await q.click('#stkHome'); await q.waitForTimeout(400);
-      for (const m of await q.evaluate(LOOKS, '#stk')) bad.push('継続の記録（' + w + 'px）：' + m);
+      for (const m of await looksAll(q, '#stk', '#stkBody')) bad.push('継続の記録（' + w + 'px）：' + m);
       if (!(await q.$('#skDemo1'))) bad.push('継続の記録：見本の生徒に演出のボタンがない');
       else if (w === 390) {
         await q.click('#skDemo1'); await q.waitForTimeout(3200);

@@ -1478,44 +1478,44 @@ const QIN_PREV=k=>MINI[k];
 function qinState(){const ss=subs(),bad=ss.filter(x=>{const v=qinV[x.k];return v!==undefined&&v!=='skip'&&v!==''&&(+v>100)});
   const done=ss.filter(x=>{const v=qinV[x.k];return v==='skip'||(v!==undefined&&v!==''&&+v<=100)});return {ss,bad,done}}
 function qinFoot(){const {ss,bad,done}=qinState(),c=$('#qinCnt'),b=$('#qinNext');if(!c)return;
-  c.innerHTML='<b class="num">'+done.length+' / '+ss.length+'</b>科目';b.disabled=done.length<ss.length||bad.length>0;
-  b.textContent=done.length<ss.length?'あと'+(ss.length-done.length)+'科目':'確かめる'}
+  c.innerHTML='<small>対応済み</small><b class="num">'+done.length+' / '+ss.length+'</b>';b.disabled=done.length<ss.length||bad.length>0;
+  b.textContent=bad.length?'数字を直してください':done.length<ss.length?'あと'+(ss.length-done.length)+'科目':'入力内容を確認'}
 function renderQin(){
-  const ss=subs(),col=s=>'var(--s-'+s.g+')';
+  const ss=subs(),col=s=>'var(--s-'+s.g+')',avgOf=L=>L.length?L.reduce((a,s)=>a+ +qinV[s.k],0)/L.length:NaN,prevAvg=ss.reduce((a,s)=>a+MINI[s.k],0)/Math.max(1,ss.length);
+  const sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d);
+  $('#qinT').textContent=qinStep==='ok'?'入力内容の確認':qinStep==='done'?'':'小テストの結果';
   if(qinStep==='in'){
-    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）の小テスト</b><p>Drokke の結果画面を見ながら、科目ごとの正答率（%）を入れてください。</p></div>'+
+    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）</b><p>Drokke の結果画面に出ている正答率を、そのまま入れてください。</p></div>'+
       '<div class="qlist">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',err=!off&&v!==undefined&&v!==''&&+v>100;
-        return '<div class="qrow'+(off?' off':'')+(err?' err':'')+'" data-row="'+s.k+'" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b><small>'+esc(s.t||'')+'</small>'+
-        '<button type="button" class="qskip" data-qskip="'+s.k+'" aria-pressed="'+off+'">'+(off?'受けた科目にもどす':'受けていない')+'</button></div>'+
-        '<label class="qval"><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" placeholder="0" aria-label="'+esc(s.n)+'の正答率" data-qk="'+s.k+'" value="'+(off||v===undefined?'':esc(v))+'"'+(off?' disabled':'')+'><span>%</span></label>'+
-        (err?'<p class="qerr">0〜100 で入れてください</p>':'')+'</div>'}).join('')+'</div>'+
-      '<p class="qnote">「受けていない」にした科目は、点数の記録にも順位にも入りません。</p>'+
-      '<div class="qfoot"><span class="cnt" id="qinCnt"></span><button class="btn" type="button" id="qinNext" disabled>確かめる</button></div>';
+        return '<div class="qrow'+(off?' off':'')+(err?' err':'')+'" data-row="'+s.k+'" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b><small>'+esc(s.t||'')+'</small></div>'+
+        '<label class="qval">'+(off?'<em>受けていない</em>':'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" placeholder="--" aria-label="'+esc(s.n)+'の正答率" data-qk="'+s.k+'" value="'+(v===undefined?'':esc(v))+'"><span>%</span>')+'</label>'+
+        '<button type="button" class="qskip" data-qskip="'+s.k+'" aria-pressed="'+off+'">'+(off?'受けた':'受けていない')+'</button>'+
+        (err?'<p class="qerr">0〜100 の整数で入れてください</p>':'')+'</div>'}).join('')+'</div>'+
+      '<p class="qnote">「受けていない」にした科目は、記録にも順位にも入りません。</p>'+
+      '<div class="qfoot"><span class="cnt" id="qinCnt"></span><button class="btn" type="button" id="qinNext" disabled>入力内容を確認</button></div>';
     const ins=$$('#qinBody [data-qk]');
     ins.forEach((t,i)=>{
-      t.oninput=()=>{const d=t.value.replace(/[^0-9０-９]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).slice(0,3);if(d!==t.value)t.value=d;qinV[t.dataset.qk]=d;
-        const row=t.closest('.qrow'),err=d!==''&&+d>100;row.classList.toggle('err',err);let e=row.querySelector('.qerr');if(err&&!e){e=document.createElement('p');e.className='qerr';e.textContent='0〜100 で入れてください';row.appendChild(e)}else if(!err&&e)e.remove();qinFoot()};
-      t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=ins.slice(i+1).find(x=>!x.disabled);nx?nx.focus():t.blur()}}});
+      t.oninput=()=>{const d=t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'').slice(0,3);if(d!==t.value)t.value=d;qinV[t.dataset.qk]=d;
+        const row=t.closest('.qrow'),err=d!==''&&+d>100;row.classList.toggle('err',err);let e=row.querySelector('.qerr');if(err&&!e){e=document.createElement('p');e.className='qerr';e.textContent='0〜100 の整数で入れてください';row.appendChild(e)}else if(!err&&e)e.remove();qinFoot()};
+      t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=ins[i+1];nx?nx.focus():t.blur()}}});
     $$('#qinBody [data-qskip]').forEach(b=>b.onclick=()=>{const k=b.dataset.qskip;qinV[k]=qinV[k]==='skip'?'':'skip';const y=$('#qinBody').scrollTop;renderQin();$('#qinBody').scrollTop=y});
     $('#qinNext').onclick=()=>{qinStep='ok';renderQin();$('#qinBody').scrollTop=0};qinFoot();
   }else if(qinStep==='ok'){
-    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=got.length?got.reduce((a,s)=>a+ +qinV[s.k],0)/got.length:NaN;
-    $('#qinBody').innerHTML='<div class="qhd"><b>この内容で送りますか？</b><p>Drokke の画面と、数字が同じかを見てください。</p></div>'+
-      '<div class="qlist qok">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',pv=QIN_PREV(s.k),d=off||!Number.isFinite(pv)?null:+v-pv;
+    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=avgOf(got),d=Math.round((avg-prevAvg)*10)/10;
+    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）の小テスト</b><p>Drokke の画面と、数字が同じか見てください。</p></div>'+
+      '<div class="qlist qok"><div class="qth"><span></span><span>科目</span><span>前回差</span><span>正答率</span></div>'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',pv=MINI[s.k],df=off||!Number.isFinite(pv)?null:+v-pv;
         return '<div class="qrow" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b></div>'+
-          '<span class="df'+(d>0?' up':d<0?' dn':'')+'">'+(d==null?'':(d>0?'+':'')+d)+'</span>'+
-          (off?'<span class="val none">受けていない</span>':'<span class="val num">'+(+v)+'<small>%</small></span>')+'</div>'}).join('')+
-      '<div class="qavg"><span>平均（受けた '+got.length+'科目）</span><b class="num">'+(Number.isFinite(avg)?avg.toFixed(1)+'%':'--')+'</b></div></div>'+
-      '<p class="qnote">左の小さい数字は、前回との差です。</p>'+
+          (off?'<span class="val none" style="grid-column:3/5">受けていない</span>':'<span class="df num'+(df>0?' up':df<0?' dn':'')+'">'+(df==null?'':sg(df))+'</span><span class="val num">'+(+v)+'<small>%</small></span>')+'</div>'}).join('')+
+      '<div class="qavg"><span>平均（受けた '+got.length+'科目）</span><b class="num">'+(Number.isFinite(avg)?avg.toFixed(1)+'%':'--')+'</b><em class="num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</em></div></div>'+
       '<div class="qfoot two"><button class="btn ghost" type="button" id="qinBack">直す</button><button class="btn" type="button" id="qinSend">この内容で送る</button></div>';
     $('#qinBack').onclick=()=>{qinStep='in';renderQin()};
-    $('#qinSend').onclick=()=>{qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;$('#qinGo .tx b').textContent='小テストの正答率（送りました）';$('#qinGo .tx small').textContent='土曜 23:59 までなら直せます'};
+    $('#qinSend').onclick=()=>{qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;const st=$('#qinSt');st.textContent='送信済み・土曜 23:59 まで修正できます';st.classList.add('ok')};
   }else{
-    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=got.reduce((a,s)=>a+ +qinV[s.k],0)/Math.max(1,got.length),pv=ss.reduce((a,s)=>a+MINI[s.k],0)/Math.max(1,ss.length),xp=Math.round(Math.min(200,avg*1.6+Math.max(0,avg-pv)*5));
-    $('#qinBody').innerHTML='<div class="qdone"><span class="cav">'+charSVG('happy')+'</span><h3>送りました</h3><p>おつかれさま。間違えた所は、今週のうちにシンクと見直そう。</p>'+
-      '<div class="big"><div><b class="num">'+avg.toFixed(1)+'<small style="font-size:14px">%</small></b><small>今回の平均（前回より '+(avg-pv>=0?'+':'')+(avg-pv).toFixed(1)+'）</small></div><div class="xp"><b class="num">+'+xp+'</b><small>小テストの XP</small></div></div></div>'+
-      '<p class="qnote" style="text-align:center">まちがえて入れた時は、土曜 23:59 までならここから直せます。</p>'+
-      '<button class="btn" type="button" id="qinEnd" style="flex:none">閉じる</button><button class="btn ghost" type="button" id="qinFix" style="flex:none">入れた数字を直す</button>';
+    const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=avgOf(got),d=Math.round((avg-prevAvg)*10)/10,xp=Math.round(Math.min(200,avg*1.6+Math.max(0,d)*5));
+    $('#qinBody').innerHTML='<div class="qdone"><span class="cav">'+charSVG('happy')+'</span><h3>送信しました</h3><span class="sub">2/14（日）の小テスト</span>'+
+      '<div class="qres"><b class="v num">'+avg.toFixed(1)+'<small>%</small></b><span class="l">今回の平均</span><span class="d num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</span><span class="x num">+'+xp+' XP</span></div></div>'+
+      '<button class="btn" type="button" id="qinEnd" style="flex:none;min-height:52px">記録に戻る</button>'+
+      '<button class="qlink" type="button" id="qinFix">結果を修正する</button><p class="qnote" style="text-align:center;margin-top:-8px">土曜 23:59 まで修正できます。</p>';
     $('#qinFix').onclick=()=>{qinStep='in';renderQin()};$('#qinEnd').onclick=()=>closeQin();
   }
 }

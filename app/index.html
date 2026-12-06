@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-c27872a953.css">
+<link rel="stylesheet" href="p-e8f1ba77bb.css">
 </head>
 <body>
 
@@ -197,7 +197,7 @@
           <p class="mapnote">80%未満の単元は、3日後・1週間後・1か月後にやることリストへ自動で戻ってきます。再テストで80%を超えたら攻略です。</p>
         </div>
         <div id="segMini" style="display:flex;flex-direction:column;gap:16px">
-          <button type="button" class="qcall" id="qinGo"><span class="qd"><small>日</small><b class="num">14</b></span><span class="tx"><b>小テストの正答率を入れる</b><small>2/14（日）の小テスト・Drokke の結果を見ながら</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button type="button" class="qcall" id="qinGo"><span class="qd"><small>日</small><b class="num">14</b></span><span class="tx"><b>小テストの結果を入れる</b><small>2/14（日）の小テスト</small><em id="qinSt">未入力</em></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <section class="card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
               <div><div style="font-size:13px;color:var(--muted);font-weight:500">セット2・2/7（日）</div><div class="num" style="font-size:40px;font-weight:700;color:var(--brand);line-height:1.1" id="miniAvg">--</div><div style="font-size:13px;color:var(--ink2)">選択科目の平均正答率</div></div>
@@ -398,7 +398,7 @@
       <div class="vw-foot" id="vwFoot" hidden></div>
     </section>
     <section class="stk" id="qin" hidden tabindex="-1" aria-label="小テストの正答率">
-      <div class="prhead"><b>小テストの正答率</b><button class="x" type="button" id="qinX" aria-label="閉じる">×</button></div>
+      <div class="prhead"><b id="qinT">小テストの結果</b><button class="x" type="button" id="qinX" aria-label="閉じる">×</button></div>
       <div class="stk-body" id="qinBody"></div>
     </section>
     <section class="stk" id="rkv" hidden tabindex="-1" aria-label="レベルとランキング">
@@ -442,7 +442,7 @@
   </div>
 </div>
 
-<script src="p-f8686af845.js" defer></script>
+<script src="p-dc96ebd63b.js" defer></script>
 <script src="p-ac0982f8b3.js" defer></script>
 </body>
 </html>

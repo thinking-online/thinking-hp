@@ -1357,6 +1357,44 @@ a.btn.ghost{text-decoration:none;display:flex;align-items:center;justify-content
 .rk-pf b{font-size:16px;line-height:1.3;white-space:nowrap}
 .rk-pf small{font-size:12px;color:var(--muted)}
 .rk-note{font-size:12px;color:var(--muted);line-height:1.7;padding:0 4px}
+.rk-seg{grid-template-columns:repeat(3,1fr)}
+.qchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;flex:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchips button{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font:inherit;font-size:13px;font-weight:600}
+.qchips button i{width:8px;height:8px;border-radius:2px;background:var(--qc)}
+.qchips button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.qhead{font-size:12px;color:var(--muted);padding:0 4px;margin-top:-4px}
+/* 表彰台：1位がまん中でいちばん高い。台の色は1位だけ濃い */
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;flex:none;padding-top:8px}
+.pd{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;background:none;border:none;padding:0;font:inherit;color:var(--ink)}
+.pd .lv-em{width:44px;height:44px;border-radius:10px;margin-bottom:4px}.pd .lv-em b{font-size:19px}.pd .lv-em small{font-size:10px}
+.pd.p1 .lv-em{width:56px;height:56px;border-radius:12px;background:#c99a2e;color:#fff}.pd.p1 .lv-em b{font-size:24px}
+.pd .nm{font-size:14px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd.me .nm{color:var(--accent)}
+.pd small{font-size:12px;color:var(--muted)}
+.pd .val{font-size:14px;font-weight:700;margin-top:2px}.pd .val small{font-family:var(--f-ja);font-size:11px;margin-left:1px}
+.pd .blk{width:100%;margin-top:8px;border-radius:8px 8px 0 0;background:var(--sunken);border:1px solid var(--line);border-bottom:none;display:flex;justify-content:center;padding-top:8px;font-family:var(--f-big);font-weight:800;font-size:20px;color:var(--ink2)}
+.pd.p1 .blk{height:76px;background:var(--ink);border-color:var(--ink);color:var(--surface);font-size:26px}
+.pd.p2 .blk{height:52px}.pd.p3 .blk{height:38px}
+.rk-list.after{border-radius:0 0 var(--r-lg) var(--r-lg);margin-top:-12px}
+.rk-row{grid-template-columns:28px 36px minmax(0,1fr) auto}
+.rk-t{width:36px;height:36px;border-radius:8px;background:var(--sunken);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:700;font-size:15px}
+.rk-t small{font-size:9px;font-weight:700;color:var(--muted);margin-bottom:1px}
+.rk-t.hi{background:var(--ink);color:var(--surface)}.rk-t.hi small{color:inherit;opacity:.7}
+.rk-pf{padding-left:92px}
+/* レベルアップ（継続と同じ作りで、色は夜の紺と金） */
+.lvu .stkc-bg{background:radial-gradient(120% 70% at 50% 38%,#2c3a63 0%,#172038 55%,#0c1122 100%);transition:opacity .35s}
+.lvu-ring{position:relative;width:200px;height:200px;display:grid;place-items:center}
+.lvu-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.lvu-ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.lvu-ring .tr{stroke:rgba(255,255,255,.14)}.lvu-ring .ar{stroke:#f2c94c}
+.lvu-n{display:flex;flex-direction:column;align-items:center;position:relative}
+.lvu-n>small{font-size:15px;font-weight:700;color:#f2c94c;letter-spacing:.06em}
+.lvu .stkc-roll{height:96px;margin:0}.lvu .stkc-roll span{height:96px;font-size:92px;line-height:96px}
+.lvu .stkc-roll.on div{transform:translateY(-96px)}
+.lvu-ti{margin-top:20px;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:8px 16px;font-size:14px;text-align:center;opacity:0;transition:opacity .4s .2s}
+.lvu-ti b{color:#f2c94c}
+.lvu-ti.on{opacity:1}
 .nobi{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);flex:none}
 .nobi li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 16px;min-height:48px;border-top:1px solid var(--hair)}
 .nobi li:first-child{border-top:none}

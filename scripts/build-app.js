@@ -102,7 +102,7 @@ rep("$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';", "$('#
 rep('<div class="rpeople">', '<div class="rpeople" hidden>');
 // レベルとランキングはまだ見本だけ（XP の記録ができるまで本番では出さない）
 rep('<button class="lvc" type="button" id="lvCard"', '<button class="lvc" type="button" id="lvCard" hidden');
-rep("const x=gotXp;gotXp=0;", "const x=TP.real?0:gotXp;gotXp=0;");
+rep("function taskXp(on){if(typeof ME==='undefined')return 0;", "function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;");
 
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');

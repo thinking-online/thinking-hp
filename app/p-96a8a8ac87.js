@@ -104,11 +104,11 @@ function grouped(list,emptyMsg){
     return '<section class="group tg'+(c===t.length?' all':'')+'" style="--gc:'+G[1]+'" aria-label="'+G[0]+'"><div class="ghead"><span class="gico">'+G[0][0]+'</span><span class="gt"><b>'+G[0]+'</b>'+(g==='rv'?'<small class="gnote">シンクが追加。達成率の外</small>':'')+'</span><span class="gc num">'+(c===t.length?'完了 ':'')+c+' / '+t.length+'</span><span class="gbar"><i style="width:'+(c/t.length*100)+'%"></i></span></div>'+t.map(taskRow).join('')+'</section>'}).join('');
 }
 let gotXp=0;
-function taskXp(on){if(typeof ME==='undefined')return 0;const w=ME.week[1],per=Math.max(1,Math.round(w[3]/Math.max(1,stats().total)));const d=on?Math.min(per,w[3]-w[2]):-Math.min(per,w[2]);
+function taskXp(on){if(TP.real||typeof ME==='undefined')return 0;const w=ME.week[1],per=Math.max(1,Math.round(w[3]/Math.max(1,stats().total)));const d=on?Math.min(per,w[3]-w[2]):-Math.min(per,w[2]);
   const l0=lvOf(ME.total);w[2]+=d;ME.total+=d;ME.month+=d;renderLv();return on&&d>0?(lvOf(ME.total)>l0?-d:d):0}
-function bindChecks(root){root.querySelectorAll('input[data-key]').forEach(c=>c.onchange=()=>{c.checked?done.add(c.dataset.key):done.delete(c.dataset.key);save();gotXp=taskXp(c.checked);renderAll();if(c.checked)celebrate()})}
+function bindChecks(root){root.querySelectorAll('input[data-key]').forEach(c=>c.onchange=()=>{c.checked?done.add(c.dataset.key):done.delete(c.dataset.key);save();gotXp=taskXp(c.checked);renderAll();if(c.checked){if(gotXp<0&&!skPlaying){const l=lvOf(ME.total)-1;gotXp=0;playLv(l)}else celebrate()}})}
 let toastT;
-function toast(t,m='happy'){$('#toastAv').innerHTML=charSVG(m);const x=TP.real?0:gotXp;gotXp=0;
+function toast(t,m='happy'){$('#toastAv').innerHTML=charSVG(m);const x=gotXp;gotXp=0;
   if(x<0){t='レベルアップ！ Lv'+lvOf(ME.total)+'になった';m='cheer'}
   $('#toastTx').innerHTML=(x?'<b class="txp num">+'+Math.abs(x)+' XP</b>':'')+esc(t);$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),2600)}
 let celeT;function showCele(t,sub){const c=$('#cele');if(!c)return;c.innerHTML='<div class="cele-in"><span class="cf" aria-hidden="true">'+Array.from({length:14},(_,i)=>'<i style="--x:'+(((i*37)%100)-50)+'px;--r:'+((i*53)%360)+'deg;--d:'+(i%5)*.05+'s;--c:'+['#2d5bd2','#f2b84b','#1f8a5b','#e86f8f'][i%4]+'"></i>').join('')+'</span>'+charFull('cheer')+'<b>'+esc(t)+'</b><span>'+esc(sub)+'</span></div>';c.hidden=false;c.classList.remove('on');void c.offsetWidth;c.classList.add('on');clearTimeout(celeT);celeT=setTimeout(()=>{c.hidden=true},2600)}
@@ -1381,7 +1381,7 @@ const lvOf=x=>Math.max(1,Math.floor(Math.sqrt(x/30)));
 const xpAt=l=>30*l*l;
 const titleOf=l=>LV_T.filter(t=>l>=t[0]).pop()[1];
 const nf=n=>Math.round(n).toLocaleString('ja-JP');
-const ME={me:true,pen:store.get('pen','しんかい'),g:'高2',total:4795,month:2140,hours:186.5,boost:58,trophies:3,
+const ME={me:true,pen:store.get('pen','しんかい'),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
   week:[['習慣','Boost 6回',120,140],['やること','平均 74%',252,340],['自習時間','15時間',150,350],['小テスト','平均81%・伸び+2',96,200]]};
 const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
   const P=['よるのとら','まめしば','はるかぜ','ぴの','くじら','そらまめ','ネオ','かもめ','りんご飴','しろくま','たぬき','ゆず胡椒','とうふ','みかん','こはる','ルカ','ひつじ','あんず','カイ','もぐら','ちくわ','ひばり','マロン','つばめ','ほたる','すずめ','らいち','おもち','キリン','なぎ','ぺんぎん','ふくろう','ミント','ことり','ゆきみ','ポテト','うみねこ','とんぼ','あおば'];
@@ -1390,7 +1390,13 @@ const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
     return {pen,g:i===0?'既卒':G[Math.floor(rn()*G.length)],total,month,hours:Math.round(total/52),boost:Math.round(total/150),trophies:i===0?41:Math.floor(rn()*rn()*16)}})})();
 const NOBI=[['ちくわ','+18'],['まめしば','+14'],['ゆず胡椒','+11']];
 const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 4M17 6h2.5a2.5 2.5 0 0 1-2.5 4M12 13v4M8.5 20h7l-1-3h-5z"/></svg>';
-let rkMode='month',rkOpen=-1,penEdit=false;
+let rkMode='month',rkOpen=-1,penEdit=false,rkSubj='eitan';
+/* 小テストの科目別：先週の正答率。同じ科目を受けた人の中での順位 */
+const QT_S=['eitan','eijuku','eibun','gkw','kotan','kobun','nihon'];
+const QT=(()=>{let sd=7;const rn=()=>(sd=sd*16807%2147483647)/2147483647,o={},me=[86,92,78,71,95,64,83];
+  QT_S.forEach((k,j)=>{o[k]={me:me[j],rows:RK.filter(()=>rn()<.5).map(x=>({p:x,v:Math.round(48+rn()*52)}))}});return o})();
+function rkRows(){if(rkMode==='quiz'){const q=QT[rkSubj];return q.rows.concat([{p:ME,v:q.me}]).sort((a,b)=>b.v-a.v)}
+  return RK.concat([ME]).map(x=>({p:x,v:x[rkMode]})).sort((a,b)=>b.v-a.v)}
 function rkAll(){return RK.concat([ME]).slice().sort((a,b)=>b[rkMode]-a[rkMode])}
 function rkPos(mode){return RK.concat([ME]).filter(x=>x[mode]>ME[mode]).length+1}
 function lvHead(){const l=lvOf(ME.total),a=xpAt(l),b=xpAt(l+1);return {l,b,pct:Math.min(100,(ME.total-a)/(b-a)*100)}}
@@ -1401,14 +1407,19 @@ function renderLv(){
     '<span class="rk">今月<b class="num">'+rkPos('month')+'位</b></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
 }
 function renderRk(){
-  const all=rkAll(),i=all.indexOf(ME),me=all[i],up=all[i-1];
-  const row=(x,n)=>{const l=lvOf(x.total),op=rkOpen===n;
-    return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num'+(n<3?' top':'')+'">'+(n+1)+'</span>'+
+  const all=rkRows(),i=all.findIndex(z=>z.p===ME),me=all[i],up=all[i-1],qz=rkMode==='quiz';
+  const val=v=>qz?v+'<small>%</small>':nf(v)+'<small>XP</small>';
+  const row=(z,n)=>{const x=z.p,l=lvOf(x.total),op=rkOpen===n;
+    return '<button class="rk-row'+(x.me?' me':'')+'" type="button" data-pf="'+n+'" aria-expanded="'+op+'"><span class="rk-no num">'+(n+1)+'</span>'+
+      '<span class="rk-t num'+(l>=30?' hi':'')+'"><small>Lv</small>'+l+'</span>'+
       '<span class="rk-nm"><b>'+esc(x.pen)+(x.me?'（あなた）':'')+'</b><small>'+x.g+'・'+esc(titleOf(l))+'</small></span>'+
-      '<span class="rk-lv num'+(l>=30?' hi':'')+'">Lv'+l+'</span><span class="rk-xp num">'+nf(x[rkMode])+'<small>XP</small></span></button>'+
+      '<span class="rk-xp num">'+val(z.v)+'</span></button>'+
       (op?'<div class="rk-pf'+(x.me?' me':'')+'"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>':'')};
-  const top=all.slice(0,10).map(row).join('');
-  const near=i>=10?'<div class="rk-gap" aria-hidden="true">⋯</div>'+all.slice(i-1,i+2).map((x,k)=>row(x,i-1+k)).join(''):'';
+  const pod='<div class="pod">'+[1,0,2].map(n=>{const z=all[n];if(!z)return '<div></div>';const x=z.p,l=lvOf(x.total);
+    return '<button class="pd p'+(n+1)+(x.me?' me':'')+'" type="button" data-pf="'+n+'"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span><span class="nm">'+esc(x.pen)+'</span><small>'+x.g+'</small><span class="val num">'+val(z.v)+'</span><span class="blk num">'+(n+1)+'</span></button>'}).join('')+'</div>';
+  const pf=rkOpen>=0&&rkOpen<3?(()=>{const x=all[rkOpen].p;return '<div class="rk-pf'+(x.me?' me':'')+'" style="padding-left:16px;border-radius:0 0 var(--r-lg) var(--r-lg)"><div><b class="num">'+nf(x.total)+'</b><small>累計XP</small></div><div><b class="num">'+nf(x.hours)+'時間</b><small>自習した時間</small></div><div><b class="num">'+nf(x.boost)+'</b><small>Boost出席</small></div><div><b class="num">'+x.trophies+'</b><small>トロフィー</small></div></div>'})():'';
+  const list=all.slice(3,10).map((z,k)=>row(z,k+3)).join('')+(i>=10?'<div class="rk-gap" aria-hidden="true">⋯</div>'+all.slice(i-1,i+2).map((z,k)=>row(z,i-1+k)).join(''):'');
+  const SN=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
   const {l,b,pct}=lvHead(),wk=ME.week.reduce((n,x)=>n+x[2],0);
   $('#rkBody').innerHTML=
     '<section class="lvd"><div class="lv-top"><span class="lv-em"><small>Lv</small><b class="num">'+l+'</b></span>'+
@@ -1419,14 +1430,18 @@ function renderRk(){
     ME.week.map(x=>'<div class="lv-p"><span>'+x[0]+'</span><span class="bar"><i style="width:'+(x[2]/x[3]*100).toFixed(1)+'%"></i></span><span class="n num"><b>'+x[2]+'</b> / '+x[3]+'</span></div>').join('')+'</div></section>'+
     (penEdit?'<form class="pen" id="penF"><input id="penI" maxlength="10" value="'+esc(ME.pen)+'" aria-label="ペンネーム"><button type="submit">決める</button></form>'
       :'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><button type="button" id="penE">変える</button></div>')+
-    '<div class="seg" role="tablist"><button type="button" role="tab" data-rm="month" class="'+(rkMode==='month'?'on':'')+'" aria-selected="'+(rkMode==='month')+'">今月</button><button type="button" role="tab" data-rm="total" class="'+(rkMode==='total'?'on':'')+'" aria-selected="'+(rkMode==='total')+'">累計</button></div>'+
-    '<section class="rk-me"><div class="v num">'+(i+1)+'<small>位</small></div><p>'+(rkMode==='month'?'今月 <b class="num">'+nf(me.month)+'</b> XP。':'累計 <b class="num">'+nf(me.total)+'</b> XP。')+
-      (up?'あと <b class="num">'+nf(up[rkMode]-me[rkMode]+1)+'</b> XP で '+i+'位'+(rkMode==='month'?'（Boost '+Math.ceil((up[rkMode]-me[rkMode]+1)/20)+'回ぶん）':''):'いちばん上')+'</p></section>'+
-    '<div class="rk-list">'+top+near+'</div>'+
-    '<p class="rk-note">'+(rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
+    '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
+    (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')"><i></i>'+esc(SN[k].n)+'</button>').join('')+'</div>'+
+      '<p class="qhead">2/7（日）の小テスト・受けた人 '+all.length+'人</p>':'')+
+    pod+pf+
+    '<section class="rk-me"><div class="v num">'+(i+1)+'<small>位</small></div><p>'+(qz?esc(SN[rkSubj].n)+'は <b class="num">'+me.v+'</b>%。':rkMode==='month'?'今月 <b class="num">'+nf(me.v)+'</b> XP。':'累計 <b class="num">'+nf(me.v)+'</b> XP。')+
+      (up?'あと <b class="num">'+nf(up.v-me.v+1)+'</b>'+(qz?'%':' XP')+' で '+i+'位'+(rkMode==='month'?'（Boost '+Math.ceil((up.v-me.v+1)/20)+'回ぶん）':''):'いちばん上')+'</p></section>'+
+    (list?'<div class="rk-list">'+list+'</div>':'')+
+    '<p class="rk-note">'+(qz?'先週の小テストの正答率。同じ科目を受けた人の中での順位です。':rkMode==='month'?'毎月1日に0から始まります。':'入塾してからためた XP。下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
     '<div class="sec"><span>先週いちばん伸びた人</span><span class="rest">小テストの平均</span></div>'+
     '<ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num top">'+(k+1)+'</span><span>'+CUP+esc(z[0])+'</span><b class="num">'+z[1]+'</b></li>').join('')+'</ol>';
   $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;renderRk()});
+  $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});
   $$('#rkBody [data-pf]').forEach(b=>b.onclick=()=>{const n=+b.dataset.pf;rkOpen=rkOpen===n?-1:n;renderRk()});
   const pe=$('#penE');if(pe)pe.onclick=()=>{penEdit=true;renderRk();const t=$('#penI');t.focus();t.select()};
   const pfm=$('#penF');if(pfm)pfm.onsubmit=e=>{e.preventDefault();const v=$('#penI').value.trim().slice(0,10);if(v){ME.pen=v;store.set('pen',v);}penEdit=false;renderRk();renderLv()};
@@ -1534,8 +1549,8 @@ async function playStk(demo){
   if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
   await skWait(200);$('#stkGo').classList.add('on');skPlaying=false;
 }
-function skSparks(){
-  if(RM())return;const cv=$('#stkCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+function skSparks(sel){
+  if(RM())return;const cv=$(sel||'#stkCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
   const cx=r.width/2,cy=r.height*.34,P=[],cols=['#f2c94c','#ffffff','#ffe08a','#bcd0ff'];
   for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,sp=2.5+Math.random()*4.5;P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,r:1.5+Math.random()*2.5,c:cols[i%4],rot:Math.random()*6,sq:i%3===0})}
   const s0=performance.now();
@@ -1544,6 +1559,30 @@ function skSparks(){
       if(p.sq){x.save();x.translate(p.x,p.y);x.rotate(p.rot+t*6);x.fillRect(-p.r,-p.r*.5,p.r*2,p.r);x.restore()}else{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}});
     if(t<1.4)requestAnimationFrame(f);else x.clearRect(0,0,r.width,r.height)})(s0);
 }
+/* レベルアップ：輪が満ちる → 数字がひとつ上がる → 火花 → 称号 */
+async function playLv(from){
+  if(skPlaying)return;skPlaying=true;
+  const to=from+1,c=$('#lvU'),arc=$('#lvArc'),a=xpAt(from),b=xpAt(to);
+  c.classList.remove('out');c.hidden=false;ovPush('lvu',()=>lvClose(true));
+  ['#lvBg','#lvRoll','#lvT1','#lvT2','#lvTi','#lvGo'].forEach(q=>$(q).classList.remove('on'));
+  $('#lvFrom').textContent=from;$('#lvTo').textContent=to;
+  const nt=LV_T.find(t=>t[0]===to),nx=LV_T.find(t=>t[0]>to);
+  $('#lvT2').innerHTML='次の Lv'+(to+1)+' まで <span class="num">'+nf(xpAt(to+1)-ME.total)+'</span> XP';
+  $('#lvTi').innerHTML=nt?'新しい称号　<b>'+esc(nt[1])+'</b>':'称号「'+esc(titleOf(to))+'」'+(nx?'・次の称号は Lv'+nx[0]:'');
+  const p1=Math.max(0,Math.min(1,(ME.total-b)/(xpAt(to+1)-b))),off=p=>arc.setAttribute('stroke-dashoffset',578*(1-p));
+  // 前のレベルの残り（直前の状態）から始める
+  const pr=Math.max(0,Math.min(.97,(ME.total-8-a)/(b-a)));off(pr);
+  requestAnimationFrame(()=>$('#lvBg').classList.add('on'));
+  await skWait(300);
+  await skTween(650,t=>off(pr+(1-pr)*skEase(t)));
+  $('#lvRoll').classList.add('on');skSparks('#lvCv');if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  await skWait(320);await skTween(380,t=>off(1-(1-p1)*skEase(t)));
+  $('#lvT1').classList.add('on');$('#lvT2').classList.add('on');await skWait(200);$('#lvTi').classList.add('on');
+  await skWait(300);$('#lvGo').classList.add('on');skPlaying=false;
+}
+function lvClose(fromBack){const c=$('#lvU');if(c.hidden)return;c.classList.add('out');setTimeout(()=>{c.hidden=true;c.classList.remove('out')},RM()?0:300);if(!fromBack)ovPop('lvu')}
+$('#lvGo').onclick=()=>lvClose(false);
+window.thinkingDemo.lv=()=>playLv(lvOf(ME.total));
 function skClose(fromBack){const c=$('#stkC');if(c.hidden)return;c.classList.add('out');setTimeout(()=>{c.hidden=true;c.classList.remove('out')},RM()?0:300);if(!fromBack)ovPop('stkc')}
 $('#stkGo').onclick=()=>skClose(false);
 

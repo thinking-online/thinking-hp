@@ -493,11 +493,9 @@ const mdj=ymd=>{const d=new Date(ymd+'T00:00:00Z');return (d.getUTCMonth()+1)+'/
 const gname=g=>g.university+(g.faculty?' '+g.faculty:'');
 function nextExam(){return goals().filter(g=>g.exam_date&&daysTo(g.exam_date)>=0).sort((a,b)=>a.exam_date<b.exam_date?-1:1)[0]||null}
 function renderRoad(){const el=$('#road');if(!el)return;const G=goals(),nx=nextExam();
-  $('#roadRest').innerHTML=nx?'本番まで <b class="num">'+daysTo(nx.exam_date)+'</b> 日':'';
+  $('#roadRest').innerHTML='';   // 日数は下の一覧に出す（見出しにも出すと、どの志望校の数字か分かりにくい）
   if(!G.length){el.innerHTML='<div class="rd-empty"><p>志望校と試験日を入れると、本番まであと何日かがここに出ます。</p><button class="btn" type="button" id="roadGo">志望校を入れる</button></div>';$('#roadGo').onclick=()=>{go('more');openSub('goal')};return}
-  const dated=G.filter(g=>g.exam_date&&daysTo(g.exam_date)>=0),far=Math.max(30,...dated.map(g=>daysTo(g.exam_date)));
-  const line=dated.length?'<div class="rd-line" aria-hidden="true"><span class="pt now"><i></i>今日</span>'+dated.map(g=>{const x=daysTo(g.exam_date)/far*100;return '<span class="pt'+(x>85?' last':'')+'" style="left:'+x.toFixed(1)+'%"><i></i>'+esc(mdj(g.exam_date).replace(/（.）/,''))+'</span>'}).join('')+'</div>':'';
-  el.innerHTML=line+'<div class="rd-list">'+G.map((g,i)=>{const d=g.exam_date?daysTo(g.exam_date):null;
+  el.innerHTML='<div class="rd-list">'+G.map((g,i)=>{const d=g.exam_date?daysTo(g.exam_date):null;
     return '<div class="rd-row"><div style="min-width:0"><small>第'+(i+1)+'志望</small><b>'+esc(gname(g))+'</b>'+(g.exam_date?'<small>'+esc(mdj(g.exam_date))+'</small>':'')+'</div>'+
       (d!=null&&d>=0?'<div class="dl"><span>あと</span> <strong>'+d+'</strong><span> 日</span></div>':d!=null?'<div class="dl"><span>終わりました</span></div>':'<button type="button" class="nod" data-goalgo>試験日を入れる</button>')+'</div>'}).join('')+'</div>';
   $$('#road [data-goalgo]').forEach(b=>b.onclick=()=>{go('more');openSub('goal')})}

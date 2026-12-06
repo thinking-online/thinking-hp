@@ -13,6 +13,37 @@ const ROOT = path.join(__dirname, '..');
 const DEMO = ['80%はもうクリア', '朝に1個終わらせた日', '古文の達成率', '名詞の穴', '今月4回質問している', '日曜の小テスト、英文法', 'ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'くじら', 'しろくま', 'ちくわ', '既存06', '146人中', '上位21%', '前回から ↑9',
   '連続クリア週', '4週全部クリア', '保護者への連絡', '減らない記録', 'できるようになったこと', '第3回 実力テスト', '補講の案内', 'いま' + '12人'];
 
+/*
+ * 見た目の崩れを探す（画面に見えている所だけ）
+ *   1. 文字と文字が重なっている（例：近い日付の札が重なって「2/162/21」）
+ *   2. 枠（線や背景のある箱）から中身がはみ出している（例：iPhone の日付欄）
+ *   3. ずっと動き続けている（飾りの動きは、止まるものだけにする決まり）
+ */
+const LOOKS = () => {
+  const out = [], vis = e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight * 3) return null; const c = getComputedStyle(e); return c.visibility === 'hidden' || +c.opacity === 0 ? null : r; };
+  const page = document.querySelector('.page.on'); if (!page) return out;
+  const name = e => (e.id ? '#' + e.id : e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : '')) + '「' + (e.textContent || '').trim().slice(0, 14) + '」';
+  // 1. 文字の重なり：文字を直に持つ要素どうし
+  const T = [...page.querySelectorAll('*')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())).map(e => { const rg = document.createRange(); rg.selectNodeContents(e); const own = vis(e); return { e, r: own && own.width > 2 && own.height > 2 && rg.getBoundingClientRect() }; }).filter(x => x.r && x.r.width);   // 読み上げ用の見えない文字（1px）は除く
+  for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+    const a = T[i], b = T[j]; if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+    const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (w > 2 && h > 3) out.push('文字が重なっている ' + name(a.e) + ' と ' + name(b.e));
+  }
+  // 2. 枠からのはみ出し
+  page.querySelectorAll('*').forEach(e => {
+    const r = vis(e); if (!r) return;
+    let c = e.parentElement;
+    while (c && c !== page) { const s = getComputedStyle(c); if (parseFloat(s.borderRightWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') || s.boxShadow !== 'none') break; c = c.parentElement; }
+    if (!c || c === page) return;
+    const s = getComputedStyle(c); if (s.overflowX !== 'visible') return;
+    const cr = c.getBoundingClientRect(); if (r.right > cr.right + 1.5 || r.left < cr.left - 1.5) out.push('枠からはみ出している ' + name(e) + ' が ' + name(c) + ' から');
+  });
+  // 3. 動き続けるもの
+  page.querySelectorAll('*').forEach(e => { const c = getComputedStyle(e); if (c.animationIterationCount.split(',').some(x => x.trim() === 'infinite') && c.animationName !== 'none' && c.animationPlayState !== 'paused' && vis(e)) out.push('ずっと動いている ' + name(e)); });
+  return [...new Set(out)].slice(0, 8);
+};
+
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -27,7 +58,7 @@ const DEMO = ['80%はもうクリア', '朝に1個終わらせた日', '古文�
   await p.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f1', role: 'student', name: '見本 太郎', code: 'T0001', grade: '高3' } } }));
   await p.route('**/.netlify/functions/portal-api', r => r.fulfill({ json: {} }));
   globalThis.AIREQ=[];await p.route(/\/\.netlify\/functions\/ai(\?.*)?$/, r => { if (r.request().method() === 'GET') return r.fulfill({ json: { status: 'done', http: 200, result: { json: { ok: 1 } } } }); const b=JSON.parse(r.request().postData()); AIREQ.push(b); return b.async ? r.fulfill({ status: 202, json: { job: b.job } }) : b.kind==='json' ? r.fulfill({ json: { json: { ok: 1 } } }) : r.fulfill({ contentType: 'text/plain', body: 'おはよ！\n\n今日もいこう' }); });
-  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/buddy_lines?') ? [{ lines: Object.fromEntries(['morning', 'day', 'evening', 'night', 'room', 'done'].map(k => [k, ['夜の分析のひとこと（' + k + '）']])) }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
+  await p.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/people?') ? [{ name: '見本 太郎' }] : r.request().url().includes('/targets?') ? [{ rank: 1, university: '早稲田大学', faculty: '教育学部', exam_date: '2027-02-16' }, { rank: 2, university: '早稲田大学', faculty: '商学部', exam_date: '2027-02-21' }, { rank: 3, university: '東京外国語大学国際社会学部国際社会学科', faculty: '北西ヨーロッパ地域', exam_date: '2027-02-25' }] : r.request().url().includes('/buddy_lines?') ? [{ lines: Object.fromEntries(['morning', 'day', 'evening', 'night', 'room', 'done'].map(k => [k, ['夜の分析のひとこと（' + k + '）']])) }] : r.request().url().includes('/chat_messages?') ? [{ role: 'sink', content: 'きのうは古文単語までいけたね\n\n今日もその調子で', created_at: '2026-12-06T12:01:00Z' }, { role: 'student', content: '古文単語おわった', created_at: '2026-12-06T12:00:00Z' }] : [] }));
   await p.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
   await p.goto('https://thinking-online.com/app/');
   await p.waitForSelector('#tpStage:not([hidden])'); await p.waitForTimeout(500);
@@ -38,6 +69,7 @@ const DEMO = ['80%はもうクリア', '朝に1個終わらせた日', '古文�
     const text = await p.evaluate(() => document.querySelector('.page.on').innerText);
     for (const w of DEMO) if (text.includes(w)) bad.push(tab + '：「' + w + '」');
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(tab + '：横にはみ出している');
+    for (const m of await p.evaluate(LOOKS)) bad.push(tab + '：' + m);
   }
   // シンクのひとこと（毎晩作っておいたもの）がホームの吹き出しに出るか
   await p.click('#tabbar [data-go="home"]'); await p.waitForTimeout(200);

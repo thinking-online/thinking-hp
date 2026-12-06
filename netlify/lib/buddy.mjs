@@ -222,7 +222,7 @@ export async function makeLines(pid, day, A) {
     input_tokens: u.input_tokens || 0, output_tokens: u.output_tokens || 0,
   }) }).catch(e => console.error('buddy log', e.message));
   const text = (msg.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-  return { lines: clean(parseJson(text), A), model: msg.model };
+  return { lines: clean(parseJson(text), A), model: msg.model, raw: text.slice(0, 3000), stop: msg.stop_reason };
 }
 
 /* ---------- 3. 1人分・全員分 ---------- */

@@ -11,7 +11,8 @@
  * - 1人1日の回数に上限（使いすぎ・いたずら防止）。使った量は ai_calls に残す
  * - 会話（kind=chat）は chat_messages に残し、次から「これまでの話」として思い出せるようにする
  * - 生徒本人の本当の記録（志望校・今日のやること・自習室・最近の会話）を、毎回シンクに渡す
- * - 鍵は Netlify の環境変数 ANTHROPIC_API_KEY だけに置く（画面やリポジトリには出さない）
+ * - 鍵：Netlify の環境変数 THINKING_ANTHROPIC_KEY（塾の Claude API の鍵）があれば、それで Anthropic に直接つなぐ（塾の残高から払う）。
+ *   ない時だけ、Netlify が用意する鍵（AI Gateway・Netlify 側の請求）を使う。どちらも画面やリポジトリには出さない
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { verifySession } from '../lib/session.mjs';
@@ -42,7 +43,8 @@ export default async (req) => {
   try { who = verifySession(req.headers.get('authorization')); }
   catch (e) { return Response.json({ error: e.code || 'auth' }, { status: 401 }); }
   if (who.role !== 'student' && who.role !== 'staff') return Response.json({ error: 'not_allowed' }, { status: 403 });
-  if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: 'not_ready' }, { status: 503 });
+  const own = process.env.THINKING_ANTHROPIC_KEY;
+  if (!own && !process.env.ANTHROPIC_API_KEY) return Response.json({ error: 'not_ready' }, { status: 503 });
 
   let b;
   try { b = await req.json(); } catch { return Response.json({ error: 'bad_json' }, { status: 400 }); }
@@ -90,7 +92,8 @@ export default async (req) => {
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
   };
-  const client = new Anthropic();
+  const client = own ? new Anthropic({ apiKey: own, baseURL: 'https://api.anthropic.com' }) : new Anthropic();
+  const route = own ? 'own' : 'gateway';
   const userText = typeof b.messages === 'object' && Array.isArray(b.messages) ? (b.messages[b.messages.length - 1] || {}).content : '';
 
   // JSON がほしい時：まとめて返す
@@ -98,7 +101,7 @@ export default async (req) => {
     try {
       const stream = client.beta.messages.stream(params);
       const msg = await stream.finalMessage();
-      await logCall(who, kind, msg);
+      await logCall(who, kind, msg, route);
       if (msg.stop_reason === 'refusal') return Response.json({ error: 'refusal' }, { status: 422 });
       const text = msg.content.filter(c => c.type === 'text').map(c => c.text).join('');
       const json = parseJson(text);
@@ -116,7 +119,7 @@ export default async (req) => {
         const stream = client.beta.messages.stream(params);
         stream.on('text', d => { all += d; ctrl.enqueue(enc.encode(d)); });
         const msg = await stream.finalMessage();
-        await logCall(who, kind, msg);
+        await logCall(who, kind, msg, route);
         if (msg.stop_reason === 'refusal' && !all) ctrl.enqueue(enc.encode('ごめん、それはうまく答えられない。別の聞き方で聞いてみて'));
         if (kind === 'chat' && who.role === 'student' && userText && all) {
           await db('chat_messages', { method: 'POST', body: JSON.stringify([
@@ -141,10 +144,10 @@ async function countToday(pid, since) {
   return m ? +m[1] : 0;
 }
 
-async function logCall(who, kind, msg) {
+async function logCall(who, kind, msg, route) {
   const u = msg.usage || {};
   await db('ai_calls', { method: 'POST', body: JSON.stringify({
-    person_id: who.pid, kind, model: msg.model, stop_reason: msg.stop_reason,
+    person_id: who.pid, kind, route, model: msg.model, stop_reason: msg.stop_reason,
     input_tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0), output_tokens: u.output_tokens || 0,
   }) }).catch(e => console.error('ai log', e.message));
 }

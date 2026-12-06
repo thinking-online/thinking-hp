@@ -209,7 +209,10 @@ function parseJson(t) {
 
 export async function makeLines(pid, day, A) {
   let { c, route } = client();
-  const params = { model: MODEL, max_tokens: 1500, system: SYSTEM, messages: [{ role: 'user', content: prompt(A, day) }] };
+  // Haiku 5.5 はふだん考えてから答える。考えすぎないよう low にし、答えの形（JSON）は決めておく
+  const schema = { type: 'object', additionalProperties: false, required: SLOTS, properties: Object.fromEntries(SLOTS.map(k => [k, { type: 'array', items: { type: 'string' } }])) };
+  const params = { model: MODEL, max_tokens: 8000, system: SYSTEM, messages: [{ role: 'user', content: prompt(A, day) }],
+    thinking: { type: 'adaptive' }, output_config: { effort: 'low', format: { type: 'json_schema', schema } } };
   let msg;
   try { msg = await c.messages.create(params); }
   catch (e) {
@@ -222,7 +225,7 @@ export async function makeLines(pid, day, A) {
     input_tokens: u.input_tokens || 0, output_tokens: u.output_tokens || 0,
   }) }).catch(e => console.error('buddy log', e.message));
   const text = (msg.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-  return { lines: clean(parseJson(text), A), model: msg.model, raw: text.slice(0, 3000), stop: msg.stop_reason };
+  return { lines: clean(parseJson(text), A), model: msg.model, raw: text.slice(0, 3000), stop: msg.stop_reason, usage: { in: u.input_tokens, out: u.output_tokens } };
 }
 
 /* ---------- 3. 1人分・全員分 ---------- */

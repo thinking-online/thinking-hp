@@ -89,6 +89,12 @@ a{text-underline-offset:.25em}
 .tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--hair);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
 .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--muted);padding:4px 0;position:relative}
 .tabbar button{white-space:nowrap}
+/* 自習室だけ使う人：タブは「自習室・マイページ」の2つ */
+.roomonly .tabbar{grid-template-columns:repeat(2,1fr)}
+.roomonly .tabbar [data-go="home"],.roomonly .tabbar [data-go="todo"],.roomonly .tabbar [data-go="test"],.roomonly .tabbar [data-go="ask"],
+.roomonly #roomTodo,.roomonly #lvCard,.roomonly #recEmpty,.roomonly #recDemo,.roomonly .mylinks,.roomonly .ro-hide,.roomonly #moreMain>.group,
+.roomonly .legacy .grid>div:first-child{display:none!important}
+.roomonly .legacy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:360px){.tabbar button{font-size:11px;letter-spacing:-.02em}.tabbar button,.tabbar button.on{margin:0}}
 .tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--ink);font-weight:700}
@@ -905,7 +911,7 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .wb.fut .wt{background:var(--hair)}
 .wd{font-size:12px;color:var(--muted)}
 .cal span.l1{background:color-mix(in srgb,var(--good) 30%,var(--surface));color:var(--ink)}
-.cal span.l2{background:color-mix(in srgb,var(--good) 60%,var(--surface));color:#fff}
+.cal span.l2{background:color-mix(in srgb,var(--good) 60%,var(--surface));color:var(--ink);font-weight:700}
 .cal span.l3{background:var(--good);color:#fff;font-weight:700}
 .calleg{display:flex;gap:12px;justify-content:flex-end;font-size:12px;color:var(--muted);margin-top:8px}
 .calleg span{display:inline-flex;align-items:center;gap:4px}
@@ -3309,7 +3315,7 @@ function renderMore(){
     /* 自習室：今日の分も、入った・抜けたらすぐ増える（自習室の記録を読み直すたびに書きかえる） */
     const L=TP.legRoom?TP.legRoom():{min:g.roomH*60,days:g.roomDays},m=L.min;
     {const h=Math.floor(m/60),r=m%60;$('#lgRoom').innerHTML=(h?h+'<i>時間</i>':'')+(h<100&&(r||!h)?r+'<i>分</i>':'');}$('#lgDays').textContent=L.days;
-    const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間と日数は、Zoomの記録が始まった 12/7 から数えています。'}}
+    const nt=$('#lgNote');if(nt)nt.textContent=TP.member==='room'?(TP.until?'自習室は '+mdj(TP.until)+' まで使えます。':'')+'自習室の時間と日数は、使い始めた日から数えています。':'ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間と日数は、Zoomの記録が始まった 12/7 から数えています。'}}
   else $('#lgTasks').textContent=473+done.size;
   {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }
@@ -4393,6 +4399,17 @@ $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');
   else{scrollMem[tapPrev.p]=tapPrev.y;if(scrollMem[p]!=null)sc.scrollTop=scrollMem[p]}
   curPage=p;tapPrev=null});
 const _go=go;go=function(p){_go(p);curPage=p};
+/* ===== 自習室だけ使う人（招待リンクから登録・ほかのプランの人など）：自習室とマイページだけ =====
+   やること・テスト・聞く・レベルや継続の記録・設定は出さない。開いたら自習室から */
+function roomOnly(){
+  if(!document.documentElement.classList.contains('nav2'))nav2();
+  document.documentElement.classList.add('roomonly');
+  $$('.askbtn').forEach(x=>{x.hidden=true});
+  $$('#p-more .sec').forEach(x=>{if(x.textContent.trim()==='続けた記録')x.classList.add('ro-hide')});
+  const _g=go;go=function(p){_g(p==='room'||p==='more'?p:'room')};
+  go('room');
+}
+if(window.TP&&TP.real&&TP.member==='room')roomOnly();
 function resetTab(p){if(p==='ask'){fromNote=false;goTab('q');stage('In');tenStage('In')}if(p==='more'||p==='test'){$('#scr').scrollTop=0}if(p==='todo'){todoDay=TODAY;renderTodo()}}
 
 /* 2) スマホの「戻る」：開いている画面（チャット・振り返り・印刷・解説）を閉じる。アプリごと閉じない */

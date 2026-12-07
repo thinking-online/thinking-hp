@@ -75,6 +75,12 @@ a{text-underline-offset:.25em}
 .tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--hair);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
 .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--muted);padding:4px 0;position:relative}
 .tabbar button{white-space:nowrap}
+/* 自習室だけ使う人：タブは「自習室・マイページ」の2つ */
+.roomonly .tabbar{grid-template-columns:repeat(2,1fr)}
+.roomonly .tabbar [data-go="home"],.roomonly .tabbar [data-go="todo"],.roomonly .tabbar [data-go="test"],.roomonly .tabbar [data-go="ask"],
+.roomonly #roomTodo,.roomonly #lvCard,.roomonly #recEmpty,.roomonly #recDemo,.roomonly .mylinks,.roomonly .ro-hide,.roomonly #moreMain>.group,
+.roomonly .legacy .grid>div:first-child{display:none!important}
+.roomonly .legacy .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:360px){.tabbar button{font-size:11px;letter-spacing:-.02em}.tabbar button,.tabbar button.on{margin:0}}
 .tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--ink);font-weight:700}
@@ -891,7 +897,7 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .wb.fut .wt{background:var(--hair)}
 .wd{font-size:12px;color:var(--muted)}
 .cal span.l1{background:color-mix(in srgb,var(--good) 30%,var(--surface));color:var(--ink)}
-.cal span.l2{background:color-mix(in srgb,var(--good) 60%,var(--surface));color:#fff}
+.cal span.l2{background:color-mix(in srgb,var(--good) 60%,var(--surface));color:var(--ink);font-weight:700}
 .cal span.l3{background:var(--good);color:#fff;font-weight:700}
 .calleg{display:flex;gap:12px;justify-content:flex-end;font-size:12px;color:var(--muted);margin-top:8px}
 .calleg span{display:inline-flex;align-items:center;gap:4px}

@@ -753,7 +753,7 @@ function renderMore(){
     /* 自習室：今日の分も、入った・抜けたらすぐ増える（自習室の記録を読み直すたびに書きかえる） */
     const L=TP.legRoom?TP.legRoom():{min:g.roomH*60,days:g.roomDays},m=L.min;
     {const h=Math.floor(m/60),r=m%60;$('#lgRoom').innerHTML=(h?h+'<i>時間</i>':'')+(h<100&&(r||!h)?r+'<i>分</i>':'');}$('#lgDays').textContent=L.days;
-    const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間と日数は、Zoomの記録が始まった 12/7 から数えています。'}}
+    const nt=$('#lgNote');if(nt)nt.textContent=TP.member==='room'?(TP.until?'自習室は '+mdj(TP.until)+' まで使えます。':'')+'自習室の時間と日数は、使い始めた日から数えています。':'ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間と日数は、Zoomの記録が始まった 12/7 から数えています。'}}
   else $('#lgTasks').textContent=473+done.size;
   {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }
@@ -1837,6 +1837,17 @@ $('#tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');
   else{scrollMem[tapPrev.p]=tapPrev.y;if(scrollMem[p]!=null)sc.scrollTop=scrollMem[p]}
   curPage=p;tapPrev=null});
 const _go=go;go=function(p){_go(p);curPage=p};
+/* ===== 自習室だけ使う人（招待リンクから登録・ほかのプランの人など）：自習室とマイページだけ =====
+   やること・テスト・聞く・レベルや継続の記録・設定は出さない。開いたら自習室から */
+function roomOnly(){
+  if(!document.documentElement.classList.contains('nav2'))nav2();
+  document.documentElement.classList.add('roomonly');
+  $$('.askbtn').forEach(x=>{x.hidden=true});
+  $$('#p-more .sec').forEach(x=>{if(x.textContent.trim()==='続けた記録')x.classList.add('ro-hide')});
+  const _g=go;go=function(p){_g(p==='room'||p==='more'?p:'room')};
+  go('room');
+}
+if(window.TP&&TP.real&&TP.member==='room')roomOnly();
 function resetTab(p){if(p==='ask'){fromNote=false;goTab('q');stage('In');tenStage('In')}if(p==='more'||p==='test'){$('#scr').scrollTop=0}if(p==='todo'){todoDay=TODAY;renderTodo()}}
 
 /* 2) スマホの「戻る」：開いている画面（チャット・振り返り・印刷・解説）を閉じる。アプリごと閉じない */

@@ -43,15 +43,17 @@ export class AuthError extends Error {
  * 先生と保護者を兼ねる人はいない前提。people.kind がそのまま役割になる。
  */
 export async function whoIs(lineUserId) {
-  const rows = await db('people?select=id,kind,name,students!students_person_id_fkey(code,grade,status),staff(role)&line_user_id=eq.' + encodeURIComponent(lineUserId));
+  const rows = await db('people?select=id,kind,name,students!students_person_id_fkey(code,grade,status,membership,room_until),staff(role)&line_user_id=eq.' + encodeURIComponent(lineUserId));
   const p = rows && rows[0];
   if (!p) return null;
   const st = Array.isArray(p.students) ? p.students[0] : p.students;
   if (p.kind === 'student' && (!st || st.status === 'left')) return { pid: p.id, role: 'none', name: p.name, reason: st ? 'left' : 'no_student' };
+  // 自習室だけの人：使える最後の日（日本時間）を過ぎたら入れない
+  if (p.kind === 'student' && st.room_until && st.room_until < new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) return { pid: p.id, role: 'none', name: p.name, reason: 'expired' };
   const sf = Array.isArray(p.staff) ? p.staff[0] : p.staff;
   if (p.kind === 'staff' && !sf) return { pid: p.id, role: 'none', name: p.name, reason: 'no_staff' };
   // ro … 見るだけのスタッフ（生徒の画面は見られるが、書きかえはできない）
-  return { pid: p.id, role: p.kind, name: p.name, code: st ? st.code : null, grade: st ? st.grade : null, status: st ? st.status : null, ro: p.kind === 'staff' && sf.role === 'viewer' };
+  return { pid: p.id, role: p.kind, name: p.name, code: st ? st.code : null, grade: st ? st.grade : null, status: st ? st.status : null, member: st ? st.membership : null, until: st ? st.room_until : null, ro: p.kind === 'staff' && sf.role === 'viewer' };
 }
 
 /** まだ登録のない人が開いた記録を残す（失敗してもログインの返事は止めない） */

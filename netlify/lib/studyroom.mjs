@@ -33,14 +33,15 @@ export async function handleEvent(ev) {
 const DEFAULTS = { enabled: false, topic: 'THINKING 自習室', start_time: '06:00', rollover_days: 7 };
 export const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
 
-export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.now(), force = false } = {}) {
+export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.now(), force = false, syncOnly = false } = {}) {
   const cfg = { ...DEFAULTS, ...(await setting('zoom', {})) };
   if (!cfg.enabled && !force) return { skipped: 'off' };
   const deadline = Date.now() + budgetMs, left = () => deadline - Date.now() > 0;
   const log = { finalized: [], retired: [], created: null, added: 0, removed: 0, failed: [], unfinished: false };
 
   // 1. レポートで確定（終わってから30分以上たった回。レポートができるまで少しかかる）
-  const ended = await db('room_meetings?select=meeting_uuid,tries&finalized_at=is.null&ended_at=lt.' +
+  //    syncOnly … 招待から登録した直後など、4（登録をそろえる）だけ急いでやる時
+  const ended = syncOnly ? [] : await db('room_meetings?select=meeting_uuid,tries&finalized_at=is.null&ended_at=lt.' +
     encodeURIComponent(new Date(now - 30 * 60e3).toISOString()) + '&tries=lt.24&order=ended_at&limit=5');
   for (const m of ended) {
     if (!left()) { log.unfinished = true; break; }
@@ -56,7 +57,7 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
 
   // 2. 最終日が過ぎた会議を片づける（生徒のリンクも消える。出入りの記録は残る）
   let rooms = await db('zoom_rooms?select=meeting_id,first_day,last_day&active=is.true&order=first_day');
-  for (const r of rooms.filter(r => r.last_day < today)) {
+  for (const r of syncOnly ? [] : rooms.filter(r => r.last_day < today)) {
     try { await Z.deleteRoom(r.meeting_id); } catch (e) { if (e.status !== 404 && !(e.body && e.body.code === 3001)) { log.failed.push({ step: 'retire', error: e.message }); continue; } }
     await db('zoom_links?meeting_id=eq.' + r.meeting_id, { method: 'DELETE' });
     await db('zoom_rooms?meeting_id=eq.' + r.meeting_id, { method: 'PATCH', body: JSON.stringify({ active: false }) });
@@ -66,7 +67,7 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
 
   // 3. 次の会議を前もって作る
   const latest = rooms[rooms.length - 1];
-  if (!latest || Z.needsRollover({ lastDay: latest.last_day }, today, cfg.rollover_days)) {
+  if (!syncOnly && (!latest || Z.needsRollover({ lastDay: latest.last_day }, today, cfg.rollover_days))) {
     const startDate = latest ? addDays(latest.last_day, 1) : today;
     const room = await Z.createStudyRoom({ topic: cfg.topic, startDate, startTime: cfg.start_time });
     await db('zoom_rooms', { method: 'POST', body: JSON.stringify({ meeting_id: room.meetingId, topic: room.topic, first_day: room.firstDay, last_day: room.lastDay }) });
@@ -76,7 +77,9 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
 
   // 4. 登録をそろえる
   //    zoom.only に番号の並び（例 ["T0001"]）があれば、その生徒だけ登録する（切り替え前の試し用）
-  let students = await db('students?select=person_id,code,people!students_person_id_fkey(name)&status=eq.enrolled&order=code');
+  //    自習室だけの人は、使える最後の日（room_until）を過ぎたら外す
+  let students = (await db('students?select=person_id,code,room_until,people!students_person_id_fkey(name)&status=eq.enrolled&order=code'))
+    .filter(s => !s.room_until || s.room_until >= today);
   if (Array.isArray(cfg.only)) students = students.filter(s => cfg.only.includes(s.code));
   const enrolled = new Map(students.map(s => [s.person_id, s]));
   for (const room of rooms) {

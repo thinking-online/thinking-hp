@@ -70,7 +70,7 @@
   function login() { return liffInit()
     .then(function () {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-      return invite().then(function (stop) { if (!stop) return signIn(); });
+      return invite().then(function (stop) { return stop || join(); }).then(function (stop) { if (!stop) return signIn(); });
     }); }
 
   /* スタッフの招待リンク（?invite=…）：開いた人の LINE をスタッフとして登録してから、ふつうに入る */
@@ -84,6 +84,22 @@
         var msg = { used: 'この招待リンクは、すでに使われています。', expired: 'この招待リンクは、期限が切れています。', taken: 'このLINEは、生徒・保護者として登録されているため、スタッフにはできません。', bad: 'この招待リンクは使えません。' }[d.status];
         if (!msg) return showRetry(), true;
         show(mark('info') + '<h1>スタッフの登録ができませんでした</h1><p>' + msg + '</p><p class="gnote">お手数ですが、塾長に新しい招待リンクをお願いしてください。</p>');
+        return true;
+      });
+  }
+
+  /* 自習室の招待リンク（?join=…）：開いた人の LINE を「自習室だけ使う人」として登録してから、ふつうに入る */
+  function join() {
+    var t = (location.search.match(/[?&]join=([A-Za-z0-9_-]+)/) || [])[1];
+    if (!t) return Promise.resolve(false);
+    show(mark('info') + '<h1>登録しています…</h1><p>そのまま少しお待ちください。</p>');
+    return fetch('/.netlify/functions/member-invite', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken(), join: t }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === 'ok') { try { history.replaceState(null, '', location.pathname); } catch (e) {} return false; }
+        var msg = { used: 'この招待リンクは、すでに使われています。', expired: 'この招待リンクは、期限が切れています。', taken: 'このLINEは、すでに登録されています。いつものメニューから開いてください。', bad: 'この招待リンクは使えません。' }[d.status];
+        if (!msg) return showRetry(), true;
+        show(mark('info') + '<h1>登録ができませんでした</h1><p>' + msg + '</p><p class="gnote">お手数ですが、THINKINGに新しい招待リンクをお願いしてください。</p>');
         return true;
       });
   }
@@ -479,7 +495,7 @@
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
         sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
-        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url,beta,subjects&person_id=eq.' + view).catch(function () { return []; }),
+        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url,beta,subjects,membership,room_until&person_id=eq.' + view).catch(function () { return []; }),
         sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; }),
         sb('features?select=key,stage').catch(function () { return []; })
       ]).then(function (r) {
@@ -489,6 +505,10 @@
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
+        // 自習室だけ使う人（招待リンクから登録）：ポータルは自習室とマイページだけ
+        var st6 = (r[6] && r[6][0]) || {};
+        window.TP.member = st6.membership || (p.role === 'student' && p.member) || 'full';
+        window.TP.until = st6.room_until || null;
         // 機能のスイッチ：all は全員、beta は最新版を先に見る見本の生徒（見本 太郎）だけ
         window.TP.beta = !!(r[6] && r[6][0] && r[6][0].beta);
         window.TP.ft = {}; (r[8] || []).forEach(function (f) { window.TP.ft[f.key] = f.stage; });
@@ -587,7 +607,8 @@
   /* 見本で決め打ちになっている文字を、今日の日付に直す */
   function legacy(view, st) {
     var sub = document.querySelector('#p-more .top .sub');
-    if (sub) sub.textContent = [window.TP.given, st && st.grade, st && st.track && st.track !== '未定' ? st.track : ''].filter(Boolean).join('・');
+    if (sub) sub.textContent = window.TP.member === 'room' ? [window.TP.given, '自習室'].filter(Boolean).join('・')
+      : [window.TP.given, st && st.grade !== '未設定' && st.grade, st && st.track && st.track !== '未定' ? st.track : ''].filter(Boolean).join('・');
     var from = st && (st.start_date || (st.enrolled_at && jst(st.enrolled_at)));
     Promise.all([
       fetch(SB_URL + '/rest/v1/tasks?select=id&mine=is.false&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })
@@ -626,7 +647,7 @@
         return { min: Math.round(bMin + (T.closedMin || 0) + live), days: Object.keys(bDays).length + (T.todayRoom && T.todayRoom.length ? 1 : 0) };
       };
       window.TP.legacy = { days: from ? Math.max(1, Math.round((Date.parse(jst()) - Date.parse(from)) / 86400e3) + 1) : 0, tasks: r[0], roomH: Math.round(min / 60), roomDays: Object.keys(days).length };
-      if (window.__TP_REFRESH) window.__TP_REFRESH(); else { var k = $('#lgK'); if (k) { k.textContent = 'THINKINGでの記録' + (window.TP.legacy.days ? '・' + window.TP.legacy.days + '日目' : ''); $('#lgTasks').textContent = r[0]; $('#lgRoom').textContent = window.TP.legacy.roomH + 'h'; $('#lgDays').textContent = window.TP.legacy.roomDays; } }
+      if (window.__TP_REFRESH) window.__TP_REFRESH(); else { var k = $('#lgK'); if (k) { k.textContent = 'THINKINGでの記録' + (window.TP.legacy.days ? '・' + window.TP.legacy.days + '日目' : ''); $('#lgTasks').textContent = r[0]; $('#lgRoom').textContent = window.TP.legacy.roomH + '時間'; $('#lgDays').textContent = window.TP.legacy.roomDays; } }
     });
   }
 

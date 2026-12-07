@@ -446,6 +446,35 @@ async function looksAll(pg, root, body) {
     await q.close();
   }
 
+  // 自習室だけ使う人（招待リンクから登録）：タブは自習室とマイページだけ。開くと自習室から
+  {
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+    q.on('pageerror', e => errs.push('自習室のみ：' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
+    await q.clock.setFixedTime(new Date('2026-12-08T19:00:00+09:00'));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-08T20:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f3', role: 'student', name: '野村 葵', code: 'T1050', grade: '未設定', member: 'room', until: '2027-03-31' } } }));
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
+      r.fulfill({ json: u.includes('/features?') ? [{ key: 'nav2', stage: 'all' }] : u.includes('/people?') ? [{ name: '野村 葵' }] : u.includes('/students?') ? [{ grade: '未設定', pen_name: null, membership: 'room', room_until: '2027-03-31', enrolled_at: '2026-12-07T03:00:00Z' }] : u.includes('/rpc/my_study_room') ? [{ join_url: 'https://example.com/zoom-room' }] : u.includes('/room_sessions?') ? [{ joined_at: '2026-12-08T01:00:00Z', left_at: '2026-12-08T02:35:00Z', source: 'report' }] : [] }); });
+    await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
+    await q.goto('https://thinking-online.com/app/'); await q.waitForTimeout(1500);
+    const st = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabbar button')].filter(b => b.offsetParent).map(b => b.innerText.trim()), page: (document.querySelector('.page.on') || {}).id }));
+    if (st.tabs.join() !== '自習室,マイページ' || st.page !== 'p-room') bad.push('自習室のみ：タブか最初の画面が違う ' + JSON.stringify(st));
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await looksAll(q, '#p-room', '#scr')) bad.push('自習室のみ 自習室（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ro-room.png') });
+    await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(400);
+    const mp = await q.evaluate(() => [...document.querySelectorAll('#p-more .legacy, #p-more .group, #lvCard')].filter(e => e.offsetParent).map(e => e.className).join('|') + ' / ' + document.querySelector('#lgNote').innerText);
+    if (mp !== 'legacy / 自習室は 3/31（水） まで使えます。自習室の時間と日数は、使い始めた日から数えています。') bad.push('自習室のみ：マイページが違う ' + mp);
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await looksAll(q, '#p-more', '#scr')) bad.push('自習室のみ マイページ（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ro-more.png') });
+    await q.close();
+  }
   // 先生用の管理画面（PC・別ページ）：見本のデータで6つの画面と生徒の詳細を開き、見た目を調べる
   {
     const NM = ['青木 葵', '石田 蓮', '上野 結衣', '江藤 湊', '大西 陽菜', '加藤 悠真', '木村 さくら', '久保 大和', '小林 美咲', '佐藤 颯太', '鈴木 心春', '高橋 陸'];
@@ -456,8 +485,14 @@ async function looksAll(pg, root, body) {
       students: NM.map((n, i) => ({ id: id(i), code: 'T' + (1001 + i), name: n, kana: null, grade: i % 4 ? '高3' : '高2', track: i % 3 ? '文系' : '理系', status: 'enrolled', course: '通常', subjects: SUB.slice(0, 4 + i % 5), pen: 'ペン' + i, beta: false, start: '2026-04-01', enrolled: '2026-04-01', end: null, plan: null, pay: null, sheet: 'https://docs.google.com/spreadsheets/d/x', line: i % 5 > 0, targets: [{ u: '早稲田大学', f: '教育学部', d: '2027-02-16' }], last_room: i % 4 ? '2026-12-07T01:00:00Z' : null, last_quiz: i % 6 ? '2026-12-06' : '2026-11-22' })),
       quiz: NM.flatMap((n, i) => ['2026-11-22', '2026-11-29', '2026-12-06'].flatMap((d, k) => (i % 6 === 0 && k) ? [] : SUB.slice(0, 4 + i % 5).map((s, j) => [id(i), d, s, (31 * i + 17 * j + 23 * k) % 71 + 30, 'legacy']))),
       room: [[id(1), '2026-12-07T00:10:00Z', '2026-12-07T01:40:00Z', '石田'], [id(2), '2026-12-07T02:00:00Z', null, 'うえの'], [id(5), '2026-12-07T01:30:00Z', '2026-12-07T04:05:00Z', '加藤'], [null, '2026-12-07T00:00:00Z', '2026-12-07T00:05:00Z', 'THINKINGコーチ'], [null, '2026-12-07T03:00:00Z', null, 'iPhone']],
-      tasks: NM.map((n, i) => [id(i), '2026-12-07', 9, (i * 3) % 10])
+      tasks: NM.map((n, i) => [id(i), '2026-12-07', 9, (i * 3) % 10]),
+      manager: true,
+      invites: [{ token: 'tok0000000000000000000a', name: '森 ひかり', grade: '高2', memo: '映像プラン', until: '2027-03-31', created: '2026-12-06T03:00:00Z', expires: '2026-12-20T03:00:00Z' }]
     };
+    // 自習室だけ使う人（招待リンクから登録）：1人は期限が近い、1人は無期限
+    AD.students.push({ id: id(50), code: 'T1050', name: '野村 葵', grade: '未設定', status: 'enrolled', member: 'room', until: '2026-12-10', memo: '映像プランの人。12月だけ特別にOK', line: true, enrolled: '2026-12-01T03:00:00Z', last_room: '2026-12-07T02:00:00Z', targets: [] },
+      { id: id(51), code: 'T1051', name: '原 悠', grade: '高1', status: 'enrolled', member: 'room', until: null, memo: null, line: true, enrolled: '2026-12-02T03:00:00Z', last_room: null, targets: [] });
+    AD.room.push([id(50), '2026-12-07T03:10:00Z', null, '野村']);
     const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
     q.on('pageerror', e => errs.push('管理画面：' + e.message));
     await q.clock.setFixedTime(new Date('2026-12-07T14:00:00+09:00'));
@@ -468,7 +503,7 @@ async function looksAll(pg, root, body) {
     });
     await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T15:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', name: '見本 先生' } } }));
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/rpc/admin_overview') ? AD : {} }));
+    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/admin/'); await q.waitForTimeout(800);
     const t0 = await q.evaluate(() => document.body.innerText);
@@ -481,6 +516,39 @@ async function looksAll(pg, root, body) {
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png') });
     }
     await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(250);
+    // 生徒：自習室のみ・招待中の切りかえ、招待を作る、自習室のみの人の詳細
+    const t1 = await q.evaluate(() => document.querySelector('#v-today').innerText);
+    if (!t1.includes('自習室の期限 12/10（あと3日）')) bad.push('管理画面：自習室の期限が近い人が「気にかけたい」に出ていない');
+    for (const k of ['room', 'inv']) {
+      await q.click('#v-students [data-k="' + k + '"]'); await q.waitForTimeout(200);
+      const tx = await q.evaluate(() => document.querySelector('#v-students').innerText);
+      if (k === 'room' && (!tx.includes('野村 葵') || !tx.includes('12/10まで・あと3日') || !tx.includes('無期限'))) bad.push('管理画面：自習室のみの一覧が違う ' + tx.slice(0, 200).replace(/\n/g, ' '));
+      if (k === 'inv' && !tx.includes('森 ひかり')) bad.push('管理画面：招待中の一覧が違う');
+      for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 生徒・' + k + '（' + vw + 'px）：' + m); }
+      await q.setViewportSize({ width: 1440, height: 900 });
+    }
+    await q.click('#invNew'); await q.waitForTimeout(200);
+    for (const vw of [1440, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 招待（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 1440, height: 900 });
+    await q.click('#invGo'); await q.waitForTimeout(100);
+    if (!(await q.evaluate(() => document.querySelector('#invMsg').innerText)).includes('名前を入れて')) bad.push('管理画面：名前なしで招待を作れてしまう');
+    await q.fill('#invName', '小川 りん'); await q.selectOption('#invGrade', '高2'); await q.fill('#invMemo', '特別に'); await q.fill('#invUntil', '2027-03-31');
+    await q.click('#invGo'); await q.waitForTimeout(300);
+    const iu = await q.evaluate(() => (document.querySelector('#invUrl') || {}).value);
+    if (!INV || INV.p_name !== '小川 りん' || INV.p_until !== '2027-03-31' || iu !== 'https://thinking-online.com/app/?join=tok1111111111111111111b') bad.push('管理画面：招待リンクの作成が違う ' + JSON.stringify(INV) + ' ' + iu);
+    for (const vw of [1440, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 招待リンク（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 1440, height: 900 });
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-inv.png') });
+    await q.click('#dwX'); await q.waitForTimeout(150);
+    await q.click('#v-students [data-k="room"]'); await q.waitForTimeout(200);
+    await q.click('#v-students tr[data-sid]'); await q.waitForTimeout(250);
+    const mb = await q.evaluate(() => document.querySelector('#dwp').innerText);
+    if (!mb.includes('自習室の利用') || !mb.includes('利用を止める')) bad.push('管理画面：自習室のみの人の詳細が違う');
+    for (const vw of [1440, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 自習室のみの詳細（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 1440, height: 900 });
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-mb.png') });
+    await q.click('#dwX'); await q.waitForTimeout(150);
+    await q.click('#v-students [data-k="full"]'); await q.waitForTimeout(200);
     const row = await q.$('tr[data-sid]:visible'); if (!row) bad.push('管理画面：生徒の行がない'); else { await row.click(); await q.waitForTimeout(300); if (await q.evaluate(() => document.querySelector('#dw').hidden)) bad.push('管理画面：生徒の詳細が開かない'); else for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 生徒の詳細：' + m); }
     await q.close();
   }

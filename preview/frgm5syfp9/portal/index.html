@@ -877,6 +877,18 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .btn.rgo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
 .rtodo{border:none;background:var(--sunken);border-radius:8px;padding:12px;width:100%;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px}
 .rrule{font-size:12px;color:var(--muted);line-height:1.6}
+/* 今日の入室の記録（開くと、入った・抜けた時刻の一覧） */
+.rlogbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--sunken);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.rlogbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.rlogbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.rlogx{width:100%;text-align:left;border-top:1px solid var(--hair);padding-top:8px}
+.rlogx .lr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--hair);font-size:14px}
+.rlogx .lr span{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rlogx .lr b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rlogx .lr em{font-style:normal;font-weight:700;color:var(--good)}
+.rlogx .lt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 2px;font-size:14px;font-weight:700}
+.rlogx .lt b{white-space:nowrap}
+.rlogx p{margin:6px 2px 0;font-size:12px;line-height:1.6;color:var(--ink2)}
 .wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
 .wb{display:flex;flex-direction:column;align-items:center;gap:4px}
 .wv{font-size:11px;color:var(--ink2);min-height:16px;font-weight:600}
@@ -2152,6 +2164,8 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <div class="rpeople"><span class="faces" id="faces"></span><span class="ptx" id="presTx"><span class="pn"><b class="num" id="presN">12</b>人が自習中</span><small id="presWho">そうた・みお も来てる</small></span></div>
           <button class="btn rgo" id="roomBtn" type="button"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><span id="roomBtnT">自習室に入る</span></button>
           <button class="btn ghost" id="roomLeave" type="button" hidden>（デモ）Zoomを退出した</button>
+          <button class="rlogbtn" id="roomLogBtn" type="button" aria-expanded="false" aria-controls="roomLogBox"><span>今日の入室の記録</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+          <div class="rlogx" id="roomLogBox" hidden></div>
           <button class="rtodo" id="roomTodo" type="button" data-go="home" hidden></button>
           <p class="rrule">21:00までに入って、22:00より後に出ると、その日の自習として記録されます。</p>
         </section>
@@ -2981,9 +2995,26 @@ function renderRoom(){
   let h='';['月','火','水','木','金','土','日'].forEach(w=>h+='<div>'+w+'</div>');
   for(let d=1;d<=28;d++){const v=M[d]||0,l=!v?'':v<60?'l1':v<120?'l2':'l3';h+='<span class="'+l+(d===10?' today':'')+'" title="'+(v?hm(v):'')+'">'+d+'</span>'}
   $('#cal').innerHTML=h;
-  renderStreak();renderLeague();$('#accAv').innerHTML=charSVG('happy');
+  renderStreak();renderLeague();$('#accAv').innerHTML=charSVG('happy');renderRoomLog();
 }
 
+/* 今日の入室の記録：入った・抜けた時刻と、それぞれの時間。本番は Zoom から届いた記録（TP.todayRoom）*/
+// 本番は日本時間で出す（端末の時計の地域に左右されない）
+const hhmm=t=>{if(window.TP&&TP.real)return new Date(t+9*3600e3).toISOString().slice(11,16).replace(/^0/,'');const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const durTx=m=>m<1?'1分未満':m<60?Math.floor(m)+'分':Math.floor(m/60)+'時間'+(Math.floor(m%60)?Math.floor(m%60)+'分':'');
+function roomLogRows(){
+  if(window.TP&&TP.real)return TP.todayRoom||[];
+  const r=[];if(room.last||room.in)r.push({a:at(19,2).getTime(),b:at(20,26).getTime()});if(room.in)r.push({a:room.since,b:null});return r;
+}
+function renderRoomLog(){
+  const box=$('#roomLogBox');if(!box||box.hidden)return;
+  const rows=roomLogRows(),now=Date.now();
+  if(!rows.length){box.innerHTML='<p>今日はまだ入室の記録がありません。Zoomに入ると、1分ほどでここに出ます。</p>';return}
+  let tot=0;
+  const h=rows.map(x=>{const m=((x.b||now)-x.a)/60000;tot+=m;return '<div class="lr"><span>'+hhmm(x.a)+' 〜 '+(x.b?hhmm(x.b):'')+'</span>'+(x.b?'<b>'+durTx(m)+'</b>':'<em>入室中</em>')+'</div>'}).join('');
+  box.innerHTML=h+'<div class="lt"><span>今日の合計</span><b class="num">'+durTx(tot)+'</b></div><p>Zoomの入室・退室から自動で入ります。会議が終わった後、Zoomのレポートで正しい時刻に直ることがあります。</p>';
+}
+$('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
 $('#roomBtn').onclick=()=>{room=room.in?room:{in:true,since:Date.now()};store.set('room',room);renderRoom();toast('Zoomが開いたら、カメラだけオンにしてね','happy')};
 $('#roomLeave').onclick=()=>{const m=Math.max(1,Math.round((Date.now()-room.since)/60000));room={in:false,last:'1:24'};store.set('room',room);renderRoom();toast('おつかれさま。今日の自習は1時間24分（デモの値）','happy')};
 

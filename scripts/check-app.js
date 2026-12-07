@@ -278,6 +278,13 @@ async function looksAll(pg, root, body) {
     const rs = await q.evaluate(() => [document.querySelector('#roomState').innerText, document.querySelector('#roomBtn').innerText.trim(), document.querySelector('#roomClock').innerText, document.querySelector('.rsync span').innerText]);
     if (!rs[0].includes('入室中・今日の合計') || rs[1] !== 'Zoomを開き直す' || !/^1:3\d:\d\d$/.test(rs[2]) || !rs[3].includes('時点の記録')) bad.push('自習室：更新しても入室中・合計にならない ' + rs.join('/'));
     for (const m of await q.evaluate(LOOKS)) bad.push('自習室（更新後）：' + m);
+    // 今日の入室の記録：開くと、入った・抜けた時刻と合計（抜けた知らせが無い前の回は、次に入った時刻で終わり）
+    await q.click('#roomLogBtn'); await q.waitForTimeout(200);
+    const lg = await q.evaluate(() => document.querySelector('#roomLogBox').innerText);
+    for (const w of ['7:00 〜 8:20', '1時間20分', '8:20 〜', '入室中', '今日の合計', '1時間30分']) if (!lg.includes(w)) bad.push('今日の入室の記録：「' + w + '」が無い ' + lg.replace(/\n/g, ' / '));
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('今日の入室の記録（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOT) { await q.evaluate(() => document.querySelector('#roomLogBox').scrollIntoView({ block: 'center' })); await q.screenshot({ path: process.env.SHOT.replace('.png', '-rlog.png') }); }
     await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
     // いま自習室にいる人：人数・ペンネーム（名前のない人は点）・コーチ在室／自分だけ／狭い画面
     await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(250);

@@ -454,9 +454,26 @@ function renderRoom(){
   let h='';['月','火','水','木','金','土','日'].forEach(w=>h+='<div>'+w+'</div>');
   for(let i=0;i<TP.firstDow;i++)h+='<span class="blank"></span>';for(let d=1;d<=TP.monthDays;d++){const v=M[d]||0,l=!v?'':v<60?'l1':v<120?'l2':'l3';h+='<span class="'+l+(d===TP.dom?' today':'')+'" title="'+(v?hm(v):'')+'">'+d+'</span>'}
   $('#cal').innerHTML=h;
-  renderStreak();renderLeague();$('#accAv').innerHTML=charSVG('happy');
+  renderStreak();renderLeague();$('#accAv').innerHTML=charSVG('happy');renderRoomLog();
 }
 
+/* 今日の入室の記録：入った・抜けた時刻と、それぞれの時間。本番は Zoom から届いた記録（TP.todayRoom）*/
+// 本番は日本時間で出す（端末の時計の地域に左右されない）
+const hhmm=t=>{if(window.TP&&TP.real)return new Date(t+9*3600e3).toISOString().slice(11,16).replace(/^0/,'');const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const durTx=m=>m<1?'1分未満':m<60?Math.floor(m)+'分':Math.floor(m/60)+'時間'+(Math.floor(m%60)?Math.floor(m%60)+'分':'');
+function roomLogRows(){
+  if(window.TP&&TP.real)return TP.todayRoom||[];
+  const r=[];if(room.last||room.in)r.push({a:at(19,2).getTime(),b:at(20,26).getTime()});if(room.in)r.push({a:room.since,b:null});return r;
+}
+function renderRoomLog(){
+  const box=$('#roomLogBox');if(!box||box.hidden)return;
+  const rows=roomLogRows(),now=Date.now();
+  if(!rows.length){box.innerHTML='<p>今日はまだ入室の記録がありません。Zoomに入ると、1分ほどでここに出ます。</p>';return}
+  let tot=0;
+  const h=rows.map(x=>{const m=((x.b||now)-x.a)/60000;tot+=m;return '<div class="lr"><span>'+hhmm(x.a)+' 〜 '+(x.b?hhmm(x.b):'')+'</span>'+(x.b?'<b>'+durTx(m)+'</b>':'<em>入室中</em>')+'</div>'}).join('');
+  box.innerHTML=h+'<div class="lt"><span>今日の合計</span><b class="num">'+durTx(tot)+'</b></div><p>Zoomの入室・退室から自動で入ります。会議が終わった後、Zoomのレポートで正しい時刻に直ることがあります。</p>';
+}
+$('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
 $('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom()};
 
 /* ===== tests ===== */

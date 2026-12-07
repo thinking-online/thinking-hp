@@ -441,6 +441,12 @@
       }
     });
     TP.closedMin = Math.round(closedToday);
+    // 今日の入室の記録（自習室の画面で開いて見る）：入った順。抜けた知らせが無い回は、次に入った時刻で終わり
+    TP.todayRoom = rows.map(function (s, k) {
+      var a = Date.parse(s.joined_at), next = rows[k + 1];
+      var b = s.left_at ? Date.parse(s.left_at) : s === open ? null : next ? Math.max(a, Date.parse(next.joined_at)) : a;
+      return { a: a, b: b, day: jst(a) };
+    }).filter(function (x) { return x.day === today; });
     TP.room = open ? { in: true, since: Date.parse(open.joined_at), base: TP.closedMin } : { in: false, since: 0, last: closedToday >= 1 ? hmShort(closedToday) : null };
     TP.weekRoom.length = 0; for (var i = 0; i < 7; i++) TP.weekRoom.push(i === TP.today ? 0 : Math.round(by[addDays(mon, i)] || 0));
     var ym = today.slice(0, 7);

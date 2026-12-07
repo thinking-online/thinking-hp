@@ -863,6 +863,18 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .btn.rgo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
 .rtodo{border:none;background:var(--sunken);border-radius:8px;padding:12px;width:100%;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px}
 .rrule{font-size:12px;color:var(--muted);line-height:1.6}
+/* 今日の入室の記録（開くと、入った・抜けた時刻の一覧） */
+.rlogbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--sunken);color:var(--ink);font:inherit;font-size:13px;font-weight:700;white-space:nowrap}
+.rlogbtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.rlogbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.rlogx{width:100%;text-align:left;border-top:1px solid var(--hair);padding-top:8px}
+.rlogx .lr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid var(--hair);font-size:14px}
+.rlogx .lr span{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rlogx .lr b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rlogx .lr em{font-style:normal;font-weight:700;color:var(--good)}
+.rlogx .lt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 2px;font-size:14px;font-weight:700}
+.rlogx .lt b{white-space:nowrap}
+.rlogx p{margin:6px 2px 0;font-size:12px;line-height:1.6;color:var(--ink2)}
 .wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end}
 .wb{display:flex;flex-direction:column;align-items:center;gap:4px}
 .wv{font-size:11px;color:var(--ink2);min-height:16px;font-weight:600}

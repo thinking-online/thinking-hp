@@ -136,6 +136,8 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .leg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px}
 .wkcell{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:0 6px;height:24px;border-radius:5px;font-size:12px;font-weight:700;font-family:var(--fn)}
 .wkcell.on{background:var(--accent-soft);color:var(--accent)}.wkcell.off{color:var(--muted)}
+/* コーチの入口 */
+.coachgo{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}.coachgo .tx{flex:1 1 240px;display:flex;flex-direction:column;gap:4px;min-width:0}.coachgo .tx b{font-size:15px}.coachgo .tx small{font-size:13px;color:var(--ink2)}.coachgo .btn{white-space:nowrap;text-decoration:none}
 /* 今日のポータル：開いた人・まだの人 */
 .psub{display:flex;align-items:baseline;gap:6px;margin:12px 0 8px;font-size:13px;font-weight:700;color:var(--ink2)}.psub:first-of-type{margin-top:0}.psub em{font-style:normal;font-family:var(--fn);color:var(--ink)}
 .pchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -288,7 +290,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   }
 
   /* ---------- データ ---------- */
-  var D = null, VIEW = 'today', TODAY = jst(), MON = add(TODAY, -((dow(TODAY) + 6) % 7)), loadedAt = 0;
+  var MYZOOM = null, D = null, VIEW = 'today', TODAY = jst(), MON = add(TODAY, -((dow(TODAY) + 6) % 7)), loadedAt = 0;
   var QZ = { test: null, f: 'all' }, RM = { day: TODAY }, ST = { q: '', g: '', k: 'full' }, TK = { f: 'all' };
   function fetchData() {
     $('#syncT').textContent = '読み込んでいます…';
@@ -410,7 +412,8 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     var tot = came.reduce(function (a, k) { return a + day[k].min; }, 0);
     var opened = D.all.filter(function (s) { return seenOn(s.id, TODAY); }), notYet = D.all.filter(function (s) { return !seenOn(s.id, TODAY); });
     var tp = D.st.map(function (s) { return tasksOf(s.id); }).filter(function (x) { return x.n; }), avg = tp.length ? tp.reduce(function (a, x) { return a + x.pct; }, 0) / tp.length : null;
-    var h = '<div class="kpis">' +
+    var h = (MYZOOM ? '<div class="card coachgo"><div class="tx"><b>コーチとして自習室に入る</b><small>Zoom では「THINKINGコーチ」の名前で入ります。このリンクは自分専用です（ほかの人に送らないでください）</small></div><a class="btn" href="' + esc(MYZOOM) + '" target="_blank" rel="noopener">自習室に入る</a></div>' : '') +
+      '<div class="kpis">' +
       kpi('在籍している塾生', D.st.length, '人', D.rm.length ? 'ほかに自習室のみ ' + D.rm.length + '人' : '見本の生徒は入れていません') +
       kpi('いま自習室にいる', live, '人', coach ? 'コーチ在室' : 'コーチはいません', 'live') +
       kpi('今日 自習室に来た', came.length, '人', '合計 ' + dur(tot)) +
@@ -736,6 +739,12 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     if (!S || S.profile.role !== 'staff') { gate('<h1>先生用のページです</h1><p>このページは、THINKINGのスタッフだけが使えます。</p>'); return; }
     $('#me').textContent = (S.profile.name || '') + (S.profile.ro ? '（見るだけ）' : '');
     $('#gate').hidden = true; $('#app').hidden = false;
+    // コーチの専用リンク（自習室に入る）。?zoom=1 で開いた時は、そのまま Zoom へ
+    rpc('my_coach_link', {}).then(function (u) {
+      if (typeof u !== 'string' || !/^https:\/\/[a-z0-9.-]*zoom\.us\//.test(u)) return;
+      MYZOOM = u; if (/[?&]zoom=1/.test(location.search)) { location.href = u; return; }
+      if (D) render();
+    }).catch(function () {});
     return fetchData();
   }).catch(function (e) {
     console.error(e);

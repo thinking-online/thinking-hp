@@ -106,6 +106,34 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
       } catch (e) { log.failed.push({ step: 'unregister', error: e.message }); }
     }
   }
+
+  // 5. コーチ（staff.zoom_coach）の専用リンクもそろえる。会議を作り直した時も、ここで登録し直す
+  if (!Array.isArray(cfg.only)) {
+    const coaches = await db('staff?select=person_id,people!staff_person_id_fkey(name)&zoom_coach=eq.true');
+    const want = new Map(coaches.map(c => [c.person_id, c]));
+    for (const room of rooms) {
+      const links = await db('staff_zoom?select=person_id,registrant_id&meeting_id=eq.' + room.meeting_id);
+      const have = new Set(links.map(l => l.person_id));
+      for (const c of coaches) {
+        if (have.has(c.person_id)) continue;
+        if (!left()) { log.unfinished = true; break; }
+        try {
+          const r = await Z.registerCoach(room.meeting_id, { pid: c.person_id, name: c.people && c.people.name });
+          await db('staff_zoom', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+            body: JSON.stringify({ person_id: c.person_id, meeting_id: room.meeting_id, registrant_id: r.registrantId, join_url: r.joinUrl }) });
+          log.coaches = (log.coaches || 0) + 1;
+        } catch (e) { log.failed.push({ step: 'coach', error: e.message }); }
+      }
+      for (const l of links) {
+        if (want.has(l.person_id)) continue;
+        if (!left()) { log.unfinished = true; break; }
+        try {
+          await Z.unregisterCoach(room.meeting_id, { pid: l.person_id, registrantId: l.registrant_id });
+          await db('staff_zoom?meeting_id=eq.' + room.meeting_id + '&person_id=eq.' + l.person_id, { method: 'DELETE' });
+        } catch (e) { log.failed.push({ step: 'coach_remove', error: e.message }); }
+      }
+    }
+  }
   return log;
 }
 

@@ -532,11 +532,12 @@ async function looksAll(pg, root, body) {
     });
     await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T15:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', name: '見本 先生' } } }));
-    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
+    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } if (u.includes('/rpc/my_coach_link')) return r.fulfill({ json: 'https://us06web.zoom.us/w/123?tk=abc' }); r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/admin/'); await q.waitForTimeout(800);
     const t0 = await q.evaluate(() => document.body.innerText);
     if (!t0.includes('いま自習室') || !t0.includes('石田 蓮')) bad.push('管理画面：今日の画面が出ていない ' + t0.slice(0, 120).replace(/\n/g, ' '));
+    if (!t0.includes('コーチとして自習室に入る')) bad.push('管理画面：コーチの専用リンクの入口が出ていない');
     if (!t0.includes('今日のポータル') || !t0.includes('まだ開いていない') || !/開いた\s*5人/.test(t0)) bad.push('管理画面：今日のポータル（開いた・まだ）が出ていない');
     if (/\d時間|\d分/.test(t0) === false) bad.push('管理画面：自習の長さが「○時間○分」になっていない');
     for (const v of ['today', 'students', 'quiz', 'room', 'tasks', 'money']) {

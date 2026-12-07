@@ -152,6 +152,21 @@ export async function registerStudent(meetingId, { code, name }) {
 export const studentEmail = code => code.toLowerCase() + '@students.thinking-online.com';
 export const codeFromEmail = e => { const m = /^(t\d{4,})@students\.thinking-online\.com$/i.exec(e || ''); return m ? m[1].toUpperCase() : null; };
 
+/** コーチ（スタッフ）を登録して、専用リンクを返す。Zoom の名前は「THINKINGコーチ 名字」 */
+export async function registerCoach(meetingId, { pid, name }) {
+  const fam = String(name || '').trim().split(/[\s　]+/)[0] || 'スタッフ';
+  const r = await call('POST', '/meetings/' + meetingId + '/registrants', {
+    first_name: 'THINKINGコーチ', last_name: fam.slice(0, 30), email: coachEmail(pid), auto_approve: true,
+  });
+  return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url };
+}
+export const coachEmail = pid => 'coach-' + String(pid).replace(/-/g, '').slice(0, 12) + '@staff.thinking-online.com';
+export async function unregisterCoach(meetingId, { pid, registrantId }) {
+  return call('PUT', '/meetings/' + meetingId + '/registrants/status', {
+    action: 'cancel', registrants: [{ id: registrantId, email: coachEmail(pid) }],
+  });
+}
+
 /** 退塾した生徒を外す（専用リンクが使えなくなる） */
 export async function unregisterStudent(meetingId, { code, registrantId }) {
   return call('PUT', '/meetings/' + meetingId + '/registrants/status', {

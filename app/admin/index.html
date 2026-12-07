@@ -266,7 +266,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     });
   }
   function again() {
-    gate('<h1>もう一度ログインしてください</h1><p>ログインの有効期限（1時間）が切れました。</p><button class="btn" type="button" id="again">ログインする</button>');
+    gate('<h1>もう一度ログインしてください</h1><p>ログインの有効期限（24時間）が切れました。</p><button class="btn" type="button" id="again">ログインする</button>');
     $('#again').onclick = function () { keep(null); try { liff.logout(); } catch (e) {} location.reload(); };
   }
   function rpc(name, body) {

@@ -18,7 +18,8 @@ export default async (req) => {
     const who = await whoIs(line.lineUserId);
     if (!who) { await noteUnknown(line); return Response.json({ status: 'new', lineName: line.name }); }
     if (who.role === 'none') return Response.json({ status: 'left', name: who.name });
-    const s = issueSession(who);
+    // スタッフは PC の管理画面で長く使うので24時間。生徒・保護者は1時間（LINE の中で開けば、切れても自動で入り直す）
+    const s = issueSession(who, { ttl: who.role === 'staff' ? 24 * 3600 : 3600 });
     return Response.json({
       status: 'ok',
       session: s.token, expiresAt: s.expiresAt,

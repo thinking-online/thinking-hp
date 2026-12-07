@@ -41,7 +41,7 @@ const LOOKS = (root) => {
   page.querySelectorAll('*').forEach(e => {
     const r = vis(e); if (!r) return;
     let c = e.parentElement;
-    while (c && c !== page) { const s = getComputedStyle(c); if (parseFloat(s.borderRightWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') || s.boxShadow !== 'none') break; c = c.parentElement; }
+    while (c && c !== page) { const s = getComputedStyle(c); if (s.overflowX === 'auto' || s.overflowX === 'scroll') return; if (parseFloat(s.borderRightWidth) > 0 || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') || s.boxShadow !== 'none') break; c = c.parentElement; }
     if (!c || c === page) return;
     const s = getComputedStyle(c); if (s.overflowX !== 'visible') return;
     const cr = c.getBoundingClientRect(); if (r.right > cr.right + 1.5 || r.left < cr.left - 1.5) out.push('枠からはみ出している ' + name(e) + ' が ' + name(c) + ' から');
@@ -276,7 +276,7 @@ async function looksAll(pg, root, body) {
     ROOMS = [{ joined_at: '2027-02-02T23:20:00Z', left_at: null }, { joined_at: '2027-02-02T22:00:00Z', left_at: null }];
     await q.click('.rsync button'); await q.waitForTimeout(400);
     const rs = await q.evaluate(() => [document.querySelector('#roomState').innerText, document.querySelector('#roomBtn').innerText.trim(), document.querySelector('#roomClock').innerText, document.querySelector('.rsync span').innerText]);
-    if (!rs[0].includes('入室中・今日の合計') || rs[1] !== 'Zoomを開き直す' || !/^1:3\d:\d\d$/.test(rs[2]) || !rs[3].includes('時点の記録')) bad.push('自習室：更新しても入室中・合計にならない ' + rs.join('/'));
+    if (!rs[0].includes('入室中・今日の合計') || rs[1] !== 'Zoomを開き直す' || !/^1時間3\d分\d\d秒$/.test(rs[2].replace(/\s/g, '')) || !rs[3].includes('時点の記録')) bad.push('自習室：更新しても入室中・合計にならない ' + rs.join('/'));
     for (const m of await q.evaluate(LOOKS)) bad.push('自習室（更新後）：' + m);
     // 今日の入室の記録：開くと、入った・抜けた時刻と合計（抜けた知らせが無い前の回は、次に入った時刻で終わり）
     await q.click('#roomLogBtn'); await q.waitForTimeout(200);
@@ -410,7 +410,7 @@ async function looksAll(pg, root, body) {
     // マイページ：自習室の時間（12/7からの記録）と来た日（前の仕組みの日も）に、今日の分が入っている
     await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(300);
     const lg = await q.evaluate(() => [document.querySelector('#lgRoom').innerText, document.querySelector('#lgDays').innerText]);
-    if (lg.join() !== '1.5h,1') bad.push('マイページ：自習室の時間・来た日が違う ' + lg.join());
+    if (lg.join() !== '1時間30分,1') bad.push('マイページ：自習室の時間・来た日が違う ' + lg.join());
     for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('マイページ（' + vw + 'px）：' + m); }
     await q.setViewportSize({ width: 390, height: 844 });
     await q.click('#tabbar [data-go="test"]'); await q.waitForTimeout(300);
@@ -443,6 +443,45 @@ async function looksAll(pg, root, body) {
     await q.click('#qinFix'); await q.waitForTimeout(200);
     const again = await q.evaluate(() => [document.querySelector('[data-qk="英単語"]').value, !!document.querySelector('[data-qk="世界史"]'), document.querySelector('[data-row="古文単語"]').classList.contains('off')]);
     if (again.join() !== '85,true,true') bad.push('小テスト入力：直す時に送った数字が入っていない ' + again.join());
+    await q.close();
+  }
+
+  // 先生用の管理画面（PC・別ページ）：見本のデータで6つの画面と生徒の詳細を開き、見た目を調べる
+  {
+    const NM = ['青木 葵', '石田 蓮', '上野 結衣', '江藤 湊', '大西 陽菜', '加藤 悠真', '木村 さくら', '久保 大和', '小林 美咲', '佐藤 颯太', '鈴木 心春', '高橋 陸'];
+    const id = i => '00000000-0000-0000-0000-0000000001' + String(i).padStart(2, '0');
+    const SUB = ['英単語', '英熟語', '英文法', '古文単語', '古文法', '現代文読解', '数学1A', '世界史'];
+    const AD = {
+      now: '2026-12-07T05:00:00Z', quiz_open: 'all', open_meetings: ['m1'],
+      students: NM.map((n, i) => ({ id: id(i), code: 'T' + (1001 + i), name: n, kana: null, grade: i % 4 ? '高3' : '高2', track: i % 3 ? '文系' : '理系', status: 'enrolled', course: '通常', subjects: SUB.slice(0, 4 + i % 5), pen: 'ペン' + i, beta: false, start: '2026-04-01', enrolled: '2026-04-01', end: null, plan: null, pay: null, sheet: 'https://docs.google.com/spreadsheets/d/x', line: i % 5 > 0, targets: [{ u: '早稲田大学', f: '教育学部', d: '2027-02-16' }], last_room: i % 4 ? '2026-12-07T01:00:00Z' : null, last_quiz: i % 6 ? '2026-12-06' : '2026-11-22' })),
+      quiz: NM.flatMap((n, i) => ['2026-11-22', '2026-11-29', '2026-12-06'].flatMap((d, k) => (i % 6 === 0 && k) ? [] : SUB.slice(0, 4 + i % 5).map((s, j) => [id(i), d, s, (31 * i + 17 * j + 23 * k) % 71 + 30, 'legacy']))),
+      room: [[id(1), '2026-12-07T00:10:00Z', '2026-12-07T01:40:00Z', '石田'], [id(2), '2026-12-07T02:00:00Z', null, 'うえの'], [id(5), '2026-12-07T01:30:00Z', '2026-12-07T04:05:00Z', '加藤'], [null, '2026-12-07T00:00:00Z', '2026-12-07T00:05:00Z', 'THINKINGコーチ'], [null, '2026-12-07T03:00:00Z', null, 'iPhone']],
+      tasks: NM.map((n, i) => [id(i), '2026-12-07', 9, (i * 3) % 10])
+    };
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    q.on('pageerror', e => errs.push('管理画面：' + e.message));
+    await q.clock.setFixedTime(new Date('2026-12-07T14:00:00+09:00'));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : 'text/html' });
+    });
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T15:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', name: '見本 先生' } } }));
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: r.request().url().includes('/rpc/admin_overview') ? AD : {} }));
+    await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
+    await q.goto('https://thinking-online.com/app/admin/'); await q.waitForTimeout(800);
+    const t0 = await q.evaluate(() => document.body.innerText);
+    if (!t0.includes('いま自習室') || !t0.includes('石田 蓮')) bad.push('管理画面：今日の画面が出ていない ' + t0.slice(0, 120).replace(/\n/g, ' '));
+    if (/\d時間|\d分/.test(t0) === false) bad.push('管理画面：自習の長さが「○時間○分」になっていない');
+    for (const v of ['today', 'students', 'quiz', 'room', 'tasks', 'money']) {
+      await q.evaluate(v => { location.hash = v; }, v); await q.waitForTimeout(250);
+      for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 ' + v + '（' + vw + 'px）：' + m); }
+      await q.setViewportSize({ width: 1440, height: 900 });
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png') });
+    }
+    await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(250);
+    const row = await q.$('tr[data-sid]:visible'); if (!row) bad.push('管理画面：生徒の行がない'); else { await row.click(); await q.waitForTimeout(300); if (await q.evaluate(() => document.querySelector('#dw').hidden)) bad.push('管理画面：生徒の詳細が開かない'); else for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 生徒の詳細：' + m); }
     await q.close();
   }
   await b.close();

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>THINKING 管理画面</title>
+<style>
+/* 先生用の管理画面（PC が中心。スマホでも読める）
+   ねらい：毎日の「だれに声をかけるか」が一目でわかる。数字にはかならず何の数字かを書く。
+   色は塾生ポータルと同じ。点数の色は「見直しが要る所だけ目に入る」 */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunken:#f3f5f8; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5f6b7c; --hair:#e3e7ed; --line:#d5dbe3;
+  --brand:#1a2a44; --accent:#2d5bd2; --accent-soft:#e7edfb; --on-accent:#ffffff;
+  --good:#1f7a51; --good-soft:#e3f3ec; --warn:#9a530b; --warn-soft:#fbefe1; --crit:#b3261e; --crit-soft:#fbe4e1;
+  --sc4-bg:#d9efe3; --sc4-fg:#135a34; --sc3-bg:#eef7f2; --sc3-fg:#2a6e4b; --sc2-bg:#fcf0de; --sc2-fg:#8a4c0c; --sc1-bg:#f8dcc2; --sc1-fg:#7d3a05;
+  --s-en:#2d5bd2; --s-ja:#d1503d; --s-so:#1f8a5b; --s-ma:#4f6478;
+  --live:#1f8a5b;
+  --f:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --fn:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Roboto,"Hiragino Sans",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1019; --surface:#151d2a; --sunken:#111824; --ink:#e8edf5; --ink2:#c2ccda; --muted:#97a3b5; --hair:#232d3d; --line:#2f3a4d;
+  --brand:#dbe4f3; --accent:#86a6f2; --accent-soft:#1d2a47; --on-accent:#0c1220;
+  --good:#5cc897; --good-soft:#15302a; --warn:#eaa75a; --warn-soft:#33260f; --crit:#f0806f; --crit-soft:#3a1c18;
+  --sc4-bg:#1b3a2d; --sc4-fg:#8fe0b6; --sc3-bg:#15271f; --sc3-fg:#79c9a0; --sc2-bg:#33280f; --sc2-fg:#ebb878; --sc1-bg:#4a2b10; --sc1-fg:#f6c18a;
+  --s-en:#86a6f2; --s-ja:#ee8a78; --s-so:#5cc897; --s-ma:#a6b8ca; --live:#5cc897; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1019; --surface:#151d2a; --sunken:#111824; --ink:#e8edf5; --ink2:#c2ccda; --muted:#97a3b5; --hair:#232d3d; --line:#2f3a4d;
+  --brand:#dbe4f3; --accent:#86a6f2; --accent-soft:#1d2a47; --on-accent:#0c1220;
+  --good:#5cc897; --good-soft:#15302a; --warn:#eaa75a; --warn-soft:#33260f; --crit:#f0806f; --crit-soft:#3a1c18;
+  --sc4-bg:#1b3a2d; --sc4-fg:#8fe0b6; --sc3-bg:#15271f; --sc3-fg:#79c9a0; --sc2-bg:#33280f; --sc2-fg:#ebb878; --sc1-bg:#4a2b10; --sc1-fg:#f6c18a;
+  --s-en:#86a6f2; --s-ja:#ee8a78; --s-so:#5cc897; --s-ma:#a6b8ca; --live:#5cc897; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.num{font-family:var(--fn);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* 入口 */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gcard{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--hair);padding:28px 24px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.gcard h1{margin:0;font-size:20px}.gcard p{margin:0;color:var(--ink2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:10px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;white-space:nowrap;cursor:pointer}
+.btn.ghost{background:var(--sunken);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* 骨組み：左にメニュー、右に中身 */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{background:var(--brand);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.side .logo{padding:4px 12px 18px;line-height:1.3}
+.side .logo b{display:block;font-size:17px;letter-spacing:.04em}.side .logo small{font-size:12px;opacity:.8}
+.side button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.86);text-align:left;font-weight:600;cursor:pointer;white-space:nowrap}
+.side button:hover{background:rgba(255,255,255,.08)}
+.side button.on{background:rgba(255,255,255,.16);color:#fff}
+.side button .c{margin-left:auto;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:#e9a23b;color:#1a1300;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.side .me{margin-top:auto;padding:12px;font-size:12px;opacity:.85}
+:root[data-theme="dark"] .side,.side{--x:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .side{background:#0f1622;box-shadow:1px 0 0 var(--hair)}}
+:root[data-theme="dark"] .side{background:#0f1622;box-shadow:1px 0 0 var(--hair)}
+
+.main{min-width:0;padding:20px max(24px,3vw) 48px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.bar h1{margin:0;font-size:24px;letter-spacing:.01em;white-space:nowrap}
+.bar .sp{flex:1}
+.wk{display:inline-flex;align-items:center;background:var(--surface);border-radius:10px;box-shadow:0 0 0 1px var(--hair)}
+.wk button{width:38px;height:38px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink2)}
+.wk button:disabled{color:var(--line);cursor:default}
+.wk span{padding:0 6px;font-weight:700;white-space:nowrap}
+.sync{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.sync button{min-height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--surface);box-shadow:0 0 0 1px var(--hair);font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 部品 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--hair);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .k{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.15;display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.kpi .v small{font-size:14px;font-weight:600;color:var(--ink2)}
+.kpi .s{font-size:12px;color:var(--ink2)}
+.kpi.live .v{color:var(--live)}
+.card{background:var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--hair);padding:16px;min-width:0}
+.card+.card{margin-top:14px}
+.ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.ch h2{margin:0;font-size:16px;white-space:nowrap}
+.ch .note{font-size:12px;color:var(--muted)}
+.ch .sp{flex:1}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:32px;padding:0 12px;border-radius:16px;border:0;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.chip.on{background:var(--brand);color:var(--surface);box-shadow:none}
+.chip em{font-style:normal;font-weight:600;opacity:.8}
+.srch{height:36px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:0 12px;min-width:0;width:220px}
+.srch:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.tw{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.t th{position:sticky;top:0;background:var(--surface);text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:7px 8px;border-bottom:1px solid var(--hair);white-space:nowrap;vertical-align:middle}
+.t tr.rw{cursor:pointer}
+.t tr.rw:hover td{background:var(--sunken)}
+.t .c{text-align:center}.t .r{text-align:right}
+.who b{display:block;font-size:14px}.who small{display:block;font-size:11px;color:var(--muted)}
+.cd{font-size:12px;color:var(--muted)}
+.sc{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;padding:0 6px;border-radius:6px;font-weight:700;font-family:var(--fn);font-variant-numeric:tabular-nums}
+.sc.b4{background:var(--sc4-bg);color:var(--sc4-fg)}.sc.b3{background:var(--sc3-bg);color:var(--sc3-fg)}.sc.b2{background:var(--sc2-bg);color:var(--sc2-fg)}.sc.b1{background:var(--sc1-bg);color:var(--sc1-fg)}
+.sc.miss{background:var(--warn-soft);color:var(--warn);font-family:var(--f);font-size:12px}
+.sc.na{color:var(--muted);opacity:.5;font-weight:400}
+.sc small{font-size:10px;margin-left:1px;opacity:.8}
+.tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.w{background:var(--warn-soft);color:var(--warn)}.tag.c{background:var(--crit-soft);color:var(--crit)}.tag.g{background:var(--good-soft);color:var(--good)}.tag.n{background:var(--sunken);color:var(--ink2)}.tag.a{background:var(--accent-soft);color:var(--accent)}
+.sj{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 6px;border-radius:5px;font-size:11px;font-weight:700;background:var(--sunken);color:var(--ink2);margin-right:3px}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--live);margin-right:6px;vertical-align:1px}
+.bar8{display:inline-block;width:64px;height:8px;border-radius:4px;background:var(--sunken);vertical-align:middle;overflow:hidden;margin-right:8px}
+.bar8 i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+
+/* 自習室のタイムライン */
+.tl{display:grid;grid-template-columns:170px minmax(0,1fr) 72px;align-items:center;gap:0 12px}
+.tl .hd{font-size:11px;color:var(--muted);position:relative;height:22px}
+.tl .hd span{position:absolute;transform:translateX(-50%);white-space:nowrap}.tl .hd i,.tl .hd em{font-style:normal}.tl .hd em{display:none}
+.tl .nm{padding:6px 0;min-width:0}
+.tl .nm b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl .nm small{font-size:11px;color:var(--muted)}
+.tl .lane{position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--sunken) 0 calc(100%/8 - 1px),var(--hair) calc(100%/8 - 1px) calc(100%/8));border-radius:4px;cursor:pointer}
+.tl .lane i{position:absolute;top:3px;bottom:3px;border-radius:3px;background:var(--accent);min-width:3px}
+.tl .lane i.live{background:var(--live)}
+.tl .lane i.coach{background:var(--muted)}
+.tl .tot{text-align:right;font-weight:700;white-space:nowrap}
+.tl .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--crit);border-radius:1px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.leg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.wkcell{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:0 6px;height:24px;border-radius:5px;font-size:12px;font-weight:700;font-family:var(--fn)}
+.wkcell.on{background:var(--accent-soft);color:var(--accent)}.wkcell.off{color:var(--muted)}
+
+/* 生徒の詳細（右から） */
+.dw{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:rgba(10,16,28,.35)}
+.dwp{width:min(720px,100%);height:100%;background:var(--bg);overflow-y:auto;padding:0 0 40px;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.dwh{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--hair);padding:16px 20px;display:flex;align-items:center;gap:12px}
+.dwh .who b{font-size:19px}.dwh .who small{font-size:12px}
+.dwh .x{margin-left:auto;width:40px;height:40px;border:0;border-radius:10px;background:var(--sunken);cursor:pointer;display:grid;place-items:center}
+.dwb{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;font-size:13px}
+.kv dt{color:var(--muted);font-weight:700;white-space:nowrap}.kv dd{margin:0;min-width:0}
+.kv .none{color:var(--muted)}
+.subj{display:flex;flex-wrap:wrap;gap:6px}
+.subj label{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border-radius:17px;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.subj input{position:absolute;opacity:0;pointer-events:none}
+.subj label.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.subj label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.msg{font-size:12px;color:var(--ink2)}.msg.ok{color:var(--good)}.msg.ng{color:var(--crit)}
+
+@media (max-width:960px){
+  .shell{grid-template-columns:1fr}
+  .side{position:sticky;top:0;height:auto;z-index:10;flex-direction:row;overflow-x:auto;padding:8px 12px;gap:4px}
+  .side .logo,.side .me{display:none}
+  .side button{width:auto;flex:none}
+  .grid2{grid-template-columns:1fr}
+  .main{padding:16px 16px 40px}
+  .tl{grid-template-columns:96px minmax(0,1fr) 74px;gap:0 8px}.tl .tot{font-size:12px}
+  .kpi .v{font-size:24px}
+  .tl .hd .mn,.tl .hd i{display:none}.tl .hd em{display:inline}
+}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div class="gcard" id="gc"><h1>確認しています</h1><p>LINEのアカウントで、先生かどうかを確認しています。</p></div></div>
+
+<div class="shell" id="app" hidden>
+  <nav class="side" aria-label="メニュー">
+    <div class="logo"><b>THINKING</b><small>管理画面</small></div>
+    <button type="button" data-v="today" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>今日<span class="c" id="cntCare" hidden></span></button>
+    <button type="button" data-v="students"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>生徒</button>
+    <button type="button" data-v="quiz"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>小テスト</button>
+    <button type="button" data-v="room"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 6h4v15M3 21h18"/><path d="M12 12h.01"/></svg>自習室</button>
+    <button type="button" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>やること</button>
+    <button type="button" data-v="money"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>契約・入金</button>
+    <div class="me" id="me"></div>
+  </nav>
+  <main class="main">
+    <div class="bar">
+      <h1 id="vt">今日</h1>
+      <div class="wk" id="wkNav"><button type="button" id="wkP" aria-label="前の週"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="wkT"></span><button type="button" id="wkN" aria-label="次の週"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <span class="sp"></span>
+      <span class="sync"><span id="syncT"></span><button type="button" id="reload">更新</button></span>
+    </div>
+    <section id="v-today"></section>
+    <section id="v-students" hidden></section>
+    <section id="v-quiz" hidden></section>
+    <section id="v-room" hidden></section>
+    <section id="v-tasks" hidden></section>
+    <section id="v-money" hidden></section>
+  </main>
+</div>
+
+<div class="dw" id="dw" hidden><div class="dwp" role="dialog" aria-modal="true" aria-label="生徒の詳細" id="dwp"></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var LIFF_ID = '2010454771-xOstJdRg';
+  var SB_URL = 'https://kfjewvmwflpusoofigsj.supabase.co';
+  var SB_KEY = 'sb_publishable_-B9fRdTiZcPUVBWXAorIXA_YCEPIvxR';
+  var SUBJ = ['英単語', '英熟語', '英文法', '古文単語', '古文法', '現代文読解', '日本史', '世界史', '数学1A', '数学2B'];
+  var ABBR = { '英単語': '英単', '英熟語': '英熟', '英文法': '文法', '古文単語': '古単', '古文法': '古文', '現代文読解': '現代', '日本史': '日史', '世界史': '世史', '数学1A': '数IA', '数学2B': '数IIB', '地理': '地理', '政経': '政経' };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); }
+
+  /* ---------- 日付（日本時間） ---------- */
+  function jst(t) { return new Date((t == null ? Date.now() : typeof t === 'number' ? t : Date.parse(t)) + 9 * 3600e3).toISOString().slice(0, 10); }
+  function hm(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
+  function add(ymd, n) { var d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dow(ymd) { return new Date(ymd + 'T00:00:00Z').getUTCDay(); }
+  function md(ymd) { return (+ymd.slice(5, 7)) + '/' + (+ymd.slice(8, 10)); }
+  function mdw(ymd) { return md(ymd) + '（' + '日月火水木金土'[dow(ymd)] + '）'; }
+  function startOf(ymd) { return Date.parse(ymd + 'T00:00:00+09:00'); }
+  function dur(m) { m = Math.round(m); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); }
+  function durS(m) { return dur(m); }  // 「1.5h」「1:30」は読みにくいので、いつも「1時間30分」
+  var band = function (v) { return v >= 90 ? 'b4' : v >= 80 ? 'b3' : v >= 70 ? 'b2' : 'b1'; };
+
+  /* ---------- ログイン（ポータルと同じ。先生だけ） ---------- */
+  var S = null, KEEP = 'tp.sess';
+  function kept() { try { var v = JSON.parse(localStorage.getItem(KEEP) || 'null'); return v && v.exp > Date.now() + 5 * 60e3 ? v : null; } catch (e) { return null; } }
+  function keep(v) { try { v ? localStorage.setItem(KEEP, JSON.stringify(v)) : localStorage.removeItem(KEEP); } catch (e) {} }
+  function gate(h) { $('#app').hidden = true; $('#gate').hidden = false; $('#gc').innerHTML = h; }
+  function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+  var liffP = null;
+  function liffInit() { return liffP || (liffP = load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); })); }
+  function login() {
+    return liffInit().then(function () {
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
+      return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (d.status !== 'ok') throw new Error('auth');
+          S = { token: d.session, exp: d.expiresAt, profile: d.profile }; keep(S);
+        });
+    });
+  }
+  function again() {
+    gate('<h1>もう一度ログインしてください</h1><p>ログインの有効期限（1時間）が切れました。</p><button class="btn" type="button" id="again">ログインする</button>');
+    $('#again').onclick = function () { keep(null); try { liff.logout(); } catch (e) {} location.reload(); };
+  }
+  function rpc(name, body) {
+    if (!S || S.exp < Date.now() + 30e3) { var e = new Error('expired'); e.expired = 1; return Promise.reject(e); }
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { if (r.status === 401) { var e = new Error('expired'); e.expired = 1; throw e; } if (!r.ok) throw new Error((d && d.message) || r.status); return d; }); });
+  }
+
+  /* ---------- データ ---------- */
+  var D = null, VIEW = 'today', TODAY = jst(), MON = add(TODAY, -((dow(TODAY) + 6) % 7)), loadedAt = 0;
+  var QZ = { test: null, f: 'all' }, RM = { day: TODAY }, ST = { q: '', g: '' }, TK = { f: 'all' };
+  function fetchData() {
+    $('#syncT').textContent = '読み込んでいます…';
+    return rpc('admin_overview', { p_mon: MON }).then(function (d) { D = model(d); loadedAt = Date.now(); render(); })
+      .catch(function (e) { if (e.expired) return again(); $('#syncT').textContent = '読み込めませんでした。「更新」を押してください'; console.error(e); });
+  }
+  function model(d) {
+    var now = Date.parse(d.now) || Date.now(), open = {};
+    (d.open_meetings || []).forEach(function (m) { open[m] = 1; });
+    var all = d.students || [], st = all.filter(function (s) { return !s.beta; }), by = {};
+    st.forEach(function (s) { by[s.id] = s; s.my = s.subjects && s.subjects.length ? s.subjects : SUBJ.slice(); });
+    // 小テスト：日曜ごと。1回目（その週でいちばん早い日）と、そのあとの再テスト（いちばん良い点）
+    var tests = {}, q = {};
+    (d.quiz || []).forEach(function (r) {
+      var sid = r[0], day = r[1], sub = r[2], pct = r[3]; if (!by[sid]) return;
+      var w = add(day, -dow(day)); tests[w] = 1;
+      var k = sid + '|' + w + '|' + sub, e = q[k];
+      if (!e) q[k] = { day: day, pct: pct, re: null, late: day !== w };
+      else if (day < e.day) { e.re = e.re == null ? e.pct : Math.max(e.re, e.pct); e.day = day; e.pct = pct; e.late = day !== w; }
+      else e.re = e.re == null ? pct : Math.max(e.re, pct);
+    });
+    tests = Object.keys(tests).sort();
+    // 自習室：入った・抜けた。抜けた知らせがない回は、次に入った時刻か、会議が開いていれば今まで
+    var rows = (d.room || []).map(function (r) { return { sid: r[0], a: Date.parse(r[1]), b: r[2] ? Date.parse(r[2]) : null, name: r[3] || '' }; });
+    var lastBy = {};
+    rows.forEach(function (r, i) {
+      if (r.b != null) return;
+      var nx = null; for (var j = i + 1; j < rows.length; j++) if (rows[j].sid === r.sid && rows[j].name === r.name) { nx = rows[j]; break; }
+      if (nx) r.b = nx.a; else if (now - r.a < 16 * 3600e3) { r.b = now; r.live = true; } else r.b = r.a;
+    });
+    var room = { rows: rows, now: now };
+    // やること：生徒×日
+    var tk = {};
+    (d.tasks || []).forEach(function (r) { (tk[r[0]] = tk[r[0]] || {})[r[1]] = { n: r[2], d: r[3] }; });
+    return { st: st, by: by, tests: tests, q: q, room: room, tk: tk, now: now, quizOpen: d.quiz_open };
+  }
+  // 生徒ごとの、ある日曜の小テスト
+  function testOf(s, w) {
+    var out = {}, n = 0, sum = 0, late = false;
+    SUBJ.concat(['地理', '政経']).forEach(function (sub) { var e = D.q[s.id + '|' + w + '|' + sub]; if (e) { out[sub] = e; n++; sum += e.pct; if (e.late) late = true; } });
+    return { by: out, n: n, avg: n ? sum / n : null, late: late };
+  }
+  function lastTest() { var w = add(TODAY, -dow(TODAY)); return w; }
+  // 自習室：ある日の、生徒ごとの区間
+  function roomDay(day) {
+    var a0 = startOf(day), a1 = a0 + 864e5, per = {};
+    D.room.rows.forEach(function (r) {
+      var a = Math.max(r.a, a0), b = Math.min(r.b, a1); if (b <= a && !(r.a >= a0 && r.a < a1)) return;
+      var key = r.sid || ('?' + r.name);
+      (per[key] = per[key] || { sid: r.sid, name: r.name, seg: [], min: 0, live: false, first: r.a }).seg.push({ a: a, b: Math.max(a, b), live: !!r.live });
+      per[key].min += Math.max(0, b - a) / 60000; if (r.live && r.b >= Date.now() - 120e3) per[key].live = true;
+      per[key].first = Math.min(per[key].first, r.a);
+    });
+    return per;
+  }
+  function roomWeek(sid) { var o = []; for (var i = 0; i < 7; i++) { var p = roomDay(add(MON, i))[sid]; o.push(p ? p.min : 0); } return o; }
+  function isCoach(n) { return /THINKINGコーチ/.test(n || ''); }
+  function tasksOf(sid) { var o = [], n = 0, d = 0, t = D.tk[sid] || {}; for (var i = 0; i < 7; i++) { var x = t[add(MON, i)] || { n: 0, d: 0 }; o.push(x); n += x.n; d += x.d; } return { days: o, n: n, d: d, pct: n ? d / n * 100 : null }; }
+
+  /* ---------- 気にかけたい生徒（今日の画面） ---------- */
+  function care() {
+    var out = [], w = lastTest(), w1 = add(w, -7), past = Math.min(7, Math.max(1, Math.round((startOf(TODAY) - startOf(MON)) / 864e5) + 1));
+    var thisWeek = MON <= TODAY && TODAY <= add(MON, 6);
+    D.st.forEach(function (s) {
+      var why = [];
+      var t0 = testOf(s, w), t1 = testOf(s, w1);
+      if (!t0.n && !t1.n) why.push(['c', '小テスト 2回続けて未提出']);
+      else if (!t0.n && D.tests.indexOf(w) >= 0) why.push(['w', md(w) + 'の小テスト 未提出']);
+      // 平均が60%未満（科目ごとの低い点は「小テスト」の画面で見る）
+      if (t0.n && t0.avg < 60) why.push(['w', md(w) + 'の平均 ' + t0.avg.toFixed(0) + '%']);
+      if (thisWeek && past >= 3) { var rw = roomWeek(s.id).reduce(function (a, b) { return a + b; }, 0); if (!rw) why.push(['n', '今週 自習室に来ていない']); }
+      var tk = tasksOf(s.id), due = 0, dn = 0;
+      tk.days.forEach(function (x, i) { if (add(MON, i) < TODAY || !thisWeek) { due += x.n; dn += x.d; } });
+      if (due >= 5 && dn / due < 0.3) why.push(['w', 'やること 昨日まで ' + Math.round(dn / due * 100) + '%']);
+      if (why.length) out.push({ s: s, why: why, score: why.reduce(function (a, x) { return a + (x[0] === 'c' ? 3 : x[0] === 'w' ? 2 : 1); }, 0) });
+    });
+    return out.sort(function (a, b) { return b.score - a.score || (a.s.code < b.s.code ? -1 : 1); });
+  }
+
+  /* ---------- 画面 ---------- */
+  var TITLE = { today: '今日', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', money: '契約・入金' };
+  function render() {
+    if (!D) return;
+    $('#wkT').textContent = md(MON) + '〜' + md(add(MON, 6)) + (MON === add(TODAY, -((dow(TODAY) + 6) % 7)) ? '（今週）' : '');
+    $('#wkN').disabled = add(MON, 7) > TODAY;
+    $('#syncT').textContent = hm(new Date(loadedAt).toISOString()) + ' 時点';
+    var c = care(); $('#cntCare').hidden = !c.length; $('#cntCare').textContent = c.length;
+    $('#vt').textContent = TITLE[VIEW];
+    $('#wkNav').hidden = VIEW === 'students' || VIEW === 'money';
+    Object.keys(TITLE).forEach(function (k) { $('#v-' + k).hidden = k !== VIEW; });
+    $$('.side [data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VIEW); b.setAttribute('aria-current', b.dataset.v === VIEW ? 'page' : 'false'); });
+    ({ today: vToday, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, money: vMoney })[VIEW](c);
+    bindRows();
+  }
+  function who(s) { return '<span class="who"><b>' + esc(s.name) + '</b><small>' + esc(s.code + '・' + (s.grade || '')) + '</small></span>'; }
+  function bindRows() { $$('[data-sid]').forEach(function (r) { r.onclick = function (e) { if (e.target.closest('button,a,input,label') && !e.target.closest('[data-sid] .who')) return; openStudent(r.dataset.sid); }; }); }
+
+  function vToday(c) {
+    var w = lastTest(), took = D.st.filter(function (s) { return testOf(s, w).n; }).length;
+    var day = roomDay(TODAY), came = Object.keys(day).filter(function (k) { return day[k].sid; }), live = came.filter(function (k) { return day[k].live; }).length;
+    var coach = Object.keys(day).some(function (k) { return !day[k].sid && isCoach(day[k].name) && day[k].live; });
+    var tot = came.reduce(function (a, k) { return a + day[k].min; }, 0);
+    var tp = D.st.map(function (s) { return tasksOf(s.id); }).filter(function (x) { return x.n; }), avg = tp.length ? tp.reduce(function (a, x) { return a + x.pct; }, 0) / tp.length : null;
+    var h = '<div class="kpis">' +
+      kpi('在籍している生徒', D.st.length, '人', '見本の生徒は入れていません') +
+      kpi('いま自習室にいる', live, '人', coach ? 'コーチ在室' : 'コーチはいません', 'live') +
+      kpi('今日 自習室に来た', came.length, '人', '合計 ' + dur(tot)) +
+      kpi(mdw(w) + 'の小テスト', took, '/ ' + D.st.length + '人', '結果を入れた人') +
+      kpi('今週のやること', avg == null ? '--' : Math.round(avg), avg == null ? '' : '%', '全員の平均（終えた数／その週の数）') +
+      '</div>';
+    h += '<div class="grid2"><div class="card"><div class="ch"><h2>気にかけたい生徒</h2><span class="note">' + c.length + '人・声をかける順</span></div>';
+    h += c.length ? '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>理由</th></tr></thead><tbody>' + c.map(function (x) {
+      return '<tr class="rw" data-sid="' + x.s.id + '"><td>' + who(x.s) + '</td><td>' + x.why.map(function (y) { return '<span class="tag ' + y[0] + '">' + esc(y[1]) + '</span>'; }).join(' ') + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">今のところ、気になる生徒はいません</div>';
+    h += '</div><div class="card"><div class="ch"><h2>いま自習室にいる人</h2><span class="note">' + live + '人</span><span class="sp"></span><button type="button" class="chip" data-go="room">自習室の記録へ</button></div>';
+    var L = came.filter(function (k) { return day[k].live; }).sort(function (a, b) { return day[a].first - day[b].first; });
+    h += L.length ? '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th class="r">入った時刻</th><th class="r">今日の合計</th></tr></thead><tbody>' + L.map(function (k) {
+      var p = day[k], s = D.by[p.sid], last = p.seg[p.seg.length - 1];
+      return '<tr class="rw" data-sid="' + s.id + '"><td><span class="dot"></span>' + esc(s.name) + ' <span class="cd">' + esc(s.code) + '</span></td><td class="r num">' + hm(new Date(last.a).toISOString()) + '</td><td class="r num">' + dur(p.min) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty">いまは、だれもいません</div>';
+    h += '</div></div>';
+    $('#v-today').innerHTML = h;
+    $$('#v-today [data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
+  }
+  function kpi(k, v, u, s, cls) { return '<div class="kpi ' + (cls || '') + '"><span class="k">' + esc(k) + '</span><span class="v num">' + esc(v) + '<small>' + esc(u) + '</small></span><span class="s">' + esc(s) + '</span></div>'; }
+
+  function vStudents() {
+    var grades = {}; D.st.forEach(function (s) { grades[s.grade || 'その他'] = (grades[s.grade || 'その他'] || 0) + 1; });
+    var q = ST.q.trim().toLowerCase(), L = D.st.filter(function (s) {
+      if (ST.g && (s.grade || 'その他') !== ST.g) return false;
+      return !q || [s.name, s.kana, s.code, s.pen].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+    var h = '<div class="card"><div class="ch"><input class="srch" id="stq" type="search" placeholder="名前・ふりがな・番号で探す" value="' + esc(ST.q) + '" aria-label="生徒を探す"><div class="chips">' +
+      ['', '高1', '高2', '高3', '既卒', 'その他'].filter(function (g) { return !g || grades[g]; }).map(function (g) { return '<button type="button" class="chip' + (ST.g === g ? ' on' : '') + '" data-g="' + g + '">' + (g || '全員') + '<em>' + (g ? grades[g] : D.st.length) + '</em></button>'; }).join('') +
+      '</div><span class="sp"></span><span class="note">' + L.length + '人</span></div>';
+    h += '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>受講科目</th><th>始めた日</th><th>プラン</th><th>支払い</th><th>LINE</th><th>第1志望</th><th class="r">最後の小テスト</th><th class="r">最後の自習室</th></tr></thead><tbody>' +
+      L.map(function (s) {
+        var t = s.targets && s.targets[0];
+        return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td>' + (s.subjects ? s.subjects.map(function (x) { return '<span class="sj">' + esc(ABBR[x] || x) + '</span>'; }).join('') : '<span class="tag w">未設定（全科目）</span>') + '</td>' +
+          '<td class="num">' + (s.start ? md(s.start) : '<span class="cd">未登録</span>') + '</td><td>' + (s.plan ? esc(s.plan) : '<span class="cd">未登録</span>') + '</td><td>' + (s.pay ? esc(s.pay) : '<span class="cd">未登録</span>') + '</td>' +
+          '<td>' + (s.line ? '<span class="tag g">連携済み</span>' : '<span class="tag w">未連携</span>') + '</td><td>' + (t ? esc(t.u + (t.f ? ' ' + t.f : '')) : '<span class="cd">未入力</span>') + '</td>' +
+          '<td class="r num">' + (s.last_quiz ? md(s.last_quiz) : '<span class="cd">なし</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    $('#v-students').innerHTML = h;
+    var inp = $('#stq'); inp.oninput = function () { ST.q = inp.value; var p = inp.selectionStart; vStudents(); bindRows(); var n = $('#stq'); n.focus(); n.setSelectionRange(p, p); };
+    $$('#v-students [data-g]').forEach(function (b) { b.onclick = function () { ST.g = b.dataset.g; vStudents(); bindRows(); }; });
+  }
+
+  function vQuiz() {
+    var tests = D.tests.slice().reverse(), w = QZ.test && tests.indexOf(QZ.test) >= 0 ? QZ.test : (tests[0] || lastTest()), w1 = add(w, -7);
+    var rows = D.st.map(function (s) { return { s: s, t: testOf(s, w), p: testOf(s, w1) }; });
+    var took = rows.filter(function (r) { return r.t.n; }), all = took.reduce(function (a, r) { return a + r.t.avg; }, 0);
+    var lowN = took.filter(function (r) { return Object.keys(r.t.by).some(function (k) { return r.t.by[k].pct < 80; }); }).length;
+    var subAvg = SUBJ.map(function (k) { var v = took.map(function (r) { return r.t.by[k]; }).filter(Boolean); return v.length ? v.reduce(function (a, e) { return a + e.pct; }, 0) / v.length : null; });
+    var L = rows.filter(function (r) { return QZ.f === 'miss' ? !r.t.n : QZ.f === 'low' ? Object.keys(r.t.by).some(function (k) { return r.t.by[k].pct < 80; }) : true; })
+      .sort(function (a, b) { return (a.t.n ? 1 : 0) - (b.t.n ? 1 : 0) || (a.t.avg == null ? 0 : a.t.avg) - (b.t.avg == null ? 0 : b.t.avg) || (a.s.code < b.s.code ? -1 : 1); });
+    var h = '<div class="ch"><span class="note">見る小テスト</span><div class="chips">' + tests.slice(0, 8).map(function (t) { return '<button type="button" class="chip' + (t === w ? ' on' : '') + '" data-t="' + t + '">' + mdw(t) + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="kpis">' + kpi(mdw(w) + ' 結果を入れた', took.length, '/ ' + D.st.length + '人', 'まだ ' + (D.st.length - took.length) + '人') +
+      kpi('全体の平均', took.length ? (all / took.length).toFixed(1) : '--', took.length ? '%' : '', '受けた科目の平均（1回目の点）') +
+      kpi('80%未満の科目がある', lowN, '人', '再テストの声かけ') + '</div>';
+    h += '<div class="card"><div class="ch"><h2>' + mdw(w) + 'の結果</h2><span class="note">1回目の点。右上の小さな数字は再テストのいちばん良い点。「未」はその科目を受講しているのにまだの所</span><span class="sp"></span><div class="chips">' +
+      [['all', '全員'], ['miss', 'まだの人'], ['low', '80%未満あり']].map(function (f) { return '<button type="button" class="chip' + (QZ.f === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="tw"><table class="t"><thead><tr><th>生徒</th>' + SUBJ.map(function (k) { return '<th class="c">' + esc(ABBR[k]) + '</th>'; }).join('') + '<th class="c">平均</th><th class="c">前回差</th><th class="r">最後に受けた日</th></tr>' +
+      '<tr><th>科目の平均</th>' + subAvg.map(function (v) { return '<th class="c num">' + (v == null ? '' : v.toFixed(0) + '%') + '</th>'; }).join('') + '<th></th><th></th><th></th></tr></thead><tbody>' +
+      L.map(function (r) {
+        var s = r.s, d = r.t.avg != null && r.p.avg != null ? r.t.avg - r.p.avg : null;
+        return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td>' + SUBJ.map(function (k) {
+          var e = r.t.by[k], my = s.my.indexOf(k) >= 0;
+          return '<td class="c">' + (e ? '<span class="sc ' + band(e.pct) + '">' + e.pct + (e.re != null && e.re > e.pct ? '<small>' + e.re + '</small>' : '') + '</span>' : my && r.t.n ? '<span class="sc miss">未</span>' : '<span class="sc na">' + (my ? '' : '·') + '</span>') + '</td>';
+        }).join('') + '<td class="c">' + (r.t.n ? '<b class="num">' + r.t.avg.toFixed(1) + '</b>' + (r.t.late ? ' <span class="tag n">後日</span>' : '') : '<span class="tag w">まだ</span>') + '</td>' +
+          '<td class="c num">' + (d == null ? '' : '<span style="color:' + (d >= 0 ? 'var(--good)' : 'var(--crit)') + ';font-weight:700">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d).toFixed(1) + '</span>') + '</td>' +
+          '<td class="r num">' + (s.last_quiz ? md(s.last_quiz) : '<span class="cd">なし</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    // ずっと受けていない人
+    var gone = D.st.filter(function (s) { return !s.last_quiz || s.last_quiz < add(w, -7); }).sort(function (a, b) { return (a.last_quiz || '') < (b.last_quiz || '') ? -1 : 1; });
+    h += '<div class="card"><div class="ch"><h2>2回以上 続けて受けていない</h2><span class="note">' + md(add(w, -7)) + 'と' + md(w) + 'の両方がない人・' + gone.length + '人</span></div>' +
+      (gone.length ? '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th class="r">最後に受けた日</th><th class="r">最後の自習室</th></tr></thead><tbody>' + gone.map(function (s) {
+        return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td class="r num">' + (s.last_quiz ? md(s.last_quiz) : '<span class="tag c">記録なし</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<div class="empty">いません</div>') + '</div>';
+    $('#v-quiz').innerHTML = h;
+    $$('#v-quiz [data-t]').forEach(function (b) { b.onclick = function () { QZ.test = b.dataset.t; vQuiz(); bindRows(); }; });
+    $$('#v-quiz [data-f]').forEach(function (b) { b.onclick = function () { QZ.f = b.dataset.f; vQuiz(); bindRows(); }; });
+  }
+
+  function vRoom() {
+    var days = []; for (var i = 0; i < 7; i++) days.push(add(MON, i));
+    if (days.indexOf(RM.day) < 0) RM.day = days.indexOf(TODAY) >= 0 ? TODAY : days[6];
+    var per = roomDay(RM.day), keys = Object.keys(per).sort(function (a, b) { return per[a].first - per[b].first; });
+    var stK = keys.filter(function (k) { return per[k].sid && D.by[per[k].sid]; }), coach = keys.filter(function (k) { return !per[k].sid && isCoach(per[k].name); }), unk = keys.filter(function (k) { return !per[k].sid && !isCoach(per[k].name); });
+    var tot = stK.reduce(function (a, k) { return a + per[k].min; }, 0), live = stK.filter(function (k) { return per[k].live; }).length;
+    var h = '<div class="ch"><span class="note">日にち</span><div class="chips">' + days.map(function (d) { return '<button type="button" class="chip' + (d === RM.day ? ' on' : '') + '" data-d="' + d + '"' + (d > TODAY ? ' disabled' : '') + '>' + mdw(d) + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="kpis">' + kpi(mdw(RM.day) + 'に来た', stK.length, '人', '在籍 ' + D.st.length + '人のうち') + kpi('いま自習室にいる', RM.day === TODAY ? live : '--', RM.day === TODAY ? '人' : '', RM.day === TODAY ? 'Zoomに入っている生徒' : '今日だけ出ます', 'live') +
+      kpi('この日の合計', durS(tot), '', '来た人の時間の合計') + kpi('1人あたり', stK.length ? durS(tot / stK.length) : '--', '', '来た人の平均') + '</div>';
+    // タイムライン（6時〜翌0時を見せる。夜中も入る）
+    var a0 = startOf(RM.day), H0 = 6, H1 = 24, span = (H1 - H0) * 3600e3, x = function (t) { return Math.max(0, Math.min(100, (t - a0 - H0 * 3600e3) / span * 100)); };
+    h += '<div class="card"><div class="ch"><h2>' + mdw(RM.day) + 'の自習室</h2><span class="note">入った順。行を押すと、その生徒の詳細</span><span class="sp"></span><div class="leg"><span><i style="background:var(--accent)"></i>いた時間</span><span><i style="background:var(--live)"></i>いま入室中</span><span><i style="background:var(--muted)"></i>コーチ</span></div></div>';
+    var hd = ''; for (var hh = H0; hh <= H1; hh += 3) hd += '<span class="' + (hh % 6 ? 'mn' : '') + '" style="left:' + ((hh - H0) / (H1 - H0) * 100) + '%">' + hh + '<i>:00</i><em>時</em></span>';
+    var nowX = RM.day === TODAY ? '<span class="now" style="left:' + x(D.now) + '%"></span>' : '';
+    var lane = function (p, cls) { return '<div class="lane">' + p.seg.map(function (g) { return '<i class="' + (g.live ? 'live' : cls || '') + '" style="left:' + x(g.a) + '%;width:' + Math.max(0.3, x(g.b) - x(g.a)) + '%" title="' + hm(new Date(g.a).toISOString()) + '〜' + (g.live ? '入室中' : hm(new Date(g.b).toISOString())) + '"></i>'; }).join('') + nowX + '</div>'; };
+    h += '<div class="tl"><span></span><div class="hd">' + hd + '</div><span></span>';
+    h += stK.length ? stK.map(function (k) { var p = per[k], s = D.by[p.sid]; return '<div class="nm" data-sid="' + s.id + '"><b>' + (p.live ? '<span class="dot"></span>' : '') + esc(s.name) + '</b><small>' + esc(s.code) + '・' + p.seg.length + '回</small></div>' + lane(p).replace('<div class="lane">', '<div class="lane" data-sid="' + s.id + '">') + '<span class="tot num">' + dur(p.min) + '</span>'; }).join('') : '<span></span><div class="empty">この日はまだ、だれも来ていません</div><span></span>';
+    h += coach.map(function (k) { var p = per[k]; return '<div class="nm"><b>' + esc(p.name) + '</b><small>コーチ</small></div>' + lane(p, 'coach') + '<span class="tot num">' + dur(p.min) + '</span>'; }).join('');
+    h += '</div>';
+    if (unk.length) h += '<p class="msg" style="margin:12px 0 0">名前が生徒と合わない参加者：' + unk.map(function (k) { return esc(per[k].name) + '（' + dur(per[k].min) + '）'; }).join('、') + '。Zoomの表示名が「T番号 名前」になっていないと、生徒の記録に入りません。</p>';
+    h += '</div>';
+    // 今週の一覧
+    var wk = D.st.map(function (s) { var m = roomWeek(s.id); return { s: s, m: m, t: m.reduce(function (a, b) { return a + b; }, 0), d: m.filter(function (v) { return v >= 1; }).length }; }).sort(function (a, b) { return b.t - a.t || (a.s.code < b.s.code ? -1 : 1); });
+    var zero = wk.filter(function (r) { return r.t < 1; }).length;
+    h += '<div class="card"><div class="ch"><h2>今週の自習室（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2><span class="note">多い順。今週まだ来ていない人 ' + zero + '人は下</span></div><div class="tw"><table class="t"><thead><tr><th>生徒</th>' + days.map(function (d) { return '<th class="c">' + mdw(d) + '</th>'; }).join('') + '<th class="c">来た日</th><th class="r">合計</th></tr></thead><tbody>' +
+      wk.map(function (r) { return '<tr class="rw" data-sid="' + r.s.id + '"><td>' + who(r.s) + '</td>' + r.m.map(function (v, i) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : days[i] > TODAY ? '' : '·') + '</span></td>'; }).join('') + '<td class="c num">' + r.d + '日</td><td class="r num"><b>' + (r.t >= 1 ? dur(r.t) : '<span class="tag w">0分</span>') + '</b></td></tr>'; }).join('') +
+      '</tbody></table></div><p class="msg" style="margin:10px 0 0">自習室の時間は、Zoomの記録が始まった 12/7 から数えています。</p></div>';
+    $('#v-room').innerHTML = h;
+    $$('#v-room [data-d]').forEach(function (b) { b.onclick = function () { RM.day = b.dataset.d; vRoom(); bindRows(); }; });
+  }
+
+  function vTasks() {
+    var days = []; for (var i = 0; i < 7; i++) days.push(add(MON, i));
+    var rows = D.st.map(function (s) { return { s: s, t: tasksOf(s.id) }; });
+    var L = rows.filter(function (r) { return TK.f === 'low' ? r.t.n && r.t.pct < 50 : TK.f === 'zero' ? r.t.n && !r.t.d : true; })
+      .sort(function (a, b) { return (a.t.pct == null ? 101 : a.t.pct) - (b.t.pct == null ? 101 : b.t.pct) || (a.s.code < b.s.code ? -1 : 1); });
+    var hasT = rows.filter(function (r) { return r.t.n; }), avg = hasT.length ? hasT.reduce(function (a, r) { return a + r.t.pct; }, 0) / hasT.length : null;
+    var h = '<div class="kpis">' + kpi('全員の平均', avg == null ? '--' : Math.round(avg), avg == null ? '' : '%', '終えた数／その週のやること') +
+      kpi('80%以上の人', hasT.filter(function (r) { return r.t.pct >= 80; }).length, '人', '週の80%でクリア') +
+      kpi('まだ1つも終えていない', hasT.filter(function (r) { return !r.t.d; }).length, '人', 'やることがあるのに0個') + '</div>';
+    h += '<div class="card"><div class="ch"><h2>今週のやること（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2><span class="note">終えた数／その日の数。低い順</span><span class="sp"></span><div class="chips">' +
+      [['all', '全員'], ['low', '50%未満'], ['zero', '0個']].map(function (f) { return '<button type="button" class="chip' + (TK.f === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="tw"><table class="t"><thead><tr><th>生徒</th>' + days.map(function (d) { return '<th class="c">' + mdw(d) + '</th>'; }).join('') + '<th>週の達成</th></tr></thead><tbody>' +
+      L.map(function (r) {
+        return '<tr class="rw" data-sid="' + r.s.id + '"><td>' + who(r.s) + '</td>' + r.t.days.map(function (x, i) { var f = x.n && x.d >= x.n; return '<td class="c"><span class="wkcell ' + (x.d ? 'on' : 'off') + '"' + (f ? ' style="background:var(--good-soft);color:var(--good)"' : '') + '>' + (x.n ? x.d + '/' + x.n : '') + '</span></td>'; }).join('') +
+          '<td class="num">' + (r.t.n ? '<span class="bar8"><i style="width:' + Math.round(r.t.pct) + '%;' + (r.t.pct >= 80 ? 'background:var(--good)' : r.t.pct < 30 ? 'background:var(--warn)' : '') + '"></i></span><b>' + Math.round(r.t.pct) + '%</b> <span class="cd">' + r.t.d + '/' + r.t.n + '</span>' : '<span class="cd">やることなし</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    $('#v-tasks').innerHTML = h;
+    $$('#v-tasks [data-f]').forEach(function (b) { b.onclick = function () { TK.f = b.dataset.f; vTasks(); bindRows(); }; });
+  }
+
+  function vMoney() {
+    var noPlan = D.st.filter(function (s) { return !s.plan; }).length, noStart = D.st.filter(function (s) { return !s.start; }).length;
+    var h = '<div class="kpis">' + kpi('プランが未登録', noPlan, '/ ' + D.st.length + '人', '契約の情報がまだ入っていません') + kpi('始めた日が未登録', noStart, '/ ' + D.st.length + '人', '入塾日・開始日') + kpi('今月の入金', '--', '', '入金のデータがまだつながっていません') + '</div>';
+    h += '<div class="card"><div class="ch"><h2>契約と入金は、これからつなぎます</h2></div><p style="margin:0 0 8px;color:var(--ink2)">ポータルのデータには、まだプラン・支払い方法・請求・入金の記録がありません。いま管理している場所（スプレッドシート・Stripe・UTAGE・振込の記録など）からつなげば、ここに次の形で出ます。</p>' +
+      '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>プラン</th><th>支払い方法</th><th>今月の請求</th><th>入金</th><th>次の請求日</th></tr></thead><tbody>' +
+      D.st.slice(0, 6).map(function (s) { return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td><span class="cd">未登録</span></td><td><span class="cd">未登録</span></td><td><span class="cd">—</span></td><td><span class="cd">—</span></td><td><span class="cd">—</span></td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+    $('#v-money').innerHTML = h;
+  }
+
+  /* ---------- 生徒の詳細 ---------- */
+  function openStudent(sid) {
+    var s = D.by[sid]; if (!s) return;
+    var tests = D.tests.slice().reverse().slice(0, 8), my = s.my;
+    var tk = tasksOf(sid), rw = roomWeek(sid), t = s.targets || [];
+    var h = '<div class="dwh"><span class="who"><b>' + esc(s.name) + '</b><small>' + esc([s.code, s.kana, s.grade, s.pen ? 'ペンネーム ' + s.pen : ''].filter(Boolean).join('・')) + '</small></span><button type="button" class="x" id="dwX" aria-label="閉じる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dwb">';
+    h += '<div class="card"><div class="ch"><h2>受講科目</h2><span class="note">やることリストと小テストの入力に出る科目</span></div><div class="subj" id="subjBox">' + SUBJ.map(function (k) { var on = s.subjects ? s.subjects.indexOf(k) >= 0 : false; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(k) + '"' + (on ? ' checked' : '') + '>' + esc(k) + '</label>'; }).join('') + '</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="subjSave" disabled>受講科目を保存</button><span class="msg" id="subjMsg">' + (s.subjects ? s.subjects.length + '科目' : '未設定（いまは全科目が出ています）') + '</span></div></div>';
+    h += '<div class="card"><div class="ch"><h2>契約</h2></div><dl class="kv">' +
+      [['生徒番号', s.code], ['学年', s.grade], ['コース', s.course], ['始めた日', s.start ? s.start.replace(/-/g, '/') : ''], ['入塾した日', s.enrolled ? jst(s.enrolled).replace(/-/g, '/') : ''], ['プラン', s.plan], ['支払い方法', s.pay], ['LINE', s.line ? '連携済み' : '未連携'], ['志望校', t.map(function (x) { return x.u + (x.f ? ' ' + x.f : '') + (x.d ? '（' + md(x.d) + '）' : ''); }).join(' / ')]]
+        .map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : '<span class="none">未登録</span>') + '</dd>'; }).join('') + '</dl>' +
+      (s.sheet ? '<p style="margin:12px 0 0"><a href="' + esc(s.sheet) + '" target="_blank" rel="noopener" class="btn ghost">前の THINKING シートを開く</a></p>' : '') + '</div>';
+    h += '<div class="card"><div class="ch"><h2>小テスト（1回目の点）</h2><span class="note">新しい順・8回分</span></div><div class="tw"><table class="t"><thead><tr><th>日</th>' + my.map(function (k) { return '<th class="c">' + esc(ABBR[k] || k) + '</th>'; }).join('') + '<th class="c">平均</th></tr></thead><tbody>' +
+      tests.map(function (w) { var r = testOf(s, w); return '<tr><td class="num">' + mdw(w) + '</td>' + my.map(function (k) { var e = r.by[k]; return '<td class="c">' + (e ? '<span class="sc ' + band(e.pct) + '">' + e.pct + (e.re != null && e.re > e.pct ? '<small>' + e.re + '</small>' : '') + '</span>' : r.n ? '<span class="sc miss">未</span>' : '') + '</td>'; }).join('') + '<td class="c">' + (r.n ? '<b class="num">' + r.avg.toFixed(1) + '</b>' : '<span class="tag w">まだ</span>') + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+    h += '<div class="card"><div class="ch"><h2>今週（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2></div><div class="tw"><table class="t"><thead><tr><th></th>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<th class="c">' + mdw(add(MON, i)) + '</th>'; }).join('') + '<th class="r">合計</th></tr></thead><tbody>' +
+      '<tr><td>自習室</td>' + rw.map(function (v) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : '·') + '</span></td>'; }).join('') + '<td class="r num"><b>' + dur(rw.reduce(function (a, b) { return a + b; }, 0)) + '</b></td></tr>' +
+      '<tr><td>やること</td>' + tk.days.map(function (x) { return '<td class="c"><span class="wkcell ' + (x.d ? 'on' : 'off') + '">' + (x.n ? x.d + '/' + x.n : '') + '</span></td>'; }).join('') + '<td class="r num"><b>' + (tk.n ? Math.round(tk.pct) + '%' : '—') + '</b></td></tr>' +
+      '</tbody></table></div></div>';
+    h += '</div>';
+    $('#dwp').innerHTML = h; $('#dw').hidden = false; $('#dwX').focus();
+    $('#dwX').onclick = closeStudent;
+    var box = $('#subjBox'), btn = $('#subjSave'), msg = $('#subjMsg');
+    var cur = function () { return $$('input', box).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); };
+    $$('input', box).forEach(function (i) { i.onchange = function () { i.parentNode.classList.toggle('on', i.checked); btn.disabled = !cur().length; msg.className = 'msg'; msg.textContent = cur().length + '科目（まだ保存していません）'; }; });
+    btn.onclick = function () {
+      if (S.profile && S.profile.ro) { msg.className = 'msg ng'; msg.textContent = '見るだけのアカウントなので、保存できません'; return; }
+      btn.disabled = true; msg.className = 'msg'; msg.textContent = '保存しています…';
+      rpc('admin_set_subjects', { p_student: sid, p_subjects: cur() }).then(function (v) { s.subjects = v; s.my = v && v.length ? v : SUBJ.slice(); msg.className = 'msg ok'; msg.textContent = '保存しました（' + v.length + '科目）。今日からのやることも作り直しました'; render(); })
+        .catch(function (e) { if (e.expired) return again(); btn.disabled = false; msg.className = 'msg ng'; msg.textContent = '保存できませんでした。もう一度押してください'; });
+    };
+  }
+  function closeStudent() { $('#dw').hidden = true; }
+  $('#dw').addEventListener('click', function (e) { if (e.target.id === 'dw') closeStudent(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#dw').hidden) closeStudent(); });
+
+  /* ---------- 操作 ---------- */
+  function go(v) { VIEW = v; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
+  $$('.side [data-v]').forEach(function (b) { b.onclick = function () { go(b.dataset.v); }; });
+  $('#wkP').onclick = function () { MON = add(MON, -7); fetchData(); };
+  $('#wkN').onclick = function () { if (add(MON, 7) <= TODAY) { MON = add(MON, 7); fetchData(); } };
+  $('#reload').onclick = function () { TODAY = jst(); fetchData(); };
+  // 開いたままでも、5分ごとに新しくする（画面が見えている時だけ）
+  setInterval(function () { if (!document.hidden && D && Date.now() - loadedAt > 5 * 60e3) { TODAY = jst(); fetchData(); } }, 30e3);
+  var h0 = (location.hash || '').slice(1); if (TITLE[h0]) VIEW = h0;
+  window.addEventListener('hashchange', function () { var v = (location.hash || '').slice(1); if (TITLE[v] && v !== VIEW) go(v); });
+
+  /* ---------- 始める ---------- */
+  S = kept();
+  (S ? Promise.resolve() : login()).then(function () {
+    if (!S || S.profile.role !== 'staff') { gate('<h1>先生用のページです</h1><p>このページは、THINKINGのスタッフだけが使えます。</p>'); return; }
+    $('#me').textContent = (S.profile.name || '') + (S.profile.ro ? '（見るだけ）' : '');
+    $('#gate').hidden = true; $('#app').hidden = false;
+    return fetchData();
+  }).catch(function (e) {
+    console.error(e);
+    gate('<h1>ログインできませんでした</h1><p>通信の状態を確かめて、開き直してください。続く時は、LINEのアプリからポータルを一度開いてから、もう一度このページを開いてください。</p><button class="btn" type="button" id="again">もう一度ためす</button>');
+    $('#again').onclick = function () { keep(null); location.reload(); };
+  });
+})();
+</script>
+</body>
+</html>

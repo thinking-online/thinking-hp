@@ -410,9 +410,18 @@ const ATT=[2,3,5,6,8,9];
 const ROOM_MIN=TP.monthRoom;   /* 2月の自習（分）・ダミー */
 const WEEK_ROOM=TP.weekRoom;
 const hm=m=>Math.floor(m/60)+'時間'+(m%60?String(m%60).padStart(2,'0')+'分':'');
+/* 合計（見出しの横）：数字を太く「12時間30分」。棒の上：幅が狭いので「1時間」「30分」の2段 */
+const hmB=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return (h?'<b class="num">'+h+'</b>時間':'')+(mm||!h?'<b class="num">'+mm+'</b>分':'')};
+const wvHM=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?'<i>'+h+'時間</i>'+(mm?'<i>'+mm+'分</i>':''):'<i>'+mm+'分</i>'};
 const at=(h,mi)=>{const d=new Date();d.setHours(h,mi,0,0);return d};
 /* 自習室の決まり（21:00までに入る・22:00より後に出る）。まだ全体に話していないので、本番は roomrule がオンの時だけ出す */
 const roomRule=()=>!(window.TP&&TP.real)||TP.on('roomrule');
+/* 自習の時間の見せ方：「1:35」は時計か時間かわからないので、いつも「1時間35分」。数字を大きく、単位は小さく。
+   入室中は秒も小さく出して、動いているのがわかるようにする */
+const roomLastMin=()=>typeof room.last==='number'?room.last:room.last?84:0;
+function hmHTML(min,sec){min=Math.max(0,Math.floor(min));const h=Math.floor(min/60),m=min%60;
+  return (h?h+'<small>時間</small>'+String(m).padStart(2,'0'):m)+'<small>分</small>'+(sec==null?'':'<span class="rsec">'+String(sec).padStart(2,'0')+'<small>秒</small></span>')}
+const hmText=min=>{min=Math.max(0,Math.round(min));const h=Math.floor(min/60),m=min%60;return h?h+'時間'+(m?m+'分':''):m+'分'};
 function renderRoom(){
   const card=$('#roomCard'),now=new Date(),dl=at(21,0),rec=at(22,0),RULE=roomRule();
   const rr=card.querySelector('.rrule');if(rr)rr.hidden=!RULE;
@@ -425,19 +434,19 @@ function renderRoom(){
     $('#roomState').textContent=room.base?'入室中・今日の合計':'入室中';$('#qcRoom').textContent='入室中';$('#qcRoomS').textContent='Zoomで自習中';
     const since=new Date(room.since);$('#roomFrom').textContent=since.getHours()+':'+String(since.getMinutes()).padStart(2,'0')+' 入室';$('#roomProg').hidden=!RULE;if(!RULE)$('#roomCap').textContent='抜けても、何度でも入り直せます。時間は合計で記録されます';
     const tick=()=>{const t=Date.now(),sec=Math.floor((t-room.since)/1000)+(room.base||0)*60;
-      $('#roomClock').textContent=Math.floor(sec/3600)+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+      $('#roomClock').innerHTML=hmHTML(sec/60,sec%60);$('#roomClock').setAttribute('aria-label',hmText(sec/60));
       const span=Math.max(1,rec-room.since),p=Math.min(1,(t-room.since)/span),left=Math.ceil((rec-t)/60000);
       $('#roomBar').style.width=(p*100)+'%';
       if(RULE)$('#roomCap').textContent=left>0?'今日の記録まで あと'+(left>=60?Math.floor(left/60)+'時間'+(left%60?left%60+'分':''):left+'分')+'。そのまま続けよう':'記録OK。キリのいい所で出ても大丈夫';
     };tick();roomTimer=setInterval(tick,1000);
   }else if(room.last){
-    $('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent=room.last;$('#roomProg').hidden=true;
+    $('#roomState').textContent='今日の自習（合計）';$('#roomClock').innerHTML=hmHTML(roomLastMin());$('#roomClock').setAttribute('aria-label',hmText(roomLastMin()));$('#roomProg').hidden=true;
     $('#roomCap').textContent='抜けても、何度でも入り直せます。時間は合計で記録されます';
-    $('#qcRoom').textContent=room.last;$('#qcRoomS').textContent='今日の自習（合計）';
+    $('#qcRoom').textContent=hmText(roomLastMin());$('#qcRoomS').textContent='今日の自習（合計）';
   }else{
     $('#roomProg').hidden=true;
     const left=Math.ceil((dl-now)/60000);
-    if(!RULE){$('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent='0:00';$('#roomCap').textContent='Zoomの自習室は24時間あいています。入った時間が合計で記録されます'}
+    if(!RULE){$('#roomState').textContent='今日の自習（合計）';$('#roomClock').innerHTML=hmHTML(0);$('#roomCap').textContent='Zoomの自習室は24時間あいています。入った時間が合計で記録されます'}
     else if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
     $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=presShort();
@@ -445,11 +454,11 @@ function renderRoom(){
   }
   // 今週の棒
   const todayMin=roomMin(),wk=WEEK_ROOM.map((v,i)=>i===TODAY?todayMin:v),mx=Math.max(120,...wk);
-  $('#wkRoomH').textContent=(wk.reduce((a,v)=>a+v,0)/60).toFixed(1);
-  $('#wkBars').innerHTML=wk.map((v,i)=>'<div class="wb'+(i===TODAY?' today':'')+(i>TODAY?' fut':'')+'"><span class="wv num">'+(v?hm(v).replace('時間',':').replace('分',''):i>TODAY?'':'—')+'</span><span class="wt"><i style="height:'+(v/mx*100)+'%"></i></span><span class="wd">'+DOW[i]+'</span></div>').join('');
+  $('#wkRoomH').innerHTML=hmB(wk.reduce((a,v)=>a+v,0));
+  $('#wkBars').innerHTML=wk.map((v,i)=>'<div class="wb'+(i===TODAY?' today':'')+(i>TODAY?' fut':'')+'"><span class="wv num">'+(v?wvHM(v):i>TODAY?'':'—')+'</span><span class="wt"><i style="height:'+(v/mx*100)+'%"></i></span><span class="wd">'+DOW[i]+'</span></div>').join('');
   // 2月のカレンダー（濃さ＝時間）
   const M=Object.assign({},ROOM_MIN);if(roomMin())M[TP.dom]=Math.max(1,roomMin());
-  const tot=Object.values(M).reduce((a,v)=>a+v,0);$('#calN').textContent=Object.keys(M).length;$('#calH').textContent=(tot/60).toFixed(1);
+  const tot=Object.values(M).reduce((a,v)=>a+v,0);$('#calN').textContent=Object.keys(M).length;$('#calH').innerHTML=hmB(tot);
   let h='';['月','火','水','木','金','土','日'].forEach(w=>h+='<div>'+w+'</div>');
   for(let i=0;i<TP.firstDow;i++)h+='<span class="blank"></span>';for(let d=1;d<=TP.monthDays;d++){const v=M[d]||0,l=!v?'':v<60?'l1':v<120?'l2':'l3';h+='<span class="'+l+(d===TP.dom?' today':'')+'" title="'+(v?hm(v):'')+'">'+d+'</span>'}
   $('#cal').innerHTML=h;
@@ -743,7 +752,7 @@ function renderMore(){
   if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;
     /* 自習室：今日の分も、入った・抜けたらすぐ増える（自習室の記録を読み直すたびに書きかえる） */
     const L=TP.legRoom?TP.legRoom():{min:g.roomH*60,days:g.roomDays},m=L.min;
-    $('#lgRoom').textContent=m<60?m+'分':m<6000?(Math.floor(m/6)/10)+'h':Math.floor(m/60)+'h';$('#lgDays').textContent=L.days;
+    {const h=Math.floor(m/60),r=m%60;$('#lgRoom').innerHTML=(h?h+'<i>時間</i>':'')+(h<100&&(r||!h)?r+'<i>分</i>':'');}$('#lgDays').textContent=L.days;
     const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間と日数は、Zoomの記録が始まった 12/7 から数えています。'}}
   else $('#lgTasks').textContent=473+done.size;
   {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
@@ -978,7 +987,7 @@ function renderStreak(){
   // 先週の自分と（水曜の時点どうし）
   const lastPct=45,lastRoom=174,thisRoom=WEEK_ROOM.slice(0,TODAY).reduce((a,v)=>a+v,0)+(room.last?84:roomMin()),lastQ=4,thisQ=(askHistory||[]).filter(h=>h.type==='q'&&DATES.slice(0,TODAY+1).includes(h.when)).length;
   const row=(k,a,b,unit,fmt)=>{const d=b-a,same=Math.abs(d)<0.05*Math.max(1,Math.abs(a)),up=d>0;return '<div class="cw"><span class="cl">'+k+'</span><span class="cv"><small>先週 '+fmt(a)+'</small><b class="num">'+fmt(b)+'</b></span><span class="pill '+(same?'info':up?'good':'warn')+'">'+(same?'先週と同じ':up?'↑ '+fmt(Math.abs(d)):'あと '+fmt(Math.abs(d))+'で並ぶ')+'</span></div>'};
-  $('#cmpw').innerHTML=row('やることの達成',lastPct,st.pct,'%',v=>v+'%')+row('自習室',lastRoom,thisRoom,'',v=>(v/60).toFixed(1)+'h')+row('質問して解決',lastQ,thisQ,'',v=>v+'件');
+  $('#cmpw').innerHTML=row('やることの達成',lastPct,st.pct,'%',v=>v+'%')+row('自習室',lastRoom,thisRoom,'',v=>hmText(v))+row('質問して解決',lastQ,thisQ,'',v=>v+'件');
   // 減らない記録
   const hrs=accH(),units=subs().reduce((a,x)=>a+(UNITS[x.k]||[]).filter(u=>uStatus(u)==='clear').length,0);
   $('#kpWeeks').textContent=TOTAL_WEEKS+(clear?1:0);$('#kpHours').textContent=hrs.toFixed(1);$('#kpUnits').textContent=units;

@@ -447,7 +447,7 @@
       var b = s.left_at ? Date.parse(s.left_at) : s === open ? null : next ? Math.max(a, Date.parse(next.joined_at)) : a;
       return { a: a, b: b, day: jst(a) };
     }).filter(function (x) { return x.day === today; });
-    TP.room = open ? { in: true, since: Date.parse(open.joined_at), base: TP.closedMin } : { in: false, since: 0, last: closedToday >= 1 ? hmShort(closedToday) : null };
+    TP.room = open ? { in: true, since: Date.parse(open.joined_at), base: TP.closedMin } : { in: false, since: 0, last: closedToday >= 1 ? Math.round(closedToday) : null };
     TP.weekRoom.length = 0; for (var i = 0; i < 7; i++) TP.weekRoom.push(i === TP.today ? 0 : Math.round(by[addDays(mon, i)] || 0));
     var ym = today.slice(0, 7);
     Object.keys(TP.monthRoom).forEach(function (k) { delete TP.monthRoom[k]; });

@@ -117,7 +117,7 @@ async function looksAll(pg, root, body) {
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
   });
-  await p.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+  await p.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
   await p.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f1', role: 'student', name: '見本 太郎', code: 'T0001', grade: '高3' } } }));
   globalThis.APIREQ = []; await p.route('**/.netlify/functions/portal-api', r => { const b = JSON.parse(r.request().postData() || '{}'); APIREQ.push(b); return r.fulfill({ json: b.op === 'add' ? { task: { id: '11111111-2222-3333-4444-555555555555', day: b.day, subject: b.subject || '自分で追加', title: b.title } } : b.op === 'remove' ? { id: b.id } : {} }); });
   globalThis.AIREQ=[];await p.route(/\/\.netlify\/functions\/ai(\?.*)?$/, r => { if (r.request().method() === 'GET') return r.fulfill({ json: { status: 'done', http: 200, result: { json: { ok: 1 } } } }); const b=JSON.parse(r.request().postData()); AIREQ.push(b); return b.async ? r.fulfill({ status: 202, json: { job: b.job } }) : b.kind==='json' ? r.fulfill({ json: { json: { ok: 1 } } }) : r.fulfill({ contentType: 'text/plain', body: 'おはよ！\n\n今日もいこう' }); });
@@ -239,7 +239,7 @@ async function looksAll(pg, root, body) {
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
       r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
-    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T10:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', ro: true, name: '見本 先生' } } }));
     const sent = []; await q.route('**/.netlify/functions/portal-api', r => { sent.push(r.request().postData()); r.fulfill({ status: 403, json: { error: 'read_only' } }); });
     const NM = [['山田 太郎', 'やまだ たろう', '高3'], ['山本 花', 'やまもと はな', '高3'], ['佐藤 一', 'さとう はじめ', '高2'], ['長谷川 ありさ', 'はせがわ ありさ', '既卒'], ['鈴木 二郎', 'すずき じろう', '高1'], ['田中 三奈子ジェニファー', 'たなか みなこじぇにふぁー', 'その他']];
@@ -384,7 +384,7 @@ async function looksAll(pg, root, body) {
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
       r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
-    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(when) + 3600e3, profile: { pid: '00000000-0000-0000-0000-0000000000f2', role: 'student', name: '山田 太郎', code: 'T1001', grade: '高3' } } }));
     const QS = []; let SENT = null;
     await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
@@ -456,7 +456,7 @@ async function looksAll(pg, root, body) {
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
       r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
-    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-08T20:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f3', role: 'student', name: '野村 葵', code: 'T1050', grade: '未設定', member: 'room', until: '2027-03-31' } } }));
     let PEN = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
       if (u.includes('/rpc/set_my_pen')) { PEN = JSON.parse(r.request().postData()).p_pen; return r.fulfill({ json: PEN }); }
@@ -522,7 +522,7 @@ async function looksAll(pg, root, body) {
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
       r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : 'text/html' });
     });
-    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T15:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', name: '見本 先生' } } }));
     let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());

@@ -244,12 +244,23 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
   var liffP = null;
   function liffInit() { return liffP || (liffP = load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); })); }
+  // LINE の ID トークンは1時間で切れる。ブラウザに古いものが残っていると、ログインが断られる。
+  // 切れている（あと1分以内も）時は、一度だけ LINE に入り直す（くり返しはしない）
+  function staleTok() {
+    var d = null; try { d = liff.getDecodedIDToken(); } catch (e) {}
+    if (d && d.exp * 1000 > Date.now() + 60e3) { try { sessionStorage.removeItem('tp_relog'); } catch (e) {} return false; }
+    var n = 0; try { n = +sessionStorage.getItem('tp_relog') || 0; sessionStorage.setItem('tp_relog', n + 1); } catch (e) {}
+    if (n >= 1) return false;
+    try { liff.logout(); } catch (e) {}
+    liff.login({ redirectUri: location.href }); return true;
+  }
   function login() {
     return liffInit().then(function () {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
+      if (staleTok()) return new Promise(function () {});
       return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
         .then(function (r) { return r.json(); }).then(function (d) {
-          if (d.status !== 'ok') throw new Error('auth');
+          if (d.status !== 'ok') throw new Error(d.reason || d.status || 'auth');
           S = { token: d.session, exp: d.expiresAt, profile: d.profile }; keep(S);
         });
     });
@@ -695,8 +706,8 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     return fetchData();
   }).catch(function (e) {
     console.error(e);
-    gate('<h1>ログインできませんでした</h1><p>通信の状態を確かめて、開き直してください。続く時は、LINEのアプリからポータルを一度開いてから、もう一度このページを開いてください。</p><button class="btn" type="button" id="again">もう一度ためす</button>');
-    $('#again').onclick = function () { keep(null); location.reload(); };
+    gate('<h1>ログインできませんでした</h1><p>通信の状態を確かめて、開き直してください。続く時は、LINEのアプリからポータルを一度開いてから、もう一度このページを開いてください。</p><p style="color:var(--ink2);font-size:13px">くわしい原因：' + String((e && e.message) || '不明').replace(/[<>&"\']/g, '') + '</p><button class="btn" type="button" id="again">もう一度ためす</button>');
+    $('#again').onclick = function () { keep(null); try { sessionStorage.removeItem('tp_relog'); liff.logout(); } catch (x) {} location.reload(); };
   });
 })();
 </script>

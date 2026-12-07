@@ -67,9 +67,20 @@
       show(mark('phone') + '<h1>LINEアプリから開いてください</h1><p>このページは、塾生LINEのメニューからご利用いただけます。</p>');
     });
 
+  // LINE の ID トークンは1時間で切れる。ブラウザに古いものが残っていると、ログインが断られる。
+  // 切れている（あと1分以内も）時は、一度だけ LINE に入り直す（くり返しはしない）
+  function staleTok() {
+    var d = null; try { d = liff.getDecodedIDToken(); } catch (e) {}
+    if (d && d.exp * 1000 > Date.now() + 60e3) { try { sessionStorage.removeItem('tp_relog'); } catch (e) {} return false; }
+    var n = 0; try { n = +sessionStorage.getItem('tp_relog') || 0; sessionStorage.setItem('tp_relog', n + 1); } catch (e) {}
+    if (n >= 1) return false;
+    try { liff.logout(); } catch (e) {}
+    liff.login({ redirectUri: location.href }); return true;
+  }
   function login() { return liffInit()
     .then(function () {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      if (staleTok()) return;
       return invite().then(function (stop) { return stop || join(); }).then(function (stop) { if (!stop) return signIn(); });
     }); }
 

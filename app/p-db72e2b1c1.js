@@ -479,7 +479,7 @@
         sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'),
         sb('rpc/week_plan', { method: 'POST', body: JSON.stringify({ p_student: view, p_week: mon }) }).catch(function () { return []; }),
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
-        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url,beta&person_id=eq.' + view).catch(function () { return []; }),
+        sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url,beta,subjects&person_id=eq.' + view).catch(function () { return []; }),
         sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; }),
         sb('features?select=key,stage').catch(function () { return []; })
       ]).then(function (r) {
@@ -511,6 +511,14 @@
         };
         // THINKINGでの記録（入塾からの日数・チェックした課題・自習室）。少しあとで読む
         window.TP.pen = (r[6] && r[6][0] && r[6][0].pen_name) || '';
+        // 受講科目（入塾の時に決めた科目。null＝まだ決めていない＝全部）。小テストの入力はこの科目だけを並べる
+        window.TP.subjects = (r[6] && r[6][0] && r[6][0].subjects) || null;
+        // 小テストの正答率を送る（数字＝正答率、null＝受けていない）。送ったあとのその日の記録が返る
+        window.TP.quizSubmit = function (day, scores) {
+          if (S.profile && S.profile.ro) return Promise.reject(new Error('read_only'));
+          return fetch(SB_URL + '/rest/v1/rpc/quiz_submit', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_student: view, p_day: day, p_scores: scores }) })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error((d && d.message) || ('send ' + r.status)); return (d && d.rows) || []; }); });
+        };
         // 既存生だけ：前の THINKING シート（LINE の中ではなく、ふつうのブラウザで開く）
         window.TP.sheetUrl = (r[6] && r[6][0] && r[6][0].sheet_url) || '';
         window.TP.openOut = function (url, msg) { if (/^https:\/\/docs\.google\.com\//.test(url)) openExternal(url, msg); };

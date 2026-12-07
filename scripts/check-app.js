@@ -374,6 +374,61 @@ async function looksAll(pg, root, body) {
     if (ro !== 'read_only' || sent.length) bad.push('先生：見るだけなのに書きかえが送られる ' + ro + ' ' + sent.length);
     await q.close();
   }
+  // 小テストの結果を入れる（本番の生徒）：12/13 より前は出ない。12/13（日）からは受講科目だけ並び、ほかの科目は足せる。送ると「送信済み」
+  for (const [when, open] of [['2026-12-07T08:30:00+09:00', false], ['2026-12-13T15:00:00+09:00', true]]) {
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+    q.on('pageerror', e => errs.push('小テスト入力：' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
+    await q.clock.setFixedTime(new Date(when));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
+    await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(when) + 3600e3, profile: { pid: '00000000-0000-0000-0000-0000000000f2', role: 'student', name: '山田 太郎', code: 'T1001', grade: '高3' } } }));
+    const QS = []; let SENT = null;
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
+      if (u.includes('/rpc/quiz_submit')) { SENT = JSON.parse(r.request().postData()); const rows = Object.entries(SENT.p_scores).filter(x => x[1] != null).map(([s, v]) => ({ day: SENT.p_day, subject: s, pct: v })); return r.fulfill({ json: { saved: rows.length, rows } }); }
+      r.fulfill({ json: u.includes('/features?') ? [{ key: 'nav2', stage: 'all' }, { key: 'quizform', stage: 'all' }] : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', subjects: ['英単語', '英文法', '古文単語', '数学1A'] }] : u.includes('/quiz_scores?') ? [{ day: '2026-12-06', subject: '英単語', pct: 72 }, { day: '2026-12-06', subject: '数学1A', pct: 64 }] : u.includes('/quiz_schedule?') ? [{ day: '2026-12-13', subject: '英単語', range: '標準｜1001〜1100' }] : [] }); });
+    await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
+    await q.goto('https://thinking-online.com/app/');
+    try { await q.waitForSelector('#tpStage:not([hidden])', { timeout: 8000 }); } catch (e) { bad.push('小テスト入力：' + when.slice(0, 10) + ' 開けない ' + (await q.evaluate(() => document.body.innerText.slice(0, 200)))); await q.close(); continue; }
+    await q.waitForTimeout(600);
+    await q.click('#tabbar [data-go="test"]'); await q.waitForTimeout(300);
+    const vis = await q.evaluate(() => !document.querySelector('#qinReal').hidden);
+    if (vis !== open) { bad.push('小テスト入力：' + when.slice(0, 10) + ' に入力ボタンが' + (open ? '出ていない' : '出ている')); await q.close(); continue; }
+    if (!open) { await q.close(); continue; }
+    const bt = await q.evaluate(() => document.querySelector('#qinReal').innerText);
+    if (!bt.includes('12/13（日）の小テスト') || !bt.includes('まだ入れていません')) bad.push('小テスト入力：ボタンの文字が違う ' + bt);
+    for (const m of await q.evaluate(LOOKS)) bad.push('小テスト入力ボタン：' + m);
+    await q.click('#qinReal'); await q.waitForTimeout(400);
+    const rows = await q.$$eval('#qinBody .qrow .qnm b', a => a.map(e => e.innerText));
+    if (rows.join() !== '英単語,英文法,古文単語,数学1A') bad.push('小テスト入力：受講科目だけになっていない ' + rows.join());
+    const chips0 = await q.evaluate(() => document.querySelector('#qinChips').hidden);
+    if (!chips0) bad.push('小テスト入力：ほかの科目がはじめから出ている');
+    await q.click('#qinMore'); await q.waitForTimeout(150);
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await looksAll(q, '#qin', '#qinBody')) bad.push('小テスト入力（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-qin.png') });
+    await q.click('#qinChips [data-qadd="世界史"]'); await q.waitForTimeout(150);
+    for (const [k, v] of [['英単語', '85'], ['英文法', '９０'], ['数学1A', '70'], ['世界史', '66']]) await q.fill('#qinBody [data-qk="' + k + '"]', v);
+    await q.click('#qinBody [data-qskip="古文単語"]'); await q.waitForTimeout(100);
+    await q.click('#qinNext'); await q.waitForTimeout(200);
+    const ok = await q.evaluate(() => document.querySelector('#qinBody').innerText);
+    if (!ok.includes('受けた 4科目') || !ok.includes('77.8%')) bad.push('小テスト入力：確認画面の平均が違う ' + ok.replace(/\n/g, ' / '));
+    for (const m of await looksAll(q, '#qin', '#qinBody')) bad.push('小テスト入力（確認）：' + m);
+    await q.click('#qinSend'); await q.waitForTimeout(500);
+    const want = { 英単語: 85, 英文法: 90, 古文単語: null, 数学1A: 70, 世界史: 66 };
+    if (!SENT || SENT.p_day !== '2026-12-13' || JSON.stringify(SENT.p_scores) !== JSON.stringify(want)) bad.push('小テスト入力：送った中身が違う ' + JSON.stringify(SENT));
+    const dn = await q.evaluate(() => [document.querySelector('#qinBody').innerText, document.querySelector('#qinRSt').innerText]);
+    if (!dn[0].includes('送信しました') || !dn[0].includes('12/19（土） 23:59 まで') || !dn[1].includes('送信済み')) bad.push('小テスト入力：送った後の表示が違う ' + dn.join(' / ').replace(/\n/g, ' '));
+    for (const m of await looksAll(q, '#qin', '#qinBody')) bad.push('小テスト入力（送信後）：' + m);
+    // 直す：送った数字が入った状態で開く
+    await q.click('#qinFix'); await q.waitForTimeout(200);
+    const again = await q.evaluate(() => [document.querySelector('[data-qk="英単語"]').value, !!document.querySelector('[data-qk="世界史"]'), document.querySelector('[data-row="古文単語"]').classList.contains('off')]);
+    if (again.join() !== '85,true,true') bad.push('小テスト入力：直す時に送った数字が入っていない ' + again.join());
+    await q.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   if (bad.length) { console.error('本番に見本が出ています\n  ' + bad.join('\n  ')); process.exit(1); }

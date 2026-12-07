@@ -635,7 +635,7 @@ function renderTest(){
   $('#testEmpty').hidden=!real;$('#testSeg').hidden=real;
   const recR=real&&!TP.on('record');$('#recEmpty').hidden=!recR;$('#recDemo').hidden=recR;if(recR)$('#recEmpty .cav').innerHTML=charSVG('happy');
   if(real){['#segMini','#segMap','#segReal'].forEach(q=>$(q).style.display='none');$('#testEmpty .cav').innerHTML=charSVG('normal');
-    const has=renderQuiz();$('#testEmpty').hidden=has;$('#quizReal').hidden=!has;return}
+    qinRealBtn();const has=renderQuiz();$('#testEmpty').hidden=has;$('#quizReal').hidden=!has;return}
   const ss=subs().filter(s=>Number.isFinite(MINI[s.k]));const avg=ss.length?ss.reduce((a,s)=>a+MINI[s.k],0)/ss.length:NaN;
   $('#miniAvg').innerHTML=Number.isFinite(avg)?avg.toFixed(1)+'<small style="font-size:18px">%</small>':'--';
   $('#scores').innerHTML=ss.map(s=>{const v=MINI[s.k],low=v<80;return '<div class="score'+(low?' low':'')+'"><span>'+esc(s.n)+'</span><div class="bar"><i class="'+(low?'low':'')+'" style="width:'+v+'%"></i><b></b></div><span class="pt">'+v+'</span></div>'}).join('')||'<div class="empty">科目が選ばれていません</div>';
@@ -1063,7 +1063,7 @@ function nav2(){
   const pt=$('#p-test'),th=pt.querySelector('.top');
   th.querySelector('h1').textContent='テスト';th.querySelector('.sub').textContent='小テストの結果と、合格までの道のり';
   const gear=th.querySelector('.gear');if(gear)gear.remove();
-  const road=$('#road'),roadSec=road.previousElementSibling,qSec=$('#quizReal').previousElementSibling;
+  const road=$('#road'),roadSec=road.previousElementSibling,qSec=$('#qinReal').previousElementSibling;
   qSec.querySelector('span').textContent='小テスト';
   const lastQ=$('#segReal')||$('#testEmpty');lastQ.after(roadSec,road);
   // マイページ：レベルと続けた記録を、設定の上へ
@@ -1931,24 +1931,62 @@ function closeRk(){const o=$('#rkv');o.classList.remove('on');setTimeout(()=>{o.
 /* ---------- 小テストの正答率を入れる（Google フォームの代わり） ----------
    科目はその生徒の今週の科目だけ。正答率は 0〜100 の整数。受けていない科目は「受けていない」。
    入れる → 確かめる → 送る。送ったあとも、締め切り（次の土曜 23:59）までは直せる。 */
-let qinV={},qinStep='in',qinSent=false;
+let qinV={},qinStep='in',qinSent=false,qinAdd=new Set(),qinErr='',qinBusy=false;
 const QIN_PREV=k=>MINI[k];
-function qinState(){const ss=subs(),bad=ss.filter(x=>{const v=qinV[x.k];return v!==undefined&&v!=='skip'&&v!==''&&(+v>100)});
-  const done=ss.filter(x=>{const v=qinV[x.k];return v==='skip'||(v!==undefined&&v!==''&&+v<=100)});return {ss,bad,done}}
+/* 本番：受講科目（students.subjects）だけを並べる。ほかの科目は「表示されていない科目も受けた時」から足せる */
+const QIN_ALL=['英単語','英熟語','英文法','古文単語','古文法','現代文読解','日本史','世界史','数学1A','数学2B'];
+const qinG=n=>/^英/.test(n)?'en':/^(古|現代文)/.test(n)?'ja':/^数学/.test(n)?'ma':'so';
+function qinDay(){const real=!!(window.TP&&TP.real);if(!real)return null;
+  if(!TP.on('quizform'))return null;
+  const d=sunOf(jstYmd());return (d<'2026-12-13'&&!TP.beta)?null:d}
+function qinCtx(){
+  const real=!!(window.TP&&TP.real);
+  if(!real){const all=SUBJ.filter(s=>!s.mine);return {real,day:null,label:'2/14（日）',close:'土曜 23:59',main:subs(),extra:all.filter(s=>!sel.has(s.k)),prev:k=>MINI[k]}}
+  const day=qinDay(),sc=(TP.sched||[]),my=TP.subjects&&TP.subjects.length?TP.subjects:QIN_ALL;
+  const mk=n=>{const r=sc.find(x=>x.day===day&&x.subject===n);return {k:n,n,g:qinG(n),t:r?r.range||'':''}};
+  const Q=(TP.quiz||[]).filter(x=>x.day<day).sort((a,b)=>a.day<b.day?1:-1);
+  return {real,day,label:mdj(day),close:mdj(addDaysYmd(day,6))+' 23:59',
+    main:QIN_ALL.filter(n=>my.includes(n)).concat(my.filter(n=>!QIN_ALL.includes(n))).map(mk),
+    extra:QIN_ALL.filter(n=>!my.includes(n)).map(mk),
+    prev:k=>{const r=Q.find(x=>x.subject===k);return r?r.pct:NaN}}}
+const qinList=C=>C.main.concat(C.extra.filter(s=>qinAdd.has(s.k)));
+function qinState(){const C=qinCtx(),ss=qinList(C),bad=ss.filter(x=>{const v=qinV[x.k];return v!==undefined&&v!=='skip'&&v!==''&&(+v>100)});
+  const done=ss.filter(x=>{const v=qinV[x.k];return v==='skip'||(v!==undefined&&v!==''&&+v<=100)});return {C,ss,bad,done}}
 function qinFoot(){const {ss,bad,done}=qinState(),c=$('#qinCnt'),b=$('#qinNext');if(!c)return;
-  c.innerHTML='<small>対応済み</small><b class="num">'+done.length+' / '+ss.length+'</b>';b.disabled=done.length<ss.length||bad.length>0;
+  c.innerHTML='<small>入力済み</small><b class="num">'+done.length+' / '+ss.length+'</b>';b.disabled=done.length<ss.length||bad.length>0;
   b.textContent=bad.length?'数字を直してください':done.length<ss.length?'あと'+(ss.length-done.length)+'科目':'入力内容を確認'}
+/* 本番：送った分を読み込んで、入力欄に入れておく（直す時にそのまま見える） */
+function qinLoad(){const C=qinCtx();if(!C.real||!C.day)return;
+  const rows=(TP.quiz||[]).filter(x=>x.day===C.day);qinSent=rows.length>0;qinV={};qinAdd=new Set();
+  if(!qinSent)return;
+  rows.forEach(r=>{qinV[r.subject]=String(r.pct);if(C.extra.some(s=>s.k===r.subject))qinAdd.add(r.subject)});
+  C.main.forEach(s=>{if(qinV[s.k]===undefined)qinV[s.k]='skip'})}
+function qinSend(){const {C,ss}=qinState();
+  if(!C.real){qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;const st=$('#qinSt');st.textContent='送信済み・土曜 23:59 まで修正できます';st.classList.add('ok');return}
+  const body={};ss.forEach(s=>{body[s.k]=qinV[s.k]==='skip'?null:+qinV[s.k]});
+  (TP.quiz||[]).forEach(x=>{if(x.day===C.day&&!(x.subject in body))body[x.subject]=null});
+  qinBusy=true;qinErr='';renderQin();
+  TP.quizSubmit(C.day,body).then(rows=>{
+    TP.quiz=(TP.quiz||[]).filter(x=>x.day!==C.day).concat(rows||[]);
+    qinBusy=false;qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;qinRealBtn();
+    if(typeof renderTest==='function'){const D=$('#quizReal');if(D)delete D.dataset.built;renderTest()}
+  }).catch(e=>{qinBusy=false;
+    qinErr=/closed/.test(String(e&&e.message||e))?'締め切りを過ぎたので、送れませんでした。直したい時は、塾生LINEで先生に伝えてください。':'送れませんでした。電波のよい所で、もう一度「この内容で送る」を押してください。';
+    renderQin()})}
 function renderQin(){
-  const ss=subs(),col=s=>'var(--s-'+s.g+')',avgOf=L=>L.length?L.reduce((a,s)=>a+ +qinV[s.k],0)/L.length:NaN,prevAvg=ss.reduce((a,s)=>a+MINI[s.k],0)/Math.max(1,ss.length);
+  const {C,ss}=qinState(),col=s=>'var(--s-'+s.g+')',avgOf=L=>L.length?L.reduce((a,s)=>a+ +qinV[s.k],0)/L.length:NaN;
+  const pv=ss.filter(s=>Number.isFinite(C.prev(s.k))),prevAvg=pv.length?pv.reduce((a,s)=>a+C.prev(s.k),0)/pv.length:NaN;
   const sg=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d);
   $('#qinT').textContent=qinStep==='ok'?'入力内容の確認':qinStep==='done'?'':'小テストの結果';
   if(qinStep==='in'){
-    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）</b><p>Drokke の結果画面に出ている正答率を、そのまま入れてください。</p></div>'+
-      '<div class="qlist">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',err=!off&&v!==undefined&&v!==''&&+v>100;
-        return '<div class="qrow'+(off?' off':'')+(err?' err':'')+'" data-row="'+s.k+'" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b><small>'+esc(s.t||'')+'</small></div>'+
-        '<label class="qval">'+(off?'<em>受けていない</em>':'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" placeholder="--" aria-label="'+esc(s.n)+'の正答率" data-qk="'+s.k+'" value="'+(v===undefined?'':esc(v))+'"><span>%</span>')+'</label>'+
-        '<button type="button" class="qskip" data-qskip="'+s.k+'" aria-pressed="'+off+'">'+(off?'受けた':'受けていない')+'</button>'+
+    const left=C.extra.filter(s=>!qinAdd.has(s.k));
+    $('#qinBody').innerHTML='<div class="qhd"><b>'+esc(C.label)+'</b><p>Drokke の結果画面に出ている正答率を、そのまま入れてください。</p></div>'+
+      '<div class="qlist">'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',err=!off&&v!==undefined&&v!==''&&+v>100,ex=!C.main.includes(s);
+        return '<div class="qrow'+(off?' off':'')+(err?' err':'')+'" data-row="'+esc(s.k)+'" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b><small>'+esc(ex?'追加した科目':s.t||'')+'</small></div>'+
+        '<label class="qval">'+(off?'<em>受けていない</em>':'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" enterkeyhint="next" autocomplete="off" placeholder="--" aria-label="'+esc(s.n)+'の正答率" data-qk="'+esc(s.k)+'" value="'+(v===undefined?'':esc(v))+'"><span>%</span>')+'</label>'+
+        (ex?'<button type="button" class="qskip" data-qdel="'+esc(s.k)+'">外す</button>':'<button type="button" class="qskip" data-qskip="'+esc(s.k)+'" aria-pressed="'+off+'">'+(off?'受けた':'受けていない')+'</button>')+
         (err?'<p class="qerr">0〜100 の整数で入れてください</p>':'')+'</div>'}).join('')+'</div>'+
+      (left.length?'<div class="qmore"><button type="button" class="qlink" id="qinMore" aria-expanded="false">＋ ここにない科目も受けた時</button><div class="qchips" id="qinChips" hidden>'+left.map(s=>'<button type="button" data-qadd="'+esc(s.k)+'">'+esc(s.n)+'</button>').join('')+'</div></div>':'')+
       '<p class="qnote">「受けていない」にした科目は、記録にも順位にも入りません。</p>'+
       '<div class="qfoot"><span class="cnt" id="qinCnt"></span><button class="btn" type="button" id="qinNext" disabled>入力内容を確認</button></div>';
     const ins=$$('#qinBody [data-qk]');
@@ -1956,28 +1994,38 @@ function renderQin(){
       t.oninput=()=>{const d=t.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'').slice(0,3);if(d!==t.value)t.value=d;qinV[t.dataset.qk]=d;
         const row=t.closest('.qrow'),err=d!==''&&+d>100;row.classList.toggle('err',err);let e=row.querySelector('.qerr');if(err&&!e){e=document.createElement('p');e.className='qerr';e.textContent='0〜100 の整数で入れてください';row.appendChild(e)}else if(!err&&e)e.remove();qinFoot()};
       t.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const nx=ins[i+1];nx?nx.focus():t.blur()}}});
-    $$('#qinBody [data-qskip]').forEach(b=>b.onclick=()=>{const k=b.dataset.qskip;qinV[k]=qinV[k]==='skip'?'':'skip';const y=$('#qinBody').scrollTop;renderQin();$('#qinBody').scrollTop=y});
-    $('#qinNext').onclick=()=>{qinStep='ok';renderQin();$('#qinBody').scrollTop=0};qinFoot();
+    const keep=f=>()=>{const y=$('#qinBody').scrollTop;f();renderQin();$('#qinBody').scrollTop=y};
+    $$('#qinBody [data-qskip]').forEach(b=>b.onclick=keep(()=>{const k=b.dataset.qskip;qinV[k]=qinV[k]==='skip'?'':'skip'}));
+    $$('#qinBody [data-qdel]').forEach(b=>b.onclick=keep(()=>{qinAdd.delete(b.dataset.qdel);delete qinV[b.dataset.qdel]}));
+    $$('#qinBody [data-qadd]').forEach(b=>b.onclick=()=>{qinAdd.add(b.dataset.qadd);renderQin();const t=$('#qinBody [data-qk="'+b.dataset.qadd+'"]');if(t){t.scrollIntoView({block:'center'});t.focus()}});
+    const mo=$('#qinMore');if(mo)mo.onclick=()=>{const c=$('#qinChips'),o=c.hidden;c.hidden=!o;mo.setAttribute('aria-expanded',o)};
+    $('#qinNext').onclick=()=>{qinStep='ok';qinErr='';renderQin();$('#qinBody').scrollTop=0};qinFoot();
   }else if(qinStep==='ok'){
     const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=avgOf(got),d=Math.round((avg-prevAvg)*10)/10;
-    $('#qinBody').innerHTML='<div class="qhd"><b>2/14（日）の小テスト</b><p>Drokke の画面と、数字が同じか見てください。</p></div>'+
-      '<div class="qlist qok"><div class="qth"><span></span><span>科目</span><span>前回差</span><span>正答率</span></div>'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',pv=MINI[s.k],df=off||!Number.isFinite(pv)?null:+v-pv;
+    $('#qinBody').innerHTML='<div class="qhd"><b>'+esc(C.label)+'の小テスト</b><p>Drokke の画面と、数字が同じか見てください。</p></div>'+
+      '<div class="qlist qok"><div class="qth"><span></span><span>科目</span><span>前回差</span><span>正答率</span></div>'+ss.map(s=>{const v=qinV[s.k],off=v==='skip',pv=C.prev(s.k),df=off||!Number.isFinite(pv)?null:+v-pv;
         return '<div class="qrow" style="--qc:'+col(s)+'"><i></i><div class="qnm"><b>'+esc(s.n)+'</b></div>'+
           (off?'<span class="val none" style="grid-column:3/5">受けていない</span>':'<span class="df num'+(df>0?' up':df<0?' dn':'')+'">'+(df==null?'':sg(df))+'</span><span class="val num">'+(+v)+'<small>%</small></span>')+'</div>'}).join('')+
-      '<div class="qavg"><span>平均（受けた '+got.length+'科目）</span><b class="num">'+(Number.isFinite(avg)?avg.toFixed(1)+'%':'--')+'</b><em class="num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</em></div></div>'+
-      '<div class="qfoot two"><button class="btn ghost" type="button" id="qinBack">直す</button><button class="btn" type="button" id="qinSend">この内容で送る</button></div>';
-    $('#qinBack').onclick=()=>{qinStep='in';renderQin()};
-    $('#qinSend').onclick=()=>{qinSent=true;qinStep='done';renderQin();$('#qinBody').scrollTop=0;const st=$('#qinSt');st.textContent='送信済み・土曜 23:59 まで修正できます';st.classList.add('ok')};
+      '<div class="qavg"><span>平均（受けた '+got.length+'科目）</span><b class="num">'+(Number.isFinite(avg)?avg.toFixed(1)+'%':'--')+'</b>'+(Number.isFinite(d)?'<em class="num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</em>':'')+'</div></div>'+
+      (qinErr?'<p class="qerr" role="alert" style="margin:0;padding:0 4px">'+esc(qinErr)+'</p>':'')+
+      '<div class="qfoot two"><button class="btn ghost" type="button" id="qinBack"'+(qinBusy?' disabled':'')+'>直す</button><button class="btn" type="button" id="qinSend"'+(qinBusy?' disabled':'')+'>'+(qinBusy?'送っています…':'この内容で送る')+'</button></div>';
+    $('#qinBack').onclick=()=>{qinStep='in';qinErr='';renderQin()};
+    $('#qinSend').onclick=()=>{if(!qinBusy)qinSend()};
   }else{
     const got=ss.filter(s=>qinV[s.k]!=='skip'),avg=avgOf(got),d=Math.round((avg-prevAvg)*10)/10,xp=Math.round(Math.min(200,avg*1.6+Math.max(0,d)*5));
-    $('#qinBody').innerHTML='<div class="qdone"><span class="cav">'+charSVG('happy')+'</span><h3>送信しました</h3><span class="sub">2/14（日）の小テスト</span>'+
-      '<div class="qres"><b class="v num">'+avg.toFixed(1)+'<small>%</small></b><span class="l">今回の平均</span><span class="d num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</span><span class="x num">+'+xp+' XP</span></div></div>'+
+    $('#qinBody').innerHTML='<div class="qdone"><span class="cav">'+charSVG('happy')+'</span><h3>送信しました</h3><span class="sub">'+esc(C.label)+'の小テスト</span>'+
+      (got.length?'<div class="qres"><b class="v num">'+avg.toFixed(1)+'<small>%</small></b><span class="l">今回の平均</span>'+(Number.isFinite(d)?'<span class="d num'+(d<0?' dn':'')+'">前回 '+sg(d)+'pt</span>':'')+(C.real?'':'<span class="x num">+'+xp+' XP</span>')+'</div>':'<p class="qnote" style="text-align:center">受けた科目はありません</p>')+'</div>'+
       '<button class="btn" type="button" id="qinEnd" style="flex:none;min-height:52px">記録に戻る</button>'+
-      '<button class="qlink" type="button" id="qinFix">結果を修正する</button><p class="qnote" style="text-align:center;margin-top:-8px">土曜 23:59 まで修正できます。</p>';
+      '<button class="qlink" type="button" id="qinFix">結果を修正する</button><p class="qnote" style="text-align:center;margin-top:-8px">'+esc(C.close)+' まで修正できます。</p>';
     $('#qinFix').onclick=()=>{qinStep='in';renderQin()};$('#qinEnd').onclick=()=>closeQin();
   }
 }
-function openQin(){qinStep=qinSent?'done':'in';renderQin();const o=$('#qin');o.hidden=false;$('#qinBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
+/* 本番：記録の画面の「小テストの結果を入れる」。小テストの日（日曜）から土曜までだけ出す */
+function qinRealBtn(){const b=$('#qinReal');if(!b)return;const day=qinDay();b.hidden=!day;if(!day)return;
+  const sent=(TP.quiz||[]).some(x=>x.day===day),n=+day.slice(8,10);
+  $('#qinRD').textContent=n;$('#qinRS').textContent=mdj(day)+'の小テスト';
+  const st=$('#qinRSt');st.textContent=sent?'送信済み・'+mdj(addDaysYmd(day,6))+' 23:59 まで直せます':'まだ入れていません';st.classList.toggle('ok',sent)}
+function openQin(){if(window.TP&&TP.real){qinLoad();qinErr=''}qinStep=qinSent?'done':'in';renderQin();const o=$('#qin');o.hidden=false;$('#qinBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeQin(){const o=$('#qin');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
 function renderStk(){
   /* 継続の記録：だれが見ても、何の数字かがすぐわかるように。どの数字にも「何の」を横に書く
@@ -2105,7 +2153,7 @@ $('#vwX').onclick=()=>closeVw();
 
 {const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}
 {const _o=openQin,_c=closeQin;openQin=function(){_o();ovPush('qin',_c)};closeQin=function(){_c();ovPop('qin')}}
-$('#qinX').onclick=()=>closeQin();$('#qinGo').onclick=()=>openQin();
+$('#qinX').onclick=()=>closeQin();$('#qinGo').onclick=()=>openQin();$('#qinReal').onclick=()=>openQin();
 /* ===== 相棒の名前（設定） ===== */
 function renderBn(){$('#bnFig').innerHTML=charFull('happy');const i=$('#bnI');i.value=store.get('buddy','')||'';i.placeholder=BN_DEF;$('#bnReset').hidden=!store.get('buddy','');
   i.oninput=()=>{$('#bnCnt').textContent=[...i.value].length+' / 8文字'};i.oninput()}

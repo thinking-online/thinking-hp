@@ -88,6 +88,8 @@ a{text-underline-offset:.25em}
 .avbtn{width:42px;height:42px;border-radius:50%;border:none;background:var(--surface);box-shadow:var(--sh);display:grid;place-items:center;padding:4px;flex:none}
 .tabbar{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--hair);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
 .tabbar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--muted);padding:4px 0;position:relative}
+.tabbar button{white-space:nowrap}
+@media (max-width:360px){.tabbar button{font-size:11px;letter-spacing:-.02em}.tabbar button,.tabbar button.on{margin:0}}
 .tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button.on{color:var(--ink);font-weight:700}
 .tabbar button.on::after{content:"";position:absolute;bottom:-4px;left:50%;width:20px;height:2px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
@@ -855,7 +857,7 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .rhero.done .rstate{color:var(--good)}.rhero.done .rstate i{background:var(--good)}
 .rbig{font-size:56px;font-weight:700;line-height:1.1;letter-spacing:0}
 .rbig small{font-family:var(--f-ja);font-size:18px;color:var(--ink2);margin:0 4px 0 2px}
-.rcap{font-size:14px;color:var(--ink2)}
+.rcap{font-size:14px;color:var(--ink2);word-break:auto-phrase;text-wrap:balance}
 .rprog{width:100%}
 .rp-bar{height:8px;background:var(--sunken);border-radius:4px;overflow:hidden}
 .rp-bar i{display:block;height:100%;background:var(--good);border-radius:4px}
@@ -863,6 +865,14 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .rpeople{display:flex;align-items:center;gap:12px;font-size:14px;text-align:left}
 .rpeople small{display:block;font-size:12px;color:var(--muted)}
 .rpeople b{font-size:18px;margin-right:2px}
+/* いま自習室にいる人：顔の列 → 人数（＋コーチ在室）→ ペンネーム、の順に真ん中にそろえる */
+.rpeople{flex-direction:column;gap:6px;text-align:center;width:100%;min-width:0}.rpeople .faces{flex:none}
+.rpeople .ptx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.rpeople .ptx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rpeople .pn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;white-space:nowrap}
+.pcoach{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;background:var(--good-soft);color:var(--good);white-space:nowrap}
+.faces i.anon::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ink2)}
+.faces i.more{font-size:11px}
 .btn.rgo{min-height:56px;font-size:17px}
 .btn.rgo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
 .rtodo{border:none;background:var(--sunken);border-radius:8px;padding:12px;width:100%;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px}
@@ -969,6 +979,8 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .tbar u{position:absolute;top:0;bottom:0;background:var(--good);text-decoration:none}
 .team .s{font-size:12px;color:var(--ink2)}
 .sec .vs{font-size:12px;color:var(--muted);margin-left:4px}
+/* 見出しの右の数字が長い時は、見出しの下に回す（狭い画面で重ならない） */
+.sec:has(.vs){flex-wrap:wrap;gap:2px 12px}.sec:has(.vs)>span:first-child,.sec .rest:has(.vs){white-space:nowrap}
 
 /* 保護者への連絡 */
 .alert{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -2130,14 +2142,14 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 
       <!-- ROOM -->
       <section class="page" id="p-room">
-        <header class="top"><div><div class="sub">オンライン自習室（Zoom・24時間）</div><h1>自習室</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
+        <header class="top"><div><div class="sub">Zoom・24時間あいています</div><h1>自習室</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
 
         <section class="rhero" id="roomCard" aria-live="polite">
           <div class="rstate"><i></i><span id="roomState">未入室</span></div>
           <div class="rbig num" id="roomClock">--:--</div>
           <div class="rcap" id="roomCap"></div>
           <div class="rprog" id="roomProg" hidden><div class="rp-bar"><i id="roomBar"></i></div><div class="rp-lab"><span id="roomFrom"></span><span>22:00 記録OK</span></div></div>
-          <div class="rpeople"><span class="faces" id="faces"></span><span><b class="num" id="presN">12</b>人が自習中<small id="presWho">そうた・みお も来てる</small></span></div>
+          <div class="rpeople"><span class="faces" id="faces"></span><span class="ptx" id="presTx"><span class="pn"><b class="num" id="presN">12</b>人が自習中</span><small id="presWho">そうた・みお も来てる</small></span></div>
           <button class="btn rgo" id="roomBtn" type="button"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><span id="roomBtnT">自習室に入る</span></button>
           <button class="btn ghost" id="roomLeave" type="button" hidden>（デモ）Zoomを退出した</button>
           <button class="rtodo" id="roomTodo" type="button" data-go="home" hidden></button>
@@ -2956,7 +2968,7 @@ function renderRoom(){
     if(!RULE){$('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent='0:00';$('#roomCap').textContent='Zoomの自習室は24時間あいています。入った時間が合計で記録されます'}
     else if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
-    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';
+    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=presShort();
     if(RULE)roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
   }
   // 今週の棒
@@ -3285,6 +3297,32 @@ $('#goalF').onsubmit=async e=>{e.preventDefault();const list=goalDraft.map(g=>({
 const WEEK_STREAK=7, WEEK_BEST=9, TOTAL_WEEKS=16, BASE_HOURS=186.5, TEAM_BASE=182;
 const PAST_WEEKS=['ok','ok','ok','ng','ok','ok','rw','ok','ok','ok','ok','ok'];
 const NOW_IN=['そうた','みお','Haru','けい','りん','あおい','たくみ','ゆい','こはく','れん','さき','いつき'];
+/* いま自習室にいる人。本番はサーバーの room_now（自分と見本の生徒は数えない・名前はペンネームだけ・本名は出さない）
+   n：自分以外で入室中の生徒 ／ names：そのうちペンネームがある人（新しく入った順）／ coach：スタッフが入室中 ／ today：今日来た生徒の数 */
+const pres=()=>(window.TP&&TP.real)?(TP.pres||{n:0,names:[],coach:false,today:0}):{n:NOW_IN.length,names:NOW_IN,coach:true,today:18};
+const presOn=()=>!(window.TP&&TP.real)||TP.on('people');
+// ホームの「自習室」の行の小さい文字（入っていない時）
+function presShort(){
+  if(!presOn())return (typeof roomRule==='function'&&roomRule())?'入室は21:00まで':'24時間あいています';
+  const P=pres();
+  if(P.n)return 'いま'+P.n+'人が自習中'+(P.coach?'・コーチも':'');
+  if(P.coach)return 'いまコーチがいます';
+  return P.today?'今日は'+P.today+'人が来た':'24時間あいています';
+}
+function renderPeople(){
+  const P=pres(),me=room.in?1:0,n=P.n+me,box=$('#presTx');if(!box)return;
+  // 顔：自分（入室中なら先頭）→ ペンネームの頭文字 → 名前のない人は「・」→ 6人目からは「+○」
+  const show=Math.min(P.n,5-me),named=P.names.slice(0,show),faces=(me?'<i class="me">ゆ</i>':'')+named.map(x=>'<i>'+esc([...x][0])+'</i>').join('')+'<i class="anon"></i>'.repeat(show-named.length)+(P.n>show?'<i class="more">+'+(P.n-show)+'</i>':'');
+  $('#faces').innerHTML=faces;$('#faces').hidden=!n;
+  const coach=P.coach?'<span class="pcoach">コーチ在室</span>':'';
+  if(n){
+    const cut=x=>[...x].length>7?[...x].slice(0,6).join('')+'…':x;
+    const who=me&&!P.n?'いまは、あなただけ':named.length?named.slice(0,2).map(cut).join('・')+(P.n>2?' ほか'+(P.n-2)+'人':'')+(me?' と一緒':' が来てる'):me?'ほか'+P.n+'人と一緒':'みんな、もくもく自習中';
+    box.innerHTML='<span class="pn"><b class="num" id="presN">'+n+'</b>人が自習中'+coach+'</span><small id="presWho">'+esc(who)+'</small>';
+  }else{
+    box.innerHTML='<span class="pn">いまは、だれもいません'+coach+'</span><small id="presWho">'+(P.today?'今日はこれまでに'+P.today+'人が来ました。':'今日はまだだれも来ていません。')+'入ると一番乗り</small>';
+  }
+}
 const roomMin=()=>(room.last?84:0)+(room.in?Math.floor((Date.now()-room.since)/60000):0);
 /* 積み上げた時間。本番は 2026/12/6（新しい自習室の記録が始まった日）からの合計＋いま入っている分 */
 const ACC_FROM='2026-12-06';
@@ -3459,8 +3497,7 @@ function renderStreak(){
 function renderLeague(){
   // 本番：みんなの合計はまだ出せないので隠す。積み上げは 12/6 から
   if(window.TP&&TP.real){$('#teamSec').hidden=true;$('#teamCard').hidden=true;$('#accFrom').textContent=+ACC_FROM.slice(5,7)+'/'+(+ACC_FROM.slice(8))+'から'}
-  const n=NOW_IN.length+(room.in?1:0);$('#presN').textContent=n;
-  $('#faces').innerHTML=(room.in?'<i class="me">ゆ</i>':'')+NOW_IN.slice(0,5).map(x=>'<i>'+esc(x[0])+'</i>').join('')+'<i>+'+(NOW_IN.length-5)+'</i>';
+  renderPeople();
   const h=accH();$('#accH').textContent=h.toFixed(1);$('#accBar').style.width=Math.min(100,h/200*100)+'%';
   $('#accNext').textContent='200時間で'+bn()+'に新しい表情が増える。あと '+(200-h).toFixed(1)+' 時間';
   // みんなで目指す
@@ -3469,7 +3506,8 @@ function renderLeague(){
   const u=$('#teamMe');u.style.left=Math.min(100,(team-mine)/goal*100)+'%';u.style.width=Math.min(100,mine/goal*100)+'%';
   const left=goal-team,p=$('#teamPill');p.className='pill '+(left<=0?'good':'info');p.textContent=left<=0?'達成':'あと '+left.toFixed(0)+' 時間';
   $('#teamNote').textContent='このうち ゆうきの分は '+mine.toFixed(1)+' 時間。達成したら、日曜に'+bn()+'から全員にお祝いが届きます。';
-  const lw=$('#wkRoomVs');if(lw)lw.textContent='（先週の同じ曜日まで 2.9）';
+  // 先週の比べる数字は、本番では記録が2週分たまるまで出さない（見本の数字を出さない）
+  const lw=$('#wkRoomVs');if(lw)lw.textContent=(window.TP&&TP.real)?'':'（先週の同じ曜日まで 2.9）';
 }
 
 

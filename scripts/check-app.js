@@ -244,8 +244,9 @@ async function looksAll(pg, root, body) {
     const sent = []; await q.route('**/.netlify/functions/portal-api', r => { sent.push(r.request().postData()); r.fulfill({ status: 403, json: { error: 'read_only' } }); });
     const NM = [['山田 太郎', 'やまだ たろう', '高3'], ['山本 花', 'やまもと はな', '高3'], ['佐藤 一', 'さとう はじめ', '高2'], ['長谷川 ありさ', 'はせがわ ありさ', '既卒'], ['鈴木 二郎', 'すずき じろう', '高1'], ['田中 三奈子ジェニファー', 'たなか みなこじぇにふぁー', 'その他']];
     const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, beta: i === 0, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
+    let PRES = { n: 7, names: ['ニンバス2000とながいペンネーム', 'なつ☺︎', 'Haru'], coach: true, today: 12 };
     let ROOMS = [{ joined_at: '2027-02-02T22:00:00Z', left_at: '2027-02-02T23:24:00Z' }];
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/zoom_links?') ? [{ join_url: 'https://example.com/zoom-test', zoom_rooms: null }] : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: u.includes(ST[0].person_id) }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }] : [] }); });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/rpc/room_now') ? PRES : u.includes('/zoom_links?') ? [{ join_url: 'https://example.com/zoom-test', zoom_rooms: null }] : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: u.includes(ST[0].person_id) }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }, { key: 'people', stage: 'beta' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
@@ -277,6 +278,23 @@ async function looksAll(pg, root, body) {
     const rs = await q.evaluate(() => [document.querySelector('#roomState').innerText, document.querySelector('#roomBtn').innerText.trim(), document.querySelector('#roomClock').innerText, document.querySelector('.rsync span').innerText]);
     if (!rs[0].includes('入室中・今日の合計') || rs[1] !== 'Zoomを開き直す' || !/^1:3\d:\d\d$/.test(rs[2]) || !rs[3].includes('時点の記録')) bad.push('自習室：更新しても入室中・合計にならない ' + rs.join('/'));
     for (const m of await q.evaluate(LOOKS)) bad.push('自習室（更新後）：' + m);
+    await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
+    // いま自習室にいる人：人数・ペンネーム（名前のない人は点）・コーチ在室／自分だけ／狭い画面
+    await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(250);
+    for (const [pr, want] of [[PRES, ['8', '人が自習中', 'コーチ在室', 'と一緒']], [{ n: 0, names: [], coach: false, today: 3 }, ['1', 'あなただけ']]]) {
+      PRES = pr; await q.click('.rsync button'); await q.waitForTimeout(400);
+      const pt = await q.evaluate(() => [document.querySelector('#presTx').innerText, document.querySelectorAll('#faces i').length]);
+      for (const w of want) if (!pt[0].includes(w)) bad.push('いま自習中：「' + w + '」が出ていない ' + pt.join('/'));
+      for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('いま自習中（' + vw + 'px）：' + m); }
+      if (process.env.SHOT) { await q.evaluate(() => document.querySelector('#presTx').scrollIntoView({ block: 'center' })); await q.screenshot({ path: process.env.SHOT.replace('.png', '-pres' + pr.n + '.png') }); }
+      await q.setViewportSize({ width: 390, height: 844 });
+    }
+    // 入っていない時：だれもいない → 今日来た人数
+    ROOMS = [{ joined_at: '2027-02-02T22:00:00Z', left_at: '2027-02-02T23:24:00Z' }]; PRES = { n: 0, names: [], coach: false, today: 3 };
+    await q.click('.rsync button'); await q.waitForTimeout(400);
+    const p0 = await q.evaluate(() => document.querySelector('#presTx').innerText);
+    if (!p0.includes('だれもいません') || !p0.includes('3人が来ました')) bad.push('いま自習中：だれもいない時の文が違う ' + p0);
+    for (const m of await q.evaluate(LOOKS)) bad.push('いま自習中（0人）：' + m);
     await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
     // 先生が見本でない生徒の画面で「入る」を押しても、その生徒として入らない
     await q.click('.asbar .as-nav[data-d="1"]'); await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);

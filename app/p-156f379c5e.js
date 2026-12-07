@@ -627,8 +627,9 @@
       var today = jst();
       if (today !== addDays(mon, TP.today)) { location.reload(); return; }
       var since = new Date(Math.min(startOf(mon), startOf(today.slice(0, 8) + '01'))).toISOString();
-      sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500')
-        .then(function (rows) {
+      Promise.all([sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500'), presLoad()])
+        .then(function (rr) {
+          var rows = rr[0];
           if (acc0 == null && TP.accMin != null) acc0 = TP.accMin;
           roomCalc(TP, rows, today, mon);
           if (acc0 != null) TP.accMin = acc0 - closed0 + TP.closedMin;
@@ -638,6 +639,12 @@
         .catch(function () { lab.textContent = '記録を読めませんでした'; })
         .then(function () { busy = false; btn.disabled = false; });
     }
+    // いま自習室にいる人（人数・ペンネーム・コーチ）。features の people がオンの時だけ読む
+    function presLoad() {
+      if (!TP.on || !TP.on('people')) return Promise.resolve();
+      return sb('rpc/room_now', { method: 'POST', body: '{}' }).then(function (x) { TP.pres = x || null; }).catch(function () {});
+    }
+    presLoad().then(function () { if (TP.pres) TP.onRoom(); });
     var open0 = TP.openRoom;
     TP.openRoom = function () { TP.pend = REAL_NOW(); paintPend(); return open0(); };
     btn.onclick = load;

@@ -106,7 +106,6 @@ rep('<button class="rowi" type="button" data-go="test"><span class="tx"><b>次�
 // 月の振り返り・継続の記録・ほかの人の自習中は、記録がたまるまで出さない
 rep('h.hidden=mrSeen.includes(m.id);', "h.hidden=!TP.on('mr')||mrSeen.includes(m.id);");
 rep('<button class="rowi stkrow" type="button" id="stkHome">', '<button class="rowi stkrow" type="button" id="stkHome" data-ft="streak" hidden>');
-rep("$('#qcRoomS').textContent='いま'+NOW_IN.length+'人が自習中';", "$('#qcRoomS').textContent=TP.on('people')?'いま'+NOW_IN.length+'人が自習中':roomRule()?'入室は21:00まで':'24時間あいています';");
 rep('<div class="rpeople">', '<div class="rpeople" data-ft="people" hidden>');
 // レベルとランキングはまだ見本だけ（XP の記録ができるまで本番では出さない）
 rep('<button class="lvc" type="button" id="lvCard"', '<button class="lvc" type="button" id="lvCard" data-ft="lv" hidden');

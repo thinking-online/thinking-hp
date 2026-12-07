@@ -441,7 +441,7 @@ function renderRoom(){
     if(!RULE){$('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent='0:00';$('#roomCap').textContent='Zoomの自習室は24時間あいています。入った時間が合計で記録されます'}
     else if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
-    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=TP.on('people')?'いま'+NOW_IN.length+'人が自習中':roomRule()?'入室は21:00まで':'24時間あいています';
+    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=presShort();
     if(RULE)roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
   }
   // 今週の棒
@@ -769,6 +769,32 @@ $('#goalF').onsubmit=async e=>{e.preventDefault();const list=goalDraft.map(g=>({
 const WEEK_STREAK=7, WEEK_BEST=9, TOTAL_WEEKS=16, BASE_HOURS=186.5, TEAM_BASE=182;
 const PAST_WEEKS=['ok','ok','ok','ng','ok','ok','rw','ok','ok','ok','ok','ok'];
 const NOW_IN=['そうた','みお','Haru','けい','りん','あおい','たくみ','ゆい','こはく','れん','さき','いつき'];
+/* いま自習室にいる人。本番はサーバーの room_now（自分と見本の生徒は数えない・名前はペンネームだけ・本名は出さない）
+   n：自分以外で入室中の生徒 ／ names：そのうちペンネームがある人（新しく入った順）／ coach：スタッフが入室中 ／ today：今日来た生徒の数 */
+const pres=()=>(window.TP&&TP.real)?(TP.pres||{n:0,names:[],coach:false,today:0}):{n:NOW_IN.length,names:NOW_IN,coach:true,today:18};
+const presOn=()=>!(window.TP&&TP.real)||TP.on('people');
+// ホームの「自習室」の行の小さい文字（入っていない時）
+function presShort(){
+  if(!presOn())return (typeof roomRule==='function'&&roomRule())?'入室は21:00まで':'24時間あいています';
+  const P=pres();
+  if(P.n)return 'いま'+P.n+'人が自習中'+(P.coach?'・コーチも':'');
+  if(P.coach)return 'いまコーチがいます';
+  return P.today?'今日は'+P.today+'人が来た':'24時間あいています';
+}
+function renderPeople(){
+  const P=pres(),me=room.in?1:0,n=P.n+me,box=$('#presTx');if(!box)return;
+  // 顔：自分（入室中なら先頭）→ ペンネームの頭文字 → 名前のない人は「・」→ 6人目からは「+○」
+  const show=Math.min(P.n,5-me),named=P.names.slice(0,show),faces=(me?'<i class="me">'+esc(TP.given.slice(0,1))+'</i>':'')+named.map(x=>'<i>'+esc([...x][0])+'</i>').join('')+'<i class="anon"></i>'.repeat(show-named.length)+(P.n>show?'<i class="more">+'+(P.n-show)+'</i>':'');
+  $('#faces').innerHTML=faces;$('#faces').hidden=!n;
+  const coach=P.coach?'<span class="pcoach">コーチ在室</span>':'';
+  if(n){
+    const cut=x=>[...x].length>7?[...x].slice(0,6).join('')+'…':x;
+    const who=me&&!P.n?'いまは、あなただけ':named.length?named.slice(0,2).map(cut).join('・')+(P.n>2?' ほか'+(P.n-2)+'人':'')+(me?' と一緒':' が来てる'):me?'ほか'+P.n+'人と一緒':'みんな、もくもく自習中';
+    box.innerHTML='<span class="pn"><b class="num" id="presN">'+n+'</b>人が自習中'+coach+'</span><small id="presWho">'+esc(who)+'</small>';
+  }else{
+    box.innerHTML='<span class="pn">いまは、だれもいません'+coach+'</span><small id="presWho">'+(P.today?'今日はこれまでに'+P.today+'人が来ました。':'今日はまだだれも来ていません。')+'入ると一番乗り</small>';
+  }
+}
 const roomMin=()=>TP.closedMin+(room.in?Math.floor((Date.now()-room.since)/60000):0);
 /* 積み上げた時間。本番は 2026/12/6（新しい自習室の記録が始まった日）からの合計＋いま入っている分 */
 const ACC_FROM='2026-12-06';
@@ -943,8 +969,7 @@ function renderStreak(){
 function renderLeague(){
   // 本番：みんなの合計はまだ出せないので隠す。積み上げは 12/6 から
   if(!TP.on('team')){$('#teamSec').hidden=true;$('#teamCard').hidden=true}if(window.TP&&TP.real){$('#accFrom').textContent=+ACC_FROM.slice(5,7)+'/'+(+ACC_FROM.slice(8))+'から'}
-  const n=NOW_IN.length+(room.in?1:0);$('#presN').textContent=n;
-  $('#faces').innerHTML=(room.in?'<i class="me">'+esc(TP.given.slice(0,1))+'</i>':'')+NOW_IN.slice(0,5).map(x=>'<i>'+esc(x[0])+'</i>').join('')+'<i>+'+(NOW_IN.length-5)+'</i>';
+  renderPeople();
   const h=accH();$('#accH').textContent=h.toFixed(1);$('#accBar').style.width=Math.min(100,h/200*100)+'%';
   $('#accNext').textContent='200時間で'+bn()+'に新しい表情が増える。あと '+(200-h).toFixed(1)+' 時間';
   // みんなで目指す
@@ -953,7 +978,8 @@ function renderLeague(){
   const u=$('#teamMe');u.style.left=Math.min(100,(team-mine)/goal*100)+'%';u.style.width=Math.min(100,mine/goal*100)+'%';
   const left=goal-team,p=$('#teamPill');p.className='pill '+(left<=0?'good':'info');p.textContent=left<=0?'達成':'あと '+left.toFixed(0)+' 時間';
   $('#teamNote').textContent='このうち '+TP.given+'の分は '+mine.toFixed(1)+' 時間。達成したら、日曜に'+bn()+'から全員にお祝いが届きます。';
-  const lw=$('#wkRoomVs');if(lw)lw.textContent='（先週の同じ曜日まで 2.9）';
+  // 先週の比べる数字は、本番では記録が2週分たまるまで出さない（見本の数字を出さない）
+  const lw=$('#wkRoomVs');if(lw)lw.textContent=(window.TP&&TP.real)?'':'（先週の同じ曜日まで 2.9）';
 }
 
 

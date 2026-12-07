@@ -23,7 +23,7 @@
 var VERSION = '1.2.0';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
-var SETUP_VERSION = 21;
+var SETUP_VERSION = 22;
 
 var SHEET = {
   BOOKS: '問題集',
@@ -52,7 +52,7 @@ var HEAD = {
   REPORT_WEEKS: ['週のはじめ', '来た人', '塾生', '購入者', 'ゲスト', 'スタッフ', '問題集ページを見た回数', '教材を開いた回数', 'やったチェック', '検索で見つからなかった回数']
 };
 
-var KINDS = ['戦略編', '大問別', '単語帳', '模試', '解説', 'その他'];
+var KINDS = ['戦略編', '年度別解説', '大問別', '単語帳', '模試', '解説', 'その他'];
 
 var DEFAULT_CONFIG = [
   ['ポータル名', 'THINKING 合格部屋', '画面上部の名前'],
@@ -373,7 +373,7 @@ function catalog_() {
 }
 
 /** 一覧の形を変えたら1つ上げる（端末に残った古い一覧を取り直させる） */
-var CATALOG_FORMAT = 2;
+var CATALOG_FORMAT = 3;
 
 /** 本人が見てよい範囲だけを返す。ロック中の問題集は目次（区分・タイトル）だけ送り、ファイルIDは送らない */
 function filterCatalog_(full, acc) {
@@ -1082,11 +1082,12 @@ function parseToc_(text) {
   return out;
 }
 
-/** 区分はタイトルと見出しから決める（模試・単語帳・戦略編・解説、それ以外は大問別） */
+/** 区分はタイトルと見出しから決める（模試・単語帳・戦略編・年度別解説・解説、それ以外は大問別） */
 function kindOf_(title, section) {
   if (/模試/.test(title)) return '模試';
   if (/単語|熟語帳/.test(title)) return '単語帳';
   if (/^Vol\.0\b|戦略|分析|マニュアル/.test(title)) return '戦略編';
+  if (/\d{4}年度/.test(title) && /解説/.test(title)) return '年度別解説';   // 年度別の過去問解説（例: 2026年度 英語 徹底解説）
   if (/解説/.test(title) || /解説/.test(section)) return '解説';
   return '大問別';
 }

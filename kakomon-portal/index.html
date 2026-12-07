@@ -137,6 +137,36 @@
   .mat:active{background:var(--soft)}
   .mat .ico{flex:none;width:34px;height:34px;border-radius:9px;background:var(--soft);color:var(--navy);display:flex;align-items:center;justify-content:center}
   .mat .t{flex:1;font-weight:700;font-size:14px;line-height:1.45}
+  .tag.kai{background:#fff;color:#9a7a33;border:1px solid var(--gold)}
+  .bswitch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;scroll-margin-top:72px}
+  .bs{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 12px 11px;border-radius:var(--radius);border:1.5px solid var(--line);background:#fff;text-align:left;color:var(--ink);min-width:0}
+  .bs-l{font-size:15px;font-weight:800;letter-spacing:.01em;line-height:1.3}
+  .bs-s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .bs-c{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:0 7px;vertical-align:1px}
+  .bs.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 6px 16px -8px rgba(23,38,66,.55)}
+  .bs.on .bs-s{color:rgba(255,255,255,.72)}
+  .bs.on .bs-c{background:rgba(255,255,255,.14);color:#fff}
+  .bs.y.on{background:linear-gradient(135deg,var(--navy) 0%,#2b3f66 100%);border-color:var(--navy)}
+  .bs.y.on .bs-l::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:3px}
+  .blead{margin:14px 2px 0;font-size:12px;line-height:1.7;color:var(--muted)}
+  .step{font-size:10px;letter-spacing:.08em;font-weight:800;color:#fff;background:var(--navy);border-radius:999px;padding:2px 8px}
+  .yintro{margin-top:14px;padding:18px 16px 14px;border-radius:var(--radius);background:linear-gradient(150deg,var(--navy) 0%,#22355c 100%);color:#fff}
+  .yi-k{font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+  .yi-t{font-size:19px;font-weight:800;line-height:1.45;margin:6px 0 10px}
+  .yi-f{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.6}
+  .yi-f li{position:relative;padding-left:18px;margin-top:4px;color:rgba(255,255,255,.92)}
+  .yi-f li::before{content:"";position:absolute;left:2px;top:.45em;width:8px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+  .yi-how{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);font-size:11.5px;line-height:1.65;color:rgba(255,255,255,.8)}
+  .yi-how b{display:inline-block;font-size:10px;letter-spacing:.1em;color:var(--navy);background:var(--gold);border-radius:4px;padding:0 6px;margin-right:8px}
+  .yc{background:var(--soft);border-radius:var(--radius);padding:12px 12px 4px;margin-bottom:12px;border-left:4px solid var(--gold)}
+  .yc.locked{border-left-color:#cfc8b8}
+  .yc.done{border-left-color:var(--ok)}
+  .yc-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+  .yc-y{font-size:28px;font-weight:800;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .yc-y small{font-size:12px;font-weight:700;color:var(--muted);margin-left:3px}
+  .yc-t{flex:1;font-size:13px;font-weight:700;color:var(--ink)}
+  .yc-ok{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--ok)}
+  .yc-ok svg{width:14px;height:14px}
   .mat.locked{cursor:default;-webkit-user-select:none;user-select:none}
   .mat.locked:active{background:#fff}
   .mat.locked .t{color:#8a8578;font-weight:600}
@@ -435,7 +465,7 @@ function render() {
   if (q) return renderSearch(q);
   var h = location.hash.replace(/^#\/?/, "");
   var parts = h.split("/");
-  if (parts[0] === "b" && parts[1]) return renderBook(decodeURIComponent(parts[1]));
+  if (parts[0] === "b" && parts[1]) return renderBook(decodeURIComponent(parts[1]), parts[2] === "kaisetsu" ? "y" : "m");
   if (parts[0] === "reqs") return renderReqs();
   if (parts[0] === "u" && parts[1]) return renderUni(decodeURIComponent(parts[1]));
   renderHome();
@@ -647,6 +677,8 @@ function bookRow(b) { return bookRowOf(b, false); }
 function bookRowThumb(b) { return bookRowOf(b, true); }
 function bookRowOf(b, thumb) {
   var tags = (b.s ? '<span class="tag sample">サンプル</span>' : "") + (b.L && (S.idx.items[b.id] || []).some(function (it) { return !it.L; }) ? '<span class="tag sample">一部無料</span>' : "") + (b.h ? '<span class="tag hidden">非公開</span>' : "") + (hasNew(b.id) ? '<span class="tag new">NEW</span>' : "");
+  var ny = yearsOf((S.idx.items[b.id] || []).filter(function (it) { return it.k === YEAR_KIND; })).length;
+  if (ny) tags += '<span class="tag kai">徹底解説 ' + ny + "年分</span>";
   return '<button class="row" data-book="' + esc(b.id) + '">' + (thumb ? pic(b.u, 160, "thumb") : "") + '<div class="main"><div class="t">' + esc(b.n) + tags + "</div>"
     + (b.cov ? '<div class="s">' + esc(b.cov) + "</div>" : "") + rowProgress(b) + "</div>"
     + (b.L ? '<span class="lock">' + lockIcon(18) + "</span>" : chev()) + "</button>";
@@ -676,30 +708,53 @@ function renderUni(name) {
   window.scrollTo(0, 0);
 }
 
-function renderBook(id) {
+var BOOK_VIEW = { id: "", tab: "m" };   // いま開いている問題集と、選んでいるブロック（m＝対策問題集／y＝過去問 徹底解説）
+function renderBook(id, tab) {
   if (!S.idx) return;
   var b = S.idx.books[id];
   if (!b) return renderHome();
+  var same = BOOK_VIEW.id === id;
   pushRecent(b.id);   // 問題集のページを開いたら「最近見た問題集」に入れる（教材を開かなくても）
   logOnce("book", b.id, b.n);
+  var items = S.idx.items[b.id] || [];
+  var years = items.filter(function (it) { return it.k === YEAR_KIND; });
+  var mats = items.filter(function (it) { return it.k !== YEAR_KIND; });
+  if (!years.length || !mats.length) tab = years.length ? "y" : "m";   // 片方しかないときは切り替えを出さない
+  BOOK_VIEW = { id: id, tab: tab || "m" };
+
   var html = '<div class="crumb"><button data-go="#/">ホーム</button> › <button data-uni="' + esc(b.u) + '">' + esc(b.u) + "</button></div>";
   html += '<div class="book-head">' + pic(b.u, 240, "bthumb") + '<h1>' + esc(b.n) + (b.s ? '<span class="tag sample">サンプル</span>' : "") + (b.h ? '<span class="tag hidden">非公開</span>' : "") + "</h1>"
     + '<button class="star' + (S.favs[b.id] ? " on" : "") + '" data-fav="' + esc(b.id) + '" aria-label="お気に入り">' + starIcon(!!S.favs[b.id]) + "</button></div>";
   if (b.cov) html += '<div class="cov"><span>この1冊で対応する入試</span>' + esc(b.cov) + "</div>";
-
-  // ロック中でも目次（区分・タイトル）は見せる。鍵の付いた教材は押しても開かない
-  var items = S.idx.items[b.id] || [];
-  var nLocked = items.filter(function (it) { return it.L; }).length;
-  if (b.L && items.length) html += '<p class="toc-note">' + lockIcon(13) + " この問題集の全" + items.length + "点の構成です。" + (nLocked < items.length ? "「無料」の教材はすぐに読めます。" : "") + "鍵の付いた教材は、塾生・購入者限定です。</p>";
   if (!items.length) html += '<div class="empty">教材を準備中です。</div>';
-  html += progressBox(b.id);
-  S.catalog.kinds.forEach(function (k) {
-    var list = items.filter(function (it) { return it.k === k; });
-    if (!list.length) return;
-    html += '<section class="kind"><h3>' + esc(k) + "</h3>" + list.map(function (it) {
-      return it.L ? lockedRow(it) : matButton(b.id, items.indexOf(it), it, b.L);
-    }).join("") + "</section>";
-  });
+
+  // 対策問題集と過去問の徹底解説の両方があるときは、2つのブロックを切り替える
+  if (years.length && mats.length) {
+    var ys = yearsOf(years);
+    html += '<div class="bswitch" id="bswitch" role="tablist">'
+      + switchTile(b.id, "m", "対策問題集", "分析・大問別・模試", mats.length + "点")
+      + switchTile(b.id, "y", "過去問 徹底解説", ys.length > 1 ? ys[ys.length - 1] + "–" + ys[0] + "年度" : ys[0] + "年度", ys.length + "年分")
+      + "</div>";
+  }
+  var list = BOOK_VIEW.tab === "y" ? years : mats;
+  var nLocked = list.filter(function (it) { return it.L; }).length;
+  if (b.L && list.length) html += '<p class="toc-note">' + lockIcon(13) + " 全" + (BOOK_VIEW.tab === "y" ? yearsOf(years).length + "年分" : list.length + "点") + "の構成です。" + (nLocked < list.length ? "「無料」の教材はすぐに読めます。" : "") + "鍵の付いた教材は、塾生・購入者限定です。</p>";
+
+  if (BOOK_VIEW.tab === "y") html += yearPanel(b, items, years);
+  else {
+    if (years.length) html += '<p class="blead">この学部の出題形式に合わせた、THINKINGオリジナルの問題集です。上から順に進めると、本番の形式に慣れていきます。</p>';
+    html += progressBox(b.id);
+    var step = 0;
+    S.catalog.kinds.forEach(function (k) {
+      if (k === YEAR_KIND) return;
+      var l = mats.filter(function (it) { return it.k === k; });
+      if (!l.length) return;
+      step++;
+      html += '<section class="kind"><h3>' + (years.length ? '<span class="step">STEP ' + step + "</span>" : "") + esc(k) + "</h3>" + l.map(function (it) {
+        return it.L ? lockedRow(it) : matButton(b.id, items.indexOf(it), it, b.L);
+      }).join("") + "</section>";
+    });
+  }
   if (b.L) {
     var sample = S.catalog.books.filter(function (x) { return x.s && !x.L; })[0];
     html += '<div class="locked-box">' + lockIcon(28) + "<p>鍵の付いた教材は、塾生・購入者限定です。</p>"
@@ -709,24 +764,63 @@ function renderBook(id) {
   }
   html += legalNote();
   $("app").innerHTML = html;
-  window.scrollTo(0, 0);
+  // 同じ問題集の中でブロックを切り替えたときは、切り替えのところに留まる（上まで戻さない）
+  var sw = $("bswitch");
+  if (same && sw) { if (sw.getBoundingClientRect().top < 60) sw.scrollIntoView({ block: "start" }); }
+  else window.scrollTo(0, 0);
+}
+function switchTile(bookId, key, label, sub, count) {
+  var on = BOOK_VIEW.tab === key;
+  return '<button class="bs' + (on ? " on" : "") + (key === "y" ? " y" : "") + '" role="tab" aria-selected="' + on + '" data-btab="' + esc(bookId) + ":" + key + '">'
+    + '<span class="bs-l">' + esc(label) + '</span><span class="bs-s">' + esc(sub) + '<span class="bs-c">' + esc(count) + "</span></span></button>";
 }
 
-function matButton(bookId, i, it, freeTag) {
+/* ---------- 年度別の過去問解説（年度ごとのカード。分冊は前半・後半をカードの中に並べる） ---------- */
+var YEAR_KIND = "年度別解説";
+function yearOf(it) { var m = it.t.match(/(\d{4})年度/); return m ? m[1] : it.t; }
+function yearsOf(list) { var seen = {}, out = []; list.forEach(function (it) { var y = yearOf(it); if (!seen[y]) { seen[y] = 1; out.push(y); } }); return out; }
+function yearPanel(b, items, list) {
+  var years = {}, order = [];
+  list.forEach(function (it) {
+    var y = yearOf(it);
+    if (!years[y]) { years[y] = []; order.push(y); }
+    years[y].push(it);
+  });
+  var html = '<div class="yintro"><div class="yi-k">THINKINGの徹底解説シリーズ</div><div class="yi-t">本番の過去問を、1問ずつ<br>正解の根拠まで。</div>'
+    + '<ul class="yi-f"><li>全設問に、正解の根拠をはっきり示す</li><li>正解以外の選択肢も、なぜ違うかを解説</li><li>長文は段落ごとの全訳と要点つき</li></ul>'
+    + '<div class="yi-how"><b>使い方</b>過去問を時間を計って解く → 解説で答え合わせ → 根拠の文に戻って読み直す</div></div>';
+  html += progressBox(b.id);
+  html += '<section class="kind years"><h3>年度を選ぶ</h3>' + order.map(function (y) {
+    var parts = years[y], first = parts[0].t;
+    var sub = first.replace(/^.*?\d{4}年度\s*/, "").replace(/\s*(前半|後半|その\d|第\d部)[\s\S]*$/, "") || "徹底解説";
+    var allDone = parts.every(function (it) { return it.f && S.done[it.f]; });
+    return '<div class="yc' + (parts.every(function (it) { return it.L; }) ? " locked" : "") + (allDone ? " done" : "") + '"><div class="yc-head"><span class="yc-y">' + esc(y) + "<small>年度</small></span>"
+      + '<span class="yc-t">' + esc(sub) + (parts.some(isNew) ? '<span class="tag new">NEW</span>' : "") + "</span>" + (allDone ? '<span class="yc-ok">' + checkIcon() + "済</span>" : "") + "</div>"
+      + parts.map(function (it) {
+        var label = parts.length > 1 ? (it.t.replace(/^.*?(前半|後半|その\d|第\d部)/, "$1") || it.t) : "解説を開く";
+        return it.L ? lockedRow(it, label) : matButton(b.id, items.indexOf(it), it, false, label);
+      }).join("") + "</div>";
+  }).join("") + "</section>";
+  return html;
+}
+
+function matButton(bookId, i, it, freeTag, label) {
   var done = !!S.done[it.f];
-  return '<div class="matrow"><button class="mat' + (done ? " done" : "") + '" data-item="' + esc(bookId) + ":" + i + '"><span class="ico">' + docIcon() + '</span><span class="t">' + esc(it.t)
-    + (freeTag ? '<span class="tag sample">無料</span>' : "") + (isNew(it) ? '<span class="tag new">NEW</span>' : "") + (it.h ? '<span class="tag hidden">非公開</span>' : "") + "</span>" + chev() + "</button>"
+  return '<div class="matrow"><button class="mat' + (done ? " done" : "") + '" data-item="' + esc(bookId) + ":" + i + '"><span class="ico">' + docIcon() + '</span><span class="t">' + esc(label || it.t)
+    + (freeTag ? '<span class="tag sample">無料</span>' : "") + (!label && isNew(it) ? '<span class="tag new">NEW</span>' : "") + (it.h ? '<span class="tag hidden">非公開</span>' : "") + "</span>" + chev() + "</button>"
     + '<button class="chk' + (done ? " on" : "") + '" data-done="' + esc(bookId) + ":" + i + '" role="checkbox" aria-checked="' + done + '" aria-label="やった">' + checkIcon() + '<span>やった</span></button></div>';
 }
 
 /* ---------- 「やった」チェックと進み具合 ---------- */
 /** 開ける教材のうち、チェックした数 */
-function progressOf(bookId) {
-  var open = (S.idx.items[bookId] || []).filter(function (it) { return !it.L && it.f; });
+function progressOf(bookId, tab) {
+  var open = (S.idx.items[bookId] || []).filter(function (it) { return !it.L && it.f && (!tab || (tab === "y") === (it.k === YEAR_KIND)); });
   return { done: open.filter(function (it) { return S.done[it.f]; }).length, total: open.length };
 }
 function progressBox(bookId) {
-  var p = progressOf(bookId);
+  // 対策問題集と徹底解説の両方があるときは、選んでいるブロックの分だけ数える
+  var all = S.idx.items[bookId] || [], both = all.some(function (it) { return it.k === YEAR_KIND; }) && all.some(function (it) { return it.k !== YEAR_KIND; });
+  var p = progressOf(bookId, both && BOOK_VIEW.id === bookId ? BOOK_VIEW.tab : "");
   if (!p.total) return "";
   var pct = Math.round(p.done / p.total * 100);
   return '<div class="prog" id="prog"><div class="prog-t"><b>進み具合</b><span>' + p.done + " / " + p.total + (p.done === p.total ? "　ぜんぶやった！" : "") + "</span></div>"
@@ -743,6 +837,8 @@ function toggleDone(key, el) {
     el.previousSibling.classList.toggle("done", !!S.done[it.f]);
     var box = $("prog");
     if (box) box.outerHTML = progressBox(bookId);
+    var card = el.closest(".yc");
+    if (card) { var y = window.scrollY; renderBook(bookId, BOOK_VIEW.tab); window.scrollTo(0, y); }
   };
   paint();
   persist();
@@ -768,9 +864,9 @@ function logOnce(kind, book, title) {
   if (token) post({ action: "log", token: token, kind: kind, book: book, title: title }).catch(function () {});
 }
 /** 鍵の付いた教材：タイトルだけ見せて、押しても何も起きない */
-function lockedRow(it) {
-  return '<div class="mat locked" aria-disabled="true"><span class="ico">' + docIcon() + '</span><span class="t">' + esc(it.t)
-    + (isNew(it) ? '<span class="tag new">NEW</span>' : "") + '</span><span class="lock" aria-label="塾生・購入者限定">' + lockIcon(18) + "</span></div>";
+function lockedRow(it, label) {
+  return '<div class="mat locked" aria-disabled="true"><span class="ico">' + docIcon() + '</span><span class="t">' + esc(label || it.t)
+    + (!label && isNew(it) ? '<span class="tag new">NEW</span>' : "") + '</span><span class="lock" aria-label="塾生・購入者限定">' + lockIcon(18) + "</span></div>";
 }
 
 var missTimer = 0;
@@ -792,7 +888,7 @@ function renderMessage(title, body) {
 
 /* ---------- 操作 ---------- */
 document.addEventListener("click", function (ev) {
-  var el = ev.target.closest("[data-book],[data-uni],[data-go],[data-tab],[data-fav],[data-item],[data-done],[data-reqseen],[data-reqopen]");
+  var el = ev.target.closest("[data-book],[data-uni],[data-go],[data-tab],[data-btab],[data-fav],[data-item],[data-done],[data-reqseen],[data-reqopen]");
   if (!el) return;
   var d = el.dataset;
   if (d.reqseen) { REQ_SHOWING = "x"; return renderHome(true); }
@@ -808,6 +904,12 @@ document.addEventListener("click", function (ev) {
   if (d.done) return toggleDone(d.done, el);
   if (d.item) { var p = d.item.split(":"); return openItem(p[0], Number(p[1])); }
   if (d.tab) { save(TAB_KEY, d.tab); return renderHome(true); }
+  if (d.btab) {
+    var bt = d.btab.split(":");
+    if (bt[1] === BOOK_VIEW.tab) return;
+    history.replaceState(null, "", "#/b/" + encodeURIComponent(bt[0]) + (bt[1] === "y" ? "/kaisetsu" : ""));
+    return renderBook(bt[0], bt[1]);
+  }
   clearSearch();
   if (d.book) location.hash = "#/b/" + encodeURIComponent(d.book);
   else if (d.uni) location.hash = "#/u/" + encodeURIComponent(d.uni);

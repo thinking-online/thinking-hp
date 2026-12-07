@@ -39,6 +39,15 @@ window.MOCK_BOOT = function () {
     });
   });
 
+  // 年度別の過去問解説（明治 法学部だけ。2024は分冊の見え方の確認用）
+  [["2026", 0], ["2025", 0], ["2024", 1], ["2023", 0], ["2022", 0]].forEach(function (y, i) {
+    var t = y[0] + "年度 英語 徹底解説";
+    if (y[1]) {
+      items.push({ b: "b0003", k: "年度別解説", t: t + " 前半（p.1–81）", f: "mock-y" + y[0] + "a", p: true, d: "2026-09-01" });
+      items.push({ b: "b0003", k: "年度別解説", t: t + " 後半（p.82–162）", f: "mock-y" + y[0] + "b", p: true, d: "2026-09-01" });
+    } else items.push({ b: "b0003", k: "年度別解説", t: t, f: "mock-y" + y[0], p: true, d: i === 0 ? recent : "2026-09-01" });
+  });
+
   var bought = { b0002: true };
   var allowed = function (b) {
     if (role === "staff" || role === "student") return true;
@@ -56,7 +65,7 @@ window.MOCK_BOOT = function () {
     cfg: { title: "THINKING 合格部屋", buyUrl: "https://lin.ee/yJ8MFVb", lineUrl: "https://lin.ee/yJ8MFVb", campusUrl: "#", newDays: 14 },
     catalog: {
       groups: ["MARCH", "関関同立", "日東駒専", "産近甲龍", "その他"],
-      kinds: ["戦略編", "大問別", "単語帳", "模試", "解説", "その他"],
+      kinds: ["戦略編", "年度別解説", "大問別", "単語帳", "模試", "解説", "その他"],
       books: outBooks,
       // ロック中の問題集は目次だけ（ファイルIDなし）。戦略編は無料
       items: items.map(function (it) {

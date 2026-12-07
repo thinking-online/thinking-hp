@@ -618,9 +618,9 @@
       window.TP.accMin = r[1].reduce(function (a, s) { if (!s.left_at || s.source === 'legacy' || jst(s.joined_at) < '2026-12-06') return a; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; return a + (m > 0 && m < 24 * 60 ? m : 0); }, 0);
       window.TP.grade = (st && st.grade) || '';
       // マイページの「自習室の時間」「自習室に来た日」：昨日までの分をここで数え、今日の分は自習室の記録（roomCalc）から足す。
-      // 時間は、出た時刻のある新しい記録（12/7〜）だけ。来た日は、前の仕組みの日も入れる
+      // 時間も日数も、Zoom の新しい記録（12/7〜）だけで数える（前の仕組みの記録は入れない）
       var tdy = jst(), bMin = 0, bDays = {};
-      r[1].forEach(function (s) { var d = jst(s.joined_at); if (d >= tdy) return; bDays[d] = 1; if (!s.left_at || s.source === 'legacy') return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) bMin += m; });
+      r[1].forEach(function (s) { var d = jst(s.joined_at); if (d >= tdy || s.source === 'legacy' || d < '2026-12-07') return; bDays[d] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) bMin += m; });
       window.TP.legRoom = function () {
         var T = window.TP, live = T.room && T.room.in ? Math.max(0, (REAL_NOW() - T.room.since) / 60000) : 0;
         return { min: Math.round(bMin + (T.closedMin || 0) + live), days: Object.keys(bDays).length + (T.todayRoom && T.todayRoom.length ? 1 : 0) };

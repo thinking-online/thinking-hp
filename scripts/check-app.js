@@ -375,7 +375,7 @@ async function looksAll(pg, root, body) {
     await q.close();
   }
   // 小テストの結果を入れる（本番の生徒）：12/13 より前は出ない。12/13（日）からは受講科目だけ並び、ほかの科目は足せる。送ると「送信済み」
-  for (const [when, open] of [['2026-12-07T08:30:00+09:00', false], ['2026-12-13T15:00:00+09:00', true]]) {
+  for (const [when, open] of [['2026-12-07T08:30:00+09:00', false], ['2026-12-14T19:00:00+09:00', 'late'], ['2026-12-13T15:00:00+09:00', true]]) {
     const q = await b.newPage({ viewport: { width: 390, height: 844 } });
     q.on('pageerror', e => errs.push('小テスト入力：' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
     await q.clock.setFixedTime(new Date(when));
@@ -395,13 +395,22 @@ async function looksAll(pg, root, body) {
     try { await q.waitForSelector('#tpStage:not([hidden])', { timeout: 8000 }); } catch (e) { bad.push('小テスト入力：' + when.slice(0, 10) + ' 開けない ' + (await q.evaluate(() => document.body.innerText.slice(0, 200)))); await q.close(); continue; }
     await q.waitForTimeout(600);
     await q.click('#tabbar [data-go="test"]'); await q.waitForTimeout(300);
+    if (open === 'late') {
+      const lt = await q.evaluate(() => [document.querySelector('#qinReal').hidden, document.querySelector('#qinLate').hidden, document.querySelector('#qinLate').innerText]);
+      if (!lt[0] || lt[1] || !lt[2].includes('あとから受けた人へ') || !lt[2].includes('12/19（土） 23:59 まで')) bad.push('小テスト入力：月曜に、あとから入れる入口が小さく出ていない ' + lt.join(' / ').replace(/\n/g, ' '));
+      for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('あとから入れる入口（' + vw + 'px）：' + m); }
+      if (process.env.SHOT) { await q.setViewportSize({ width: 390, height: 844 }); await q.evaluate(() => document.querySelector('#qinLate').scrollIntoView({ block: 'center' })); await q.screenshot({ path: process.env.SHOT.replace('.png', '-qlate.png') }); }
+      await q.click('#qinLate'); await q.waitForTimeout(300);
+      if (await q.evaluate(() => document.querySelector('#qin').hidden)) bad.push('小テスト入力：あとから入れる入口から開かない');
+      await q.close(); continue;
+    }
     const vis = await q.evaluate(() => !document.querySelector('#qinReal').hidden);
     if (vis !== open) { bad.push('小テスト入力：' + when.slice(0, 10) + ' に入力ボタンが' + (open ? '出ていない' : '出ている')); await q.close(); continue; }
     if (!open) { await q.close(); continue; }
     // マイページ：自習室の時間（12/7からの記録）と来た日（前の仕組みの日も）に、今日の分が入っている
     await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(300);
     const lg = await q.evaluate(() => [document.querySelector('#lgRoom').innerText, document.querySelector('#lgDays').innerText]);
-    if (lg.join() !== '1.5h,2') bad.push('マイページ：自習室の時間・来た日が違う ' + lg.join());
+    if (lg.join() !== '1.5h,1') bad.push('マイページ：自習室の時間・来た日が違う ' + lg.join());
     for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('マイページ（' + vw + 'px）：' + m); }
     await q.setViewportSize({ width: 390, height: 844 });
     await q.click('#tabbar [data-go="test"]'); await q.waitForTimeout(300);

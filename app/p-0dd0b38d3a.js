@@ -744,7 +744,7 @@ function renderMore(){
     /* 自習室：今日の分も、入った・抜けたらすぐ増える（自習室の記録を読み直すたびに書きかえる） */
     const L=TP.legRoom?TP.legRoom():{min:g.roomH*60,days:g.roomDays},m=L.min;
     $('#lgRoom').textContent=m<60?m+'分':m<6000?(Math.floor(m/6)/10)+'h':Math.floor(m/60)+'h';$('#lgDays').textContent=L.days;
-    const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間は、Zoomの記録が始まった 12/7 から数えています。'}}
+    const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間と日数は、Zoomの記録が始まった 12/7 から数えています。'}}
   else $('#lgTasks').textContent=473+done.size;
   {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }
@@ -2024,11 +2024,17 @@ function renderQin(){
     $('#qinFix').onclick=()=>{qinStep='in';renderQin()};$('#qinEnd').onclick=()=>closeQin();
   }
 }
-/* 本番：記録の画面の「小テストの結果を入れる」。小テストの日（日曜）から土曜までだけ出す */
-function qinRealBtn(){const b=$('#qinReal');if(!b)return;const day=qinDay();b.hidden=!day;if(!day)return;
-  const sent=(TP.quiz||[]).some(x=>x.day===day),n=+day.slice(8,10);
-  $('#qinRD').textContent=n;$('#qinRS').textContent=mdj(day)+'の小テスト';
-  const st=$('#qinRSt');st.textContent=sent?'送信済み・'+mdj(addDaysYmd(day,6))+' 23:59 まで直せます':'まだ入れていません';st.classList.toggle('ok',sent)}
+/* 本番：テストの画面の入口。
+   日曜（小テストの日）は、いちばん上に大きく「小テストの結果を入れる」。
+   月〜土は、日曜に受けられなかった人・あとで直したい人のために、結果の下に小さく出す（土曜 23:59 まで） */
+function qinRealBtn(){const b=$('#qinReal'),l=$('#qinLate');if(!b||!l)return;const day=qinDay();
+  const sun=!!day&&jstYmd()===day;b.hidden=!sun;l.hidden=!day||sun;if(!day)return;
+  const sent=(TP.quiz||[]).some(x=>x.day===day),until=mdj(addDaysYmd(day,6))+' 23:59';
+  if(sun){$('#qinRD').textContent=+day.slice(8,10);$('#qinRS').textContent=mdj(day)+'の小テスト';
+    const st=$('#qinRSt');st.textContent=sent?'送信済み・'+until+' まで直せます':'まだ入れていません';st.classList.toggle('ok',sent);return}
+  $('#qinLB').textContent=sent?mdj(day)+'は送信済み':'あとから受けた人へ';
+  $('#qinLS').textContent=sent?'まちがえた時は、'+until+' まで直せます':mdj(day)+'の結果は、'+until+' まで入れられます';
+  l.querySelector('.go').textContent=sent?'直す':'入れる'}
 function openQin(){if(window.TP&&TP.real){qinLoad();qinErr=''}qinStep=qinSent?'done':'in';renderQin();const o=$('#qin');o.hidden=false;$('#qinBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
 function closeQin(){const o=$('#qin');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220)}
 function renderStk(){
@@ -2157,7 +2163,7 @@ $('#vwX').onclick=()=>closeVw();
 
 {const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}
 {const _o=openQin,_c=closeQin;openQin=function(){_o();ovPush('qin',_c)};closeQin=function(){_c();ovPop('qin')}}
-$('#qinX').onclick=()=>closeQin();$('#qinGo').onclick=()=>openQin();$('#qinReal').onclick=()=>openQin();
+$('#qinX').onclick=()=>closeQin();$('#qinGo').onclick=()=>openQin();$('#qinReal').onclick=()=>openQin();$('#qinLate').onclick=()=>openQin();
 /* ===== 相棒の名前（設定） ===== */
 function renderBn(){$('#bnFig').innerHTML=charFull('happy');const i=$('#bnI');i.value=store.get('buddy','')||'';i.placeholder=BN_DEF;$('#bnReset').hidden=!store.get('buddy','');
   i.oninput=()=>{$('#bnCnt').textContent=[...i.value].length+' / 8文字'};i.oninput()}

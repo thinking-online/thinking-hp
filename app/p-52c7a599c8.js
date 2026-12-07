@@ -463,7 +463,9 @@
         sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; }),
         sb('features?select=key,stage').catch(function () { return []; })
       ]).then(function (r) {
-        var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= today); })
+        // 期限は本当の日付で見る（見本 太郎は画面の日付を2/3にずらしているが、リンクは今の会議のものを使う）
+        var realToday = jst(REAL_NOW());
+        var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= realToday); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;

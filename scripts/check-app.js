@@ -242,7 +242,7 @@ async function looksAll(pg, root, body) {
     const RLOG = [{ joined_at: '2026-12-06T23:41:00Z', left_at: null, display_name: '見本 太郎', students: { people: { name: '見本 太郎' } } },
       { joined_at: '2026-12-06T22:05:00Z', left_at: '2026-12-06T23:30:00Z', display_name: 'x', students: { people: { name: '田中 三奈子ジェニファー・ながいなまえ' } } },
       { joined_at: '2026-12-06T21:10:00Z', left_at: '2026-12-06T21:12:00Z', display_name: 'iPhone', students: null }];
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/room_sessions?select=joined_at,left_at&') ? [{ joined_at: '2027-02-02T22:00:00Z', left_at: '2027-02-02T23:24:00Z' }] : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
@@ -264,6 +264,12 @@ async function looksAll(pg, root, body) {
       for (const m of await q.evaluate(LOOKS)) bad.push('新しいメニュー・' + nm + '：' + m);
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-n2' + tab + '.png') });
     }
+    // 一度抜けた後も、自習室にもう一度入れる（何度も出入りするので）
+    await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(250);
+    const rb = await q.evaluate(() => { const b = document.querySelector('#roomBtn'); return [b.hidden, b.innerText.trim(), document.querySelector('#roomState').innerText]; });
+    if (rb[0] || rb[1] !== 'もう一度入る') bad.push('自習室：抜けた後に入り直すボタンが出ていない ' + rb.join('/'));
+    for (const m of await q.evaluate(LOOKS)) bad.push('自習室（抜けた後）：' + m);
+    await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
     const fk = await q.evaluate(() => [TP.week[0], TP.today, document.querySelector('.asbar').innerText.includes('2/3（水）')]);
     if (fk.join() !== '2027-02-01,2,true') bad.push('見本の生徒：2/3（水）の画面になっていない ' + fk.join());
     for (const w of [390, 320]) {

@@ -415,7 +415,7 @@ const at=(h,mi)=>{const d=new Date();d.setHours(h,mi,0,0);return d};
 function renderRoom(){
   const card=$('#roomCard'),now=new Date(),dl=at(21,0),rec=at(22,0);
   card.className='rhero '+(room.in?'in':room.last?'done':'pre');
-  $('#roomBtn').hidden=room.in||!!room.last;$('#roomLeave').hidden=true;
+  $('#roomBtn').hidden=false;$('#roomBtnT').textContent=room.in?'Zoomを開き直す':room.last?'もう一度入る':'自習室に入る';$('#roomLeave').hidden=true;
   const open=tasksOn(TODAY).filter(x=>!done.has(x.key)).length;
   const rt=$('#roomTodo');rt.hidden=!room.in||!open;rt.innerHTML='今日の残り <b class="num">'+open+'</b> 個 ・ ホームで1つずつ進める <svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
   clearInterval(roomTimer);
@@ -429,9 +429,9 @@ function renderRoom(){
       $('#roomCap').textContent=left>0?'今日の記録まで あと'+(left>=60?Math.floor(left/60)+'時間'+(left%60?left%60+'分':''):left+'分')+'。そのまま続けよう':'記録OK。キリのいい所で出ても大丈夫';
     };tick();roomTimer=setInterval(tick,1000);
   }else if(room.last){
-    $('#roomState').textContent='今日は記録済み';$('#roomClock').textContent=room.last;$('#roomProg').hidden=true;
-    $('#roomCap').textContent='今日の自習時間。退室時刻はZoomの記録から自動で入りました';
-    $('#qcRoom').textContent='記録済み';$('#qcRoomS').textContent=room.last+' 自習した';
+    $('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent=room.last;$('#roomProg').hidden=true;
+    $('#roomCap').textContent='抜けても、何度でも入り直せます。時間は合計で記録されます';
+    $('#qcRoom').textContent=room.last;$('#qcRoomS').textContent='今日の自習（合計）';
   }else{
     $('#roomProg').hidden=true;
     const left=Math.ceil((dl-now)/60000);

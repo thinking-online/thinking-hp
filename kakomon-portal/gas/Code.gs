@@ -20,7 +20,7 @@
  * 毎週月曜の朝7時に「利用状況」シートを作り直し、「利用状況（週ごと）」に1行足す（weeklyReport）。
  */
 
-var VERSION = '1.2.0';
+var VERSION = '1.3.0';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
 var SETUP_VERSION = 22;
@@ -312,7 +312,8 @@ function touchUser_(row) {
 function catalog_() {
   var v = catalogVer_();
   var cache = CacheService.getScriptCache();
-  var cached = getChunked_(cache, 'cat:' + v);
+  var ckey = 'cat:' + CATALOG_FORMAT + ':' + v;   // 一覧の形を変えたら、版が上がっていなくても作り直す
+  var cached = getChunked_(cache, ckey);
   if (cached) return JSON.parse(cached);
 
   var cfg = config_();
@@ -368,12 +369,12 @@ function catalog_() {
   books.sort(function (a, b) { return a.o - b.o; });
   items.sort(function (a, b) { return a.o - b.o; });
   var full = { v: v, groups: groups, kinds: KINDS, books: books, items: items, unis: uniCatalog_() };
-  putChunked_(cache, 'cat:' + v, JSON.stringify(full), 21600);
+  putChunked_(cache, ckey, JSON.stringify(full), 21600);
   return full;
 }
 
 /** 一覧の形を変えたら1つ上げる（端末に残った古い一覧を取り直させる） */
-var CATALOG_FORMAT = 3;
+var CATALOG_FORMAT = 4;
 
 /** 本人が見てよい範囲だけを返す。ロック中の問題集は目次（区分・タイトル）だけ送り、ファイルIDは送らない */
 function filterCatalog_(full, acc) {

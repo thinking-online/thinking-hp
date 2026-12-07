@@ -238,12 +238,18 @@ async function looksAll(pg, root, body) {
     const sent = []; await q.route('**/.netlify/functions/portal-api', r => { sent.push(r.request().postData()); r.fulfill({ status: 403, json: { error: 'read_only' } }); });
     const NM = [['山田 太郎', 'やまだ たろう', '高3'], ['山本 花', 'やまもと はな', '高3'], ['佐藤 一', 'さとう はじめ', '高2'], ['長谷川 ありさ', 'はせがわ ありさ', '既卒'], ['鈴木 二郎', 'すずき じろう', '高1'], ['田中 三奈子ジェニファー', 'たなか みなこじぇにふぁー', 'その他']];
     const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, beta: i === 0, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
+    // 今日の自習室の記録（全員）：名前あり・長い名前・入室中・だれか不明
+    const RLOG = [{ joined_at: '2026-12-06T23:41:00Z', left_at: null, display_name: '見本 太郎', students: { people: { name: '見本 太郎' } } },
+      { joined_at: '2026-12-06T22:05:00Z', left_at: '2026-12-06T23:30:00Z', display_name: 'x', students: { people: { name: '田中 三奈子ジェニファー・ながいなまえ' } } },
+      { joined_at: '2026-12-06T21:10:00Z', left_at: '2026-12-06T21:12:00Z', display_name: 'iPhone', students: null }];
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
     const bar = await q.evaluate(() => { const e = document.querySelector('.asbar'); return e ? e.innerText : ''; });
     if (!bar.includes('見るだけ') || !bar.includes('T')) bad.push('先生：表示中の生徒の欄が出ていない ' + bar);
+    const rl = await q.evaluate(() => { const e = document.querySelector('.rlog'); return e ? e.innerText : ''; });
+    if (!rl.includes('入室 08:41') || !rl.includes('いま入室中') || !rl.includes('退室 08:30') || !rl.includes('だれか不明')) bad.push('先生：今日の自習室の記録が出ていない ' + rl);
     for (const m of await q.evaluate(LOOKS)) bad.push('先生のホーム：' + m);
     // 見本の生徒（最新版）：beta の機能が出て、off の機能は出ない
     const ft = await q.evaluate(() => [!document.querySelector('#lvCard').hidden, !document.querySelector('#stkHome').hidden, TP.on('habit'), document.querySelector('.asbar').innerText.includes('最新版')]);

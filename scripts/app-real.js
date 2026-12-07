@@ -149,6 +149,32 @@
     Array.prototype.forEach.call(bar.querySelectorAll('.as-nav'), function (b) { b.onclick = function () { var s = students[i + +b.dataset.d]; if (s) goStudent(s.person_id); }; });
     bar.querySelector('.as-who').onclick = function () { picker(students, view); };
   }
+  /* 先生：今日の自習室の記録（本番の Zoom から届いたもの・全員）。見本 太郎の画面は日付が2/3なので、ここは本当の今日で見る */
+  function roomLog() {
+    var top = document.querySelector('.asbar'); if (!top) return;
+    var box = document.createElement('section'); box.className = 'rlog';
+    var rd = jst(REAL_NOW());
+    box.innerHTML = '<div class="rlog-h"><b>自習室の記録 ' + (+rd.slice(5, 7)) + '/' + (+rd.slice(8, 10)) + '（本当の今日・全員）</b><button type="button">更新</button></div><div class="rlog-l"></div>';
+    top.parentNode.insertBefore(box, top.nextSibling);
+    var list = box.querySelector('.rlog-l'), btn = box.querySelector('button');
+    function hm(iso) { return new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(11, 16); }
+    function load() {
+      btn.disabled = true; btn.textContent = '読み込み中';
+      var from = new Date(Date.parse(jst(REAL_NOW()) + 'T00:00:00+09:00')).toISOString();
+      sb('room_sessions?select=joined_at,left_at,display_name,students(people!students_person_id_fkey(name))&source=in.(webhook,report)&joined_at=gte.' + encodeURIComponent(from) + '&order=joined_at.desc&limit=50')
+        .then(function (rows) {
+          if (!rows.length) { list.innerHTML = '<p class="rlog-e">今日はまだ記録がありません。入ってから1〜2分で出ます。</p>'; return; }
+          list.innerHTML = rows.map(function (r) {
+            var nm = r.students && r.students.people && r.students.people.name;
+            return '<div class="rlog-r"><b>' + (nm ? esc(nm) : '<span class="bad">だれか不明</span>（' + esc(r.display_name || '') + '）') + '</b>' +
+              '<span>入室 ' + hm(r.joined_at) + '</span>' + (r.left_at ? '<span>退室 ' + hm(r.left_at) + '</span>' : '<span class="on">いま入室中</span>') + '</div>';
+          }).join('');
+        })
+        .catch(function () { list.innerHTML = '<p class="rlog-e">記録を読めませんでした。「更新」をもう一度押してください。</p>'; })
+        .then(function () { btn.disabled = false; btn.textContent = '更新'; });
+    }
+    btn.onclick = load; load();
+  }
   function picker(students, view) {
     var g = '', q = '';
     var counts = {}; students.forEach(function (s) { if (s.beta) return; var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; counts[k] = (counts[k] || 0) + 1; });
@@ -606,7 +632,7 @@
       if (left > 0) $('#qtLeft').textContent = left; else $('#qtVal').textContent = left === 0 ? '今日' : '';
       $('#qtRow').hidden = false;
     }
-    if (p.role === 'staff') staffBar(p, students, view);
+    if (p.role === 'staff') { staffBar(p, students, view); roomLog(); }
     // 通行証は1時間。切れたあとに戻ってきたら、開き直す
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && (REAL_NOW() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();

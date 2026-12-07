@@ -249,7 +249,7 @@ async function looksAll(pg, root, body) {
     const RLOG = [{ joined_at: '2026-12-06T23:41:00Z', left_at: null, display_name: '見本 太郎', students: { people: { name: '見本 太郎' } } },
       { joined_at: '2026-12-06T22:05:00Z', left_at: '2026-12-06T23:30:00Z', display_name: 'x', students: { people: { name: '田中 三奈子ジェニファー・ながいなまえ' } } },
       { joined_at: '2026-12-06T21:10:00Z', left_at: '2026-12-06T21:12:00Z', display_name: 'iPhone', students: null }];
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }] : [] }); });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/zoom_links?') ? [{ join_url: 'https://example.com/zoom-test', zoom_rooms: null }] : u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: u.includes(ST[0].person_id) }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
@@ -284,6 +284,14 @@ async function looksAll(pg, root, body) {
     if (!rs[0].includes('入室中・今日の合計') || rs[1] !== 'Zoomを開き直す' || !/^1:3\d:\d\d$/.test(rs[2]) || !rs[3].includes('時点の記録')) bad.push('自習室：更新しても入室中・合計にならない ' + rs.join('/'));
     for (const m of await q.evaluate(LOOKS)) bad.push('自習室（更新後）：' + m);
     await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
+    // 先生が見本でない生徒の画面で「入る」を押しても、その生徒として入らない
+    await q.click('.asbar .as-nav[data-d="1"]'); await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
+    await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(250);
+    const u0 = q.url(); await q.click('#roomBtn'); await q.waitForTimeout(300);
+    const gd = await q.evaluate(() => document.querySelector('#roomCap').innerText);
+    if (q.url() !== u0 || !gd.includes('先生の画面からは入れません')) bad.push('先生：生徒の画面から自習室に入れてしまう ' + gd);
+    await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
+    await q.click('.asbar .as-nav[data-d="-1"]'); await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
     const fk = await q.evaluate(() => [TP.week[0], TP.today, document.querySelector('.asbar').innerText.includes('2/3（水）')]);
     if (fk.join() !== '2027-02-01,2,true') bad.push('見本の生徒：2/3（水）の画面になっていない ' + fk.join());
     for (const w of [390, 320]) {

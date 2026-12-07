@@ -691,6 +691,10 @@
     }
     if (p.role === 'staff') { staffBar(p, students, view); roomLog(); }
     roomSync(TP, view, mon);
+    // 先生が生徒の画面から「入る」を押すと、その生徒本人として入ってしまい、本人の記録になる。見本 太郎のほかは入れない
+    if (p.role === 'staff' && !TP.beta) TP.openRoom = function () {
+      var c = $('#roomCap'); if (c) c.textContent = '先生の画面からは入れません。この生徒の専用リンクなので、入ると本人の記録になります。確かめる時は見本 太郎で';
+    };
     // 通行証は1時間。切れたあとに戻ってきたら、開き直す
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && (REAL_NOW() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();

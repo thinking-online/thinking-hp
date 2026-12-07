@@ -52,7 +52,8 @@ button{font:inherit;color:inherit}
 .side .logo{padding:4px 12px 18px;line-height:1.3}
 .side .logo b{display:block;font-size:17px;letter-spacing:.04em}.side .logo small{font-size:12px;opacity:.8}
 .side button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.86);text-align:left;font-weight:600;cursor:pointer;white-space:nowrap}
-.side button:hover{background:rgba(255,255,255,.08)}
+.side a.lk{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:9px;color:rgba(255,255,255,.86);font-weight:600;text-decoration:none;white-space:nowrap;flex:none}
+.side button:hover,.side a.lk:hover{background:rgba(255,255,255,.08)}
 .side button.on{background:rgba(255,255,255,.16);color:#fff}
 .side button .c{margin-left:auto;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:#e9a23b;color:#1a1300;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .side .me{margin-top:auto;padding:12px;font-size:12px;opacity:.85}
@@ -221,6 +222,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     <button type="button" data-v="room"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 6h4v15M3 21h18"/><path d="M12 12h.01"/></svg>自習室</button>
     <button type="button" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>やること</button>
     <button type="button" data-v="money"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>契約・入金</button>
+    <a class="lk" href="/app/work/"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>依頼ボード</a>
     <div class="me" id="me"></div>
   </nav>
   <main class="main">

@@ -25,6 +25,7 @@
 | chat_messages | シンクとの会話（本人と先生だけ。保護者は見られない） |
 | audit_log | お金や在籍を変えた記録（消さない） |
 | settings | 設定 |
+| work_requests / work_events | 依頼ボード（/app/work/）。スタッフから塾長への依頼と、その記録。読み書きは work_ で始まる関数だけ |
 
 ## 見られる範囲（行の守り・RLS）
 

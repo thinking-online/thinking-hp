@@ -637,6 +637,110 @@ async function looksAll(pg, root, body) {
     const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }
+  // 依頼ボード（/app/work/）：塾長の4つの画面・依頼の詳細・使える時間・依頼を足す、スタッフの「依頼する・出した依頼」を開いて見た目と動きを調べる
+  {
+    const T = '2026-12-07', day = n => { const d = new Date(T + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const OWN = '00000000-0000-0000-0000-0000000000a1', STF = '00000000-0000-0000-0000-0000000000b2';
+    const rq = (id, by, name, kind, title, due, est, labels, done, more) => Object.assign({ id, by, by_name: name, kind, title, detail: '内容の見本。長い文でも枠からはみ出さないかを確かめるための文です。', due: day(due), est, pin: null, status: 'open', seen: '2026-12-05T03:00:00Z', done_at: null, created: '2026-12-04T07:57:00Z',
+      parts: (labels || ['']).map((l, i) => ({ l, d: done && done[i] ? done[i] : null })), ev: [{ at: '2026-12-04T07:57:00Z', by: name, t: 'new', b: {} }] }, more || {});
+    const mk = () => ({ now: '2026-12-07T05:00:00Z', me: { id: OWN, name: '見本 先生', owner: true }, cap: [120, 180, 180, 180, 180, 180, 120], list: [
+      rq('w1', STF, '確認 太郎', '過去問｜英語｜完成PDF作成', '確認大学 第一学部', 1, 60, ['2022年度', '2023年度', '2024年度', '2025年度', '2026年度'], ['2026-12-05T05:00:00Z', '2026-12-06T02:00:00Z', '2026-12-07T00:40:00Z']),
+      rq('w2', STF, '確認 太郎', '過去問｜英語｜完成PDF作成', '確認大学 第二学部のとても長い名前の学部（昼夜開講制・国際教養コース）', 2, 120, ['2022年度', '2023年度', '2024年度', '2025年度', '2026年度'], null, { ev: [{ at: '2026-12-04T07:57:00Z', by: '確認 太郎', t: 'new', b: {} }, { at: '2026-12-05T01:00:00Z', by: '確認 太郎', t: 'note', b: { text: '最後の年度は、あとで大丈夫です。' } }, { at: '2026-12-05T02:00:00Z', by: '見本 先生', t: 'due', b: { from: day(1), to: day(2), why: '面談の週のため' } }] }),
+      rq('w3', STF, '確認 太郎', '案内文｜確認', '案内文の最終チェック', -1, 15, null, null),
+      rq('w4', '00000000-0000-0000-0000-0000000000c3', '点検 花子', '保護者対応', '面談の候補日を3つ決める', 0, 15, null, null, { seen: null }),
+      rq('w5', OWN, '見本 先生', '', '時間割を作る', 6, 90, null, null),
+      rq('w6', STF, '確認 太郎', '案内文｜確認', '先週の通信', -3, 15, null, ['2026-12-04T01:00:00Z'], { status: 'done', done_at: '2026-12-04T01:00:00Z' }),
+      rq('w7', STF, '確認 太郎', '', 'やめた依頼', 3, 30, null, null, { status: 'dropped' })
+    ] });
+    let WB = mk(); const CALL = [];
+    const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    q.on('pageerror', e => errs.push('依頼ボード：' + e.message));
+    await q.clock.setFixedTime(new Date('2026-12-07T14:00:00+09:00'));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: 'text/html' });
+    });
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
+    await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-08T13:00:00+09:00'), profile: { pid: OWN, role: 'staff', name: '見本 先生' } } }));
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => {
+      const m = /\/rpc\/(\w+)/.exec(r.request().url()), bd = JSON.parse(r.request().postData() || '{}'); if (!m) return r.fulfill({ json: {} });
+      if (m[1] === 'work_board') return r.fulfill({ json: WB });
+      CALL.push([m[1], bd]);
+      if (m[1] === 'work_add') { WB.list.push(rq('w9', WB.me.id, WB.me.name, bd.p.kind, bd.p.title, 0, 30, bd.p.parts.length ? bd.p.parts : null, null, { due: bd.p.due, seen: null })); return r.fulfill({ json: 'w9' }); }
+      r.fulfill({ status: 204, body: '' });
+    });
+    const sizes = async (name, root, body) => { for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150);
+      for (const m of (body ? await looksAll(q, root, body) : await q.evaluate(LOOKS, root))) bad.push('依頼ボード ' + name + '（' + vw + 'px）：' + m);
+      if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('依頼ボード ' + name + '（' + vw + 'px）：画面が横にはみ出している'); }
+      await q.setViewportSize({ width: 1440, height: 900 }); };
+    await q.goto('https://thinking-online.com/app/work/'); await q.waitForTimeout(800);
+    const t0 = await q.evaluate(() => document.body.innerText);
+    if (/見本です|塾長の画面/.test(t0)) bad.push('依頼ボード：本番に見本の帯が出ている');
+    if (!/今日の分\s*1 \/ 4\s*おわり/.test(t0)) bad.push('依頼ボード：今日の進み（1 / 4）が出ていない ' + t0.slice(0, 160).replace(/\n/g, ' '));
+    // 今日の並び：期限切れ → 今日まで → あしたまで（期限の近い順）。使える時間3時間のうち1時間は終わらせた分なので、2時間の依頼は今日に入らない
+    const order = await q.evaluate(() => [...document.querySelectorAll('#main .col:first-child .sec:first-of-type .row .rt')].map(e => e.innerText.replace(/\s+/g, '')));
+    if (order.join('|') !== '案内文の最終チェック|面談の候補日を3つ決める|確認大学第一学部2025年度') bad.push('依頼ボード：今日やることの並びが違う ' + order.join('|'));
+    if (!t0.includes('期限をすぎた依頼が 1件') || !t0.includes('間に合わない依頼が 1件') || !t0.includes('新しく届いた依頼')) bad.push('依頼ボード：知らせ（期限切れ・間に合わない・新着）が出ていない');
+    for (const v of ['today', 'plan', 'all', 'done']) { await q.evaluate(v => { location.hash = v; }, v); await q.waitForTimeout(250); await sizes(v, 'body'); }
+    // 1つ終わらせる → サーバーへ送る・数字が進む・元に戻せる
+    await q.evaluate(() => { location.hash = 'today'; }); await q.waitForTimeout(200);
+    await q.click('.row[data-id="w3"] .ck'); await q.waitForTimeout(200);
+    const c1 = CALL.find(x => x[0] === 'work_part');
+    if (!c1 || c1[1].p_id !== 'w3' || c1[1].p_i !== 0 || c1[1].p_done !== true) bad.push('依頼ボード：おわりの印がサーバーに送られていない ' + JSON.stringify(CALL));
+    if (!/今日の分\s*2 \/ 4\s*おわり/.test(await q.evaluate(() => document.body.innerText))) bad.push('依頼ボード：おわりにしても数字が進まない');
+    await sizes('おわりの知らせ', '#toastBox');
+    await q.click('#undo'); await q.waitForTimeout(200);
+    if (!CALL.some(x => x[0] === 'work_part' && x[1].p_done === false)) bad.push('依頼ボード：「元に戻す」がサーバーに送られていない');
+    // 依頼の詳細：開くと「見た」になる。やる日・時間・期限を変える・ひとこと
+    await q.click('.row[data-id="w4"] .rb'); await q.waitForTimeout(250);
+    if (!CALL.some(x => x[0] === 'work_edit' && x[1].p_id === 'w4' && x[1].p.seen)) bad.push('依頼ボード：開いても「見た」が送られていない');
+    await sizes('詳細', '#sh', '#shb');
+    await q.click('[data-act="pin"][data-day="' + day(1) + '"]'); await q.waitForTimeout(150);
+    await q.click('[data-act="est"][data-m="30"]'); await q.waitForTimeout(150);
+    await q.click('[data-act="dueedit"]'); await q.waitForTimeout(150); await sizes('詳細（期限を変える）', '#sh', '#shb');
+    await q.fill('#dDue', day(3)); await q.fill('#dWhy', '確かめのため'); await q.click('[data-act="duesave"]'); await q.waitForTimeout(150);
+    await q.fill('#dNote', 'ひとことの見本'); await q.click('[data-act="note"]'); await q.waitForTimeout(150);
+    const ed = CALL.filter(x => x[0] === 'work_edit' && x[1].p_id === 'w4').map(x => x[1].p);
+    if (!ed.some(p => p.pin === day(1)) || !ed.some(p => p.est === 30) || !ed.some(p => p.due === day(3) && p.why === '確かめのため')) bad.push('依頼ボード：やる日・時間・期限の変更が送られていない ' + JSON.stringify(ed));
+    if (!CALL.some(x => x[0] === 'work_note' && x[1].p_text === 'ひとことの見本')) bad.push('依頼ボード：ひとことが送られていない');
+    const dt = await q.evaluate(() => document.querySelector('#shp').innerText);
+    if (!dt.includes('あした にやると決めています') || !dt.includes('確かめのため') || !dt.includes('ひとことの見本')) bad.push('依頼ボード：詳細に変更が出ていない');
+    await sizes('詳細（変えた後）', '#sh', '#shb');
+    await q.keyboard.press('Escape'); await q.waitForTimeout(150);
+    // 分けた依頼の詳細（記録が長い物）
+    await q.evaluate(() => { location.hash = 'all'; }); await q.waitForTimeout(200); await q.click('.row[data-id="w2"] .rb'); await q.waitForTimeout(250); await sizes('詳細（5つに分けた依頼）', '#sh', '#shb'); await q.keyboard.press('Escape');
+    // 使える時間
+    await q.click('#capBtn'); await q.waitForTimeout(200); await sizes('使える時間', '#sh', '#shb');
+    await q.selectOption('#cap1', '60'); await q.click('[data-act="capsave"]'); await q.waitForTimeout(200);
+    const cc = CALL.find(x => x[0] === 'work_set_cap'); if (!cc || cc[1].p[1] !== 60 || cc[1].p.length !== 7) bad.push('依頼ボード：使える時間が送られていない');
+    // 依頼を足す（塾長）：年度を「〜」で書くと分かれる
+    await q.click('#addBtn'); await q.waitForTimeout(200);
+    await q.fill('#fTitle', '足した依頼の見本'); await q.fill('#fParts', '2022〜2026年度'); await q.click('#fDues [data-due="' + day(7) + '"]'); await q.waitForTimeout(150);
+    if (!(await q.evaluate(() => document.querySelector('#fPartsH').innerText)).includes('5つに分けます')) bad.push('依頼ボード：「2022〜2026年度」が5つに分かれない');
+    await sizes('依頼を足す', '#sh', '#shb');
+    await q.click('#fGo'); await q.waitForTimeout(400);
+    const ad = CALL.find(x => x[0] === 'work_add'); if (!ad || ad[1].p.parts.length !== 5 || ad[1].p.due !== day(7) || ad[1].p.title !== '足した依頼の見本') bad.push('依頼ボード：足した依頼が送られていない ' + JSON.stringify(ad));
+    await sizes('足した後', '#sh', '#shb'); await q.keyboard.press('Escape');
+    // スタッフ（依頼を出す人）：依頼する・出した依頼だけ。進める印・やる日・時間は出ない
+    WB = mk(); WB.me = { id: STF, name: '確認 太郎', owner: false }; CALL.length = 0;
+    await q.evaluate(() => { location.hash = ''; }); await q.reload(); await q.waitForTimeout(800);
+    const s0 = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabs button')].map(e => e.innerText.replace(/\s+/g, '')).join(','), add: !document.querySelector('#addBtn').hidden, cap: !document.querySelector('#capBtn').hidden }));
+    if (!/^依頼する,出した依頼/.test(s0.tabs) || s0.add || s0.cap) bad.push('依頼ボード（スタッフ）：塾長用の物が見えている ' + JSON.stringify(s0));
+    await q.fill('#fKind', '過去問｜英語｜完成PDF作成'); await q.fill('#fTitle', '確認大学 第三学部'); await q.fill('#fParts', '2022〜2026年度'); await q.fill('#fDue', day(1)); await q.waitForTimeout(200);
+    if (!(await q.evaluate(() => document.querySelector('#fFeas').innerText)).includes('間に合')) bad.push('依頼ボード（スタッフ）：期限の見込みが出ていない');
+    await sizes('依頼する', 'body');
+    await q.click('#fGo'); await q.waitForTimeout(400);
+    if (!CALL.some(x => x[0] === 'work_add' && x[1].p.title === '確認大学 第三学部')) bad.push('依頼ボード（スタッフ）：依頼が送られていない');
+    if (!(await q.evaluate(() => document.body.innerText)).includes('依頼しました')) bad.push('依頼ボード（スタッフ）：依頼した後の画面が出ていない');
+    await sizes('依頼した後', 'body');
+    await q.click('[data-act="sentclose"]'); await q.waitForTimeout(250); await sizes('出した依頼', 'body');
+    await q.click('.row[data-id="w2"] .rb'); await q.waitForTimeout(250);
+    const sd = await q.evaluate(() => ({ t: document.querySelector('#shp').innerText, ck: document.querySelectorAll('#shp .pt:not(.ro)').length }));
+    if (sd.ck || /やる日|かかる時間/.test(sd.t) || !sd.t.includes('期限を変える') || !sd.t.includes('取り下げる')) bad.push('依頼ボード（スタッフ）：詳細に出る物が違う');
+    await sizes('出した依頼の詳細', '#sh', '#shb');
+    await q.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   if (bad.length) { console.error('本番に見本が出ています\n  ' + bad.join('\n  ')); process.exit(1); }

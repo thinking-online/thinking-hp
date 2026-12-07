@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>依頼ボード（見本）</title>
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* 依頼ボード：スタッフからの依頼を、塾長が「今日やる分」だけ見て進める画面
+   考え方：期限の近い順に、1日に使える時間まで自動で割りふる。今日の分が終われば、その日は終わり。
+   色は管理画面と同じ。色の意味は 赤＝期限切れ・今日まで ／ 橙＝あと少し ／ 緑＝おわり */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunken:#f3f5f8; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5f6b7c; --hair:#e3e7ed; --line:#d5dbe3;
+  --brand:#1a2a44; --accent:#2d5bd2; --accent-soft:#e7edfb; --on-accent:#ffffff;
+  --good:#1f7a51; --good-soft:#e3f3ec; --warn:#9a530b; --warn-soft:#fbefe1; --crit:#b3261e; --crit-soft:#fbe4e1;
+  --f:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --fn:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Roboto,"Hiragino Sans",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1019; --surface:#151d2a; --sunken:#111824; --ink:#e8edf5; --ink2:#c2ccda; --muted:#97a3b5; --hair:#232d3d; --line:#2f3a4d;
+  --brand:#dbe4f3; --accent:#86a6f2; --accent-soft:#1d2a47; --on-accent:#0c1220;
+  --good:#5cc897; --good-soft:#15302a; --warn:#eaa75a; --warn-soft:#33260f; --crit:#f0806f; --crit-soft:#3a1c18; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1019; --surface:#151d2a; --sunken:#111824; --ink:#e8edf5; --ink2:#c2ccda; --muted:#97a3b5; --hair:#232d3d; --line:#2f3a4d;
+  --brand:#dbe4f3; --accent:#86a6f2; --accent-soft:#1d2a47; --on-accent:#0c1220;
+  --good:#5cc897; --good-soft:#15302a; --warn:#eaa75a; --warn-soft:#33260f; --crit:#f0806f; --crit-soft:#3a1c18; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.num{font-family:var(--fn);font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 入口 */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.gcard{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--hair);padding:28px 24px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
+.gcard h1{margin:0;font-size:20px}.gcard p{margin:0;color:var(--ink2)}
+
+/* ボタン・札 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:11px;border:0;background:var(--accent);color:var(--on-accent);font-weight:700;white-space:nowrap}
+.btn.ghost{background:var(--sunken);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{min-height:36px;padding:0 13px;border-radius:9px;font-size:13.5px}
+.btn.danger{background:var(--sunken);color:var(--crit);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 9px;border-radius:12px;background:var(--sunken);color:var(--ink2);font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1}
+.chip.crit{background:var(--crit-soft);color:var(--crit)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* 見本の帯 */
+.demo{background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 16px;font-size:13px}
+.demo b{white-space:nowrap}
+.demo .seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:9px;padding:3px}
+.demo .seg button{min-height:30px;padding:0 12px;border:0;border-radius:7px;background:none;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.demo .seg button.on{background:#fff;color:#1a2a44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .demo{background:#1d2a47}}
+:root[data-theme="dark"] .demo{background:#1d2a47}
+
+/* 上の帯：名前とタブ */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 1px 0 var(--hair)}
+.topin{max-width:1120px;margin:0 auto;padding:12px 16px 0;display:flex;flex-direction:column;gap:10px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd h1{margin:0;font-size:19px;letter-spacing:.02em;white-space:nowrap}
+.hd .who{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hd .sp{flex:1}
+.icb{width:40px;height:40px;border:0;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);display:grid;place-items:center;color:var(--ink2);flex:none}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;min-width:0;min-height:42px;border:0;background:none;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:0 2px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .c{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--sunken);color:var(--ink2);font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.tabs .c.hot{background:var(--crit);color:#fff}
+
+.main{max-width:1120px;margin:0 auto;padding:18px 16px 96px;display:flex;flex-direction:column;gap:18px}
+.narrow{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (min-width:1040px){.cols{grid-template-columns:minmax(0,1fr) 360px;gap:28px}}
+
+/* 今日の見出しと進み */
+.hero{background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--hair);padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.hero .day{font-size:13px;font-weight:700;color:var(--muted)}
+.hero .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hero .big b{font-size:26px;line-height:1.25;letter-spacing:.01em;white-space:nowrap}
+@media (max-width:360px){.hero .big b{font-size:20px}}
+.hero .big span{font-size:14px;color:var(--ink2);font-weight:600}
+.segs{display:flex;gap:4px;height:12px}
+.segs i{flex:1 1 0;min-width:6px;border-radius:6px;background:var(--line)}
+.segs i.d{background:var(--good)}
+.hero .legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.hero .legend b{color:var(--ink)}
+.hero.fin{background:var(--good-soft);box-shadow:0 0 0 1px var(--good)}
+.hero.fin .big b{color:var(--good)}
+.hero.fin .segs i.d{animation:pop .5s ease both}
+@keyframes pop{0%{transform:scaleY(.4)}60%{transform:scaleY(1.5)}100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.hero.fin .segs i.d,.ck svg,.toast{animation:none!important}}
+
+/* 知らせ（期限切れ・間に合わない・新着） */
+.note{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:11px 14px;background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:14px}
+.note.crit{background:var(--crit-soft);color:var(--crit)}
+.note span{flex:1;min-width:0}
+.note small{display:block;font-weight:600;font-size:12.5px;opacity:.92}
+
+/* かたまりの見出し */
+.sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:0 2px}
+.sh h2{margin:0;font-size:16px;white-space:nowrap}
+.sh small{font-size:12.5px;color:var(--muted)}
+.sh .sp{flex:1}
+.list{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--hair);overflow:hidden}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}
+
+/* 1行（やること1つ） */
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch}
+.row + .row{box-shadow:0 -1px 0 var(--hair)}
+.ck{width:56px;border:0;background:none;display:grid;place-items:center;padding:0}
+.ck i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;background:var(--surface);transition:background .15s,box-shadow .15s}
+.ck:hover i{box-shadow:inset 0 0 0 2px var(--good)}
+.ck svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.row.done .ck i{background:var(--good);box-shadow:none}
+.row.done .ck svg{opacity:1;animation:tick .28s ease both}
+@keyframes tick{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.rb{border:0;background:none;text-align:left;padding:12px 14px 12px 0;display:flex;flex-direction:column;gap:5px;min-width:0}
+.row.nock .rb{padding-left:16px}
+.rb:hover .rt{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rk{font-size:12px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.rt{font-size:15.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.rt .pl{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:0 8px;margin-left:6px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:800;white-space:nowrap;vertical-align:2px;line-height:1}
+.rm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rm .by{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.row.done .rt{color:var(--muted);text-decoration:line-through}
+.row.done .rt .pl{background:var(--sunken);color:var(--muted)}
+
+/* 進みの棒（依頼ごと） */
+.pg{display:flex;align-items:center;gap:8px}
+.pg .bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:40px}
+.pg .bar i{display:block;height:100%;background:var(--good);border-radius:4px}
+.pg span{font-size:12.5px;color:var(--ink2);font-weight:700;white-space:nowrap}
+.pln{font-size:13px;color:var(--ink2)}
+.pln.late{color:var(--crit);font-weight:700}
+
+/* 予定：日ごと */
+.dayh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 2px}
+.dayh h2{margin:0;font-size:16px;white-space:nowrap}
+.dayh .ld{flex:1 1 210px;min-width:0;display:flex;align-items:center;gap:8px}
+.dayh .bar{flex:1;min-width:24px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.dayh .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.dayh .bar i.over{background:var(--crit)}
+.dayh small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dueflag{display:flex;align-items:flex-start;gap:8px;padding:9px 14px;background:var(--sunken);font-size:13px;color:var(--ink2);box-shadow:0 -1px 0 var(--hair)}
+.dueflag b{white-space:nowrap;color:var(--ink)}
+.dueflag span{min-width:0;overflow-wrap:anywhere}
+
+/* 絞りこみ */
+.flt{display:flex;gap:6px;flex-wrap:wrap}
+.flt button{min-height:34px;padding:0 13px;border-radius:17px;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:700;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.flt button.on{background:var(--brand);color:var(--bg);box-shadow:none}
+
+/* 今週の棒 */
+.wk{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--hair);padding:16px;display:flex;flex-direction:column;gap:12px}
+.wk .tot{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
+.wk .tot b{font-size:20px;color:var(--ink);margin:0 3px}
+.wkb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}
+.wkb div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.wkb .n{font-size:12.5px;font-weight:800;color:var(--ink2);line-height:1}
+.wkb .b{width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:var(--good);min-height:3px}
+.wkb .b.z{background:var(--line)}
+.wkb .b.fu{background:var(--line);opacity:.5}
+.wkb .d{font-size:12px;color:var(--muted);white-space:nowrap;line-height:1}
+.wkb .t .d{color:var(--accent);font-weight:800}
+
+/* 重ねて開く画面（依頼の詳細・依頼を出す・設定） */
+.shw{position:fixed;inset:0;z-index:20;background:rgba(10,16,28,.5);display:flex;justify-content:flex-end}
+.shp{background:var(--bg);width:100%;max-width:520px;height:100%;overflow:hidden;display:flex;flex-direction:column}
+.shh{flex:none;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 16px;box-shadow:0 1px 0 var(--hair)}
+.shh h2{margin:0;font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.shb > *{flex:none}
+.card{background:var(--surface);border-radius:14px;box-shadow:0 0 0 1px var(--hair);padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h3{margin:0;font-size:13px;color:var(--muted);font-weight:700}
+.ttl{font-size:20px;font-weight:800;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.det{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);margin:0}
+.kv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kv .v{font-size:17px;font-weight:800}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{display:flex;gap:6px;flex-wrap:wrap}
+.opt button{min-height:36px;padding:0 12px;border-radius:9px;border:0;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:700;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+.opt button.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.pt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 4px;margin:0 -16px;padding-right:16px}
+.pt + .pt{box-shadow:0 -1px 0 var(--hair)}
+.pt .ck{height:48px}
+.pt .l{font-weight:700;overflow-wrap:anywhere}
+.pt .w{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pt.done .l{color:var(--muted);text-decoration:line-through}
+.pt.done .ck i{background:var(--good);box-shadow:none}.pt.done .ck svg{opacity:1}
+.pt.ro .ck{pointer-events:none}
+.tl{display:flex;flex-direction:column;gap:10px}
+.tl .e{display:flex;flex-direction:column;gap:1px;font-size:13.5px}
+.tl .e small{color:var(--muted);font-size:12px}
+.tl .e.n p{margin:2px 0 0;background:var(--sunken);border-radius:10px;padding:8px 11px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.tl .e span{color:var(--ink2);overflow-wrap:anywhere}
+
+/* 入力 */
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label,.fld .lb{font-size:13.5px;font-weight:700}
+.fld .hint{font-size:12.5px;color:var(--muted)}
+.in{width:100%;min-width:0;min-height:46px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--surface);font-size:16px;-webkit-appearance:none;appearance:none}
+textarea.in{min-height:88px;resize:vertical;line-height:1.5}
+input[type="date"].in{display:block;max-width:220px}
+select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.in:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.req{color:var(--crit);font-size:12px;font-weight:700;margin-left:4px}
+.feas{border-radius:11px;padding:10px 12px;font-size:13.5px;font-weight:600;background:var(--good-soft);color:var(--good)}
+.feas.late{background:var(--crit-soft);color:var(--crit)}
+.msg{font-size:13.5px;color:var(--crit);font-weight:700}
+.capr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.capr b{white-space:nowrap}
+.okp{align-items:center;text-align:center;padding:24px 16px}
+.okp .ring{width:56px;height:56px;border-radius:50%;background:var(--good);display:grid;place-items:center}
+.okp .ring svg{width:28px;height:28px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.okp h2{margin:0;font-size:20px}
+.okp p{margin:0;color:var(--ink2)}
+.copy{width:100%;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:var(--sunken);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink2);margin:0;font-family:inherit}
+
+/* 下に出る知らせ */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;background:var(--brand);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);animation:up .2s ease both}
+.toast span{min-width:0}
+.toast button{min-height:34px;padding:0 12px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:800;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.sync{font-size:12.5px;color:var(--muted);text-align:center}
+</style>
+
+<div class="gate" id="gate" hidden><div class="gcard" id="gc"></div></div>
+<div id="app" hidden>
+  <div class="demo" id="demoBar" hidden><b>見本です（名前・依頼は作り物。押しても送られません）</b><span class="seg" role="group" aria-label="見る人を切りかえる"><button type="button" data-as="owner" class="on">塾長の画面</button><button type="button" data-as="staff">スタッフの画面</button></span></div>
+  <header class="top"><div class="topin">
+    <div class="hd"><h1>依頼ボード</h1><span class="who" id="who"></span><span class="sp"></span>
+      <button class="icb" type="button" id="capBtn" aria-label="使える時間の設定" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+      <button class="btn sm" type="button" id="addBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>足す</button></div>
+    <nav class="tabs" id="tabs" aria-label="画面"></nav>
+  </div></header>
+  <main class="main" id="main"></main>
+</div>
+<div class="shw" id="sh" hidden><div class="shp" id="shp" role="dialog" aria-modal="true" aria-label="くわしく"></div></div>
+<div id="toastBox"></div>
+
+<script>
+(function () {
+  'use strict';
+  var DEMO = true;   /*@real: var DEMO = false;*/
+  var LIFF_ID = '2010454771-xOstJdRg';
+  var SB_URL = 'https://kfjewvmwflpusoofigsj.supabase.co';
+  var SB_KEY = 'sb_publishable_-B9fRdTiZcPUVBWXAorIXA_YCEPIvxR';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); }
+  var CHECK = '<i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
+  var XICON = '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  /* ---------- 日付（日本時間） ---------- */
+  function jst(t) { return new Date((t == null ? Date.now() : typeof t === 'number' ? t : Date.parse(t)) + 9 * 3600e3).toISOString().slice(0, 10); }
+  function hm(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
+  function add(ymd, n) { var d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function diff(a, b) { return Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5); }
+  function dow(ymd) { return new Date(ymd + 'T00:00:00Z').getUTCDay(); }
+  var WD = '日月火水木金土';
+  function md(ymd) { return (+ymd.slice(5, 7)) + '/' + (+ymd.slice(8, 10)); }
+  function mdw(ymd) { return md(ymd) + '（' + WD[dow(ymd)] + '）'; }
+  function dayName(ymd) { var n = diff(ymd, TODAY); return n === 0 ? '今日' : n === 1 ? 'あした' : n === -1 ? 'きのう' : mdw(ymd); }
+  function dur(m) { m = Math.round(m); return m < 60 ? m + '分' : Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : ''); }
+
+  /* ---------- 状態 ---------- */
+  var S = null, B = null, P = null, TODAY = jst(), loadedAt = 0;
+  var UI = { view: '', sheet: null, id: null, flt: 'all', form: null, sent: null, toast: null };
+
+  /* ---------- 予定を立てる ----------
+     期限の近い順に、1つずつ、その日に使える時間が残っている一番早い日へ置く。
+     「この日にやる」と決めた依頼は、その日に先に置く（時間をこえても置く）。
+     今日すでに終わらせた分の時間は、今日の使える時間から引く（今日の分を終えても、あしたの分が流れこまない）。 */
+  function capOf(cap, ymd) { var s = 0; cap.forEach(function (x) { s += x; }); return s > 0 ? cap[dow(ymd)] : 120; }
+  function isOpen(r) { return r.status === 'open'; }
+  function plan(list, cap, today) {
+    var days = {}, rem = {}, by = {}, doneToday = 0;
+    list.forEach(function (r) { if (r.status !== 'dropped') r.parts.forEach(function (p) { if (p.d && jst(p.d) === today) doneToday += r.est; }); });
+    function left(d) { if (!(d in rem)) rem[d] = capOf(cap, d) - (d === today ? Math.min(doneToday, capOf(cap, d)) : 0); return rem[d]; }
+    function put(r, i, d) { (days[d] = days[d] || []).push({ r: r, i: i }); rem[d] = left(d) - r.est; var b = by[r.id]; b.days[i] = d; if (!b.first) b.first = d; b.last = d; }
+    function fit(est, from) {
+      for (var k = 0, d = from; k < 500; k++, d = add(d, 1)) { var c = capOf(cap, d); if (c <= 0) continue; var x = left(d); if (x >= est || (est > c && x >= c)) return d; }
+      return from;
+    }
+    var open = list.filter(isOpen);
+    open.forEach(function (r) { by[r.id] = { days: {}, first: null, last: null, late: false }; });
+    var start = function (r) { return r.pin && r.pin > today ? r.pin : today; };
+    var pinned = open.filter(function (r) { return r.pin; }).sort(function (a, b) { return start(a) < start(b) ? -1 : start(a) > start(b) ? 1 : a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+    var rest = open.filter(function (r) { return !r.pin; }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : a.created < b.created ? -1 : 1; });
+    pinned.forEach(function (r) { var cur = start(r), first = true; r.parts.forEach(function (p, i) { if (p.d) return; if (first) { put(r, i, cur); first = false; } else { cur = fit(r.est, cur); put(r, i, cur); } }); });
+    rest.forEach(function (r) { var cur = today; r.parts.forEach(function (p, i) { if (p.d) return; cur = fit(r.est, cur); put(r, i, cur); }); });
+    open.forEach(function (r) { var b = by[r.id]; b.late = !!b.last && b.last > r.due; });
+    return { days: days, by: by, doneToday: doneToday, left: left };
+  }
+  function replan() { P = plan(B.list, B.cap, TODAY); }
+
+  /* ---------- 数える ---------- */
+  function byId(id) { for (var i = 0; i < B.list.length; i++) if (B.list[i].id === id) return B.list[i]; return null; }
+  function doneN(r) { return r.parts.filter(function (p) { return p.d; }).length; }
+  function mineReq(r) { return r.by === B.me.id; }
+  function doneParts() {   // 終わった1つ1つ（新しい順）
+    var out = [];
+    B.list.forEach(function (r) { if (r.status !== 'dropped') r.parts.forEach(function (p, i) { if (p.d) out.push({ r: r, i: i, at: p.d, day: jst(p.d) }); }); });
+    return out.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  }
+  function fresh() { return B.list.filter(function (r) { return isOpen(r) && !r.seen && !mineReq(r); }); }
+  function lastEv(r) { return r.ev && r.ev.length ? r.ev[r.ev.length - 1] : null; }
+
+  /* ---------- 部品 ---------- */
+  function dueChip(r) {
+    var n = diff(r.due, TODAY);
+    if (r.status === 'done') return '<span class="chip good">完了</span>';
+    if (r.status === 'dropped') return '<span class="chip">取り下げ</span>';
+    if (n < 0) return '<span class="chip crit">期限 ' + md(r.due) + '・' + (-n) + '日すぎ</span>';
+    if (n === 0) return '<span class="chip crit">期限 今日</span>';
+    if (n === 1) return '<span class="chip warn">期限 あした</span>';
+    return '<span class="chip' + (n <= 3 ? ' warn' : '') + '">期限 ' + md(r.due) + '・あと' + n + '日</span>';
+  }
+  function byTxt(r) { return mineReq(r) ? '自分で足した' : esc(r.by_name) + ' から'; }
+  function planTxt(r) {
+    var b = P.by[r.id]; if (!b || !b.first) return '';
+    var a = dayName(b.first), z = dayName(b.last);
+    var s = (a === z ? a : a + '〜' + z) + ' にやる予定';
+    if (r.due < TODAY) return '<span class="pln late">' + s + '。期限をすぎています</span>';
+    if (b.late) return '<span class="pln late">' + s + '。期限に間に合わない見込み（' + diff(b.last, r.due) + '日おくれ）</span>';
+    return '<span class="pln">' + s + '</span>';
+  }
+  function partRow(r, i, o) {   // 今日・予定の1行。o.ck=チェックできる
+    var p = r.parts[i], multi = r.parts.length > 1;
+    return '<div class="row' + (p.d ? ' done' : '') + (o.ck ? '' : ' nock') + '" data-id="' + r.id + '" data-i="' + i + '">' +
+      (o.ck ? '<button class="ck" type="button" data-act="part" aria-label="' + (p.d ? 'まだに戻す' : 'おわりにする') + '：' + esc(r.title + (p.l ? ' ' + p.l : '')) + '">' + CHECK + '</button>' : '') +
+      '<button class="rb" type="button" data-act="open">' +
+        (r.kind ? '<span class="rk">' + esc(r.kind) + '</span>' : '') +
+        '<span class="rt">' + esc(r.title) + (multi && p.l ? '<b class="pl">' + esc(p.l) + '</b>' : multi ? '<b class="pl">' + (i + 1) + 'つ目</b>' : '') + '</span>' +
+        '<span class="rm">' + (p.d ? '<span class="chip good">' + hm(p.d) + ' におわり</span>' : dueChip(r) + '<span class="chip">目安 ' + dur(r.est) + '</span>') + '<span class="by">' + byTxt(r) + '</span></span>' +
+      '</button></div>';
+  }
+  function reqRow(r) {   // 依頼まるごとの1行
+    var n = r.parts.length, d = doneN(r);
+    return '<div class="row nock" data-id="' + r.id + '"><button class="rb" type="button" data-act="open">' +
+      (r.kind ? '<span class="rk">' + esc(r.kind) + '</span>' : '') +
+      '<span class="rt">' + esc(r.title) + '</span>' +
+      '<span class="rm">' + dueChip(r) + (!r.seen && !mineReq(r) && isOpen(r) && B.me.owner ? '<span class="chip acc">新しい</span>' : '') + '<span class="by">' + byTxt(r) + '</span></span>' +
+      (n > 1 ? '<span class="pg"><span class="bar"><i style="width:' + Math.round(d / n * 100) + '%"></i></span><span>' + d + ' / ' + n + ' おわり</span></span>' : '') +
+      (isOpen(r) ? planTxt(r) : '') +
+    '</button></div>';
+  }
+  function listBox(rows, empty) { return '<div class="list">' + (rows.length ? rows.join('') : '<div class="empty">' + empty + '</div>') + '</div>'; }
+
+  /* ---------- 画面：今日 ---------- */
+  function vToday() {
+    var plan = (P.days[TODAY] || []), done = doneParts().filter(function (x) { return x.day === TODAY; }).reverse();
+    var total = plan.length + done.length, leftMin = 0; plan.forEach(function (x) { leftMin += x.r.est; });
+    var late = B.list.filter(function (r) { return isOpen(r) && P.by[r.id].late && r.due >= TODAY; });
+    var over = B.list.filter(function (r) { return isOpen(r) && r.due < TODAY; });
+    var fr = fresh(), fin = total > 0 && !plan.length;
+    var segs = done.map(function () { return '<i class="d"></i>'; }).join('') + plan.map(function () { return '<i></i>'; }).join('');
+    var hero = '<div class="hero' + (fin ? ' fin' : '') + '"><span class="day">' + mdw(TODAY) + '</span>' +
+      (total === 0 ? '<div class="big"><b>今日やる依頼はありません</b></div>' :
+        fin ? '<div class="big"><b>今日の分、ぜんぶ終わり</b><span>' + done.length + 'こ おわらせた</span></div>' :
+        '<div class="big"><b>今日の分 <span class="num" style="font-size:inherit;color:inherit;font-weight:inherit">' + done.length + ' / ' + total + '</span> おわり</b><span>のこり ' + plan.length + 'こ・約' + dur(leftMin) + '</span></div>') +
+      (total ? '<div class="segs" aria-hidden="true">' + segs + '</div>' : '') +
+      '<div class="legend"><span>今日 依頼に使える時間 <b>' + dur(capOf(B.cap, TODAY)) + '</b></span>' + (fin ? nextUp() : '') + '</div></div>';
+    var notes = '';
+    if (over.length) notes += '<button class="note crit" type="button" data-act="open" data-id="' + over[0].id + '"><span>期限をすぎた依頼が ' + over.length + '件<small>' + esc(over[0].title) + (over.length > 1 ? ' ほか' : '') + '。今日の一番上に入れています</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
+    if (late.length) notes += '<button class="note" type="button" data-act="open" data-id="' + late[0].id + '"><span>このままだと期限に間に合わない依頼が ' + late.length + '件<small>' + esc(late[0].title) + (late.length > 1 ? ' ほか' : '') + '。期限を相談するか、やる日を前に動かす</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
+    var todo = '<section class="sec"><div class="sh"><h2>今日やること</h2><small>期限の近い順。上からやれば大丈夫</small></div>' +
+      listBox(plan.map(function (x) { return partRow(x.r, x.i, { ck: true }); }), total ? '今日の分は全部終わりました。おつかれさまでした。' : '依頼が届くと、ここに自動で並びます。') + '</section>';
+    var doneSec = done.length ? '<section class="sec"><div class="sh"><h2>今日おわったもの</h2><small>' + done.length + 'こ</small></div>' + listBox(done.map(function (x) { return partRow(x.r, x.i, { ck: true }); }), '') + '</section>' : '';
+    var newSec = fr.length ? '<section class="sec"><div class="sh"><h2>新しく届いた依頼</h2><small>' + fr.length + '件。開くと「見た」になります</small></div>' + listBox(fr.map(reqRow), '') + '</section>' : '';
+    var tm = add(TODAY, 1), tp = P.days[tm] || [];
+    var tmSec = '<section class="sec"><div class="sh"><h2>あした ' + mdw(tm) + '</h2><small>' + (tp.length ? tp.length + 'こ の予定' : '') + '</small><span class="sp"></span><button class="btn ghost sm" type="button" data-go="plan">この先の予定</button></div>' +
+      listBox(tp.map(function (x) { return partRow(x.r, x.i, { ck: false }); }), 'あしたの予定は、まだありません。') + '</section>';
+    return '<div class="cols"><div class="col">' + hero + notes + todo + doneSec + '</div><div class="col">' + newSec + tmSec + weekBox() + '</div></div>';
+  }
+  function nextUp() {   // 今日の分が終わった後：先に進めたい時の入口
+    var d = add(TODAY, 1), k = 0; while (k < 60 && !(P.days[d] || []).length) { d = add(d, 1); k++; }
+    var x = (P.days[d] || [])[0]; if (!x) return '';
+    return '<button class="btn ghost sm" type="button" data-act="pull" data-id="' + x.r.id + '">次の分を先にやる</button>';
+  }
+  function weekBox() {
+    var mon = add(TODAY, -((dow(TODAY) + 6) % 7)), cnt = {}, tot = 0, reqs = 0, mx = 1;
+    doneParts().forEach(function (x) { if (x.day >= mon) { cnt[x.day] = (cnt[x.day] || 0) + 1; tot++; } });
+    B.list.forEach(function (r) { if (r.status === 'done' && r.done_at && jst(r.done_at) >= mon) reqs++; });
+    for (var i = 0; i < 7; i++) mx = Math.max(mx, cnt[add(mon, i)] || 0);
+    var bars = ''; for (i = 0; i < 7; i++) { var d = add(mon, i), n = cnt[d] || 0, fu = d > TODAY;
+      bars += '<div class="' + (d === TODAY ? 't' : '') + '"><span class="n num">' + (fu ? '' : n) + '</span><span class="b' + (fu ? ' fu' : n ? '' : ' z') + '" style="height:' + (n ? Math.round(8 + 56 * n / mx) : 3) + 'px"></span><span class="d">' + WD[dow(d)] + '</span></div>'; }
+    return '<section class="sec"><div class="sh"><h2>今週の進み</h2><small>月曜から。棒の上の数字は、その日におわらせた数</small></div><div class="wk"><div class="tot"><span>おわらせた<b class="num">' + tot + '</b>こ</span><span>依頼まるごと完了<b class="num">' + reqs + '</b>件</span></div><div class="wkb">' + bars + '</div></div></section>';
+  }
+
+  /* ---------- 画面：予定（この先） ---------- */
+  function vPlan() {
+    var out = '', last = TODAY, dues = {};
+    Object.keys(P.days).forEach(function (d) { if (d > last) last = d; });
+    B.list.forEach(function (r) { if (isOpen(r)) { (dues[r.due] = dues[r.due] || []).push(r); if (r.due > last) last = r.due; } });
+    if (diff(last, TODAY) < 6) last = add(TODAY, 6);
+    for (var d = TODAY; d <= last; d = add(d, 1)) {
+      var xs = P.days[d] || [], du = dues[d] || [], c = capOf(B.cap, d), used = 0;
+      xs.forEach(function (x) { used += x.r.est; }); if (d === TODAY) used += Math.min(P.doneToday, c);
+      if (!xs.length && !du.length && diff(d, TODAY) > 6) continue;
+      var ld = c > 0 ? '<span class="ld"><span class="bar"><i class="' + (used > c ? 'over' : '') + '" style="width:' + Math.min(100, Math.round(used / c * 100)) + '%"></i></span><small>予定 ' + dur(used) + ' / 使える ' + dur(c) + '</small></span>'
+        : '<span class="ld"><small>依頼はやらない日</small></span>';
+      out += '<section class="sec"><div class="dayh"><h2>' + (diff(d, TODAY) <= 1 ? dayName(d) + ' ' + mdw(d) : mdw(d)) + '</h2>' + ld + '</div><div class="list">' +
+        (xs.length ? xs.map(function (x) { return partRow(x.r, x.i, { ck: d === TODAY }); }).join('') : '<div class="empty">予定なし</div>') +
+        (du.length ? '<div class="dueflag"><b>この日が期限</b><span>' + du.map(function (r) { return esc(r.title); }).join('、') + '</span></div>' : '') +
+        '</div></section>';
+    }
+    return '<div class="narrow"><p class="sync" style="text-align:left;margin:0">期限の近い順に、1日に使える時間まで自動で並べています。動かしたい依頼は、開いて「やる日」を選びます。</p>' + out + '</div>';
+  }
+
+  /* ---------- 画面：依頼（開いている全部） ---------- */
+  function vAll() {
+    var open = B.list.filter(isOpen), names = {}, me = false;
+    open.forEach(function (r) { if (mineReq(r)) me = true; else names[r.by_name] = 1; });
+    var f = UI.flt, keys = Object.keys(names);
+    if (f !== 'all' && f !== '@me' && !names[f]) f = UI.flt = 'all';
+    var flt = '<div class="flt" role="group" aria-label="だれからの依頼か">' + [['all', 'すべて ' + open.length + '件']].concat(keys.map(function (n) { return [n, n]; })).concat(me ? [['@me', '自分で足した']] : []).map(function (x) {
+      return '<button type="button" data-flt="' + esc(x[0]) + '" class="' + (f === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    var rows = open.filter(function (r) { return f === 'all' || (f === '@me' ? mineReq(r) : !mineReq(r) && r.by_name === f); }).sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+    return '<div class="narrow">' + (keys.length + (me ? 1 : 0) > 1 ? flt : '') + '<section class="sec"><div class="sh"><h2>進めている依頼</h2><small>期限の近い順</small></div>' + listBox(rows.map(reqRow), 'いま進めている依頼はありません。') + '</section></div>';
+  }
+
+  /* ---------- 画面：おわった ---------- */
+  function vDone() {
+    var ps = doneParts(), by = {}, order = [], out = '';
+    ps.forEach(function (x) { if (!by[x.day]) { by[x.day] = []; order.push(x.day); } by[x.day].push(x); });
+    order.slice(0, 30).forEach(function (d) {
+      out += '<section class="sec"><div class="sh"><h2>' + (diff(d, TODAY) >= -1 ? dayName(d) + ' ' + mdw(d) : mdw(d)) + '</h2><small>' + by[d].length + 'こ おわり</small></div>' + listBox(by[d].map(function (x) { return partRow(x.r, x.i, { ck: false }); }), '') + '</section>';
+    });
+    var dropped = B.list.filter(function (r) { return r.status === 'dropped'; });
+    if (dropped.length) out += '<section class="sec"><div class="sh"><h2>取り下げた依頼</h2><small>' + dropped.length + '件</small></div>' + listBox(dropped.map(reqRow), '') + '</section>';
+    return '<div class="narrow">' + weekBox() + (out || '<div class="list"><div class="empty">おわらせた物が、ここに日ごとに残ります。</div></div>') + '</div>';
+  }
+
+  /* ---------- 画面：スタッフ（依頼する・出した依頼） ---------- */
+  function vMine() {
+    var mine = B.list.filter(mineReq), open = mine.filter(isOpen), closed = mine.filter(function (r) { return !isOpen(r); }).sort(function (a, b) { return (a.done_at || a.due) < (b.done_at || b.due) ? 1 : -1; });
+    function row(r) {
+      var n = r.parts.length, d = doneN(r), b = P.by[r.id], e = lastEv(r), st;
+      if (r.status === 'done') st = '<span class="pln">' + (r.done_at ? md(jst(r.done_at)) + ' に完了' : '完了') + '</span>';
+      else if (r.status === 'dropped') st = '<span class="pln">取り下げました</span>';
+      else if (b && b.late) st = '<span class="pln late">' + (r.due < TODAY ? '期限をすぎています' : '期限に間に合わない見込み') + '（終わるのは ' + dayName(b.last) + ' ごろ）</span>';
+      else st = '<span class="pln">' + (d ? '進めています。' : '受け付けました。') + (b && b.last ? dayName(b.last) + ' ごろ終わる見込み' : '') + '</span>';
+      var ev = e && e.t === 'due' ? '<span class="pln">期限が ' + md(e.b.from) + ' から ' + md(e.b.to) + ' に変わりました' + (e.b.why ? '：' + esc(e.b.why) : '') + '</span>' : e && e.t === 'note' ? '<span class="pln">' + esc(e.by) + '：' + esc(e.b.text.slice(0, 60)) + '</span>' : '';
+      return '<div class="row nock" data-id="' + r.id + '"><button class="rb" type="button" data-act="open">' + (r.kind ? '<span class="rk">' + esc(r.kind) + '</span>' : '') + '<span class="rt">' + esc(r.title) + '</span><span class="rm">' + dueChip(r) + '</span>' +
+        (n > 1 ? '<span class="pg"><span class="bar"><i style="width:' + Math.round(d / n * 100) + '%"></i></span><span>' + d + ' / ' + n + ' おわり</span></span>' : '') + st + ev + '</button></div>';
+    }
+    return '<div class="narrow"><section class="sec"><div class="sh"><h2>進んでいる依頼</h2><small>' + open.length + '件。開くと、ひとこと送れます</small></div>' + listBox(open.map(row), 'いま出している依頼はありません。') + '</section>' +
+      (closed.length ? '<section class="sec"><div class="sh"><h2>終わった依頼</h2><small>この90日</small></div>' + listBox(closed.map(row), '') + '</section>' : '') + '</div>';
+  }
+
+  /* ---------- 依頼を出す入力 ---------- */
+  function parseParts(txt) {
+    var out = [];
+    String(txt || '').split(/\n/).forEach(function (l) {
+      l = l.trim(); if (!l) return;
+      var m = /^(\d{2,4})\s*(年度|年)?\s*[〜~～\-－–—ー]\s*(\d{2,4})\s*(年度|年)?(.*)$/.exec(l);
+      if (m && +m[3] > +m[1] && +m[3] - +m[1] < 40) { for (var y = +m[1]; y <= +m[3]; y++) out.push(y + (m[4] || m[2] || '')); }
+      else out.push(l.slice(0, 60));
+    });
+    return out.slice(0, 60);
+  }
+  function kinds() { var seen = {}, out = []; B.list.slice().sort(function (a, b) { return a.created < b.created ? 1 : -1; }).forEach(function (r) { if (r.kind && !seen[r.kind]) { seen[r.kind] = 1; out.push(r.kind); } }); return out.slice(0, 6); }
+  function estFor(kind) { var best = null; B.list.forEach(function (r) { if (kind && r.kind === kind && (!best || r.created > best.created)) best = r; }); return best ? best.est : 30; }
+  function newForm(keep) { return { id: null, kind: keep ? keep.kind : '', title: '', detail: '', parts: keep ? keep.parts : '', due: keep ? keep.due : '' }; }
+  function feas(f) {   // この期限で間に合いそうか（今の予定に足してみる）
+    var parts = parseParts(f.parts), n = parts.length || 1;
+    if (!f.due || f.due < TODAY) return '';
+    var fake = { id: '@new', status: 'open', due: f.due, created: '9999', est: estFor(f.kind.trim()), pin: null, parts: [] };
+    for (var i = 0; i < n; i++) fake.parts.push({ l: '', d: null });
+    var p2 = plan(B.list.concat([fake]), B.cap, TODAY), b = p2.by['@new'];
+    var lateBefore = 0, lateAfter = 0; B.list.forEach(function (r) { if (isOpen(r)) { if (P.by[r.id].late) lateBefore++; if (p2.by[r.id].late) lateAfter++; } });
+    var size = '（1つ ' + dur(fake.est) + ' × ' + n + ' で見積もり）';
+    if (b.late) return '<div class="feas late">いまの予定だと、終わるのは ' + mdw(b.last) + ' ごろの見込みです。' + mdw(f.due) + ' には間に合いません。期限を ' + md(b.last) + ' 以降にするか、急ぐ理由を内容に書いてください。' + size + '</div>';
+    if (lateAfter > lateBefore) return '<div class="feas late">この期限で入れると、ほかの依頼 ' + (lateAfter - lateBefore) + '件が期限に間に合わなくなります。急ぎでなければ、期限を後ろにしてください。' + size + '</div>';
+    return '<div class="feas">いまの予定だと、' + mdw(b.last) + ' ごろ終わる見込みです。期限に間に合います。' + size + '</div>';
+  }
+  function formHtml() {
+    var f = UI.form, edit = !!f.id, ks = kinds(), parts = parseParts(f.parts);
+    return '<form class="card" id="rf" novalidate>' +
+      '<div class="fld"><label for="fKind">種類</label>' + (ks.length ? '<div class="opt" id="fKinds">' + ks.map(function (k) { return '<button type="button" data-kind="' + esc(k) + '" class="' + (f.kind === k ? 'on' : '') + '">' + esc(k) + '</button>'; }).join('') + '</div>' : '') +
+        '<input class="in" id="fKind" maxlength="80" placeholder="例：赤本・過去問｜英語｜完成PDF作成" value="' + esc(f.kind) + '"><span class="hint">前に使った種類は、上から選べます</span></div>' +
+      '<div class="fld"><label for="fTitle">対象・件名<span class="req">必ず</span></label><input class="in" id="fTitle" maxlength="200" placeholder="例：早稲田大学 政治経済学部" value="' + esc(f.title) + '"></div>' +
+      '<div class="fld"><label for="fDetail">内容</label><textarea class="in" id="fDetail" maxlength="4000" placeholder="例：英語の過去問を5年分、完成PDFの作成。">' + esc(f.detail) + '</textarea></div>' +
+      (edit ? '' :
+      '<div class="fld"><label for="fParts">分けて数える物（あれば）</label><textarea class="in" id="fParts" placeholder="1行に1つ。例：2022〜2026年度">' + esc(f.parts) + '</textarea>' +
+        '<span class="hint" id="fPartsH">' + partsHint(parts) + '</span></div>' +
+      '<div class="fld"><label for="fDue">期限<span class="req">必ず</span></label><div class="opt" id="fDues">' + [[1, 'あした'], [3, '3日後'], [7, '1週間後'], [14, '2週間後']].map(function (x) { var d = add(TODAY, x[0]); return '<button type="button" data-due="' + d + '" class="' + (f.due === d ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<input class="in" type="date" id="fDue" min="' + TODAY + '" value="' + esc(f.due) + '"><div id="fFeas">' + feas(f) + '</div></div>') +
+      '<span class="msg" id="fMsg" role="alert"></span>' +
+      '<button class="btn" type="submit" id="fGo">' + (edit ? '直した内容で保存する' : B.me.owner ? 'この内容で足す' : 'この内容で依頼する') + '</button></form>';
+  }
+  function partsHint(parts) { return parts.length > 1 ? parts.length + 'つに分けます：' + esc(parts.slice(0, 8).join('、')) + (parts.length > 8 ? ' ほか' : '') : '「2022〜2026年度」と書くと、5つに分かれて、1つずつ進みが見えます'; }
+  function readForm() { var f = UI.form; ['Kind', 'Title', 'Detail', 'Parts', 'Due'].forEach(function (k) { var e = $('#f' + k); if (e) f[k.toLowerCase()] = e.value; }); return f; }
+  function bindForm(root) {
+    var fm = $('#rf', root); if (!fm) return;
+    function refresh() { readForm(); var h = $('#fPartsH'); if (h) h.innerHTML = partsHint(parseParts(UI.form.parts)); var x = $('#fFeas'); if (x) x.innerHTML = feas(UI.form);
+      $$('#fDues button').forEach(function (b) { b.classList.toggle('on', b.dataset.due === UI.form.due); }); $$('#fKinds button').forEach(function (b) { b.classList.toggle('on', b.dataset.kind === UI.form.kind); }); }
+    fm.addEventListener('input', refresh);
+    fm.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-kind]'), d = e.target.closest('[data-due]');
+      if (k) { $('#fKind').value = k.dataset.kind; refresh(); }
+      if (d) { $('#fDue').value = d.dataset.due; refresh(); }
+    });
+    fm.addEventListener('submit', function (e) {
+      e.preventDefault(); var f = readForm(), m = $('#fMsg');
+      if (!f.title.trim()) { m.textContent = '対象・件名を書いてください。'; $('#fTitle').focus(); return; }
+      if (!f.id && !f.due) { m.textContent = '期限の日を選んでください。'; $('#fDue').focus(); return; }
+      if (!f.id && f.due < TODAY) { m.textContent = '期限が今日より前になっています。'; $('#fDue').focus(); return; }
+      $('#fGo').disabled = true;
+      if (f.id) { DO.edit(f.id, { kind: f.kind.trim(), title: f.title.trim(), detail: f.detail }); UI.form = null; openReq(f.id); toast('直しました'); return; }
+      var parts = parseParts(f.parts);
+      DO.add({ kind: f.kind.trim(), title: f.title.trim(), detail: f.detail, due: f.due, parts: parts.length > 1 ? parts : [] }).then(function (id) {
+        UI.sent = { id: id, keep: { kind: f.kind.trim(), parts: f.parts, due: f.due } }; UI.form = null;
+        if (UI.sheet === 'form') render(), sheet('sent'); else render();
+      }).catch(function () { m.textContent = '送れませんでした。電波を確かめて、もう一度押してください。'; $('#fGo').disabled = false; });
+    });
+  }
+  function sentHtml() {
+    var r = byId(UI.sent.id); if (!r) return '';
+    var b = P.by[r.id], n = r.parts.length;
+    var txt = '【依頼】' + (r.kind ? r.kind + '\n' : '') + '対象：' + r.title + (n > 1 ? '（' + n + 'つ）' : '') + '\n期限：' + mdw(r.due) + '\n依頼ボードに入れました。';
+    return '<div class="card okp"><span class="ring"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>' + (B.me.owner ? '足しました' : '依頼しました') + '</h2>' +
+      '<p>' + esc(r.title) + (n > 1 ? '（' + n + 'つ）' : '') + '</p>' +
+      (b && b.last ? '<div class="feas' + (b.late ? ' late' : '') + '" style="width:100%">' + (b.late ? '終わるのは ' + mdw(b.last) + ' ごろの見込みです（期限は ' + mdw(r.due) + '）。' : mdw(b.last) + ' ごろ終わる見込みです。期限に間に合います。') + '</div>' : '') +
+      '<div class="acts" style="justify-content:center"><button class="btn" type="button" data-act="again">同じ種類で、もう1件</button><button class="btn ghost" type="button" data-act="sentclose">' + (B.me.owner ? '閉じる' : '出した依頼を見る') + '</button></div>' +
+      (B.me.owner ? '' : '<pre class="copy" id="cpT">' + esc(txt) + '</pre><button class="btn ghost sm" type="button" data-act="copy">Slack に貼る文をコピー</button>') + '</div>';
+  }
+  function vNew() { return '<div class="narrow">' + (UI.sent ? sentHtml() : '<p class="sync" style="text-align:left;margin:0">ここから出した依頼は、塾長の「今日やること」に期限の近い順で自動的に入ります。進みは「出した依頼」で見られます。</p>' + formHtml()) + '</div>'; }
+
+  /* ---------- 重ねて開く：依頼の詳細 ---------- */
+  var ESTS = [15, 30, 45, 60, 90, 120, 180, 240];
+  function evLine(e) {
+    var who = '<small>' + esc(e.by) + '・' + md(jst(e.at)) + ' ' + hm(e.at) + '</small>';
+    if (e.t === 'note') return '<div class="e n">' + who + '<p>' + esc(e.b.text) + '</p></div>';
+    var t = e.t === 'new' ? '依頼を出した' : e.t === 'due' ? '期限を ' + md(e.b.from) + ' から ' + md(e.b.to) + ' に変えた' + (e.b.why ? '（' + esc(e.b.why) + '）' : '') : e.t === 'done' ? 'ぜんぶ完了' : e.t === 'drop' ? '取り下げた' : e.t === 'reopen' ? 'もう一度ひらいた' : '内容を直した';
+    return '<div class="e">' + who + '<span>' + t + '</span></div>';
+  }
+  function detailHtml(r) {
+    var own = B.me.owner, mine = mineReq(r), can = own || mine, open = isOpen(r), b = P.by[r.id], n = r.parts.length, d = doneN(r), multi = n > 1;
+    var h = '<div class="shh"><h2>依頼のくわしい中身</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb">';
+    h += '<div class="card">' + (r.kind ? '<span class="rk">' + esc(r.kind) + '</span>' : '') + '<p class="ttl">' + esc(r.title) + '</p><div class="rm">' + dueChip(r) + '<span class="by">' + byTxt(r) + '・' + md(jst(r.created)) + ' に依頼</span></div>' +
+      (r.detail ? '<p class="det">' + esc(r.detail) + '</p>' : '') + (can && open ? '<div class="acts"><button class="btn ghost sm" type="button" data-act="editreq">内容を直す</button></div>' : '') + '</div>';
+    // 進み
+    h += '<div class="card"><h3>' + (multi ? '進み（' + d + ' / ' + n + ' おわり）' : '進み') + '</h3>' + r.parts.map(function (p, i) {
+      var w = p.d ? md(jst(p.d)) + ' におわり' : open && b && b.days[i] ? dayName(b.days[i]) + ' の予定' : '';
+      return '<div class="pt' + (p.d ? ' done' : '') + (own && r.status !== 'dropped' ? '' : ' ro') + '" data-id="' + r.id + '" data-i="' + i + '"><button class="ck" type="button" data-act="part"' + (own && r.status !== 'dropped' ? '' : ' tabindex="-1" aria-hidden="true"') + ' aria-label="' + (p.d ? 'まだに戻す' : 'おわりにする') + '">' + CHECK + '</button><span class="l">' + esc(multi ? (p.l || (i + 1) + 'つ目') : 'この依頼') + '</span><span class="w">' + w + '</span></div>'; }).join('') +
+      (open && b && b.late && r.due >= TODAY ? '<span class="pln late">このままだと、終わるのは ' + mdw(b.last) + ' ごろ。期限に ' + diff(b.last, r.due) + '日おくれます。</span>' : '') + '</div>';
+    if (open) {
+      // 期限
+      h += '<div class="card"><h3>期限</h3><div class="kv"><span class="v">' + mdw(r.due) + '</span>' + dueChip(r) + '</div>' +
+        (can ? (UI.dueEdit ? '<div class="fld"><label for="dDue">新しい期限</label><input class="in" type="date" id="dDue" value="' + r.due + '"></div><div class="fld"><label for="dWhy">理由（相手に伝わります）</label><input class="in" id="dWhy" maxlength="300" placeholder="例：今週は面談が多いため"></div><div class="acts"><button class="btn sm" type="button" data-act="duesave">期限を変える</button><button class="btn ghost sm" type="button" data-act="duecancel">やめる</button></div>'
+          : '<div class="acts"><button class="btn ghost sm" type="button" data-act="dueedit">期限を変える</button></div>') : '') + '</div>';
+      if (own) {
+        var pinD = r.pin && r.pin >= TODAY ? r.pin : null;
+        h += '<div class="card"><h3>やる日</h3><span class="pln">' + (pinD ? dayName(pinD) + ' にやると決めています' : 'おまかせ（期限の近い順に自動）') + (b && b.first ? '。いまの予定：' + (b.first === b.last ? dayName(b.first) : dayName(b.first) + '〜' + dayName(b.last)) : '') + '</span>' +
+          '<div class="opt"><button type="button" data-act="pin" data-day="' + TODAY + '" class="' + (pinD === TODAY ? 'on' : '') + '">今日やる</button><button type="button" data-act="pin" data-day="' + add(TODAY, 1) + '" class="' + (pinD === add(TODAY, 1) ? 'on' : '') + '">あした</button><button type="button" data-act="pin" data-day="" class="' + (pinD ? '' : 'on') + '">おまかせ</button></div>' +
+          '<div class="fld"><label for="dPin">日を選ぶ</label><input class="in" type="date" id="dPin" min="' + TODAY + '" value="' + (pinD || '') + '"></div></div>';
+        h += '<div class="card"><h3>' + (multi ? '1つにかかる時間（目安）' : 'かかる時間（目安）') + '</h3><div class="opt">' + ESTS.concat(ESTS.indexOf(r.est) < 0 ? [r.est] : []).sort(function (a, b) { return a - b; }).map(function (m) { return '<button type="button" data-act="est" data-m="' + m + '" class="' + (r.est === m ? 'on' : '') + '">' + dur(m) + '</button>'; }).join('') + '</div>' +
+          '<span class="hint" style="font-size:12.5px;color:var(--muted)">同じ種類の次の依頼にも、この時間を使います</span></div>';
+      }
+    }
+    // やりとり
+    h += '<div class="card"><h3>やりとり・記録</h3><div class="tl">' + (r.ev || []).map(evLine).join('') + '</div>' +
+      (can ? '<div class="fld"><label for="dNote">ひとこと書く</label><textarea class="in" id="dNote" maxlength="1000" style="min-height:64px" placeholder="' + (own ? '例：2024年度の音声ファイルはどこにありますか' : '例：急ぎではないので、来週でも大丈夫です') + '"></textarea></div><div class="acts"><button class="btn sm" type="button" data-act="note">送る</button></div>' : '') + '</div>';
+    if (can && open) h += '<button class="btn danger" type="button" data-act="drop">' + (mine ? 'この依頼を取り下げる' : 'この依頼はやらないことにする') + '</button>';
+    if (own && r.status === 'dropped') h += '<button class="btn ghost" type="button" data-act="reopen">もう一度ひらく</button>';
+    return h + '</div>';
+  }
+  function capHtml() {
+    var opts = [0, 30, 60, 90, 120, 180, 240, 300, 360, 480];
+    return '<div class="shh"><h2>依頼に使える時間</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb"><div class="card"><span class="pln">曜日ごとに、スタッフからの依頼に使える時間を決めます。この時間に入る分だけが、その日の「やること」に並びます。</span><div class="capr">' +
+      [1, 2, 3, 4, 5, 6, 0].map(function (w) { var v = B.cap[w]; return '<b><label for="cap' + w + '">' + WD[w] + '曜日</label></b><select class="in" id="cap' + w + '" data-w="' + w + '">' + opts.concat(opts.indexOf(v) < 0 ? [v] : []).sort(function (a, b) { return a - b; }).map(function (m) { return '<option value="' + m + '"' + (m === v ? ' selected' : '') + '>' + (m ? dur(m) : 'やらない') + '</option>'; }).join('') + '</select>'; }).join('') +
+      '</div><div class="acts"><button class="btn" type="button" data-act="capsave">この時間で保存する</button></div></div></div>';
+  }
+  function sheet(kind, id) {
+    UI.sheet = kind; if (id !== undefined) UI.id = id;
+    var p = $('#shp'), h = '';
+    if (kind === 'req') { var r = byId(UI.id); if (!r) return closeSheet(); h = detailHtml(r); }
+    else if (kind === 'cap') h = capHtml();
+    else if (kind === 'form') h = '<div class="shh"><h2>' + (UI.form.id ? '内容を直す' : '依頼を足す') + '</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb">' + formHtml() + '</div>';
+    else if (kind === 'sent') h = '<div class="shh"><h2>依頼を足す</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb">' + sentHtml() + '</div>';
+    var o = $('#shb'), y = o ? o.scrollTop : 0; p.innerHTML = h; $('#sh').hidden = false; document.body.style.overflow = 'hidden'; if (kind === 'req' && p.dataset.k === kind + UI.id) $('#shb').scrollTop = y; p.dataset.k = kind + (UI.id || '');
+    bindForm(p);
+  }
+  function closeSheet() { UI.sheet = null; UI.dueEdit = false; UI.form = null; if (UI.view !== 'new') UI.sent = null; $('#sh').hidden = true; document.body.style.overflow = ''; $('#shp').dataset.k = ''; }
+  function openReq(id) { var r = byId(id); if (!r) return; UI.dueEdit = false; if (B.me.owner && !r.seen && !mineReq(r)) DO.edit(id, { seen: true }, true); sheet('req', id); }
+
+  /* ---------- 全体を描く ---------- */
+  var OWNER_TABS = [['today', '今日'], ['plan', '予定'], ['all', '依頼'], ['done', 'おわった']], STAFF_TABS = [['new', '依頼する'], ['mine', '出した依頼']];
+  function render() {
+    replan();
+    var own = B.me.owner, tabs = own ? OWNER_TABS : STAFF_TABS;
+    if (!tabs.some(function (t) { return t[0] === UI.view; })) UI.view = tabs[0][0];
+    if (UI.view === 'new' && !UI.form && !UI.sent) UI.form = newForm();
+    var cnt = { today: (P.days[TODAY] || []).length, all: B.list.filter(isOpen).length, mine: B.list.filter(function (r) { return mineReq(r) && isOpen(r); }).length }, hot = own && fresh().length;
+    $('#tabs').innerHTML = tabs.map(function (t) { var c = cnt[t[0]]; return '<button type="button" data-go="' + t[0] + '" class="' + (UI.view === t[0] ? 'on' : '') + '"' + (UI.view === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (c ? '<span class="c' + (t[0] === 'all' && hot ? ' hot' : '') + '" title="' + (t[0] === 'today' ? '今日ののこり' : '進めている依頼') + '">' + c + '</span>' : '') + '</button>'; }).join('');
+    $('#who').textContent = (B.me.name || '') + (own ? '' : '（依頼を出す人）');
+    $('#capBtn').hidden = !own; $('#addBtn').hidden = !own;
+    var v = UI.view, m = $('#main');
+    m.innerHTML = v === 'today' ? vToday() : v === 'plan' ? vPlan() : v === 'all' ? vAll() : v === 'done' ? vDone() : v === 'mine' ? vMine() : vNew();
+    if (v === 'new') bindForm(m);
+    if (UI.sheet === 'req') sheet('req');
+    $$('#demoBar [data-as]').forEach(function (b) { b.classList.toggle('on', (b.dataset.as === 'owner') === !!own); });
+  }
+  function go(v) { UI.view = v; if (v !== 'new') UI.sent = null; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
+  function toast(msg, undo) {
+    clearTimeout(UI.toast); var bx = $('#toastBox');
+    bx.innerHTML = '<div class="toast" role="status"><span>' + esc(msg) + '</span>' + (undo ? '<button type="button" id="undo">元に戻す</button>' : '') + '</div>';
+    if (undo) $('#undo').onclick = function () { bx.innerHTML = ''; undo(); };
+    UI.toast = setTimeout(function () { bx.innerHTML = ''; }, undo ? 6000 : 2600);
+  }
+
+  /* ---------- 変える（画面をすぐ変えて、裏でサーバーに送る） ---------- */
+  var nowIso = function () { return new Date().toISOString(); };
+  function log(r, t, b) { r.ev = r.ev || []; r.ev.push({ at: nowIso(), by: B.me.name, t: t, b: b || {} }); }
+  function send(name, body) { if (DEMO) return Promise.resolve(null); return rpc(name, body).catch(function (e) { if (e.expired) { again(); throw e; } toast('保存できませんでした。もう一度読み込みます'); fetchData(); throw e; }); }
+  var DO = {
+    part: function (id, i, done) {
+      var r = byId(id); if (!r) return; r.parts[i].d = done ? nowIso() : null;
+      var all = r.parts.every(function (p) { return p.d; });
+      if (all && r.status !== 'done') { r.status = 'done'; r.done_at = nowIso(); log(r, 'done'); } else if (!all && r.status === 'done') { r.status = 'open'; r.done_at = null; log(r, 'reopen'); }
+      render(); send('work_part', { p_id: id, p_i: i, p_done: done }).catch(function () {});
+    },
+    edit: function (id, p, quiet) {
+      var r = byId(id); if (!r) return;
+      if ('title' in p) { r.title = p.title; r.kind = p.kind; r.detail = p.detail; log(r, 'edit'); }
+      if ('due' in p && p.due !== r.due) { log(r, 'due', { from: r.due, to: p.due, why: p.why || '' }); r.due = p.due; }
+      if (p.status === 'dropped') { r.status = 'dropped'; log(r, 'drop'); } else if (p.status === 'open') { r.status = 'open'; log(r, 'reopen'); }
+      if ('est' in p) { r.est = p.est; } if ('pin' in p) r.pin = p.pin || null; if (p.seen) r.seen = nowIso(); else if (!B.me.owner) r.seen = null;
+      if (!quiet) render(); send('work_edit', { p_id: id, p: p }).catch(function () {});
+    },
+    note: function (id, text) { var r = byId(id); if (!r) return; log(r, 'note', { text: text }); if (!B.me.owner) r.seen = null; render(); send('work_note', { p_id: id, p_text: text }).catch(function () {}); },
+    cap: function (cap) { B.cap = cap; render(); send('work_set_cap', { p: cap }).catch(function () {}); },
+    add: function (p) {
+      if (!DEMO) return rpc('work_add', { p: p }).then(function (id) { return fetchData().then(function () { return id; }); });
+      var id = 'n' + Date.now(), r = { id: id, by: B.me.id, by_name: B.me.name, kind: p.kind, title: p.title, detail: p.detail, due: p.due, est: estFor(p.kind), pin: null, status: 'open', seen: B.me.owner ? nowIso() : null, done_at: null, created: nowIso(), ev: [],
+        parts: (p.parts.length ? p.parts : ['']).map(function (l) { return { l: l, d: null }; }) };
+      log(r, 'new'); B.list.push(r); replan(); return Promise.resolve(id);
+    }
+  };
+
+  /* ---------- 押した時 ---------- */
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-go]'); if (g) { closeSheet(); return go(g.dataset.go); }
+    var f = e.target.closest('[data-flt]'); if (f) { UI.flt = f.dataset.flt; return render(); }
+    var as = e.target.closest('[data-as]'); if (as && DEMO) { closeSheet(); UI.view = ''; UI.sent = null; UI.form = null; demoAs(as.dataset.as); return render(); }
+    var a = e.target.closest('[data-act]'); if (!a) return;
+    var act = a.dataset.act, host = a.closest('[data-id]'), id = a.dataset.id || (host && host.dataset.id) || UI.id, r = id && byId(id);
+    if (act === 'open') return openReq(id);
+    if (act === 'close') return closeSheet(), render();
+    if (act === 'part') {
+      var i = +host.dataset.i, was = !!r.parts[i].d; DO.part(id, i, !was);
+      if (!was) { var leftN = (P.days[TODAY] || []).length; toast(r.status === 'done' && r.parts.length > 1 ? '依頼まるごと完了！' : leftN ? 'おわり！ 今日はあと ' + leftN + 'こ' : '今日の分、ぜんぶ終わり！', function () { DO.part(id, i, false); }); }
+      return;
+    }
+    if (act === 'pull') { DO.edit(id, { pin: TODAY }); return toast('次の分を、今日に入れました'); }
+    if (act === 'pin') { DO.edit(id, { pin: a.dataset.day }); return; }
+    if (act === 'est') { DO.edit(id, { est: +a.dataset.m }); return; }
+    if (act === 'dueedit') { UI.dueEdit = true; return sheet('req'); }
+    if (act === 'duecancel') { UI.dueEdit = false; return sheet('req'); }
+    if (act === 'duesave') { var d = $('#dDue').value, why = $('#dWhy').value.trim(); if (!d) return; UI.dueEdit = false; DO.edit(id, { due: d, why: why }); return toast('期限を ' + md(d) + ' に変えました'); }
+    if (act === 'note') { var t = $('#dNote').value.trim(); if (!t) return $('#dNote').focus(); DO.note(id, t); return toast('送りました'); }
+    if (act === 'drop') { closeSheet(); DO.edit(id, { status: 'dropped' }); return toast(mineReq(r) ? '取り下げました' : 'やらないことにしました', B.me.owner ? function () { DO.edit(id, { status: 'open' }); } : null); }
+    if (act === 'reopen') { DO.edit(id, { status: 'open' }); return; }
+    if (act === 'editreq') { UI.form = { id: id, kind: r.kind, title: r.title, detail: r.detail }; return sheet('form'); }
+    if (act === 'capsave') { var cap = B.cap.slice(); $$('#shp select[data-w]').forEach(function (s) { cap[+s.dataset.w] = +s.value; }); closeSheet(); DO.cap(cap); return toast('使える時間を保存しました'); }
+    if (act === 'again') { var k = UI.sent.keep; UI.sent = null; UI.form = newForm(k); if (UI.sheet) return sheet('form'), setTimeout(function () { var t = $('#fTitle'); if (t) t.focus(); }, 0); render(); var t2 = $('#fTitle'); if (t2) t2.focus(); return; }
+    if (act === 'sentclose') { UI.sent = null; if (UI.sheet) { closeSheet(); return render(); } return go('mine'); }
+    if (act === 'copy') { var tx = $('#cpT').textContent; try { navigator.clipboard.writeText(tx).then(function () { toast('コピーしました'); }, function () { toast('コピーできませんでした。文を長押しして写してください'); }); } catch (x) { toast('コピーできませんでした。文を長押しして写してください'); } return; }
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'dPin' && UI.id) DO.edit(UI.id, { pin: e.target.value }); });
+  $('#sh').addEventListener('click', function (e) { if (e.target.id === 'sh') { closeSheet(); render(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && UI.sheet) { closeSheet(); render(); } });
+  $('#addBtn').onclick = function () { UI.sent = null; UI.form = newForm(); sheet('form'); setTimeout(function () { var t = $('#fTitle'); if (t) t.focus(); }, 0); };
+  $('#capBtn').onclick = function () { sheet('cap'); };
+  window.addEventListener('hashchange', function () { var v = (location.hash || '').slice(1); if (B && v && v !== UI.view) { UI.view = v; render(); } });
+
+  /* ---------- ログインと読み込み（管理画面と同じ。スタッフだけ） ---------- */
+  var KEEP = 'tp.sess';
+  function kept() { try { var v = JSON.parse(localStorage.getItem(KEEP) || 'null'); return v && v.exp > Date.now() + 5 * 60e3 ? v : null; } catch (e) { return null; } }
+  function keep(v) { try { v ? localStorage.setItem(KEEP, JSON.stringify(v)) : localStorage.removeItem(KEEP); } catch (e) {} }
+  function gate(h) { $('#app').hidden = true; $('#gate').hidden = false; $('#gc').innerHTML = h; }
+  function load(src) { return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+  var liffP = null;
+  function liffInit() { return liffP || (liffP = load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); })); }
+  function staleTok() {
+    var d = null; try { d = liff.getDecodedIDToken(); } catch (e) {}
+    if (d && d.exp * 1000 > Date.now() + 60e3) { try { sessionStorage.removeItem('tp_relog'); } catch (e) {} return false; }
+    var n = 0; try { n = +sessionStorage.getItem('tp_relog') || 0; sessionStorage.setItem('tp_relog', n + 1); } catch (e) {}
+    if (n >= 1) return false;
+    try { liff.logout(); } catch (e) {}
+    liff.login({ redirectUri: location.href }); return true;
+  }
+  function login() {
+    return liffInit().then(function () {
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
+      if (staleTok()) return new Promise(function () {});
+      return fetch('/.netlify/functions/auth-line', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken() }) })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (d.status !== 'ok') throw new Error(d.reason || d.status || 'auth');
+          S = { token: d.session, exp: d.expiresAt, profile: d.profile }; keep(S);
+        });
+    });
+  }
+  function again() {
+    gate('<h1>もう一度ログインしてください</h1><p>ログインの有効期限（24時間）が切れました。</p><button class="btn" type="button" id="again">ログインする</button>');
+    $('#again').onclick = function () { keep(null); try { liff.logout(); } catch (e) {} location.reload(); };
+  }
+  function rpc(name, body) {
+    if (!S || S.exp < Date.now() + 30e3) { var e = new Error('expired'); e.expired = 1; return Promise.reject(e); }
+    return fetch(SB_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { if (r.status === 401) { var e = new Error('expired'); e.expired = 1; throw e; } if (!r.ok) throw new Error((d && d.message) || r.status); return d; }); });
+  }
+  function fetchData() {
+    return rpc('work_board', {}).then(function (d) { B = d; TODAY = jst(); loadedAt = Date.now(); $('#gate').hidden = true; $('#app').hidden = false; render(); })
+      .catch(function (e) { if (e.expired) return again(); if (!B) gate('<h1>読み込めませんでした</h1><p>電波を確かめて、もう一度開いてください。</p><button class="btn" type="button" onclick="location.reload()">もう一度読み込む</button>'); console.error(e); });
+  }
+  // 開いたままでも、3分ごとに新しくする（画面が見えていて、入力の途中でない時だけ）
+  function idle() { var a = document.activeElement; return !UI.sheet && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)); }
+  if (!DEMO) { setInterval(function () { if (!document.hidden && B && idle() && Date.now() - loadedAt > 3 * 60e3) fetchData(); }, 30e3);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && B && idle() && Date.now() - loadedAt > 60e3) fetchData(); }); }
+
+  /*DEMO<*/
+  /* ---------- 見本のデータ（本番には入らない） ---------- */
+  var DEMO_ME = { owner: { id: 'o1', name: '塾長', owner: true }, staff: { id: 's1', name: 'しょう', owner: false } };
+  function demoAs(k) { B.me = DEMO_ME[k]; }
+  function demoBoard() {
+    var T = jst(), at = function (d, h) { return new Date(Date.parse(add(T, d) + 'T' + (h || '10:00') + ':00+09:00')).toISOString(); }, n = 0;
+    function R(by, name, kind, title, detail, due, est, labels, done, o) {
+      o = o || {}; var id = 'r' + (++n), cr = at(o.cr == null ? -3 : o.cr, '16:57');
+      var parts = (labels || ['']).map(function (l, i) { return { l: l, d: done && done[i] != null ? at(done[i][0], done[i][1]) : null }; });
+      var all = parts.every(function (p) { return p.d; }), last = parts.reduce(function (m, p) { return p.d && p.d > m ? p.d : m; }, '');
+      var ev = [{ at: cr, by: name, t: 'new', b: {} }].concat(o.ev || []); if (all) ev.push({ at: last, by: '塾長', t: 'done', b: {} });
+      return { id: id, by: by, by_name: name, kind: kind, title: title, detail: detail, due: add(T, due), est: est, pin: o.pin == null ? null : add(T, o.pin), status: all ? 'done' : 'open', seen: o.fresh ? null : cr, done_at: all ? last : null, created: cr, ev: ev, parts: parts };
+    }
+    var Y = ['2022年度', '2023年度', '2024年度', '2025年度', '2026年度'], K = '赤本・過去問｜英語｜完成PDF作成';
+    return { now: new Date().toISOString(), me: DEMO_ME.owner, cap: [120, 180, 180, 180, 180, 180, 120], list: [
+      R('s1', 'しょう', K, '早稲田大学 政治経済学部', '英語の過去問を5年分、完成PDFの作成。\nよろしくお願いします！', 1, 60, Y, [[-2, '14:10'], [-1, '11:30'], [0, '09:40']]),
+      R('s1', 'しょう', K, '早稲田大学 教育学部', '英語の過去問を5年分、完成PDFの作成。', 4, 60, Y, null, { ev: [{ at: at(-2, '18:20'), by: 'しょう', t: 'note', b: { text: '2026年度は問題がまだ届いていないので、最後で大丈夫です。' } }] }),
+      R('s2', 'みさき', '保護者対応｜返信の確認', '高2 保護者面談の候補日を3つ決める', '12月後半で、平日の夜か土曜の午前の候補をください。保護者に今日中に返したいです。', 0, 15, null, null, { cr: 0, fresh: true }),
+      R('s2', 'みさき', '案内文｜確認', '冬期講習の案内文の最終チェック', '金額と日程だけ見てもらえれば大丈夫です。', -1, 15, null, null, { cr: -4 }),
+      R('s3', 'けんた', '教材｜解答チェック', '英文法プリント 第7回・第8回', '解答の誤りがないかの確認をお願いします。', 2, 30, ['第7回', '第8回'], null, { cr: -1 }),
+      R('o1', '塾長', '', '1月の時間割を作る', '', 6, 90, null, null, { cr: -5 }),
+      R('s1', 'しょう', '赤本・過去問｜国語｜完成PDF作成', '明治大学 文学部', '国語の過去問を3年分。', 10, 45, ['2024年度', '2025年度', '2026年度'], null, { cr: 0, fresh: true }),
+      R('s3', 'けんた', '教材｜解答チェック', '英文法プリント 第5回・第6回', '', -3, 30, ['第5回', '第6回'], [[-4, '13:00'], [-3, '10:20']], { cr: -6 }),
+      R('s2', 'みさき', '案内文｜確認', '12月の保護者通信', '', -2, 15, null, [[-2, '09:15']], { cr: -5 }),
+      R('s1', 'しょう', K, '慶應義塾大学 法学部', '', -1, 60, ['2024年度', '2025年度', '2026年度'], [[-3, '15:00'], [-2, '16:30'], [-1, '14:45']], { cr: -8, ev: [{ at: at(-5, '12:00'), by: '塾長', t: 'due', b: { from: add(T, -3), to: add(T, -1), why: '面談の週と重なるため' } }] })
+    ] };
+  }
+  /*>DEMO*/
+
+  /* ---------- 始める ---------- */
+  var h0 = (location.hash || '').slice(1); if (h0) UI.view = h0;
+  if (DEMO) { /*DEMO<*/ B = demoBoard(); $('#demoBar').hidden = false; $('#app').hidden = false; render(); /*>DEMO*/ }
+  else {
+    S = kept();
+    (S ? Promise.resolve() : login()).then(function () {
+      if (!S || S.profile.role !== 'staff') { gate('<h1>スタッフ用のページです</h1><p>このページは、THINKINGのスタッフだけが使えます。</p>'); return; }
+      return fetchData();
+    }).catch(function (e) { gate('<h1>ログインできませんでした</h1><p>LINEでログインし直してください。</p><button class="btn" type="button" onclick="location.reload()">もう一度ためす</button>'); console.error(e); });
+  }
+})();
+</script>
+
+</body>
+</html>

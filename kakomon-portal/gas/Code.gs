@@ -18,12 +18,14 @@
  *   教材を追加 / 選択行のPDFを差し替え / フォルダから取り込み / 点検 / 利用状況のまとめ / 初期セットアップ
  *
  * 毎週月曜の朝7時に「利用状況」シートを作り直し、「利用状況（週ごと）」に1行足す（weeklyReport）。
+ * 1時間ごとに、シートの中身（問題集・教材・大学・設定）が前回から変わっていれば一覧を作り直して全員に反映する（autoRefreshCatalog）。
+ *   手で直した分は onSheetEdit ですぐ反映。API や取り込みで足した分も、遅くとも1時間で反映される。
  */
 
-var VERSION = '1.3.0';
+var VERSION = '1.4.0';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
-var SETUP_VERSION = 22;
+var SETUP_VERSION = 23;
 
 var SHEET = {
   BOOKS: '問題集',
@@ -315,7 +317,14 @@ function catalog_() {
   var ckey = 'cat:' + CATALOG_FORMAT + ':' + v;   // 一覧の形を変えたら、版が上がっていなくても作り直す
   var cached = getChunked_(cache, ckey);
   if (cached) return JSON.parse(cached);
+  var full = buildCatalog_(v);
+  putChunked_(cache, ckey, JSON.stringify(full), 21600);
+  if (!PropertiesService.getScriptProperties().getProperty('catalogDigest')) saveCatalogDigest_(full);
+  return full;
+}
 
+/** シート（問題集・教材・大学・設定）から一覧を組み立てる。キャッシュは使わない */
+function buildCatalog_(v) {
   var cfg = config_();
   var groups = splitList_(cfg['グループ順']);
   var books = [];
@@ -368,9 +377,48 @@ function catalog_() {
 
   books.sort(function (a, b) { return a.o - b.o; });
   items.sort(function (a, b) { return a.o - b.o; });
-  var full = { v: v, groups: groups, kinds: KINDS, books: books, items: items, unis: uniCatalog_() };
-  putChunked_(cache, ckey, JSON.stringify(full), 21600);
-  return full;
+  return { v: v, groups: groups, kinds: KINDS, books: books, items: items, unis: uniCatalog_() };
+}
+
+/** 一覧の「中身だけ」の指紋（版番号 v は含めない） */
+function catalogDigest_(full) {
+  var body = JSON.stringify({ g: full.groups, k: full.kinds, b: full.books, i: full.items, u: full.unis });
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, body, Utilities.Charset.UTF_8));
+}
+function saveCatalogDigest_(full) {
+  PropertiesService.getScriptProperties().setProperty('catalogDigest', catalogDigest_(full));
+}
+
+/**
+ * 1時間ごとの自動更新（時間のトリガー）。
+ * シートを手で直した時は onSheetEdit がすぐ反映するが、API・他のスクリプト・Drive からの取り込みでは onEdit が動かない。
+ * そこで1時間に1回、シートから一覧を作り直して前回の指紋と見比べ、生徒に見える中身が変わっていた時だけ版を上げる。
+ * 中身が同じなら何もしない（端末の取り直しも起きない）。生徒の操作には一切重さを足さない。
+ */
+function autoRefreshCatalog() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    CacheService.getScriptCache().remove('cfg');   // 設定シート（グループ順など）も最新を読む
+    var props = PropertiesService.getScriptProperties();
+    var fresh = buildCatalog_('');
+    var dg = catalogDigest_(fresh);
+    var before = props.getProperty('catalogDigest');
+    // 今配っている一覧（今の版のキャッシュ）があれば、それと見比べる。
+    // 手で直して onSheetEdit が版を上げ、もう新しい一覧が配られている時に、二重に版を上げないため。
+    var now = getChunked_(CacheService.getScriptCache(), 'cat:' + CATALOG_FORMAT + ':' + catalogVer_());
+    var ref = now ? catalogDigest_(JSON.parse(now)) : before;
+    props.setProperty('catalogDigest', dg);
+    if (!ref || ref === dg) return;   // 初回、または配っている中身と同じ
+    var v = bumpCatalogVer_();
+    fresh.v = v;
+    putChunked_(CacheService.getScriptCache(), 'cat:' + CATALOG_FORMAT + ':' + v, JSON.stringify(fresh), 21600);
+    console.log('autoRefreshCatalog: 一覧が変わったので版を上げた ' + v);
+  } catch (err) {
+    console.error('autoRefreshCatalog: ' + (err && err.stack || err));
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** 一覧の形を変えたら1つ上げる（端末に残った古い一覧を取り直させる） */
@@ -1316,6 +1364,7 @@ function setupCore_() {
   var handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
   if (handlers.indexOf('onSheetEdit') < 0) ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
   if (handlers.indexOf('onOpenInstalled') < 0) ScriptApp.newTrigger('onOpenInstalled').forSpreadsheet(ss).onOpen().create();
+  if (handlers.indexOf('autoRefreshCatalog') < 0) ScriptApp.newTrigger('autoRefreshCatalog').timeBased().everyHours(1).create();
   if (handlers.indexOf('weeklyReport') < 0) ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone('Asia/Tokyo').create();
 
   ss.getSheetByName(SHEET.FAVS).hideSheet();

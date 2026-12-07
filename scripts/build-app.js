@@ -84,7 +84,7 @@ rep('if(room.last)M[10]=84;else if(room.in)M[10]=Math.max(1,roomMin());', 'if(ro
 rep('for(let d=1;d<=28;d++){const v=M[d]', 'for(let i=0;i<TP.firstDow;i++)h+=\'<span class="blank"></span>\';for(let d=1;d<=TP.monthDays;d++){const v=M[d]');
 rep("(d===10?' today':'')", "(d===TP.dom?' today':'')");
 repRe(/\$\('#roomBtn'\)\.onclick=\(\)=>\{[^\n]*\};\n\$\('#roomLeave'\)\.onclick=\(\)=>\{[^\n]*\};/,
-  "$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom()};");
+  "$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom();if($(\'#p-more\').classList.contains(\'on\'))renderMore()};");
 rep("$('#roomLeave').hidden=!room.in;", "$('#roomLeave').hidden=true;");
 
 // 保護者への連絡（保護者アラート）は、まだ全体に話していないので、本番は alert がオンの時だけ出す

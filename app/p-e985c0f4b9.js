@@ -617,6 +617,14 @@
       // 積み上げた時間：新しい自習室の記録が始まった 2026/12/6 から（それより前・前の仕組みの記録は数えない）
       window.TP.accMin = r[1].reduce(function (a, s) { if (!s.left_at || s.source === 'legacy' || jst(s.joined_at) < '2026-12-06') return a; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; return a + (m > 0 && m < 24 * 60 ? m : 0); }, 0);
       window.TP.grade = (st && st.grade) || '';
+      // マイページの「自習室の時間」「自習室に来た日」：昨日までの分をここで数え、今日の分は自習室の記録（roomCalc）から足す。
+      // 時間は、出た時刻のある新しい記録（12/7〜）だけ。来た日は、前の仕組みの日も入れる
+      var tdy = jst(), bMin = 0, bDays = {};
+      r[1].forEach(function (s) { var d = jst(s.joined_at); if (d >= tdy) return; bDays[d] = 1; if (!s.left_at || s.source === 'legacy') return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) bMin += m; });
+      window.TP.legRoom = function () {
+        var T = window.TP, live = T.room && T.room.in ? Math.max(0, (REAL_NOW() - T.room.since) / 60000) : 0;
+        return { min: Math.round(bMin + (T.closedMin || 0) + live), days: Object.keys(bDays).length + (T.todayRoom && T.todayRoom.length ? 1 : 0) };
+      };
       window.TP.legacy = { days: from ? Math.max(1, Math.round((Date.parse(jst()) - Date.parse(from)) / 86400e3) + 1) : 0, tasks: r[0], roomH: Math.round(min / 60), roomDays: Object.keys(days).length };
       if (window.__TP_REFRESH) window.__TP_REFRESH(); else { var k = $('#lgK'); if (k) { k.textContent = 'THINKINGでの記録' + (window.TP.legacy.days ? '・' + window.TP.legacy.days + '日目' : ''); $('#lgTasks').textContent = r[0]; $('#lgRoom').textContent = window.TP.legacy.roomH + 'h'; $('#lgDays').textContent = window.TP.legacy.roomDays; } }
     });

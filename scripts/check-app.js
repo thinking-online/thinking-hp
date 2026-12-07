@@ -389,7 +389,7 @@ async function looksAll(pg, root, body) {
     const QS = []; let SENT = null;
     await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
       if (u.includes('/rpc/quiz_submit')) { SENT = JSON.parse(r.request().postData()); const rows = Object.entries(SENT.p_scores).filter(x => x[1] != null).map(([s, v]) => ({ day: SENT.p_day, subject: s, pct: v })); return r.fulfill({ json: { saved: rows.length, rows } }); }
-      r.fulfill({ json: u.includes('/features?') ? [{ key: 'nav2', stage: 'all' }, { key: 'quizform', stage: 'all' }] : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', subjects: ['英単語', '英文法', '古文単語', '数学1A'] }] : u.includes('/quiz_scores?') ? [{ day: '2026-12-06', subject: '英単語', pct: 72 }, { day: '2026-12-06', subject: '数学1A', pct: 64 }] : u.includes('/quiz_schedule?') ? [{ day: '2026-12-13', subject: '英単語', range: '標準｜1001〜1100' }] : [] }); });
+      r.fulfill({ json: u.includes('/features?') ? [{ key: 'nav2', stage: 'all' }, { key: 'quizform', stage: 'all' }] : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', subjects: ['英単語', '英文法', '古文単語', '数学1A'] }] : u.includes('/quiz_scores?') ? [{ day: '2026-12-06', subject: '英単語', pct: 72 }, { day: '2026-12-06', subject: '数学1A', pct: 64 }] : u.includes('/quiz_schedule?') ? [{ day: '2026-12-13', subject: '英単語', range: '標準｜1001〜1100' }] : u.includes('/room_sessions?') ? [{ joined_at: '2026-12-13T04:00:00Z', left_at: '2026-12-13T05:30:00Z', source: 'report' }].concat(u.includes('source=neq.legacy') ? [] : [{ joined_at: '2026-12-01T10:00:00Z', left_at: null, source: 'legacy' }]) : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     try { await q.waitForSelector('#tpStage:not([hidden])', { timeout: 8000 }); } catch (e) { bad.push('小テスト入力：' + when.slice(0, 10) + ' 開けない ' + (await q.evaluate(() => document.body.innerText.slice(0, 200)))); await q.close(); continue; }
@@ -398,6 +398,13 @@ async function looksAll(pg, root, body) {
     const vis = await q.evaluate(() => !document.querySelector('#qinReal').hidden);
     if (vis !== open) { bad.push('小テスト入力：' + when.slice(0, 10) + ' に入力ボタンが' + (open ? '出ていない' : '出ている')); await q.close(); continue; }
     if (!open) { await q.close(); continue; }
+    // マイページ：自習室の時間（12/7からの記録）と来た日（前の仕組みの日も）に、今日の分が入っている
+    await q.click('#tabbar [data-go="more"]'); await q.waitForTimeout(300);
+    const lg = await q.evaluate(() => [document.querySelector('#lgRoom').innerText, document.querySelector('#lgDays').innerText]);
+    if (lg.join() !== '1.5h,2') bad.push('マイページ：自習室の時間・来た日が違う ' + lg.join());
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('マイページ（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 390, height: 844 });
+    await q.click('#tabbar [data-go="test"]'); await q.waitForTimeout(300);
     const bt = await q.evaluate(() => document.querySelector('#qinReal').innerText);
     if (!bt.includes('12/13（日）の小テスト') || !bt.includes('まだ入れていません')) bad.push('小テスト入力：ボタンの文字が違う ' + bt);
     for (const m of await q.evaluate(LOOKS)) bad.push('小テスト入力ボタン：' + m);

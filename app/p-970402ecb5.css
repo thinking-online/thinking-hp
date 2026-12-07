@@ -255,7 +255,8 @@ a{text-underline-offset:.25em}
 .legacy .k{font-size:12px;opacity:.75;font-weight:700;letter-spacing:.06em}
 .legacy .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .legacy .grid b{display:block;font-family:var(--f-num);font-size:22px;line-height:1.2}
-.legacy .grid small{font-size:12px;opacity:.75}
+.legacy .grid small{display:block;font-size:12px;opacity:.75;white-space:nowrap}
+@media (max-width:360px){.legacy .grid{gap:8px}.legacy .grid small{font-size:11px}}
 .legacy p{font-size:13px;opacity:.85;line-height:1.7}
 .back{border:none;background:none;color:var(--accent);font-weight:700;font-size:14px;padding:8px 0;display:flex;align-items:center;gap:4px;align-self:flex-start}
 .tori h3{font-size:13px;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}

@@ -473,7 +473,7 @@ function renderRoomLog(){
   box.innerHTML=h+'<div class="lt"><span>今日の合計</span><b class="num">'+durTx(tot)+'</b></div><p>Zoomの入室・退室から自動で入ります。会議が終わった後、Zoomのレポートで正しい時刻に直ることがあります。</p>';
 }
 $('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
-$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom()};
+$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom();if($('#p-more').classList.contains('on'))renderMore()};
 
 /* ===== tests ===== */
 /* 本番の小テスト：3つに切りかえ
@@ -740,7 +740,11 @@ function renderMore(){
   $('#subjSum').textContent=subs().map(s=>s.n).join('・')||'未選択';
   $('#subjList').innerHTML=SUBJ.map(s=>'<label class="rowi" style="cursor:pointer"><span class="ic" style="background:var(--sunken);color:'+GROUP[s.g][1]+';font-weight:700;font-size:12px">'+GROUP[s.g][0]+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>今週：'+esc(s.t)+'</small></span><span class="switch"><input type="checkbox" data-subj="'+s.k+'"'+(sel.has(s.k)?' checked':'')+' aria-label="'+esc(s.n)+'"><span></span></span></label>').join('');
   $$('[data-subj]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.subj):sel.delete(c.dataset.subj);save();renderAll()});
-  if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;$('#lgRoom').textContent=g.roomH+'h';$('#lgDays').textContent=g.roomDays}}
+  if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;
+    /* 自習室：今日の分も、入った・抜けたらすぐ増える（自習室の記録を読み直すたびに書きかえる） */
+    const L=TP.legRoom?TP.legRoom():{min:g.roomH*60,days:g.roomDays},m=L.min;
+    $('#lgRoom').textContent=m<60?m+'分':m<6000?(Math.floor(m/6)/10)+'h':Math.floor(m/60)+'h';$('#lgDays').textContent=L.days;
+    const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間は、Zoomの記録が始まった 12/7 から数えています。'}}
   else $('#lgTasks').textContent=473+done.size;
   {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }

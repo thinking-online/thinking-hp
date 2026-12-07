@@ -269,7 +269,8 @@ a{text-underline-offset:.25em}
 .legacy .k{font-size:12px;opacity:.75;font-weight:700;letter-spacing:.06em}
 .legacy .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .legacy .grid b{display:block;font-family:var(--f-num);font-size:22px;line-height:1.2}
-.legacy .grid small{font-size:12px;opacity:.75}
+.legacy .grid small{display:block;font-size:12px;opacity:.75;white-space:nowrap}
+@media (max-width:360px){.legacy .grid{gap:8px}.legacy .grid small{font-size:11px}}
 .legacy p{font-size:13px;opacity:.85;line-height:1.7}
 .back{border:none;background:none;color:var(--accent);font-weight:700;font-size:14px;padding:8px 0;display:flex;align-items:center;gap:4px;align-self:flex-start}
 .tori h3{font-size:13px;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
@@ -2385,8 +2386,8 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         <div id="moreMain" style="display:flex;flex-direction:column;gap:16px">
           <section class="legacy">
             <div class="k" id="lgK">THINKINGでの記録・98日目</div>
-            <div class="grid"><div><b id="lgTasks">486</b><small>終えた課題</small></div><div><b id="lgRoom">58h</b><small>自習室</small></div><div><b id="lgDays">41</b><small>自習室に来た日</small></div></div>
-            <p>ここにある記録は、THINKINGを続けている限りずっと残ります。</p>
+            <div class="grid"><div><b id="lgTasks">486</b><small>終えた課題</small></div><div><b id="lgRoom">58h</b><small>自習室の時間</small></div><div><b id="lgDays">41</b><small>自習室の日数</small></div></div>
+            <p id="lgNote">ここにある記録は、THINKINGを続けている限りずっと残ります。</p>
           </section>
           <div class="group">
             <button class="rowi" type="button" data-sub="tori" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="tx"><b>トリセツ</b><small>第3版・2/1更新・<span class="bn">シンク</span>が毎月書き直す</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -3287,7 +3288,11 @@ function renderMore(){
   $('#subjSum').textContent=subs().map(s=>s.n).join('・')||'未選択';
   $('#subjList').innerHTML=SUBJ.map(s=>'<label class="rowi" style="cursor:pointer"><span class="ic" style="background:var(--sunken);color:'+GROUP[s.g][1]+';font-weight:700;font-size:12px">'+GROUP[s.g][0]+'</span><span class="tx"><b>'+esc(s.n)+'</b><small>今週：'+esc(s.t)+'</small></span><span class="switch"><input type="checkbox" data-subj="'+s.k+'"'+(sel.has(s.k)?' checked':'')+' aria-label="'+esc(s.n)+'"><span></span></span></label>').join('');
   $$('[data-subj]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.subj):sel.delete(c.dataset.subj);save();renderAll()});
-  if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;$('#lgRoom').textContent=g.roomH+'h';$('#lgDays').textContent=g.roomDays}}
+  if(window.TP&&TP.real){const g=TP.legacy;if(g){$('#lgK').textContent='THINKINGでの記録'+(g.days?'・'+g.days+'日目':'');$('#lgTasks').textContent=g.tasks;
+    /* 自習室：今日の分も、入った・抜けたらすぐ増える（自習室の記録を読み直すたびに書きかえる） */
+    const L=TP.legRoom?TP.legRoom():{min:g.roomH*60,days:g.roomDays},m=L.min;
+    $('#lgRoom').textContent=m<60?m+'分':m<6000?(Math.floor(m/6)/10)+'h':Math.floor(m/60)+'h';$('#lgDays').textContent=L.days;
+    const nt=$('#lgNote');if(nt)nt.textContent='ここにある記録は、THINKINGを続けている限りずっと残ります。自習室の時間は、Zoomの記録が始まった 12/7 から数えています。'}}
   else $('#lgTasks').textContent=473+done.size;
   {const G=goals(),el=$('#goalSum');if(el)el.textContent=G.length?gname(G[0])+(G.length>1?' ほか'+(G.length-1)+'校':''):'まだ入っていません'}
 }

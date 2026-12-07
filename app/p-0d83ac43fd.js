@@ -536,7 +536,7 @@ function qzSum(D){
     return '<button type="button" class="qz-row" data-qs="'+esc(k)+'"><span class="nm"><b>'+esc(k)+'</b><small>'+(sub||'範囲の記録なし')+'</small></span>'+
       '<span class="qz-bars" aria-hidden="true">'+r8.map((x,i)=>'<i class="'+(i===r8.length-1?'last':'')+'" style="height:'+Math.max(2,Math.round(x.pct/100*28))+'px"></i>').join('')+'</span>'+
       '<span class="pc'+(l.pct<80?' low':'')+'">'+l.pct+'<small>%</small></span></button>'}).join('')+'</div>'+
-    '<p class="qz-note">右の数字は、その科目のいちばん新しい点（1回目）。棒は最近8回分です。</p>';
+    '<p class="qz-note">右の数字は、その科目のいちばん新しい正答率（1回目）。棒は最近8回分です。</p>';
   $('#qzSum').innerHTML=h;
   line($('#qzChart'),D.weeks.slice(-8).map(w=>[md(w),Math.round(avgOf(w)*10)/10]),60,100,80,'80%','%');
   $$('#qzSum [data-qs]').forEach(b=>b.onclick=()=>{QZ.tab='map';QZ.subj=b.dataset.qs;QZ.sel=null;renderQuiz();$('#quizReal').scrollIntoView({block:'start',behavior:'smooth'})});
@@ -596,7 +596,7 @@ function qzRank(D){
       '<div id="qzRkBody" class="qz-rkb"><section class="card qz-me"><div style="min-width:0"><div class="k" id="qzRkK">&nbsp;</div><div class="big" id="qzRkBig">&nbsp;</div></div><div class="side" id="qzRkSide"></div><div class="gap" id="qzRkGap">&nbsp;</div></section>'+
       '<div class="qz-sec"><span>上位10人</span><span class="rest" id="qzRkN"></span></div><div class="group rank" id="qzRkList">'+Array.from({length:10},(_,i)=>'<div class="rowi none"><span class="no">'+(i+1)+'</span><span class="tx"><b>&nbsp;</b></span><span class="pt"></span></div>').join('')+'</div>'+
       '<div class="group rank qz-rkme" id="qzRkMe"><div class="rowi info"><span class="tx"><b>&nbsp;</b></span></div></div>'+
-      '<p class="qz-note" id="qzRkNote">1回目の点の平均で並べています（再テストは入りません）。総合は、その週に3科目以上受けた人。名前はペンネームで出ます。</p></div>';
+      '<p class="qz-note" id="qzRkNote">1回目の正答率の平均で並べています（再テストは入りません）。総合は、その週に3科目以上受けた人。名前はペンネームで出ます。</p></div>';
     $$('#qzRank [data-qr]').forEach(b=>b.onclick=()=>{if(QZ.rk===b.dataset.qr)return;QZ.rk=b.dataset.qr;qzRankLoad()});
     $$('#qzRank [data-qg]').forEach(b=>b.onclick=()=>{if((QZ.rg||'')===b.dataset.qg)return;QZ.rg=b.dataset.qg;qzRankLoad()});
   }
@@ -1929,7 +1929,7 @@ function renderRk(){
       '<section class="qsum"><p>'+esc(SN[rkSubj].n)+'の正答率<small>'+(me.v>=QLINE?'9割をこえた':'あと '+(QLINE-me.v)+'% で9割')+'</small></p><b class="num">'+me.v+'<small>%</small></b><div class="r"><b class="num">'+((me.v-QT[rkSubj].prev)>0?'+':'')+(me.v-QT[rkSubj].prev)+'</b>先週より</div></section>'+
       '<div class="sec"><span>9割をこえた人</span><span class="rest">2/7（日）の小テスト</span></div>':'')+
     (qz&&!idx.length?'<p class="rk-note">今回は9割をこえた人がいません。次はあなたが最初の1人に。</p>':'<div class="rk-list"><div class="rk-th" aria-hidden="true"><span>順位</span><span>ペンネーム</span><span>学年</span><span>Lv</span><span>'+(qz?'正答率':'XP')+'</span></div>'+list+'</div>')+
-    '<p class="rk-note">'+(qz?'名前が出るのは9割をこえた人だけです。点数が低い人の名前や、全体の平均は出しません。':rkMode==='month'?'上位5人と、あなたの前後2人ずつを出しています。毎月1日に0から始まります。':'上位5人と、あなたの前後2人ずつを出しています。入塾してからためた XP で、下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
+    '<p class="rk-note">'+(qz?'名前が出るのは9割をこえた人だけです。正答率が低い人の名前や、全体の平均は出しません。':rkMode==='month'?'上位5人と、あなたの前後2人ずつを出しています。毎月1日に0から始まります。':'上位5人と、あなたの前後2人ずつを出しています。入塾してからためた XP で、下がりません。')+'名前を押すと、その人の積み重ねが見られます。</p>'+
     '<section class="nbc"><h3>先週いちばん伸びた人<small>小テスト平均の上がり幅</small></h3><ol class="nobi">'+NOBI.map((z,k)=>'<li><span class="rk-no num">'+(k+1)+'</span><span>'+esc(z[0])+'</span><b class="num">'+z[1]+'pt</b></li>').join('')+'</ol></section>';
   $$('#rkBody [data-rm]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rm;rkOpen=-1;rkAllOpen=false;renderRk()});
   $$('#rkBody [data-qs]').forEach(b=>b.onclick=()=>{rkSubj=b.dataset.qs;rkOpen=-1;rkAllOpen=false;const sl=$('#rkBody .qchips').scrollLeft;renderRk();$('#rkBody .qchips').scrollLeft=sl});

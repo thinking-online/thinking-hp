@@ -485,6 +485,11 @@
   /* ---------- 始める ---------- */
   function start() {
     var p = S.profile, students = [], view = p.pid;
+    // ポータルを開いた記録（その日に来たか）。生徒本人の時だけ。画面に戻ってきた時も（10分以内はサーバーで1回に数える）
+    if (p.role === 'student') {
+      var seen = function () { sb('rpc/note_seen', { method: 'POST', body: '{}' }).catch(function () {}); };
+      seen(); document.addEventListener('visibilitychange', function () { if (!document.hidden && S && S.exp > Date.now() + 30e3) seen(); });
+    }
     var first = Promise.resolve();
     if (p.role === 'staff') {
       first = sb('students?select=person_id,code,grade,pen_name,beta,people!students_person_id_fkey(name,name_kana)&status=eq.enrolled&order=code').then(function (rows) {

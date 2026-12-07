@@ -131,6 +131,13 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .leg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px}
 .wkcell{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:0 6px;height:24px;border-radius:5px;font-size:12px;font-weight:700;font-family:var(--fn)}
 .wkcell.on{background:var(--accent-soft);color:var(--accent)}.wkcell.off{color:var(--muted)}
+/* 今日のポータル：開いた人・まだの人 */
+.psub{display:flex;align-items:baseline;gap:6px;margin:12px 0 8px;font-size:13px;font-weight:700;color:var(--ink2)}.psub:first-of-type{margin-top:0}.psub em{font-style:normal;font-family:var(--fn);color:var(--ink)}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{min-height:34px;padding:0 12px;border-radius:17px;border:0;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:13px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pchip b{font-weight:700}.pchip small{font-size:12px;font-weight:700;color:var(--accent)}
+.pchip.on{background:var(--accent-soft);box-shadow:none}
+.pchip:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 
 /* 生徒の詳細（右から） */
 .dw{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:rgba(10,16,28,.35)}
@@ -313,7 +320,10 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     // やること：生徒×日
     var tk = {};
     (d.tasks || []).forEach(function (r) { (tk[r[0]] = tk[r[0]] || {})[r[1]] = { n: r[2], d: r[3] }; });
-    return { st: st, rm: rm, all: act, by: by, tests: tests, q: q, room: room, tk: tk, now: now, quizOpen: d.quiz_open, inv: d.invites || [], mgr: !!d.manager };
+    // ポータルを開いた記録：生徒×日 → [最初, 最後, 回数]
+    var seen = {};
+    (d.seen || []).forEach(function (r) { (seen[r[0]] = seen[r[0]] || {})[r[1]] = [r[2], r[3], r[4]]; });
+    return { seen: seen, seenSince: d.seen_since || null, st: st, rm: rm, all: act, by: by, tests: tests, q: q, room: room, tk: tk, now: now, quizOpen: d.quiz_open, inv: d.invites || [], mgr: !!d.manager };
   }
   // 生徒ごとの、ある日曜の小テスト
   function testOf(s, w) {
@@ -334,6 +344,13 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     });
     return per;
   }
+  // ポータル：その日に開いたか（[最初, 最後, 回数] か null）と、最後に開いた時の短い書き方
+  function seenOn(sid, day) { return (D.seen[sid] || {})[day] || null; }
+  function seenTxt(s) {
+    if (!s.last_seen) return '<span class="cd">' + (D.seenSince ? 'まだ' : '記録なし') + '</span>';
+    var d = jst(s.last_seen);
+    return d === TODAY ? '<span class="tag g">今日 ' + hm(s.last_seen) + '</span>' : d === add(TODAY, -1) ? '昨日 ' + hm(s.last_seen) : md(d);
+  }
   function roomWeek(sid) { var o = []; for (var i = 0; i < 7; i++) { var p = roomDay(add(MON, i))[sid]; o.push(p ? p.min : 0); } return o; }
   function isCoach(n) { return /THINKINGコーチ/.test(n || ''); }
   function tasksOf(sid) { var o = [], n = 0, d = 0, t = D.tk[sid] || {}; for (var i = 0; i < 7; i++) { var x = t[add(MON, i)] || { n: 0, d: 0 }; o.push(x); n += x.n; d += x.d; } return { days: o, n: n, d: d, pct: n ? d / n * 100 : null }; }
@@ -349,6 +366,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       else if (!t0.n && D.tests.indexOf(w) >= 0) why.push(['w', md(w) + 'の小テスト 未提出']);
       // 平均が60%未満（科目ごとの低い点は「小テスト」の画面で見る）
       if (t0.n && t0.avg < 60) why.push(['w', md(w) + 'の平均 ' + t0.avg.toFixed(0) + '%']);
+      if (thisWeek && past >= 3 && D.seenSince && D.seenSince <= MON) { var sw = 0; for (var i = 0; i < 7; i++) if (seenOn(s.id, add(MON, i))) sw++; if (!sw) why.push(['n', '今週 ポータルを開いていない']); }
       if (thisWeek && past >= 3) { var rw = roomWeek(s.id).reduce(function (a, b) { return a + b; }, 0); if (!rw) why.push(['n', '今週 自習室に来ていない']); }
       var tk = tasksOf(s.id), due = 0, dn = 0;
       tk.days.forEach(function (x, i) { if (add(MON, i) < TODAY || !thisWeek) { due += x.n; dn += x.d; } });
@@ -378,18 +396,20 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     bindRows();
   }
   function who(s) { return '<span class="who"><b>' + esc(s.name) + '</b><small>' + esc(s.code + '・' + (s.room ? '自習室のみ' : (s.grade || ''))) + '</small></span>'; }
-  function bindRows() { $$('[data-sid]').forEach(function (r) { r.onclick = function (e) { if (e.target.closest('button,a,input,label') && !e.target.closest('[data-sid] .who')) return; openStudent(r.dataset.sid); }; }); }
+  function bindRows() { $$('[data-sid]').forEach(function (r) { r.onclick = function (e) { var hit = e.target.closest('button,a,input,label'); if (hit && hit !== r && !e.target.closest('[data-sid] .who')) return; openStudent(r.dataset.sid); }; }); }
 
   function vToday(c) {
     var w = lastTest(), took = D.st.filter(function (s) { return testOf(s, w).n; }).length;
     var day = roomDay(TODAY), came = Object.keys(day).filter(function (k) { return day[k].sid; }), live = came.filter(function (k) { return day[k].live; }).length;
     var coach = Object.keys(day).some(function (k) { return !day[k].sid && isCoach(day[k].name) && day[k].live; });
     var tot = came.reduce(function (a, k) { return a + day[k].min; }, 0);
+    var opened = D.all.filter(function (s) { return seenOn(s.id, TODAY); }), notYet = D.all.filter(function (s) { return !seenOn(s.id, TODAY); });
     var tp = D.st.map(function (s) { return tasksOf(s.id); }).filter(function (x) { return x.n; }), avg = tp.length ? tp.reduce(function (a, x) { return a + x.pct; }, 0) / tp.length : null;
     var h = '<div class="kpis">' +
       kpi('在籍している塾生', D.st.length, '人', D.rm.length ? 'ほかに自習室のみ ' + D.rm.length + '人' : '見本の生徒は入れていません') +
       kpi('いま自習室にいる', live, '人', coach ? 'コーチ在室' : 'コーチはいません', 'live') +
       kpi('今日 自習室に来た', came.length, '人', '合計 ' + dur(tot)) +
+      kpi('今日 ポータルを開いた', opened.length, '/ ' + D.all.length + '人', D.seenSince && D.seenSince < TODAY ? '自習室のみの人もふくむ' : '記録は ' + md(TODAY) + ' から') +
       kpi(mdw(w) + 'の小テスト', took, '/ ' + D.st.length + '人', '結果を入れた人') +
       kpi('今週のやること', avg == null ? '--' : Math.round(avg), avg == null ? '' : '%', '全員の平均（終えた数／その週の数）') +
       '</div>';
@@ -404,6 +424,11 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       return '<tr class="rw" data-sid="' + s.id + '"><td><span class="dot"></span>' + esc(s.name) + ' <span class="cd">' + esc(s.code) + '</span></td><td class="r num">' + hm(new Date(last.a).toISOString()) + '</td><td class="r num">' + dur(p.min) + '</td></tr>';
     }).join('') + '</tbody></table></div>' : '<div class="empty">いまは、だれもいません</div>';
     h += '</div></div>';
+    // 今日ポータルを開いた人・まだの人（名前を押すと詳細）
+    var chip = function (s) { var v = seenOn(s.id, TODAY); return '<button type="button" class="pchip' + (v ? ' on' : '') + '" data-sid="' + s.id + '"><b>' + esc(s.name) + '</b>' + (v ? '<small class="num">' + hm(v[0]) + (v[2] > 1 ? '・' + v[2] + '回' : '') + '</small>' : '') + '</button>'; };
+    h += '<div class="card" style="margin-top:16px"><div class="ch"><h2>今日のポータル</h2><span class="note">開いた ' + opened.length + '人・まだ ' + notYet.length + '人（時刻は、その日はじめて開いた時）</span></div>' +
+      '<div class="psub">まだ開いていない<em>' + notYet.length + '人</em></div><div class="pchips">' + (notYet.length ? notYet.map(chip).join('') : '<span class="cd">全員が開きました</span>') + '</div>' +
+      '<div class="psub">開いた<em>' + opened.length + '人</em></div><div class="pchips">' + (opened.length ? opened.sort(function (a, b) { return seenOn(a.id, TODAY)[0] < seenOn(b.id, TODAY)[0] ? -1 : 1; }).map(chip).join('') : '<span class="cd">まだだれも開いていません</span>') + '</div></div>';
     $('#v-today').innerHTML = h;
     $$('#v-today [data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }
@@ -419,13 +444,13 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     var h = segBar() + '<div class="card"><div class="ch"><input class="srch" id="stq" type="search" placeholder="名前・ふりがな・番号で探す" value="' + esc(ST.q) + '" aria-label="生徒を探す"><div class="chips">' +
       ['', '高1', '高2', '高3', '既卒', 'その他'].filter(function (g) { return !g || grades[g]; }).map(function (g) { return '<button type="button" class="chip' + (ST.g === g ? ' on' : '') + '" data-g="' + g + '">' + (g || '全員') + '<em>' + (g ? grades[g] : D.st.length) + '</em></button>'; }).join('') +
       '</div><span class="sp"></span><span class="note">' + L.length + '人</span></div>';
-    h += '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>受講科目</th><th>始めた日</th><th>プラン</th><th>支払い</th><th>LINE</th><th>第1志望</th><th class="r">最後の小テスト</th><th class="r">最後の自習室</th></tr></thead><tbody>' +
+    h += '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>受講科目</th><th>始めた日</th><th>プラン</th><th>支払い</th><th>LINE</th><th>第1志望</th><th class="r">最後の小テスト</th><th class="r">最後の自習室</th><th class="r">最後のポータル</th></tr></thead><tbody>' +
       L.map(function (s) {
         var t = s.targets && s.targets[0];
         return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td>' + (s.subjects ? s.subjects.map(function (x) { return '<span class="sj">' + esc(ABBR[x] || x) + '</span>'; }).join('') : '<span class="tag w">未設定（全科目）</span>') + '</td>' +
           '<td class="num">' + (s.start ? md(s.start) : '<span class="cd">未登録</span>') + '</td><td>' + (s.plan ? esc(s.plan) : '<span class="cd">未登録</span>') + '</td><td>' + (s.pay ? esc(s.pay) : '<span class="cd">未登録</span>') + '</td>' +
           '<td>' + (s.line ? '<span class="tag g">連携済み</span>' : '<span class="tag w">未連携</span>') + '</td><td>' + (t ? esc(t.u + (t.f ? ' ' + t.f : '')) : '<span class="cd">未入力</span>') + '</td>' +
-          '<td class="r num">' + (s.last_quiz ? md(s.last_quiz) : '<span class="cd">なし</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td></tr>';
+          '<td class="r num">' + (s.last_quiz ? md(s.last_quiz) : '<span class="cd">なし</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td><td class="r num">' + seenTxt(s) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     $('#v-students').innerHTML = h;
     var inp = $('#stq'); inp.oninput = function () { ST.q = inp.value; var p = inp.selectionStart; vStudents(); bindRows(); var n = $('#stq'); n.focus(); n.setSelectionRange(p, p); };
@@ -455,11 +480,11 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     if (ST.k === 'room') {
       var L = D.rm.filter(hit);
       h += '<span class="note">' + L.length + '人・自習室とマイページだけ使える人（やること・小テストはなし）</span></div>';
-      h += L.length ? '<div class="tw"><table class="t"><thead><tr><th>名前</th><th>メモ</th><th>使える期限</th><th>登録した日</th><th>LINE</th><th class="r">今週の自習</th><th class="r">最後の自習室</th></tr></thead><tbody>' + L.map(function (s) {
+      h += L.length ? '<div class="tw"><table class="t"><thead><tr><th>名前</th><th>メモ</th><th>使える期限</th><th>登録した日</th><th>LINE</th><th class="r">今週の自習</th><th class="r">最後の自習室</th><th class="r">最後のポータル</th></tr></thead><tbody>' + L.map(function (s) {
         var wk = roomWeek(s.id).reduce(function (a, b) { return a + b; }, 0);
         return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td><div class="memo">' + (s.memo ? esc(s.memo) : '<span class="cd">なし</span>') + '</div></td><td>' + untilTag(s) + '</td>' +
           '<td class="num">' + (s.enrolled ? md(jst(s.enrolled)) : '<span class="cd">—</span>') + '</td><td>' + (s.line ? '<span class="tag g">連携済み</span>' : '<span class="tag w">未連携</span>') + '</td>' +
-          '<td class="r num">' + (wk >= 1 ? dur(wk) : '<span class="cd">0分</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td></tr>';
+          '<td class="r num">' + (wk >= 1 ? dur(wk) : '<span class="cd">0分</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td><td class="r num">' + seenTxt(s) + '</td></tr>';
       }).join('') + '</tbody></table></div>' : '<div class="empty">' + (q ? '見つかりませんでした' : 'まだいません。右上の「＋ 自習室に招待する」から招待リンクを作れます') + '</div>';
     } else {
       var I = D.inv.filter(hit), now = Date.now();
@@ -637,6 +662,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       '</tbody></table></div></div>';
     h += '<div class="card"><div class="ch"><h2>今週（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2></div><div class="tw"><table class="t"><thead><tr><th></th>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<th class="c">' + mdw(add(MON, i)) + '</th>'; }).join('') + '<th class="r">合計</th></tr></thead><tbody>' +
       '<tr><td>自習室</td>' + rw.map(function (v) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : '·') + '</span></td>'; }).join('') + '<td class="r num"><b>' + dur(rw.reduce(function (a, b) { return a + b; }, 0)) + '</b></td></tr>' +
+      '<tr><td>ポータル</td>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var v = seenOn(s.id, add(MON, i)); return '<td class="c"><span class="wkcell ' + (v ? 'on' : 'off') + '">' + (v ? hm(v[0]) : '·') + '</span></td>'; }).join('') + '<td class="r num"><b>' + [0, 1, 2, 3, 4, 5, 6].filter(function (i) { return seenOn(s.id, add(MON, i)); }).length + '日</b></td></tr>' +
       '<tr><td>やること</td>' + tk.days.map(function (x) { return '<td class="c"><span class="wkcell ' + (x.d ? 'on' : 'off') + '">' + (x.n ? x.d + '/' + x.n : '') + '</span></td>'; }).join('') + '<td class="r num"><b>' + (tk.n ? Math.round(tk.pct) + '%' : '—') + '</b></td></tr>' +
       '</tbody></table></div></div>';
     h += '</div>';

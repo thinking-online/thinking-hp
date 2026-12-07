@@ -519,6 +519,9 @@ async function looksAll(pg, root, body) {
     AD.students.push({ id: id(50), code: 'T1050', name: '野村 葵', grade: '未設定', status: 'enrolled', member: 'room', until: '2026-12-10', memo: '映像プランの人。12月だけ特別にOK', line: true, enrolled: '2026-12-01T03:00:00Z', last_room: '2026-12-07T02:00:00Z', targets: [] },
       { id: id(51), code: 'T1051', name: '原 悠', grade: '高1', status: 'enrolled', member: 'room', until: null, memo: null, line: true, enrolled: '2026-12-02T03:00:00Z', last_room: null, targets: [] });
     AD.room.push([id(50), '2026-12-07T03:10:00Z', null, '野村']);
+    // ポータルを開いた記録（今日は5人、1人は3回）
+    AD.seen_since = '2026-12-07'; AD.seen = [1, 2, 5, 7, 50].map((i, k) => [id(i), '2026-12-07', '2026-12-06T' + (21 + k % 3) + ':1' + k + ':00Z', '2026-12-07T04:00:00Z', k === 1 ? 3 : 1]);
+    AD.students.forEach(x => { const v = AD.seen.find(r => r[0] === x.id); x.last_seen = v ? v[3] : null; });
     const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
     q.on('pageerror', e => errs.push('管理画面：' + e.message));
     await q.clock.setFixedTime(new Date('2026-12-07T14:00:00+09:00'));
@@ -534,12 +537,13 @@ async function looksAll(pg, root, body) {
     await q.goto('https://thinking-online.com/app/admin/'); await q.waitForTimeout(800);
     const t0 = await q.evaluate(() => document.body.innerText);
     if (!t0.includes('いま自習室') || !t0.includes('石田 蓮')) bad.push('管理画面：今日の画面が出ていない ' + t0.slice(0, 120).replace(/\n/g, ' '));
+    if (!t0.includes('今日のポータル') || !t0.includes('まだ開いていない') || !/開いた\s*5人/.test(t0)) bad.push('管理画面：今日のポータル（開いた・まだ）が出ていない');
     if (/\d時間|\d分/.test(t0) === false) bad.push('管理画面：自習の長さが「○時間○分」になっていない');
     for (const v of ['today', 'students', 'quiz', 'room', 'tasks', 'money']) {
       await q.evaluate(v => { location.hash = v; }, v); await q.waitForTimeout(250);
       for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 ' + v + '（' + vw + 'px）：' + m); }
       await q.setViewportSize({ width: 1440, height: 900 });
-      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png') });
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png'), fullPage: true });
     }
     await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(250);
     // 生徒：自習室のみ・招待中の切りかえ、招待を作る、自習室のみの人の詳細

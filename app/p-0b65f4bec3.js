@@ -154,7 +154,7 @@ function celebrate(){const s=stats();const today=tasksOn(TODAY),left=today.filte
 
 /* ===== home ===== */
 const H=new Date().getHours();
-/* 今日の順番：短い物から（復習 → 暗記 → 演習 → 講義）。目安の時間はジャンルから */
+/* 今日の順番：短い物から（復習 → 暗記 → 演習 → 講義） */
 const MIN={'復習':10,'暗記':15,'演習':25,'講義':30};
 const genreKey=x=>x.s.g==='rv'?'復習':genreOf(x.s.k,x.raw);
 const ORDER=['復習','暗記','演習','講義'];
@@ -170,7 +170,7 @@ function todayList(){
 }
 function learnPick(x){if(!x||x.s.g==='rv')return;pref[x.s.k]=(pref[x.s.k]||0)+1;store.set('orderPref',pref)}
 function rowMini(x,isDone){const[mt,rg]=split(x.raw);const g=x.s.og||x.s.g,gen=genreKey(x);
-  return '<div class="nrow'+(isDone?' done':'')+'" style="--gc:'+GROUP[g][1]+'"><button type="button" class="nmain" data-focus="'+x.key+'"'+(isDone?' disabled':'')+'><span class="sblk sm2">'+(ABBR[x.s.k]||'')+'</span><span class="tx"><b>'+esc(x.s.n)+'</b><small>'+esc(mt===x.s.n?rg:(mt+(rg?' '+rg:'')))+'・約'+MIN[gen]+'分</small></span></button><label class="nchk"><input type="checkbox" data-key="'+x.key+'"'+(isDone?' checked':'')+' aria-label="'+esc(x.s.n)+'を終わりにする"><span class="box">'+check+'</span></label></div>'}
+  return '<div class="nrow'+(isDone?' done':'')+'" style="--gc:'+GROUP[g][1]+'"><button type="button" class="nmain" data-focus="'+x.key+'"'+(isDone?' disabled':'')+'><span class="sblk sm2">'+(ABBR[x.s.k]||'')+'</span><span class="tx"><b>'+esc(x.s.n)+'</b><small>'+esc(mt===x.s.n?rg:(mt+(rg?' '+rg:'')))+'</small></span></button><label class="nchk"><input type="checkbox" data-key="'+x.key+'"'+(isDone?' checked':'')+' aria-label="'+esc(x.s.n)+'を終わりにする"><span class="box">'+check+'</span></label></div>'}
 /* 保護者への連絡（保護者アラート）：これまでの回数と、今週の見込み */
 const PARENT_ALERTS=[['1/24','やることリストが72%'],['2/1','Boostを連絡なしで欠席']];
 function alertState(){
@@ -278,8 +278,7 @@ function renderHome(){
   const r=26,C=2*Math.PI*r,pc=L.length?fin.length/L.length:0;
   $('#tRing').innerHTML='<circle cx="32" cy="32" r="'+r+'" fill="none" stroke="var(--sunken)" stroke-width="8"/>'+(pc>0?'<circle class="'+(firstPaint?'draw':'')+'" style="--c:'+(C*pc)+'" cx="32" cy="32" r="'+r+'" fill="none" stroke="var(--good)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*pc)+' '+C+'" transform="rotate(-90 32 32)"/>':'')+'<text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)" font-family="Inter,sans-serif">'+Math.round(pc*100)+'%</text>';
   $('#tDone').textContent=fin.length;$('#tAll').textContent=L.length;
-  const mins=open.reduce((a,x)=>a+MIN[genreKey(x)],0);
-  $('#tLeft').textContent=open.length?'残り '+open.length+'個・約'+(mins>=60?Math.floor(mins/60)+'時間'+(mins%60?mins%60+'分':''):mins+'分'):'今日の分は全部終わり';
+  $('#tLeft').textContent=open.length?'残り '+open.length+'個':'今日の分は全部終わり';
   // 今週（1行）
   $('#wkGauge').innerHTML=gauge(s.pct,s.proj);$('#wkPct').textContent=s.pct;
   $('#wkProj').textContent=!s.total?'やることはまだありません':s.need===0?'今週はクリア':'このペースだと '+s.proj+'%';$('#wkProj').className='wl-p '+(s.total&&(s.need===0||s.proj>=80)?'ok':'ng');
@@ -294,7 +293,7 @@ function renderHome(){
     const seq=fin.concat(open);
     const pan=x=>{const[mt2,rg2]=split(x.raw),gn=genreKey(x),pd=(SUBJ.find(z=>z.k===x.s.k)||{}).pdf,gk=x.s.og||x.s.g;
       return '<div class="fpan'+(x===f?' on':'')+'" data-k="'+x.key+'" style="--gc:'+GROUP[gk][1]+'" aria-label="'+esc(x.s.n)+'">'+
-      '<div class="fmain"><span class="sblk lg">'+(ABBR[x.s.k]||'')+'</span><div class="tx"><b>'+esc(x.s.n)+'</b><span class="gtag'+(gn==='復習'?' rv':'')+'">'+gn+'・約'+MIN[gn]+'分</span></div></div>'+
+      '<div class="fmain"><span class="sblk lg">'+(ABBR[x.s.k]||'')+'</span><div class="tx"><b>'+esc(x.s.n)+'</b><span class="gtag'+(gn==='復習'?' rv':'')+'">'+gn+'</span></div></div>'+
       '<p class="fwhat">'+(mt2===x.s.n?'':'<b>'+esc(mt2.replace(/\(/g,'（').replace(/\)/g,'）'))+'</b>')+'<span>'+esc((rg2||'').replace(/\(/g,'（').replace(/\)/g,'）'))+'</span></p>'+
       '<div class="ftip"><span class="cav">'+charSVG('happy')+'</span><span>'+TIP[gn]+'</span></div>'+
       (pd?'<div class="fsub"><button class="btn ghost" type="button" data-fpdf="'+x.s.k+'">プリントを開く</button></div>':'')+
@@ -1117,12 +1116,11 @@ function prFooter(g,page,pages){const M=14*PR.mm;g.strokeStyle=PCOL.hair;g.lineW
 /* 今日のやること（入りきらない時は次のページへ） */
 function prToday(mono){
   const L=todayList(),s=stats(),M=14*PR.mm,X1=PR.W-M,pages=[];
-  const mins=L.filter(x=>!done.has(x.key)).reduce((a,x)=>a+(MIN[genreKey(x)]||15),0);
   const dateLabel=DATES[TODAY].replace('/','月')+'日（'+DOW[TODAY]+'）';
   let c,g,y,pi=0;
   const cols={ck:M+8,no:M+60,sub:M+110,cont:M+330,kind:X1-300,start:X1-150};
   const newPage=cont=>{[c,g]=prCanvas();pages.push(c);pi++;
-    y=prHeader(g,cont?'今日のやること（つづき）':'今日のやること',''+TP.given+' ・ 1つ終わるごとに□にチェック',[dateLabel,'今日 '+L.length+'個 ・ 約'+(mins>=60?Math.floor(mins/60)+'時間'+(mins%60?mins%60+'分':''):mins+'分')],pi,0,mono);
+    y=prHeader(g,cont?'今日のやること（つづき）':'今日のやること',''+TP.given+' ・ 1つ終わるごとに□にチェック',[dateLabel,'今日 '+L.length+'個'],pi,0,mono);
     if(!cont){
       // 今週の進み具合
       g.fillStyle=PCOL.soft;g.fillRect(M,y,PR.W-M*2,96);
@@ -1133,7 +1131,7 @@ function prToday(mono){
       g.font=prF(400,22);g.fillStyle=PCOL.ink2;g.fillText(s.need?'80%まで あと'+s.need+'個（1日'+s.perDay+'個）':'今週は80%クリア',X1-340,y+42);g.fillText('自習室は 21:00 までに入室',X1-340,y+78);
       y+=128;
     }
-    g.font=prF(700,20);g.fillStyle=PCOL.muted;g.fillText('順番',cols.no-8,y);g.fillText('科目',cols.sub,y);g.fillText('やること',cols.cont,y);g.fillText('種類・目安',cols.kind,y);g.fillText('始めた時間',cols.start,y);
+    g.font=prF(700,20);g.fillStyle=PCOL.muted;g.fillText('順番',cols.no-8,y);g.fillText('科目',cols.sub,y);g.fillText('やること',cols.cont,y);g.fillText('種類',cols.kind,y);g.fillText('始めた時間',cols.start,y);
     y+=14;g.strokeStyle=PCOL.line;g.lineWidth=2;g.beginPath();g.moveTo(M,y);g.lineTo(X1,y);g.stroke();y+=8};
   newPage(false);
   if(!L.length){g.font=prF(400,30);g.fillStyle=PCOL.ink2;g.fillText('今日のやることはありません。',M,y+60);y+=100}
@@ -1148,7 +1146,7 @@ function prToday(mono){
     if(!mono){g.fillStyle=col;g.beginPath();g.arc(cols.sub+8,y+45,8,0,Math.PI*2);g.fill()}
     g.font=prF(700,28);g.fillStyle=PCOL.ink;g.fillText(prWrap(g,x.s.n,cols.cont-cols.sub-(mono?16:40),1)[0],cols.sub+(mono?0:26),y+54);
     g.font=prF(400,26);g.fillStyle=fin?PCOL.muted:PCOL.ink;lines.forEach((l,k)=>g.fillText(l,cols.cont,y+54+k*38));
-    g.font=prF(700,22);g.fillStyle=gen==='復習'?(mono?PCOL.ink:PCOL.warn):PCOL.ink2;g.fillText(gen,cols.kind,y+54);g.font=prF(400,22);g.fillStyle=PCOL.ink2;g.fillText('約'+(MIN[gen]||15)+'分',cols.kind+70,y+54);
+    g.font=prF(700,22);g.fillStyle=gen==='復習'?(mono?PCOL.ink:PCOL.warn):PCOL.ink2;g.fillText(gen,cols.kind,y+54);
     g.strokeStyle=PCOL.line;g.lineWidth=2;g.beginPath();g.moveTo(cols.start,y+60);g.lineTo(X1-10,y+60);g.stroke();g.font=prF(700,22);g.fillStyle=PCOL.line;g.fillText('：',cols.start+52,y+54);
     y+=rh;g.strokeStyle=PCOL.hair;g.lineWidth=1.5;g.beginPath();g.moveTo(M,y);g.lineTo(X1,y);g.stroke();
   });

@@ -2003,6 +2003,8 @@ const titleOf=l=>LV_T.filter(t=>l>=t[0]).pop()[1];
 const nf=n=>Math.round(n).toLocaleString('ja-JP');
 const ME={me:true,pen:(window.TP&&TP.real)?(TP.pen||''):store.get('pen1',''),g:'高2',total:5046,month:2140,hours:186.5,boost:58,trophies:3,
   week:[['習慣','Boost 6回',120,140],['やること','平均 74%',252,340],['自習時間','15時間',150,350],['小テスト','平均81%・伸び+2',96,200]]};
+// 学年の表示：本番は本人の学年（「その他」「未設定」は出さない）。見本は ME.g
+const gLabel=()=>(window.TP&&TP.real)?(['その他','未設定'].includes(TP.grade||'')?'':(TP.grade||'')):ME.g;
 const RK=(()=>{let sd=11;const rn=()=>(sd=sd*16807%2147483647)/2147483647;
   const P=['よるのとら','まめしば','はるかぜ','ぴの','くじら','そらまめ','ネオ','かもめ','りんご飴','しろくま','たぬき','ゆず胡椒','とうふ','みかん','こはる','ルカ','ひつじ','あんず','カイ','もぐら','ちくわ','ひばり','マロン','つばめ','ほたる','すずめ','らいち','おもち','キリン','なぎ','ぺんぎん','ふくろう','ミント','ことり','ゆきみ','ポテト','うみねこ','とんぼ','あおば'];
   const G=['高1','高2','高2','高3','高3','既卒'];
@@ -2046,7 +2048,7 @@ function renderRk(){
       '<div class="mid"><b>'+esc(titleOf(l))+'</b><span class="lv-bar" role="img" aria-label="次のレベルまで '+Math.round(pct)+'%"><i style="width:'+pct.toFixed(1)+'%"></i></span><small>Lv'+(l+1)+'まで あと <span class="num">'+nf(b-ME.total)+'</span> XP</small></div>'+
       '<div class="tot"><small>累計</small><b class="num">'+nf(ME.total)+'<small>XP</small></b></div></section>'+
     '<section class="wk4"><h3>今週の XP<small><b class="num">'+nf(wk)+'</b>XP</small></h3><dl>'+ME.week.map(x=>'<div><dt>'+x[0]+'</dt><dd><b class="num">'+x[2]+'</b><small class="num">/ '+x[3]+'</small></dd></div>').join('')+'</dl></section>'+
-    (ME.pen?'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b><span>（'+ME.g+'）</span><small>変えたい時は先生へ</small></div>'
+    (ME.pen?'<div class="pen">ペンネーム<b>'+esc(ME.pen)+'</b>'+(gLabel()?'<span>（'+esc(gLabel())+'）</span>':'')+'<small>変えたい時は先生へ</small></div>'
       :'')+
     '<div class="seg rk-seg" role="tablist">'+[['month','今月'],['total','累計'],['quiz','小テスト']].filter(m=>!(window.TP&&TP.real&&m[0]==='quiz')).map(m=>'<button type="button" role="tab" data-rm="'+m[0]+'" class="'+(rkMode===m[0]?'on':'')+'" aria-selected="'+(rkMode===m[0])+'">'+m[1]+'</button>').join('')+'</div>'+
     (qz?'<div class="qchips" role="tablist" aria-label="科目">'+QT_S.map(k=>'<button type="button" role="tab" data-qs="'+k+'" class="'+(rkSubj===k?'on':'')+'" aria-selected="'+(rkSubj===k)+'" style="--qc:var(--s-'+SN[k].g+')">'+esc(SN[k].n)+'</button>').join('')+'</div>'+
@@ -2326,7 +2328,7 @@ function renderFs(){
     $('#fsNext').onclick=()=>{const v=fsPen.trim();if(typeof RK!=='undefined'&&RK.some(x=>x.pen===v)){fsErr='もう使われている名前です';renderFs();$('#fsPenI').focus();return}fsPen=v;fsPenOk=true;renderFs()};
   }else if(fsStep===1){
     B.innerHTML='<span class="fs-fig">'+charFull('think')+'</span><h2 class="fs-h">この名前で決めますか？</h2>'+
-      '<div class="fs-who"><b>'+esc(fsPen)+'</b><span>'+esc(typeof ME!=='undefined'?ME.g:'')+'</span></div><p class="fs-p">一度決めると、自分では変えられません。<br>ランキングでずっとこの名前になります。</p>'+
+      '<div class="fs-who"><b>'+esc(fsPen)+'</b>'+(typeof gLabel==='function'&&gLabel()?'<span>'+esc(gLabel())+'</span>':'')+'</div><p class="fs-p">一度決めると、自分では変えられません。<br>ランキングでずっとこの名前になります。</p>'+
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsOk">これで決める</button><button class="qlink" type="button" id="fsBack">直す</button></div>';
     $('#fsBack').onclick=()=>{fsPenOk=false;renderFs();$('#fsPenI').focus()};
     $('#fsOk').onclick=()=>{

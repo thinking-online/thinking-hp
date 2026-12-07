@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // 見本にしかない言葉（本物の生徒の画面には出てはいけない）
-const DEMO = ['80%はもうクリア', '関係代名詞 whose', '関係副詞 where', '英作文演習（セット3）', '186.5', 'THINKING全員の自習時間', '朝に1個終わらせた日', '古文の達成率', '名詞の穴', '今月4回質問している', '日曜の小テスト、英文法', 'ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'くじら', 'しろくま', 'ちくわ', '既存06', '146人中', '上位21%', '前回から ↑9',
+const DEMO = ['5,046', '2,140', '80%はもうクリア', '関係代名詞 whose', '関係副詞 where', '英作文演習（セット3）', '186.5', 'THINKING全員の自習時間', '朝に1個終わらせた日', '古文の達成率', '名詞の穴', '今月4回質問している', '日曜の小テスト、英文法', 'ゆうき', 'しんかい', 'みお', 'そうた', 'Haru', 'くじら', 'しろくま', 'ちくわ', '既存06', '146人中', '上位21%', '前回から ↑9',
   '連続クリア週', '4週全部クリア', '保護者への連絡', '減らない記録', 'できるようになったこと', '第3回 実力テスト', '補講の案内', 'いま' + '12人'];
 
 /*
@@ -134,7 +134,7 @@ async function looksAll(pg, root, body) {
   await p.waitForSelector('#tpStage:not([hidden])'); await p.waitForTimeout(500);
 
   const bad = [];
-  for (const tab of ['home', 'todo', 'ask', 'room', 'test']) {
+  for (const tab of ['home', 'todo', 'ask', 'room', 'test', 'more']) {
     const t = await p.$('#tabbar [data-go="' + tab + '"]'); if (t) { await t.click(); await p.waitForTimeout(300); }
     const text = await p.evaluate(() => document.querySelector('.page.on').innerText);
     for (const w of DEMO) if (text.includes(w)) bad.push(tab + '：「' + w + '」');
@@ -468,7 +468,12 @@ async function looksAll(pg, root, body) {
     else {
       await q.click('#fsNext'); await q.waitForTimeout(200);
       for (const m of await q.evaluate(LOOKS, '#fs')) bad.push('自習室のみ ペンネーム：' + m);
-      await q.fill('#fsPenI', 'あおい'); await q.click('#fsNext'); await q.waitForTimeout(150); await q.click('#fsOk'); await q.waitForTimeout(400);
+      await q.fill('#fsPenI', 'あおい'); await q.click('#fsNext'); await q.waitForTimeout(150);
+      // 確認の画面に、見本の学年（高2など）が出ていないか（本人は「未設定」）
+      const fc = await q.evaluate(() => document.querySelector('#fsBody').innerText);
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ro-pen.png') });
+      if (/高[123]|既卒/.test(fc)) bad.push('自習室のみ：ペンネームの確認に、本人と違う学年が出ている ' + fc.replace(/\n/g, ' '));
+      await q.click('#fsOk'); await q.waitForTimeout(400);
       const fe = await q.evaluate(() => document.querySelector('#fsBody').innerText);
       if (PEN !== 'あおい' || !fe.includes('自習室で待っています')) bad.push('自習室のみ：ペンネームの保存か最後の画面が違う ' + PEN + ' ' + fe.replace(/\n/g, ' '));
       await q.click('#fsEnd'); await q.waitForTimeout(400);

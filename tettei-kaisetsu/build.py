@@ -226,6 +226,47 @@ def render_cover(b) -> str:
 </section>"""
 
 
+# 表紙の次のページ：ご利用上の注意（無断共有・転載への注意。購入者・塾生どちらにも向ける）。
+# ここに書く「取り組み」は、実際に動いているものだけにする（tools/briefs/DELIVERY_POLICY.md）。
+NOTICE = {
+    "alert": "この解説の共有・転載・転売は禁止です",
+    "lead": "この解説は、購入された方・THINKINGの塾生の方が、ご自身の学習に使うためのものです。",
+    "ban": [
+        "PDF・共有リンク・ページの画像を、ほかの人に渡すこと（友人・SNS・グループへの共有を含みます）",
+        "転載・転売、フリマアプリやオークションへの出品",
+        "内容を書き写して、別の教材や投稿として公開すること",
+    ],
+    "do": [
+        "インターネット上の無断掲載・無断共有を、AI を使って定期的に調べています。",
+        "流出を確認した場合は、共有リンクを停止します（正しく利用している方には新しいリンクでご案内します）。",
+        "無断での共有・転載・転売を確認した場合は、著作権法に基づき、削除の請求・損害賠償の請求などの法的措置をとります。",
+    ],
+    "contact": [
+        "使い方についてのご質問は、THINKING の公式LINEからお問い合わせください。",
+        "無断で共有・出品されているものを見つけた方も、公式LINEまでお知らせください。",
+    ],
+    "copy": "© THINKING（合同会社ARC）　無断転載・複製・再配布を禁じます。",
+}
+
+
+def render_notice(b) -> str:
+    if b.get("notice") is False:
+        return ""
+    n = NOTICE
+    ul = lambda cls, xs: f'<ul class="{cls}">' + "".join(f"<li>{md(x)}</li>" for x in xs) + "</ul>"
+    return "".join([
+        '<h1 id="notice">ご利用上の注意</h1>',
+        '<div class="notice">',
+        f'<div class="nt-alert"><div class="nt-alert-sm">必ずお読みください</div>{md(n["alert"])}</div>',
+        f'<p class="nt-lead">{md(n["lead"])}</p>',
+        f'<div class="nt-box nt-ban"><div class="nt-h">禁止していること</div>{ul("nt-x", n["ban"])}</div>',
+        f'<div class="nt-box nt-do"><div class="nt-h">THINKING の取り組み</div>{ul("nt-dot", n["do"])}</div>',
+        f'<div class="nt-box nt-q"><div class="nt-h">お問い合わせ</div>{paras(n["contact"])}</div>',
+        f'<p class="nt-copy">{md(n["copy"])}</p>',
+        '</div>',
+    ])
+
+
 def toc_entries(b):
     ents = [("overview", "この年度の全体像", [])]
     for i, p in enumerate(b["parts"], 1):
@@ -594,6 +635,7 @@ def render_html(b) -> str:
     foot = b.get("footer_note", "")
     body = [
         render_cover(b),
+        render_notice(b),
         render_toc(b),
         render_overview(b),
     ]

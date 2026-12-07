@@ -644,3 +644,26 @@ table.selfscore tr.total td.blank { background: #fff !important; border: 0.6pt s
   font-size: 8.5pt;
   letter-spacing: 0.08em;
 }
+
+/* ご利用上の注意（表紙の次のページ） */
+.notice { font-size: 11pt; line-height: 1.75; text-align: left; }
+.nt-alert { background: #c0392b; color: #fff; text-align: center; font-weight: 700; font-size: 17pt;
+  padding: 5mm 4mm; border-radius: 2mm; margin: 2mm 0 5mm; letter-spacing: .04em; }
+.nt-alert-sm { font-size: 11pt; font-weight: 700; opacity: .92; margin-bottom: 1mm; }
+.nt-lead { font-size: 12pt; font-weight: 700; margin: 0 0 5mm; text-align: left; text-justify: none; }
+.nt-box { border: .7mm solid; border-radius: 2mm; padding: 3.5mm 5mm; margin: 0 0 5mm; break-inside: avoid; page-break-inside: avoid; }
+.nt-h { font-weight: 700; font-size: 12.5pt; margin-bottom: 2mm; }
+.nt-ban { border-color: #c0392b; background: #fdecea; }
+.nt-ban .nt-h { color: #c0392b; }
+.nt-do { border-color: #1f2d3d; background: #eef2f6; }
+.nt-do .nt-h { color: #1f2d3d; }
+.nt-q { border-color: #b8860b; background: #fbf5e6; }
+.nt-q .nt-h { color: #8a6508; }
+.notice ul { list-style: none; margin: 0; padding: 0; }
+.notice li { position: relative; padding-left: 8mm; margin: 2mm 0; font-size: 11pt; }
+.nt-x li { font-weight: 700; }
+.nt-x li::before { content: "×"; position: absolute; left: 0; top: .3mm; width: 5.4mm; height: 5.4mm; line-height: 5.4mm;
+  border-radius: 50%; background: #c0392b; color: #fff; text-align: center; font-weight: 700; font-size: 10pt; }
+.nt-dot li::before { content: ""; position: absolute; left: 1.6mm; top: 2.4mm; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #1f2d3d; }
+.nt-q p { margin: 1mm 0; font-size: 11pt; }
+.nt-copy { margin-top: 6mm; text-align: center; font-size: 10pt; font-weight: 700; color: #333; }

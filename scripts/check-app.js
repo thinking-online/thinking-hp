@@ -458,12 +458,33 @@ async function looksAll(pg, root, body) {
     });
     await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-08T20:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000f3', role: 'student', name: '野村 葵', code: 'T1050', grade: '未設定', member: 'room', until: '2027-03-31' } } }));
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
-      r.fulfill({ json: u.includes('/features?') ? [{ key: 'nav2', stage: 'all' }] : u.includes('/people?') ? [{ name: '野村 葵' }] : u.includes('/students?') ? [{ grade: '未設定', pen_name: null, membership: 'room', room_until: '2027-03-31', enrolled_at: '2026-12-07T03:00:00Z' }] : u.includes('/rpc/my_study_room') ? [{ join_url: 'https://example.com/zoom-room' }] : u.includes('/room_sessions?') ? [{ joined_at: '2026-12-08T01:00:00Z', left_at: '2026-12-08T02:35:00Z', source: 'report' }] : [] }); });
+    let PEN = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url();
+      if (u.includes('/rpc/set_my_pen')) { PEN = JSON.parse(r.request().postData()).p_pen; return r.fulfill({ json: PEN }); }
+      r.fulfill({ json: u.includes('/features?') ? [{ key: 'nav2', stage: 'all' }] : u.includes('/people?') ? [{ name: '野村 葵' }] : u.includes('/students?') ? [{ grade: '未設定', pen_name: null, membership: 'room', room_until: '2027-03-31', enrolled_at: '2026-12-07T03:00:00Z' }] : u.includes('/rpc/my_study_room') ? [{ join_url: 'https://example.com/zoom-room' }] : u.includes('/room_sessions?') ? [{ joined_at: '2026-12-07T10:00:00Z', left_at: '2026-12-07T10:40:00Z', source: 'report' }, { joined_at: '2026-12-08T01:00:00Z', left_at: '2026-12-08T02:35:00Z', source: 'report' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/'); await q.waitForTimeout(1500);
+    // はじめての設定：相棒の名前 → ペンネーム（データベースに保存）→ 準備ができました
+    if (await q.evaluate(() => document.querySelector('#fs').hidden)) bad.push('自習室のみ：はじめての設定が出ない');
+    else {
+      await q.click('#fsNext'); await q.waitForTimeout(200);
+      for (const m of await q.evaluate(LOOKS, '#fs')) bad.push('自習室のみ ペンネーム：' + m);
+      await q.fill('#fsPenI', 'あおい'); await q.click('#fsNext'); await q.waitForTimeout(150); await q.click('#fsOk'); await q.waitForTimeout(400);
+      const fe = await q.evaluate(() => document.querySelector('#fsBody').innerText);
+      if (PEN !== 'あおい' || !fe.includes('自習室で待っています')) bad.push('自習室のみ：ペンネームの保存か最後の画面が違う ' + PEN + ' ' + fe.replace(/\n/g, ' '));
+      await q.click('#fsEnd'); await q.waitForTimeout(400);
+    }
     const st = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabbar button')].filter(b => b.offsetParent).map(b => b.innerText.trim()), page: (document.querySelector('.page.on') || {}).id }));
     if (st.tabs.join() !== '自習室,マイページ' || st.page !== 'p-room') bad.push('自習室のみ：タブか最初の画面が違う ' + JSON.stringify(st));
+    await q.waitForSelector('#stkGo.on', { timeout: 8000 }).catch(() => {});
+    const rs = await q.evaluate(() => [document.querySelector('#rStk').innerText.replace(/\s+/g, ' '), document.querySelector('#rBudT').innerText, !document.querySelector('#stkC').hidden]);
+    if (!rs[0].includes('2 日連続') || !rs[0].includes('今日はクリア') || !rs[1] || !rs[2]) bad.push('自習室のみ：継続のカード・吹き出し・お祝いが違う ' + JSON.stringify(rs));
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ro-cele.png') });
+    await q.click('#stkGo'); await q.waitForTimeout(400);
+    await q.click('#rStk'); await q.waitForTimeout(400);
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await looksAll(q, '#stk', '#stkBody')) bad.push('自習室のみ 継続の画面（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ro-stk.png') });
+    await q.click('#stkX'); await q.waitForTimeout(400);
     for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await looksAll(q, '#p-room', '#scr')) bad.push('自習室のみ 自習室（' + vw + 'px）：' + m); }
     await q.setViewportSize({ width: 390, height: 844 });
     if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ro-room.png') });

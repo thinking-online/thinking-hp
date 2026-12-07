@@ -39,7 +39,7 @@ export function okSig(day, sig) {
 export async function analyze(pid, day) {
   const from = addD(day, -28), mon = addD(day, -((dow(day) + 6) % 7));
   const [st, tg, tasks, room] = await Promise.all([
-    db('students?select=grade,people!students_person_id_fkey(name)&person_id=eq.' + pid),
+    db('students?select=grade,membership,enrolled_at,people!students_person_id_fkey(name)&person_id=eq.' + pid),
     db('targets?select=rank,university,exam_date&student_id=eq.' + pid + '&order=rank&limit=3'),
     db('tasks?select=day,subject,title,minutes,done_at&mine=is.false&student_id=eq.' + pid + '&day=gte.' + from + '&day=lte.' + addD(mon, 6) + '&order=day,sort&limit=3000'),
     db('room_sessions?select=joined_at,left_at&student_id=eq.' + pid + '&joined_at=gte.' + encodeURIComponent(new Date(Date.parse(addD(day, -56) + 'T00:00:00+09:00')).toISOString()) + '&order=joined_at&limit=3000'),
@@ -136,7 +136,24 @@ export async function analyze(pid, day) {
       .reduce((a, r) => { const m = (Date.parse(r.left_at) - Date.parse(r.joined_at)) / 60e3; return a + (m > 0 && m < 1440 ? m : 0); }, 0);
     if (m7 >= 30) F.push('この7日の自習室は、合わせて約' + Math.round(m7 / 60) + '時間');
   }
-  return { given, grade: s.grade || '', dowJ: W, facts: F, rich: F.filter(f => !/^第\d志望/.test(f)).length };
+  // 自習室プラン（自習室だけ使う人）：毎日の継続（30分以上いた日。月〜日で1日までは休んでもつながる）
+  const isRoom = s.membership === 'room';
+  if (isRoom) {
+    const start = [s.enrolled_at ? jday(s.enrolled_at) : '', '2026-12-07'].sort().pop();
+    const M = {};
+    room.forEach(r => { if (!r.left_at) return; const d = jday(r.joined_at), m = (Date.parse(r.left_at) - Date.parse(r.joined_at)) / 60e3; if (m > 0 && m < 1440) M[d] = (M[d] || 0) + m; });
+    const ok = d => (M[d] || 0) >= 30, monOf = d => addD(d, -((dow(d) + 6) % 7));
+    let n = 0, d = addD(day, -1); const used = {};
+    while (d >= start) { if (ok(d)) n++; else { const w = monOf(d); if (used[w]) break; used[w] = 1; } d = addD(d, -1); }
+    if (n >= 1) F.push('自習室に30分以上いた日の連続が、きのうまでで' + n + '日（今日も30分いれば' + (n + 1) + '日連続）');
+    else F.push('自習室の連続はまだ0日（今日30分いれば1日目）');
+    const y = M[addD(day, -1)] || 0;
+    if (y >= 1) F.push('きのうは自習室に' + (y >= 60 ? Math.floor(y / 60) + '時間' + (Math.round(y % 60) ? Math.round(y % 60) + '分' : '') : Math.round(y) + '分') + 'いた');
+    const mon = monOf(day); let miss = 0;
+    for (let x = mon; x < day; x = addD(x, 1)) if (x >= start && !ok(x)) miss++;
+    F.push(miss ? '今週のおやすみ（1日まで休んでも連続が切れない）は、もう使った' : '今週のおやすみ（1日まで休んでも連続が切れない）は、まだ使っていない');
+  }
+  return { given, grade: s.grade || '', dowJ: W, facts: F, room: isRoom, rich: F.filter(f => !/^第\d志望/.test(f)).length };
 }
 
 /* ---------- 2. ひとことを作る（Haiku） ---------- */
@@ -144,6 +161,7 @@ const SYSTEM = `あなたはオンライン塾 THINKING の塾生アプリにい
 生徒の記録を分析した事実をもとに、アプリを開いた瞬間に吹き出しで出る「ひとこと」を書きます。目標は、読んだ生徒が「よく見てくれてる」と感じて、次の小さな一歩を踏み出せること。`;
 
 function prompt(A, day) {
+  if (A.room) return promptRoom(A, day);
   return `日付：${day}（${A.dowJ}曜日）
 学年：${A.grade || '不明'}
 
@@ -190,11 +208,58 @@ ${A.facts.map(f => '- ' + f).join('\n')}
 JSON だけ：{"morning":["…","…"],"day":["…","…"],"evening":["…","…"],"night":["…"],"room":["…"],"done":["…"]}`;
 }
 
+// 自習室プラン（やること・小テストのない、自習室だけ使う人）向け
+function promptRoom(A, day) {
+  return `日付：${day}（${A.dowJ}曜日）
+この生徒は「自習室プラン」です。THINKINGのオンライン自習室（Zoom）だけを使っています。やること・課題・小テストはありません。
+毎日の目標は「自習室に30分以上いること」。30分いるとその日はクリアで、連続の日数がふえます。月〜日の1週間で、1日までは休んでも連続は切れません。
+
+## 分析（本当の記録から出した事実。これ以外の数字・出来事・予定は使わない）
+${A.facts.map(f => '- ' + f).join('\n')}
+
+## 作るもの
+場面ごとのひとこと。
+- morning：朝（4〜11時）に開いた時。2つ
+- day：昼（11〜17時）に開いた時。2つ
+- evening：夕方〜夜（17〜23時）に開いた時。2つ
+- night：深夜（23〜4時）に開いた時。1つ
+- room：いま自習室に入ったところ。1つ
+- done：今日の自習室が30分をこえて、今日がクリアになった後。1つ
+
+## 決まり
+- 1つ20〜34文字。吹き出しで一瞬で読める長さ。言いたいことは1つだけ、数字は多くても1つ。
+- 友だちのような短い話し言葉（〜だね、〜しよう）。敬語は使わない。
+- やること・課題・小テスト・科目・教材の話はしない。自習室に来ること・いた時間・連続の日数・おやすみの話だけ。
+- 今日の自習時間はまだ分からないので、今日の時間を書かない（done でも、きのうまでの事実か連続の日数で締める）。
+- 説教しない。責めない。「〜しなきゃ」「サボ」のような言い方はしない。おやすみを使うことも責めない。
+- あいさつ（おはよう等）と名前は書かない（画面が先に付ける）。
+- 絵文字・記号の飾り（★♪、！の連続）・アスタリスクは使わない。
+- 場面に合わせる：
+  - morning／day：今日のどこで30分を取るか。小さく始める
+  - evening：夜に入るきっかけ。連続がかかっている日はそれを使ってよい
+  - night：急かさない。おやすみが残っていれば休んでもいいこと、あしたの30分
+  - room：来たことを認める。まず30分
+  - done：今日のクリアを認めて、連続の日数で気持ちよく締める
+- 使える事実が足りない場面は、少なくてよい（空の配列でよい）。
+
+## よい例（言い回しはまねしない）
+- 5日連続中。今日も30分だけ、顔を出そう
+- きのうは2時間いたね。今日は最初の30分から
+- おやすみはまだ使ってない。今日は休んでも大丈夫
+## よくない例
+- 今日もがんばろう（だれにでも言える）
+- 英単語を100個やろう（自習室プランに課題はない）
+
+## 出力
+JSON だけ：{"morning":["…","…"],"day":["…","…"],"evening":["…","…"],"night":["…"],"room":["…"],"done":["…"]}`;
+}
+
 const z2h = s => s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
 export function clean(raw, A) {
   const base = (z2h(A.facts.join(' ')).match(/\d+/g) || []);
   const nums = new Set(base.concat(base.map(n => String(+n + 1))));   // 「9日続いてる → 今日で10日目」は許す
   nums.add('1');                                                        // 「1個だけ」は小さな一歩の言い方
+  if (A.room) nums.add('30');                                           // 自習室プランの「30分」
   const facts = A.facts.join(' ');
   const SUBJ = /英語|英文法|英単語|長文|数学|数[IⅠ12ⅡAB]|国語|現代文|現文|古文|漢文|物理|化学|生物|地学|日本史|世界史|地理|政経|政治|倫理|公共|情報|小論文/g;
   const seen = new Set(), out = {};
@@ -257,7 +322,7 @@ export async function runOne(pid, day, force = false) {
     if (have.length) return 'skip';
   }
   const A = await analyze(pid, day);
-  if (A.rich < 2) return 'thin';      // 記録が少ない子は、画面のプログラムのひとことだけにする（AI は呼ばない）
+  if (A.rich < (A.room ? 1 : 2)) return 'thin';      // 記録が少ない子は、画面のプログラムのひとことだけにする（AI は呼ばない）
   const { lines, model } = await makeLines(pid, day, A);
   if (!SLOTS.some(k => lines[k].length)) return 'empty';
   await db('buddy_lines', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },

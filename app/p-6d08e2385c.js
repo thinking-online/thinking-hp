@@ -505,6 +505,7 @@
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
         window.TP = build(r[0][0] || {}, r[1], links[0] ? links[0].join_url : null, r[3], r[4] || []);
         window.TP.view = view;
+        window.TP.role = p.role;
         // 自習室だけ使う人（招待リンクから登録）：ポータルは自習室とマイページだけ
         var st6 = (r[6] && r[6][0]) || {};
         window.TP.member = st6.membership || (p.role === 'student' && p.member) || 'full';
@@ -531,6 +532,11 @@
         };
         // THINKINGでの記録（入塾からの日数・チェックした課題・自習室）。少しあとで読む
         window.TP.pen = (r[6] && r[6][0] && r[6][0].pen_name) || '';
+        // ペンネームを自分で決める（一度だけ）。使われている名前は 'taken'
+        window.TP.savePen = function (v) {
+          return fetch(SB_URL + '/rest/v1/rpc/set_my_pen', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_pen: v }) })
+            .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { if (!r.ok) { var e = new Error((d && d.message) || 'pen'); e.code = /taken/.test(e.message) ? 'taken' : /already/.test(e.message) ? 'already' : 'error'; throw e; } window.TP.pen = d; return d; }); });
+        };
         // 受講科目（入塾の時に決めた科目。null＝まだ決めていない＝全部）。小テストの入力はこの科目だけを並べる
         window.TP.subjects = (r[6] && r[6][0] && r[6][0].subjects) || null;
         // 小テストの正答率を送る（数字＝正答率、null＝受けていない）。送ったあとのその日の記録が返る
@@ -641,7 +647,16 @@
       // マイページの「自習室の時間」「自習室に来た日」：昨日までの分をここで数え、今日の分は自習室の記録（roomCalc）から足す。
       // 時間も日数も、Zoom の新しい記録（12/7〜）だけで数える（前の仕組みの記録は入れない）
       var tdy = jst(), bMin = 0, bDays = {};
-      r[1].forEach(function (s) { var d = jst(s.joined_at); if (d >= tdy || s.source === 'legacy' || d < '2026-12-07') return; bDays[d] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) bMin += m; });
+      var bDayMin = {};
+      r[1].forEach(function (s) { var d = jst(s.joined_at); if (d >= tdy || s.source === 'legacy' || d < '2026-12-07') return; bDays[d] = 1; if (!s.left_at) return; var m = (+new Date(s.left_at) - +new Date(s.joined_at)) / 60000; if (m > 0 && m < 24 * 60) { bMin += m; bDayMin[d] = (bDayMin[d] || 0) + m; } });
+      // 日ごとの自習室の分（自習室プランの「毎日の継続」に使う）。昨日までは記録から、今日は入室中の分も足す
+      window.TP.roomStart = [st && st.enrolled_at ? jst(st.enrolled_at) : '', '2026-12-07'].sort().pop();
+      window.TP.roomDayMin = function () {
+        var T = window.TP, o = {}, live = T.room && T.room.in ? Math.max(0, (REAL_NOW() - T.room.since) / 60000) : 0;
+        Object.keys(bDayMin).forEach(function (d) { o[d] = bDayMin[d]; });
+        o[jst()] = (T.closedMin || 0) + live;
+        return o;
+      };
       window.TP.legRoom = function () {
         var T = window.TP, live = T.room && T.room.in ? Math.max(0, (REAL_NOW() - T.room.since) / 60000) : 0;
         return { min: Math.round(bMin + (T.closedMin || 0) + live), days: Object.keys(bDays).length + (T.todayRoom && T.todayRoom.length ? 1 : 0) };

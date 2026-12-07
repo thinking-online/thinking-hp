@@ -1846,8 +1846,121 @@ function roomOnly(){
   $$('#p-more .sec').forEach(x=>{if(x.textContent.trim()==='続けた記録')x.classList.add('ro-hide')});
   const _g=go;go=function(p){_g(p==='room'||p==='more'?p:'room')};
   go('room');
+  renderStk=renderRstk;
+  const paint=()=>{try{renderRsCard();renderRsBud()}catch(e){console.error(e)}};
+  const _rr=renderRoom;renderRoom=function(){_rr();paint();setTimeout(rsCheck,400)};
+  const _rf=window.__TP_REFRESH;window.__TP_REFRESH=function(){if(_rf)_rf();paint();setTimeout(rsCheck,400)};
+  $('#rStk').onclick=()=>openStk();
+  paint();setInterval(()=>{if(!document.hidden&&room.in){paint();rsCheck()}},30e3);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(rsCheck,800)});
+  // はじめて開いた時：相棒の名前と、ペンネーム（「〇人が自習中」に出る名前）
+  if(TP.role==='student'&&!store.get('setup1',0))setTimeout(openFs,600);else setTimeout(rsCheck,900);
 }
-if(window.TP&&TP.real&&TP.member==='room')roomOnly();
+/* ----- 自習室プランの「毎日の継続」 -----
+   その日に自習室に30分以上いたら、その日はクリア。月〜日の1週間で1日までは休んでも、連続は切れない。
+   今日はまだ途中なので、30分に届いていなくても切れない（今日がクリアなら連続に入る） */
+const RS_MIN=30,RS_MS=[[3,'3日'],[7,'1週間'],[14,'2週間'],[30,'1か月'],[50,'50日'],[100,'100日'],[200,'200日'],[365,'1年']];
+const RS_FIRE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.5c.5 3-1.2 4.6-2.7 6.2C8.4 10.3 7 11.9 7 14.6A5 5 0 0 0 12 19.5a5 5 0 0 0 5-4.9c0-2.4-1.3-3.6-2-5.5-.4 1.4-1.2 2.3-2.2 2.6.6-3.1.1-6.1-.2-9.2z"/></svg>';
+const rsMon=d=>addDaysYmd(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7));
+function rsCalc(){
+  const M=(window.TP&&TP.roomDayMin)?TP.roomDayMin():{},today=jstYmd(),start=(window.TP&&TP.roomStart)||today;
+  const min=d=>M[d]||0,ok=d=>min(d)>=RS_MIN;
+  // いまの連続：今日（クリアなら）→ 昨日 → … とさかのぼる
+  let n=0,d=ok(today)?today:addDaysYmd(today,-1);const used={},st={};
+  while(d>=start){if(ok(d)){n++;st[d]='on'}else{const w=rsMon(d);if(used[w])break;used[w]=1;st[d]='rest'}d=addDaysYmd(d,-1)}
+  // いちばん長い連続：始めた日から順に
+  let run=0,best=0,u2={};
+  for(let x=start;x<=today;x=addDaysYmd(x,1)){if(ok(x)){run++;best=Math.max(best,run)}else if(x!==today){const w=rsMon(x);if(u2[w]){run=0;u2={}}else u2[w]=1}}
+  best=Math.max(best,n);
+  const mon=rsMon(today),week=[];let miss=0;
+  for(let i=0;i<7;i++){const x=addDaysYmd(mon,i),m=min(x);let cl=x>today?'f':ok(x)?'on':x===today?'':x<start?'f':st[x]==='rest'?'rest':'miss';
+    if(x<today&&x>=start&&!ok(x))miss++;week.push({d:x,m,cl:cl+(x===today?' rtd':''),w:'月火水木金土日'[i]})}
+  const total=Object.keys(M).filter(x=>x>=start&&ok(x)).length,sum=Object.keys(M).filter(x=>x>=start).reduce((a,x)=>a+min(x),0);
+  return {n,best,today,todayMin:min(today),todayOk:ok(today),need:Math.max(0,Math.ceil(RS_MIN-min(today))),restLeft:miss?0:1,week,total,sum,M,start,st};
+}
+function rsHM(m){m=Math.floor(m);const h=Math.floor(m/60),r=m%60;return h?'<small>'+h+'時間</small>'+(r?'<small>'+r+'分</small>':''):'<small>'+r+'分</small>'}
+function rsCell(x){return '<div><span class="'+(x.cl.includes('rtd')?'tdl':'')+'">'+(x.cl.includes('rtd')?'今日':x.w)+'</span><i class="'+x.cl+'"'+(x.cl.includes('rtd')&&!x.cl.includes('on')?' style="--p:'+Math.min(100,x.m/RS_MIN*100).toFixed(0)+'%"':'')+'>'+(x.cl.includes('on')?SK_CHK:x.cl.includes('rest')?'休':'')+'</i></div>'}
+function renderRsCard(){
+  const b=$('#rStk');if(!b)return;const k=rsCalc(),nx=RS_MS.find(m=>m[0]>k.n);
+  b.hidden=false;b.classList.toggle('lit',k.todayOk);b.setAttribute('aria-label','毎日の継続 '+k.n+'日連続。開くとくわしく見られます');
+  b.innerHTML='<div class="rstk-top"><span class="rstk-fl">'+RS_FIRE+'</span><span class="rstk-mid"><span class="rstk-n"><b class="num">'+k.n+'</b><span>日連続</span></span>'+
+    '<span class="rstk-s" style="display:block">'+(k.todayOk?'<b>今日はクリア</b>（30分以上）':k.n?'あと<b class="num">'+k.need+'</b>分いれば、今日もクリア':'自習室に30分いると、1日目になります')+'</span></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></div>'+
+    '<div class="rsw">'+k.week.map(rsCell).join('')+'</div>'+
+    '<div class="rstk-foot"><span>今週のおやすみ あと<b class="num">'+k.restLeft+'</b>日</span>'+(nx?'<span>次の目標 <b>'+nx[1]+'</b>（あと<b class="num">'+(nx[0]-k.n)+'</b>日）</span>':'')+'</div>';
+}
+function renderRstk(){
+  const k=rsCalc(),nx=RS_MS.find(m=>m[0]>k.n)||[k.n+100,''],pv=[...RS_MS].reverse().find(m=>m[0]<=k.n)||[0,''];
+  const ym=k.today.slice(0,7),m1=ym+'-01',dim=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate(),lead=(new Date(m1+'T00:00:00Z').getUTCDay()+6)%7;
+  let cal='月火水木金土日'.split('').map(w=>'<span>'+w+'</span>').join('')+'<i></i>'.repeat(lead),act=0;
+  for(let i=1;i<=dim;i++){const x=ym+'-'+String(i).padStart(2,'0'),m=k.M[x]||0;let cl=x>k.today?'f':m>=RS_MIN?'rs-a':m>0?'rs-p':k.st[x]==='rest'?'rs-r':'';if(m>=RS_MIN&&x>=k.start)act++;if(x===k.today)cl+=' t';cal+='<i class="'+cl+'">'+i+'</i>'}
+  const day=k.week.map(x=>'<div class="skd'+(x.cl.includes('on')?' sk-on':'')+(x.cl.includes('f')?' sk-f':'')+(x.cl.includes('rtd')?' sk-td':'')+'"><span class="w">'+(x.cl.includes('rtd')?'今日':x.w)+'</span><i>'+(x.m>=1?rsHM(x.m):x.cl.includes('rest')?'<small>休み</small>':'')+'</i><small>'+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+'</small></div>').join('');
+  const tp=Math.min(100,k.todayMin/RS_MIN*100);
+  $('#stkBody').innerHTML=
+   '<section class="sk-hero">'+charFull(k.todayOk?'fire':'cheer')+'<p class="sk-what">自習室に<b>30分以上</b>いた日が</p>'+
+     '<div class="sk-big"><b class="sk-num num">'+k.n+'</b><span>日 連続</span></div>'+
+     '<p class="sk-best">'+(k.n>=k.best?(k.n?'<b>自己ベストを更新中</b>':'30分いた日から、数え始めます'):'自己ベストは <b class="num">'+k.best+'</b>日。あと<b class="num">'+(k.best-k.n+1)+'</b>日で更新')+'</p></section>'+
+   '<section class="sk-card sk-now"><h3>今日の自習室<small>30分でクリア</small></h3><div class="rs-today"><div class="skm rs-skm"><div class="skm-v"><b class="num">'+hmText(k.todayMin)+'</b><span>いた時間</span></div><div class="skm-p">'+(k.todayOk?'クリア':'あと'+k.need+'分')+'</div></div>'+
+     '<div class="rs-tbar" role="img" aria-label="今日 '+hmText(k.todayMin)+'。30分でクリア"><i style="width:'+tp.toFixed(1)+'%"></i></div><div class="rs-tl"><span>0分</span><span>30分でクリア</span></div></div>'+
+     '<h4 class="sk-sub">今週（月〜日）の自習室</h4><div class="skds rs-days">'+day+'</div>'+
+     '<div class="sk-leg"><span><i class="rs-a"></i>30分以上いた日</span><span><i></i>まだ・30分未満</span></div>'+
+     '<p class="sk-cap" style="margin-top:8px">今週のおやすみは、あと <b>'+k.restLeft+'</b>日 使えます。</p></section>'+
+   '<section class="sk-card"><h3>連続の目標<small>'+(nx[1]?'次は <b>'+nx[1]+'</b>（あと'+(nx[0]-k.n)+'日）':'')+'</small></h3>'+
+     '<div class="sk-prog" role="img" aria-label="次の目標まで あと'+(nx[0]-k.n)+'日"><i style="width:'+Math.round((k.n-pv[0])/Math.max(1,nx[0]-pv[0])*100)+'%"></i></div>'+
+     '<div class="sk-ms">'+RS_MS.slice(0,5).map(m=>{const cl=m[0]<=k.n?'done':m===nx?'next':'';return '<div class="'+cl+'"><i><span><b class="num">'+m[0]+'</b><small>日</small></span></i><span>'+m[1]+'</span></div>'}).join('')+'</div></section>'+
+   '<section class="sk-card"><h3>'+(+ym.slice(5))+'月の自習室<small>クリアした日 <b>'+act+'</b>日</small></h3><div class="sk-cal">'+cal+'</div>'+
+     '<div class="sk-leg" style="margin-top:10px"><span><i class="rs-a"></i>30分以上</span><span><i class="rs-p"></i>30分未満</span><span><i class="rs-r"></i>おやすみ</span></div></section>'+
+   '<section class="sk-card"><h3>これまでの合計<small>使い始めてから</small></h3><div class="sk-stats">'+
+     '<div><span>クリアした日</span><b>'+k.total+'<small>日</small></b></div><div><span>自習室にいた時間</span><b>'+Math.floor(k.sum/60)+'<small>時間</small></b></div>'+
+     '<div><span>いちばん長い連続</span><b>'+k.best+'<small>日</small></b></div><div><span>いまの連続</span><b>'+k.n+'<small>日</small></b></div></div></section>'+
+   '<section class="sk-card sk-rules"><h3>つながり方のルール</h3><ul>'+
+     '<li>その日（0時〜24時）に自習室に<b>30分以上</b>いると、その日はクリア。何回に分けて入ってもかまいません。</li>'+
+     '<li>月曜〜日曜の1週間で、<b>1日までは休んでも</b>連続は切れません。2日休むと、0からになります。</li>'+
+     '<li>入った・出た時刻はZoomの記録から自動で入ります。今日の分は、30分に届くまでは切れません。</li></ul></section>';
+}
+/* お祝い：今日はじめて30分に届いたあと、ポータルを開いた時に1回だけ */
+async function playRstk(){
+  if(skPlaying)return;skPlaying=true;
+  const k=rsCalc(),to=k.n,from=Math.max(0,to-1),ms=RS_MS.find(m=>m[0]===to);
+  const c=$('#stkC');c.classList.remove('out');c.hidden=false;ovPush('stkc',()=>skClose(true));c.setAttribute('aria-label','今日の自習室クリア');
+  ['#stkBg','#stkCImg','#stkRoll','#stkT1','#stkT2','#stkGo'].forEach(q=>$(q).classList.remove('on'));
+  $('#stkCImg').innerHTML=charFull('fire');$('#stkFrom').textContent=from;$('#stkTo').textContent=to;
+  $('#stkT1').textContent=ms?to+'日連続。「'+ms[1]+'」達成':to===1?'1日目、クリア':to+'日連続でクリア';
+  $('#stkT2').innerHTML='今日、自習室に'+hmText(k.todayMin)+'いました<br>'+(to>=k.best?(to>1?'自己ベストを更新中':'あしたも30分で、2日連続'):'自己ベストまで、あと'+(k.best-to+1)+'日');
+  $('#stkWk').innerHTML=k.week.map(x=>'<span>'+x.w+'</span>').join('')+k.week.map(()=>'<i>'+SK_CHK+'</i>').join('');
+  const svg=$('#stkGooSvg'),neck=$('#sgNeck'),drop=$('#sgDrop'),flood=$('#sgFlood');svg.style.display='';[neck,drop,flood].forEach(e=>e.setAttribute('r',0));
+  await skTween(420,t=>{const e=skEase(t);neck.setAttribute('cy',6+e*40);neck.setAttribute('r',10+e*8);drop.setAttribute('cy',6+e*80);drop.setAttribute('r',8+e*16)});
+  await skTween(380,t=>{const e=skIn(t);neck.setAttribute('cy',46-e*40);neck.setAttribute('r',18-e*14);drop.setAttribute('cy',86+e*244);drop.setAttribute('r',24-e*4)});
+  await skTween(480,t=>{const e=skEase(t);drop.setAttribute('r',20*(1-e));flood.setAttribute('r',20+e*640)});
+  $('#stkBg').classList.add('on');svg.style.display='none';
+  $('#stkCImg').classList.add('on');skSparks();
+  await skWait(260);$('#stkRoll').classList.add('on');
+  await skWait(380);$('#stkT1').classList.add('on');$('#stkT2').classList.add('on');
+  const cells=$$('#stkWk i');
+  for(let i=0;i<cells.length;i++){await skWait(70);cells[i].classList.add('show');if(k.week[i].cl.includes('on')){await skWait(40);cells[i].classList.add('ok')}}
+  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  await skWait(200);$('#stkGo').classList.add('on');skPlaying=false;
+}
+function rsCheck(){
+  if(!document.documentElement.classList.contains('roomonly')||document.hidden||!$('#fs').hidden||!$('#stkC').hidden)return;
+  const k=rsCalc();if(!k.todayOk||store.get('rsc','')===k.today)return;
+  store.set('rsc',k.today);playRstk();
+}
+/* シンクのひとこと（自習室の画面のいちばん上）。毎晩作った文があればそれ、なければ記録から作る */
+function rsBuddyLine(k){
+  const h=new Date().getHours(),slot=room.in?'room':k.todayOk?'done':h>=4&&h<11?'morning':h<17&&h>=11?'day':h>=17&&h<23?'evening':'night';
+  const L=window.TP&&TP.buddy&&TP.buddy[slot];
+  if(L&&L.length)return L[(+k.today.slice(8))%L.length];
+  if(slot==='room')return k.todayOk?'今日はもうクリア。'+k.n+'日連続、このままいこう':'入ったね。あと'+k.need+'分で今日もクリア';
+  if(slot==='done')return '今日は'+hmText(k.todayMin)+'。'+k.n+'日連続、いい流れだね';
+  if(slot==='night')return k.restLeft?'今日は休んでも大丈夫。おやすみは週に1日まで':'もう遅いから、あしたの30分に回そう';
+  return k.n?k.n+'日連続中。今日も30分だけ来よう':'まずは30分。今日を1日目にしよう';
+}
+function renderRsBud(){
+  const b=$('#rBud');if(!b)return;const k=rsCalc();
+  b.hidden=false;$('#rBudN').textContent=bn();$('#rBudT').textContent=rsBuddyLine(k);
+  if(!$('#rBudAv').firstChild)$('#rBudAv').innerHTML=charSVG(k.todayOk?'happy':'cheer');
+}
+
 function resetTab(p){if(p==='ask'){fromNote=false;goTab('q');stage('In');tenStage('In')}if(p==='more'||p==='test'){$('#scr').scrollTop=0}if(p==='todo'){todoDay=TODAY;renderTodo()}}
 
 /* 2) スマホの「戻る」：開いている画面（チャット・振り返り・印刷・解説）を閉じる。アプリごと閉じない */
@@ -2203,9 +2316,9 @@ function renderFs(){
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsNext">'+(fsBn.trim()?'「'+esc(fsBn.trim())+'」にする':'「シンク」のままにする')+'</button></div>';
     const i=$('#fsBnI');i.oninput=()=>{fsBn=[...i.value].slice(0,8).join('');$('#fsBnC').textContent=[...fsBn].length+' / 8';$('#fsNext').textContent=fsBn.trim()?'「'+fsBn.trim()+'」にする':'「シンク」のままにする'};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fsNext').click()}};
-    $('#fsNext').onclick=()=>{setBn(fsBn);fsStep=2;renderFs()};
+    $('#fsNext').onclick=()=>{setBn(fsBn);fsStep=(window.TP&&TP.real&&TP.member==='room'&&!TP.pen)?1:2;renderFs()};
   }else if(fsStep===1&&!fsPenOk){
-    B.innerHTML='<span class="fs-fig">'+charFull('think')+'</span><h2 class="fs-h">ランキングに出る<br>ペンネームを決めよう</h2><p class="fs-p">ほかの生徒に見えるのは、ペンネームと学年だけ。<br>本名は出ません。</p>'+
+    B.innerHTML='<span class="fs-fig">'+charFull('think')+'</span><h2 class="fs-h">'+(window.TP&&TP.member==='room'?'自習室で使う<br>ペンネームを決めよう':'ランキングに出る<br>ペンネームを決めよう')+'</h2><p class="fs-p">'+(window.TP&&TP.member==='room'?'「〇人が自習中」やランキングに出る名前です。<br>本名は出ません。':'ほかの生徒に見えるのは、ペンネームと学年だけ。<br>本名は出ません。')+'</p>'+
       '<input class="fs-in" id="fsPenI" maxlength="10" placeholder="例：よるのとら" autocomplete="off" enterkeyhint="next" aria-label="ペンネーム" value="'+esc(fsPen)+'"><div class="fs-meta"><span'+(fsErr?' class="fs-err"':'')+'>'+(fsErr||'一度決めると、自分では変えられません')+'</span><span id="fsPenC">'+[...fsPen].length+' / 10</span></div>'+
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsNext"'+(fsPen.trim()?'':' disabled')+'>次へ</button></div>';
     const i=$('#fsPenI');i.oninput=()=>{fsPen=[...i.value].slice(0,10).join('');fsErr='';$('#fsPenC').textContent=[...fsPen].length+' / 10';$('#fsNext').disabled=!fsPen.trim()};
@@ -2216,17 +2329,22 @@ function renderFs(){
       '<div class="fs-who"><b>'+esc(fsPen)+'</b><span>'+esc(typeof ME!=='undefined'?ME.g:'')+'</span></div><p class="fs-p">一度決めると、自分では変えられません。<br>ランキングでずっとこの名前になります。</p>'+
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsOk">これで決める</button><button class="qlink" type="button" id="fsBack">直す</button></div>';
     $('#fsBack').onclick=()=>{fsPenOk=false;renderFs();$('#fsPenI').focus()};
-    $('#fsOk').onclick=()=>{store.set('pen1',fsPen);if(typeof ME!=='undefined')ME.pen=fsPen;fsStep=2;renderFs()};
+    $('#fsOk').onclick=()=>{
+      const fin=()=>{store.set('pen1',fsPen);if(typeof ME!=='undefined')ME.pen=fsPen;fsStep=2;renderFs()};
+      if(!(window.TP&&TP.real&&TP.savePen))return fin();
+      $('#fsOk').disabled=true;$('#fsOk').textContent='保存しています…';
+      TP.savePen(fsPen).then(fin).catch(e=>{if(e.code==='already'){fsStep=2;renderFs();return}fsPenOk=false;fsErr=e.code==='taken'?'もう使われている名前です。ほかの名前にしてください':'保存できませんでした。もう一度押してください';renderFs()});
+    };
   }else{
     const pen=(typeof ME!=='undefined'&&ME.pen)||'';
-    B.innerHTML='<span class="fs-fig">'+charFull('cheer')+'</span><h2 class="fs-h">準備ができました</h2><p class="fs-p">'+esc(bn())+'が、今日のやることを<br>用意して待っています。</p>'+
+    B.innerHTML='<span class="fs-fig">'+charFull('cheer')+'</span><h2 class="fs-h">準備ができました</h2><p class="fs-p">'+esc(bn())+(window.TP&&TP.member==='room'?'が、自習室で待っています。<br>30分いると、今日はクリアです。':'が、今日のやることを<br>用意して待っています。')+'</p>'+
       '<div class="fs-sum"><div><span>相棒の名前</span><b>'+esc(bn())+'</b></div>'+(pen?'<div><span>ランキングの名前</span><b>'+esc(pen)+'</b></div>':'')+'</div>'+
       '<div class="fs-sp"></div><div class="fs-foot"><button class="btn" type="button" id="fsEnd">はじめる</button></div>';
     $('#fsEnd').onclick=()=>closeFs();
   }
 }
 function openFs(){fsStep=0;fsBn=store.get('buddy','')||'';fsPen='';fsPenOk=false;fsErr='';if(store.get('pen1',''))fsStep=0;renderFs();const o=$('#fs');o.hidden=false;$('#fsBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
-function closeFs(){store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
+function closeFs(){setTimeout(()=>{try{rsCheck()}catch(e){}},500);store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
 $('#fsSkip').onclick=()=>{fsStep=2;renderFs()};
 window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs()});
 applyBuddy();
@@ -2299,4 +2417,5 @@ function skClose(fromBack){const c=$('#stkC');if(c.hidden)return;c.classList.add
 $('#stkGo').onclick=()=>skClose(false);
 
 renderHist();renderStreak();
+if(window.TP&&TP.real&&TP.member==='room')roomOnly();
 };

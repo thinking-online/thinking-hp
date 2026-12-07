@@ -136,6 +136,21 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .leg i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px}
 .wkcell{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:0 6px;height:24px;border-radius:5px;font-size:12px;font-weight:700;font-family:var(--fn)}
 .wkcell.on{background:var(--accent-soft);color:var(--accent)}.wkcell.off{color:var(--muted)}
+/* 契約・入金 */
+.bk{display:flex;flex-direction:column;gap:10px}.bk textarea{min-height:88px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:10px 12px;resize:vertical;width:100%}
+.bk textarea:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}.bkb{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bkb .btn{white-space:nowrap}
+.t .sel{height:34px;border:0;border-radius:8px;box-shadow:0 0 0 1px var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:0 8px;max-width:200px}
+.t .why{display:block;font-size:11px;font-weight:700;color:var(--muted)}.t .why.ok{color:var(--good)}
+.t .sub{display:block;font-size:11px;color:var(--muted)}.t .payer{font-size:12px}
+.sbtn.ghost2{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink2)}
+.mstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mcell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;border-radius:9px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;font:inherit}
+.mcell small{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}.mcell span{font-size:13px;font-weight:800;white-space:nowrap}
+.mcell.now{box-shadow:inset 0 0 0 2px var(--accent)}.mcell.k-paid{background:var(--good-soft);color:var(--good)}.mcell.k-late{background:var(--crit-soft);color:var(--crit)}
+.mcell.k-due,.mcell.k-lumpq,.mcell.k-unset{background:var(--warn-soft);color:var(--warn)}
+.hint2{margin:8px 0 16px;font-size:12px;color:var(--muted)}
+.wrapbtn{white-space:normal;height:auto;min-height:40px;padding-block:8px;text-align:center;max-width:100%}
+.ifd summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;cursor:pointer;list-style:none}.ifd summary::-webkit-details-marker{display:none}.ifd summary h2{margin:0;white-space:nowrap}.ifd[open] summary{margin-bottom:14px}
 /* コーチの入口 */
 .coachgo{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}.coachgo .tx{flex:1 1 240px;display:flex;flex-direction:column;gap:4px;min-width:0}.coachgo .tx b{font-size:15px}.coachgo .tx small{font-size:13px;color:var(--ink2)}.coachgo .btn{white-space:nowrap;text-decoration:none}
 /* 今日のポータル：開いた人・まだの人 */
@@ -645,14 +660,257 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     $$('#v-tasks [data-f]').forEach(function (b) { b.onclick = function () { TK.f = b.dataset.f; vTasks(); bindRows(); }; });
   }
 
+  /* ---------- 契約・入金（塾長・先生だけ） ----------
+     月払いは「その月の分」を前の月の末日までに払う（12月分 → 11/30 まで）。
+     銀行の明細を貼ると、名義と金額から「だれの何月分か」を出す。合っていれば押すだけで入金済みになる */
+  var MN_FROM = '2026-11-01';  // ここから前の入金は、今までのシートで管理（記録がないので「—」にする）
+  var MN = { d: null, month: null, f: 'all', busy: false, msg: '' };
+  function mOf(ymd) { return ymd.slice(0, 7) + '-01'; }
+  function addM(m, n) { var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + '-' + String(mo + 1).padStart(2, '0') + '-01'; }
+  function mLabel(m) { return (+m.slice(5, 7)) + '月分'; }
+  function mDue(m) { return add(m, -1); }  // 期限：前の月の末日
+  function yen(n) { return n == null ? '—' : '¥' + Number(n).toLocaleString('ja-JP'); }
+  // 名義を比べやすくする：全角カナ・大きい字・空白なし・英字は大文字
+  function nkey(s) {
+    s = String(s || '').normalize('NFKC').replace(/[\s　・.,()（）]/g, '').toUpperCase();
+    s = s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+    return s.replace(/[ァィゥェォッャュョヮヵヶ]/g, function (c) { return 'アイウエオツヤユヨワカケ'['ァィゥェォッャュョヮヵヶ'.indexOf(c)]; }).replace(/^(フリコミ|振込)/, '');
+  }
+  var METHOD = { bank: '銀行振込', card: 'クレジットカード', other: 'そのほか' };
+  var CYCLE = { monthly: '月払い', lump: '一括払い', installment: '分割払い', free: '支払いなし', other: 'そのほか' };
+  function loadMoney() {
+    if (!D || !D.mgr) return Promise.resolve();
+    return rpc('admin_money', {}).then(function (d) {
+      var by = {}, pay = {}, alias = {};
+      (d.students || []).forEach(function (s) { by[s.id] = s; s.c = s.c || {}; });
+      (d.payments || []).forEach(function (r) { pay[r[0] + '|' + r[1]] = { status: r[2], amount: r[3], source: r[4], on: r[5], note: r[6] }; });
+      (d.deposits || []).forEach(function (x) { if (x.status === 'matched' && x.sid) alias[x.key] = x.sid; });
+      MN.d = { st: d.students || [], by: by, pay: pay, dep: d.deposits || [], alias: alias };
+      if (!MN.month) MN.month = mOf(TODAY);
+    });
+  }
+  // ある生徒の、ある月の状態
+  function mState(s, m) {
+    var c = s.c || {}, p = MN.d.pay[s.id + '|' + m];
+    var st = s.start || (s.enrolled ? jst(s.enrolled) : null);
+    if (st && mOf(st) > m) return { k: 'none' };
+    if (s.status === 'left' && s.left && mOf(jst(s.left)) < m) return { k: 'none' };
+    if (m < MN_FROM) return { k: 'none' };
+    if (p) return p.status === 'paid' ? { k: 'paid', p: p } : { k: 'skip', p: p };
+    if (c.cycle === 'free') return { k: 'free' };
+    if (c.cycle === 'lump') return c.paid_through ? (m <= c.paid_through ? { k: 'covered' } : { k: TODAY > mDue(m) ? 'late' : 'due' }) : { k: 'lumpq' };
+    if (c.cycle === 'monthly' || c.cycle === 'installment') return { k: TODAY > mDue(m) ? 'late' : 'due' };
+    return { k: 'unset' };
+  }
+  var MS = {
+    paid: ['g', '入金済み'], skip: ['n', '支払いなし'], free: ['n', '支払いなし'], covered: ['n', '一括で払い済み'],
+    late: ['c', '未入金'], due: ['w', 'まだ（期限前）'], lumpq: ['w', '一括・いつまでか未登録'], unset: ['w', '契約が未登録'], none: ['', '']
+  };
+  function mTag(s, m, short) {
+    var x = mState(s, m), t = MS[x.k]; if (!t[1]) return '<span class="cd">—</span>';
+    var lab = short ? ({ paid: '済', skip: 'なし', free: 'なし', covered: '一括', late: '未', due: 'まだ', lumpq: '一括?', unset: '?' })[x.k] : t[1];
+    if (x.k === 'due' && !short) lab = 'まだ（' + md(mDue(m)) + 'まで）';
+    return '<span class="tag ' + t[0] + '">' + esc(lab) + '</span>';
+  }
   function vMoney() {
-    var noPlan = D.st.filter(function (s) { return !s.plan; }).length, noStart = D.st.filter(function (s) { return !s.start; }).length;
-    var h = '<div class="kpis">' + kpi('プランが未登録', noPlan, '/ ' + D.st.length + '人', '契約の情報がまだ入っていません') + kpi('始めた日が未登録', noStart, '/ ' + D.st.length + '人', '入塾日・開始日') + kpi('今月の入金', '--', '', '入金のデータがまだつながっていません') + '</div>';
-    h += '<div class="card"><div class="ch"><h2>契約と入金は、これからつなぎます</h2></div><p style="margin:0 0 8px;color:var(--ink2)">ポータルのデータには、まだプラン・支払い方法・請求・入金の記録がありません。いま管理している場所（スプレッドシート・Stripe・UTAGE・振込の記録など）からつなげば、ここに次の形で出ます。</p>' +
-      '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>プラン</th><th>支払い方法</th><th>今月の請求</th><th>入金</th><th>次の請求日</th></tr></thead><tbody>' +
-      D.st.slice(0, 6).map(function (s) { return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td><span class="cd">未登録</span></td><td><span class="cd">未登録</span></td><td><span class="cd">—</span></td><td><span class="cd">—</span></td><td><span class="cd">—</span></td></tr>'; }).join('') +
-      '</tbody></table></div></div>';
+    if (!MN.d) { $('#v-money').innerHTML = '<div class="card"><div class="empty">契約と入金を読み込んでいます…</div></div>'; loadMoney().then(function () { if (VIEW === 'money') { vMoney(); bindRows(); } }).catch(function (e) { if (e.expired) return again(); $('#v-money').innerHTML = '<div class="card"><div class="empty">読み込めませんでした。「更新」を押してください</div></div>'; }); return; }
+    var m = MN.month, L = MN.d.st.filter(function (s) { return s.status === 'enrolled' || mState(s, m).k !== 'none'; });
+    var rows = L.map(function (s) { return { s: s, x: mState(s, m) }; }).filter(function (r) { return r.x.k !== 'none'; });
+    var due = rows.filter(function (r) { return ['paid', 'late', 'due'].indexOf(r.x.k) >= 0; });
+    var paid = due.filter(function (r) { return r.x.k === 'paid'; }), late = rows.filter(function (r) { return r.x.k === 'late'; });
+    var unset = rows.filter(function (r) { return r.x.k === 'unset' || r.x.k === 'lumpq'; });
+    var sum = function (a) { return a.reduce(function (n, r) { return n + ((r.x.p && r.x.p.amount) || r.s.c.amount || 0); }, 0); };
+    var newDep = MN.d.dep.filter(function (x) { return x.status === 'new'; });
+    var h = '<div class="ch" style="margin-bottom:14px"><div class="wk"><button type="button" id="mnP" aria-label="前の月"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span>' + mLabel(m) + '（期限 ' + md(mDue(m)) + '）</span><button type="button" id="mnN" aria-label="次の月"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><span class="sp"></span><span class="note">月払い・分割は、前の月の末日までに払う決まり</span></div>';
+    h += '<div class="kpis">' +
+      kpi(mLabel(m) + 'を払う人', due.length, '人', '月払い・分割・一括の期限切れ') +
+      kpi('入金済み', paid.length, '/ ' + due.length + '人', yen(sum(paid))) +
+      kpi('未入金（期限すぎ）', late.length, '人', late.length ? yen(sum(late)) + ' 分' : '全員そろっています', late.length ? '' : 'live') +
+      kpi('照合待ちの入金', newDep.length, '件', '銀行の明細から') +
+      kpi('契約が未登録', unset.length, '人', '一括の期限・支払方法など') + '</div>';
+    // 銀行の明細
+    h += '<div class="card" style="margin-bottom:16px"><div class="ch"><h2>銀行の入金明細</h2><span class="note">明細を貼り付けるか、CSV を選ぶと、名義と金額から「だれの何月分か」を出します</span></div>' +
+      '<div class="bk"><textarea id="bkTx" placeholder="例）2026/11/24　ﾔﾏﾀﾞ ﾀﾛｳ　58,080（銀行の明細や、今までのシートからそのまま貼れます）" aria-label="入金明細">' + esc(MN.paste || '') + '</textarea>' +
+      '<div class="bkb"><button type="button" class="btn" id="bkRead">読み取って入れる</button><label class="btn ghost" for="bkFile">CSV を選ぶ</label><input type="file" id="bkFile" accept=".csv,.txt,text/csv" hidden><span class="msg" id="bkMsg">' + esc(MN.msg || '') + '</span></div></div>';
+    if (newDep.length) {
+      h += '<div class="tw" style="margin-top:12px"><table class="t"><thead><tr><th>入金日</th><th>名義</th><th class="r">金額</th><th>だれの</th><th>何月分</th><th></th></tr></thead><tbody>' + newDep.map(function (x) {
+        var g = suggest(x), opts = '<option value="">選ぶ</option>' + MN.d.st.filter(function (s) { return s.status === 'enrolled' || s.id === g.sid; }).map(function (s) { return '<option value="' + s.id + '"' + (s.id === g.sid ? ' selected' : '') + '>' + esc(s.name + '（' + s.code + '）') + '</option>'; }).join('');
+        var ms = [-1, 0, 1, 2].map(function (k) { var mm = addM(mOf(x.on), k); return '<option value="' + mm + '"' + (mm === g.month ? ' selected' : '') + '>' + mLabel(mm) + '</option>'; }).join('');
+        return '<tr data-dep="' + x.id + '"><td class="num">' + md(x.on) + '</td><td><b>' + esc(x.name) + '</b>' + (g.why ? '<small class="why ' + (g.score >= 70 ? 'ok' : '') + '">' + esc(g.why) + '</small>' : '') + '</td><td class="r num">' + yen(x.amount) + '</td>' +
+          '<td><select class="sel" data-k="sid" aria-label="だれの入金か">' + opts + '</select></td><td><select class="sel" data-k="m" aria-label="何月分か">' + ms + '</select></td>' +
+          '<td class="r"><button type="button" class="sbtn" data-act="ok">入金にする</button> <button type="button" class="sbtn ghost2" data-act="ign">関係ない</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+      var strong = newDep.filter(function (x) { return suggest(x).score >= 70; }).length;
+      if (strong) h += '<div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button type="button" class="btn wrapbtn" id="bkAll">名義が合った ' + strong + '件を、まとめて入金にする</button><span class="note">名義と金額がそろった物だけ。ほかは1件ずつ選んでください</span></div>';
+    }
+    h += '</div>';
+    // 生徒ごと
+    var F = { all: ['全員', rows], late: ['未入金', late], paid: ['入金済み', paid], bank: ['銀行振込', rows.filter(function (r) { return r.s.c.method === 'bank'; })], card: ['カード', rows.filter(function (r) { return r.s.c.method === 'card'; })], unset: ['契約が未登録', unset] };
+    var show = (F[MN.f] || F.all)[1].slice().sort(function (a, b) { var o = { late: 0, due: 1, unset: 2, lumpq: 3, paid: 4, skip: 5, free: 6, covered: 7 }; return (o[a.x.k] - o[b.x.k]) || (a.s.code < b.s.code ? -1 : 1); });
+    h += '<div class="card"><div class="ch"><div class="chips">' + Object.keys(F).map(function (k) { return '<button type="button" class="chip' + (MN.f === k ? ' on' : '') + '" data-mf="' + k + '">' + F[k][0] + '<em>' + F[k][1].length + '</em></button>'; }).join('') + '</div><span class="sp"></span><span class="note">行を押すと、契約を直せます</span></div>' +
+      '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>支払い</th><th class="r">1回の金額</th><th>名義</th><th class="c">' + mLabel(addM(m, -1)) + '</th><th class="c">' + mLabel(m) + '</th><th class="c">' + mLabel(addM(m, 1)) + '</th><th>メモ</th></tr></thead><tbody>' +
+      show.map(function (r) {
+        var s = r.s, c = s.c;
+        return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td>' + (c.method ? esc(METHOD[c.method]) : '<span class="cd">未登録</span>') + '<small class="sub">' + esc(c.cycle ? CYCLE[c.cycle] + (c.cycle === 'lump' && c.paid_through ? '・' + (+c.paid_through.slice(5, 7)) + '月分まで' : '') : '') + '</small></td>' +
+          '<td class="r num">' + (c.amount ? yen(c.amount) : '<span class="cd">—</span>') + '</td><td><span class="payer">' + (c.payer ? esc(c.payer) : '<span class="cd">未登録</span>') + '</span></td>' +
+          '<td class="c">' + mTag(s, addM(m, -1), true) + '</td><td class="c">' + mTag(s, m) + '</td><td class="c">' + mTag(s, addM(m, 1), true) + '</td><td><div class="memo">' + esc(c.memo || c.amount_note || '') + '</div></td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    h += '<p class="note" style="margin-top:12px">カードの自動決済（Stripe）は、まだつながっていません。つなぐと、毎月の決済ができたかが自動で「入金済み」になります。</p>';
     $('#v-money').innerHTML = h;
+    $('#mnP').onclick = function () { MN.month = addM(MN.month, -1); vMoney(); bindRows(); };
+    $('#mnN').onclick = function () { MN.month = addM(MN.month, 1); vMoney(); bindRows(); };
+    $$('#v-money [data-mf]').forEach(function (b) { b.onclick = function () { MN.f = b.dataset.mf; vMoney(); bindRows(); }; });
+    $('#bkTx').oninput = function () { MN.paste = this.value; };
+    $('#bkRead').onclick = function () { bankAdd($('#bkTx').value); };
+    $('#bkFile').onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      f.arrayBuffer().then(function (buf) {
+        var t = new TextDecoder('utf-8').decode(buf);
+        if (t.indexOf('�') >= 0) { try { t = new TextDecoder('shift_jis').decode(buf); } catch (e) {} }
+        bankAdd(t);
+      });
+    };
+    $$('#v-money tr[data-dep]').forEach(function (tr) {
+      tr.querySelectorAll('[data-act]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var sid = tr.querySelector('[data-k="sid"]').value, mm = tr.querySelector('[data-k="m"]').value;
+          if (b.dataset.act === 'ok' && !sid) { MN.msg = 'だれの入金かを選んでください'; $('#bkMsg').textContent = MN.msg; $('#bkMsg').className = 'msg ng'; return; }
+          b.disabled = true;
+          rpc('admin_bank_assign', { p_id: tr.dataset.dep, p_student: b.dataset.act === 'ok' ? sid : null, p_month: b.dataset.act === 'ok' ? mm : null })
+            .then(function () { MN.msg = b.dataset.act === 'ok' ? '入金にしました' : '関係ない入金にしました'; return loadMoney(); }).then(function () { vMoney(); bindRows(); })
+            .catch(function (er) { if (er.expired) return again(); b.disabled = false; $('#bkMsg').textContent = '保存できませんでした'; $('#bkMsg').className = 'msg ng'; });
+        };
+      });
+    });
+    var all = $('#bkAll');
+    if (all) all.onclick = function () {
+      all.disabled = true; all.textContent = '入れています…';
+      var jobs = MN.d.dep.filter(function (x) { return x.status === 'new'; }).map(function (x) { return { x: x, g: suggest(x) }; }).filter(function (j) { return j.g.score >= 70; });
+      jobs.reduce(function (p, j) { return p.then(function () { return rpc('admin_bank_assign', { p_id: j.x.id, p_student: j.g.sid, p_month: j.g.month }); }); }, Promise.resolve())
+        .then(function () { MN.msg = jobs.length + '件を入金にしました'; return loadMoney(); }).then(function () { vMoney(); bindRows(); })
+        .catch(function (er) { if (er.expired) return again(); MN.msg = 'とちゅうで止まりました。もう一度押してください'; loadMoney().then(function () { vMoney(); bindRows(); }); });
+    };
+  }
+  // 明細の1行を読む（銀行の CSV・シートからの貼り付け）。入金だけ（出金・合計の行は読まない）
+  function parseBank(text) {
+    var out = [];
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) return;
+      var cells = line.indexOf('\t') >= 0 ? line.split('\t') : csvCells(line);
+      if (cells.length < 2) cells = line.split(/\s{2,}|　+/);
+      cells = cells.map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+      var dm = null, di = -1;
+      cells.some(function (c, i) { var m = /^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/.exec(c); if (m) { dm = m; di = i; return true; } return false; });
+      if (!dm) { var m2 = /(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/.exec(line); if (!m2) return; dm = m2; }
+      var on = dm[1] + '-' + String(dm[2]).padStart(2, '0') + '-' + String(dm[3]).padStart(2, '0');
+      var amt = null, name = '';
+      cells.forEach(function (c, i) {
+        if (i === di) return;
+        var v = c.replace(/[¥￥円\s]/g, '');
+        if (amt == null && /^\d{1,3}(,\d{3})+$|^\d{3,}$/.test(v) && +v.replace(/,/g, '') >= 100) { amt = +v.replace(/,/g, ''); return; }
+        if (!name && /[^\d,.\-\/:TRUEFALStrueals\s]/.test(c) && !/^(TRUE|FALSE)$/i.test(c)) name = c.replace(/^(振込|ﾌﾘｺﾐ|フリコミ)\s*/, '');
+      });
+      if (amt && name) out.push({ on: on, name: name, key: nkey(name), amount: amt });
+    });
+    return out;
+  }
+  function csvCells(line) { var out = [], cur = '', q = false; for (var i = 0; i < line.length; i++) { var ch = line[i]; if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }
+  function bankAdd(text) {
+    var rows = parseBank(text), msg = $('#bkMsg');
+    if (!rows.length) { MN.msg = '入金の行が見つかりませんでした（日付・名義・金額が1行に入っているか見てください）'; msg.textContent = MN.msg; msg.className = 'msg ng'; return; }
+    msg.className = 'msg'; msg.textContent = rows.length + '件を入れています…';
+    rpc('admin_bank_add', { p_rows: rows }).then(function (r) {
+      MN.paste = ''; MN.msg = rows.length + '件を読み取りました（新しく入ったのは ' + (r && r.added != null ? r.added : '?') + '件。前に入れた物は、もう一度は入りません）';
+      return loadMoney();
+    }).then(function () { vMoney(); bindRows(); }).catch(function (e) { if (e.expired) return again(); msg.className = 'msg ng'; msg.textContent = '入れられませんでした。もう一度押してください'; });
+  }
+  // だれの何月分か：前に同じ名義で入った人 → 契約の名義 → 名字＋金額。月は、まだ払っていない月から
+  function suggest(x) {
+    var best = { sid: null, score: 0, why: '' };
+    var cand = function (s, score, why) { if (score > best.score) best = { sid: s.id, score: score, why: why }; };
+    if (MN.d.alias[x.key] && MN.d.by[MN.d.alias[x.key]]) cand(MN.d.by[MN.d.alias[x.key]], 100, '前にも同じ名義で入金');
+    MN.d.st.forEach(function (s) {
+      var c = s.c || {}, pk = c.payer_key || '', amtOk = c.amount && c.amount === x.amount;
+      if (pk && pk === x.key) cand(s, 95, '契約の名義と同じ');
+      var pre = 0; while (pk && pre < Math.min(pk.length, x.key.length) && pk[pre] === x.key[pre]) pre++;
+      if (pre >= 3 && amtOk) cand(s, 80, '名字と金額が同じ');
+      else if (pre >= 3) cand(s, 45, '名字が同じ（金額は違う）');
+      var kk = nkey(s.kana || ''); var pre2 = 0; while (kk && pre2 < Math.min(kk.length, x.key.length) && kk[pre2] === x.key[pre2]) pre2++;
+      if (pre2 >= 4) cand(s, amtOk ? 75 : 40, '生徒の名前と同じ' + (amtOk ? '・金額も同じ' : ''));
+    });
+    var s = best.sid && MN.d.by[best.sid], base = mOf(x.on), day = +x.on.slice(8, 10);
+    var order = day >= 15 ? [1, 0, 2, -1] : [0, 1, -1, 2];
+    best.month = addM(base, day >= 15 ? 1 : 0);
+    if (s) order.some(function (k) { var mm = addM(base, k), st = mState(s, mm).k; if (st === 'late' || st === 'due' || st === 'lumpq' || st === 'unset') { best.month = mm; return true; } return false; });
+    return best;
+  }
+  // 生徒の詳細に出す：契約（直せる）と、月ごとの入金
+  function contractBox(s0) {
+    var box = $('#ctBox'); if (!box) return;
+    var s = MN.d && MN.d.by[s0.id]; if (!s) { box.innerHTML = '<div class="empty">契約の情報がありません</div>'; return; }
+    var c = s.c || {}, opt = function (o, v) { return '<option value="">未登録</option>' + Object.keys(o).map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + o[k] + '</option>'; }).join(''); };
+    var m0 = mOf(TODAY), months = []; for (var i = -6; i <= 5; i++) months.push(addM(m0, i));
+    box.innerHTML = '<div class="mstrip" role="group" aria-label="月ごとの入金">' + months.map(function (m) {
+      var x = mState(s, m); return '<button type="button" class="mcell k-' + x.k + (m === m0 ? ' now' : '') + '" data-m="' + m + '"><small>' + (+m.slice(5, 7)) + '月分</small>' + (MS[x.k][1] ? '<span>' + ({ paid: '済', skip: 'なし', free: 'なし', covered: '一括', late: '未', due: 'まだ', lumpq: '一括?', unset: '?' })[x.k] + '</span>' : '<span>—</span>') + '</button>';
+    }).join('') + '</div><p class="hint2">月を押すと「入金済み」→「支払いなし」→「もどす」の順に変わります</p>' +
+      '<form class="fm" id="ctF" novalidate>' +
+      '<label for="ctPlan">プラン</label><input id="ctPlan" value="' + esc(c.plan || '') + '" placeholder="フルパック・3科目パックなど">' +
+      '<label for="ctSub">契約科目</label><input id="ctSub" value="' + esc(c.subjects || '') + '">' +
+      '<label for="ctMeth">支払方法</label><select id="ctMeth">' + opt(METHOD, c.method) + '</select>' +
+      '<label for="ctCyc">支払回数</label><select id="ctCyc">' + opt(CYCLE, c.cycle) + '</select>' +
+      '<label for="ctAmt">1回の金額<small>月払い・分割の時</small></label><input id="ctAmt" inputmode="numeric" value="' + esc(c.amount == null ? '' : c.amount) + '" placeholder="例）58080">' +
+      '<label for="ctAn">金額の補足</label><input id="ctAn" value="' + esc(c.amount_note || '') + '" placeholder="Lab＋Boost など">' +
+      '<label for="ctPt">いつまで払い済み<small>一括の時</small></label><input id="ctPt" type="month" value="' + esc(c.paid_through ? c.paid_through.slice(0, 7) : '') + '">' +
+      '<label for="ctIn">分割の回数</label><input id="ctIn" inputmode="numeric" value="' + esc(c.installments == null ? '' : c.installments) + '">' +
+      '<label for="ctPay">振込・カードの名義</label><input id="ctPay" value="' + esc(c.payer || '') + '" placeholder="例）ﾔﾏﾀﾞ ﾀﾛｳ"><span class="hint">銀行の明細と同じ書き方だと、入金が自動でこの人に結びつきます</span>' +
+      '<label for="ctLs">Lステップの番号</label><input id="ctLs" inputmode="numeric" value="' + esc(c.lstep_id || '') + '">' +
+      '<label for="ctMemo">メモ</label><textarea id="ctMemo" maxlength="2000">' + esc(c.memo || '') + '</textarea></form>' +
+      '<div style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" id="ctSave">契約を保存</button><span class="msg" id="ctMsg"></span>' +
+      (c.lstep_id ? '<a class="btn ghost" target="_blank" rel="noopener" href="https://manager.linestep.net/line/visual?show=detail&member=' + encodeURIComponent(c.lstep_id) + '">Lステップのトークを開く</a>' : '') + '</div>';
+    var msg = $('#ctMsg');
+    $('#ctSave').onclick = function () {
+      var amt = $('#ctAmt').value.replace(/[^\d]/g, ''), ins = $('#ctIn').value.replace(/[^\d]/g, ''), pt = $('#ctPt').value;
+      var body = { plan: $('#ctPlan').value, subjects: $('#ctSub').value, method: $('#ctMeth').value, cycle: $('#ctCyc').value, amount: amt, amount_note: $('#ctAn').value,
+        paid_through: pt ? pt + '-01' : '', installments: ins, payer: $('#ctPay').value, payer_key: nkey($('#ctPay').value), lstep_id: $('#ctLs').value, memo: $('#ctMemo').value };
+      msg.className = 'msg'; msg.textContent = '保存しています…';
+      rpc('admin_set_contract', { p_student: s.id, p: body }).then(function (r) { s.c = r || s.c; msg.className = 'msg ok'; msg.textContent = '保存しました'; contractBox(s0); $('#ctMsg').className = 'msg ok'; $('#ctMsg').textContent = '保存しました'; if (VIEW === 'money') { vMoney(); bindRows(); } })
+        .catch(function (e) { if (e.expired) return again(); msg.className = 'msg ng'; msg.textContent = '保存できませんでした。もう一度押してください'; });
+    };
+    $$('#ctBox .mcell').forEach(function (b) {
+      b.onclick = function () {
+        var m = b.dataset.m, cur = MN.d.pay[s.id + '|' + m], next = !cur ? 'paid' : cur.status === 'paid' ? 'skip' : null;
+        b.disabled = true;
+        rpc('admin_set_payment', { p_student: s.id, p_month: m, p_status: next, p_amount: next === 'paid' ? (s.c.amount || null) : null, p_note: null, p_source: 'manual', p_paid_on: null })
+          .then(function () { if (next) MN.d.pay[s.id + '|' + m] = { status: next, amount: next === 'paid' ? s.c.amount : null, source: 'manual' }; else delete MN.d.pay[s.id + '|' + m]; contractBox(s0); if (VIEW === 'money') { vMoney(); bindRows(); } })
+          .catch(function (e) { if (e.expired) return again(); b.disabled = false; });
+      };
+    });
+  }
+  // 生徒の情報を直す（塾長・先生だけ）
+  function infoForm(s) {
+    var G = ['中1', '中2', '中3', '高1', '高2', '高3', '既卒', 'その他'];
+    return '<form class="fm" id="ifF" novalidate>' +
+      '<label for="ifName">名前</label><input id="ifName" value="' + esc(s.name || '') + '" autocomplete="off">' +
+      '<label for="ifKana">ふりがな</label><input id="ifKana" value="' + esc(s.kana || '') + '" autocomplete="off">' +
+      '<label for="ifGrade">学年</label><select id="ifGrade">' + G.concat(G.indexOf(s.grade) < 0 && s.grade ? [s.grade] : []).map(function (g) { return '<option' + (g === s.grade ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
+      '<label for="ifTrack">文理</label><select id="ifTrack">' + ['', '文系', '理系', '未定'].map(function (g) { return '<option value="' + g + '"' + (g === (s.track || '') ? ' selected' : '') + '>' + (g || '未登録') + '</option>'; }).join('') + '</select>' +
+      '<label for="ifCourse">日割りのコース</label><input id="ifCourse" value="' + esc(s.course || '') + '" placeholder="例）既存(文系)"><span class="hint">やることを作る日割り。変えると、明日からのやることが変わります</span>' +
+      '<label for="ifStart">始めた日</label><input id="ifStart" type="date" value="' + esc(s.start || '') + '">' +
+      '<label for="ifEnd">終わる日</label><input id="ifEnd" type="date" value="' + esc(s.end || '') + '">' +
+      '<label for="ifStatus">在籍</label><select id="ifStatus"><option value="enrolled"' + (s.status !== 'left' ? ' selected' : '') + '>在籍中</option><option value="left"' + (s.status === 'left' ? ' selected' : '') + '>退塾（ポータルと自習室に入れなくなる）</option></select>' +
+      '</form><div style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn" id="ifSave">情報を保存</button><span class="msg" id="ifMsg"></span></div>';
+  }
+  function bindInfo(s) {
+    var b = $('#ifSave'); if (!b) return; var msg = $('#ifMsg');
+    b.onclick = function () {
+      var st = $('#ifStatus').value;
+      if (st === 'left' && s.status !== 'left' && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと、退塾にします'; return; }
+      msg.className = 'msg'; msg.textContent = '保存しています…';
+      rpc('admin_set_student', { p_student: s.id, p: { name: $('#ifName').value, kana: $('#ifKana').value, grade: $('#ifGrade').value, track: $('#ifTrack').value, course: $('#ifCourse').value, start: $('#ifStart').value, end: $('#ifEnd').value, status: st } })
+        .then(function () { msg.className = 'msg ok'; msg.textContent = '保存しました'; MN.d = null; return fetchData(); })
+        .catch(function (e) { if (e.expired) return again(); msg.className = 'msg ng'; msg.textContent = /name/.test(e.message) ? '名前を入れてください' : '保存できませんでした。もう一度押してください'; });
+    };
   }
 
   /* ---------- 生徒の詳細 ---------- */
@@ -664,6 +922,8 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     var h = '<div class="dwh"><span class="who"><b>' + esc(s.name) + '</b><small>' + esc([s.code, s.kana, s.grade, s.pen ? 'ペンネーム ' + s.pen : ''].filter(Boolean).join('・')) + '</small></span><button type="button" class="x" id="dwX" aria-label="閉じる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dwb">';
     h += '<div class="card"><div class="ch"><h2>受講科目</h2><span class="note">やることリストと小テストの入力に出る科目</span></div><div class="subj" id="subjBox">' + SUBJ.map(function (k) { var on = s.subjects ? s.subjects.indexOf(k) >= 0 : false; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(k) + '"' + (on ? ' checked' : '') + '>' + esc(k) + '</label>'; }).join('') + '</div>' +
       '<div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="subjSave" disabled>受講科目を保存</button><span class="msg" id="subjMsg">' + (s.subjects ? s.subjects.length + '科目' : '未設定（いまは全科目が出ています）') + '</span></div></div>';
+    if (canEdit()) h += '<div class="card"><div class="ch"><h2>契約と入金</h2><span class="note">支払方法・金額・名義と、月ごとの入金</span></div><div id="ctBox"><div class="empty">読み込んでいます…</div></div></div>' +
+      '<details class="card ifd"><summary><h2>生徒の情報を直す</h2><span class="note">名前・学年・コース・在籍など</span></summary>' + infoForm(s) + '</details>';
     h += '<div class="card"><div class="ch"><h2>' + (D.mgr ? '契約' : '登録') + '</h2></div><dl class="kv">' +
       [['生徒番号', s.code], ['学年', s.grade], ['コース', s.course], ['始めた日', s.start ? s.start.replace(/-/g, '/') : ''], ['入塾した日', s.enrolled ? jst(s.enrolled).replace(/-/g, '/') : '']].concat(D.mgr ? [['プラン', s.plan], ['支払い方法', s.pay]] : []).concat([ ['LINE', s.line ? '連携済み' : '未連携'], ['志望校', t.map(function (x) { return x.u + (x.f ? ' ' + x.f : '') + (x.d ? '（' + md(x.d) + '）' : ''); }).join(' / ')]])
         .map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : '<span class="none">未登録</span>') + '</dd>'; }).join('') + '</dl>' +
@@ -679,6 +939,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '</div>';
     $('#dwp').innerHTML = h; $('#dw').hidden = false; $('#dwX').focus();
     $('#dwX').onclick = closeStudent;
+    if (canEdit()) { bindInfo(s); (MN.d ? Promise.resolve() : loadMoney()).then(function () { contractBox(s); }).catch(function (e) { if (e.expired) return again(); var b = $('#ctBox'); if (b) b.innerHTML = '<div class="empty">読み込めませんでした</div>'; }); }
     var box = $('#subjBox'), btn = $('#subjSave'), msg = $('#subjMsg');
     var cur = function () { return $$('input', box).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); };
     $$('input', box).forEach(function (i) { i.onchange = function () { i.parentNode.classList.toggle('on', i.checked); btn.disabled = !cur().length; msg.className = 'msg'; msg.textContent = cur().length + '科目（まだ保存していません）'; }; });
@@ -730,7 +991,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   $$('.side [data-v]').forEach(function (b) { b.onclick = function () { go(b.dataset.v); }; });
   $('#wkP').onclick = function () { MON = add(MON, -7); fetchData(); };
   $('#wkN').onclick = function () { if (add(MON, 7) <= TODAY) { MON = add(MON, 7); fetchData(); } };
-  $('#reload').onclick = function () { TODAY = jst(); fetchData(); };
+  $('#reload').onclick = function () { TODAY = jst(); MN.d = null; fetchData(); };
   // 開いたままでも、5分ごとに新しくする（画面が見えている時だけ）
   setInterval(function () { if (!document.hidden && D && Date.now() - loadedAt > 5 * 60e3) { TODAY = jst(); fetchData(); } }, 30e3);
   var h0 = (location.hash || '').slice(1); if (TITLE[h0]) VIEW = h0;

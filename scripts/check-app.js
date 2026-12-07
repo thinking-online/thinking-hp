@@ -522,6 +522,12 @@ async function looksAll(pg, root, body) {
     // ポータルを開いた記録（今日は5人、1人は3回）
     AD.seen_since = '2026-12-07'; AD.seen = [1, 2, 5, 7, 50].map((i, k) => [id(i), '2026-12-07', '2026-12-06T' + (21 + k % 3) + ':1' + k + ':00Z', '2026-12-07T04:00:00Z', k === 1 ? 3 : 1]);
     AD.students.forEach(x => { const v = AD.seen.find(r => r[0] === x.id); x.last_seen = v ? v[3] : null; });
+    // 契約・入金（塾長・先生だけ）
+    const MST = AD.students.filter(x => x.status === 'enrolled' && x.member !== 'room');
+    const MONEY = { now: '2026-12-07T05:00:00Z', students: MST.map((x, i) => ({ id: x.id, code: x.code, name: x.name, kana: 'みほん' + i, grade: x.grade, track: '文系', status: 'enrolled', member: x.member, start: '2026-04-01', end: null, enrolled: '2026-04-01T00:00:00Z', left: null, course: '既存(文系)', beta: false,
+      c: i === 0 ? {} : i === 1 ? { method: 'bank', cycle: 'lump', amount: 680000, paid_through: '2027-02-01', payer: 'ﾐﾎﾝ ｲﾁﾛｳ', payer_key: 'ミホンイチロウ' } : { method: i % 3 ? 'bank' : 'card', cycle: 'monthly', amount: 58080 + i * 1000, payer: 'ﾐﾎﾝ ' + 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄ'[i % 20] + 'ﾛｳ', payer_key: 'ミホン' + 'アイウエオカキクケコサシスセソタチツテト'[i % 20] + 'ロウ', memo: i === 2 ? 'Lab＋Boost 平日夜のプラン。兄弟割あり。長いメモでも表からはみ出さないか確かめる' : null } })),
+      payments: MST.slice(2, 8).map(x => [x.id, '2026-12-01', 'paid', 58080, 'bank', '2026-11-25', null]), deposits: [{ id: 'd1', on: '2026-11-26', name: 'ﾐﾎﾝ ｳﾛｳ', key: 'ミホンウロウ', amount: 61080, sid: null, month: null, status: 'new' }, { id: 'd2', on: '2026-11-27', name: 'ﾅｿﾞﾉ ﾋﾄ', key: 'ナゾノヒト', amount: 1200, sid: null, month: null, status: 'new' }] };
+    const MCALL = [];
     const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
     q.on('pageerror', e => errs.push('管理画面：' + e.message));
     await q.clock.setFixedTime(new Date('2026-12-07T14:00:00+09:00'));
@@ -532,7 +538,7 @@ async function looksAll(pg, root, body) {
     });
     await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T15:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', name: '見本 先生' } } }));
-    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } if (u.includes('/rpc/my_coach_link')) return r.fulfill({ json: 'https://us06web.zoom.us/w/123?tk=abc' }); r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
+    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } if (u.includes('/rpc/admin_money')) return r.fulfill({ json: MONEY }); { const mm = /\/rpc\/(admin_bank_add|admin_bank_assign|admin_set_contract|admin_set_payment|admin_set_student)/.exec(u); if (mm) { const bd = JSON.parse(r.request().postData() || '{}'); MCALL.push([mm[1], bd]); if (mm[1] === 'admin_bank_assign') { const d = MONEY.deposits.find(x => x.id === bd.p_id); d.status = bd.p_student ? 'matched' : 'ignored'; d.sid = bd.p_student; if (bd.p_student) MONEY.payments.push([bd.p_student, bd.p_month, 'paid', d.amount, 'bank', d.on, null]); } return r.fulfill({ json: mm[1] === 'admin_bank_add' ? { added: bd.p_rows.length } : mm[1] === 'admin_set_contract' ? bd.p : {} }); } } if (u.includes('/rpc/my_coach_link')) return r.fulfill({ json: 'https://us06web.zoom.us/w/123?tk=abc' }); r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/admin/'); await q.waitForTimeout(800);
     const t0 = await q.evaluate(() => document.body.innerText);
@@ -545,6 +551,40 @@ async function looksAll(pg, root, body) {
       for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 ' + v + '（' + vw + 'px）：' + m); }
       await q.setViewportSize({ width: 1440, height: 900 });
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png'), fullPage: true });
+    }
+    // 契約・入金：KPI・銀行明細の照合・まとめて入金
+    { await q.evaluate(() => { location.hash = 'money'; }); await q.waitForTimeout(300);
+      const tm = await q.evaluate(() => document.querySelector('#v-money').innerText);
+      if (!tm.includes('12月分を払う人') || !tm.includes('入金済み') || !tm.includes('契約が未登録') || !tm.includes('ﾐﾎﾝ ｳﾛｳ')) bad.push('管理画面：契約・入金の画面が違う ' + tm.slice(0, 200).replace(/\n/g, ' '));
+      if (!tm.includes('名字と金額が同じ') && !tm.includes('契約の名義と同じ')) bad.push('管理画面：入金の名義から生徒を出せていない');
+      await q.fill('#bkTx', '2026/11/28\tﾌﾘｺﾐ ﾐﾎﾝ ｴﾛｳ\t62,080\n合計\t\t62,080'); await q.click('#bkRead'); await q.waitForTimeout(300);
+      const add = MCALL.find(x => x[0] === 'admin_bank_add');
+      if (!add || add[1].p_rows.length !== 1 || add[1].p_rows[0].amount !== 62080 || add[1].p_rows[0].key !== 'ミホンエロウ' || add[1].p_rows[0].on !== '2026-11-28') bad.push('管理画面：銀行の明細の読み取りが違う ' + JSON.stringify(add && add[1]));
+      await q.click('#bkAll'); await q.waitForTimeout(400);
+      const as = MCALL.filter(x => x[0] === 'admin_bank_assign');
+      if (as.length !== 1 || as[0][1].p_id !== 'd1' || !['2026-11-01', '2026-12-01', '2027-01-01'].includes(as[0][1].p_month)) bad.push('管理画面：まとめて入金が違う ' + JSON.stringify(as));
+      for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 入金のあと（' + vw + 'px）：' + m); }
+      await q.setViewportSize({ width: 1440, height: 900 });
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-money2.png'), fullPage: true });
+      // 生徒の詳細：契約を直す・月の入金を押す・情報を直す
+      await q.click('#v-money tr[data-sid="' + MST[3].id + '"]'); await q.waitForTimeout(400);
+      if (!(await q.$('#ctSave'))) bad.push('管理画面：生徒の詳細に契約の欄がない');
+      else {
+        await q.fill('#ctAmt', '¥60,000'); await q.fill('#ctPay', 'みほん　たろう'); await q.click('#ctSave'); await q.waitForTimeout(300);
+        const sc = MCALL.find(x => x[0] === 'admin_set_contract');
+        if (!sc || sc[1].p.amount !== '60000' || sc[1].p.payer_key !== 'ミホンタロウ') bad.push('管理画面：契約の保存が違う ' + JSON.stringify(sc && sc[1]));
+        await q.click('#ctBox .mcell[data-m="2027-01-01"]'); await q.waitForTimeout(300);
+        const sp = MCALL.find(x => x[0] === 'admin_set_payment');
+        if (!sp || sp[1].p_status !== 'paid' || sp[1].p_month !== '2027-01-01') bad.push('管理画面：月の入金の切りかえが違う ' + JSON.stringify(sp && sp[1]));
+        await q.click('.ifd summary'); await q.waitForTimeout(150); await q.evaluate(() => { document.querySelector('#dwp').scrollTop = 0; });
+        for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 契約の詳細（' + vw + 'px）：' + m); }
+        await q.setViewportSize({ width: 1440, height: 900 });
+        if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-ct.png') });
+        await q.fill('#ifGrade', '').catch(() => {}); await q.selectOption('#ifGrade', '高3'); await q.click('#ifSave'); await q.waitForTimeout(300);
+        const ss = MCALL.find(x => x[0] === 'admin_set_student');
+        if (!ss || ss[1].p.grade !== '高3') bad.push('管理画面：生徒の情報の保存が違う ' + JSON.stringify(ss && ss[1]));
+      }
+      await q.click('#dwX').catch(() => {}); await q.waitForTimeout(150);
     }
     // 表を横に動かしても、1列目（生徒の名前）は左に残る
     for (const v of ['students', 'quiz', 'tasks']) {

@@ -404,9 +404,12 @@ function autoRefreshCatalog() {
     var fresh = buildCatalog_('');
     var dg = catalogDigest_(fresh);
     var before = props.getProperty('catalogDigest');
-    if (before === dg) return;
+    // 今配っている一覧（今の版のキャッシュ）があれば、それと見比べる。
+    // 手で直して onSheetEdit が版を上げ、もう新しい一覧が配られている時に、二重に版を上げないため。
+    var now = getChunked_(CacheService.getScriptCache(), 'cat:' + CATALOG_FORMAT + ':' + catalogVer_());
+    var ref = now ? catalogDigest_(JSON.parse(now)) : before;
     props.setProperty('catalogDigest', dg);
-    if (!before) return;   // 初回は指紋を覚えるだけ
+    if (!ref || ref === dg) return;   // 初回、または配っている中身と同じ
     var v = bumpCatalogVer_();
     fresh.v = v;
     putChunked_(CacheService.getScriptCache(), 'cat:' + CATALOG_FORMAT + ':' + v, JSON.stringify(fresh), 21600);

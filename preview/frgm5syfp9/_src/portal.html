@@ -2926,9 +2926,9 @@ function renderRoom(){
   const rt=$('#roomTodo');rt.hidden=!room.in||!open;rt.innerHTML='今日の残り <b class="num">'+open+'</b> 個 ・ ホームで1つずつ進める <svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
   clearInterval(roomTimer);
   if(room.in){
-    $('#roomState').textContent='入室中';$('#qcRoom').textContent='入室中';$('#qcRoomS').textContent='Zoomで自習中';
+    $('#roomState').textContent=room.base?'入室中・今日の合計':'入室中';$('#qcRoom').textContent='入室中';$('#qcRoomS').textContent='Zoomで自習中';
     const since=new Date(room.since);$('#roomFrom').textContent=since.getHours()+':'+String(since.getMinutes()).padStart(2,'0')+' 入室';$('#roomProg').hidden=false;
-    const tick=()=>{const t=Date.now(),sec=Math.floor((t-room.since)/1000);
+    const tick=()=>{const t=Date.now(),sec=Math.floor((t-room.since)/1000)+(room.base||0)*60;
       $('#roomClock').textContent=Math.floor(sec/3600)+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
       const span=Math.max(1,rec-room.since),p=Math.min(1,(t-room.since)/span),left=Math.ceil((rec-t)/60000);
       $('#roomBar').style.width=(p*100)+'%';

@@ -427,23 +427,10 @@
     var laterSent = new Set(TP.later);
     TP.setLater = function (list) { list.forEach(function (key) { if (!laterSent.has(key) && TP.ids[key]) { laterSent.add(key); api({ op: 'later', id: TP.ids[key] }).catch(writeFail); } }); };
 
-    // 自習室：日ごとの時間（入ったままの回は今まで）
-    var by = {}, now = Date.now(), open = null, closedToday = 0;
-    sessions.forEach(function (s) {
-      var a = +new Date(s.joined_at), b = s.left_at ? +new Date(s.left_at) : (jst(s.joined_at) === today ? now : a);
-      if (!s.left_at && jst(s.joined_at) === today) { if (!open || a > +new Date(open.joined_at)) open = s; }
-      while (a < b) {
-        var day = jst(a), end = Math.min(b, startOf(addDays(day, 1)));
-        by[day] = (by[day] || 0) + (end - a) / 60000;
-        if (day === today && s.left_at) closedToday += (end - a) / 60000;
-        a = end;
-      }
-    });
-    TP.closedMin = Math.round(closedToday);
-    TP.room = open ? { in: true, since: +new Date(open.joined_at) } : { in: false, since: 0, last: closedToday ? hmShort(closedToday) : null };
-    TP.weekRoom = []; for (i = 0; i < 7; i++) TP.weekRoom.push(i === TP.today ? 0 : Math.round(by[addDays(mon, i)] || 0));
-    var ym = today.slice(0, 7); TP.monthRoom = {};
-    Object.keys(by).forEach(function (day) { if (day.slice(0, 7) === ym && day !== today && by[day] >= 1) TP.monthRoom[+day.slice(8, 10)] = Math.round(by[day]); });
+    // 自習室：日ごとの時間。開き直さなくても、戻ってきた時・入室中は自動で読み直す（roomCalc / TP.refreshRoom）
+    TP.weekRoom = []; TP.monthRoom = {};
+    roomCalc(TP, sessions, today, mon);
+    var ym = today.slice(0, 7);
     TP.dom = +today.slice(8, 10);
     TP.monthDays = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
     TP.firstDow = dowMon(ym + '-01');
@@ -458,6 +445,33 @@
     };
     TP.openRoom = function () { try { if (window.liff && liff.isInClient && liff.isInClient()) return liff.openWindow({ url: link, external: true }); } catch (e) {} location.href = link; };
     return TP;
+  }
+  /* 自習室の記録から、今日の合計・入室中か・週と月の時間を出す。
+     - 入ったまま（退室なし）の回の後に、同じ人の次の回があれば、次に入った時刻で終わったとみなす（抜けた知らせが届かなかった時）
+     - 0時をまたぐ回は日ごとに分ける
+     週と月の入れ物は、画面が最初に受け取ったものをそのまま中身だけ入れかえる */
+  function roomCalc(TP, sessions, today, mon) {
+    var rows = sessions.slice().sort(function (x, y) { return Date.parse(x.joined_at) - Date.parse(y.joined_at); });
+    var by = {}, now = Date.now(), open = null, closedToday = 0;
+    rows.forEach(function (s, k) {
+      var a = Date.parse(s.joined_at), next = rows[k + 1], b;
+      if (s.left_at) b = Date.parse(s.left_at);
+      else if (next) b = Math.max(a, Date.parse(next.joined_at));
+      else if (jst(a) === today) { b = Math.max(a, now); open = s; }
+      else b = a;
+      while (a < b) {
+        var day = jst(a), end = Math.min(b, startOf(addDays(day, 1)));
+        by[day] = (by[day] || 0) + (end - a) / 60000;
+        if (day === today && s !== open) closedToday += (end - a) / 60000;
+        a = end;
+      }
+    });
+    TP.closedMin = Math.round(closedToday);
+    TP.room = open ? { in: true, since: Date.parse(open.joined_at), base: TP.closedMin } : { in: false, since: 0, last: closedToday >= 1 ? hmShort(closedToday) : null };
+    TP.weekRoom.length = 0; for (var i = 0; i < 7; i++) TP.weekRoom.push(i === TP.today ? 0 : Math.round(by[addDays(mon, i)] || 0));
+    var ym = today.slice(0, 7);
+    Object.keys(TP.monthRoom).forEach(function (k) { delete TP.monthRoom[k]; });
+    Object.keys(by).forEach(function (day) { if (day.slice(0, 7) === ym && day !== today && by[day] >= 1) TP.monthRoom[+day.slice(8, 10)] = Math.round(by[day]); });
   }
   function hmShort(m) { m = Math.round(m); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
 
@@ -620,6 +634,49 @@
     });
   }
 
+  /* 自習室の記録を、開き直さなくても新しくする。
+     - ポータルに戻ってきた時（Zoom から戻った時）はすぐ読み直す
+     - 「入る」を押してから5分は15秒ごと、入室中・自習室の画面を見ている時は1分ごと、それ以外は3分ごと（画面が見えている時だけ）
+     - 自習室の画面に「○:○○ 時点の記録」と「更新」を出す。生徒が自分で読み直せる */
+  function roomSync(TP, view, mon) {
+    var card = document.querySelector('#roomCard'); if (!card || !TP.onRoom) return;
+    var line = document.createElement('div'); line.className = 'rsync';
+    line.innerHTML = '<span></span><button type="button">更新</button>';
+    var rule = card.querySelector('.rrule'); card.insertBefore(line, rule || null);
+    var lab = line.querySelector('span'), btn = line.querySelector('button'), busy = false, at = REAL_NOW(), acc0 = null, closed0 = TP.closedMin;
+    function clock(t) { return new Date(t + 9 * 3600e3).toISOString().slice(11, 16).replace(/^0/, ''); }
+    function stamp() { lab.textContent = clock(at) + ' 時点の記録'; }
+    function pending() { return TP.pend && REAL_NOW() - TP.pend < 5 * 60e3 && !TP.room.in; }
+    function paintPend() { if (pending()) { var c = $('#roomCap'); if (c) c.textContent = 'Zoomに入ると、1分ほどでここが「入室中」に変わります'; } }
+    function load() {
+      if (busy) return; busy = true; btn.disabled = true; lab.textContent = '記録を読んでいます';
+      var today = jst();
+      if (today !== addDays(mon, TP.today)) { location.reload(); return; }
+      var since = new Date(Math.min(startOf(mon), startOf(today.slice(0, 8) + '01'))).toISOString();
+      sb('room_sessions?select=joined_at,left_at&student_id=eq.' + view + '&source=neq.legacy&joined_at=gte.' + encodeURIComponent(since) + '&order=joined_at.desc&limit=500')
+        .then(function (rows) {
+          if (acc0 == null && TP.accMin != null) acc0 = TP.accMin;
+          roomCalc(TP, rows, today, mon);
+          if (acc0 != null) TP.accMin = acc0 - closed0 + TP.closedMin;
+          if (TP.room.in) TP.pend = 0;
+          at = REAL_NOW(); TP.onRoom(); paintPend(); stamp();
+        })
+        .catch(function () { lab.textContent = '記録を読めませんでした'; })
+        .then(function () { busy = false; btn.disabled = false; });
+    }
+    var open0 = TP.openRoom;
+    TP.openRoom = function () { TP.pend = REAL_NOW(); paintPend(); return open0(); };
+    btn.onclick = load;
+    stamp();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
+    setInterval(function () {
+      if (document.hidden) return;
+      var onRoom = !!document.querySelector('#p-room.on');
+      var due = pending() ? 15e3 : (TP.room.in || onRoom) ? 60e3 : 180e3;
+      if (REAL_NOW() - at >= due) load();
+    }, 5000);
+  }
+
   function after(TP, p, students, view, mon) {
     var DOWJ = ['月', '火', '水', '木', '金', '土', '日'];
     var hd = $('#homeDate'); if (hd) hd.textContent = TP.dates[TP.today].replace('/', '月') + '日（' + DOWJ[TP.today] + '）';
@@ -633,6 +690,7 @@
       $('#qtRow').hidden = false;
     }
     if (p.role === 'staff') { staffBar(p, students, view); roomLog(); }
+    roomSync(TP, view, mon);
     // 通行証は1時間。切れたあとに戻ってきたら、開き直す
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && (REAL_NOW() > S.exp - 60e3 || jst() !== addDays(mon, TP.today))) location.reload();

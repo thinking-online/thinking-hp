@@ -84,7 +84,7 @@ rep('if(room.last)M[10]=84;else if(room.in)M[10]=Math.max(1,roomMin());', 'if(ro
 rep('for(let d=1;d<=28;d++){const v=M[d]', 'for(let i=0;i<TP.firstDow;i++)h+=\'<span class="blank"></span>\';for(let d=1;d<=TP.monthDays;d++){const v=M[d]');
 rep("(d===10?' today':'')", "(d===TP.dom?' today':'')");
 repRe(/\$\('#roomBtn'\)\.onclick=\(\)=>\{[^\n]*\};\n\$\('#roomLeave'\)\.onclick=\(\)=>\{[^\n]*\};/,
-  "$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};");
+  "$('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom()};");
 rep("$('#roomLeave').hidden=!room.in;", "$('#roomLeave').hidden=true;");
 
 /* ---------- 過去問ポータル：本物を開く（ログインはポータルから IDトークンを渡す。app-real.js） ---------- */

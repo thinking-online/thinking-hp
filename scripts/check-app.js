@@ -545,6 +545,14 @@ async function looksAll(pg, root, body) {
       await q.setViewportSize({ width: 1440, height: 900 });
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png'), fullPage: true });
     }
+    // 表を横に動かしても、1列目（生徒の名前）は左に残る
+    for (const v of ['students', 'quiz', 'tasks']) {
+      await q.evaluate(v => { location.hash = v; }, v); await q.setViewportSize({ width: 390, height: 900 }); await q.waitForTimeout(250);
+      const st = await q.evaluate(() => { const w = [...document.querySelectorAll('.view:not([hidden]) .tw, main .tw')].find(x => x.offsetParent && x.scrollWidth > x.clientWidth + 20); if (!w) return 'none'; const c = w.querySelector('tbody td'); const x0 = c.getBoundingClientRect().left; w.scrollLeft = 400; w.dispatchEvent(new Event('scroll')); const x1 = c.getBoundingClientRect().left; return Math.abs(x1 - x0) < 2 ? 'ok' : 'moved ' + x0 + '→' + x1; });
+      if (st !== 'ok') bad.push('管理画面 ' + v + '：横に動かすと名前の列が消える（' + st + '）');
+      if (process.env.SHOT && v === 'students') { await q.waitForTimeout(150); await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-sticky.png') }); }
+    }
+    await q.setViewportSize({ width: 1440, height: 900 });
     await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(250);
     // 生徒：自習室のみ・招待中の切りかえ、招待を作る、自習室のみの人の詳細
     const t1 = await q.evaluate(() => document.querySelector('#v-today').innerText);

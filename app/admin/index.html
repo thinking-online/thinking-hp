@@ -100,6 +100,11 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .t tr.rw{cursor:pointer}
 .t tr.rw:hover td{background:var(--sunken)}
 .t .c{text-align:center}.t .r{text-align:right}
+/* 1列目（生徒の名前など）は、表を横に動かしても左に残す。動かした時だけ境目に影 */
+.t th:first-child,.t td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:-16px 0 0 var(--surface)}
+.t th:first-child{z-index:2}
+.t tr.rw:hover td:first-child{background:var(--sunken);box-shadow:-16px 0 0 var(--sunken)}
+.tw.scl .t th:first-child,.tw.scl .t td:first-child{box-shadow:-16px 0 0 var(--surface),6px 0 6px -6px rgba(0,0,0,.25)}
 .who b{display:block;font-size:14px}.who small{display:block;font-size:11px;color:var(--muted)}
 .cd{font-size:12px;color:var(--muted)}
 .sc{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;padding:0 6px;border-radius:6px;font-weight:700;font-family:var(--fn);font-variant-numeric:tabular-nums}
@@ -708,6 +713,8 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       $('#mbStop').onclick = function () { var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと止めます（ポータルと自習室に入れなくなります）'; return; } save(true); };
     }
   }
+  // 表を横に動かしたら、1列目の境目に影を出す
+  document.addEventListener('scroll', function (e) { var t = e.target; if (t && t.classList && t.classList.contains('tw')) t.classList.toggle('scl', t.scrollLeft > 2); }, true);
   function closeStudent() { $('#dw').hidden = true; }
   $('#dw').addEventListener('click', function (e) { if (e.target.id === 'dw') closeStudent(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#dw').hidden) closeStudent(); });

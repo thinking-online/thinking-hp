@@ -589,6 +589,12 @@ async function looksAll(pg, root, body) {
     await q.click('#dwX'); await q.waitForTimeout(150);
     await q.click('#v-students [data-k="full"]'); await q.waitForTimeout(200);
     const row = await q.$('tr[data-sid]:visible'); if (!row) bad.push('管理画面：生徒の行がない'); else { await row.click(); await q.waitForTimeout(300); if (await q.evaluate(() => document.querySelector('#dw').hidden)) bad.push('管理画面：生徒の詳細が開かない'); else for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 生徒の詳細：' + m); }
+    // 見るだけのスタッフ（大学生スタッフ）：契約・入金の画面、プラン・支払い・メモは出ない
+    AD.manager = false; AD.invites = []; AD.students.forEach(x => { delete x.plan; delete x.pay; delete x.end; delete x.memo; });
+    await q.evaluate(() => { location.hash = 'students'; }); await q.reload(); await q.waitForTimeout(800);
+    const vw0 = await q.evaluate(() => ({ money: !!document.querySelector('.side [data-v="money"]:not([hidden])'), head: [...document.querySelectorAll('#v-students th')].map(t => t.innerText).join(',') }));
+    if (vw0.money || /プラン|支払い/.test(vw0.head)) bad.push('管理画面（見るだけ）：契約・お金が見えている ' + JSON.stringify(vw0));
+    const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }
   await b.close();

@@ -141,6 +141,12 @@ async function looksAll(pg, root, body) {
     if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(tab + '：横にはみ出している');
     for (const m of await p.evaluate(LOOKS)) bad.push(tab + '：' + m);
   }
+  // まだ全体に話していない決まり（保護者への連絡・自習室の21:00/22:00）は、本番の生徒には出さない
+  for (const tab of ['home', 'room', 'test', 'more']) {
+    await p.click('#tabbar [data-go="' + tab + '"]'); await p.waitForTimeout(200);
+    const tx = await p.evaluate(() => document.querySelector('.page.on').innerText);
+    for (const w of ['保護者へ', '保護者への連絡', '退塾', '21:00', '22:00', '締め切り']) if (tx.includes(w)) bad.push('まだ出さない決まり：' + tab + 'に「' + w + '」');
+  }
   // シンクのひとこと（毎晩作っておいたもの）がホームの吹き出しに出るか
   await p.click('#tabbar [data-go="home"]'); await p.waitForTimeout(200);
   const said = await p.evaluate(() => document.querySelector('#sBubTx').innerText);
@@ -243,7 +249,7 @@ async function looksAll(pg, root, body) {
     const RLOG = [{ joined_at: '2026-12-06T23:41:00Z', left_at: null, display_name: '見本 太郎', students: { people: { name: '見本 太郎' } } },
       { joined_at: '2026-12-06T22:05:00Z', left_at: '2026-12-06T23:30:00Z', display_name: 'x', students: { people: { name: '田中 三奈子ジェニファー・ながいなまえ' } } },
       { joined_at: '2026-12-06T21:10:00Z', left_at: '2026-12-06T21:12:00Z', display_name: 'iPhone', students: null }];
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }] : [] }); });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('source=in.(webhook,report)') ? RLOG : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: true }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
@@ -268,6 +274,7 @@ async function looksAll(pg, root, body) {
     // 一度抜けた後も、自習室にもう一度入れる（何度も出入りするので）
     await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(250);
     const rb = await q.evaluate(() => { const b = document.querySelector('#roomBtn'); return [b.hidden, b.innerText.trim(), document.querySelector('#roomState').innerText]; });
+    if (!(await q.evaluate(() => !document.querySelector('#roomCard .rrule').hidden))) bad.push('最新版：見本の生徒に自習室の決まりが出ていない');
     if (rb[0] || rb[1] !== 'もう一度入る') bad.push('自習室：抜けた後に入り直すボタンが出ていない ' + rb.join('/'));
     for (const m of await q.evaluate(LOOKS)) bad.push('自習室（抜けた後）：' + m);
     // 開き直さなくても新しくなる：もう一度入った記録が届いたら「更新」で入室中・合計に変わる（抜けた知らせが無い前の回は、次に入った時刻で終わり）

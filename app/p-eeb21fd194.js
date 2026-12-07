@@ -180,7 +180,7 @@ function alertState(){
   if(st.proj>=80&&!hard)return{lv:'ok',st,perDay};
   return{lv:(remDays<=2||hard)?'red':'amber',st,remDays,perDay,todayNeed:Math.min(openToday,perDay),openToday};
 }
-function renderAlert(){
+function renderAlert(){if(!TP.on('alert')){const b=$('#alertBox'),r=$('#alertRec');if(b)b.hidden=true;if(r){r.hidden=true;if(r.previousElementSibling)r.previousElementSibling.hidden=true}return}
   const a=alertState(),n=PARENT_ALERTS.length,box=$('#alertBox');
   if(a.lv==='clear'||a.lv==='ok'){box.hidden=a.lv==='clear';box.className='alert ok';box.innerHTML=a.lv==='ok'?'<p class="al-ok">このペースなら、日曜の判定はクリア。</p>':'';}
   else{
@@ -412,8 +412,11 @@ const ROOM_MIN=TP.monthRoom;   /* 2月の自習（分）・ダミー */
 const WEEK_ROOM=TP.weekRoom;
 const hm=m=>Math.floor(m/60)+'時間'+(m%60?String(m%60).padStart(2,'0')+'分':'');
 const at=(h,mi)=>{const d=new Date();d.setHours(h,mi,0,0);return d};
+/* 自習室の決まり（21:00までに入る・22:00より後に出る）。まだ全体に話していないので、本番は roomrule がオンの時だけ出す */
+const roomRule=()=>!(window.TP&&TP.real)||TP.on('roomrule');
 function renderRoom(){
-  const card=$('#roomCard'),now=new Date(),dl=at(21,0),rec=at(22,0);
+  const card=$('#roomCard'),now=new Date(),dl=at(21,0),rec=at(22,0),RULE=roomRule();
+  const rr=card.querySelector('.rrule');if(rr)rr.hidden=!RULE;
   card.className='rhero '+(room.in?'in':room.last?'done':'pre');
   $('#roomBtn').hidden=false;$('#roomBtnT').textContent=room.in?'Zoomを開き直す':room.last?'もう一度入る':'自習室に入る';$('#roomLeave').hidden=true;
   const open=tasksOn(TODAY).filter(x=>!done.has(x.key)).length;
@@ -421,12 +424,12 @@ function renderRoom(){
   clearInterval(roomTimer);
   if(room.in){
     $('#roomState').textContent=room.base?'入室中・今日の合計':'入室中';$('#qcRoom').textContent='入室中';$('#qcRoomS').textContent='Zoomで自習中';
-    const since=new Date(room.since);$('#roomFrom').textContent=since.getHours()+':'+String(since.getMinutes()).padStart(2,'0')+' 入室';$('#roomProg').hidden=false;
+    const since=new Date(room.since);$('#roomFrom').textContent=since.getHours()+':'+String(since.getMinutes()).padStart(2,'0')+' 入室';$('#roomProg').hidden=!RULE;if(!RULE)$('#roomCap').textContent='抜けても、何度でも入り直せます。時間は合計で記録されます';
     const tick=()=>{const t=Date.now(),sec=Math.floor((t-room.since)/1000)+(room.base||0)*60;
       $('#roomClock').textContent=Math.floor(sec/3600)+':'+String(Math.floor(sec/60)%60).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
       const span=Math.max(1,rec-room.since),p=Math.min(1,(t-room.since)/span),left=Math.ceil((rec-t)/60000);
       $('#roomBar').style.width=(p*100)+'%';
-      $('#roomCap').textContent=left>0?'今日の記録まで あと'+(left>=60?Math.floor(left/60)+'時間'+(left%60?left%60+'分':''):left+'分')+'。そのまま続けよう':'記録OK。キリのいい所で出ても大丈夫';
+      if(RULE)$('#roomCap').textContent=left>0?'今日の記録まで あと'+(left>=60?Math.floor(left/60)+'時間'+(left%60?left%60+'分':''):left+'分')+'。そのまま続けよう':'記録OK。キリのいい所で出ても大丈夫';
     };tick();roomTimer=setInterval(tick,1000);
   }else if(room.last){
     $('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent=room.last;$('#roomProg').hidden=true;
@@ -435,10 +438,11 @@ function renderRoom(){
   }else{
     $('#roomProg').hidden=true;
     const left=Math.ceil((dl-now)/60000);
-    if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
+    if(!RULE){$('#roomState').textContent='今日の自習（合計）';$('#roomClock').textContent='0:00';$('#roomCap').textContent='Zoomの自習室は24時間あいています。入った時間が合計で記録されます'}
+    else if(left>0){$('#roomState').textContent='入室の締め切りまで あと';$('#roomClock').innerHTML=(left>=60?Math.floor(left/60)+'<small>時間</small>':'')+String(left%60).padStart(left>=60?2:1,'0')+'<small>分</small>';$('#roomCap').textContent='21:00 までに入ると、今日の記録になります'}
     else{$('#roomState').textContent='今日の締め切りは過ぎました';$('#roomClock').textContent='24h';$('#roomCap').textContent='自習室には入れます。今日の記録は、明日は 21:00 までに入ろう'}
-    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=TP.on('people')?'いま'+NOW_IN.length+'人が自習中':'入室は21:00まで';
-    roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
+    $('#qcRoom').textContent='未入室';$('#qcRoomS').textContent=TP.on('people')?'いま'+NOW_IN.length+'人が自習中':roomRule()?'入室は21:00まで':'24時間あいています';
+    if(RULE)roomTimer=setInterval(()=>{if(!room.in&&!room.last){const l=Math.ceil((at(21,0)-new Date())/60000);if(l>0)$('#roomClock').innerHTML=(l>=60?Math.floor(l/60)+'<small>時間</small>':'')+String(l%60).padStart(l>=60?2:1,'0')+'<small>分</small>'}},30000);
   }
   // 今週の棒
   const todayMin=roomMin(),wk=WEEK_ROOM.map((v,i)=>i===TODAY?todayMin:v),mx=Math.max(120,...wk);

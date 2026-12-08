@@ -512,7 +512,7 @@ async function looksAll(pg, root, body) {
       quiz: NM.flatMap((n, i) => ['2026-11-22', '2026-11-29', '2026-12-06'].flatMap((d, k) => (i % 6 === 0 && k) ? [] : SUB.slice(0, 4 + i % 5).map((s, j) => [id(i), d, s, (31 * i + 17 * j + 23 * k) % 71 + 30, 'legacy']))),
       room: [[id(1), '2026-12-07T00:10:00Z', '2026-12-07T01:40:00Z', '石田'], [id(2), '2026-12-07T02:00:00Z', null, 'うえの'], [id(5), '2026-12-07T01:30:00Z', '2026-12-07T04:05:00Z', '加藤'], [null, '2026-12-07T00:00:00Z', '2026-12-07T00:05:00Z', 'THINKINGコーチ'], [null, '2026-12-07T03:00:00Z', null, 'iPhone']],
       tasks: NM.map((n, i) => [id(i), '2026-12-07', 9, (i * 3) % 10]),
-      manager: true,
+      manager: true, money: true,
       invites: [{ token: 'tok0000000000000000000a', name: '森 ひかり', grade: '高2', memo: '映像プラン', until: '2027-03-31', created: '2026-12-06T03:00:00Z', expires: '2026-12-20T03:00:00Z' }]
     };
     // 自習室だけ使う人（招待リンクから登録）：1人は期限が近い、1人は無期限
@@ -633,6 +633,12 @@ async function looksAll(pg, root, body) {
     await q.click('#v-students [data-k="full"]'); await q.waitForTimeout(200);
     const row = await q.$('tr[data-sid]:visible'); if (!row) bad.push('管理画面：生徒の行がない'); else { await row.click(); await q.waitForTimeout(300); if (await q.evaluate(() => document.querySelector('#dw').hidden)) bad.push('管理画面：生徒の詳細が開かない'); else for (const m of await q.evaluate(LOOKS, '#dwp')) bad.push('管理画面 生徒の詳細：' + m); }
     // 見るだけのスタッフ（大学生スタッフ）：契約・入金の画面、プラン・支払い・メモは出ない
+    // 先生だけど、契約・入金は見られない人（中村さん・中山さんの形）：お金の入口とプラン・支払いは出ないが、生徒の情報は直せる
+    AD.money = false; AD.students.forEach(x => { delete x.plan; delete x.pay; });
+    await q.evaluate(() => { location.hash = 'students'; }); await q.reload(); await q.waitForTimeout(800);
+    const tv = await q.evaluate(() => ({ money: !!document.querySelector('.side [data-v="money"]:not([hidden])'), head: [...document.querySelectorAll('#v-students th')].map(t => t.innerText).join(',') }));
+    if (tv.money || /プラン|支払い/.test(tv.head)) bad.push('管理画面（先生・お金なし）：契約・お金が見えている ' + JSON.stringify(tv));
+    { const r3 = await q.$('#v-students tr[data-sid]:visible'); if (r3) { await r3.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => ({ t: document.querySelector('#dwp').innerText, ct: !!document.querySelector('#ctBox'), inf: !!document.querySelector('#ifSave') })); if (dt.ct || /プラン|支払い方法/.test(dt.t)) bad.push('管理画面（先生・お金なし）：生徒の詳細に契約・入金が出ている'); if (!dt.inf) bad.push('管理画面（先生・お金なし）：生徒の情報を直す欄がない'); await q.click('#dwX').catch(() => {}); } }
     AD.manager = false; AD.invites = []; AD.students.forEach(x => { delete x.plan; delete x.pay; delete x.end; delete x.memo; });
     await q.evaluate(() => { location.hash = 'students'; }); await q.reload(); await q.waitForTimeout(800);
     const vw0 = await q.evaluate(() => ({ money: !!document.querySelector('.side [data-v="money"]:not([hidden])'), head: [...document.querySelectorAll('#v-students th')].map(t => t.innerText).join(',') }));

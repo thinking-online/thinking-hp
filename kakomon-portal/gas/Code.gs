@@ -8,6 +8,8 @@
  *   GET  ?action=ping
  *   GET  ?action=boot&token=<LINE IDトークン>&etag=<前回のetag>
  *   GET  ?action=boot&key=<確認用リンクのキー>&etag=<前回のetag>   LINEログインなしの確認用（塾生の表示／未購入者の表示）
+ *   GET  ?action=kaisetsu   ログイン不要・公開。「徹底解説」タブで note 記事URL（M列）が入っている行の一覧（公開ページ /kaisetsu/ 用）。
+ *                           返すのは大学・学部・年度・科目・note URL・noteタイトル・問題数・価格だけ（ドライブのリンクは返さない）
  *   POST {action:"fav", token, book, on}     お気に入りの登録/解除
  *   POST {action:"log", token, kind, book, title}  閲覧ログ（kind: view=教材を開いた／book=問題集のページ／search0=検索で見つからなかった言葉）
  *   POST {action:"done", token, book, file, title, on}  教材の「やった」チェック
@@ -23,7 +25,7 @@
  *   同じ1時間ごとに、徹底解説の受け取り箱で片づけ済みの元PDFをゴミ箱へ移す（cleanupInbox_・タブ「受け取り箱の記録」）。
  */
 
-var VERSION = '1.4.0';
+var VERSION = '1.5.0';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
 var SETUP_VERSION = 23;
@@ -80,6 +82,8 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
     if (p.action === 'ping') return json_({ ok: true, version: VERSION, time: new Date().toISOString() });
+    if (p.action === 'kaisetsu') return json_(kaisetsuPublic_());   // ログイン不要の公開一覧（boot より前に置く。トリガーの確認もしない＝速さのため）
+    if (p.action === 'boot') ensureTriggersOnce_();
     if (p.action === 'boot' && p.key) return json_(bootByKey_(p.key, p.etag || ''));
     if (p.action === 'boot') return json_(boot_(p.token, p.etag || ''));
     return json_({ status: 'error', reason: 'unknown action' });
@@ -109,6 +113,70 @@ function doPost(e) {
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------------- 徹底解説の公開一覧（action=kaisetsu・ログイン不要） ----------------
+ * 公開ページ /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
+ * https://note.com/ で始まる行＝いま note で読める・買える記事だけを返す。シートの M列を埋めれば、デプロイなしで次の更新から出る。
+ * 返すのは 大学・学部・年度・科目・note URL・noteタイトル（＋タイトルから取った問題数・範囲、note価格）だけ。
+ * 問題PDF・解答PDF・完成PDF・原稿・画像フォルダなどドライブのリンク（E・F・G・K・O・P・R・U列）は絶対に返さない。
+ * 列は1行目の見出しの名前で探す（列を足しても崩れない）。見出しが見つからない時だけ今の位置（A・B・C・D・M・N・W）を使う。
+ * 速さ：CacheService に KAISETSU.TTL 秒ためる。徹底解説タブを手で直した時は onSheetEdit がすぐ消す（API での書き込みは TTL で反映）。
+ */
+var KAISETSU = { SHEET: '徹底解説', TTL: 300, FORMAT: 1 };
+
+function kaisetsuPublic_() {
+  var cache = CacheService.getScriptCache(), key = 'kaisetsu:' + KAISETSU.FORMAT;
+  var hit = getChunked_(cache, key);
+  if (hit) return JSON.parse(hit);
+  var sh = SpreadsheetApp.getActive().getSheetByName(KAISETSU.SHEET);
+  var res = buildKaisetsu_(sh && sh.getLastRow() > 1 ? sh.getDataRange().getDisplayValues() : []);
+  res.updated = new Date().toISOString();
+  try { putChunked_(cache, key, JSON.stringify(res), KAISETSU.TTL); } catch (e) { /* ためられなくても返す */ }
+  return res;
+}
+
+/** シートの値（1行目が見出し）から公開してよい項目だけを取り出す。シートに触らないので node でも試せる */
+function buildKaisetsu_(values) {
+  var head = (values[0] || []).map(function (h) { return String(h || '').split('\n')[0].trim(); });
+  var find = function (test, fallback) {
+    for (var i = 0; i < head.length; i++) if (test(head[i])) return i;
+    return fallback;
+  };
+  var c = {
+    u: find(function (h) { return h === '大学'; }, 0),
+    f: find(function (h) { return /^学部/.test(h); }, 1),
+    y: find(function (h) { return h === '年度'; }, 2),
+    k: find(function (h) { return h === '科目'; }, 3),
+    url: find(function (h) { return /^note.*URL/i.test(h); }, 12),
+    n: find(function (h) { return /^noteタイトル/.test(h); }, 13),
+    p: find(function (h) { return /^note価格/.test(h); }, 22)
+  };
+  var cell = function (r, i) { return String(r[i] == null ? '' : r[i]).replace(/\s+/g, ' ').trim(); };
+  var items = [];
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r];
+    var url = cell(row, c.url);
+    // note の記事URLだけ（それ以外の文字・別のサイトのURLは出さない）
+    if (!/^https:\/\/note\.com\/[A-Za-z0-9_\-]+\/n\/[A-Za-z0-9]+\/?$/.test(url)) continue;
+    var u = cell(row, c.u), f = cell(row, c.f), y = cell(row, c.y).replace(/[^0-9]/g, '').slice(0, 4), k = cell(row, c.k);
+    if (!u || !y) continue;
+    var title = cell(row, c.n).slice(0, 200);
+    var it = { u: u.slice(0, 40), f: f.slice(0, 40), y: Number(y), k: k.slice(0, 20), url: url, n: title };
+    var q = title.match(/全\s*(\d{1,3})\s*問/);
+    if (q) it.q = Number(q[1]);
+    var sc = title.match(/過去問\s*(大問[^\s全]+)\s*全/);   // 例「大問II・III」（一部の大問だけを扱う年度）
+    if (sc) it.sc = sc[1];
+    var br = title.match(/【([^】]+)】/);   // 例【早稲田大学 政治経済学部 英語 2026】→ 見せる科目は「英語」
+    if (br) {
+      var rest = br[1].split(/\s+/).filter(function (w) { return w && w !== u && w !== f && w !== y; });
+      if (rest.length === 1 && rest[0].length <= 10) it.s = rest[0];
+    }
+    var pr = cell(row, c.p).replace(/,/g, '').match(/(\d{2,6})\s*円/);
+    if (pr) it.p = Number(pr[1]);
+    items.push(it);
+  }
+  return { status: 'ok', v: KAISETSU.FORMAT, items: items };
 }
 
 /** 起動時の1リクエストで、本人・権限・一覧・お気に入りをまとめて返す */
@@ -398,7 +466,6 @@ function saveCatalogDigest_(full) {
  */
 function autoRefreshCatalog() {
   refreshCatalog_();
-  cleanupInbox_();   // 同じ1時間ごとのトリガーに相乗り（トリガーを増やさない）
 }
 
 function refreshCatalog_() {
@@ -438,39 +505,78 @@ function refreshCatalog_() {
  */
 var INBOX = { SHEET: '受け取り箱の記録', FROM: '01-0_受け取り箱', TO: '01_過去問PDF' };
 
-function cleanupInbox_() {
+/**
+ * ゴミ箱へ移せるのはファイルの持ち主だけ（Drive の決まり）。受け取り箱に入れた人のアカウントで動かす必要があるので、
+ * メニューを押した人のアカウントに「1時間ごとの片づけ」を入れる（ほかのトリガーは入れない＝二重にならない）。
+ */
+function menuCleanupInbox() {
+  ensureInboxTrigger_();
+  var n = cleanupInbox_(true);
+  SpreadsheetApp.getActive().toast(n ? n + ' 件を確かめました。「' + INBOX.SHEET + '」の状態の欄を見てください。これからはこのアカウントで1時間ごとに片づけます' : '片づける元のファイルはありませんでした。これからはこのアカウントで1時間ごとに片づけます', '受け取り箱', 10);
+}
+
+function autoCleanupInbox() { cleanupInbox_(false); }
+
+function ensureInboxTrigger_() {
+  try {
+    var has = ScriptApp.getProjectTriggers().some(function (tr) { return tr.getHandlerFunction() === 'autoCleanupInbox'; });
+    if (!has) ScriptApp.newTrigger('autoCleanupInbox').timeBased().everyHours(1).create();
+  } catch (err) {
+    console.error('ensureInboxTrigger_: ' + (err && err.stack || err));
+  }
+}
+
+function cleanupInbox_(interactive) {
+  var done = 0;
   try {
     var sh = SpreadsheetApp.getActive().getSheetByName(INBOX.SHEET);
-    if (!sh || sh.getLastRow() < 2) return;
+    if (!sh || sh.getLastRow() < 2) return done;
     var v = sh.getDataRange().getValues();
     var c = colIndex_(v[0]);
-    if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return;
-    var inFolder = function (file, prefix) {
-      var it = file.getParents();
-      while (it.hasNext()) { if (String(it.next().getName()).indexOf(prefix) === 0) return true; }
+    if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return done;
+    // DriveApp が「アクセスが拒否されました」になる環境があるため、Drive API（高度なサービス・有効済み）で開く
+    var opt = { supportsAllDrives: true };
+    var getF = function (id) { return Drive.Files.get(id, { fields: 'id,trashed,parents,owners(emailAddress)', supportsAllDrives: true }); };
+    var inFolder = function (f, prefix) {
+      var ps = f.parents || [];
+      for (var k = 0; k < ps.length; k++) {
+        try { if (String(Drive.Files.get(ps[k], { fields: 'name', supportsAllDrives: true }).name).indexOf(prefix) === 0) return true; } catch (e) { /* 次の親を見る */ }
+      }
       return false;
     };
+    var who = '';
+    try { who = Session.getEffectiveUser().getEmail() || ''; } catch (e) { /* 取れなくてもよい */ }
     for (var i = 1; i < v.length; i++) {
-      if (String(v[i][c['状態']] || '').trim()) continue;
+      var st = String(v[i][c['状態']] || '').trim();
+      if (st && st.indexOf('残した：持ち主') !== 0) continue;   // 持ち主待ちの行は、持ち主のアカウントで動いた時にやり直す
       var fromId = String(v[i][c['元ファイルID']] || '').trim();
       var toId = String(v[i][c['新しいファイルID']] || '').trim();
       if (!fromId || !toId) continue;
-      var result;
+      var result, step = '新しいファイル';
       try {
-        var to = DriveApp.getFileById(toId);
-        var from = DriveApp.getFileById(fromId);
-        if (from.isTrashed()) result = 'ゴミ箱へ移した（もともと移してあった）';
-        else if (to.isTrashed() || !inFolder(to, INBOX.TO)) result = '残した：新しいファイルが「' + INBOX.TO + '」に見当たらない';
+        var to = getF(toId);
+        step = '元のファイル';
+        var from = getF(fromId);
+        if (from.trashed) result = 'ゴミ箱へ移した（もともと移してあった）';
+        else if (to.trashed || !inFolder(to, INBOX.TO)) result = '残した：新しいファイルが「' + INBOX.TO + '」に見当たらない';
         else if (!inFolder(from, INBOX.FROM)) result = '残した：元のファイルが受け取り箱にない';
-        else { from.setTrashed(true); result = 'ゴミ箱へ移した'; }
+        else {
+          var owners = (from.owners || []).map(function (o) { return String(o.emailAddress || '').toLowerCase(); });
+          if (who && owners.length && owners.indexOf(who.toLowerCase()) < 0) {
+            if (!interactive) continue;   // 持ち主ではない。持ち主のアカウントの1時間ごとの片づけに任せる
+            result = '残した：持ち主（' + owners.join('・') + '）のアカウントでメニュー「受け取り箱を今すぐ片づける」を1回押す';
+          } else { step = 'ゴミ箱へ移す所'; Drive.Files.update({ trashed: true }, fromId, null, opt); result = 'ゴミ箱へ移した'; }
+        }
       } catch (err) {
-        result = '残した：ファイルを開けない（' + String(err && err.message || err).slice(0, 60) + '）';
+        result = '残した：' + step + 'を開けない（' + String(err && err.message || err).slice(0, 60) + '／実行：' + (who || '不明') + '）';
       }
       sh.getRange(i + 1, c['状態'] + 1).setValue(result + ' ' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'));
+      done++;
     }
   } catch (err) {
     console.error('cleanupInbox_: ' + (err && err.stack || err));
   }
+  return done;
 }
 
 /** 一覧の形を変えたら1つ上げる（端末に残った古い一覧を取り直させる） */
@@ -981,6 +1087,7 @@ function onOpen() {
     .addItem('点検（リンク切れ・設定ミスを探す）', 'menuCheck')
     .addItem('問題集リストを最新にする', 'menuSyncBooks')
     .addItem('今すぐ全員に反映', 'menuPublish')
+    .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
     .addItem('利用状況のまとめを今すぐ作る', 'menuReport')
     .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')
     .addSeparator()
@@ -993,6 +1100,7 @@ function onSheetEdit(e) {
   var name = e && e.range ? e.range.getSheet().getName() : '';
   if (name === SHEET.USERS) bumpUserVer_();
   if (name === SHEET.REQ) bumpReqVer_();
+  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/kaisetsu/）をすぐ最新に
   if (name === SHEET.BOOKS) { fillBookIds_(); fillUniRows_(); }
   if (name === SHEET.BOOKS || name === SHEET.ITEMS || name === SHEET.CONFIG || name === SHEET.UNIS) bumpCatalogVer_();
 }
@@ -1349,6 +1457,7 @@ function menuSetup() {
  * どちらも変化がなければ何もしない（開くのが遅くならないように）
  */
 function onOpenInstalled() {
+  ensureTriggersOnce_();
   var props = PropertiesService.getScriptProperties();
   if (Number(props.getProperty('setupVer') || 0) < SETUP_VERSION) {
     // 共有の戻しが時間内に終わらなかったときは、次に開いたときにもう一度セットアップする
@@ -1357,6 +1466,36 @@ function onOpenInstalled() {
   var res = syncBooks_(false);
   if (res && res.changed) SpreadsheetApp.getActive().toast(res.summary, '問題集リストを更新しました', 8);
   notifyRequests_();
+}
+
+/**
+ * 決まった時間に動く仕組み（トリガー）を、無ければ作る。
+ * 以前はセットアップの最後でしか作らず、セットアップが時間切れになると作られなかった。
+ * 今は、シートを開いた時と、ポータルが開かれた時（boot）にも、版ごとに一度だけ確かめる。
+ */
+var TRIGGER_VERSION = 2;
+function ensureTriggersOnce_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('trigVer') === String(TRIGGER_VERSION)) return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    if (props.getProperty('trigVer') === String(TRIGGER_VERSION)) return;
+    ensureTriggers_();
+    props.setProperty('trigVer', String(TRIGGER_VERSION));
+  } catch (err) {
+    console.error('ensureTriggersOnce_: ' + (err && err.stack || err));
+  } finally {
+    lock.releaseLock();
+  }
+}
+function ensureTriggers_() {
+  var ss = SpreadsheetApp.getActive();
+  var handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
+  if (handlers.indexOf('onSheetEdit') < 0) ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
+  if (handlers.indexOf('onOpenInstalled') < 0) ScriptApp.newTrigger('onOpenInstalled').forSpreadsheet(ss).onOpen().create();
+  if (handlers.indexOf('autoRefreshCatalog') < 0) ScriptApp.newTrigger('autoRefreshCatalog').timeBased().everyHours(1).create();
+  if (handlers.indexOf('weeklyReport') < 0) ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone('Asia/Tokyo').create();
 }
 
 function setupCore_() {
@@ -1413,11 +1552,7 @@ function setupCore_() {
   var left = shareMaterials_();
   applyValidation_();
 
-  var handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
-  if (handlers.indexOf('onSheetEdit') < 0) ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
-  if (handlers.indexOf('onOpenInstalled') < 0) ScriptApp.newTrigger('onOpenInstalled').forSpreadsheet(ss).onOpen().create();
-  if (handlers.indexOf('autoRefreshCatalog') < 0) ScriptApp.newTrigger('autoRefreshCatalog').timeBased().everyHours(1).create();
-  if (handlers.indexOf('weeklyReport') < 0) ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone('Asia/Tokyo').create();
+  ensureTriggers_();
 
   ss.getSheetByName(SHEET.FAVS).hideSheet();
   ss.getSheetByName(SHEET.LOGS).hideSheet();

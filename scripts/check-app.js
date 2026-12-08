@@ -646,6 +646,32 @@ async function looksAll(pg, root, body) {
     const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }
+  // 過去問 徹底解説の公開一覧（/kaisetsu/）：見本データ（?mock=1）と、取れなかった時（?mock=fail）を、広い画面・スマホ・狭い画面で下まで見る
+  {
+    const q = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    q.on('pageerror', e => errs.push('徹底解説の一覧：' + e.message));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
+    });
+    await q.route(/script\.google|fonts\.(googleapis|gstatic)/, r => r.abort());
+    // 見本は大学が2つ → 大学のカード（過去問ポータルと同じ並べ方）。大学を選んだ画面（#/u/…）で年度カード
+    for (const mode of ['1', '1#/u/' + encodeURIComponent('明治大学'), 'fail']) {
+      await q.goto('https://thinking-online.com/kaisetsu/?mock=' + mode); await q.waitForTimeout(400);
+      if (mode === '1' && (!(await q.$('button.ucard[data-uni]')) || (await q.$$('#tabs [data-grp]')).length < 2)) bad.push('徹底解説の一覧：グループのタブ・大学のカードが出ない');
+      if (mode.includes('#/u/') && !(await q.$('a.yc[target="_blank"][rel~="noopener"]'))) bad.push('徹底解説の一覧：大学を選んでも年度カードが出ない');
+      await q.evaluate(() => { document.querySelector('.top').style.position = 'static'; });   // 上に貼りつく帯が、下の文字と重なって見えないように
+      for (const vw of [1280, 390, 320]) {
+        await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);
+        const H = await q.evaluate(() => document.body.scrollHeight), seen = new Set();
+        for (let y = 0; y < H; y += 600) { await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, 'body')) seen.add(m); }
+        if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
+        for (const m of seen) bad.push('徹底解説の一覧（' + (mode === 'fail' ? '取れない時' : mode === '1' ? '見本・大学の一覧' : '見本・大学を選んだ時') + '・' + vw + 'px）：' + m);
+      }
+    }
+    await q.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   if (bad.length) { console.error('本番に見本が出ています\n  ' + bad.join('\n  ')); process.exit(1); }

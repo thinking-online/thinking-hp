@@ -612,6 +612,10 @@ async function looksAll(pg, root, body) {
     }
     await q.evaluate(() => { location.hash = 'room'; }); await q.waitForTimeout(250);
     // コーチの専用リンク：一覧・送る文・足す・外す（2回押し）
+    if (await q.evaluate(() => !!document.querySelector('#coBody') || !document.querySelector('#coTog').innerText.includes('2人'))) bad.push('管理画面：コーチの専用リンクが最初から開いている／人数がない');
+    for (const vw of [1440, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, '#coCard')) bad.push('管理画面 コーチの専用リンク・閉（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 1440, height: 900 });
+    await q.click('#coTog'); await q.waitForTimeout(200);
     const cx = await q.evaluate(() => (document.querySelector('#coCard') || {}).innerText || '');
     if (!cx.includes('/coach/c0ffee0000000000000000a1') && !(await q.evaluate(() => [...document.querySelectorAll('#coCard input')].some(i => i.value.endsWith('/coach/c0ffee0000000000000000a1'))))) bad.push('管理画面：コーチの専用リンクが出ていない ' + cx.slice(0, 120).replace(/\n/g, ' '));
     if (!cx.includes('最後に入った：今日 10:00') || !cx.includes('最後に入った：まだ')) bad.push('管理画面：コーチの最後に入った時が出ていない');

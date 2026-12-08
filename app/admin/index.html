@@ -234,7 +234,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .fm .hint{grid-column:2;margin-top:-8px;font-size:12px;color:var(--muted)}
 .lnk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .corow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.2fr);gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-#coCard{margin-bottom:18px}.corow:first-of-type{border-top:0}.corow .who{min-width:0}.coact{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
+#coCard{margin-bottom:18px}.cotog{display:flex;align-items:center;gap:6px 12px;width:100%;background:none;border:0;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left;flex-wrap:wrap}.cotog b{font-size:16px;white-space:nowrap}.cotog .note{flex:1 1 220px;min-width:0}.cobtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 14px;border-radius:999px;background:var(--sunken);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}.cobtn svg{width:16px;height:16px}#coBody{margin-top:14px;border-top:1px solid var(--line)}.corow:first-of-type{border-top:0}.corow .who{min-width:0}.coact{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
 .coadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.coadd input{flex:1 1 200px;height:40px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:0 12px;min-width:0}
 @media (max-width:720px){.corow{grid-template-columns:minmax(0,1fr)}.coact{grid-column:1}}
 .lnk input{flex:1 1 260px;height:40px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--sunken);color:var(--ink);font:inherit;font-size:13px;padding:0 12px;min-width:0}
@@ -353,7 +353,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 
   /* ---------- データ ---------- */
   var MYZOOM = null, D = null, VIEW = 'today', TODAY = jst(), MON = add(TODAY, -((dow(TODAY) + 6) % 7)), loadedAt = 0;
-  var QZ = { test: null, f: 'all' }, RM = { day: TODAY }, CO = { list: null, loading: false }, ST = { q: '', g: '', k: 'full' }, TK = { f: 'all' };
+  var QZ = { test: null, f: 'all' }, RM = { day: TODAY }, CO = { list: null, loading: false, open: (function () { try { return localStorage.getItem('adm.coOpen') === '1'; } catch (e) { return false; } })() }, ST = { q: '', g: '', k: 'full' }, TK = { f: 'all' };
   function fetchData() {
     $('#syncT').textContent = '読み込んでいます…';
     return rpc('admin_overview', { p_mon: MON }).then(function (d) { D = model(d); loadedAt = Date.now(); render(); })
@@ -710,8 +710,15 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       .catch(function (e) { CO.loading = false; if (e && e.expired) return again(); CO.list = CO.list || []; CO.err = true; if (VIEW === 'room') { vRoom(); bindRows(); } });
   }
   function coachCard() {
-    if (!CO.list) { loadCoaches(); return '<div class="card" id="coCard"><div class="ch"><h2>コーチの専用リンク</h2></div><p class="msg">読みこんでいます…</p></div>'; }
-    var h = '<div class="card" id="coCard"><div class="ch"><h2>コーチの専用リンク</h2><span class="note">大学生アルバイトなどに1人1つ。「いつもここから入って」と渡すリンクです。Zoomの会議が新しくなっても、このリンクは変わりません</span></div>';
+    if (!CO.list) loadCoaches();
+    // ふだんは閉じておき、押すと開く（毎回は使わないので）
+    var h = '<div class="card" id="coCard"><button type="button" class="cotog" id="coTog" aria-expanded="' + (CO.open ? 'true' : 'false') + '" aria-controls="coBody"><b>コーチの専用リンク</b>' +
+      '<span class="note">大学生アルバイトに渡す「いつもここから入る」リンク' + (CO.list ? '・' + CO.list.length + '人' : '') + '</span>' +
+      '<span class="cobtn">' + (CO.open ? '閉じる' : '開く') + '<svg class="i" viewBox="0 0 24 24"><path d="' + (CO.open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span></button>';
+    if (!CO.open) return h + '</div>';
+    h += '<div id="coBody">';
+    if (!CO.list) return h + '<p class="msg" style="margin:12px 0 0">読みこんでいます…</p></div></div>';
+    h += '<p class="msg" style="margin:12px 0 0">1人1つ。Zoomの会議が新しくなっても、このリンクは変わりません。</p>';
     if (CO.err) h += '<p class="msg ng">一覧を読みこめませんでした。ページを開き直してください。</p>';
     h += CO.list.length ? CO.list.map(function (c) {
       var last = c.last_in ? (jst(c.last_in) === TODAY ? '今日 ' + hm(c.last_in) : md(jst(c.last_in)) + ' ' + hm(c.last_in)) : 'まだ';
@@ -721,10 +728,11 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
         '<button type="button" class="btn ghost" data-crk="' + esc(c.pid) + '">リンクを作り直す</button><button type="button" class="btn ghost" data-cst="' + esc(c.pid) + '">コーチから外す</button></div></div>';
     }).join('') : '<p class="msg">まだコーチがいません。下で名前を入れて足してください。</p>';
     h += '<div class="coadd"><input id="coName" maxlength="40" autocomplete="off" placeholder="例：山田 花子" aria-label="足すコーチの名前"><button type="button" class="btn" id="coAdd">コーチを足す</button><span class="msg" id="coMsg">名前の最初（名字）が、Zoomの「THINKINGコーチ 名字」になります</span></div>';
-    h += '<p class="msg" style="margin:12px 0 0">「作り直す」と前のリンクは使えなくなります（なくした・ほかの人に送ってしまった時に）。「外す」と、その人は自習室に入れなくなります。</p></div>';
+    h += '<p class="msg" style="margin:12px 0 0">「作り直す」と前のリンクは使えなくなります（なくした・ほかの人に送ってしまった時に）。「外す」と、その人は自習室に入れなくなります。</p></div></div>';
     return h;
   }
   function bindCoach() {
+    $('#coTog').onclick = function () { CO.open = !CO.open; try { localStorage.setItem('adm.coOpen', CO.open ? '1' : '0'); } catch (e) {} vRoom(); bindRows(); };
     var by = {}; (CO.list || []).forEach(function (c) { by[c.pid] = c; });
     $$('#coCard [data-ccp]').forEach(function (b) { b.onclick = function () { copyText(coachUrl(by[b.dataset.ccp].key), b); }; });
     $$('#coCard [data-ctx]').forEach(function (b) { b.onclick = function () { copyText(coachText(by[b.dataset.ctx]), b); }; });

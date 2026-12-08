@@ -1811,3 +1811,32 @@
     display: none;
   }
 }
+
+/* 過去問 徹底解説シリーズへの入口（/products の一番上。一覧は /kaisetsu/） */
+.kaisetsu-entry { padding: 28px 20px 4px; }
+.kaisetsu-entry-inner { max-width: 1080px; margin: 0 auto; }
+.kaisetsu-entry-card {
+  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "kicker go" "title go" "lead go";
+  align-items: center; column-gap: 24px; row-gap: 4px;
+  padding: 22px 26px; border-radius: 16px; text-decoration: none;
+  background: linear-gradient(150deg, #172642 0%, #22355c 100%); color: #fff;
+  border-left: 5px solid #C8A55A; box-shadow: 0 14px 30px -18px rgba(23, 38, 66, .6);
+  transition: transform .15s, box-shadow .15s;
+}
+.kaisetsu-entry-card:hover { transform: translateY(-1px); box-shadow: 0 18px 34px -18px rgba(23, 38, 66, .7); }
+.kaisetsu-entry-kicker { grid-area: kicker; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: #C8A55A; }
+.kaisetsu-entry-title { grid-area: title; font-size: 22px; font-weight: 700; line-height: 1.45; color: #fff; }
+.kaisetsu-entry-sub { font-size: 15px; color: #e6eaf1; }
+.kaisetsu-entry-lead { grid-area: lead; font-size: 13px; line-height: 1.75; color: #dfe4ec; }
+.kaisetsu-entry-go {
+  grid-area: go; display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px;
+  border-radius: 999px; background: #C8A55A; color: #172642; font-weight: 700; font-size: 14px; white-space: nowrap;
+}
+.kaisetsu-entry .nw { white-space: nowrap; }
+@media (max-width: 640px) {
+  .kaisetsu-entry { padding: 20px 16px 0; }
+  .kaisetsu-entry-card { grid-template-columns: 1fr; grid-template-areas: "kicker" "title" "lead" "go"; padding: 18px 18px; }
+  .kaisetsu-entry-title { font-size: 19px; }
+  .kaisetsu-entry-sub { display: block; font-size: 13px; }
+  .kaisetsu-entry-go { margin-top: 10px; width: 100%; }
+}

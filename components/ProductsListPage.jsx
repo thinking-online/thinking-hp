@@ -1,5 +1,26 @@
 // Products listing — university search / group filter → faculty manuals
 
+// 過去問 徹底解説シリーズ（年度別・note で販売）への入口。一覧は /kaisetsu/（シートの note URL から自動で並ぶ）
+function KaisetsuEntry() {
+  return (
+    <section className="kaisetsu-entry" aria-label="過去問 徹底解説シリーズ">
+      <div className="kaisetsu-entry-inner">
+        <a className="kaisetsu-entry-card" href="/kaisetsu/">
+          <span className="kaisetsu-entry-kicker">販売中・年度別</span>
+          <span className="kaisetsu-entry-title">
+            <span className="nw">過去問 徹底解説</span>
+            <span className="kaisetsu-entry-sub nw">（1年度550円・noteで購入）</span>
+          </span>
+          <span className="kaisetsu-entry-lead">
+            大学・学部・年度ごとに、全設問の正解の根拠と、正解以外の選択肢がなぜ違うかまで解説。いま読める年度の一覧はこちら。
+          </span>
+          <span className="kaisetsu-entry-go">一覧を見る<span aria-hidden="true"> →</span></span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function ProductsManualCard({ uniName, m }) {
   const coming = m.status !== "available";
   const title = `${uniName} ${m.facultyJa} 完全攻略マニュアル`;
@@ -151,6 +172,7 @@ const ProductsListPage = () => {
           bgImage="assets/products-manuals-hero.png"
           headerClassName="page-header--products-manuals"
         />
+        <KaisetsuEntry />
         <ProductsSeriesOverviewHero />
         <section className="products-list-section">
           <div className="products-list-inner">
@@ -167,10 +189,12 @@ const ProductsListPage = () => {
         en="Manuals & Workbooks"
         eyebrow="問題集シリーズ"
         jp={<>学部別 <em>完全攻略</em>マニュアル。</>}
-        lead="掲載は私立文系の入試区分に該当する学部のみです。大学名を検索するか、エリアを選んで大学をタップすると、その大学の一覧が表示されます。現在販売中は関西学院大学 2/1試験（英語）のみ。その他は「2027年度版 作成中」として枠をご用意しています。"
+        lead="掲載は私立文系の入試区分に該当する学部のみです。大学名を検索するか、エリアを選んで大学をタップすると、その大学の一覧が表示されます。学部別マニュアルの販売中は関西学院大学 2/1試験（英語）。その他は「2027年度版 作成中」として枠をご用意しています。年度ごとの過去問 徹底解説（note）は、すぐ下の一覧から購入できます。"
         bgImage="assets/products-manuals-hero.png"
         headerClassName="page-header--products-manuals"
       />
+
+      <KaisetsuEntry />
 
       <ProductsSeriesOverviewHero />
 

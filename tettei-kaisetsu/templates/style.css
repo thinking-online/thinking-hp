@@ -1,5 +1,5 @@
 /* =========================================================
-   THINKINGの徹底解説シリーズ  本文スタイル（WeasyPrint 用・カラー）
+   THINKING 学部別徹底解説シリーズ  本文スタイル（WeasyPrint 用・カラー）
    配色は Web 版解説（gakushuin-university-2022-english-q2-full.html）に合わせる。
      主色   紺   --navy   見出しの帯・表の見出し行・設問番号・S
      アクセント
@@ -534,7 +534,7 @@ table.answers tr.mismatch td.chk { color: var(--verm-d); }
 table.review td.key { color: var(--gold-d); white-space: normal; width: 21%; }
 table.review td.hits { width: 30%; color: var(--verm); font-weight: 700; white-space: normal; overflow-wrap: break-word; }
 table.review td.hits .hit-grp { margin: 0 0 0.4mm 0; }
-table.review td.hits .hit-part { color: var(--navy); font-family: "Liberation Serif", "Noto Serif CJK JP", serif; }
+table.review td.hits .hit-part { color: var(--navy); white-space: nowrap; font-family: "Liberation Serif", "Noto Serif CJK JP", serif; }
 table.review td.hits .hit-n { color: var(--muted); font-weight: 400; font-size: 7.6pt; }
 table.answers td.qid { width: 13mm; }
 table.selfscore td { height: 6.2mm; padding-top: 0.8mm; padding-bottom: 0.8mm; vertical-align: middle; }
@@ -619,6 +619,13 @@ table.selfscore tr.total td.blank { background: #fff !important; border: 0.6pt s
   letter-spacing: 0.08em;
   margin-top: 10mm;
 }
+.cover .c-year-note {
+  display: block;
+  font-size: 17pt;
+  letter-spacing: 0.04em;
+  margin-top: 2mm;
+}
+.nw { white-space: nowrap; }
 .cover .c-band {
   position: absolute;
   top: 196mm;

@@ -9,6 +9,13 @@
   </url>
 
   <url>
+    <loc>https://thinking-online.com/kaisetsu/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
     <loc>https://thinking-online.com/strategy</loc>
     <lastmod>2026-05-15</lastmod>
     <changefreq>monthly</changefreq>

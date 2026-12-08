@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THINKINGの徹底解説シリーズ  PDF ビルダー
+"""THINKING 学部別徹底解説シリーズ  PDF ビルダー
 
   data/<univ>_<year>.py（BOOK 辞書） → HTML → PDF（WeasyPrint）
 
@@ -56,8 +56,8 @@ DEFAULT_CONTENT_DIR = Path(
     "/tmp/claude-0/-home-user-thinking-hp/fe35a45f-1f03-5054-8c22-5fcd44116fc2/scratchpad/content"
 )
 
-SERIES_NAME = "THINKINGの徹底解説シリーズ"
-COVER_TOP_LINE = "学部別・逆算戦略設計 THINKING"
+SERIES_NAME = "THINKING 学部別徹底解説シリーズ"
+COVER_TOP_LINE = "学部別・逆算個別戦略塾 THINKING"
 
 REQUIRED_FONTS = ["Noto Sans CJK JP", "Noto Serif CJK JP", "Liberation Serif"]
 # PDF に出てきてよいフォント名（サブセット接頭辞を除いた名前の一部）
@@ -210,6 +210,18 @@ def parse_table(lines) -> str:
 
 
 # ---------------------------------------------------------------- 章
+def cover_year_line(b) -> str:
+    """表紙の「年度　科目」。科目に（…）の補足があれば、補足は次の行に小さく出す。
+    どちらも途中で改行しない（短い言葉を途中で切らない決まり）。"""
+    subj = str(b["subject"])
+    m = re.fullmatch(r"(.+?)（(.+)）", subj)
+    main, note = (m.group(1), m.group(2)) if m else (subj, "")
+    line = f'<span class="nw">{esc(b["year"])}年度&#x3000;{esc(main)}</span>'
+    if note:
+        line += f'<span class="c-year-note nw">（{esc(note)}）</span>'
+    return line
+
+
 def render_cover(b) -> str:
     fac = b.get("faculty", "")
     return f"""
@@ -218,7 +230,7 @@ def render_cover(b) -> str:
   <div class="c-title">
     <div class="c-univ">{esc(b['univ'])}</div>
     {f'<div class="c-faculty">{esc(fac)}</div>' if fac else ''}
-    <div class="c-year">{esc(b['year'])}年度&#x3000;{esc(b['subject'])}</div>
+    <div class="c-year">{cover_year_line(b)}</div>
   </div>
   <div class="c-band"></div>
   <div class="c-series">{esc(SERIES_NAME)}</div>
@@ -596,7 +608,7 @@ def render_summary(b) -> str:
         for p in b["parts"]:
             ids = [q["id"] for q in p["questions"] if t["key"] in q.get("miss_types", [])]
             if ids:
-                groups.append(f'<div class="hit-grp"><span class="hit-part">{md(p["no"])}</span> '
+                groups.append(f'<div class="hit-grp"><span class="hit-part">大問{md(p["no"])}：</span>'
                               f'{"　".join(md(x) for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
@@ -626,6 +638,20 @@ def render_summary(b) -> str:
     return "".join(out)
 
 
+def nowrap_short_th(src: str) -> str:
+    """表の見出しのうち短いもの（タグを除いて5文字以下）は改行させない（縦割れの防止）。"""
+    def fix(m):
+        attrs, inner = m.group(1), m.group(2)
+        if len(re.sub(r"<[^>]+>", "", inner)) > 5 or "nw" in attrs:
+            return m.group(0)
+        if 'class="' in attrs:
+            attrs = attrs.replace('class="', 'class="nw ', 1)
+        else:
+            attrs += ' class="nw"'
+        return f"<th{attrs}>{inner}</th>"
+    return re.sub(r"<th([^>]*)>(.*?)</th>", fix, src)
+
+
 def render_html(b) -> str:
     css = CSS_PATH.read_text(encoding="utf-8")
     color = b.get("cover_color", "#1f2d3d")
@@ -650,7 +676,7 @@ def render_html(b) -> str:
 @page {{ @top-left {{ content: "{css_str(book_title)}"; }} @bottom-right {{ content: "{css_str(foot)}"; }} }}
 @page cover {{ background: {color}; @top-left {{ content: none; }} @bottom-right {{ content: none; }} }}
 </style></head>
-<body>{''.join(body)}</body></html>"""
+<body>{nowrap_short_th(''.join(body))}</body></html>"""
 
 
 # ---------------------------------------------------------------- 検査
@@ -961,7 +987,7 @@ def load_book(path: Path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="THINKINGの徹底解説シリーズ PDF ビルド")
+    ap = argparse.ArgumentParser(description="THINKING 学部別徹底解説シリーズ PDF ビルド")
     ap.add_argument("data", help="<univ>_<year>（中身置き場の .py）または data ファイルのパス")
     ap.add_argument("--content-dir", help="中身置き場（既定: $TETTEI_CONTENT_DIR か DEFAULT_CONTENT_DIR）")
     ap.add_argument("--out", help="出力 PDF（既定: <中身置き場>/out/<id>.pdf）")

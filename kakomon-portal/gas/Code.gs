@@ -80,6 +80,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
     if (p.action === 'ping') return json_({ ok: true, version: VERSION, time: new Date().toISOString() });
+    if (p.action === 'boot') ensureTriggersOnce_();
     if (p.action === 'boot' && p.key) return json_(bootByKey_(p.key, p.etag || ''));
     if (p.action === 'boot') return json_(boot_(p.token, p.etag || ''));
     return json_({ status: 'error', reason: 'unknown action' });
@@ -438,13 +439,20 @@ function refreshCatalog_() {
  */
 var INBOX = { SHEET: '受け取り箱の記録', FROM: '01-0_受け取り箱', TO: '01_過去問PDF' };
 
+function menuCleanupInbox() {
+  ensureTriggers_();
+  var n = cleanupInbox_();
+  SpreadsheetApp.getActive().toast(n ? n + ' 件を確かめました。「' + INBOX.SHEET + '」の状態の欄を見てください' : '片づける元のファイルはありませんでした', '受け取り箱', 8);
+}
+
 function cleanupInbox_() {
+  var done = 0;
   try {
     var sh = SpreadsheetApp.getActive().getSheetByName(INBOX.SHEET);
-    if (!sh || sh.getLastRow() < 2) return;
+    if (!sh || sh.getLastRow() < 2) return done;
     var v = sh.getDataRange().getValues();
     var c = colIndex_(v[0]);
-    if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return;
+    if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return done;
     var inFolder = function (file, prefix) {
       var it = file.getParents();
       while (it.hasNext()) { if (String(it.next().getName()).indexOf(prefix) === 0) return true; }
@@ -467,10 +475,12 @@ function cleanupInbox_() {
         result = '残した：ファイルを開けない（' + String(err && err.message || err).slice(0, 60) + '）';
       }
       sh.getRange(i + 1, c['状態'] + 1).setValue(result + ' ' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'));
+      done++;
     }
   } catch (err) {
     console.error('cleanupInbox_: ' + (err && err.stack || err));
   }
+  return done;
 }
 
 /** 一覧の形を変えたら1つ上げる（端末に残った古い一覧を取り直させる） */
@@ -981,6 +991,7 @@ function onOpen() {
     .addItem('点検（リンク切れ・設定ミスを探す）', 'menuCheck')
     .addItem('問題集リストを最新にする', 'menuSyncBooks')
     .addItem('今すぐ全員に反映', 'menuPublish')
+    .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
     .addItem('利用状況のまとめを今すぐ作る', 'menuReport')
     .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')
     .addSeparator()
@@ -1349,6 +1360,7 @@ function menuSetup() {
  * どちらも変化がなければ何もしない（開くのが遅くならないように）
  */
 function onOpenInstalled() {
+  ensureTriggersOnce_();
   var props = PropertiesService.getScriptProperties();
   if (Number(props.getProperty('setupVer') || 0) < SETUP_VERSION) {
     // 共有の戻しが時間内に終わらなかったときは、次に開いたときにもう一度セットアップする
@@ -1357,6 +1369,36 @@ function onOpenInstalled() {
   var res = syncBooks_(false);
   if (res && res.changed) SpreadsheetApp.getActive().toast(res.summary, '問題集リストを更新しました', 8);
   notifyRequests_();
+}
+
+/**
+ * 決まった時間に動く仕組み（トリガー）を、無ければ作る。
+ * 以前はセットアップの最後でしか作らず、セットアップが時間切れになると作られなかった。
+ * 今は、シートを開いた時と、ポータルが開かれた時（boot）にも、版ごとに一度だけ確かめる。
+ */
+var TRIGGER_VERSION = 2;
+function ensureTriggersOnce_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('trigVer') === String(TRIGGER_VERSION)) return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    if (props.getProperty('trigVer') === String(TRIGGER_VERSION)) return;
+    ensureTriggers_();
+    props.setProperty('trigVer', String(TRIGGER_VERSION));
+  } catch (err) {
+    console.error('ensureTriggersOnce_: ' + (err && err.stack || err));
+  } finally {
+    lock.releaseLock();
+  }
+}
+function ensureTriggers_() {
+  var ss = SpreadsheetApp.getActive();
+  var handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
+  if (handlers.indexOf('onSheetEdit') < 0) ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
+  if (handlers.indexOf('onOpenInstalled') < 0) ScriptApp.newTrigger('onOpenInstalled').forSpreadsheet(ss).onOpen().create();
+  if (handlers.indexOf('autoRefreshCatalog') < 0) ScriptApp.newTrigger('autoRefreshCatalog').timeBased().everyHours(1).create();
+  if (handlers.indexOf('weeklyReport') < 0) ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone('Asia/Tokyo').create();
 }
 
 function setupCore_() {
@@ -1413,11 +1455,7 @@ function setupCore_() {
   var left = shareMaterials_();
   applyValidation_();
 
-  var handlers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); });
-  if (handlers.indexOf('onSheetEdit') < 0) ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
-  if (handlers.indexOf('onOpenInstalled') < 0) ScriptApp.newTrigger('onOpenInstalled').forSpreadsheet(ss).onOpen().create();
-  if (handlers.indexOf('autoRefreshCatalog') < 0) ScriptApp.newTrigger('autoRefreshCatalog').timeBased().everyHours(1).create();
-  if (handlers.indexOf('weeklyReport') < 0) ScriptApp.newTrigger('weeklyReport').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone('Asia/Tokyo').create();
+  ensureTriggers_();
 
   ss.getSheetByName(SHEET.FAVS).hideSheet();
   ss.getSheetByName(SHEET.LOGS).hideSheet();

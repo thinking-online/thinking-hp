@@ -1107,6 +1107,32 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   }
 
   /* ---------- 生徒の詳細 ---------- */
+  /* ---------- 生徒の「自習室はいつもここから」決まったリンク（詳細の中） ---------- */
+  function roomUrl(k) { return location.origin + '/room/' + k; }
+  function roomLinkCard() {
+    return '<div class="card" id="rkBox"><div class="ch"><h2>自習室の決まったリンク</h2><span class="note">LINEのポータルを開かずに、いつもここから入れるリンク。生徒として入るので、自習時間も記録されます</span></div>' +
+      '<div id="rkIn"><button type="button" class="btn ghost" id="rkShow">リンクを出す</button></div></div>';
+  }
+  function bindRoomLink(s) {
+    var b0 = $('#rkShow'); if (!b0) return;
+    var show = function (k) {
+      var url = roomUrl(k), text = s.name + 'さん\nTHINKINGの自習室は、いつもこのリンクから入ってください。あなた専用のリンクです（ほかの人には送らないでください）。\n' + url;
+      $('#rkIn').innerHTML = '<div class="lnk"><input readonly value="' + esc(url) + '" aria-label="自習室の決まったリンク"><button type="button" class="btn" id="rkCp">リンクをコピー</button></div>' +
+        '<div class="coact" style="margin-top:10px"><button type="button" class="btn ghost" id="rkTx">送る文をコピー</button><a class="btn ghost" href="https://line.me/R/share?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">LINEで送る</a><button type="button" class="btn ghost" id="rkNew">リンクを作り直す</button></div>' +
+        '<p class="msg" id="rkMsg" style="margin:10px 0 0">Zoomの会議が新しくなっても、このリンクは変わりません。「作り直す」と前のリンクは使えなくなります。</p>';
+      $('#rkCp').onclick = function () { copyText(url, this); };
+      $('#rkTx').onclick = function () { copyText(text, this); };
+      $('#rkNew').onclick = function () {
+        var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと作り直す'; return; }
+        b.disabled = true; get(true);
+      };
+    };
+    var get = function (fresh) {
+      rpc('admin_room_key', { p_student: s.id, p_new: !!fresh }).then(show)
+        .catch(function (e) { if (e && e.expired) return again(); $('#rkIn').insertAdjacentHTML('beforeend', '<p class="msg ng" style="margin:10px 0 0">出せませんでした。もう一度押してください</p>'); var b = $('#rkShow') || $('#rkNew'); if (b) b.disabled = false; });
+    };
+    b0.onclick = function () { b0.disabled = true; get(false); };
+  }
   function openStudent(sid) {
     var s = D.by[sid]; if (!s) return;
     if (s.room) return openMember(s);
@@ -1116,6 +1142,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '<div class="card"><div class="ch"><h2>受講科目</h2><span class="note">やることリストと小テストの入力に出る科目</span></div><div class="subj" id="subjBox">' + SUBJ.map(function (k) { var on = s.subjects ? s.subjects.indexOf(k) >= 0 : false; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(k) + '"' + (on ? ' checked' : '') + '>' + esc(k) + '</label>'; }).join('') + '</div>' +
       '<div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="subjSave" disabled>受講科目を保存</button><span class="msg" id="subjMsg">' + (s.subjects ? s.subjects.length + '科目' : '未設定（いまは全科目が出ています）') + '</span></div></div>';
     if (canMoney()) h += '<div class="card"><div class="ch"><h2>契約と入金</h2><span class="note">支払方法・金額・名義と、月ごとの入金</span></div><div id="ctBox"><div class="empty">読み込んでいます…</div></div></div>';
+    if (canEdit()) h += roomLinkCard();
     if (canEdit()) h += '<details class="card ifd"><summary><h2>生徒の情報を直す</h2><span class="note">名前・学年・コース・在籍など</span></summary>' + infoForm(s) + '</details>';
     h += '<div class="card"><div class="ch"><h2>' + (D.money ? '契約' : '登録') + '</h2></div><dl class="kv">' +
       [['生徒番号', s.code], ['学年', s.grade], ['コース', s.course], ['始めた日', s.start ? s.start.replace(/-/g, '/') : ''], ['入塾した日', s.enrolled ? jst(s.enrolled).replace(/-/g, '/') : '']].concat(D.money ? [['プラン', s.plan], ['支払い方法', s.pay]] : []).concat([ ['LINE', s.line ? '連携済み' : '未連携'], ['志望校', t.map(function (x) { return x.u + (x.f ? ' ' + x.f : '') + (x.d ? '（' + md(x.d) + '）' : ''); }).join(' / ')]])
@@ -1132,7 +1159,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '</div>';
     $('#dwp').innerHTML = h; $('#dw').hidden = false; $('#dwX').focus();
     $('#dwX').onclick = closeStudent;
-    if (canEdit()) bindInfo(s);
+    if (canEdit()) { bindInfo(s); bindRoomLink(s); }
     if (canMoney()) { (MN.d ? Promise.resolve() : loadMoney()).then(function () { contractBox(s); }).catch(function (e) { if (e.expired) return again(); var b = $('#ctBox'); if (b) b.innerHTML = '<div class="empty">読み込めませんでした</div>'; }); }
     var box = $('#subjBox'), btn = $('#subjSave'), msg = $('#subjMsg');
     var cur = function () { return $$('input', box).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); };
@@ -1157,6 +1184,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
         .map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : '<span class="none">なし</span>') + '</dd>'; }).join('') + '</dl></div>';
     h += '<div class="card"><div class="ch"><h2>今週の自習室（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2></div><div class="tw"><table class="t"><thead><tr>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<th class="c">' + mdw(add(MON, i)) + '</th>'; }).join('') + '<th class="r">合計</th></tr></thead><tbody><tr>' +
       rw.map(function (v) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : '·') + '</span></td>'; }).join('') + '<td class="r num"><b>' + dur(rw.reduce(function (a, b) { return a + b; }, 0)) + '</b></td></tr></tbody></table></div></div>';
+    if (canEdit()) h += roomLinkCard();
     h += '</div>';
     $('#dwp').innerHTML = h; $('#dw').hidden = false; $('#dwX').focus();
     $('#dwX').onclick = closeStudent;
@@ -1170,6 +1198,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       }).catch(function (e) { if (e.expired) return again(); msg.className = 'msg ng'; msg.textContent = '保存できませんでした。もう一度押してください'; });
     };
     if (canEdit()) {
+      bindRoomLink(s);
       $('#mbSave').onclick = function () { save(false); };
       $('#mbStop').onclick = function () { var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと止めます（ポータルと自習室に入れなくなります）'; return; } save(true); };
     }

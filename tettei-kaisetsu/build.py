@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THINKINGの徹底解説シリーズ  PDF ビルダー
+"""THINKING 学部別徹底解説シリーズ  PDF ビルダー
 
   data/<univ>_<year>.py（BOOK 辞書） → HTML → PDF（WeasyPrint）
 
@@ -56,8 +56,8 @@ DEFAULT_CONTENT_DIR = Path(
     "/tmp/claude-0/-home-user-thinking-hp/fe35a45f-1f03-5054-8c22-5fcd44116fc2/scratchpad/content"
 )
 
-SERIES_NAME = "THINKINGの徹底解説シリーズ"
-COVER_TOP_LINE = "学部別・逆算戦略設計 THINKING"
+SERIES_NAME = "THINKING 学部別徹底解説シリーズ"
+COVER_TOP_LINE = "学部別・逆算個別戦略塾 THINKING"
 
 REQUIRED_FONTS = ["Noto Sans CJK JP", "Noto Serif CJK JP", "Liberation Serif"]
 # PDF に出てきてよいフォント名（サブセット接頭辞を除いた名前の一部）
@@ -961,7 +961,7 @@ def load_book(path: Path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="THINKINGの徹底解説シリーズ PDF ビルド")
+    ap = argparse.ArgumentParser(description="THINKING 学部別徹底解説シリーズ PDF ビルド")
     ap.add_argument("data", help="<univ>_<year>（中身置き場の .py）または data ファイルのパス")
     ap.add_argument("--content-dir", help="中身置き場（既定: $TETTEI_CONTENT_DIR か DEFAULT_CONTENT_DIR）")
     ap.add_argument("--out", help="出力 PDF（既定: <中身置き場>/out/<id>.pdf）")

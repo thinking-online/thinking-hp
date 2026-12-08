@@ -63,7 +63,7 @@ book={
    {"name":"配点","status":"【推定】","note":"設問ごとの配点は非公表。マーク各1点・記述各3点としてTHINKINGが推定。"},
    {"name":"試験時間","status":"要確認","note":"募集要項で確認してください。"}],
  "copyright":["本書は学習用の解説です。設問・英文の著作権は出題者・原著者に帰属します。和訳・解説はTHINKINGによるオリジナルです。"]}
-src = f'''"""明治大学 法学部 {y}年度 英語｜THINKINGの徹底解説シリーズ（mkbook_meiji.py で生成）"""
+src = f'''"""明治大学 法学部 {y}年度 英語｜THINKING 学部別徹底解説シリーズ（mkbook_meiji.py で生成）"""
 import sys
 from pathlib import Path
 _PARTS_DIR = Path(__file__).resolve().parent.parent / "parts"

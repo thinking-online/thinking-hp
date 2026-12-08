@@ -9,7 +9,7 @@ function KaisetsuEntry() {
           <span className="kaisetsu-entry-kicker">販売中・年度別</span>
           <span className="kaisetsu-entry-title">
             <span className="nw">過去問 徹底解説</span>
-            <span className="kaisetsu-entry-sub nw">（1年度550円・noteで購入）</span>
+            <span className="kaisetsu-entry-sub nw">（noteで読めます）</span>
           </span>
           <span className="kaisetsu-entry-lead">
             大学・学部・年度ごとに、全設問の正解の根拠と、正解以外の選択肢がなぜ違うかまで解説。いま読める年度の一覧はこちら。

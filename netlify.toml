@@ -659,7 +659,7 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 [[headers]]
-  for = "/kaisetsu/og.png"
+  for = "/kaisetsu/og.jpg"
   [headers.values]
     Cache-Control = "public, max-age=86400"
 [[redirects]]

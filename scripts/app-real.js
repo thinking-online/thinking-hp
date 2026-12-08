@@ -59,6 +59,14 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (!S || !(S.exp > REAL_NOW())) S = null;
   } else S = kept();
+  /* タスクボード（/app/tasks/）から LINE のログインに行くと、LINE はこのページ（/app/）に「?liff.state=/tasks/…」を付けて戻してくる。
+     ここで塾生ポータルを開いてしまわず、LINE のログインを受け取ってから、元のタスクボードへ送り返す */
+  var BACK = Q.get('liff.state') || '';
+  if (/^\/tasks\/([?#]|$)/.test(BACK)) {
+    var goBack = function () { location.replace('/app' + BACK); };
+    liffInit().then(goBack, goBack);
+  }
+  else
   if (PRINT && !S) show(mark('warn', 'w') + '<h1>印刷の画面を開けませんでした</h1><p>時間がたって、ログインの有効期限が切れています。塾生ポータルに戻って、もう一度「印刷する」を押してください。</p>');
   else (S ? start().then(function () { liffInit().catch(function () {}); }) : login())
     .catch(function (e) {

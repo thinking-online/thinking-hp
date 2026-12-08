@@ -727,6 +727,22 @@ async function looksAll(pg, root, body) {
       await q.click('#addBtn'); await q.waitForTimeout(250); await sweep('依頼する');
       await q.close();
     }
+    {   // LINE のログインの後、LINE は /app/?liff.state=/tasks/… に戻してくる。塾生ポータルを開かず、タスクボードへ送り返す
+      const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.on('pageerror', e => errs.push('タスクボード（LINEからの戻り）：' + e.message));
+      await q.clock.setFixedTime(new Date(NOW));
+      await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });
+      await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
+      let got = null, portal = 0; await q.route('**/.netlify/functions/taskboard-auth', r => { got = JSON.parse(r.request().postData()); r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(NOW) + 12 * 3600e3, profile: { id: 'rui', name: 'るい', role: 'taskboard' } } }); });
+      await q.route('**/.netlify/functions/auth-line', r => { portal++; r.fulfill({ json: { status: 'new' } }); });
+      await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: /taskboard_board/.test(r.request().url()) ? { me: { id: 'rui', name: 'るい' }, people: PEOPLE, tasks: TASKS() } : [] }));
+      await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
+      await q.addInitScript(() => { try { localStorage.setItem('tp.sess', JSON.stringify({ token: 'h.b.s', exp: Date.now() + 3600e3, profile: { pid: 'x', role: 'staff', name: '見本 先生' } })); } catch (e) {} });   // 塾生ポータルにログイン済みの人でも
+      await q.goto('https://thinking-online.com/app/?liff.state=' + encodeURIComponent('/tasks/?invite=' + 'b'.repeat(64)) + '&code=c&state=s&liffClientId=2010454771'); await q.waitForTimeout(900);
+      if (!(await q.evaluate(() => location.pathname)).startsWith('/app/tasks/')) bad.push('タスクボード：LINE のログインから戻った時に、塾生ポータルが開いてしまう（' + await q.evaluate(() => location.href.slice(0, 90)) + '）');
+      if (!got || got.invite !== 'b'.repeat(64)) bad.push('タスクボード：LINE のログインから戻った時に、招待の合言葉が届いていない');
+      if (portal) bad.push('タスクボード：LINE のログインから戻った時に、塾生ポータルのログインを呼んでいる');
+      await q.close();
+    }
     {   // Slack の「タスクを開く」リンク：そのタスクを受けている人のボードで、中身が開く
       const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.on('pageerror', e => errs.push('タスクボード（リンク）：' + e.message));
       await q.clock.setFixedTime(new Date(NOW));

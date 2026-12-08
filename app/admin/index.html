@@ -401,10 +401,17 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     var a0 = startOf(day), a1 = a0 + 864e5, per = {};
     D.room.rows.forEach(function (r) {
       var a = Math.max(r.a, a0), b = Math.min(r.b, a1); if (b <= a && !(r.a >= a0 && r.a < a1)) return;
-      var key = r.sid || ('?' + r.name);
-      (per[key] = per[key] || { sid: r.sid, name: r.name, seg: [], min: 0, live: false, first: r.a }).seg.push({ a: a, b: Math.max(a, b), live: !!r.live });
-      per[key].min += Math.max(0, b - a) / 60000; if (r.live && r.b >= Date.now() - 120e3) per[key].live = true;
+      // コーチは、どのアカウント・端末で入っても「THINKINGコーチ」1人として数える
+      var co = !r.sid && isCoach(r.name), key = r.sid || (co ? 'coach' : '?' + r.name);
+      (per[key] = per[key] || { sid: r.sid, name: co ? 'THINKINGコーチ' : r.name, seg: [], min: 0, live: false, first: r.a }).seg.push({ a: a, b: Math.max(a, b), live: !!r.live });
+      if (r.live && r.b >= Date.now() - 120e3) per[key].live = true;
       per[key].first = Math.min(per[key].first, r.a);
+    });
+    // 重なった区間（同じ人が2台で入った時など）は1つにまとめ、時間を二重に数えない
+    Object.keys(per).forEach(function (k) {
+      var g = per[k].seg.sort(function (x, y) { return x.a - y.a; }), m = [];
+      g.forEach(function (x) { var l = m[m.length - 1]; if (l && x.a <= l.b) { l.b = Math.max(l.b, x.b); l.live = l.live || x.live; } else m.push({ a: x.a, b: x.b, live: x.live }); });
+      per[k].seg = m; per[k].min = m.reduce(function (t, x) { return t + (x.b - x.a) / 60000; }, 0);
     });
     return per;
   }

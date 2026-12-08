@@ -608,7 +608,7 @@ def render_summary(b) -> str:
         for p in b["parts"]:
             ids = [q["id"] for q in p["questions"] if t["key"] in q.get("miss_types", [])]
             if ids:
-                groups.append(f'<div class="hit-grp"><span class="hit-part">{md(p["no"])}</span> '
+                groups.append(f'<div class="hit-grp"><span class="hit-part">大問{md(p["no"])}：</span>'
                               f'{"　".join(md(x) for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"

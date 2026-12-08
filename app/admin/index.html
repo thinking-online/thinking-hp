@@ -147,7 +147,8 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .mf{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px 14px;border:0;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .mf.on{box-shadow:0 0 0 2px var(--accent)}.mf.bad{background:linear-gradient(var(--crit-soft),var(--crit-soft)) top/100% 4px no-repeat,var(--surface)}
 .mfh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.mfh b{font-size:17px;white-space:nowrap}.mfw{font-size:12px;color:var(--ink2);white-space:nowrap}
-.bar{display:block;height:8px;border-radius:4px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden}.bar i{display:block;height:100%;background:var(--good);border-radius:4px}
+/* 月の入金の進み具合。ページ上の見出しの .bar と名前を分ける */
+.mbar{display:block;height:8px;border-radius:4px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden}.mbar i{display:block;height:100%;background:var(--good);border-radius:4px}
 .mfn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.mfn span{white-space:nowrap}.mfn b{font-size:15px;color:var(--ink)}
 .mfs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700;white-space:nowrap}.mfa{margin-left:auto;font-weight:600;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.c{background:var(--crit)}.dot.g{background:var(--good)}.dot.w{background:var(--warn)}
@@ -233,7 +234,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .fm .hint{grid-column:2;margin-top:-8px;font-size:12px;color:var(--muted)}
 .lnk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .corow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.2fr);gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-.corow:first-of-type{border-top:0}.corow .who{min-width:0}.coact{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
+#coCard{margin-bottom:18px}.corow:first-of-type{border-top:0}.corow .who{min-width:0}.coact{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
 .coadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.coadd input{flex:1 1 200px;height:40px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:0 12px;min-width:0}
 @media (max-width:720px){.corow{grid-template-columns:minmax(0,1fr)}.coact{grid-column:1}}
 .lnk input{flex:1 1 260px;height:40px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--sunken);color:var(--ink);font:inherit;font-size:13px;padding:0 12px;min-width:0}
@@ -691,7 +692,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '<div class="card"><div class="ch"><h2>今週の自習室（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2><span class="note">多い順。今週まだ来ていない人 ' + zero + '人は下</span></div><div class="tw"><table class="t"><thead><tr><th>生徒</th>' + days.map(function (d) { return '<th class="c">' + mdw(d) + '</th>'; }).join('') + '<th class="c">来た日</th><th class="r">合計</th></tr></thead><tbody>' +
       wk.map(function (r) { return '<tr class="rw" data-sid="' + r.s.id + '"><td>' + who(r.s) + '</td>' + r.m.map(function (v, i) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : days[i] > TODAY ? '' : '·') + '</span></td>'; }).join('') + '<td class="c num">' + r.d + '日</td><td class="r num"><b>' + (r.t >= 1 ? dur(r.t) : '<span class="tag w">0分</span>') + '</b></td></tr>'; }).join('') +
       '</tbody></table></div><p class="msg" style="margin:10px 0 0">自習室の時間は、Zoomの記録が始まった 12/7 から数えています。</p></div>';
-    if (canEdit()) h += coachCard();
+    if (canEdit()) h = coachCard() + h;
     $('#v-room').innerHTML = h;
     if (canEdit()) bindCoach();
     $$('#v-room [data-d]').forEach(function (b) { b.onclick = function () { RM.day = b.dataset.d; vRoom(); bindRows(); }; });
@@ -857,7 +858,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       var when = left < 0 ? '期限 ' + md(due) + '・すぎた' : left === 0 ? '期限 ' + md(due) + '・今日' : '期限 ' + md(due) + '・あと' + left + '日';
       return '<button type="button" role="listitem" class="mf' + (MN.month === r.m ? ' on' : '') + (left < 0 && r.late.length ? ' bad' : '') + '" data-m="' + r.m + '">' +
         '<span class="mfh"><b>' + mLabel(r.m) + '</b><span class="mfw">' + when + '</span></span>' +
-        '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="mbar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>' +
         '<span class="mfn"><span><b class="num">' + done + '</b> / ' + n + '人 入金済み</span><span class="num">' + yen(r.sumPaid) + '</span></span>' +
         '<span class="mfs">' + (r.late.length ? '<span class="dot c"></span>未入金 ' + r.late.length + '人' : left < 0 ? '<span class="dot g"></span>全員そろった' : '<span class="dot w"></span>まだ ' + r.due.length + '人') + (r.auto.length ? '<span class="mfa">カード自動 ' + r.auto.length + '人</span>' : '') + '</span></button>';
     }).join('') + '</div>';

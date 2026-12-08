@@ -567,7 +567,7 @@ async function looksAll(pg, root, body) {
       await q.click('#bkAll'); await q.waitForTimeout(400);
       const as = MCALL.filter(x => x[0] === 'admin_bank_assign');
       if (as.length !== 1 || as[0][1].p_id !== 'd1' || !['2026-11-01', '2026-12-01', '2027-01-01'].includes(as[0][1].p_month)) bad.push('管理画面：まとめて入金が違う ' + JSON.stringify(as));
-      for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 入金のあと（' + vw + 'px）：' + m); }
+      for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.evaluate(() => scrollTo(0, 0)); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 入金のあと（' + vw + 'px）：' + m); }
       await q.setViewportSize({ width: 1440, height: 900 });
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-money2.png'), fullPage: true });
       // 生徒の詳細：契約を直す・月の入金を押す・情報を直す
@@ -602,6 +602,15 @@ async function looksAll(pg, root, body) {
     await q.evaluate(() => { location.hash = 'room'; }); await q.waitForTimeout(250);
     const co = await q.evaluate(() => [...document.querySelectorAll('#v-room .tl .nm')].filter(e => e.innerText.includes('コーチ')).map(e => e.innerText.replace(/\n/g, ' ') + '｜' + e.nextElementSibling.nextElementSibling.innerText));
     if (co.length !== 1 || !/1時間35分|1:35|95分/.test(co[0] || '')) bad.push('管理画面：コーチの入室が1行にまとまっていない ' + JSON.stringify(co));
+    if (process.env.SHOT) { await q.evaluate(() => scrollTo(0, 0)); await q.screenshot({ path: process.env.SHOT.replace('.png', '-room.png') }); }
+    if (await q.evaluate(() => document.querySelector('#v-room').firstElementChild.id !== 'coCard')) bad.push('管理画面：コーチの専用リンクが自習室のいちばん上にない');
+    // どの画面でも、上の見出し（今日・生徒…）がつぶれていない（ほかの部品と class 名がかぶると起きる）
+    for (const v of ['today', 'students', 'quiz', 'room', 'tasks', 'money']) {
+      await q.evaluate(v => { location.hash = v; }, v); await q.waitForTimeout(200);
+      const hb = await q.evaluate(() => { const b = document.querySelector('.main > .bar'), h = b.querySelector('h1'); return [b.getBoundingClientRect().height, h.getBoundingClientRect().height, getComputedStyle(b).overflow]; });
+      if (hb[0] < hb[1] || hb[2] === 'hidden') bad.push('管理画面（' + v + '）：上の見出しがつぶれている ' + JSON.stringify(hb));
+    }
+    await q.evaluate(() => { location.hash = 'room'; }); await q.waitForTimeout(250);
     // コーチの専用リンク：一覧・送る文・足す・外す（2回押し）
     const cx = await q.evaluate(() => (document.querySelector('#coCard') || {}).innerText || '');
     if (!cx.includes('/coach/c0ffee0000000000000000a1') && !(await q.evaluate(() => [...document.querySelectorAll('#coCard input')].some(i => i.value.endsWith('/coach/c0ffee0000000000000000a1'))))) bad.push('管理画面：コーチの専用リンクが出ていない ' + cx.slice(0, 120).replace(/\n/g, ' '));

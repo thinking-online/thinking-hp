@@ -87,6 +87,21 @@ export function issueSession({ pid, role, ro }, { ttl = 3600, now = Math.floor(D
   return { token: data + '.' + b64u(sig), expiresAt: (now + ttl) * 1000 };
 }
 
+/**
+ * タスクボード（/app/tasks/）専用の通行証。塾生ポータルの通行証とは別物。
+ * pid を入れないので、生徒・保護者・お金などの表は行の守り（RLS）で1行も読めない。
+ * 読めるのは taskboard_* 関数だけ（中で app_role と tb を確かめる）。verifySession も通らない（pid が無い）。
+ */
+export function issueTaskboardSession({ id, uid }, { ttl = 12 * 3600, now = Math.floor(Date.now() / 1000) } = {}) {
+  if (!id || !uid) throw new AuthError('no_role');
+  const { kid, key } = signingKey();
+  const head = { alg: 'ES256', typ: 'JWT', kid };
+  const body = { iss: env('SUPABASE_URL') + '/auth/v1', aud: 'authenticated', role: 'authenticated', sub: uid, app_role: 'taskboard', tb: id, iat: now, exp: now + ttl };
+  const data = b64u(JSON.stringify(head)) + '.' + b64u(JSON.stringify(body));
+  const sig = crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' });
+  return { token: data + '.' + b64u(sig), expiresAt: (now + ttl) * 1000 };
+}
+
 /* ---------- 通行証を確かめる（ポータルから書き込みが来た時） ---------- */
 let pubCache = null;
 function verifyKey() {

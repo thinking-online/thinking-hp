@@ -23,7 +23,7 @@
  *   同じ1時間ごとに、徹底解説の受け取り箱で片づけ済みの元PDFをゴミ箱へ移す（cleanupInbox_・タブ「受け取り箱の記録」）。
  */
 
-var VERSION = '1.4.1';
+var VERSION = '1.4.2';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
 var SETUP_VERSION = 23;
@@ -399,7 +399,6 @@ function saveCatalogDigest_(full) {
  */
 function autoRefreshCatalog() {
   refreshCatalog_();
-  cleanupInbox_();   // 同じ1時間ごとのトリガーに相乗り（トリガーを増やさない）
 }
 
 function refreshCatalog_() {
@@ -439,13 +438,28 @@ function refreshCatalog_() {
  */
 var INBOX = { SHEET: '受け取り箱の記録', FROM: '01-0_受け取り箱', TO: '01_過去問PDF' };
 
+/**
+ * ゴミ箱へ移せるのはファイルの持ち主だけ（Drive の決まり）。受け取り箱に入れた人のアカウントで動かす必要があるので、
+ * メニューを押した人のアカウントに「1時間ごとの片づけ」を入れる（ほかのトリガーは入れない＝二重にならない）。
+ */
 function menuCleanupInbox() {
-  ensureTriggers_();
-  var n = cleanupInbox_();
-  SpreadsheetApp.getActive().toast(n ? n + ' 件を確かめました。「' + INBOX.SHEET + '」の状態の欄を見てください' : '片づける元のファイルはありませんでした', '受け取り箱', 8);
+  ensureInboxTrigger_();
+  var n = cleanupInbox_(true);
+  SpreadsheetApp.getActive().toast(n ? n + ' 件を確かめました。「' + INBOX.SHEET + '」の状態の欄を見てください。これからはこのアカウントで1時間ごとに片づけます' : '片づける元のファイルはありませんでした。これからはこのアカウントで1時間ごとに片づけます', '受け取り箱', 10);
 }
 
-function cleanupInbox_() {
+function autoCleanupInbox() { cleanupInbox_(false); }
+
+function ensureInboxTrigger_() {
+  try {
+    var has = ScriptApp.getProjectTriggers().some(function (tr) { return tr.getHandlerFunction() === 'autoCleanupInbox'; });
+    if (!has) ScriptApp.newTrigger('autoCleanupInbox').timeBased().everyHours(1).create();
+  } catch (err) {
+    console.error('ensureInboxTrigger_: ' + (err && err.stack || err));
+  }
+}
+
+function cleanupInbox_(interactive) {
   var done = 0;
   try {
     var sh = SpreadsheetApp.getActive().getSheetByName(INBOX.SHEET);
@@ -455,7 +469,7 @@ function cleanupInbox_() {
     if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return done;
     // DriveApp が「アクセスが拒否されました」になる環境があるため、Drive API（高度なサービス・有効済み）で開く
     var opt = { supportsAllDrives: true };
-    var getF = function (id) { return Drive.Files.get(id, { fields: 'id,trashed,parents', supportsAllDrives: true }); };
+    var getF = function (id) { return Drive.Files.get(id, { fields: 'id,trashed,parents,owners(emailAddress)', supportsAllDrives: true }); };
     var inFolder = function (f, prefix) {
       var ps = f.parents || [];
       for (var k = 0; k < ps.length; k++) {
@@ -466,7 +480,8 @@ function cleanupInbox_() {
     var who = '';
     try { who = Session.getEffectiveUser().getEmail() || ''; } catch (e) { /* 取れなくてもよい */ }
     for (var i = 1; i < v.length; i++) {
-      if (String(v[i][c['状態']] || '').trim()) continue;
+      var st = String(v[i][c['状態']] || '').trim();
+      if (st && st.indexOf('残した：持ち主') !== 0) continue;   // 持ち主待ちの行は、持ち主のアカウントで動いた時にやり直す
       var fromId = String(v[i][c['元ファイルID']] || '').trim();
       var toId = String(v[i][c['新しいファイルID']] || '').trim();
       if (!fromId || !toId) continue;
@@ -478,7 +493,13 @@ function cleanupInbox_() {
         if (from.trashed) result = 'ゴミ箱へ移した（もともと移してあった）';
         else if (to.trashed || !inFolder(to, INBOX.TO)) result = '残した：新しいファイルが「' + INBOX.TO + '」に見当たらない';
         else if (!inFolder(from, INBOX.FROM)) result = '残した：元のファイルが受け取り箱にない';
-        else { step = 'ゴミ箱へ移す所'; Drive.Files.update({ trashed: true }, fromId, null, opt); result = 'ゴミ箱へ移した'; }
+        else {
+          var owners = (from.owners || []).map(function (o) { return String(o.emailAddress || '').toLowerCase(); });
+          if (who && owners.length && owners.indexOf(who.toLowerCase()) < 0) {
+            if (!interactive) continue;   // 持ち主ではない。持ち主のアカウントの1時間ごとの片づけに任せる
+            result = '残した：持ち主（' + owners.join('・') + '）のアカウントでメニュー「受け取り箱を今すぐ片づける」を1回押す';
+          } else { step = 'ゴミ箱へ移す所'; Drive.Files.update({ trashed: true }, fromId, null, opt); result = 'ゴミ箱へ移した'; }
+        }
       } catch (err) {
         result = '残した：' + step + 'を開けない（' + String(err && err.message || err).slice(0, 60) + '／実行：' + (who || '不明') + '）';
       }

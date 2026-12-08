@@ -20,6 +20,7 @@
  * 毎週月曜の朝7時に「利用状況」シートを作り直し、「利用状況（週ごと）」に1行足す（weeklyReport）。
  * 1時間ごとに、シートの中身（問題集・教材・大学・設定）が前回から変わっていれば一覧を作り直して全員に反映する（autoRefreshCatalog）。
  *   手で直した分は onSheetEdit ですぐ反映。API や取り込みで足した分も、遅くとも1時間で反映される。
+ *   同じ1時間ごとに、徹底解説の受け取り箱で片づけ済みの元PDFをゴミ箱へ移す（cleanupInbox_・タブ「受け取り箱の記録」）。
  */
 
 var VERSION = '1.4.0';
@@ -396,6 +397,11 @@ function saveCatalogDigest_(full) {
  * 中身が同じなら何もしない（端末の取り直しも起きない）。生徒の操作には一切重さを足さない。
  */
 function autoRefreshCatalog() {
+  refreshCatalog_();
+  cleanupInbox_();   // 同じ1時間ごとのトリガーに相乗り（トリガーを増やさない）
+}
+
+function refreshCatalog_() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return;
   try {
@@ -415,9 +421,55 @@ function autoRefreshCatalog() {
     putChunked_(CacheService.getScriptCache(), 'cat:' + CATALOG_FORMAT + ':' + v, JSON.stringify(fresh), 21600);
     console.log('autoRefreshCatalog: 一覧が変わったので版を上げた ' + v);
   } catch (err) {
-    console.error('autoRefreshCatalog: ' + (err && err.stack || err));
+    console.error('refreshCatalog_: ' + (err && err.stack || err));
   } finally {
     lock.releaseLock();
+  }
+}
+
+/**
+ * 受け取り箱の片づけ（1時間ごと）。
+ * 徹底解説の制作で、スタッフが「01-0_受け取り箱」に名前そのままで入れたPDFを、Claude が名前を付けて「01_過去問PDF」に入れ直す。
+ * Claude の Drive 連携は、人が入れた元のファイルを動かせないので、元のファイルを捨てるのはここで行う。
+ * タブ「受け取り箱の記録」で「状態」が空の行だけを見て、次の全部が確かな時だけ元のファイルをゴミ箱へ移す（30日は戻せる）：
+ *   - 元のファイルが「01-0_受け取り箱」で始まる名前のフォルダに入っている
+ *   - 新しいファイルがあり、ゴミ箱に入っておらず、「01_過去問PDF」で始まる名前のフォルダに入っている
+ * フォルダのIDはコードに書かない（リポジトリが公開のため）。記録にないファイルには一切触らない。
+ */
+var INBOX = { SHEET: '受け取り箱の記録', FROM: '01-0_受け取り箱', TO: '01_過去問PDF' };
+
+function cleanupInbox_() {
+  try {
+    var sh = SpreadsheetApp.getActive().getSheetByName(INBOX.SHEET);
+    if (!sh || sh.getLastRow() < 2) return;
+    var v = sh.getDataRange().getValues();
+    var c = colIndex_(v[0]);
+    if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return;
+    var inFolder = function (file, prefix) {
+      var it = file.getParents();
+      while (it.hasNext()) { if (String(it.next().getName()).indexOf(prefix) === 0) return true; }
+      return false;
+    };
+    for (var i = 1; i < v.length; i++) {
+      if (String(v[i][c['状態']] || '').trim()) continue;
+      var fromId = String(v[i][c['元ファイルID']] || '').trim();
+      var toId = String(v[i][c['新しいファイルID']] || '').trim();
+      if (!fromId || !toId) continue;
+      var result;
+      try {
+        var to = DriveApp.getFileById(toId);
+        var from = DriveApp.getFileById(fromId);
+        if (from.isTrashed()) result = 'ゴミ箱へ移した（もともと移してあった）';
+        else if (to.isTrashed() || !inFolder(to, INBOX.TO)) result = '残した：新しいファイルが「' + INBOX.TO + '」に見当たらない';
+        else if (!inFolder(from, INBOX.FROM)) result = '残した：元のファイルが受け取り箱にない';
+        else { from.setTrashed(true); result = 'ゴミ箱へ移した'; }
+      } catch (err) {
+        result = '残した：ファイルを開けない（' + String(err && err.message || err).slice(0, 60) + '）';
+      }
+      sh.getRange(i + 1, c['状態'] + 1).setValue(result + ' ' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'));
+    }
+  } catch (err) {
+    console.error('cleanupInbox_: ' + (err && err.stack || err));
   }
 }
 

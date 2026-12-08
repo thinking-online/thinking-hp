@@ -57,13 +57,6 @@
   .yi-f{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.6}
   .yi-f li{position:relative;padding-left:18px;margin-top:5px;color:#eef1f6}
   .yi-f li::before{content:"";position:absolute;left:2px;top:.45em;width:8px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
-  .yi-buy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-  .yi-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);text-align:center}
-  .yi-b .k{font-size:10px;font-weight:700;letter-spacing:.08em;color:#d3d9e4;white-space:nowrap}
-  .yi-b .v{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:800;font-size:15px;color:#fff}
-  .yi-b .v .num{display:inline-flex;align-items:baseline;gap:1px}
-  .yi-b .v .num b{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
-  .yi-b .v .num small{font-size:12px;font-weight:700}
   .yi-how{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);font-size:12px;line-height:1.7;color:#dfe4ec}
   .yi-how b{display:inline-flex;align-items:center;justify-content:center;height:20px;font-size:10px;letter-spacing:.1em;color:var(--navy);background:var(--gold);border-radius:4px;padding:0 6px;margin-right:8px;vertical-align:1px;white-space:nowrap}
 
@@ -126,6 +119,16 @@
   .yc-go .pr small{font-size:11px;font-weight:700}
   .yc-go .ext{flex:none;color:var(--muted)}
 
+  /* 大学のカード（過去問ポータルの「大学から探す」と同じ形） */
+  .unis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .ucard{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--radius);text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+  .ucard:active{background:var(--soft)}
+  .ucard .pic{width:100%;border:0;border-radius:0}
+  .ucard .pic .ph{font-size:34px}
+  .ucard .ub{display:block;padding:10px 12px 12px}
+  .ucard .t{display:block;font-weight:700;font-size:15px;line-height:1.35}
+  .ucard .s{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .back{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;margin-top:12px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--navy);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
   .empty{margin-top:16px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);font-size:13px;color:var(--ink);text-align:center}
   .box{margin-top:18px;padding:20px 16px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);text-align:center}
   .box b{display:block;font-size:15px;color:var(--navy)}
@@ -146,23 +149,21 @@
   .more{margin-top:34px;padding:20px 16px;border-radius:var(--radius);background:#fff;border:1px solid var(--line)}
   .more b{display:block;font-size:15px;color:var(--navy)}
   .more p{margin:6px 0 0;font-size:13px;line-height:1.7;color:var(--muted)}
-  .more .btns{max-width:none;grid-template-columns:1fr;margin-top:4px}
+  .more .btns{max-width:420px;grid-template-columns:1fr;margin:4px 0 0}
 
   .foot{margin-top:36px;background:var(--navy);color:#dfe4ec;padding:22px 0 calc(22px + env(safe-area-inset-bottom))}
   .foot-in{max-width:960px;margin:0 auto;padding:0 16px}
-  .foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
-  .foot nav a{color:#fff;white-space:nowrap}
-  .foot .legal{margin:14px 0 0;font-size:11px;line-height:1.7;color:#c3cad7}
+  .foot .legal{margin:0;font-size:11px;line-height:1.7;color:#c3cad7}
 
   @media (min-width:600px){
     .yintro{padding:28px 28px 22px}
     .yintro h1{font-size:28px}
-    .yi-buy{max-width:520px}
     .ycs{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pic{width:128px}
+    .unis{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .ucard .pic{width:100%}
     .uni-h h2{font-size:22px}
     .btns{grid-template-columns:1fr 1fr;gap:10px}
-    .more .btns{grid-template-columns:1fr 1fr;gap:10px}
   }
   @media (min-width:900px){
     .ycs{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -192,10 +193,6 @@
         <li>正解以外の選択肢も、なぜ違うかを解説</li>
         <li>長文は段落ごとの全訳と要点つき</li>
       </ul>
-      <div class="yi-buy">
-        <div class="yi-b"><span class="k">買える場所</span><span class="v">note</span></div>
-        <div class="yi-b"><span class="k">1記事の範囲</span><span class="v"><span class="num"><b>1</b><small>年度</small></span></span></div>
-      </div>
       <div class="yi-how"><b>使い方</b><span class="nw">過去問を時間を計って解く</span> → <span class="nw">解説で答え合わせ</span> → <span class="nw">根拠の文に戻って読み直す</span></div>
     </section>
     <div>
@@ -205,7 +202,7 @@
   </div>
 
   <h2 class="sec" id="pick">大学・学部・年度を選ぶ</h2>
-  <div class="tabs" id="tabs" role="tablist" aria-label="大学で絞る"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="大学のグループ"></div>
   <label class="search" id="search">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     <input id="q" type="search" placeholder="例：早稲田 商、明治 法、2025" autocomplete="off" enterkeyhint="search" aria-label="大学名・学部・年度で探す">
@@ -220,19 +217,15 @@
 
   <section class="more">
     <b>のっていない大学・学部・年度は</b>
-    <p>順番に作っています。読みたい大学・学部・年度があれば、THINKING 公式LINE で知らせてください。学部別の対策マニュアル（問題集）は、教材の一覧にあります。</p>
+    <p>読みたい大学・学部・年度を、THINKING 公式LINE で送ってください。順番に作っていきます。</p>
     <div class="btns">
       <a class="btn line" id="moreLine" href="https://liff.line.me/1656043253-rkMxPZMQ/landing?follow=%40499yrupi&amp;lp=mnIK5V&amp;liff_id=1656043253-rkMxPZMQ" target="_blank" rel="noopener">公式LINEで聞く</a>
-      <a class="btn ghost" href="/products">教材の一覧を見る</a>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="foot-in">
-    <nav aria-label="サイト内のリンク">
-      <a href="/">トップ</a><a href="/strategy">学部別戦略</a><a href="/products">問題集</a><a href="/price">料金・入塾</a><a href="/faq">よくある質問</a><a href="/blog">記事一覧</a>
-    </nav>
     <p class="legal">記事の購入・お支払いは note（note株式会社）で行います。解説の内容の共有・転載・譲渡はご遠慮ください。<br>© THINKING</p>
   </div>
 </footer>
@@ -256,9 +249,18 @@ var UNI_IMG = {
   "中京大学": "chukyo2", "北九州市立大学": "kitakyushu"
 };
 var UNI_ORDER = Object.keys(UNI_IMG);
+/* 大学のグループ（過去問ポータルの「大学から探す」と同じタブの並べ方）。ここにない大学は「その他」 */
+var GROUPS = [
+  ["早慶上理", ["早稲田大学", "慶應義塾大学", "上智大学", "東京理科大学"]],
+  ["MARCH", ["明治大学", "青山学院大学", "立教大学", "中央大学", "法政大学"]],
+  ["関関同立", ["関西大学", "関西学院大学", "同志社大学", "立命館大学"]],
+  ["日東駒専", ["日本大学", "東洋大学", "駒澤大学", "専修大学"]],
+  ["産近甲龍", ["京都産業大学", "近畿大学", "甲南大学", "龍谷大学"]]
+];
+function groupOf(uni) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][1].indexOf(uni) >= 0) return GROUPS[i][0]; return "その他"; }
 var ALIAS = [["早大", "早稲田"], ["明大", "明治"], ["慶応", "慶應"], ["政経", "政治経済"], ["関学", "関西学院"], ["同大", "同志社"], ["立命", "立命館"]];
 
-var S = { items: null, uni: "", q: "" };
+var S = { items: null, uni: "", grp: "", q: "" };
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -336,16 +338,23 @@ function renderStats() {
   var box = function (k, n, unit) { return '<div class="st"><span class="k">' + k + '</span><span class="v"><span class="num"><b>' + n + "</b><small>" + unit + "</small></span></span></div>"; };
   $("stats").innerHTML = box("いま読める大学", Object.keys(unis).length, "大学") + box("学部", Object.keys(facs).length, "学部") + box("年度（記事）", list.length, "年度分");
 }
+/* 大学が2つ以上の時：過去問ポータルと同じく「グループのタブ → 大学のカード」。大学を選ぶと、その大学の学部・年度が並ぶ */
+function uniFromHash() { var m = location.hash.match(/^#\/u\/(.+)$/); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } }
 function renderTabs() {
   var gs = groups(S.items || []);
   if (S.uni && !gs.some(function (g) { return g.u === S.uni; })) S.uni = "";
-  if (gs.length < 2) { $("tabs").innerHTML = ""; $("tabs").hidden = true; return; }
+  var names = [];
+  gs.forEach(function (g) { var k = groupOf(g.u); if (names.indexOf(k) < 0) names.push(k); });
+  var order = GROUPS.map(function (x) { return x[0]; }).concat(["その他"]);
+  names.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+  if (names.indexOf(S.grp) < 0) S.grp = names[0] || "";
+  // 大学が1つだけ・大学を選んだあと・検索中は、タブを出さない
+  if (gs.length < 2 || S.uni || S.q || names.length < 2) { $("tabs").innerHTML = ""; $("tabs").hidden = true; return; }
   $("tabs").hidden = false;
-  var tab = function (key, label, n) {
-    var on = S.uni === key;
-    return '<button type="button" class="tab' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" data-uni="' + esc(key) + '">' + esc(label) + '<span class="c" aria-label="' + n + '年度分">' + n + "</span></button>";
-  };
-  $("tabs").innerHTML = tab("", "すべて", (S.items || []).length) + gs.map(function (g) { return tab(g.u, g.u, g.n); }).join("");
+  $("tabs").innerHTML = names.map(function (k) {
+    var on = S.grp === k;
+    return '<button type="button" class="tab' + (on ? " on" : "") + '" role="tab" aria-selected="' + on + '" data-grp="' + esc(k) + '">' + esc(k) + "</button>";
+  }).join("");
 }
 function matches(it, q) {
   if (!q) return true;
@@ -357,23 +366,44 @@ function matches(it, q) {
   });
 }
 function renderList() {
-  var list = (S.items || []).filter(function (it) { return (!S.uni || it.u === S.uni) && matches(it, S.q); });
   if (!(S.items || []).length) {
     $("list").innerHTML = '<div class="box"><b>いま読める年度を準備しています</b><p>公開したら、ここに大学・学部・年度ごとに並びます。<br>先に知りたい方は THINKING 公式LINE へどうぞ。</p><div class="btns"><a class="btn line" href="' + esc(LINE) + '" target="_blank" rel="noopener">公式LINEで聞く</a></div></div>';
     return;
   }
-  if (!list.length) {
-    $("list").innerHTML = '<div class="empty">「' + esc(S.q) + '」に合う年度は、まだありません。<br>大学名だけ（例：早稲田）でも探せます。</div>';
+  var all = groups(S.items);
+  // 検索中：合う年度を大学ごとにそのまま並べる
+  if (S.q) {
+    var hit = (S.items || []).filter(function (it) { return matches(it, S.q); });
+    if (!hit.length) {
+      $("list").innerHTML = '<div class="empty">「' + esc(S.q) + '」に合う年度は、まだありません。<br>大学名だけ（例：早稲田）でも探せます。</div>';
+      return;
+    }
+    $("list").innerHTML = groups(hit).map(uniSection).join("");
     return;
   }
-  $("list").innerHTML = groups(list).map(function (g) {
-    var nf = g.forder.length;
-    return '<section class="uni" aria-label="' + esc(g.u) + '"><div class="uni-h">' + pic(g.u) + '<div><h2>' + esc(g.u) + '</h2><div class="s"><span class="nw">' + nf + "学部</span>・<span class=\"nw\">" + g.n + "年度分</span></div></div></div>"
-      + g.forder.map(function (f) {
-        var ys = g.facs[f];
-        return '<div class="fac"><h3>' + esc(f) + '<span class="n">' + ys.length + "年度分</span></h3><div class=\"ycs\">" + ys.map(card).join("") + "</div></div>";
-      }).join("") + "</section>";
-  }).join("");
+  // 大学が1つだけの時は、そのまま学部・年度を出す
+  if (all.length < 2) { $("list").innerHTML = all.map(uniSection).join(""); return; }
+  // 大学を選んだあと：その大学だけ
+  if (S.uni) {
+    var g = all.filter(function (x) { return x.u === S.uni; });
+    $("list").innerHTML = '<button type="button" class="back" data-back="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>大学の一覧に戻る</span></button>'
+      + g.map(uniSection).join("");
+    return;
+  }
+  // 大学の一覧（選んだグループの大学のカード）
+  var show = all.filter(function (g) { return $("tabs").hidden || groupOf(g.u) === S.grp; });
+  $("list").innerHTML = '<div class="unis">' + show.map(function (g) {
+    return '<button type="button" class="ucard" data-uni="' + esc(g.u) + '" aria-label="' + esc(g.u + "（" + g.forder.length + "学部・" + g.n + "年度分）を見る") + '">' + pic(g.u)
+      + '<span class="ub"><span class="t">' + esc(g.u) + '</span><span class="s"><span class="nw">' + g.forder.length + '学部</span>・<span class="nw">' + g.n + "年度分</span></span></span></button>";
+  }).join("") + "</div>";
+}
+function uniSection(g) {
+  var nf = g.forder.length;
+  return '<section class="uni" aria-label="' + esc(g.u) + '"><div class="uni-h">' + pic(g.u) + '<div><h2>' + esc(g.u) + '</h2><div class="s"><span class="nw">' + nf + "学部</span>・<span class=\"nw\">" + g.n + "年度分</span></div></div></div>"
+    + g.forder.map(function (f) {
+      var ys = g.facs[f];
+      return '<div class="fac"><h3>' + esc(f) + '<span class="n">' + ys.length + "年度分</span></h3><div class=\"ycs\">" + ys.map(card).join("") + "</div></div>";
+    }).join("") + "</section>";
 }
 function card(it) {
   var subj = it.s || it.k || "英語";
@@ -397,16 +427,26 @@ function showError() {
 
 /* ---------- 操作 ---------- */
 $("tabs").addEventListener("click", function (e) {
-  var b = e.target.closest("[data-uni]"); if (!b) return;
-  S.uni = b.getAttribute("data-uni"); renderTabs(); renderList();
+  var b = e.target.closest("[data-grp]"); if (!b) return;
+  S.grp = b.getAttribute("data-grp"); renderTabs(); renderList();
+});
+$("list").addEventListener("click", function (e) {
+  var u = e.target.closest("[data-uni]"), bk = e.target.closest("[data-back]");
+  if (u) { S.grp = groupOf(u.getAttribute("data-uni")); location.hash = "#/u/" + encodeURIComponent(u.getAttribute("data-uni")); }
+  else if (bk) { if (history.length > 1 && uniFromHash()) history.back(); else location.hash = ""; }
+});
+window.addEventListener("hashchange", function () {
+  S.uni = uniFromHash(); renderTabs(); renderList();
+  var t = $("pick"); if (t && window.scrollY > t.offsetTop) window.scrollTo(0, Math.max(0, t.offsetTop - 70));
 });
 var qt = 0;
 $("q").addEventListener("input", function () {
   $("search").classList.toggle("has", !!this.value);
-  var v = this.value; clearTimeout(qt); qt = setTimeout(function () { S.q = v.trim(); renderList(); }, 120);
+  var v = this.value; clearTimeout(qt); qt = setTimeout(function () { S.q = v.trim(); renderTabs(); renderList(); }, 120);
 });
-$("qx").addEventListener("click", function (e) { e.preventDefault(); $("q").value = ""; $("search").classList.remove("has"); S.q = ""; renderList(); $("q").focus(); });
+$("qx").addEventListener("click", function (e) { e.preventDefault(); $("q").value = ""; $("search").classList.remove("has"); S.q = ""; renderTabs(); renderList(); $("q").focus(); });
 $("topLine").href = LINE; $("moreLine").href = LINE;
+S.uni = uniFromHash();
 start();
 </script>
 </body>

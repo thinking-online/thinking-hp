@@ -210,6 +210,18 @@ def parse_table(lines) -> str:
 
 
 # ---------------------------------------------------------------- 章
+def cover_year_line(b) -> str:
+    """表紙の「年度　科目」。科目に（…）の補足があれば、補足は次の行に小さく出す。
+    どちらも途中で改行しない（短い言葉を途中で切らない決まり）。"""
+    subj = str(b["subject"])
+    m = re.fullmatch(r"(.+?)（(.+)）", subj)
+    main, note = (m.group(1), m.group(2)) if m else (subj, "")
+    line = f'<span class="nw">{esc(b["year"])}年度&#x3000;{esc(main)}</span>'
+    if note:
+        line += f'<span class="c-year-note nw">（{esc(note)}）</span>'
+    return line
+
+
 def render_cover(b) -> str:
     fac = b.get("faculty", "")
     return f"""
@@ -218,7 +230,7 @@ def render_cover(b) -> str:
   <div class="c-title">
     <div class="c-univ">{esc(b['univ'])}</div>
     {f'<div class="c-faculty">{esc(fac)}</div>' if fac else ''}
-    <div class="c-year">{esc(b['year'])}年度&#x3000;{esc(b['subject'])}</div>
+    <div class="c-year">{cover_year_line(b)}</div>
   </div>
   <div class="c-band"></div>
   <div class="c-series">{esc(SERIES_NAME)}</div>
@@ -626,6 +638,20 @@ def render_summary(b) -> str:
     return "".join(out)
 
 
+def nowrap_short_th(src: str) -> str:
+    """表の見出しのうち短いもの（タグを除いて5文字以下）は改行させない（縦割れの防止）。"""
+    def fix(m):
+        attrs, inner = m.group(1), m.group(2)
+        if len(re.sub(r"<[^>]+>", "", inner)) > 5 or "nw" in attrs:
+            return m.group(0)
+        if 'class="' in attrs:
+            attrs = attrs.replace('class="', 'class="nw ', 1)
+        else:
+            attrs += ' class="nw"'
+        return f"<th{attrs}>{inner}</th>"
+    return re.sub(r"<th([^>]*)>(.*?)</th>", fix, src)
+
+
 def render_html(b) -> str:
     css = CSS_PATH.read_text(encoding="utf-8")
     color = b.get("cover_color", "#1f2d3d")
@@ -650,7 +676,7 @@ def render_html(b) -> str:
 @page {{ @top-left {{ content: "{css_str(book_title)}"; }} @bottom-right {{ content: "{css_str(foot)}"; }} }}
 @page cover {{ background: {color}; @top-left {{ content: none; }} @bottom-right {{ content: none; }} }}
 </style></head>
-<body>{''.join(body)}</body></html>"""
+<body>{nowrap_short_th(''.join(body))}</body></html>"""
 
 
 # ---------------------------------------------------------------- 検査

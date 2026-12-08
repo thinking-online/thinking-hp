@@ -619,6 +619,13 @@ table.selfscore tr.total td.blank { background: #fff !important; border: 0.6pt s
   letter-spacing: 0.08em;
   margin-top: 10mm;
 }
+.cover .c-year-note {
+  display: block;
+  font-size: 17pt;
+  letter-spacing: 0.04em;
+  margin-top: 2mm;
+}
+.nw { white-space: nowrap; }
 .cover .c-band {
   position: absolute;
   top: 196mm;

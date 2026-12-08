@@ -517,9 +517,9 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   function vStudents() {
     if (ST.k !== 'full') return vMembers();
     var grades = {}; D.st.forEach(function (s) { grades[s.grade || 'その他'] = (grades[s.grade || 'その他'] || 0) + 1; });
-    var q = ST.q.trim().toLowerCase(), L = D.st.filter(function (s) {
+    var q = nz(ST.q), L = D.st.filter(function (s) {
       if (ST.g && (s.grade || 'その他') !== ST.g) return false;
-      return !q || [s.name, s.kana, s.code, s.pen].join(' ').toLowerCase().indexOf(q) >= 0;
+      return !q || nz([s.name, s.kana, s.code, s.pen].join('')).indexOf(q) >= 0;
     });
     var h = segBar() + '<div class="card"><div class="ch"><input class="srch" id="stq" type="search" placeholder="名前・ふりがな・番号で探す" value="' + esc(ST.q) + '" aria-label="生徒を探す"><div class="chips">' +
       ['', '高1', '高2', '高3', '既卒', 'その他'].filter(function (g) { return !g || grades[g]; }).map(function (g) { return '<button type="button" class="chip' + (ST.g === g ? ' on' : '') + '" data-g="' + g + '">' + (g || '全員') + '<em>' + (g ? grades[g] : D.st.length) + '</em></button>'; }).join('') +
@@ -533,7 +533,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
           '<td class="r num">' + (s.last_quiz ? md(s.last_quiz) : '<span class="cd">なし</span>') + '</td><td class="r num">' + (s.last_room ? md(jst(s.last_room)) : '<span class="cd">なし</span>') + '</td><td class="r num">' + seenTxt(s) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     $('#v-students').innerHTML = h;
-    var inp = $('#stq'); inp.oninput = function () { ST.q = inp.value; var p = inp.selectionStart; vStudents(); bindRows(); var n = $('#stq'); n.focus(); n.setSelectionRange(p, p); };
+    bindSearch();
     $$('#v-students [data-g]').forEach(function (b) { b.onclick = function () { ST.g = b.dataset.g; vStudents(); bindRows(); }; });
     bindSeg();
   }
@@ -557,7 +557,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     return s.left < 0 ? '<span class="tag c">期限切れ（' + t + '）</span>' : s.left <= 7 ? '<span class="tag w">' + t + '・あと' + s.left + '日</span>' : '<span class="num">' + t + '</span>';
   }
   function vMembers() {
-    var q = ST.q.trim().toLowerCase(), hit = function (x) { return !q || [x.name, x.kana, x.code, x.memo].join(' ').toLowerCase().indexOf(q) >= 0; };
+    var q = nz(ST.q), hit = function (x) { return !q || nz([x.name, x.kana, x.code, x.memo].join('')).indexOf(q) >= 0; };
     var h = segBar() + '<div class="card"><div class="ch"><input class="srch" id="stq" type="search" placeholder="名前・番号・メモで探す" value="' + esc(ST.q) + '" aria-label="探す"><span class="sp"></span>';
     if (ST.k === 'room') {
       var L = D.rm.filter(hit);
@@ -580,13 +580,23 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     }
     h += '</div>';
     $('#v-students').innerHTML = h;
-    var inp = $('#stq'); inp.oninput = function () { ST.q = inp.value; var p = inp.selectionStart; vStudents(); bindRows(); var n = $('#stq'); n.focus(); n.setSelectionRange(p, p); };
+    bindSearch();
     $$('#v-students [data-cp]').forEach(function (b) { b.onclick = function () { copyText(joinUrl(b.dataset.cp), b); }; });
     $$('#v-students [data-rv]').forEach(function (b) { b.onclick = function () {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと取り消し'; return; }
       b.disabled = true; rpc('admin_invite_revoke', { p_token: b.dataset.rv }).then(function () { D.inv = D.inv.filter(function (x) { return x.token !== b.dataset.rv; }); vStudents(); bindRows(); })
         .catch(function (e) { if (e.expired) return again(); b.disabled = false; b.textContent = '取り消せませんでした'; }); }; });
     bindSeg();
+  }
+  // 探す言葉をそろえる：全角・半角、カタカナとひらがな、空白（「山田 太郎」と「山田太郎」）、大文字・小文字
+  function nz(t) { return String(t || '').normalize('NFKC').replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/\s+/g, '').toLowerCase(); }
+  // 生徒を探す欄：日本語の変換中は画面を作り直さない（作り直すと入力欄が入れかわり、変換が切れる）。変換が決まった時に絞りこむ
+  function bindSearch() {
+    var inp = $('#stq'); if (!inp) return; var ime = false;
+    var go = function () { if (ST.q === inp.value) return; ST.q = inp.value; var p = inp.selectionStart; vStudents(); bindRows(); var n = $('#stq'); n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} };
+    inp.addEventListener('compositionstart', function () { ime = true; });
+    inp.addEventListener('compositionend', function () { ime = false; go(); });
+    inp.addEventListener('input', function (e) { if (ime || e.isComposing) return; go(); });
   }
   function joinUrl(t) { return location.origin + '/app/?join=' + t; }
   function copyText(t, b) {

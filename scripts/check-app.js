@@ -631,6 +631,22 @@ async function looksAll(pg, root, body) {
     await q.click('#coCard [data-cst="p2"]'); await q.waitForTimeout(300);
     if (!MCALL.some(m => m[0] === 'admin_coach_set' && m[1].p_pid === 'p2' && m[1].p_action === 'stop')) bad.push('管理画面：コーチを外せない');
     await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(250);
+    // 生徒を探す：日本語の変換中は入力欄が入れかわらない／決まったら絞りこむ／空白なしでも見つかる
+    {
+      const r = await q.evaluate(async () => {
+        const w = ms => new Promise(f => setTimeout(f, ms)), rows = () => document.querySelectorAll('#v-students tr[data-sid]').length;
+        const i0 = document.querySelector('#stq'), n0 = rows(); i0.focus();
+        i0.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        i0.value = 'いしだ'; i0.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, data: 'いしだ' })); await w(100);
+        const same = document.querySelector('#stq') === i0 && rows() === n0;
+        i0.value = '石田蓮'; i0.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true })); i0.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '石田蓮' })); await w(150);
+        const hit = [...document.querySelectorAll('#v-students tr[data-sid]')].map(e => e.innerText.split('\n')[0]), focus = document.activeElement && document.activeElement.id;
+        const i1 = document.querySelector('#stq'); i1.value = ''; i1.dispatchEvent(new InputEvent('input', { bubbles: true })); await w(150);
+        return { same, hit, focus, back: rows() === n0 };
+      });
+      if (!r.same) bad.push('管理画面：生徒を探す欄が、変換中に作り直されている');
+      if (r.hit.length !== 1 || !r.hit[0].includes('石田') || r.focus !== 'stq' || !r.back) bad.push('管理画面：生徒を探すのがおかしい ' + JSON.stringify(r));
+    }
     // 生徒：自習室のみ・招待中の切りかえ、招待を作る、自習室のみの人の詳細
     const t1 = await q.evaluate(() => document.querySelector('#v-today').innerText);
     if (!t1.includes('自習室の期限 12/10（あと3日）')) bad.push('管理画面：自習室の期限が近い人が「気にかけたい」に出ていない');

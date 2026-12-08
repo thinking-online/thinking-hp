@@ -23,7 +23,7 @@
  *   同じ1時間ごとに、徹底解説の受け取り箱で片づけ済みの元PDFをゴミ箱へ移す（cleanupInbox_・タブ「受け取り箱の記録」）。
  */
 
-var VERSION = '1.4.0';
+var VERSION = '1.4.1';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
 var SETUP_VERSION = 23;
@@ -453,26 +453,34 @@ function cleanupInbox_() {
     var v = sh.getDataRange().getValues();
     var c = colIndex_(v[0]);
     if (c['元ファイルID'] == null || c['新しいファイルID'] == null || c['状態'] == null) return done;
-    var inFolder = function (file, prefix) {
-      var it = file.getParents();
-      while (it.hasNext()) { if (String(it.next().getName()).indexOf(prefix) === 0) return true; }
+    // DriveApp が「アクセスが拒否されました」になる環境があるため、Drive API（高度なサービス・有効済み）で開く
+    var opt = { supportsAllDrives: true };
+    var getF = function (id) { return Drive.Files.get(id, { fields: 'id,trashed,parents', supportsAllDrives: true }); };
+    var inFolder = function (f, prefix) {
+      var ps = f.parents || [];
+      for (var k = 0; k < ps.length; k++) {
+        try { if (String(Drive.Files.get(ps[k], { fields: 'name', supportsAllDrives: true }).name).indexOf(prefix) === 0) return true; } catch (e) { /* 次の親を見る */ }
+      }
       return false;
     };
+    var who = '';
+    try { who = Session.getEffectiveUser().getEmail() || ''; } catch (e) { /* 取れなくてもよい */ }
     for (var i = 1; i < v.length; i++) {
       if (String(v[i][c['状態']] || '').trim()) continue;
       var fromId = String(v[i][c['元ファイルID']] || '').trim();
       var toId = String(v[i][c['新しいファイルID']] || '').trim();
       if (!fromId || !toId) continue;
-      var result;
+      var result, step = '新しいファイル';
       try {
-        var to = DriveApp.getFileById(toId);
-        var from = DriveApp.getFileById(fromId);
-        if (from.isTrashed()) result = 'ゴミ箱へ移した（もともと移してあった）';
-        else if (to.isTrashed() || !inFolder(to, INBOX.TO)) result = '残した：新しいファイルが「' + INBOX.TO + '」に見当たらない';
+        var to = getF(toId);
+        step = '元のファイル';
+        var from = getF(fromId);
+        if (from.trashed) result = 'ゴミ箱へ移した（もともと移してあった）';
+        else if (to.trashed || !inFolder(to, INBOX.TO)) result = '残した：新しいファイルが「' + INBOX.TO + '」に見当たらない';
         else if (!inFolder(from, INBOX.FROM)) result = '残した：元のファイルが受け取り箱にない';
-        else { from.setTrashed(true); result = 'ゴミ箱へ移した'; }
+        else { step = 'ゴミ箱へ移す所'; Drive.Files.update({ trashed: true }, fromId, null, opt); result = 'ゴミ箱へ移した'; }
       } catch (err) {
-        result = '残した：ファイルを開けない（' + String(err && err.message || err).slice(0, 60) + '）';
+        result = '残した：' + step + 'を開けない（' + String(err && err.message || err).slice(0, 60) + '／実行：' + (who || '不明') + '）';
       }
       sh.getRange(i + 1, c['状態'] + 1).setValue(result + ' ' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'));
       done++;

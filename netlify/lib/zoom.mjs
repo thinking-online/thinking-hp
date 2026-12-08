@@ -301,7 +301,9 @@ export function parseEvent(body) {
   if (!ev || !o) return null;
   if (ev === 'meeting.participant_joined' || ev === 'meeting.participant_left') {
     const p = o.participant || {};
-    return { kind: ev.endsWith('joined') ? 'in' : 'out', meetingId: String(o.id), meetingUuid: o.uuid, code: codeOf(p), name: p.user_name, registrantId: p.registrant_id || null, at: p.join_time || p.leave_time || new Date(body.event_ts || Date.now()).toISOString() };
+    // 抜けた知らせにも join_time が入っていることがある。抜けた時は leave_time を先に見る（入った時刻で「抜けた」にしない）
+    const joined = ev.endsWith('joined'), t = joined ? (p.join_time || p.leave_time) : (p.leave_time || p.join_time);
+    return { kind: joined ? 'in' : 'out', meetingId: String(o.id), meetingUuid: o.uuid, code: codeOf(p), name: p.user_name, registrantId: p.registrant_id || null, at: t || new Date(body.event_ts || Date.now()).toISOString() };
   }
   if (ev === 'meeting.ended') return { kind: 'ended', meetingId: String(o.id), meetingUuid: o.uuid, at: o.end_time };
   if (ev === 'meeting.started') return { kind: 'started', meetingId: String(o.id), meetingUuid: o.uuid, at: o.start_time };

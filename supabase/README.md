@@ -25,6 +25,7 @@
 | chat_messages | シンクとの会話（本人と先生だけ。保護者は見られない） |
 | audit_log | お金や在籍を変えた記録（消さない） |
 | settings | 設定 |
+| tb_people / tb_tasks / tb_events | 社内のタスクボード（/app/tasks/）。塾生ポータルとは別の話。ログインも別（`netlify/functions/taskboard-auth.mjs`）で、この通行証では上の表は読めない。0038 |
 
 ## 見られる範囲（行の守り・RLS）
 
@@ -47,3 +48,15 @@
   - 在籍の生徒と登録をそろえる（入塾 → 登録してリンクを保存、退塾 → 外す）
 - 生徒のリンクは `my_study_room()` で読む（本人だけ）
 - スイッチ：`settings` の `zoom.enabled`。切り替えの日まで `false`（何もしない）
+
+## タスクボード（0038）の運用
+
+社内のタスク管理（`/app/tasks/`）。塾生ポータルとは別の話で、ログインも通行証も別。
+
+- 入れる人：`tb_people` にいて、LINE が結びついている人だけ。塾の「スタッフ」の登録は関係ない
+- はじめての人：招待リンク（`/app/tasks/?invite=合言葉`）を LINE で開くと、その LINE が結びつく。1人1本・1回だけ
+  - リンクの一覧： `select name, 'https://thinking-online.com/app/tasks/?invite=' || invite from tb_people where line_user_id is null order by sort;`
+  - 作り直す（機種変更・間違えて別の LINE で開いた時）： `update tb_people set line_user_id = null, invite = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') where id = 'kanna';`
+- 外す：その人の `line_user_id` を null にする（すぐ入れなくなる。タスクと記録は残る）
+- 足す：`tb_people` に1行足す（id・name・sort。Slack にいる人は slack_id も）。ページの色は `app/tasks/index.html` の COLORS
+- Slack：Netlify の環境変数 `SLACK_WEBHOOK_URL`（投稿専用・1チャンネル）。変えた後は公開し直す。URL はリポジトリに書かない

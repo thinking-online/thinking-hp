@@ -232,6 +232,10 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .fm input:focus,.fm select:focus,.fm textarea:focus{outline:none;box-shadow:0 0 0 2px var(--accent)}
 .fm .hint{grid-column:2;margin-top:-8px;font-size:12px;color:var(--muted)}
 .lnk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.corow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.2fr);gap:10px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.corow:first-of-type{border-top:0}.corow .who{min-width:0}.coact{grid-column:2;display:flex;gap:8px;flex-wrap:wrap}
+.coadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}.coadd input{flex:1 1 200px;height:40px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--surface);color:var(--ink);font:inherit;padding:0 12px;min-width:0}
+@media (max-width:720px){.corow{grid-template-columns:minmax(0,1fr)}.coact{grid-column:1}}
 .lnk input{flex:1 1 260px;height:40px;border:0;border-radius:9px;box-shadow:0 0 0 1px var(--line);background:var(--sunken);color:var(--ink);font:inherit;font-size:13px;padding:0 12px;min-width:0}
 .sbtn{min-height:30px;padding:0 10px;border:0;border-radius:8px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
 .sbtn.ng{color:var(--crit)}
@@ -348,7 +352,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 
   /* ---------- データ ---------- */
   var MYZOOM = null, D = null, VIEW = 'today', TODAY = jst(), MON = add(TODAY, -((dow(TODAY) + 6) % 7)), loadedAt = 0;
-  var QZ = { test: null, f: 'all' }, RM = { day: TODAY }, ST = { q: '', g: '', k: 'full' }, TK = { f: 'all' };
+  var QZ = { test: null, f: 'all' }, RM = { day: TODAY }, CO = { list: null, loading: false }, ST = { q: '', g: '', k: 'full' }, TK = { f: 'all' };
   function fetchData() {
     $('#syncT').textContent = '読み込んでいます…';
     return rpc('admin_overview', { p_mon: MON }).then(function (d) { D = model(d); loadedAt = Date.now(); render(); })
@@ -687,8 +691,60 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '<div class="card"><div class="ch"><h2>今週の自習室（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2><span class="note">多い順。今週まだ来ていない人 ' + zero + '人は下</span></div><div class="tw"><table class="t"><thead><tr><th>生徒</th>' + days.map(function (d) { return '<th class="c">' + mdw(d) + '</th>'; }).join('') + '<th class="c">来た日</th><th class="r">合計</th></tr></thead><tbody>' +
       wk.map(function (r) { return '<tr class="rw" data-sid="' + r.s.id + '"><td>' + who(r.s) + '</td>' + r.m.map(function (v, i) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : days[i] > TODAY ? '' : '·') + '</span></td>'; }).join('') + '<td class="c num">' + r.d + '日</td><td class="r num"><b>' + (r.t >= 1 ? dur(r.t) : '<span class="tag w">0分</span>') + '</b></td></tr>'; }).join('') +
       '</tbody></table></div><p class="msg" style="margin:10px 0 0">自習室の時間は、Zoomの記録が始まった 12/7 から数えています。</p></div>';
+    if (canEdit()) h += coachCard();
     $('#v-room').innerHTML = h;
+    if (canEdit()) bindCoach();
     $$('#v-room [data-d]').forEach(function (b) { b.onclick = function () { RM.day = b.dataset.d; vRoom(); bindRows(); }; });
+  }
+
+  /* ---------- コーチ（大学生アルバイトなど）の決まったリンク ---------- */
+  function coachUrl(k) { return location.origin + '/coach/' + k; }
+  function coachText(c) {
+    var fam = String(c.name).trim().split(/[\s　]+/)[0];
+    return c.name + 'さん\nTHINKINGの自習室に入る時は、いつもこのリンクから入ってください。あなた専用のリンクです（ほかの人には送らないでください）。Zoomでは「THINKINGコーチ ' + fam + '」の名前で入ります。\n' + coachUrl(c.key);
+  }
+  function loadCoaches() {
+    if (CO.loading) return; CO.loading = true;
+    rpc('admin_coaches', {}).then(function (r) { CO.list = r || []; CO.loading = false; if (VIEW === 'room') { vRoom(); bindRows(); } })
+      .catch(function (e) { CO.loading = false; if (e && e.expired) return again(); CO.list = CO.list || []; CO.err = true; if (VIEW === 'room') { vRoom(); bindRows(); } });
+  }
+  function coachCard() {
+    if (!CO.list) { loadCoaches(); return '<div class="card" id="coCard"><div class="ch"><h2>コーチの専用リンク</h2></div><p class="msg">読みこんでいます…</p></div>'; }
+    var h = '<div class="card" id="coCard"><div class="ch"><h2>コーチの専用リンク</h2><span class="note">大学生アルバイトなどに1人1つ。「いつもここから入って」と渡すリンクです。Zoomの会議が新しくなっても、このリンクは変わりません</span></div>';
+    if (CO.err) h += '<p class="msg ng">一覧を読みこめませんでした。ページを開き直してください。</p>';
+    h += CO.list.length ? CO.list.map(function (c) {
+      var last = c.last_in ? (jst(c.last_in) === TODAY ? '今日 ' + hm(c.last_in) : md(jst(c.last_in)) + ' ' + hm(c.last_in)) : 'まだ';
+      return '<div class="corow"><div class="who"><b>' + esc(c.name) + '</b><small>最後に入った：' + last + '・この7日：' + (c.week_min ? dur(c.week_min) : '0分') + '</small></div>' +
+        '<div class="lnk"><input readonly value="' + esc(coachUrl(c.key)) + '" aria-label="' + esc(c.name) + 'さんの専用リンク"><button type="button" class="btn" data-ccp="' + esc(c.pid) + '">リンクをコピー</button></div>' +
+        '<div class="coact"><button type="button" class="btn ghost" data-ctx="' + esc(c.pid) + '">送る文をコピー</button><a class="btn ghost" href="https://line.me/R/share?text=' + encodeURIComponent(coachText(c)) + '" target="_blank" rel="noopener">LINEで送る</a>' +
+        '<button type="button" class="btn ghost" data-crk="' + esc(c.pid) + '">リンクを作り直す</button><button type="button" class="btn ghost" data-cst="' + esc(c.pid) + '">コーチから外す</button></div></div>';
+    }).join('') : '<p class="msg">まだコーチがいません。下で名前を入れて足してください。</p>';
+    h += '<div class="coadd"><input id="coName" maxlength="40" autocomplete="off" placeholder="例：山田 花子" aria-label="足すコーチの名前"><button type="button" class="btn" id="coAdd">コーチを足す</button><span class="msg" id="coMsg">名前の最初（名字）が、Zoomの「THINKINGコーチ 名字」になります</span></div>';
+    h += '<p class="msg" style="margin:12px 0 0">「作り直す」と前のリンクは使えなくなります（なくした・ほかの人に送ってしまった時に）。「外す」と、その人は自習室に入れなくなります。</p></div>';
+    return h;
+  }
+  function bindCoach() {
+    var by = {}; (CO.list || []).forEach(function (c) { by[c.pid] = c; });
+    $$('#coCard [data-ccp]').forEach(function (b) { b.onclick = function () { copyText(coachUrl(by[b.dataset.ccp].key), b); }; });
+    $$('#coCard [data-ctx]').forEach(function (b) { b.onclick = function () { copyText(coachText(by[b.dataset.ctx]), b); }; });
+    var two = function (sel, act, word) {
+      $$('#coCard [' + sel + ']').forEach(function (b) { b.onclick = function () {
+        if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = word; return; }
+        b.disabled = true;
+        rpc('admin_coach_set', { p_pid: b.getAttribute(sel), p_action: act }).then(function () { CO.list = null; vRoom(); bindRows(); })
+          .catch(function (e) { if (e && e.expired) return again(); b.disabled = false; b.textContent = 'できませんでした'; });
+      }; });
+    };
+    two('data-crk', 'rekey', 'もう一度押すと作り直す');
+    two('data-cst', 'stop', 'もう一度押すと外す');
+    var go = $('#coAdd');
+    if (go) go.onclick = function () {
+      var name = $('#coName').value.trim(), msg = $('#coMsg');
+      if (!name) { msg.className = 'msg ng'; msg.textContent = '名前を入れてください'; $('#coName').focus(); return; }
+      go.disabled = true; msg.className = 'msg'; msg.textContent = '作っています…';
+      rpc('admin_coach_add', { p_name: name }).then(function () { CO.list = null; vRoom(); bindRows(); })
+        .catch(function (e) { if (e && e.expired) return again(); go.disabled = false; msg.className = 'msg ng'; msg.textContent = '足せませんでした。もう一度押してください'; });
+    };
   }
 
   function vTasks() {

@@ -538,7 +538,8 @@ async function looksAll(pg, root, body) {
     });
     await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
     await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse('2026-12-07T15:00:00+09:00'), profile: { pid: '00000000-0000-0000-0000-0000000000a1', role: 'staff', name: '見本 先生' } } }));
-    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } if (u.includes('/rpc/admin_money')) return r.fulfill({ json: MONEY }); { const mm = /\/rpc\/(admin_nudge|admin_bank_add|admin_bank_assign|admin_set_contract|admin_set_payment|admin_set_student)/.exec(u); if (mm) { const bd = JSON.parse(r.request().postData() || '{}'); MCALL.push([mm[1], bd]); if (mm[1] === 'admin_bank_assign') { const d = MONEY.deposits.find(x => x.id === bd.p_id); d.status = bd.p_student ? 'matched' : 'ignored'; d.sid = bd.p_student; if (bd.p_student) MONEY.payments.push([bd.p_student, bd.p_month, 'paid', d.amount, 'bank', d.on, null]); } return r.fulfill({ json: mm[1] === 'admin_bank_add' ? { added: bd.p_rows.length } : mm[1] === 'admin_set_contract' ? bd.p : {} }); } } if (u.includes('/rpc/my_coach_link')) return r.fulfill({ json: 'https://us06web.zoom.us/w/123?tk=abc' }); r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
+    const COACHES = [{ pid: 'p1', name: '伊藤 環来', key: 'c0ffee0000000000000000a1', login: true, ready: true, last_in: '2026-12-07T01:00:00Z', week_min: 95 }, { pid: 'p2', name: 'ながい名前の大学生 アルバイトさん', key: 'c0ffee0000000000000000b2', login: false, ready: false, last_in: null, week_min: 0 }];
+    let INV = null; await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); if (u.includes('/rpc/admin_invite_create')) { INV = JSON.parse(r.request().postData()); return r.fulfill({ json: { token: 'tok1111111111111111111b', expires_at: '2026-12-21T05:00:00Z' } }); } if (u.includes('/rpc/admin_money')) return r.fulfill({ json: MONEY }); { const mm = /\/rpc\/(admin_nudge|admin_bank_add|admin_bank_assign|admin_set_contract|admin_set_payment|admin_set_student)/.exec(u); if (mm) { const bd = JSON.parse(r.request().postData() || '{}'); MCALL.push([mm[1], bd]); if (mm[1] === 'admin_bank_assign') { const d = MONEY.deposits.find(x => x.id === bd.p_id); d.status = bd.p_student ? 'matched' : 'ignored'; d.sid = bd.p_student; if (bd.p_student) MONEY.payments.push([bd.p_student, bd.p_month, 'paid', d.amount, 'bank', d.on, null]); } return r.fulfill({ json: mm[1] === 'admin_bank_add' ? { added: bd.p_rows.length } : mm[1] === 'admin_set_contract' ? bd.p : {} }); } } if (u.includes('/rpc/admin_coaches')) return r.fulfill({ json: COACHES }); { const cm = /\/rpc\/(admin_coach_add|admin_coach_set)/.exec(u); if (cm) { const bd = JSON.parse(r.request().postData() || '{}'); MCALL.push([cm[1], bd]); if (cm[1] === 'admin_coach_add') COACHES.push({ pid: 'p9', name: bd.p_name, key: 'c0ffee0000000000000000e9', login: false, ready: false, last_in: null, week_min: 0 }); return r.fulfill({ json: {} }); } } if (u.includes('/rpc/my_coach_link')) return r.fulfill({ json: 'https://us06web.zoom.us/w/123?tk=abc' }); r.fulfill({ json: u.includes('/rpc/admin_overview') ? AD : {} }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/admin/'); await q.waitForTimeout(800);
     const t0 = await q.evaluate(() => document.body.innerText);
@@ -601,6 +602,18 @@ async function looksAll(pg, root, body) {
     await q.evaluate(() => { location.hash = 'room'; }); await q.waitForTimeout(250);
     const co = await q.evaluate(() => [...document.querySelectorAll('#v-room .tl .nm')].filter(e => e.innerText.includes('コーチ')).map(e => e.innerText.replace(/\n/g, ' ') + '｜' + e.nextElementSibling.nextElementSibling.innerText));
     if (co.length !== 1 || !/1時間35分|1:35|95分/.test(co[0] || '')) bad.push('管理画面：コーチの入室が1行にまとまっていない ' + JSON.stringify(co));
+    // コーチの専用リンク：一覧・送る文・足す・外す（2回押し）
+    const cx = await q.evaluate(() => (document.querySelector('#coCard') || {}).innerText || '');
+    if (!cx.includes('/coach/c0ffee0000000000000000a1') && !(await q.evaluate(() => [...document.querySelectorAll('#coCard input')].some(i => i.value.endsWith('/coach/c0ffee0000000000000000a1'))))) bad.push('管理画面：コーチの専用リンクが出ていない ' + cx.slice(0, 120).replace(/\n/g, ' '));
+    if (!cx.includes('最後に入った：今日 10:00') || !cx.includes('最後に入った：まだ')) bad.push('管理画面：コーチの最後に入った時が出ていない');
+    for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS, '#coCard')) bad.push('管理画面 コーチの専用リンク（' + vw + 'px）：' + m); }
+    await q.setViewportSize({ width: 1440, height: 900 });
+    await q.fill('#coName', '新井 太一'); await q.click('#coAdd'); await q.waitForTimeout(300);
+    if (!MCALL.some(m => m[0] === 'admin_coach_add' && m[1].p_name === '新井 太一') || !(await q.evaluate(() => document.querySelector('#coCard').innerText.includes('新井 太一')))) bad.push('管理画面：コーチを足せない');
+    await q.click('#coCard [data-cst="p2"]'); await q.waitForTimeout(100);
+    if (MCALL.some(m => m[0] === 'admin_coach_set')) bad.push('管理画面：コーチを外すのが1回押しで動いてしまう');
+    await q.click('#coCard [data-cst="p2"]'); await q.waitForTimeout(300);
+    if (!MCALL.some(m => m[0] === 'admin_coach_set' && m[1].p_pid === 'p2' && m[1].p_action === 'stop')) bad.push('管理画面：コーチを外せない');
     await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(250);
     // 生徒：自習室のみ・招待中の切りかえ、招待を作る、自習室のみの人の詳細
     const t1 = await q.evaluate(() => document.querySelector('#v-today').innerText);
@@ -647,6 +660,9 @@ async function looksAll(pg, root, body) {
     await q.evaluate(() => { location.hash = 'students'; }); await q.reload(); await q.waitForTimeout(800);
     const vw0 = await q.evaluate(() => ({ money: !!document.querySelector('.side [data-v="money"]:not([hidden])'), head: [...document.querySelectorAll('#v-students th')].map(t => t.innerText).join(',') }));
     if (vw0.money || /プラン|支払い/.test(vw0.head)) bad.push('管理画面（見るだけ）：契約・お金が見えている ' + JSON.stringify(vw0));
+    await q.evaluate(() => { location.hash = 'room'; }); await q.waitForTimeout(300);
+    if (await q.evaluate(() => !!document.querySelector('#coCard'))) bad.push('管理画面（見るだけ）：コーチの専用リンクが見えている');
+    await q.evaluate(() => { location.hash = 'students'; }); await q.waitForTimeout(300);
     const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }

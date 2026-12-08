@@ -7,6 +7,7 @@
  *   2. 期限（最終日）が過ぎた会議を片づける
  *   3. 期限が近づいたら、次の会議を前もって作る（最終日の翌日から始まる）
  *   4. 在籍している生徒と会議の登録をそろえる（入塾した人は登録して専用リンクを保存、退塾した人は外す）
+ *   （3のあと）今ある会議の設定を確かめて、ずれていたら直す（入った時のミュートなど）
  *
  * スイッチ：settings の zoom.enabled が true の時だけ動く。切り替えの日まではオフ。
  *         zoom.only（番号の並び）があると、その生徒だけを登録する（試し用。外すと在籍の全員）
@@ -73,6 +74,16 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
     await db('zoom_rooms', { method: 'POST', body: JSON.stringify({ meeting_id: room.meetingId, topic: room.topic, first_day: room.firstDay, last_day: room.lastDay }) });
     rooms.push({ meeting_id: room.meetingId, first_day: room.firstDay, last_day: room.lastDay });
     log.created = room;
+  }
+
+  // 3.5 今ある会議の設定を確かめる。ずれていたら直して、結果を zoom_rooms に残す（管理側で確かめられるように）
+  if (!syncOnly) for (const r of rooms) {
+    if (!left()) { log.unfinished = true; break; }
+    try {
+      const c = await Z.ensureRoomSettings(r.meeting_id);
+      if (c.fixed.length) log.fixedSettings = (log.fixedSettings || []).concat(c.fixed);
+      await db('zoom_rooms?meeting_id=eq.' + r.meeting_id, { method: 'PATCH', body: JSON.stringify({ checked_at: new Date().toISOString(), problems: c.problems }) });
+    } catch (e) { log.failed.push({ step: 'settings', error: e.message }); }
   }
 
   // 4. 登録をそろえる

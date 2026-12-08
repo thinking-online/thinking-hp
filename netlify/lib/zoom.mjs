@@ -79,7 +79,7 @@ export const ROOM_SETTINGS = {
   jbh_time: 0,                 // いつでも
   waiting_room: false,         // 待機室なし（あると「ホストの前の参加」が効かない）
   allow_multiple_devices: false, // 1つのリンクで入れるのは1台だけ
-  mute_upon_entry: true,
+  mute_upon_entry: true,       // 入った時は全員ミュート（うっかり音が出ないように）。入ったあと自分で解除はできる
   host_video: false,
   participant_video: true,
   meeting_authentication: false,
@@ -111,6 +111,18 @@ export function checkRoom(m) {
   if (s.waiting_room) bad.push('待機室がオン');
   if (s.allow_multiple_devices) bad.push('1つのリンクで複数台入れる');
   return bad;
+}
+
+/** 今ある会議の設定を、決まりどおりに直す（入った時のミュートなど）。直した項目と、直したあとの問題を返す */
+export async function ensureRoomSettings(meetingId) {
+  const m = await call('GET', '/meetings/' + meetingId);
+  const s = m.settings || {}, fix = {};
+  if (s.mute_upon_entry !== true) fix.mute_upon_entry = true;
+  if (Object.keys(fix).length) await call('PATCH', '/meetings/' + meetingId, { settings: fix });
+  const after = Object.keys(fix).length ? await call('GET', '/meetings/' + meetingId) : m;
+  const problems = checkRoom(after);
+  if ((after.settings || {}).mute_upon_entry !== true) problems.push('入った時にミュートになっていない');
+  return { fixed: Object.keys(fix), problems };
 }
 
 export async function getRoom(meetingId) { return summarizeRoom(await call('GET', '/meetings/' + meetingId)); }

@@ -262,7 +262,7 @@ const MONTHS = (() => { const out = [], d = pd(TODAY.slice(0, 7) + '-01'); for (
 
 /* ---------- 状態 ---------- */
 let LIST = [], ME = '';
-const UI = { view: 'today', who: 'all', slide: 0, sheet: null, id: null, dueEdit: false, form: null };
+const UI = { view: 'today', who: 'all', slide: 0, sheet: null, id: null, dueEdit: false, edit: null, form: null };
 const canMove = () => true;   // 開いているボードでは誰でも操作できる（運用で決める）
 const canDue = r => true;
 const CATS = [
@@ -432,7 +432,9 @@ function slackCard(r) {
 function detailHtml(r) {
   const open = isOpen(r), mv = canMove() && open, multi = r.parts.length > 1;
   let h = '<div class="shh"><h2>タスクのくわしい中身</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XI + '</button></div><div class="shb" id="shb">';
-  h += '<div class="card ' + urg(r) + '">' + (open ? '<div class="opt" role="group" aria-label="属性">' + CATS.map(c => '<button type="button" class="catb' + (r.cat === c.id ? ' on' : '') + '" style="--k:' + c.c + '" data-act="cat" data-cat="' + c.id + '">' + c.name + '</button>').join('') + '</div>' : catTag(r.cat)) + '<p class="ttl">' + esc(r.title) + '</p><div class="kv">' + dueChip(r) + '<span class="hint">' + byTxt(r) + '・' + md(dayOf(r.created)) + ' に依頼</span></div>' + (r.detail ? '<p class="det">' + link(r.detail) + '</p>' : '') + '</div>';
+  h += '<div class="card ' + urg(r) + '">' + (open ? '<div class="opt" role="group" aria-label="属性">' + CATS.map(c => '<button type="button" class="catb' + (r.cat === c.id ? ' on' : '') + '" style="--k:' + c.c + '" data-act="cat" data-cat="' + c.id + '">' + c.name + '</button>').join('') + '</div>' : catTag(r.cat)) + (UI.edit ? '<div class="fld"><label for="eTitle">件名<span class="req">必ず</span></label><input class="in" id="eTitle" maxlength="200" value="' + esc(UI.edit.title) + '"></div><div class="fld"><label for="eDetail">内容</label><textarea class="in" id="eDetail" maxlength="4000">' + esc(UI.edit.detail) + '</textarea><span class="hint">直したことは、下の「やりとり・記録」に残ります</span></div><span class="msg" id="eMsg" role="alert"></span><div class="acts"><button class="btn sm" type="button" data-act="editsave">この内容に直す</button><button class="btn gh sm" type="button" data-act="editcancel">やめる</button></div>'
+    : '<p class="ttl">' + esc(r.title) + '</p><div class="kv">' + dueChip(r) + '<span class="hint">' + byTxt(r) + '・' + md(dayOf(r.created)) + ' に依頼</span></div>' + (r.detail ? '<p class="det">' + link(r.detail) + '</p>' : '') +
+      '<div class="acts"><button class="btn gh sm" type="button" data-act="edit">件名・内容を直す</button><button class="btn gh sm" type="button" data-act="dup">複製する</button></div>') + '</div>';
   if (open) {
     h += '<div class="card"><h3>やる日</h3><div class="kv"><span class="v">' + mdw(r.plan) + '</span>' + carry(r) + '</div>' +
       (r.plan > r.due ? '<div class="warnbox">やる日が期限（' + mdw(r.due) + '）より後になっています。期限を相談するか、やる日を前にしてください。</div>' : '') +
@@ -463,31 +465,35 @@ function parseParts(txt) {
 const fromOrder = () => PEOPLE.map(p => p.id).filter(id => id !== ASSIGNEE).concat(ASSIGNEE);
 function formHtml() {
   const f = UI.form, ps = parseParts(f.parts);
-  return '<div class="shh"><h2>' + P(ASSIGNEE).name + 'に依頼する' + '</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XI + '</button></div><div class="shb" id="shb"><form class="card" id="rf" novalidate>' +
+  return '<div class="shh"><h2>' + (f.dup ? '複製して' : '') + P(ASSIGNEE).name + 'に依頼する' + '</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XI + '</button></div><div class="shb" id="shb"><form class="card" id="rf" novalidate>' +
+    (f.dup ? '<div class="warnbox" id="fDup">「' + esc(f.dup) + '」を写しました。件名など、変える所だけ直して依頼してください。元のタスクはそのまま残ります。</div>' : '') +
     '<div class="fld"><span class="lb">依頼する人<span class="req">必ず</span></span><div class="opt" id="fFrom" role="group" aria-label="依頼する人">' + fromOrder().map(id => '<button type="button" data-from="' + id + '" class="' + (f.from === id ? 'on' : '') + '">' + esc(P(id).name) + (id === ASSIGNEE ? '（自分で足す）' : '') + '</button>').join('') + '</div></div>' +
     '<div class="fld"><span class="lb">属性<span class="req">必ず</span></span><div class="opt" id="fCat" role="group" aria-label="属性">' + CATS.map(c => '<button type="button" class="catb' + (f.cat === c.id ? ' on' : '') + '" style="--k:' + c.c + '" data-cat="' + c.id + '">' + c.name + '</button>').join('') + '</div></div>' +
     '<div class="fld"><label for="fTitle">件名<span class="req">必ず</span></label><input class="in" id="fTitle" maxlength="200" placeholder="例：早稲田大学 政治経済学部 英語過去問PDF" value="' + esc(f.title) + '"></div>' +
     '<div class="fld"><label for="fDetail">内容</label><textarea class="in" id="fDetail" maxlength="4000" placeholder="例：英語の過去問を5年分、完成PDFの作成。">' + esc(f.detail) + '</textarea></div>' +
     '<div class="fld"><label for="fParts">分けて数える物（あれば）</label><textarea class="in" id="fParts" style="min-height:60px" placeholder="1行に1つ。例：2022〜2026年度">' + esc(f.parts) + '</textarea><span class="hint" id="fPH">' + (ps.length > 1 ? ps.length + 'つに分けます：' + esc(ps.slice(0, 6).join('、')) + (ps.length > 6 ? ' ほか' : '') : '「2022〜2026年度」と書くと5つに分かれ、1つずつ進みが見えます') + '</span></div>' +
     '<div class="fld"><label for="fDue">期限<span class="req">必ず</span></label><div class="opt" id="fDues">' + [[0, '今日'], [1, 'あした'], [3, '3日後'], [7, '1週間後'], [14, '2週間後']].map(x => { const d = add(TODAY, x[0]); return '<button type="button" data-due="' + d + '" class="' + (f.due === d ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><input class="in" type="date" id="fDue" min="' + TODAY + '" value="' + esc(f.due) + '"><span class="hint">やる日は、はじめは期限の日に置かれます。' + P(ASSIGNEE).name + ' さんがあとで動かせます</span></div>' +
-    '<span class="msg" id="fMsg" role="alert"></span><button class="btn" type="submit">' + 'この内容で依頼する' + '</button></form></div>';
+    '<span class="msg" id="fMsg" role="alert"></span><button class="btn" type="submit">' + 'この内容で依頼する' + '</button>' + (f.dup ? '<button class="btn gh" type="button" id="fMore">依頼して、続けてもう1つ複製する</button>' : '') + '</form></div>';
 }
 function bindForm() {
   const fm = $('#rf'); if (!fm) return;
   const read = () => { UI.form.title = $('#fTitle').value; UI.form.detail = $('#fDetail').value; UI.form.parts = $('#fParts').value; UI.form.due = $('#fDue').value; };
   fm.addEventListener('input', () => { read(); const ps = parseParts(UI.form.parts); $('#fPH').innerHTML = ps.length > 1 ? ps.length + 'つに分けます：' + esc(ps.slice(0, 6).join('、')) + (ps.length > 6 ? ' ほか' : '') : '「2022〜2026年度」と書くと5つに分かれ、1つずつ進みが見えます'; $$('#fDues button').forEach(b => b.classList.toggle('on', b.dataset.due === UI.form.due)); });
   fm.addEventListener('click', e => { const k = e.target.closest('[data-cat]'); if (k) { UI.form.cat = k.dataset.cat; $$('#fCat button').forEach(b => b.classList.toggle('on', b === k)); $('#fMsg').textContent = ''; } const w = e.target.closest('[data-from]'); if (w) { UI.form.from = w.dataset.from; $$('#fFrom button').forEach(b => b.classList.toggle('on', b === w)); $('#fMsg').textContent = ''; } const d = e.target.closest('[data-due]'); if (d) { $('#fDue').value = d.dataset.due; fm.dispatchEvent(new Event('input')); } });
+  let more = false; const mb = $('#fMore'); if (mb) mb.onclick = () => { more = true; fm.requestSubmit(); };
   fm.addEventListener('submit', e => {
-    e.preventDefault(); read(); const f = UI.form, m = $('#fMsg');
+    e.preventDefault(); read(); const f = UI.form, m = $('#fMsg'), keep = more; more = false; m.textContent = '';
     if (!f.from) { m.textContent = '依頼する人を選んでください。'; return; }
     if (!f.cat) { m.textContent = '属性を選んでください。'; return; }
     if (!f.title.trim()) { m.textContent = '件名を書いてください。'; return $('#fTitle').focus(); }
     if (!f.due) { m.textContent = '期限の日を選んでください。'; return $('#fDue').focus(); }
     if (f.due < TODAY) { m.textContent = '期限が今日より前になっています。'; return $('#fDue').focus(); }
-    const ps = parseParts(f.parts), btn = fm.querySelector('[type=submit]'); btn.disabled = true;
+    const ps = parseParts(f.parts), btn = fm.querySelector('[type=submit]'); btn.disabled = true; if (mb) mb.disabled = true;
     rpc('taskboard_add', { p: { to: ASSIGNEE, from: f.from, cat: f.cat, title: f.title.trim(), detail: f.detail, due: f.due, parts: ps.length > 1 ? ps : [] } })
-      .then(r => { LIST.push(r); closeSheet(); render(); toast(r.from === r.to ? '足しました（' + mdw(r.plan) + ' にやる）' : P(r.from).name + ' からの依頼を入れました（期限 ' + mdw(r.due) + '）'); })
-      .catch(err => { if (err.expired) return again(); m.textContent = '送れませんでした。電波を確かめて、もう一度押してください。'; btn.disabled = false; });
+      .then(r => { LIST.push(r);
+        if (keep) { btn.disabled = false; mb.disabled = false; f.dup = r.title; $('#fDup').textContent = '「' + r.title + '」を入れました。続けて、件名など変える所だけ直して依頼してください。'; render(); $('#shb').scrollTop = 0; $('#fTitle').focus(); $('#fTitle').select(); return toast('入れました（期限 ' + mdw(r.due) + '）。続けて次をどうぞ'); }
+        closeSheet(); render(); toast(r.from === r.to ? '足しました（' + mdw(r.plan) + ' にやる）' : P(r.from).name + ' からの依頼を入れました（期限 ' + mdw(r.due) + '）'); })
+      .catch(err => { if (err.expired) return again(); m.textContent = '送れませんでした。電波を確かめて、もう一度押してください。'; btn.disabled = false; if (mb) mb.disabled = false; });
   });
 }
 
@@ -500,8 +506,8 @@ function sheet(kind, id) {
   $('#sh').hidden = false; document.body.style.overflow = 'hidden'; if (same) $('#shb').scrollTop = y; p.dataset.k = kind + UI.id;
   if (kind === 'form') bindForm();
 }
-function openReq(id) { const r = byId(id); if (!r) return; UI.slackTo = null; UI.slackText = ''; if (ME === r.to && !r.seen) { r.seen = nowIso(); render(); api('taskboard_edit', { p_id: id, p: { seen: true } }); } sheet('req', id); }
-function closeSheet() { UI.sheet = null; UI.dueEdit = false; UI.form = null; $('#sh').hidden = true; document.body.style.overflow = ''; $('#shp').dataset.k = ''; }
+function openReq(id) { const r = byId(id); if (!r) return; UI.edit = null; UI.slackTo = null; UI.slackText = ''; if (ME === r.to && !r.seen) { r.seen = nowIso(); render(); api('taskboard_edit', { p_id: id, p: { seen: true } }); } sheet('req', id); }
+function closeSheet() { UI.sheet = null; UI.dueEdit = false; UI.edit = null; UI.form = null; $('#sh').hidden = true; document.body.style.overflow = ''; $('#shp').dataset.k = ''; }
 
 /* ---------- 変える（元に戻せるように、前の形をとっておく） ---------- */
 function snap(id, label, inv) { const r = byId(id), before = JSON.stringify(r); return () => { const i = LIST.findIndex(x => x.id === id); if (i >= 0) LIST[i] = JSON.parse(before); render(); if (UI.sheet === 'req') sheet('req'); if (inv) inv(); toast(label + 'を元に戻しました'); }; }
@@ -602,6 +608,14 @@ document.addEventListener('click', e => {
   if (act === 'tick') { const i = r.parts.findIndex(p => !p.d); if (i >= 0) setPart(id, i, true); return; }
   if (act === 'part') return setPart(id, +a.dataset.i, !r.parts[+a.dataset.i].d);
   if (act === 'plan') return setPlan(id, a.dataset.d);
+  if (act === 'edit') { UI.edit = { title: r.title, detail: r.detail || '' }; sheet('req'); $('#shb').scrollTop = 0; return $('#eTitle').focus(); }
+  if (act === 'editcancel') { UI.edit = null; return sheet('req'); }
+  if (act === 'editsave') { const t = $('#eTitle').value.trim(), dt = $('#eDetail').value;
+    if (!t) { $('#eMsg').textContent = '件名を書いてください。'; return $('#eTitle').focus(); }
+    UI.edit = null; if (t === r.title && dt === (r.detail || '')) return sheet('req');
+    const ot = r.title, od = r.detail || '', undo = snap(id, '件名・内容', () => quiet(api('taskboard_edit', { p_id: id, p: { title: ot, detail: od } })));
+    r.title = t; r.detail = dt; log(r, 'edit'); quiet(api('taskboard_edit', { p_id: id, p: { title: t, detail: dt } })); render(); sheet('req'); return toast('件名・内容を直しました', undo); }
+  if (act === 'dup') { const multi = r.parts.length > 1; UI.edit = null; UI.form = { dup: r.title, cat: r.cat, from: r.from, title: r.title, detail: r.detail || '', parts: multi ? r.parts.map(p => p.l).join('\n') : '', due: r.due >= TODAY ? r.due : '' }; sheet('form', null); $('#shb').scrollTop = 0; $('#fTitle').focus(); return $('#fTitle').select(); }
   if (act === 'dueedit') { UI.dueEdit = true; return sheet('req'); }
   if (act === 'duecancel') { UI.dueEdit = false; return sheet('req'); }
   if (act === 'duesave') { const d = $('#dDue').value, why = $('#dWhy').value.trim(); if (!d || d === r.due) return; const old = r.due, undo = snap(id, '期限', () => quiet(api('taskboard_edit', { p_id: id, p: { due: old, why: '元に戻した' } }))); log(r, 'due', { from: r.due, to: d, why }); r.due = d; quiet(api('taskboard_edit', { p_id: id, p: { due: d, why } })); UI.dueEdit = false; render(); sheet('req'); return toast('期限を ' + mdw(d) + ' に変えました', undo); }
@@ -624,7 +638,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.cd[data-id]')) { e.preventDefault(); openReq(e.target.dataset.id); }
   if (UI.view === 'plan' && !UI.sheet && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.matches('input,textarea')) goSlide(UI.slide + (e.key === 'ArrowRight' ? 1 : -1)); });
-document.addEventListener('input', e => { if (e.target.id === 'sText') { UI.slackText = e.target.value; $('#sMsg').textContent = ''; const r = byId(UI.id); if (r) $('#sPrev').innerHTML = slackPreview(r); } });
+document.addEventListener('input', e => { if (UI.edit && e.target.id === 'eTitle') { UI.edit.title = e.target.value; $('#eMsg').textContent = ''; } if (UI.edit && e.target.id === 'eDetail') UI.edit.detail = e.target.value;
+  if (e.target.id === 'sText') { UI.slackText = e.target.value; $('#sMsg').textContent = ''; const r = byId(UI.id); if (r) $('#sPrev').innerHTML = slackPreview(r); } });
 document.addEventListener('change', e => { if (e.target.id === 'dPlan' && UI.id && e.target.value >= TODAY) setPlan(UI.id, e.target.value); });
 document.addEventListener('scroll', e => { if (e.target.id !== 'car' || D || Date.now() < lockUntil) return; const c = e.target, i = Math.round(c.scrollLeft / c.clientWidth); if (i !== UI.slide) { UI.slide = i; $$('.ctab .tb').forEach((b, k) => b.classList.toggle('on', k === i)); $$('.ctab [data-step]').forEach(b => b.disabled = (+b.dataset.step < 0 ? i === 0 : i === 2)); } }, true);
 $('#sh').addEventListener('click', e => { if (e.target.id === 'sh') { closeSheet(); render(); } });

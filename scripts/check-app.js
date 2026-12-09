@@ -731,7 +731,7 @@ async function looksAll(pg, root, body) {
         }
         await q.evaluate(() => scrollTo(0, 0)); await q.setViewportSize({ width: 1280, height: 844 });
       }
-      await q.evaluate(() => { for (const e of document.querySelectorAll('.site-header,#where')) e.style.position = 'static'; });   // 上に貼りつく帯（サイトの見出し・いまどの学部かの帯）が、下の文字と重なって見えないように
+      await q.evaluate(() => { document.querySelector('.top').style.position = 'static'; });   // 上に貼りつく帯が、下の文字と重なって見えないように
       for (const vw of [1280, 390, 320]) {
         await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);
         const H = await q.evaluate(() => document.body.scrollHeight), seen = new Set();

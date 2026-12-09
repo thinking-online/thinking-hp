@@ -193,6 +193,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .card h3{margin:0;font-size:13px;color:var(--mu)}
 .ttl{font-size:20px;font-weight:800;line-height:1.4;margin:0;overflow-wrap:anywhere}
 .det{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);margin:0}
+.det a,.tl a{color:var(--ac);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .kv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kv .v{font-size:17px;font-weight:800}
 .acts,.opt{display:flex;gap:6px;flex-wrap:wrap}
 .opt button{min-height:36px;padding:0 12px;border-radius:9px;border:0;background:var(--sk);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
@@ -228,6 +229,8 @@ textarea.in{min-height:84px;resize:vertical;line-height:1.5}input[type=date].in{
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+// 文の中の URL を、押すと別のタブで開くリンクにする（文字はそのまま。後ろの句読点やかっこはリンクに入れない）
+const link = s => esc(s).replace(/https?:\/\/[^\s<>"'\u3000-\u303f\uff00-\uffef]+/g, u => { const t = (/[.,;:!?)\]]+$/.exec(u) || [''])[0], h = t ? u.slice(0, -t.length) : u; return '<a href="' + h + '" target="_blank" rel="noopener noreferrer">' + h + '</a>' + t; });
 const CHECK = '<i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
 const XI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const GRIP = '<svg viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="13" r="1.4"/><circle cx="11" cy="13" r="1.4"/></svg>';
@@ -401,10 +404,10 @@ function vDone() {
 function nextMonth1() { const d = pd(TODAY.slice(0, 7) + '-01'); d.setMonth(d.getMonth() + 1); return ymd(d); }
 function evLine(e) {
   const w = '<small>' + esc(e.by) + '・' + md(dayOf(e.at)) + ' ' + hm(e.at) + '</small>';
-  if (e.t === 'slack') return '<div class="e">' + w + '<span>Slackで @' + esc(P(e.b.to).name) + ' さんに確認を送った</span><p>' + esc(e.b.text) + '</p></div>';
-  if (e.t === 'note') return '<div class="e">' + w + '<p>' + esc(e.b.text) + '</p></div>';
+  if (e.t === 'slack') return '<div class="e">' + w + '<span>Slackで @' + esc(P(e.b.to).name) + ' さんに確認を送った</span><p>' + link(e.b.text) + '</p></div>';
+  if (e.t === 'note') return '<div class="e">' + w + '<p>' + link(e.b.text) + '</p></div>';
   const t = { new: '依頼を出した', done: 'ぜんぶ完了', drop: '取り下げた', reopen: 'もう一度ひらいた', edit: '内容を直した' }[e.t] ||
-    (e.t === 'move' ? 'やる日を ' + md(e.b.from) + ' から ' + md(e.b.to) + ' に動かした' : e.t === 'due' ? '期限を ' + md(e.b.from) + ' から ' + md(e.b.to) + ' に変えた' + (e.b.why ? '（' + esc(e.b.why) + '）' : '') : e.t === 'part' ? esc(e.b.l) + ' がおわり' : '');
+    (e.t === 'move' ? 'やる日を ' + md(e.b.from) + ' から ' + md(e.b.to) + ' に動かした' : e.t === 'due' ? '期限を ' + md(e.b.from) + ' から ' + md(e.b.to) + ' に変えた' + (e.b.why ? '（' + link(e.b.why) + '）' : '') : e.t === 'part' ? esc(e.b.l) + ' がおわり' : '');
   return '<div class="e">' + w + '<span>' + t + '</span></div>';
 }
 function slackPreview(r) {
@@ -429,7 +432,7 @@ function slackCard(r) {
 function detailHtml(r) {
   const open = isOpen(r), mv = canMove() && open, multi = r.parts.length > 1;
   let h = '<div class="shh"><h2>タスクのくわしい中身</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XI + '</button></div><div class="shb" id="shb">';
-  h += '<div class="card ' + urg(r) + '">' + (open ? '<div class="opt" role="group" aria-label="属性">' + CATS.map(c => '<button type="button" class="catb' + (r.cat === c.id ? ' on' : '') + '" style="--k:' + c.c + '" data-act="cat" data-cat="' + c.id + '">' + c.name + '</button>').join('') + '</div>' : catTag(r.cat)) + '<p class="ttl">' + esc(r.title) + '</p><div class="kv">' + dueChip(r) + '<span class="hint">' + byTxt(r) + '・' + md(dayOf(r.created)) + ' に依頼</span></div>' + (r.detail ? '<p class="det">' + esc(r.detail) + '</p>' : '') + '</div>';
+  h += '<div class="card ' + urg(r) + '">' + (open ? '<div class="opt" role="group" aria-label="属性">' + CATS.map(c => '<button type="button" class="catb' + (r.cat === c.id ? ' on' : '') + '" style="--k:' + c.c + '" data-act="cat" data-cat="' + c.id + '">' + c.name + '</button>').join('') + '</div>' : catTag(r.cat)) + '<p class="ttl">' + esc(r.title) + '</p><div class="kv">' + dueChip(r) + '<span class="hint">' + byTxt(r) + '・' + md(dayOf(r.created)) + ' に依頼</span></div>' + (r.detail ? '<p class="det">' + link(r.detail) + '</p>' : '') + '</div>';
   if (open) {
     h += '<div class="card"><h3>やる日</h3><div class="kv"><span class="v">' + mdw(r.plan) + '</span>' + carry(r) + '</div>' +
       (r.plan > r.due ? '<div class="warnbox">やる日が期限（' + mdw(r.due) + '）より後になっています。期限を相談するか、やる日を前にしてください。</div>' : '') +

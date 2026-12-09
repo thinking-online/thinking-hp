@@ -96,6 +96,8 @@ def md(text) -> str:
     s = re.sub(r"【([^】]{1,20})】", lambda m: f'<span class="tag {tag_class(m.group(1))}">【{m.group(1)}】</span>', s)
     # 設問番号（問1(B)・問3 A群4・大問IV問7 など）は途中で改行させない（タグの属性には「問」が無いので安全）
     s = QID_RE.sub(lambda m: f'<span class="nw">{m.group(0)}</span>', s)
+    # {{…}} の中は途中で改行させない（冒頭の「【解答数】50（マーク45＋記述5）」など。data 側で囲む）
+    s = re.sub(r"\{\{(.+?)\}\}", r'<span class="nw">\1</span>', s)
     return s
 
 

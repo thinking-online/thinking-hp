@@ -53,10 +53,16 @@
 
 社内のタスク管理（`/app/tasks/`）。塾生ポータルとは別の話で、ログインも通行証も別。
 
+- 場所が2つに分かれている（画面を直す人に、塾生ポータルの通行証や合言葉が届かないようにするため）
+  - 入口（ログインだけ）：このリポジトリの `app/tasks/index.html`。LINE でログイン → `taskboard-auth` → タスクボード専用の通行証を、画面のアドレスへ渡す
+  - 画面：別のリポジトリ `thinking-online/taskboard`（非公開）→ Netlify の `thinking-taskboard`（`thinking-taskboard.netlify.app`）。このサイトには環境変数（合言葉）を入れない
+  - 画面のアドレスを変える時は、`app/tasks/index.html` の BOARD と、`slack-notify.mjs` の BOARD_ORIGIN と、画面側の check.js を一緒に直す
+  - 画面のリポジトリに人を招く時は、組織のメンバーにせず、そのリポジトリだけの外部協力者（Outside collaborator）にする
+
 - 入れる人：`tb_people` にいて、LINE が結びついている人だけ。塾の「スタッフ」の登録は関係ない
 - はじめての人：招待リンク（`/app/tasks/?invite=合言葉`）を LINE で開くと、その LINE が結びつく。1人1本・1回だけ
   - リンクの一覧： `select name, 'https://thinking-online.com/app/tasks/?invite=' || invite from tb_people where line_user_id is null order by sort;`
   - 作り直す（機種変更・間違えて別の LINE で開いた時）： `update tb_people set line_user_id = null, invite = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') where id = 'kanna';`
 - 外す：その人の `line_user_id` を null にする（すぐ入れなくなる。タスクと記録は残る）
-- 足す：`tb_people` に1行足す（id・name・sort。Slack にいる人は slack_id も）。ページの色は `app/tasks/index.html` の COLORS
+- 足す：`tb_people` に1行足す（id・name・sort。Slack にいる人は slack_id も）。ページの色は、画面のリポジトリ（taskboard）の `index.html` の COLORS
 - Slack：Netlify の環境変数 `SLACK_WEBHOOK_URL`（投稿専用・1チャンネル）。変えた後は公開し直す。URL はリポジトリに書かない

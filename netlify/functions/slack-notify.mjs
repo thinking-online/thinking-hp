@@ -16,7 +16,10 @@ const env = k => (globalThis.process && process.env[k]) || '';
 const SB_KEY = 'sb_publishable_-B9fRdTiZcPUVBWXAorIXA_YCEPIvxR';
 const BOARD_PATH = '/app/tasks/';
 
-const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+// タスクボードの画面は別のアドレス（別のリポジトリ thinking-online/taskboard）にある。そこからの呼び出しだけを通す
+const BOARD_ORIGIN = 'https://thinking-taskboard.netlify.app';
+const CORS = { 'Access-Control-Allow-Origin': BOARD_ORIGIN, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Max-Age': '600', Vary: 'Origin' };
+const reply = (status, body) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...CORS } });
 // Slack の文の中で特別な意味を持つ & < > を無害にする（勝手なメンションやリンクを作らせない）
 const slackEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -29,6 +32,7 @@ async function rpc(name, body, auth) {
 }
 
 export default async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (req.method !== 'POST') return reply(405, { error: 'method_not_allowed' });
   const hook = env('SLACK_WEBHOOK_URL');
   if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return reply(500, { error: 'webhook_not_set' });

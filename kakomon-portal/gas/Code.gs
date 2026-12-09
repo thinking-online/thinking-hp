@@ -8,7 +8,7 @@
  *   GET  ?action=ping
  *   GET  ?action=boot&token=<LINE IDトークン>&etag=<前回のetag>
  *   GET  ?action=boot&key=<確認用リンクのキー>&etag=<前回のetag>   LINEログインなしの確認用（塾生の表示／未購入者の表示）
- *   GET  ?action=kaisetsu   ログイン不要・公開。「徹底解説」タブで note 記事URL（M列）が入っている行の一覧（公開ページ /kaisetsu/ 用）。
+ *   GET  ?action=kaisetsu   ログイン不要・公開。「徹底解説」タブで note 記事URL（M列）が入っている行の一覧（公開ページ /products 用）。
  *                           返すのは大学・学部・年度・科目・note URL・noteタイトル・問題数・価格だけ（ドライブのリンクは返さない）
  *   POST {action:"fav", token, book, on}     お気に入りの登録/解除
  *   POST {action:"log", token, kind, book, title}  閲覧ログ（kind: view=教材を開いた／book=問題集のページ／search0=検索で見つからなかった言葉）
@@ -116,7 +116,7 @@ function json_(obj) {
 }
 
 /* ---------------- 徹底解説の公開一覧（action=kaisetsu・ログイン不要） ----------------
- * 公開ページ /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
+ * 公開ページ /products（thinking-online.com・前は /kaisetsu/）が読む。「徹底解説」タブで M列（note記事URL）が
  * https://note.com/ で始まる行＝いま note で読める・買える記事だけを返す。シートの M列を埋めれば、デプロイなしで次の更新から出る。
  * 返すのは 大学・学部・年度・科目・note URL・noteタイトル（＋タイトルから取った問題数・範囲、note価格）だけ。
  * 問題PDF・解答PDF・完成PDF・原稿・画像フォルダなどドライブのリンク（E・F・G・K・O・P・R・U列）は絶対に返さない。
@@ -1228,7 +1228,7 @@ function onSheetEdit(e) {
   var name = e && e.range ? e.range.getSheet().getName() : '';
   if (name === SHEET.USERS) bumpUserVer_();
   if (name === SHEET.REQ) bumpReqVer_();
-  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/kaisetsu/）をすぐ最新に
+  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products）をすぐ最新に
   if (name === KAISETSU.SHEET) { try { var ks = syncKaisetsuToPortal_(); if (ks.added) bumpCatalogVer_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + err); } }   // 完成にしたら、すぐポータルにも載せる
   if (name === SHEET.BOOKS) { fillBookIds_(); fillUniRows_(); }
   if (name === SHEET.BOOKS || name === SHEET.ITEMS || name === SHEET.CONFIG || name === SHEET.UNIS) bumpCatalogVer_();

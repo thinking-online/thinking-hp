@@ -104,7 +104,30 @@
   .uni-h .s{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 2px;font-size:14px;color:var(--ink);margin-top:4px}
   .uni-h .s .num{font-size:20px;color:var(--navy);margin-right:1px}
   .uni-h .s .sj{color:var(--ink)}
-  .pic{position:relative;display:block;width:96px;aspect-ratio:16/9;flex:none;border-radius:6px;background:var(--soft);overflow:hidden}
+  .pic{position:relative;display:block;width:112px;aspect-ratio:16/9;flex:none;border-radius:4px;background:var(--soft);overflow:hidden;box-shadow:0 0 0 1px rgba(23,38,66,.06)}
+  .urow{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;padding:12px 0 0;text-align:left}
+  .toc > .ucell,.toc > .frow{display:block;padding:0 0 10px;cursor:default}
+  .toc > .ucell:hover::before,.toc > .frow:hover::before{content:none}
+  .ufs{display:flex!important;flex-wrap:wrap;gap:0 2px;margin-left:126px}
+  .ufl{display:inline-flex;align-items:center;min-height:40px;padding:0 8px;font-size:14.5px;color:var(--navy);text-decoration:underline;text-decoration-color:#c9c2b2;text-underline-offset:5px;white-space:nowrap}
+  .ufl:first-child{margin-left:-8px}
+  .frow .fhd{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 0 0;text-align:left}
+  .fidx{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:6px;border-top:1px solid var(--navy)}
+  .fidx button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:15.5px;font-weight:500;color:var(--navy);text-align:left;white-space:nowrap}
+  .fidx button.w{grid-column:1/-1}
+  .fidx .dn{flex:none;color:#8b909a}
+  .fidx-k{margin:20px 0 0;font-family:var(--serif);font-size:13px;font-weight:500;letter-spacing:.14em;color:var(--gold-ink)}
+  .frow.hl{animation:hl 1.6s ease-out}
+  @keyframes hl{0%{background:#efe6cf}100%{background:transparent}}
+  @media (prefers-reduced-motion:reduce){.frow.hl{animation:none}}
+  .yls{display:flex;flex-wrap:wrap;gap:0 2px;margin-top:2px}
+  .yl{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:44px;padding:0 8px;font-family:var(--num);font-size:22px;font-weight:600;font-variant-numeric:lining-nums;font-feature-settings:"lnum";color:var(--navy);text-decoration:underline;text-decoration-color:#c9b27a;text-decoration-thickness:1.5px;text-underline-offset:6px}
+  .yl:first-child{margin-left:-8px}
+  .yl:hover{color:var(--gold-ink)}
+  @media (max-width:359px){.ufs{margin-left:0}}
+  .uni-ban{margin-top:14px}
+  .uni-ban .pic{width:100%;border-radius:6px}
+  .uni-ban .pic .ph{font-size:56px}
   .pic .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:600;font-size:22px;color:rgba(23,38,66,.25);line-height:1}
   .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
   .pic img.ok{opacity:1}
@@ -153,9 +176,9 @@
   .yr-y small{font-size:14px;color:var(--muted)}
   .yr-m{display:flex;flex-wrap:wrap;gap:0 14px;font-size:14.5px;color:var(--ink)}
   .yr-m span{white-space:nowrap}
-  .yr-go{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 2px;font-size:14.5px;font-weight:500;color:var(--gold-ink);white-space:nowrap;border-bottom:1.5px solid #c9b27a}
-  .yr-go svg{width:15px;height:15px}
-  .toc > .yr:hover .yr-go{border-bottom-color:var(--gold-ink)}
+  .yr-go{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;color:#8b909a}
+  .yr-go svg{width:17px;height:17px}
+  .toc > .yr:hover .yr-go{color:var(--gold-ink)}
   .note-hint{margin:0 0 8px;font-size:13.5px;color:var(--ink)}
 
   /* 大学の行 */
@@ -164,7 +187,6 @@
   .urow .fs{gap:0 2px}
   .fn.un{font-size:20px}
   .ufs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-  .ufs{display:block!important;font-size:14px;color:#4d535e;line-height:1.6}
   .empty{margin-top:16px;padding:18px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--ink);text-align:center}
   .box{margin-top:18px;padding:22px 16px;background:#fff;border-radius:10px;box-shadow:0 0 0 1px var(--line);text-align:center}
   .box b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--navy)}
@@ -194,12 +216,11 @@
 
   @media (min-width:600px){
     .lead{padding-top:28px}
-    .pic{width:128px}
+    .urow .pic{width:144px}
+    .ufs{margin-left:160px}
     .uni-h h2{font-size:28px}
     body{font-size:15px}
     .wrap,.top-in,.foot-in{max-width:760px}
-    .toc > .yr{justify-content:flex-start;gap:40px}
-    .yr .b{flex:none;min-width:250px}
     .toc > *{position:relative}
     .toc > *:hover::before{content:"";position:absolute;inset:0 -12px;background:#fff;z-index:-1;border-radius:6px}
     .toc > *{isolation:isolate}
@@ -445,8 +466,12 @@ function renderList() {
     var fac = g.facs[S.fac] ? S.fac : (g.forder.length === 1 ? g.forder[0] : "");
     if (fac) { $("list").innerHTML = crumb(only, g, fac) + facPage(g, fac); return; }
     $("list").innerHTML = crumb(only, g, "") + uniHead(g)
-      + '<h3 class="lbl">学部を選ぶ<small>' + g.forder.length + "学部</small></h3>"
-      + '<div class="toc">' + g.forder.map(function (f) { return ftile(g, f); }).join("") + "</div>";
+      + (g.forder.length > 3 ? '<p class="fidx-k">学部の目次</p><nav class="fidx" aria-label="' + esc(g.u) + 'の学部">' + g.forder.map(function (x, i) {
+          return '<button type="button" class="' + (x.length > 7 ? "w" : "") + '" data-jump="fr' + i + '" aria-label="' + esc(x + "の年度へ移る") + '"><span>' + esc(x) + "</span>" + DOWN + "</button>";
+        }).join("") + "</nav>" : "")
+      + '<h3 class="lbl">学部と年度を選ぶ<small>' + g.forder.length + "学部</small></h3>"
+      + '<p class="note-hint"><span class="nw">年度の数字を押すと、</span><span class="nw">note の記事（有料）がすぐ開きます。</span></p>'
+      + '<div class="toc">' + g.forder.map(function (f, i) { return ftile(g, f, "fr" + i); }).join("") + "</div>";
     return;
   }
   // 大学の一覧（選んだグループの大学のカード）。カードの下に、読める学部の印
@@ -460,15 +485,15 @@ function renderList() {
   }).join("");
 }
 function urow(g) {
-  var all = []; g.forder.forEach(function (f) { all = all.concat(g.facs[f]); });
   var short = function (f) { return /科学部$/.test(f) ? f.replace(/部$/, "") : f.replace(/学部$/, ""); };
-  var shown = g.forder.length > 4 ? g.forder.slice(0, 3) : g.forder;
-  var rest = g.forder.length - shown.length;
-  return '<button type="button" class="urow" data-uni="' + esc(g.u) + '" aria-label="' + esc(g.u + "（" + g.forder.join("・") + "／" + g.n + "年度分）を見る") + '">'
-    + '<span class="b"><span class="fn un">' + esc(g.u) + '</span><span class="fs"><span class="cnt"><span class="num">' + g.forder.length + '</span>学部</span><span class="cnt">・あわせて<span class="num">' + g.n + "</span>年度分</span></span>"
-    + '<span class="ufs">' + shown.map(function (x) { return '<span class="nw">' + esc(short(x)) + "</span>"; }).join("・") + (rest ? '<span class="nw">　ほか' + rest + "学部</span>" : "") + "</span></span>" + CHEV + "</button>";
+  return '<div class="ucell"><button type="button" class="urow" data-uni="' + esc(g.u) + '" aria-label="' + esc(g.u + "（" + g.forder.join("・") + "／" + g.n + "年度分）を見る") + '">'
+    + pic(g.u) + '<span class="b"><span class="fn un">' + esc(g.u) + '</span><span class="fs"><span class="cnt"><span class="num">' + g.forder.length + '</span>学部</span><span class="cnt">・あわせて<span class="num">' + g.n + "</span>年度分</span></span></span>" + CHEV + "</button>"
+    + '<div class="ufs">' + g.forder.map(function (x) {
+      return '<button type="button" class="ufl" data-uni="' + esc(g.u) + '" data-fac="' + esc(x) + '" aria-label="' + esc(g.u + " " + x + "（" + g.facs[x].length + "年度分）を見る") + '">' + esc(short(x)) + "</button>";
+    }).join("") + "</div></div>";
 }
 
+var DOWN = '<svg class="dn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 var CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var EXT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 /* 今いる所：大学の一覧 › 大学 › 学部（押すとそこへ戻る） */
@@ -484,7 +509,7 @@ function crumb(only, g, fac) {
 function uniHead(g) {
   var all = []; g.forder.forEach(function (f) { all = all.concat(g.facs[f]); });
   var n = function (v, unit) { return '<span class="nw"><span class="num">' + v + "</span>" + unit + "</span>"; };
-  return '<div class="uni-h"><div><h2>' + esc(g.u) + '</h2><div class="s"><span class="nw sj">科目：' + esc(subjects(all).join("・")) + '</span><span class="d" aria-hidden="true">／</span>' + n(g.forder.length, "学部") + '<span class="nw">・あわせて</span>' + n(g.n, "年度分") + "</div></div></div>";
+  return (UNI_IMG[g.u] ? '<div class="uni-ban">' + pic(g.u, true) + "</div>" : "") + '<div class="uni-h"><div><h2>' + esc(g.u) + '</h2><div class="s"><span class="nw sj">科目：' + esc(subjects(all).join("・")) + '</span><span class="d" aria-hidden="true">／</span>' + n(g.forder.length, "学部") + '<span class="nw">・あわせて</span>' + n(g.n, "年度分") + "</div></div></div>";
 }
 function yrange(ys) {
   var a = ys.map(function (it) { return +it.y; }), lo = Math.min.apply(null, a), hi = Math.max.apply(null, a);
@@ -498,16 +523,20 @@ function yspan(ys) {
 function subjOf(it) { return it.s || it.k || "英語"; }
 function subjects(ys) { var o = []; ys.forEach(function (it) { var x = subjOf(it); if (o.indexOf(x) < 0) o.push(x); }); return o; }
 function multiSubj(ys) { return subjects(ys).length > 1; }
-function ftile(g, f) {
-  var ys = g.facs[f];
-  return '<button type="button" data-uni="' + esc(g.u) + '" data-fac="' + esc(f) + '" aria-label="' + esc(f + "（" + subjects(ys).join("・") + "の解説・" + ys.length + "年度分・" + yrange(ys) + "）を見る") + '">'
-    + '<span class="b"><span class="fn' + (f.length > 9 ? " long" : "") + '">' + esc(f) + '</span><span class="fs">' + yspan(ys) + "</span></span>" + CHEV + "</button>";
+function ftile(g, f, id) {
+  // 学部名を押すと学部の画面へ。下の年度の数字を押すと、その年度の note の記事がすぐ開く
+  var ys = g.facs[f].slice().sort(function (a, b) { return b.y - a.y; });
+  return '<div class="frow"' + (id ? ' id="' + id + '"' : "") + '><button type="button" class="fhd" data-uni="' + esc(g.u) + '" data-fac="' + esc(f) + '" aria-label="' + esc(f + "（" + subjects(ys).join("・") + "の解説・" + ys.length + "年度分）を見る") + '">'
+    + '<span class="b"><span class="fn' + (f.length > 9 ? " long" : "") + '">' + esc(f) + "</span>" + (ys.length > 1 ? '<span class="fs">' + yspan(ys) + "</span>" : "") + "</span>" + CHEV + "</button>"
+    + '<div class="yls">' + ys.map(function (it) {
+      return '<a class="yl" href="' + esc(it.url) + '" target="_blank" rel="noopener" aria-label="' + esc(g.u + " " + f + " " + it.y + "年度の解説（note）を開く") + '">' + esc(it.y) + "</a>";
+    }).join("") + "</div></div>";
 }
 function facPage(g, f) {
   var ys = g.facs[f], others = g.forder.filter(function (x) { return x !== f; }), d = '<span class="d" aria-hidden="true">／</span>';
   return '<h2 class="fh-n' + (f.length > 9 ? " long" : "") + '">' + esc(f) + "</h2>"
     + '<p class="fmeta"><span>科目：' + esc(subjects(ys).join("・")) + "</span>" + d + "<span>" + (ys.length === 1 ? esc(ys[0].y) + "年度のみ" : ys.length + "年度分（" + esc(yrange(ys).replace(/年度$/, "")) + "）") + "</span></p>"
-    + '<h3 class="lbl">年度を選ぶ<small>新しい順</small></h3><p class="note-hint"><span class="nw">押すと note の記事（有料）が</span><span class="nw">開きます。</span></p><div class="toc">' + ys.map(function (it) { return row(it, multiSubj(ys)); }).join("") + "</div>"
+    + '<h3 class="lbl">年度を選ぶ<small>新しい順</small></h3><p class="note-hint"><span class="nw">年度を押すと、note の記事（有料）が</span><span class="nw">開きます。</span></p><div class="toc">' + ys.map(function (it) { return row(it, multiSubj(ys)); }).join("") + "</div>"
     + (others.length ? '<h3 class="lbl">' + esc(g.u) + '<span class="nw">のほかの学部</span></h3><div class="sibs">' + others.map(function (x) {
       return '<button type="button" class="' + (x.length > 7 ? "w" : "") + '" data-uni="' + esc(g.u) + '" data-fac="' + esc(x) + '" aria-label="' + esc(g.u + " " + x + "（" + g.facs[x].length + "年度分）を見る") + '"><span>' + esc(x) + '</span><span class="n"><span class="num">' + g.facs[x].length + "</span>年度分" + CHEV + "</span></button>";
     }).join("") + "</div>" : "");
@@ -523,12 +552,12 @@ function row(it, showSubj) {
   return '<a class="yr" href="' + esc(it.url) + '" target="_blank" rel="noopener" aria-label="' + esc(label) + '"' + (it.n ? ' title="' + esc(it.n) + '"' : "") + ">"
     + '<span class="b"><span class="yr-y"><span class="num">' + esc(it.y) + "</span><small>年度</small></span>"
     + (meta.length ? '<span class="yr-m">' + meta.join(d) + "</span>" : "") + "</span>"
-    + '<span class="yr-go" aria-hidden="true">noteで読む' + EXT + "</span></a>";
+    + '<span class="yr-go" aria-hidden="true">' + EXT + "</span></a>";
 }
-function pic(uni) {
+function pic(uni, big) {
   var slug = UNI_IMG[uni], ph = String(uni || "").replace(/大学$/, "").charAt(0);
   return '<span class="pic" aria-hidden="true"><span class="ph">' + esc(ph) + "</span>"
-    + (slug ? '<img src="/kakomon-portal/img/uni/' + slug + '-640.webp" alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')" onerror="this.remove()">' : "") + "</span>";
+    + (slug ? '<img src="/kakomon-portal/img/uni/' + slug + '-640.webp"' + (big ? ' srcset="/kakomon-portal/img/uni/' + slug + '-640.webp 640w, /kakomon-portal/img/uni/' + slug + '-1280.webp 1280w" sizes="(min-width:760px) 724px, 100vw"' : "") + ' alt="" loading="lazy" decoding="async" onload="this.classList.add(\'ok\')" onerror="this.remove()">' : "") + "</span>";
 }
 function showError() {
   $("list").innerHTML = '<div class="box"><b>一覧を読み込めませんでした</b><p>通信の状態を確かめて、もう一度お試しください。<br>続くときは THINKING 公式LINE で知らせてください。</p>'
@@ -542,6 +571,16 @@ $("tabs").addEventListener("click", function (e) {
   S.grp = b.getAttribute("data-grp"); renderTabs(); renderList();
 });
 $("list").addEventListener("click", function (e) {
+  var jp = e.target.closest("[data-jump]");
+  if (jp) {
+    // 学部の目次：その学部の行へ動かし、少しのあいだ色をつける
+    var t = $(jp.getAttribute("data-jump")); if (!t) return;
+    var y = t.getBoundingClientRect().top + window.pageYOffset - 64;
+    window.scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    t.classList.remove("hl"); void t.offsetWidth; t.classList.add("hl");
+    var b = t.querySelector(".fhd"); if (b) b.focus({ preventScroll: true });
+    return;
+  }
   var f = e.target.closest("[data-fac]"), u = e.target.closest("[data-uni]"), bk = e.target.closest("[data-back]");
   if (f) { var fu = f.getAttribute("data-uni"); if (S.q) { S.q = ""; $("q").value = ""; $("search").classList.remove("has"); } go(fu, f.getAttribute("data-fac")); }
   else if (u) { S.grp = groupOf(u.getAttribute("data-uni")); go(u.getAttribute("data-uni")); }

@@ -147,6 +147,23 @@ def esc(s) -> str:
 
 
 # ---------------------------------------------------------------- 部品
+def nw_chunks(h: str, after: str = "") -> str:
+    """短いラベル（英文マップの「役割」・復習表の「失点の型」）を、区切り（空白・「・」「、」「：」「／」「＝」「→」「】」の後、
+    「（」「【」の前。after に足した字の後ろも）でだけ折り返せるようにする（「法に従う義／務」「選ん／だ」の防止）。h は md() の出力。"""
+    out = []
+    for seg in re.split(r"(<[^>]+>)", h):
+        if not seg or seg.startswith("<"):
+            out.append(seg)
+            continue
+        for piece in re.split(r"(\s+)", seg):
+            if not piece or piece.isspace():
+                out.append(piece)
+                continue
+            chunks = [c for c in re.split(rf"(?<=[・、：／＝→】）{after}])|(?=[（【→])", piece) if c]
+            out.append("<wbr>".join(f'<span class="nw">{c}</span>' for c in chunks))
+    return "".join(out)
+
+
 def table(head, rows, cls="", col_cls=None) -> str:
     """head: 見出しのリスト / rows: セル（記法文字列）のリストのリスト"""
     col_cls = col_cls or []
@@ -156,7 +173,9 @@ def table(head, rows, cls="", col_cls=None) -> str:
     body = []
     for r in rows:
         tds = "".join(
-            f'<td class="{col_cls[i] if i < len(col_cls) else ""}">{md(c)}</td>' for i, c in enumerate(r)
+            f'<td class="{col_cls[i] if i < len(col_cls) else ""}">'
+            f'{nw_chunks(md(c)) if cls == "map" and i < len(col_cls) and col_cls[i] == "role" else md(c)}</td>'
+            for i, c in enumerate(r)
         )
         body.append(f"<tr>{tds}</tr>")
     return f'<table class="{cls}"><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table>'
@@ -623,7 +642,7 @@ def render_summary(b) -> str:
                               f'{"　".join('<span class="nw">' + md(x) + "</span>" for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
-        trs.append(f'<tr><td class="key">{md("【" + t["key"] + "】" + t["name"])}</td><td class="hits">{hits}</td>'
+        trs.append(f'<tr><td class="key">{nw_chunks(md("【" + t["key"] + "】" + t["name"]), after="を")}</td><td class="hits">{hits}</td>'
                    f'<td>{md(t["lack"])}</td><td>{md(t["action"])}</td></tr>')
     out.append('<table class="review"><thead><tr><th>失点の型</th><th>該当設問（大問別）</th><th>足りないもの</th>'
                '<th>次にやること</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
@@ -663,6 +682,22 @@ def nowrap_short_th(src: str) -> str:
     return re.sub(r"<th([^>]*)>(.*?)</th>", fix, src)
 
 
+def add_chapter_heads(src: str) -> str:
+    """ページ右上の章題。h1 の文字をそのまま写した running 要素を h1 の直後に置き、
+    折り返しは空白・「・」「、」「―」「（」の前後だけにする（「ヘンドラウ／イルス」「性格の変／化」の防止）。"""
+    def fix(m):
+        text = html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+        out = []
+        for piece in re.split(r"(\s+)", text):
+            if not piece or piece.isspace():
+                out.append(esc(piece))
+                continue
+            chunks = [c for c in re.split(r"(?<=[・、―）])|(?=[（―])", piece) if c]
+            out.append("<wbr>".join(f'<span class="nw">{esc(c)}</span>' for c in chunks))
+        return f'{m.group(0)}<div class="chapterhead">{"".join(out)}</div>'
+    return re.sub(r"<h1([^>]*)>(.*?)</h1>", fix, src)
+
+
 def render_html(b) -> str:
     css = CSS_PATH.read_text(encoding="utf-8")
     color = b.get("cover_color", "#1f2d3d")
@@ -670,6 +705,10 @@ def render_html(b) -> str:
         raise SystemExit(f"cover_color は #RRGGBB で指定してください: {color}")
     book_title = f'{b["univ"]} {b.get("faculty", "")} {b["year"]}年度 {b["subject"]}｜{SERIES_NAME}'
     foot = b.get("footer_note", "")
+    # ページ上の書名（ヘッダー）。「シリー／ズ」のような途中の改行を防ぐため、折り返しは「｜」の後ろだけにする
+    head = f'{b["univ"]} {b.get("faculty", "")} {b["year"]}年度 {b["subject"]}｜'
+    running_title = (f'<div class="booktitle"><span class="nw">{esc(head)}</span><wbr>'
+                     f'<span class="nw">{esc(SERIES_NAME)}</span></div>')
     body = [
         render_cover(b),
         render_notice(b),
@@ -684,10 +723,10 @@ def render_html(b) -> str:
 <title>{esc(book_title)}</title>
 <meta name="author" content="THINKING">
 <style>{css}
-@page {{ @top-left {{ content: "{css_str(book_title)}"; }} @bottom-right {{ content: "{css_str(foot)}"; }} }}
+@page {{ @top-left {{ content: element(booktitle); }} @top-right {{ content: element(chapterhead); }} @bottom-right {{ content: "{css_str(foot)}"; }} }}
 @page cover {{ background: {color}; @top-left {{ content: none; }} @bottom-right {{ content: none; }} }}
 </style></head>
-<body>{nowrap_short_th(''.join(body))}</body></html>"""
+<body>{running_title}{add_chapter_heads(nowrap_short_th(''.join(body)))}</body></html>"""
 
 
 # ---------------------------------------------------------------- 検査

@@ -37,7 +37,7 @@
   size: A4;
   margin: 19mm 16mm 18mm 16mm;
   @top-left {
-    content: "";  /* build.py が書名を差し込む */
+    content: "";  /* build.py が書名（.booktitle）を差し込む */
     font-family: "Noto Sans CJK JP", sans-serif;
     font-size: 7.3pt;
     color: #16263f;
@@ -66,6 +66,27 @@
     font-size: 7pt;
     color: #6c6a61;
   }
+}
+
+/* ページ上の書名。build.py が body の先頭に置き、@top-left へ流す（折り返しは「｜」の後ろだけ） */
+.booktitle {
+  position: running(booktitle);
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-weight: 400;
+  font-size: 7.3pt;
+  color: #16263f;
+  text-align: left;
+  text-indent: 0;
+}
+/* ページ右上の章題。build.py が各 h1 の直後に置き、@top-right へ流す */
+.chapterhead {
+  position: running(chapterhead);
+  font-family: "Noto Sans CJK JP", sans-serif;
+  font-weight: 700;
+  font-size: 7.3pt;
+  color: #8f7031;
+  text-align: right;
+  text-indent: 0;
 }
 
 @page cover {

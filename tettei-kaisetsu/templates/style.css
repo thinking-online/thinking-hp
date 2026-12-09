@@ -222,6 +222,7 @@ h2.minor { font-size: 10.8pt; border-left-width: 2pt; color: var(--navy2); }
   padding: 3mm 5mm;
   margin: 1mm 0 3mm 0;
   font-size: 9.4pt;
+  text-align: left;   /* 両端そろえだと「（2024年度　問題冊子の表紙による）」の空白が大きく伸びる */
 }
 .hero .tag { color: var(--navy) !important; }
 
@@ -541,7 +542,7 @@ table.selfscore td { height: 6.2mm; padding-top: 0.8mm; padding-bottom: 0.8mm; v
 table.selfscore tbody tr td.blank { width: 15mm; background: #fff; border-left: 0.4pt solid var(--line); }
 table.selfscore tr.total td { font-weight: 700; color: var(--navy); background: #fff !important; border-top: 1pt solid var(--navy); }
 table.selfscore tr.total td.blank { background: #fff !important; border: 0.6pt solid var(--navy); }
-.notes { font-size: 8.2pt; line-height: 1.65; margin: 1mm 0 3mm 0; }
+.notes { font-size: 8.2pt; line-height: 1.65; margin: 1mm 0 3mm 0; text-align: left; }
 
 /* ---------- 目次 ---------- */
 .toc { margin-top: 3mm; }

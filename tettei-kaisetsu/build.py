@@ -76,6 +76,13 @@ MARU = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔
 
 
 # ---------------------------------------------------------------- 記法
+# 設問番号のまとまり。「問1(B)」「問3 A群4」「問3-B群」「問1-(B)」「大問IV問7」など
+QID_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:大問\s?(?:[IVX]+|\d+)(?:[-‐]\d+)?(?:問\d+)?"
+    r"|問\s?\d+(?:\s?[-‐]?\s?[A-D]群\s?\d*|\s?[-‐]?\s?\([A-Za-zア-ン\d]{1,2}\)|[-‐][A-Za-z\d](?![A-Za-z]))*)"
+)
+
+
 def md(text) -> str:
     """data の文字列 → インライン HTML。リストなら段落の並びにする。"""
     if text is None:
@@ -87,6 +94,10 @@ def md(text) -> str:
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s)
     s = re.sub(r"\[\[(.+?)\]\]", r'<span class="en">\1</span>', s)
     s = re.sub(r"【([^】]{1,20})】", lambda m: f'<span class="tag {tag_class(m.group(1))}">【{m.group(1)}】</span>', s)
+    # 設問番号（問1(B)・問3 A群4・大問IV問7 など）は途中で改行させない（タグの属性には「問」が無いので安全）
+    s = QID_RE.sub(lambda m: f'<span class="nw">{m.group(0)}</span>', s)
+    # {{…}} の中は途中で改行させない（冒頭の「【解答数】50（マーク45＋記述5）」など。data 側で囲む）
+    s = re.sub(r"\{\{(.+?)\}\}", r'<span class="nw">\1</span>', s)
     return s
 
 
@@ -357,7 +368,7 @@ def render_question(q, anchor: str = "") -> str:
     out = [f'<div class="question"{id_attr}>']
     out.append(
         f'<div class="q-top"><div class="q-head{" long-ans" if len(str(ans)) > 24 else ""}"><span class="q-ans">正解<span class="q-ans-v">{md(ans)}</span></span>'
-        f'<span class="q-no">設問{md(q["id"])}</span><span class="q-type">{md(q["type"])}</span></div>'
+        f'<span class="q-no">{"" if str(q["id"]).startswith("問") else "設問"}{md(q["id"])}</span><span class="q-type">{md(q["type"])}</span></div>'
     )
     out.append('<div class="q-body">')
     if q.get("target"):
@@ -609,7 +620,7 @@ def render_summary(b) -> str:
             ids = [q["id"] for q in p["questions"] if t["key"] in q.get("miss_types", [])]
             if ids:
                 groups.append(f'<div class="hit-grp"><span class="hit-part">大問{md(p["no"])}：</span>'
-                              f'{"　".join(md(x) for x in ids)}</div>')
+                              f'{"　".join('<span class="nw">' + md(x) + "</span>" for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
         trs.append(f'<tr><td class="key">{md("【" + t["key"] + "】" + t["name"])}</td><td class="hits">{hits}</td>'
@@ -626,7 +637,7 @@ def render_summary(b) -> str:
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')
     total = s.get("total_points", "")
-    rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c">{md(total)}</td>'
+    rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c"><span class="nw">{md(total)}</span></td>'
                 f'<td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
     out.append('<table class="selfscore"><thead><tr><th>大問</th><th class="c">設問</th><th>タイプ</th>'
                '<th class="c">配点</th><th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th>'

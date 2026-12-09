@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#172642">
 <title>THINKING 合格部屋｜学部別対策ライブラリー</title>
 <link rel="preload" as="image" href="img/top-800.webp" imagesrcset="img/top-800.webp 800w, img/top-1400.webp 1400w" imagesizes="(max-width: 560px) 100vw, 560px">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Shippori+Mincho:wght@600&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#172642; --navy-2:#24365a; --gold:#C8A55A;
@@ -150,22 +153,28 @@
   .bs.y.on .bs-l::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:3px}
   .blead{margin:14px 2px 0;font-size:12px;line-height:1.7;color:var(--muted)}
   .step{font-size:10px;letter-spacing:.08em;font-weight:800;color:#fff;background:var(--navy);border-radius:999px;padding:2px 8px}
-  .yintro{margin-top:14px;padding:18px 16px 14px;border-radius:var(--radius);background:linear-gradient(150deg,var(--navy) 0%,#22355c 100%);color:#fff}
-  .yi-k{font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--gold)}
-  .yi-t{font-size:19px;font-weight:800;line-height:1.45;margin:6px 0 10px}
-  .yi-f{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.6}
-  .yi-f li{position:relative;padding-left:18px;margin-top:4px;color:rgba(255,255,255,.92)}
-  .yi-f li::before{content:"";position:absolute;left:2px;top:.45em;width:8px;height:5px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
-  .yi-how{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16);font-size:11.5px;line-height:1.65;color:rgba(255,255,255,.8)}
-  .yi-how b{display:inline-block;font-size:10px;letter-spacing:.1em;color:var(--navy);background:var(--gold);border-radius:4px;padding:0 6px;margin-right:8px}
-  .yc{background:var(--soft);border-radius:var(--radius);padding:12px 12px 4px;margin-bottom:12px;border-left:4px solid var(--gold)}
-  .yc.locked{border-left-color:#cfc8b8}
-  .yc.done{border-left-color:var(--ok)}
-  .yc-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
-  .yc-y{font-size:28px;font-weight:800;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:.01em}
-  .yc-y small{font-size:12px;font-weight:700;color:var(--muted);margin-left:3px}
-  .yc-t{flex:1;font-size:13px;font-weight:700;color:var(--ink)}
-  .yc-ok{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--ok)}
+  /* 過去問 徹底解説（/kaisetsu/ と同じ作り：見出しは明朝、年度は Cormorant Garamond、年度は目次のように罫線で区切る） */
+  .nw{white-space:nowrap}
+  .yintro{margin-top:18px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+  .yi-k{display:flex;align-items:center;gap:10px;font-family:"Shippori Mincho",serif;font-size:13px;font-weight:600;letter-spacing:.14em;color:#86661f}
+  .yi-k::before{content:"";width:22px;height:1px;background:var(--gold)}
+  .yi-t{margin:6px 0 8px;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:21px;font-weight:600;line-height:1.5;color:var(--navy)}
+  .yi-s{margin:0;font-size:13.5px;line-height:1.8;color:var(--ink)}
+  .yi-how{margin-top:8px;font-size:13px;line-height:1.75;color:#575d69}
+  .yi-how b{font-weight:700;color:var(--navy);margin-right:8px}
+  .kind.years h3{font-family:"Shippori Mincho",serif;font-size:16px;font-weight:600;letter-spacing:.02em}
+  .kind.years h3::after{display:none}
+  .yc{padding:14px 0 6px;border-top:1px solid var(--line)}
+  .yc:last-child{border-bottom:1px solid var(--line)}
+  .yc.locked .yc-y{color:#7b808a}
+  .yc-head{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+  .yc-y{display:inline-flex;align-items:baseline;gap:3px;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;font-weight:600;line-height:1;color:var(--navy);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+  .yc-y small{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:13px;font-weight:400;color:#575d69}
+  .yc-t{flex:1;min-width:0;font-size:13px;font-weight:400;color:#575d69}
+  .yc-ok{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+  .yc .mat{padding:10px 12px;border-radius:10px}
+  .yc .mat .t{font-weight:500}
+  .yc .chk{border-radius:10px}
   .yc-ok svg{width:14px;height:14px}
   .mat.locked{cursor:default;-webkit-user-select:none;user-select:none}
   .mat.locked:active{background:#fff}
@@ -786,9 +795,9 @@ function yearPanel(b, items, list) {
     if (!years[y]) { years[y] = []; order.push(y); }
     years[y].push(it);
   });
-  var html = '<div class="yintro"><div class="yi-k">THINKINGの徹底解説シリーズ</div><div class="yi-t">本番の過去問を、1問ずつ<br>正解の根拠まで。</div>'
-    + '<ul class="yi-f"><li>全設問に、正解の根拠をはっきり示す</li><li>正解以外の選択肢も、なぜ違うかを解説</li><li>長文は段落ごとの全訳と要点つき</li></ul>'
-    + '<div class="yi-how"><b>使い方</b>過去問を時間を計って解く → 解説で答え合わせ → 根拠の文に戻って読み直す</div></div>';
+  var html = '<div class="yintro"><div class="yi-k">THINKINGの徹底解説シリーズ</div><div class="yi-t"><span class="nw">本番の過去問を、1問ずつ</span><br><span class="nw">正解の根拠まで。</span></div>'
+    + '<p class="yi-s"><span class="nw">全設問の正解の根拠と、</span><span class="nw">ほかの選択肢がなぜ違うかまで。</span><span class="nw">長文は段落ごとの全訳つき。</span></p>'
+    + '<div class="yi-how"><b>使い方</b><span class="nw">時間を計って解く</span> → <span class="nw">解説で答え合わせ</span> → <span class="nw">根拠の文に戻って読み直す</span></div></div>';
   html += progressBox(b.id);
   html += '<section class="kind years"><h3>年度を選ぶ</h3>' + order.map(function (y) {
     var parts = years[y], first = parts[0].t;

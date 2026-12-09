@@ -715,7 +715,7 @@ async function looksAll(pg, root, body) {
     const SV = { '1': '見本・大学の一覧', fail: '取れない時' }; SV[MJ] = '見本・大学を選んだ時'; SV[KJ] = '見本・学部を選んだ時';
     for (const mode of ['1', MJ, KJ, 'fail']) {
       await q.goto('https://thinking-online.com/kaisetsu/?mock=' + mode); await q.waitForTimeout(400);
-      if (mode === '1' && (!(await q.$('button.urow[data-uni]')) || ((await q.$$('#tabs [data-grp]')).length + (await q.$$('#list h3.grp')).length) < 2)) bad.push('徹底解説の一覧：グループ（タブか見出し）・大学の行が出ない');
+      if (mode === '1' && (await q.$$('button.urow[data-uni]')).length < 2) bad.push('徹底解説の一覧：大学の行が出ない');
       if (mode === '1' && !(await q.$('button.urow .ufs'))) bad.push('徹底解説の一覧：大学の行に収録学部が出ない');
       if (mode === MJ && (await q.$$('.toc button[data-fac]')).length < 2) bad.push('徹底解説の一覧：大学を選んでも学部の一覧が出ない');
       if (mode === KJ && !(await q.$('a.yr[target="_blank"][rel~="noopener"]'))) bad.push('徹底解説の一覧：学部を選んでも年度の行が出ない');

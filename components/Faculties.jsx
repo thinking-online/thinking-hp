@@ -186,7 +186,7 @@ const Faculties = () => {
             ※ ここに記載のない大学・学部でも、私立文系であれば対応可能です。お気軽にお問い合わせください。
           </p>
           <SectionLink
-            href="https://thinking-online.com/products"
+            href="https://thinking-online.com/kaisetsu/"
             en="Past Exam Guides"
             className="reveal faculties-products-link"
           >

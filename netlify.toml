@@ -59,7 +59,7 @@
   status = 301
 [[redirects]]
   from = "/products.html"
-  to = "/products"
+  to = "/kaisetsu/"
   status = 301
 [[redirects]]
   from = "/faq.html"
@@ -98,10 +98,6 @@
 [[redirects]]
   from = "/price"
   to = "/price.html"
-  status = 200
-[[redirects]]
-  from = "/products"
-  to = "/products.html"
   status = 200
 [[redirects]]
   from = "/faq"
@@ -652,34 +648,30 @@
   [headers.values]
     Content-Type = "text/csv; charset=utf-8"
 
-# 過去問 徹底解説シリーズの公開一覧 — /products（2026-12-09 から。前は /kaisetsu/。ファイルは products.html。誰でも見られる・検索に出してよい。noindex は付けない）
+# 過去問 徹底解説シリーズの公開一覧 — /kaisetsu/（ファイルは kaisetsu/index.html。誰でも見られる・検索に出してよい。noindex は付けない）
+# 2026-12-09 の朝に一度 /products へ移したが、同じ日に塾長の指示で /kaisetsu/ に戻した（note の記事は /kaisetsu/ にリンクしている）
 # 一覧の中身は GAS（kakomon-portal/gas/Code.gs の action=kaisetsu）が「徹底解説」タブの note URL から返す。ページはその都度取りに行く
 [[headers]]
-  for = "/products"
+  for = "/kaisetsu/"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 [[headers]]
-  for = "/products.html"
+  for = "/kaisetsu/index.html"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 [[headers]]
   for = "/kaisetsu/og.jpg"
   [headers.values]
     Cache-Control = "public, max-age=86400"
-# 前の住所 /kaisetsu/ に来た人は /products へ（共有用の画像 /kaisetsu/og.jpg はそのまま）
+# 一時的に使った /products に来た人は /kaisetsu/ へ
 [[redirects]]
-  from = "/kaisetsu"
-  to = "/products"
+  from = "/products"
+  to = "/kaisetsu/"
   status = 301
   force = true
 [[redirects]]
-  from = "/kaisetsu/"
-  to = "/products"
-  status = 301
-  force = true
-[[redirects]]
-  from = "/kaisetsu/index.html"
-  to = "/products"
+  from = "/products/"
+  to = "/kaisetsu/"
   status = 301
   force = true
 

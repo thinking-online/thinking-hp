@@ -717,7 +717,7 @@ async function looksAll(pg, root, body) {
       await q.goto('https://thinking-online.com/kaisetsu/?mock=' + mode); await q.waitForTimeout(400);
       if (mode === '1' && (!(await q.$('button.ucard[data-uni]')) || (await q.$$('#tabs [data-grp]')).length < 2)) bad.push('徹底解説の一覧：グループのタブ・大学のカードが出ない');
       if (mode === '1' && !(await q.$('button.ucard .uf'))) bad.push('徹底解説の一覧：大学のカードに学部の印が出ない');
-      if (mode === MJ && (await q.$$('button.ftile[data-fac]')).length < 2) bad.push('徹底解説の一覧：大学を選んでも学部の一覧が出ない');
+      if (mode === MJ && (await q.$$('.toc button[data-fac]')).length < 2) bad.push('徹底解説の一覧：大学を選んでも学部の一覧が出ない');
       if (mode === KJ && !(await q.$('a.yr[target="_blank"][rel~="noopener"]'))) bad.push('徹底解説の一覧：学部を選んでも年度の行が出ない');
       await q.evaluate(() => { document.querySelector('.top').style.position = 'static'; });   // 上に貼りつく帯が、下の文字と重なって見えないように
       for (const vw of [1280, 390, 320]) {

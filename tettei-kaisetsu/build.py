@@ -76,6 +76,13 @@ MARU = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔
 
 
 # ---------------------------------------------------------------- 記法
+# 設問番号のまとまり。「問1(B)」「問3 A群4」「問3-B群」「問1-(B)」「大問IV問7」など
+QID_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:大問\s?(?:[IVX]+|\d+)(?:[-‐]\d+)?(?:問\d+)?"
+    r"|問\s?\d+(?:\s?[-‐]?\s?[A-D]群\s?\d*|\s?[-‐]?\s?\([A-Za-zア-ン\d]{1,2}\)|[-‐][A-Za-z\d](?![A-Za-z]))*)"
+)
+
+
 def md(text) -> str:
     """data の文字列 → インライン HTML。リストなら段落の並びにする。"""
     if text is None:
@@ -87,6 +94,8 @@ def md(text) -> str:
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s)
     s = re.sub(r"\[\[(.+?)\]\]", r'<span class="en">\1</span>', s)
     s = re.sub(r"【([^】]{1,20})】", lambda m: f'<span class="tag {tag_class(m.group(1))}">【{m.group(1)}】</span>', s)
+    # 設問番号（問1(B)・問3 A群4・大問IV問7 など）は途中で改行させない（タグの属性には「問」が無いので安全）
+    s = QID_RE.sub(lambda m: f'<span class="nw">{m.group(0)}</span>', s)
     return s
 
 

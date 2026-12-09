@@ -135,6 +135,7 @@ body.wide .main,body.wide .topin{max-width:none;padding-inline:max(24px,2vw)}
 .grip svg{width:16px;height:16px;fill:currentColor}
 .cd.sm .bd{padding:9px 4px 9px 11px;gap:5px}.cd.sm .t{font-size:14px}.cd.sm .grip{width:28px}
 .cd.lift{opacity:.35}
+.cd.insb::before,.cd.insa::after{content:"";position:absolute;left:8px;right:8px;height:4px;border-radius:2px;background:var(--ac);z-index:2;pointer-events:none}.cd.insb::before{top:0}.cd.insa::after{bottom:0}
 .cd.sm .chip{white-space:normal;min-height:22px;height:auto;padding:4px 8px;line-height:1.25}
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)!important;transform-origin:0 0;rotate:2deg}
 body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
@@ -296,18 +297,19 @@ const lateChip = r => isOpen(r) && r.plan > r.due ? '<span class="chip late">や
 const carry = r => isOpen(r) && r.plan < TODAY ? '<span class="chip ac">' + md(r.plan) + 'から持ち越し</span>' : '';
 const pgTxt = r => r.parts.length > 1 ? '<span class="pg">' + doneN(r) + ' / ' + r.parts.length + ' おわり</span>' : '';
 
-function card(r, mode) {   // mode: row（今日・一覧・完了）, sm（曜日・月の箱）
-  const open = isOpen(r), mv = canMove() && open && mode === 'sm', nextI = r.parts.findIndex(p => !p.d);
+function card(r, mode, srt) {   // mode: row（今日・一覧・完了）, sm（曜日・月の箱）
+  const open = isOpen(r), mv = canMove() && open && (mode === 'sm' || !!srt), nextI = r.parts.findIndex(p => !p.d);
   const ck = mode === 'row' && canMove() && r.status !== 'dropped' ? '<button class="ck' + (open ? '' : ' on') + '" type="button" data-act="' + (open ? 'tick' : 'untick') + '" aria-label="' + (open ? (r.parts.length > 1 ? '次の1つをおわりにする' : 'おわりにする') : 'まだに戻す') + '：' + esc(r.title) + '">' + CHECK + '</button>' : '';
   const planTxt = mode === 'row' ? (open && r.plan > TODAY ? '<span class="chip">' + dayName(r.plan) + ' にやる</span>' : '') : (r.plan > CUT && open ? '<span class="chip">' + md(r.plan) + ' にやる</span>' : '');
   const pill = mode === 'row' && open && r.parts.length > 1 && nextI >= 0 ? '<b class="pl">次：' + esc(r.parts[nextI].l) + '</b>' : '';
   const st = r.status === 'done' ? '<span class="chip good">' + (dayOf(r.done_at) === TODAY ? '' : md(dayOf(r.done_at)) + ' ') + hm(r.done_at) + ' に完了</span>' : dueChip(r);
-  return '<div class="cd' + (mode === 'sm' ? ' sm' : '') + (ck ? ' hasck' : '') + ' ' + urg(r) + (r.status === 'done' ? ' done' : '') + '" data-id="' + r.id + '"' + (mv ? ' data-mv="1"' : '') + ' role="button" tabindex="0" aria-label="' + esc(r.title) + ' をくわしく見る">' +
+  return '<div class="cd' + (mode === 'sm' ? ' sm' : '') + (ck ? ' hasck' : '') + ' ' + urg(r) + (r.status === 'done' ? ' done' : '') + '" data-id="' + r.id + '"' + (mv ? ' data-mv="1"' : '') + (mv && srt ? ' data-srt="1"' : '') + ' role="button" tabindex="0" aria-label="' + esc(r.title) + ' をくわしく見る">' +
     ck + '<div class="bd"><span class="tr"><span class="t">' + esc(r.title) + pill + '</span>' + catTag(r.cat) + '</span><span class="m">' + st + carry(r) + planTxt + lateChip(r) + pgTxt(r) + '<span class="by">' + byTxt(r) + '</span></span></div>' +
-    (mv ? '<button class="grip" type="button" tabindex="-1" aria-hidden="true" title="ドラッグして動かす">' + GRIP + '</button>' : '') + '</div>';
+    (mv ? '<button class="grip" type="button" tabindex="-1" aria-hidden="true" title="' + (srt ? 'つかんで上下に動かすと、並べ替えられます' : 'ドラッグして動かす') + '">' + GRIP + '</button>' : '') + '</div>';
 }
 const listOf = (rs, mode, empty) => rs.length ? '<div class="list">' + rs.map(r => card(r, mode)).join('') + '</div>' : '<div class="empty">' + empty + '</div>';
-const sortU = (a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.plan < b.plan ? -1 : 1);
+// 自分で並べた物（ord あり）は、その順。まだ並べていない物（新しく来た物・やる日を動かした物）は、その上に期限の近い順で出る
+const sortU = (a, b) => { const an = a.ord == null, bn = b.ord == null; if (an !== bn) return an ? -1 : 1; if (!an && a.ord !== b.ord) return a.ord - b.ord; return a.due < b.due ? -1 : a.due > b.due ? 1 : a.plan < b.plan ? -1 : a.plan > b.plan ? 1 : a.created < b.created ? -1 : 1; };
 function filterRow() {
   const open = mine().filter(isOpen);
   return '<div class="flt" role="group" aria-label="依頼した人でしぼる"><button type="button" data-who="all" class="' + (UI.who === 'all' ? 'on' : '') + '">すべて ' + open.length + '</button>' +
@@ -328,10 +330,12 @@ function vToday() {
       '<div class="big"><b>完了 ' + done.length + ' / ' + total + '</b><span>' + (fin ? '今日の分、ぜんぶ終わり。おつかれさまでした' : 'のこり ' + todo.length + 'こ') + '</span></div>') +
     (total ? '<div class="segs" aria-hidden="true">' + segs + '</div>' : '') + '</div>';
   const over = open.filter(r => r.due < TODAY).sort(sortU), late = open.filter(r => r.due >= TODAY && r.plan > r.due).sort(sortU);
+  const srt = canMove() && todo.length > 1, custom = todo.some(r => r.ord != null);
   let notes = '';
-  if (over.length) notes += '<button class="note crit" type="button" data-id="' + over[0].id + '"><span>期限をすぎた依頼が ' + over.length + '件<small>' + esc(over[0].title) + (over.length > 1 ? ' ほか' : '') + '。Todoの一番上に入れています</small></span>' + arrow + '</button>';
+  if (over.length) notes += '<button class="note crit" type="button" data-id="' + over[0].id + '"><span>期限をすぎた依頼が ' + over.length + '件<small>' + esc(over[0].title) + (over.length > 1 ? ' ほか' : '') + '' + (open.some(r => r.ord != null) ? '' : '。Todoの一番上に入れています') + '</small></span>' + arrow + '</button>';
   if (late.length) notes += '<button class="note" type="button" data-id="' + late[0].id + '"><span>やる日が期限より後になっている依頼が ' + late.length + '件<small>' + esc(late[0].title) + (late.length > 1 ? ' ほか' : '') + '。期限を相談するか、やる日を前に動かす</small></span>' + arrow + '</button>';
-  const todoSec = '<section class="sec"><div class="sh"><h2>Todo</h2><small>期限の近い順。上からやれば大丈夫</small></div>' + listOf(todo, 'row', total ? '今日の分は全部終わりました。おつかれさまでした。' : 'やる日が今日のタスクが、ここに並びます。') + '</section>';
+  const todoSec = '<section class="sec"><div class="sh"><h2>Todo</h2><small>' + (custom ? '自分で並べた順。新しく来た物は上に出ます' : '期限の近い順。上からやれば大丈夫' + (srt ? '。つかんで上下に動かすと、並べ替えられます' : '')) + '</small>' + (custom ? '<span class="sp"></span><button class="btn gh sm" type="button" data-act="unsort">期限の近い順に戻す</button>' : '') + '</div>' +
+    (srt ? '<div class="list" id="todoL">' + todo.map(r => card(r, 'row', true)).join('') + '</div>' : listOf(todo, 'row', total ? '今日の分は全部終わりました。おつかれさまでした。' : 'やる日が今日のタスクが、ここに並びます。')) + '</section>';
   const doneSec = done.length ? '<section class="sec"><div class="sh"><h2>完了</h2><small>' + done.length + '件</small></div>' + listOf(done, 'row', '') + '</section>' : '';
   const fr = open.filter(r => !r.seen && r.from !== ASSIGNEE).sort(sortU);
   const newSec = '<section class="sec"><div class="sh"><h2>新しく届いた依頼</h2><small>' + (fr.length ? fr.length + '件。開くと「見た」になります' : '') + '</small></div>' + listOf(fr, 'row', '新しく届いた依頼はありません。') + '</section>';
@@ -519,8 +523,22 @@ function api(name, body) {
 const quiet = p => p.catch(() => {});
 function setPlan(id, d) {
   const r = byId(id); if (!r || !isOpen(r) || !d) return; const from = r.plan < TODAY ? TODAY : r.plan; if (d === r.plan) return;
-  const old = r.plan, undo = snap(id, 'やる日', () => quiet(api('taskboard_edit', { p_id: id, p: { plan: old } }))); log(r, 'move', { from: r.plan, to: d }); r.plan = d; quiet(api('taskboard_edit', { p_id: id, p: { plan: d } })); render(); if (UI.sheet === 'req') sheet('req');
+  const old = r.plan, undo = snap(id, 'やる日', () => quiet(api('taskboard_edit', { p_id: id, p: { plan: old } }))); log(r, 'move', { from: r.plan, to: d }); r.plan = d; r.ord = null; quiet(api('taskboard_edit', { p_id: id, p: { plan: d } })); render(); if (UI.sheet === 'req') sheet('req');
   toast('「' + r.title.slice(0, 14) + (r.title.length > 14 ? '…' : '') + '」を ' + mdw(d) + ' に動かしました' + (d > r.due ? '（期限より後）' : ''), undo);
+}
+// Todo の並べ替え。ids = 今の上からの順。id を before の前（null なら一番下）へ動かして、その順を覚える
+function saveOrder(ids) { ids.forEach((x, i) => { const r = byId(x); if (r) r.ord = i + 1; }); return quiet(api('taskboard_order', { p_to: ASSIGNEE, p_ids: ids })); }
+function reorder(id, before, ids) {
+  const next = ids.filter(x => x !== id), k = before ? next.indexOf(before) : next.length; next.splice(k < 0 ? next.length : k, 0, id);
+  if (next.join() === ids.join()) return;
+  const old = ids.map(x => [x, byId(x).ord]), r = byId(id);
+  saveOrder(next); render();
+  toast('「' + r.title.slice(0, 14) + (r.title.length > 14 ? '…' : '') + '」を ' + (next.indexOf(id) + 1) + '番目に動かしました', () => { if (old.every(o => o[1] == null)) { old.forEach(o => { const t = byId(o[0]); if (t) t.ord = null; }); quiet(api('taskboard_order', { p_to: ASSIGNEE, p_ids: [] })); } else saveOrder(ids); render(); toast('並びを元に戻しました'); });
+}
+function unsort() {
+  const had = mine().filter(r => r.ord != null).sort((a, b) => a.ord - b.ord).map(r => r.id); if (!had.length) return;
+  mine().forEach(r => { r.ord = null; }); quiet(api('taskboard_order', { p_to: ASSIGNEE, p_ids: [] })); render();
+  toast('期限の近い順に戻しました', () => { saveOrder(had); render(); toast('並びを元に戻しました'); });
 }
 function setPart(id, i, on) {
   const r = byId(id); if (!r) return; const undo = snap(id, 'チェック', () => quiet(api('taskboard_part', { p_id: id, p_i: i, p_done: !on }))); quiet(api('taskboard_part', { p_id: id, p_i: i, p_done: on }));
@@ -564,7 +582,7 @@ let D = null, dragEnd = 0, tabTimer = 0;
 document.addEventListener('pointerdown', e => {
   if (!canMove() || e.button > 0) return; const c = e.target.closest('.cd[data-mv]'); if (!c) return;
   const grip = e.target.closest('.grip'); if (e.pointerType !== 'mouse' && !grip) return;
-  D = { id: c.dataset.id, el: c, x0: e.clientX, y0: e.clientY, on: false, pid: e.pointerId };
+  D = { id: c.dataset.id, el: c, x0: e.clientX, y0: e.clientY, on: false, pid: e.pointerId, sort: c.hasAttribute('data-srt') };
   if (grip) { e.preventDefault(); startDrag(e); }
 });
 function startDrag(e) {
@@ -574,6 +592,14 @@ function startDrag(e) {
 }
 function moveDrag(e) {
   D.g.style.transform = 'translate(' + (e.clientX - D.dx) + 'px,' + (e.clientY - D.dy) + 'px)';
+  if (D.sort) {   // 並べ替え：指の高さから「どのカードの前に入れるか」を決めて、青い線で見せる
+    const cs = [...D.el.parentNode.children].filter(x => x !== D.el && x.matches('.cd')); let bf = null;
+    for (const c of cs) { const b = c.getBoundingClientRect(); if (e.clientY < b.top + b.height / 2) { bf = c; break; } }
+    $$('.insb,.insa').forEach(x => x.classList.remove('insb', 'insa')); if (bf) bf.classList.add('insb'); else if (cs.length) cs[cs.length - 1].classList.add('insa');
+    D.before = bf ? bf.dataset.id : null;
+    if (e.clientY < 70) window.scrollBy(0, -12); else if (e.clientY > innerHeight - 60) window.scrollBy(0, 12);
+    return;
+  }
   const el = document.elementFromPoint(e.clientX, e.clientY), t = el && el.closest('[data-drop]'), tb = el && el.closest('.ctab [data-slide]');
   $$('.hov').forEach(x => { if (x !== t && x !== tb) x.classList.remove('hov'); });
   if (t) t.classList.add('hov'); D.t = t;
@@ -584,7 +610,8 @@ function moveDrag(e) {
 document.addEventListener('pointermove', e => { if (!D || e.pointerId !== D.pid) return; if (!D.on) { if (Math.hypot(e.clientX - D.x0, e.clientY - D.y0) < 6) return; startDrag(e); } e.preventDefault(); moveDrag(e); }, { passive: false });
 function endDrag(drop) {
   const d = D; D = null; clearTimeout(tabTimer); if (!d || !d.on) return;
-  d.g.remove(); d.el.classList.remove('lift'); document.body.classList.remove('dragging'); $$('.hov').forEach(x => x.classList.remove('hov')); dragEnd = Date.now();
+  d.g.remove(); d.el.classList.remove('lift'); document.body.classList.remove('dragging'); $$('.hov').forEach(x => x.classList.remove('hov')); $$('.insb,.insa').forEach(x => x.classList.remove('insb', 'insa')); dragEnd = Date.now();
+  if (d.sort) { if (drop) reorder(d.id, d.before, [...d.el.parentNode.children].filter(x => x.matches('.cd')).map(x => x.dataset.id)); return; }
   if (!drop || !d.t) return; const v = d.t.dataset.drop, r = byId(d.id);
   setPlan(d.id, v[0] === 'd' ? v.slice(2) : monthDrop(r, v.slice(2)));
 }
@@ -604,6 +631,7 @@ document.addEventListener('click', e => {
   if (!a) { if (host && !e.target.closest('.grip')) openReq(host.dataset.id); return; }
   const act = a.dataset.act, id = (host && host.dataset.id) || UI.id, r = byId(id);
   if (act === 'close') { closeSheet(); return render(); }
+  if (act === 'unsort') return unsort();
   if (act === 'untick') { let i = -1; r.parts.forEach((p, k) => { if (p.d && (i < 0 || p.d >= r.parts[i].d)) i = k; }); if (i >= 0) setPart(id, i, false); return; }
   if (act === 'tick') { const i = r.parts.findIndex(p => !p.d); if (i >= 0) setPart(id, i, true); return; }
   if (act === 'part') return setPart(id, +a.dataset.i, !r.parts[+a.dataset.i].d);

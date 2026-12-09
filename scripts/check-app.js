@@ -751,6 +751,7 @@ async function looksAll(pg, root, body) {
         if (!m || !/^taskboard_/.test(m[1])) { bad.push(tag + '：タスクボード以外のデータを読もうとしている ' + u.slice(0, 120)); return r.fulfill({ status: 403, json: { message: 'forbidden' } }); }
         if (m[1] === 'taskboard_board') return r.fulfill({ json: { me: { id: 'rui', name: 'るい' }, people: PEOPLE, tasks: LIST } });
         if (m[1] === 'taskboard_add') { const t = T(body.p.to, body.p.from, body.p.cat, body.p.title, 0, 0); t.due = t.plan = body.p.due; LIST.push(t); return r.fulfill({ json: t }); }
+        if (m[1] === 'taskboard_order') { if (!body.p_ids.length) LIST.forEach(x => { if (x.to === body.p_to) x.ord = null; }); body.p_ids.forEach((id, i) => { const x = LIST.find(y => y.id === id); if (x && x.to === body.p_to) x.ord = i + 1; }); return r.fulfill({ json: true }); }
         const t = LIST.find(x => x.id === body.p_id); if (body.p && body.p.plan) t.plan = body.p.plan; if (body.p && body.p.seen) t.seen = at(0); if (body.p && body.p.title) { t.title = body.p.title; t.detail = body.p.detail; t.ev.push({ at: at(0), by: 'るい', t: 'edit', b: {} }); } r.fulfill({ json: t }); });
       await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
       await q.goto('https://thinking-online.com/app/tasks/?invite=' + 'a'.repeat(64)); await q.waitForTimeout(700);
@@ -768,6 +769,30 @@ async function looksAll(pg, root, body) {
         if (!sheet && await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) ms.push('横にスクロールできてしまう');
         for (const m of ms) bad.push(tag + '・' + what + '（' + vw + 'px）：' + m); } await q.setViewportSize({ width: 1440, height: 900 }); };
       for (const [v, nm] of [['today', '今日'], ['plan', '予定'], ['list', '依頼一覧'], ['done', '完了']]) { await q.click('#tabs [data-go="' + v + '"]'); await q.waitForTimeout(250); await sweep(nm); }
+      {   // Todo をつかんで上下に動かすと、並べ替えられる。順は覚える。「期限の近い順に戻す」で元の並びになる
+        await q.click('#tabs [data-go="today"]'); await q.waitForTimeout(250);
+        const ids = () => q.evaluate(() => [...document.querySelectorAll('#todoL > .cd')].map(c => c.dataset.id)), a0 = await ids();
+        if (a0.length < 2) bad.push(tag + '：Todo を並べ替えるための見本が足りない ' + a0.length);
+        if (await q.evaluate(() => [...document.querySelectorAll('#todoL > .cd')].some(c => !c.querySelector('.grip')))) bad.push(tag + '：Todo のカードに、つかむ所（⋮⋮）が無い');
+        const box = async id => q.evaluate(id => { const b = document.querySelector('#todoL > .cd[data-id="' + id + '"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, t: b.top, h: b.height }; }, id);
+        const last = a0[a0.length - 1], from = await box(last), to = await box(a0[0]);
+        await q.mouse.move(from.x, from.y); await q.mouse.down(); await q.mouse.move(from.x, from.y - 20, { steps: 3 }); await q.mouse.move(to.x, to.t + 4, { steps: 6 }); await q.waitForTimeout(80);
+        if (!(await q.evaluate(id => document.querySelector('#todoL > .cd[data-id="' + id + '"]').classList.contains('insb'), a0[0]))) bad.push(tag + '：並べ替えの途中に、入る場所の青い線が出ていない');
+        await q.mouse.up(); await q.waitForTimeout(300);
+        const a1 = await ids(), want = [last].concat(a0.slice(0, -1)), od = RPC.filter(c => c[0] === 'taskboard_order');
+        if (a1.join() !== want.join()) bad.push(tag + '：つかんで動かしても、Todo の並びが変わらない ' + JSON.stringify([a0, a1]));
+        if (od.length !== 1 || od[0][1].p_to !== 'rui' || od[0][1].p_ids.join() !== want.join()) bad.push(tag + '：並べた順を送っていない ' + JSON.stringify(od));
+        if (await q.evaluate(() => !document.querySelector('#sh').hidden)) bad.push(tag + '：並べ替えた時に、タスクの中身が開いてしまう');
+        if (!(await q.$('[data-act="unsort"]'))) bad.push(tag + '：並べ替えた後に「期限の近い順に戻す」が出ない');
+        await sweep('今日（並べ替えた後）');
+        await q.reload(); await q.waitForSelector('#todoL'); await q.evaluate(() => { document.querySelector('.top').style.position = 'static'; });
+        if ((await ids()).join() !== want.join()) bad.push(tag + '：開き直すと、並べた順が消える');
+        await q.click('[data-act="unsort"]'); await q.waitForTimeout(250);
+        if ((await ids()).join() !== a0.join() || !RPC.some(c => c[0] === 'taskboard_order' && !c[1].p_ids.length)) bad.push(tag + '：「期限の近い順に戻す」で、元の並びに戻らない');
+        await q.click('#undo'); await q.waitForTimeout(250);
+        if ((await ids()).join() !== want.join()) bad.push(tag + '：「元に戻す」で、並べた順に戻らない');
+        await q.click('[data-act="unsort"]'); await q.waitForTimeout(250);
+      }
       await q.click('#tabs [data-go="list"]'); await q.waitForTimeout(150);
       await q.click('.cd[data-id="' + LIST[4].id + '"]'); await q.waitForTimeout(250);
       if (!(await q.evaluate(() => document.querySelector('#shp').innerText)).includes('面談の週と重なるため')) bad.push(tag + '：タスクの中身（やりとりの記録）が開かない');

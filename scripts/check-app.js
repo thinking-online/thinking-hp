@@ -700,10 +700,11 @@ async function looksAll(pg, root, body) {
     const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }
-  // 過去問 徹底解説の公開一覧（/kaisetsu/・ファイルは kaisetsu/index.html）：見本データ（?mock=1）と、取れなかった時（?mock=fail）を、広い画面・スマホ・狭い画面で下まで見る
-  {
+  // 過去問 徹底解説の一覧は2つ：HPの「過去問解説」タブ（/products・products.html・サイトの色とメニュー）と、noteに貼る独立したページ（/kaisetsu/・紺）。
+  // どちらも見本データ（?mock=1）と、取れなかった時（?mock=fail）を、広い画面・スマホ・狭い画面で下まで見る
+  for (const [PG, NM, STICKY] of [['products.html', '過去問解説（/products）', '.site-header,#where'], ['kaisetsu/', '徹底解説の一覧（/kaisetsu/）', '.top']]) {
     const q = await b.newPage({ viewport: { width: 1280, height: 900 } });
-    q.on('pageerror', e => errs.push('徹底解説の一覧：' + e.message));
+    q.on('pageerror', e => errs.push(NM + '：' + e.message));
     await q.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -714,30 +715,30 @@ async function looksAll(pg, root, body) {
     const MJ = '1#/u/' + encodeURIComponent('明治大学'), KJ = MJ + '/' + encodeURIComponent('情報コミュニケーション学部');
     const SV = { '1': '見本・大学の一覧', fail: '取れない時' }; SV[MJ] = '見本・大学を選んだ時'; SV[KJ] = '見本・学部を選んだ時';
     for (const mode of ['1', MJ, KJ, 'fail']) {
-      await q.goto('https://thinking-online.com/kaisetsu/?mock=' + mode); await q.waitForTimeout(400);
-      if (mode === '1' && (await q.$$('button.urow[data-uni]')).length < 2) bad.push('徹底解説の一覧：大学の行が出ない');
-      if (mode === '1' && !(await q.$('.ucell .ufs button[data-fac]'))) bad.push('徹底解説の一覧：大学の行に学部へのリンクが出ない');
-      if (mode === MJ && (await q.$$('.ftiles button[data-fac]')).length < 2) bad.push('徹底解説の一覧：大学を選んでも学部の一覧が出ない');
-      if (mode === KJ && !(await q.$('a.yr[target="_blank"][rel~="noopener"]'))) bad.push('徹底解説の一覧：学部を選んでも年度の行が出ない');
+      await q.goto('https://thinking-online.com/' + PG + '?mock=' + mode); await q.waitForTimeout(400);
+      if (mode === '1' && (await q.$$('button.urow[data-uni]')).length < 2) bad.push(NM + '：大学の行が出ない');
+      if (mode === '1' && !(await q.$('.ucell .ufs button[data-fac]'))) bad.push(NM + '：大学の行に学部へのリンクが出ない');
+      if (mode === MJ && (await q.$$('.ftiles button[data-fac]')).length < 2) bad.push(NM + '：大学を選んでも学部の一覧が出ない');
+      if (mode === KJ && !(await q.$('a.yr[target="_blank"][rel~="noopener"]'))) bad.push(NM + '：学部を選んでも年度の行が出ない');
       if (mode === KJ) {
         // 学部の表紙（紺の札）が出る。下へ動かすと、上の紺の帯に「いまどの学部か」が出て、狭い画面でもはみ出さない
-        if (!(await q.$('#fcard .fh-n'))) bad.push('徹底解説の一覧：学部の画面に学部の表紙が出ない');
+        if (!(await q.$('#fcard .fh-n'))) bad.push(NM + '：学部の画面に学部の表紙が出ない');
         for (const vw of [390, 320]) {
           await q.setViewportSize({ width: vw, height: 844 }); await q.evaluate(() => scrollTo(0, document.body.scrollHeight)); await q.waitForTimeout(300);
           const w = await q.evaluate(() => { const e = document.querySelector('#where'); return e && e.classList.contains('on') ? { t: e.innerText, over: e.scrollWidth > e.clientWidth + 1 } : null; });
-          if (!w || !/学部/.test(w.t)) bad.push('徹底解説の一覧（学部・' + vw + 'px）：下へ動かしても、上の帯に学部の名前が出ない');
-          else if (w.over) bad.push('徹底解説の一覧（学部・' + vw + 'px）：上の帯の学部の名前がはみ出す');
-          for (const m of await q.evaluate(LOOKS, '#where')) bad.push('徹底解説の一覧（学部・上の帯・' + vw + 'px）：' + m);
+          if (!w || !/学部/.test(w.t)) bad.push(NM + '（学部・' + vw + 'px）：下へ動かしても、上の帯に学部の名前が出ない');
+          else if (w.over) bad.push(NM + '（学部・' + vw + 'px）：上の帯の学部の名前がはみ出す');
+          for (const m of await q.evaluate(LOOKS, '#where')) bad.push(NM + '（学部・上の帯・' + vw + 'px）：' + m);
         }
         await q.evaluate(() => scrollTo(0, 0)); await q.setViewportSize({ width: 1280, height: 844 });
       }
-      await q.evaluate(() => { for (const e of document.querySelectorAll('.site-header,#where')) e.style.position = 'static'; });   // 上に貼りつく帯（サイトの見出し・いまどの学部かの帯）が、下の文字と重なって見えないように
+      await q.evaluate(sel => { for (const e of document.querySelectorAll(sel)) e.style.position = 'static'; }, STICKY);   // 上に貼りつく帯が、下の文字と重なって見えないように
       for (const vw of [1280, 390, 320]) {
         await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);
         const H = await q.evaluate(() => document.body.scrollHeight), seen = new Set();
         for (let y = 0; y < H; y += 600) { await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, 'body')) seen.add(m); }
         if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
-        for (const m of seen) bad.push('徹底解説の一覧（' + SV[mode] + '・' + vw + 'px）：' + m);
+        for (const m of seen) bad.push(NM + '（' + SV[mode] + '・' + vw + 'px）：' + m);
       }
     }
     await q.close();

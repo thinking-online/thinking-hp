@@ -116,7 +116,7 @@ function json_(obj) {
 }
 
 /* ---------------- 徹底解説の公開一覧（action=kaisetsu・ログイン不要） ----------------
- * 公開ページ /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
+ * 公開ページ /products と /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
  * https://note.com/ で始まる行＝いま note で読める・買える記事だけを返す。シートの M列を埋めれば、デプロイなしで次の更新から出る。
  * 返すのは 大学・学部・年度・科目・note URL・noteタイトル（＋タイトルから取った問題数・範囲、note価格）だけ。
  * 問題PDF・解答PDF・完成PDF・原稿・画像フォルダなどドライブのリンク（E・F・G・K・O・P・R・U列）は絶対に返さない。
@@ -473,7 +473,7 @@ function autoRefreshCatalog() {
 /* ---------------- note で公開された記事を「徹底解説」タブに自動で書く（1時間ごと） ----------------
  * note の公開一覧（note の公開API。ログイン不要）を読み、「徹底解説」タブで M列（note記事URL）が空の行のうち、
  * N列（noteタイトル）と1文字も違わないタイトルの記事が公開されていれば：
- *   M列 ← 記事のURL（→ 公開一覧ページ /kaisetsu/ に次の読み込みから出る）
+ *   M列 ← 記事のURL（→ 公開一覧ページ（/products・/kaisetsu/）に次の読み込みから出る）
  *   状態 ← 5_販売中（4_完成 以前の時だけ。ほかの状態は変えない）
  *   note下書き（AA列）← 公開済み（日付）
  *   メモ（Q列）の最後 ← 「／note公開を自動で確認：日付（M列にURLを入れた）」
@@ -548,7 +548,7 @@ function syncNoteUrls_() {
     sh.getRange(u.row, u.cols.dr + 1).setValue(u.dr);
     sh.getRange(u.row, u.cols.memo + 1).setValue(u.memo);
   });
-  if (ups.length) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/kaisetsu/）をすぐ最新に
+  if (ups.length) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
   return ups.length;
 }
 
@@ -1311,7 +1311,7 @@ function onSheetEdit(e) {
   var name = e && e.range ? e.range.getSheet().getName() : '';
   if (name === SHEET.USERS) bumpUserVer_();
   if (name === SHEET.REQ) bumpReqVer_();
-  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/kaisetsu/）をすぐ最新に
+  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
   if (name === KAISETSU.SHEET) { try { var ks = syncKaisetsuToPortal_(); if (ks.added) bumpCatalogVer_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + err); } }   // 完成にしたら、すぐポータルにも載せる
   if (name === SHEET.BOOKS) { fillBookIds_(); fillUniRows_(); }
   if (name === SHEET.BOOKS || name === SHEET.ITEMS || name === SHEET.CONFIG || name === SHEET.UNIS) bumpCatalogVer_();

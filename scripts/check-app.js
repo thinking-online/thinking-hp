@@ -510,7 +510,7 @@ async function looksAll(pg, root, body) {
       now: '2026-12-07T05:00:00Z', quiz_open: 'all', open_meetings: ['m1'],
       students: NM.map((n, i) => ({ id: id(i), code: 'T' + (1001 + i), name: n, kana: null, grade: i % 4 ? '高3' : '高2', track: i % 3 ? '文系' : '理系', status: 'enrolled', course: '通常', subjects: SUB.slice(0, 4 + i % 5), pen: 'ペン' + i, beta: false, start: '2026-04-01', enrolled: '2026-04-01', end: null, plan: null, pay: null, sheet: 'https://docs.google.com/spreadsheets/d/x', line: i % 5 > 0, targets: [{ u: '早稲田大学', f: '教育学部', d: '2027-02-16' }], last_room: i % 4 ? '2026-12-07T01:00:00Z' : null, last_quiz: i % 6 ? '2026-12-06' : '2026-11-22' })),
       quiz: NM.flatMap((n, i) => ['2026-11-22', '2026-11-29', '2026-12-06'].flatMap((d, k) => (i % 6 === 0 && k) ? [] : SUB.slice(0, 4 + i % 5).map((s, j) => [id(i), d, s, (31 * i + 17 * j + 23 * k) % 71 + 30, 'legacy']))),
-      room: [[id(1), '2026-12-07T00:10:00Z', '2026-12-07T01:40:00Z', '石田'], [id(2), '2026-12-07T02:00:00Z', null, 'うえの'], [id(5), '2026-12-07T01:30:00Z', '2026-12-07T04:05:00Z', '加藤'], [null, '2026-12-07T00:00:00Z', '2026-12-07T00:05:00Z', 'THINKINGコーチ'], [null, '2026-12-07T01:00:00Z', '2026-12-07T02:00:00Z', 'THINKINGコーチ'], [null, '2026-12-07T01:30:00Z', '2026-12-07T02:30:00Z', 'THINKINGコーチ 加藤'], [null, '2026-12-07T03:00:00Z', null, 'iPhone']],
+      room: [[id(1), '2026-12-07T00:10:00Z', '2026-12-07T01:40:00Z', '石田'], [id(2), '2026-12-07T02:00:00Z', null, 'うえの'], [id(5), '2026-12-07T01:30:00Z', '2026-12-07T04:05:00Z', '加藤'], [null, '2026-12-07T00:00:00Z', '2026-12-07T00:05:00Z', 'THINKINGコーチ'], [null, '2026-12-07T01:00:00Z', '2026-12-07T02:00:00Z', 'THINKINGコーチ'], [null, '2026-12-07T01:30:00Z', '2026-12-07T02:30:00Z', 'THINKINGコーチ 加藤'], [null, '2026-12-07T04:30:00Z', null, 'THINKINGコーチ'], [null, '2026-12-07T04:40:00Z', '2026-12-07T04:40:00Z', 'THINKINGコーチ'], [null, '2026-12-07T03:00:00Z', null, 'iPhone']],
       tasks: NM.map((n, i) => [id(i), '2026-12-07', 9, (i * 3) % 10]),
       manager: true, money: true,
       invites: [{ token: 'tok0000000000000000000a', name: '森 ひかり', grade: '高2', memo: '映像プラン', until: '2027-03-31', created: '2026-12-06T03:00:00Z', expires: '2026-12-20T03:00:00Z' }]
@@ -604,7 +604,9 @@ async function looksAll(pg, root, body) {
     // 自習室：コーチが2つのアカウントで重なって入っても、コーチは1行・時間は重なりを数えない（5分＋1時間30分）
     await q.evaluate(() => { location.hash = 'room'; }); await q.waitForTimeout(250);
     const co = await q.evaluate(() => [...document.querySelectorAll('#v-room .tl .nm')].filter(e => e.innerText.includes('コーチ')).map(e => e.innerText.replace(/\n/g, ' ') + '｜' + e.nextElementSibling.nextElementSibling.innerText));
-    if (co.length !== 1 || !/1時間35分|1:35|95分/.test(co[0] || '')) bad.push('管理画面：コーチの入室が1行にまとまっていない ' + JSON.stringify(co));
+    if (co.length !== 1 || !/2時間5分/.test(co[0] || '')) bad.push('管理画面：コーチの入室が1行にまとまっていない ' + JSON.stringify(co));
+    // あとで同じ名前の人が入って0秒で抜けても、先に入ったコーチは「在室」のまま
+    if (!t0.includes('コーチ在室')) bad.push('管理画面：THINKINGコーチが入っているのに「コーチ在室」になっていない');
     if (process.env.SHOT) { await q.evaluate(() => scrollTo(0, 0)); await q.screenshot({ path: process.env.SHOT.replace('.png', '-room.png') }); }
     if (await q.evaluate(() => document.querySelector('#v-room').firstElementChild.id !== 'coCard')) bad.push('管理画面：コーチの専用リンクが自習室のいちばん上にない');
     // どの画面でも、上の見出し（今日・生徒…）がつぶれていない（ほかの部品と class 名がかぶると起きる）

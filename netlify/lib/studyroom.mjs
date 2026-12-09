@@ -22,7 +22,7 @@ export async function handleEvent(ev) {
   if (ev.kind === 'in' || ev.kind === 'out') {
     return rpc(ev.kind === 'in' ? 'zoom_joined' : 'zoom_left', {
       p_meeting_id: id, p_uuid: ev.meetingUuid, p_registrant: ev.registrantId || null,
-      p_code: ev.code || null, p_name: ev.name || null, p_at: ev.at,
+      p_code: ev.code || null, p_name: ev.name || null, p_at: ev.at, p_pid: ev.pid || null,
     });
   }
   if (ev.kind === 'started') return rpc('zoom_started', { p_meeting_id: id, p_uuid: ev.meetingUuid, p_at: ev.at });

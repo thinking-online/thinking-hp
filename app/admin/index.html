@@ -382,7 +382,9 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     var lastBy = {};
     rows.forEach(function (r, i) {
       if (r.b != null) return;
-      var nx = null; for (var j = i + 1; j < rows.length; j++) if (rows[j].sid === r.sid && rows[j].name === r.name) { nx = rows[j]; break; }
+      // 同じ人があとでまた入っていれば、抜けた知らせが来なかったとみて、そこで閉じる。
+      // ただしコーチ（THINKINGコーチ）は何台・何人でも同時に入れるので、あとの回があっても閉じない
+      var nx = null; if (r.sid || !isCoach(r.name)) for (var j = i + 1; j < rows.length; j++) if (rows[j].sid === r.sid && rows[j].name === r.name) { nx = rows[j]; break; }
       if (nx) r.b = nx.a; else if (now - r.a < 16 * 3600e3) { r.b = now; r.live = true; } else r.b = r.a;
     });
     var room = { rows: rows, now: now };

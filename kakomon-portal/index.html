@@ -117,6 +117,34 @@
   .book-head h1{flex:1;font-size:22px;line-height:1.35;margin:0}
   .star{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:#b8b2a4}
   .star.on{color:var(--gold);border-color:var(--gold)}
+  /* 問題集の表紙：大学の写真 → 金の線 → 紺の札。学部の印は境目にまたがせ、右下に同じ字を薄く大きく */
+  .bcard{position:relative;isolation:isolate;overflow:hidden;margin-top:10px;background:var(--navy);border-radius:var(--radius);color:#fff}
+  .bcard::after{content:attr(data-k);position:absolute;right:-6px;bottom:-24px;z-index:-1;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;font-size:150px;line-height:1;color:#fff;opacity:.07;pointer-events:none;white-space:nowrap}
+  .bcard.k2::after{font-size:118px;letter-spacing:-.03em}
+  .bc-pic .pic{display:block;width:100%;aspect-ratio:16/7;border-radius:0}
+  .bc-pic .pic img{object-position:50% 20%}
+  .bc-pic .pic .ph{font-size:48px}
+  .bc-body{position:relative;padding:0 16px 18px;border-top:3px solid var(--gold)}
+  .bc-top{display:flex;align-items:flex-end;gap:10px;margin-top:-22px}
+  .bc-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 6px;border:2px solid var(--gold);border-radius:10px;background:var(--navy);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:25px;font-weight:700;line-height:1;color:var(--gold);white-space:nowrap}
+  .bcard.k2 .bc-mk{font-size:19px;letter-spacing:-.02em}
+  .bc-u{flex:1;min-width:0;padding-bottom:3px;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:14.5px;font-weight:500;color:#e2e5ec;white-space:nowrap}
+  .bcard .star{align-self:center;margin-top:22px;width:40px;height:40px;background:transparent;border-color:rgba(255,255,255,.35);color:#e2e5ec}
+  .bcard .star.on{color:var(--gold);border-color:var(--gold)}
+  .bc-n{margin:12px 0 0;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(24px,7vw,30px);font-weight:600;line-height:1.3;color:#fff;white-space:nowrap;font-feature-settings:"palt"}
+  .bc-n.long{font-size:clamp(17px,5.3vw,28px)}
+  .bc-tags{display:flex;gap:6px;margin-top:8px}
+  .bc-m{margin:10px 0 0;font-size:13px;line-height:1.6;color:#d5d9e2}
+  .bc-ml{display:inline-flex;align-items:center;justify-content:center;margin-right:8px;padding:1px 7px;border:1px solid rgba(255,255,255,.35);border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#e2e5ec;white-space:nowrap}
+  /* 下へ動かしても、上の紺の帯に「いまどの問題集か」を出し続ける */
+  .where{display:none;align-items:center;gap:8px;max-width:560px;margin:8px auto 0;padding:7px 16px 0;border-top:1px solid rgba(255,255,255,.14);font-size:13px;line-height:1.3;color:#e2e5ec;white-space:nowrap}
+  .where.on{display:flex}
+  .where .wm{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 4px;border:1px solid var(--gold);border-radius:5px;font-family:"Shippori Mincho",serif;font-size:13px;font-weight:700;line-height:1;color:var(--gold)}
+  .where .wu{flex:none}
+  .where .wd{opacity:.55}
+  .where b{flex:none;font-size:14.5px;font-weight:700;color:#fff}
+  .where.tight .wu,.where.tight .wd{display:none}
+  .where.tight b{font-size:min(14.5px,4.4vw);font-feature-settings:"palt"}
   .cov{margin-top:12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);font-size:13px}
   .cov span{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin-bottom:2px}
   .kind{margin-top:22px}
@@ -276,6 +304,7 @@
       <div class="me" id="me"></div>
     </div>
   </div>
+  <div class="where" id="where" aria-hidden="true"></div>
 </header>
 
 <div class="sbar" id="sbar" role="search">
@@ -470,6 +499,7 @@ function norm(s) {
 /* ---------- 画面 ---------- */
 function render() {
   renderMe();
+  setWhere("");
   var q = $("q").value.trim();
   if (q) return renderSearch(q);
   var h = location.hash.replace(/^#\/?/, "");
@@ -732,9 +762,16 @@ function renderBook(id, tab) {
   BOOK_VIEW = { id: id, tab: tab || "m" };
 
   var html = '<div class="crumb"><button data-go="#/">ホーム</button> › <button data-uni="' + esc(b.u) + '">' + esc(b.u) + "</button></div>";
-  html += '<div class="book-head">' + pic(b.u, 240, "bthumb") + '<h1>' + esc(b.n) + (b.s ? '<span class="tag sample">サンプル</span>' : "") + (b.h ? '<span class="tag hidden">非公開</span>' : "") + "</h1>"
-    + '<button class="star' + (S.favs[b.id] ? " on" : "") + '" data-fav="' + esc(b.id) + '" aria-label="お気に入り">' + starIcon(!!S.favs[b.id]) + "</button></div>";
-  if (b.cov) html += '<div class="cov"><span>この1冊で対応する入試</span>' + esc(b.cov) + "</div>";
+  // 表紙：大学の写真 → 紺の札（学部の印・大学名・問題集名・対応する入試）。どの問題集を開いているかがすぐ分かるように
+  var mk = bookMark(b), sn = bookShort(b);
+  html += '<section class="bcard' + (mk.length > 1 ? " k2" : "") + '" id="bcard" data-k="' + esc(mk) + '">'
+    + '<div class="bc-pic">' + pic(b.u, 1200, "bcover") + "</div>"
+    + '<div class="bc-body"><div class="bc-top"><span class="bc-mk" aria-hidden="true">' + esc(mk) + '</span><span class="bc-u">' + esc(b.u) + "</span>"
+    + '<button class="star' + (S.favs[b.id] ? " on" : "") + '" data-fav="' + esc(b.id) + '" aria-label="お気に入り">' + starIcon(!!S.favs[b.id]) + "</button></div>"
+    + '<h1 class="bc-n' + (sn.length > 9 ? " long" : "") + '">' + esc(sn) + "</h1>"
+    + ((b.s || b.h) ? '<div class="bc-tags">' + (b.s ? '<span class="tag sample">サンプル</span>' : "") + (b.h ? '<span class="tag hidden">非公開</span>' : "") + "</div>" : "")
+    + (b.cov ? '<p class="bc-m"><span class="bc-ml">対応する入試</span>' + esc(b.cov) + "</p>" : "")
+    + "</div></section>";
   if (!items.length) html += '<div class="empty">教材を準備中です。</div>';
 
   // 対策問題集と過去問の徹底解説の両方があるときは、2つのブロックを切り替える
@@ -773,10 +810,41 @@ function renderBook(id, tab) {
   }
   html += legalNote();
   $("app").innerHTML = html;
+  setWhere(mk, b.u, sn);
   // 同じ問題集の中でブロックを切り替えたときは、切り替えのところに留まる（上まで戻さない）
   var sw = $("bswitch");
   if (same && sw) { if (sw.getBoundingClientRect().top < 60) sw.scrollIntoView({ block: "start" }); }
   else window.scrollTo(0, 0);
+}
+/** 問題集の印（1字。同じ大学にほかに同じ字で始まる問題集があれば2字） */
+/** 問題集名から大学の部分を除いた名前（「明治 法学部」→「法学部」。大学名がそのまま付いていても、略した名前でも） */
+function bookShort(b) {
+  var n = String(b.n), first = n.split(/\s+/)[0];
+  if (n.length > first.length && first && b.u.indexOf(first.replace(/大学$/, "")) === 0) return n.slice(first.length).trim();
+  return shortName(b);
+}
+function bookMark(b) {
+  var sn = bookShort(b), k = sn.charAt(0);
+  var same = S.idx.unis.filter(function (x) { return x.u === b.u; })[0];
+  var clash = same && same.books.some(function (x) { return x.id !== b.id && bookShort(x).charAt(0) === k; });
+  return clash ? sn.slice(0, 2) : k;
+}
+/** 表紙が見えなくなったら、上の紺の帯に「印・大学・問題集」を出す（幅が足りない時は大学名を消す。途中で切らない） */
+var whereIO = null;
+function fitWhere() {
+  var w = $("where"); if (!w || !w.classList.contains("on")) return;
+  w.classList.remove("tight"); if (w.scrollWidth > w.clientWidth + 1) w.classList.add("tight");
+}
+window.addEventListener("resize", fitWhere);
+function setWhere(mk, u, n) {
+  var w = $("where"); if (!w) return;
+  if (whereIO) { whereIO.disconnect(); whereIO = null; }
+  w.classList.remove("on", "tight");
+  if (!mk) { w.innerHTML = ""; return; }
+  w.innerHTML = '<span class="wm">' + esc(mk) + '</span><span class="wu">' + esc(u) + '</span><span class="wd">／</span><b>' + esc(n) + "</b>";
+  var c = $("bcard"); if (!c || !("IntersectionObserver" in window)) return;
+  whereIO = new IntersectionObserver(function (es) { w.classList.toggle("on", !es[0].isIntersecting); fitWhere(); }, { rootMargin: "-64px 0px 0px 0px" });
+  whereIO.observe(c);
 }
 function switchTile(bookId, key, label, sub, count) {
   var on = BOOK_VIEW.tab === key;
@@ -1072,7 +1140,7 @@ var PIC_LQ = {
 };
 /* LQIP:END */
 
-var PIC_SIZES = { hero: "(max-width: 560px) 100vw, 560px", thumb: "64px", bthumb: "88px", "": "(max-width: 560px) 50vw, 280px" };
+var PIC_SIZES = { bcover: "(max-width: 560px) 100vw, 560px", hero: "(max-width: 560px) 100vw, 560px", thumb: "64px", bthumb: "88px", "": "(max-width: 560px) 50vw, 280px" };
 function uniInfo(name) { return (S.catalog && S.catalog.unis && S.catalog.unis[name]) || {}; }
 /** 大学の画像（16:9）。画像が未登録・読み込み失敗のときは同じ大きさの枠に頭文字を薄く出す（レイアウトは崩れない） */
 /**

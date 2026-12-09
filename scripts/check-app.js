@@ -730,7 +730,7 @@ async function looksAll(pg, root, body) {
     const PEOPLE = [['tetta', 'てった', true], ['shou', 'しょう', true], ['yuuki', 'ゆうき', true], ['rui', 'るい', true], ['kanna', 'かんな', false]].map(x => ({ id: x[0], name: x[1], slack: x[2] }));
     let n = 0; const T = (to, from, cat, title, due, plan, parts, o) => Object.assign({ id: '00000000-0000-4000-8000-0000000000' + String(++n).padStart(2, '0'), to, from, cat, title, detail: '見本の内容です。\nよろしくお願いします。', due: day(due), plan: day(plan), parts: (parts || ['']).map(l => ({ l, d: null })), status: 'open', seen: at(-1), done_at: null, created: at(-2), ev: [{ at: at(-2), by: 'るい', t: 'new', b: {} }] }, o || {});
     const TASKS = () => [T('rui', 'tetta', 'sns', 'ショート動画の台本を3本そろえる', 0, 0, ['1本目', '2本目', '3本目']), T('rui', 'shou', 'in', '冬期講習の案内文の最終チェック', -2, 0), T('rui', 'yuuki', 'out', '保護者向けのお知らせを印刷会社に入稿する', 2, 1), T('rui', 'rui', 're', '物件の資料を整理する', 9, 3),
-      T('rui', 'kanna', 'in', '1月の時間割を作る', 20, 16, null, { seen: null, ev: [{ at: at(-1), by: 'かんな', t: 'new', b: {} }, { at: at(-1, '18:00'), by: 'かんな', t: 'note', b: { text: '急ぎではないので、来週でも大丈夫です。' } }, { at: at(0, '08:00'), by: 'るい', t: 'due', b: { from: day(10), to: day(20), why: '面談の週と重なるため' } }] }),
+      T('rui', 'kanna', 'in', '1月の時間割を作る', 20, 16, null, { seen: null, ev: [{ at: at(-1), by: 'かんな', t: 'new', b: {} }, { at: at(-1, '18:00'), by: 'かんな', t: 'note', b: { text: '急ぎではないので、来週でも大丈夫です。\n資料：https://docs.google.com/spreadsheets/d/abc/edit?pli=1&gid=1#gid=1。<b>太字</b>' } }, { at: at(0, '08:00'), by: 'るい', t: 'due', b: { from: day(10), to: day(20), why: '面談の週と重なるため' } }] }),
       T('rui', 'tetta', 'sns', '先週の投稿の数字をまとめる', -1, -1, null, { status: 'done', done_at: at(-1, '15:00'), parts: [{ l: '', d: at(-1, '15:00') }] }), T('tetta', 'rui', 'out', '請求書を送る', 1, 1)];
     for (const mode of ['ok', 'new']) {
       const q = await b.newPage({ viewport: { width: 1440, height: 900 } }); const tag = 'タスクボード' + (mode === 'new' ? '（名簿にいない人）' : '');
@@ -770,6 +770,9 @@ async function looksAll(pg, root, body) {
       await q.click('.cd[data-id="' + LIST[4].id + '"]'); await q.waitForTimeout(250);
       if (!(await q.evaluate(() => document.querySelector('#shp').innerText)).includes('面談の週と重なるため')) bad.push(tag + '：タスクの中身（やりとりの記録）が開かない');
       if (!RPC.some(c => c[0] === 'taskboard_edit' && c[1].p.seen)) bad.push(tag + '：開いた時に「見た」を送っていない');
+      { const L = await q.evaluate(() => [...document.querySelectorAll('#shp .tl a')].map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), want = 'https://docs.google.com/spreadsheets/d/abc/edit?pli=1&gid=1#gid=1';
+        if (L.length !== 1 || L[0][0] !== want || L[0][3] !== want || L[0][1] !== '_blank' || !/noopener/.test(L[0][2])) bad.push(tag + '：ひとことの中の URL が、押して開けるリンクになっていない ' + JSON.stringify(L));
+        if (await q.$('#shp .tl p b')) bad.push(tag + '：ひとことの中の記号が、タグとして動いている'); }
       await sweep('タスクの中身');
       await q.click('[data-act="sto"][data-p="tetta"]'); await q.fill('#sText', '期限はこの日で大丈夫ですか'); await q.waitForTimeout(100); await sweep('タスクの中身（Slackの下書き）');
       if (await q.$('[data-act="sto"][data-p="kanna"]')) bad.push(tag + '：Slack にいない人が宛先に出ている');

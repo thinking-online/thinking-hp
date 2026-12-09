@@ -15,6 +15,11 @@
   for = "/components/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+# LINE読者向けの読みもの — /letter/<名前>/（リンクを知っている人だけ・検索に出さない）
+[[headers]]
+  for = "/letter/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 [[headers]]
   for = "/english-reading/staff-preview"
   [headers.values]

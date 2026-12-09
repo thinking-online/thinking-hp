@@ -749,7 +749,7 @@ async function looksAll(pg, root, body) {
         if (!m || !/^taskboard_/.test(m[1])) { bad.push(tag + '：タスクボード以外のデータを読もうとしている ' + u.slice(0, 120)); return r.fulfill({ status: 403, json: { message: 'forbidden' } }); }
         if (m[1] === 'taskboard_board') return r.fulfill({ json: { me: { id: 'rui', name: 'るい' }, people: PEOPLE, tasks: LIST } });
         if (m[1] === 'taskboard_add') { const t = T(body.p.to, body.p.from, body.p.cat, body.p.title, 0, 0); t.due = t.plan = body.p.due; LIST.push(t); return r.fulfill({ json: t }); }
-        const t = LIST.find(x => x.id === body.p_id); if (body.p && body.p.plan) t.plan = body.p.plan; if (body.p && body.p.seen) t.seen = at(0); r.fulfill({ json: t }); });
+        const t = LIST.find(x => x.id === body.p_id); if (body.p && body.p.plan) t.plan = body.p.plan; if (body.p && body.p.seen) t.seen = at(0); if (body.p && body.p.title) { t.title = body.p.title; t.detail = body.p.detail; t.ev.push({ at: at(0), by: 'るい', t: 'edit', b: {} }); } r.fulfill({ json: t }); });
       await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
       await q.goto('https://thinking-online.com/app/tasks/?invite=' + 'a'.repeat(64)); await q.waitForTimeout(700);
       const t0 = await q.evaluate(() => document.body.innerText);
@@ -778,8 +778,38 @@ async function looksAll(pg, root, body) {
       if (await q.$('[data-act="sto"][data-p="kanna"]')) bad.push(tag + '：Slack にいない人が宛先に出ている');
       await q.click('#sGo'); await q.waitForTimeout(250);
       if (SL.length !== 1 || SL[0].to !== 'tetta' || SL[0].taskId !== LIST[4].id || !SL[0].text.includes('期限はこの日')) bad.push(tag + '：Slack に送る中身が違う ' + JSON.stringify(SL));
-      await q.click('#shp [data-act="close"]'); await q.waitForTimeout(150);
+      {   // 件名・内容を直す／複製する（同じ形のタスクを、件名だけ変えて何個も作る）
+        await q.click('#shp [data-act="edit"]'); await q.waitForTimeout(200); await sweep('タスクの中身（件名・内容を直す）');
+        await q.fill('#eTitle', '  '); await q.click('#shp [data-act="editsave"]'); await q.waitForTimeout(100);
+        if (!(await q.evaluate(() => (document.querySelector('#eMsg') || {}).textContent || '')).includes('件名')) bad.push(tag + '：件名を空にしても直せてしまう');
+        await sweep('タスクの中身（件名が空の注意）');
+        await q.fill('#eTitle', '赤本 明治'); await q.fill('#eDetail', '5年分。\n置き場 https://example.com/meiji');
+        await q.click('#shp [data-act="cat"]:not(.on)'); await q.waitForTimeout(200);
+        if (await q.evaluate(() => (document.querySelector('#eTitle') || {}).value) !== '赤本 明治') bad.push(tag + '：直している途中に他のボタンを押すと、書きかけが消える');
+        await q.click('#shp [data-act="editsave"]'); await q.waitForTimeout(250);
+        const ed = RPC.filter(c => c[0] === 'taskboard_edit' && c[1].p.title);
+        if (ed.length !== 1 || ed[0][1].p_id !== LIST[4].id || ed[0][1].p.title !== '赤本 明治' || !ed[0][1].p.detail.includes('example.com/meiji')) bad.push(tag + '：件名・内容を直す時に送る中身が違う ' + JSON.stringify(ed));
+        const sh = await q.evaluate(() => [document.querySelector('#shp .ttl').textContent, !!document.querySelector('#shp .det a[href="https://example.com/meiji"]'), document.querySelector('#shp .tl').innerText, !!document.querySelector('#eTitle')]);
+        if (sh[0] !== '赤本 明治' || !sh[1] || !sh[2].includes('内容を直した') || sh[3]) bad.push(tag + '：直した後のタスクの中身が合っていない ' + JSON.stringify(sh));
+        await sweep('タスクの中身（直した後）');
+        await q.click('#shp [data-act="edit"]'); await q.click('#shp [data-act="editsave"]'); await q.waitForTimeout(150);
+        if (RPC.filter(c => c[0] === 'taskboard_edit' && c[1].p.title).length !== 1) bad.push(tag + '：何も変えていないのに「直した」を送っている');
+        const n0 = LIST.length; await q.click('#shp [data-act="dup"]'); await q.waitForTimeout(250);
+        const f0 = await q.evaluate(() => [document.querySelector('#shp h2').textContent, document.querySelector('#fTitle').value, document.querySelector('#fDetail').value, (document.querySelector('#fCat .on') || {}).dataset.cat, (document.querySelector('#fFrom .on') || {}).dataset.from]);
+        if (!f0[0].includes('複製') || f0[1] !== '赤本 明治' || !f0[2].includes('example.com/meiji') || f0[3] !== LIST[4].cat || f0[4] !== LIST[4].from) bad.push(tag + '：複製の画面に、元のタスクの中身が入っていない ' + JSON.stringify(f0));
+        await q.click('#fDues button'); await sweep('複製して依頼する');
+        await q.fill('#fTitle', '赤本 青学'); await q.click('#fMore'); await q.waitForTimeout(300);
+        const f1 = await q.evaluate(() => [!document.querySelector('#sh').hidden, (document.querySelector('#fTitle') || {}).value, (document.querySelector('#fDup') || {}).textContent || '', document.querySelector('#fMore').disabled]);
+        if (!f1[0] || f1[1] !== '赤本 青学' || !f1[2].includes('赤本 青学') || f1[3]) bad.push(tag + '：「続けてもう1つ複製する」の後、次を書ける形になっていない ' + JSON.stringify(f1));
+        await sweep('複製して依頼する（続けて）');
+        await q.fill('#fTitle', '赤本 立教'); await q.click('#rf [type=submit]'); await q.waitForTimeout(300);
+        const ad = RPC.filter(c => c[0] === 'taskboard_add').map(c => c[1].p);
+        if (ad.length !== 2 || ad[0].title !== '赤本 青学' || ad[1].title !== '赤本 立教' || ad.some(a => a.to !== LIST[4].to || a.from !== LIST[4].from || a.cat !== LIST[4].cat || !a.detail.includes('example.com/meiji')) || LIST.length !== n0 + 2) bad.push(tag + '：複製で送る中身が違う ' + JSON.stringify(ad));
+        if (await q.evaluate(() => !document.querySelector('#sh').hidden)) bad.push(tag + '：複製して依頼した後、画面が閉じない');
+        if (LIST[4].title !== '赤本 明治') bad.push(tag + '：複製で、元のタスクまで変わっている');
+      }
       await q.click('#addBtn'); await q.waitForTimeout(250); await sweep('依頼する');
+      if (await q.$('#fMore, #fDup')) bad.push(tag + '：ふつうの「依頼する」に、複製の案内が出ている');
       await q.close();
     }
     {   // LINE のログインの後、LINE は /app/?liff.state=/tasks/… に戻してくる。塾生ポータルを開かず、タスクボードへ送り返す

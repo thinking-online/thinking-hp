@@ -730,121 +730,51 @@ async function looksAll(pg, root, body) {
     }
     await q.close();
   }
-  // タスクボード（/app/tasks/）：社内のタスク管理。塾生ポータルとは別のログイン（taskboard-auth）で、名簿の人だけが入れる
+  // タスクボードの入口（/app/tasks/）：LINE でログインして、タスクボード専用の通行証を、別のアドレスにある画面へ渡すだけ。
+  // 画面そのものは別のリポジトリ（thinking-online/taskboard）にあり、そちらの check.js が調べる。ここに塾生ポータルの通行証を渡す道が無いことも見る
   {
-    const NOW = '2026-12-08T10:00:00+09:00', at = (d, h) => new Date(Date.parse('2026-12-' + String(8 + d).padStart(2, '0') + 'T' + (h || '09:00') + ':00+09:00')).toISOString(), day = d => '2026-12-' + String(8 + d).padStart(2, '0');
-    const PEOPLE = [['tetta', 'てった', true], ['shou', 'しょう', true], ['yuuki', 'ゆうき', true], ['rui', 'るい', true], ['kanna', 'かんな', false]].map(x => ({ id: x[0], name: x[1], slack: x[2] }));
-    let n = 0; const T = (to, from, cat, title, due, plan, parts, o) => Object.assign({ id: '00000000-0000-4000-8000-0000000000' + String(++n).padStart(2, '0'), to, from, cat, title, detail: '見本の内容です。\nよろしくお願いします。', due: day(due), plan: day(plan), parts: (parts || ['']).map(l => ({ l, d: null })), status: 'open', seen: at(-1), done_at: null, created: at(-2), ev: [{ at: at(-2), by: 'るい', t: 'new', b: {} }] }, o || {});
-    const TASKS = () => [T('rui', 'tetta', 'sns', 'ショート動画の台本を3本そろえる', 0, 0, ['1本目', '2本目', '3本目']), T('rui', 'shou', 'in', '冬期講習の案内文の最終チェック', -2, 0), T('rui', 'yuuki', 'out', '保護者向けのお知らせを印刷会社に入稿する', 2, 1), T('rui', 'rui', 're', '物件の資料を整理する', 9, 3),
-      T('rui', 'kanna', 'in', '1月の時間割を作る', 20, 16, null, { seen: null, ev: [{ at: at(-1), by: 'かんな', t: 'new', b: {} }, { at: at(-1, '18:00'), by: 'かんな', t: 'note', b: { text: '急ぎではないので、来週でも大丈夫です。\n資料：https://docs.google.com/spreadsheets/d/abc/edit?pli=1&gid=1#gid=1。<b>太字</b>' } }, { at: at(0, '08:00'), by: 'るい', t: 'due', b: { from: day(10), to: day(20), why: '面談の週と重なるため' } }] }),
-      T('rui', 'tetta', 'sns', '先週の投稿の数字をまとめる', -1, -1, null, { status: 'done', done_at: at(-1, '15:00'), parts: [{ l: '', d: at(-1, '15:00') }] }), T('tetta', 'rui', 'out', '請求書を送る', 1, 1)];
-    for (const mode of ['ok', 'new']) {
-      const q = await b.newPage({ viewport: { width: 1440, height: 900 } }); const tag = 'タスクボード' + (mode === 'new' ? '（名簿にいない人）' : '');
-      q.on('pageerror', e => errs.push(tag + '：' + e.message));
-      await q.clock.setFixedTime(new Date(NOW));
-      await q.route('https://thinking-online.com/**', r => {
-        const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
-        if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-        r.fulfill({ body: fs.readFileSync(f), contentType: 'text/html' });
-      });
-      await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
-      const AUTH = []; await q.route('**/.netlify/functions/taskboard-auth', r => { AUTH.push(JSON.parse(r.request().postData())); r.fulfill({ json: mode === 'new' ? { status: 'new' } : { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(NOW) + 12 * 3600e3, profile: { id: 'rui', name: 'るい', role: 'taskboard' } } }); });
-      await q.route('**/.netlify/functions/auth-line', r => { bad.push(tag + '：塾生ポータルのログイン（auth-line）を呼んでいる'); r.fulfill({ status: 500, body: '' }); });
-      const SL = []; await q.route('**/.netlify/functions/slack-notify', r => { SL.push(JSON.parse(r.request().postData())); r.fulfill({ json: { ok: true, task: null } }); });
-      const RPC = []; let LIST = TASKS(); await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(), m = /\/rpc\/(\w+)/.exec(u), body = JSON.parse(r.request().postData() || '{}'); RPC.push([m && m[1], body]);
-        if (!m || !/^taskboard_/.test(m[1])) { bad.push(tag + '：タスクボード以外のデータを読もうとしている ' + u.slice(0, 120)); return r.fulfill({ status: 403, json: { message: 'forbidden' } }); }
-        if (m[1] === 'taskboard_board') return r.fulfill({ json: { me: { id: 'rui', name: 'るい' }, people: PEOPLE, tasks: LIST } });
-        if (m[1] === 'taskboard_add') { const t = T(body.p.to, body.p.from, body.p.cat, body.p.title, 0, 0); t.due = t.plan = body.p.due; LIST.push(t); return r.fulfill({ json: t }); }
-        const t = LIST.find(x => x.id === body.p_id); if (body.p && body.p.plan) t.plan = body.p.plan; if (body.p && body.p.seen) t.seen = at(0); if (body.p && body.p.title) { t.title = body.p.title; t.detail = body.p.detail; t.ev.push({ at: at(0), by: 'るい', t: 'edit', b: {} }); } r.fulfill({ json: t }); });
-      await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
-      await q.goto('https://thinking-online.com/app/tasks/?invite=' + 'a'.repeat(64)); await q.waitForTimeout(700);
-      const t0 = await q.evaluate(() => document.body.innerText);
-      if (!AUTH.length || AUTH[0].invite !== 'a'.repeat(64)) bad.push(tag + '：招待の合言葉をログインの受け口に送っていない');
-      if (mode === 'new') { if (!t0.includes('招待リンク') || t0.includes('ショート動画')) bad.push(tag + '：断りの画面が出ていない ' + t0.slice(0, 80).replace(/\n/g, ' ')); if (RPC.length) bad.push(tag + '：ログインできていないのにデータを読んでいる'); await q.close(); continue; }
-      if (!t0.includes('ショート動画の台本を3本そろえる') || !t0.includes('冬期講習の案内文')) bad.push(tag + '：今日のタスクが出ていない ' + t0.slice(0, 120).replace(/\n/g, ' '));
-      if (t0.includes('請求書を送る')) bad.push(tag + '：ほかの人のボードのタスクが、自分のボードに出ている');
-      if (await q.evaluate(() => location.search.includes('invite'))) bad.push(tag + '：ログインの後も、アドレスに招待の合言葉が残っている');
-      if (await q.evaluate(() => !!localStorage.getItem('tp.sess') || !localStorage.getItem('tb.sess'))) bad.push(tag + '：通行証の置き場所が、塾生ポータル（tp.sess）と分かれていない');
-      await q.evaluate(() => { document.querySelector('.top').style.position = 'static'; });   // 上に貼りつく帯が、下の文字と重なって見えないように
-      const sweep = async what => { for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(200);
-        const sheet = await q.evaluate(() => !document.querySelector('#sh').hidden);
-        const ms = sheet ? await looksAll(q, '#shp', '#shb') : await (async () => { const H = await q.evaluate(() => document.body.scrollHeight), seen = new Set(); for (let y = 0; y < H; y += 600) { await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, '#app')) seen.add(m); } await q.evaluate(() => scrollTo(0, 0)); return [...seen]; })();
-        if (!sheet && await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) ms.push('横にスクロールできてしまう');
-        for (const m of ms) bad.push(tag + '・' + what + '（' + vw + 'px）：' + m); } await q.setViewportSize({ width: 1440, height: 900 }); };
-      for (const [v, nm] of [['today', '今日'], ['plan', '予定'], ['list', '依頼一覧'], ['done', '完了']]) { await q.click('#tabs [data-go="' + v + '"]'); await q.waitForTimeout(250); await sweep(nm); }
-      await q.click('#tabs [data-go="list"]'); await q.waitForTimeout(150);
-      await q.click('.cd[data-id="' + LIST[4].id + '"]'); await q.waitForTimeout(250);
-      if (!(await q.evaluate(() => document.querySelector('#shp').innerText)).includes('面談の週と重なるため')) bad.push(tag + '：タスクの中身（やりとりの記録）が開かない');
-      if (!RPC.some(c => c[0] === 'taskboard_edit' && c[1].p.seen)) bad.push(tag + '：開いた時に「見た」を送っていない');
-      { const L = await q.evaluate(() => [...document.querySelectorAll('#shp .tl a')].map(a => [a.getAttribute('href'), a.target, a.rel, a.textContent])), want = 'https://docs.google.com/spreadsheets/d/abc/edit?pli=1&gid=1#gid=1';
-        if (L.length !== 1 || L[0][0] !== want || L[0][3] !== want || L[0][1] !== '_blank' || !/noopener/.test(L[0][2])) bad.push(tag + '：ひとことの中の URL が、押して開けるリンクになっていない ' + JSON.stringify(L));
-        if (await q.$('#shp .tl p b')) bad.push(tag + '：ひとことの中の記号が、タグとして動いている'); }
-      await sweep('タスクの中身');
-      await q.click('[data-act="sto"][data-p="tetta"]'); await q.fill('#sText', '期限はこの日で大丈夫ですか'); await q.waitForTimeout(100); await sweep('タスクの中身（Slackの下書き）');
-      if (await q.$('[data-act="sto"][data-p="kanna"]')) bad.push(tag + '：Slack にいない人が宛先に出ている');
-      await q.click('#sGo'); await q.waitForTimeout(250);
-      if (SL.length !== 1 || SL[0].to !== 'tetta' || SL[0].taskId !== LIST[4].id || !SL[0].text.includes('期限はこの日')) bad.push(tag + '：Slack に送る中身が違う ' + JSON.stringify(SL));
-      {   // 件名・内容を直す／複製する（同じ形のタスクを、件名だけ変えて何個も作る）
-        await q.click('#shp [data-act="edit"]'); await q.waitForTimeout(200); await sweep('タスクの中身（件名・内容を直す）');
-        await q.fill('#eTitle', '  '); await q.click('#shp [data-act="editsave"]'); await q.waitForTimeout(100);
-        if (!(await q.evaluate(() => (document.querySelector('#eMsg') || {}).textContent || '')).includes('件名')) bad.push(tag + '：件名を空にしても直せてしまう');
-        await sweep('タスクの中身（件名が空の注意）');
-        await q.fill('#eTitle', '赤本 明治'); await q.fill('#eDetail', '5年分。\n置き場 https://example.com/meiji');
-        await q.click('#shp [data-act="cat"]:not(.on)'); await q.waitForTimeout(200);
-        if (await q.evaluate(() => (document.querySelector('#eTitle') || {}).value) !== '赤本 明治') bad.push(tag + '：直している途中に他のボタンを押すと、書きかけが消える');
-        await q.click('#shp [data-act="editsave"]'); await q.waitForTimeout(250);
-        const ed = RPC.filter(c => c[0] === 'taskboard_edit' && c[1].p.title);
-        if (ed.length !== 1 || ed[0][1].p_id !== LIST[4].id || ed[0][1].p.title !== '赤本 明治' || !ed[0][1].p.detail.includes('example.com/meiji')) bad.push(tag + '：件名・内容を直す時に送る中身が違う ' + JSON.stringify(ed));
-        const sh = await q.evaluate(() => [document.querySelector('#shp .ttl').textContent, !!document.querySelector('#shp .det a[href="https://example.com/meiji"]'), document.querySelector('#shp .tl').innerText, !!document.querySelector('#eTitle')]);
-        if (sh[0] !== '赤本 明治' || !sh[1] || !sh[2].includes('内容を直した') || sh[3]) bad.push(tag + '：直した後のタスクの中身が合っていない ' + JSON.stringify(sh));
-        await sweep('タスクの中身（直した後）');
-        await q.click('#shp [data-act="edit"]'); await q.click('#shp [data-act="editsave"]'); await q.waitForTimeout(150);
-        if (RPC.filter(c => c[0] === 'taskboard_edit' && c[1].p.title).length !== 1) bad.push(tag + '：何も変えていないのに「直した」を送っている');
-        const n0 = LIST.length; await q.click('#shp [data-act="dup"]'); await q.waitForTimeout(250);
-        const f0 = await q.evaluate(() => [document.querySelector('#shp h2').textContent, document.querySelector('#fTitle').value, document.querySelector('#fDetail').value, (document.querySelector('#fCat .on') || {}).dataset.cat, (document.querySelector('#fFrom .on') || {}).dataset.from]);
-        if (!f0[0].includes('複製') || f0[1] !== '赤本 明治' || !f0[2].includes('example.com/meiji') || f0[3] !== LIST[4].cat || f0[4] !== LIST[4].from) bad.push(tag + '：複製の画面に、元のタスクの中身が入っていない ' + JSON.stringify(f0));
-        await q.click('#fDues button'); await sweep('複製して依頼する');
-        await q.fill('#fTitle', '赤本 青学'); await q.click('#fMore'); await q.waitForTimeout(300);
-        const f1 = await q.evaluate(() => [!document.querySelector('#sh').hidden, (document.querySelector('#fTitle') || {}).value, (document.querySelector('#fDup') || {}).textContent || '', document.querySelector('#fMore').disabled]);
-        if (!f1[0] || f1[1] !== '赤本 青学' || !f1[2].includes('赤本 青学') || f1[3]) bad.push(tag + '：「続けてもう1つ複製する」の後、次を書ける形になっていない ' + JSON.stringify(f1));
-        await sweep('複製して依頼する（続けて）');
-        await q.fill('#fTitle', '赤本 立教'); await q.click('#rf [type=submit]'); await q.waitForTimeout(300);
-        const ad = RPC.filter(c => c[0] === 'taskboard_add').map(c => c[1].p);
-        if (ad.length !== 2 || ad[0].title !== '赤本 青学' || ad[1].title !== '赤本 立教' || ad.some(a => a.to !== LIST[4].to || a.from !== LIST[4].from || a.cat !== LIST[4].cat || !a.detail.includes('example.com/meiji')) || LIST.length !== n0 + 2) bad.push(tag + '：複製で送る中身が違う ' + JSON.stringify(ad));
-        if (await q.evaluate(() => !document.querySelector('#sh').hidden)) bad.push(tag + '：複製して依頼した後、画面が閉じない');
-        if (LIST[4].title !== '赤本 明治') bad.push(tag + '：複製で、元のタスクまで変わっている');
-      }
-      await q.click('#addBtn'); await q.waitForTimeout(250); await sweep('依頼する');
-      if (await q.$('#fMore, #fDup')) bad.push(tag + '：ふつうの「依頼する」に、複製の案内が出ている');
-      await q.close();
-    }
-    {   // LINE のログインの後、LINE は /app/?liff.state=/tasks/… に戻してくる。塾生ポータルを開かず、タスクボードへ送り返す
-      const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.on('pageerror', e => errs.push('タスクボード（LINEからの戻り）：' + e.message));
+    const NOW = '2026-12-08T10:00:00+09:00', BOARD = 'https://thinking-taskboard.netlify.app/', TID = '00000000-0000-4000-8000-000000000007';
+    const OK = { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(NOW) + 12 * 3600e3, profile: { id: 'rui', name: 'るい', role: 'taskboard' } };
+    const open = async (mode, url, tag) => {
+      const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.on('pageerror', e => errs.push(tag + '：' + e.message));
       await q.clock.setFixedTime(new Date(NOW));
       await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });
       await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
-      let got = null, portal = 0; await q.route('**/.netlify/functions/taskboard-auth', r => { got = JSON.parse(r.request().postData()); r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(NOW) + 12 * 3600e3, profile: { id: 'rui', name: 'るい', role: 'taskboard' } } }); });
-      await q.route('**/.netlify/functions/auth-line', r => { portal++; r.fulfill({ json: { status: 'new' } }); });
-      await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: /taskboard_board/.test(r.request().url()) ? { me: { id: 'rui', name: 'るい' }, people: PEOPLE, tasks: TASKS() } : [] }));
+      const st = { auth: [], portal: 0, data: 0, board: [] };
+      await q.route('**/.netlify/functions/taskboard-auth', r => { st.auth.push(JSON.parse(r.request().postData())); mode === 'error' ? r.fulfill({ status: 500, json: { status: 'error' } }) : r.fulfill({ json: mode === 'ok' ? OK : { status: mode } }); });
+      await q.route('**/.netlify/functions/auth-line', r => { st.portal++; r.fulfill({ json: { status: 'new' } }); });
+      await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { st.data++; r.fulfill({ status: 403, json: {} }); });
+      await q.route(BOARD + '**', r => { st.board.push(r.request().url()); r.fulfill({ contentType: 'text/html', body: '<title>board</title><p>タスクボードの画面（見本）</p>' }); });
       await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
-      await q.addInitScript(() => { try { localStorage.setItem('tp.sess', JSON.stringify({ token: 'h.b.s', exp: Date.now() + 3600e3, profile: { pid: 'x', role: 'staff', name: '見本 先生' } })); } catch (e) {} });   // 塾生ポータルにログイン済みの人でも
-      await q.goto('https://thinking-online.com/app/?liff.state=' + encodeURIComponent('/tasks/?invite=' + 'b'.repeat(64)) + '&code=c&state=s&liffClientId=2010454771'); await q.waitForTimeout(900);
-      if (!(await q.evaluate(() => location.pathname)).startsWith('/app/tasks/')) bad.push('タスクボード：LINE のログインから戻った時に、塾生ポータルが開いてしまう（' + await q.evaluate(() => location.href.slice(0, 90)) + '）');
-      if (!got || got.invite !== 'b'.repeat(64)) bad.push('タスクボード：LINE のログインから戻った時に、招待の合言葉が届いていない');
-      if (portal) bad.push('タスクボード：LINE のログインから戻った時に、塾生ポータルのログインを呼んでいる');
+      await q.addInitScript(() => { try { if (location.hostname === 'thinking-online.com' && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('tp.sess', JSON.stringify({ token: 'PORTAL.SECRET.TOKEN', exp: Date.now() + 3600e3, profile: { pid: 'x', role: 'staff', name: '見本 先生' } })); } } catch (e) {} });   // 塾生ポータルにログイン済みの塾長でも
+      await q.goto(url); await q.waitForTimeout(900);
+      return [q, st];
+    };
+    {   // 名簿にいる人：招待の合言葉を受け口へ送り、通行証と「開こうとしていたタスク」だけを、画面のアドレスへ渡す
+      const [q, st] = await open('ok', 'https://thinking-online.com/app/tasks/?invite=' + 'a'.repeat(64) + '#task-' + TID, 'タスクボードの入口');
+      const u = q.url(), m = /^https:\/\/thinking-taskboard\.netlify\.app\/#s=([A-Za-z0-9_-]+)&task=([0-9a-f-]+)$/.exec(u);
+      if (!st.auth.length || st.auth[0].invite !== 'a'.repeat(64)) bad.push('タスクボードの入口：招待の合言葉をログインの受け口に送っていない');
+      if (!m) bad.push('タスクボードの入口：ログインの後、画面のアドレスへ送っていない（' + u.slice(0, 90) + '）');
+      else { const v = JSON.parse(Buffer.from(m[1], 'base64url').toString()); if (v.token !== 'h.b.s' || v.exp !== OK.expiresAt || v.profile.id !== 'rui' || m[2] !== TID) bad.push('タスクボードの入口：渡した通行証・タスクが違う ' + JSON.stringify(v)); }
+      if (/PORTAL|invite|aaaa/.test(u)) bad.push('タスクボードの入口：画面のアドレスに、塾生ポータルの通行証や招待の合言葉が混ざっている');
+      if (st.board.some(x => /[?]|PORTAL/.test(x))) bad.push('タスクボードの入口：画面のサーバーに、余計な中身を送っている ' + st.board[0].slice(0, 90));
+      if (st.portal) bad.push('タスクボードの入口：塾生ポータルのログイン（auth-line）を呼んでいる');
+      if (st.data) bad.push('タスクボードの入口：データベースを読もうとしている');
       await q.close();
     }
-    {   // Slack の「タスクを開く」リンク：そのタスクを受けている人のボードで、中身が開く
-      const q = await b.newPage({ viewport: { width: 390, height: 844 } }); q.on('pageerror', e => errs.push('タスクボード（リンク）：' + e.message));
-      await q.clock.setFixedTime(new Date(NOW));
-      await q.route('https://thinking-online.com/**', r => r.fulfill({ body: fs.readFileSync(ROOT + '/app/tasks/index.html'), contentType: 'text/html' }));
-      await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
-      await q.route('**/.netlify/functions/taskboard-auth', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.parse(NOW) + 12 * 3600e3, profile: { id: 'rui', name: 'るい', role: 'taskboard' } } }));
-      const L = TASKS(); await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: /taskboard_board/.test(r.request().url()) ? { me: { id: 'rui', name: 'るい' }, people: PEOPLE, tasks: L } : L[6] }));
-      await q.goto('https://thinking-online.com/app/tasks/#task-' + L[6].id); await q.waitForTimeout(700);
-      const tx = await q.evaluate(() => document.querySelector('#sh').hidden ? '' : document.querySelector('#shp').innerText);
-      if (!tx.includes('請求書を送る')) bad.push('タスクボード：Slack のリンクから、タスクの中身が開かない');
-      if (!(await q.evaluate(() => { const b = document.querySelector('#ptabs button.on'); return b && b.textContent; }) || '').includes('てった')) bad.push('タスクボード：Slack のリンクで、受けている人のボードに切りかわらない');
+    for (const [mode, word] of [['new', '招待リンク'], ['used', '使用済み'], ['error', 'ログインできませんでした']]) {   // 入れない時：その場で理由を出す。画面のアドレスへは送らない
+      const tag = 'タスクボードの入口（' + mode + '）', [q, st] = await open(mode, 'https://thinking-online.com/app/tasks/', tag);
+      const tx = await q.evaluate(() => document.body.innerText);
+      if (!q.url().startsWith('https://thinking-online.com/app/tasks/') || st.board.length) bad.push(tag + '：入れない人を、画面のアドレスへ送っている');
+      if (!tx.includes(word)) bad.push(tag + '：断りの画面が出ていない ' + tx.slice(0, 80).replace(/\n/g, ' '));
+      for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 800 }); await q.waitForTimeout(150); for (const msg of await q.evaluate(LOOKS, '#gate')) bad.push(tag + '（' + vw + 'px）：' + msg); if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) bad.push(tag + '（' + vw + 'px）：横にスクロールできてしまう'); }
+      await q.close();
+    }
+    {   // LINE のログインの後、LINE は /app/?liff.state=/tasks/… に戻してくる。塾生ポータルを開かず、入口へ送り返して、そのまま画面へ進む
+      const [q, st] = await open('ok', 'https://thinking-online.com/app/?liff.state=' + encodeURIComponent('/tasks/?invite=' + 'b'.repeat(64)) + '&code=c&state=s&liffClientId=2010454771', 'タスクボードの入口（LINEからの戻り）');
+      if (!q.url().startsWith(BOARD + '#s=')) bad.push('タスクボード：LINE のログインから戻った時に、タスクボードへ進まない（' + q.url().slice(0, 90) + '）');
+      if (!st.auth.length || st.auth[0].invite !== 'b'.repeat(64)) bad.push('タスクボード：LINE のログインから戻った時に、招待の合言葉が届いていない');
+      if (st.portal) bad.push('タスクボード：LINE のログインから戻った時に、塾生ポータルのログインを呼んでいる');
       await q.close();
     }
   }

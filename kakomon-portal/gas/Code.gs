@@ -465,8 +465,91 @@ function saveCatalogDigest_(full) {
  * 中身が同じなら何もしない（端末の取り直しも起きない）。生徒の操作には一切重さを足さない。
  */
 function autoRefreshCatalog() {
+  try { syncNoteUrls_(); } catch (err) { console.error('syncNoteUrls_: ' + (err && err.stack || err)); }
   try { syncKaisetsuToPortal_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
   refreshCatalog_();
+}
+
+/* ---------------- note で公開された記事を「徹底解説」タブに自動で書く（1時間ごと） ----------------
+ * note の公開一覧（note の公開API。ログイン不要）を読み、「徹底解説」タブで M列（note記事URL）が空の行のうち、
+ * N列（noteタイトル）と1文字も違わないタイトルの記事が公開されていれば：
+ *   M列 ← 記事のURL（→ 公開一覧ページ /products に次の読み込みから出る）
+ *   状態 ← 5_販売中（4_完成 以前の時だけ。ほかの状態は変えない）
+ *   note下書き（AA列）← 公開済み（日付）
+ *   メモ（Q列）の最後 ← 「／note公開を自動で確認：日付（M列にURLを入れた）」
+ * タイトルが少しでも違う行は何もしない（取り違えを防ぐため。N列と note のタイトルをそろえれば次の1時間で入る）。
+ * M列がすでにある行・記事が消えた行には触らない（消す・入れかえるのは人が決める）。
+ * note の作者名（URLの名前）は M列にある URL から読む。1つもなければ NOTE_SYNC.CREATOR を使う。
+ */
+var NOTE_SYNC = { CREATOR: 'king_of_juken', MAX_PAGES: 30 };
+
+function noteNorm_(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+
+/** note の公開記事の一覧 [{name, url}]。途中で読めなければ null（中途半端な一覧では書かない） */
+function notePublished_(creator) {
+  var list = [];
+  for (var p = 1; p <= NOTE_SYNC.MAX_PAGES; p++) {
+    var r = UrlFetchApp.fetch('https://note.com/api/v2/creators/' + encodeURIComponent(creator) + '/contents?kind=note&page=' + p, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    var d = (JSON.parse(r.getContentText()) || {}).data || {};
+    (d.contents || []).forEach(function (c) {
+      if (c && c.status === 'published' && c.name && /^https:\/\/note\.com\/[A-Za-z0-9_\-]+\/n\/[A-Za-z0-9]+$/.test(c.noteUrl || '')) list.push({ name: noteNorm_(c.name), url: c.noteUrl });
+    });
+    if (d.isLastPage || !(d.contents || []).length) return list;
+  }
+  return list;
+}
+
+/** シートの値（1行目が見出し）と note の一覧から、書きこむ内容を決める。シートに触らないので node でも試せる */
+function noteUrlUpdates_(values, published, today) {
+  var head = (values[0] || []).map(function (h) { return String(h || '').split('\n')[0].trim(); });
+  var find = function (test, fb) { for (var i = 0; i < head.length; i++) if (test(head[i])) return i; return fb; };
+  var c = {
+    st: find(function (h) { return h === '状態'; }, 7), url: find(function (h) { return /^note.*URL/i.test(h); }, 12),
+    n: find(function (h) { return /^noteタイトル/.test(h); }, 13), memo: find(function (h) { return h === 'メモ'; }, 16),
+    dr: find(function (h) { return /^note下書き/.test(h); }, 26)
+  };
+  var byName = {};
+  published.forEach(function (a) { (byName[a.name] = byName[a.name] || []).push(a.url); });
+  var used = {};
+  for (var r = 1; r < values.length; r++) { var u0 = String(values[r][c.url] || '').trim(); if (u0) used[u0.replace(/\/$/, '')] = 1; }
+  var out = [];
+  for (var i = 1; i < values.length; i++) {
+    var row = values[i], cell = function (k) { return String(row[k] == null ? '' : row[k]).trim(); };
+    if (cell(c.url)) continue;
+    var title = noteNorm_(cell(c.n));
+    var hit = title && byName[title];
+    if (!hit || hit.length !== 1 || used[hit[0]]) continue;   // 同じタイトルが2つある・別の行で使っている URL は書かない
+    used[hit[0]] = 1;
+    var st = cell(c.st), memo = cell(c.memo);
+    out.push({
+      row: i + 1, cols: c, url: hit[0],
+      st: /^[0-4]_/.test(st) || !st ? '5_販売中' : st,
+      dr: '公開済み（' + today + '）',
+      memo: memo + (memo ? '／' : '') + 'note公開を自動で確認：' + today + '（M列にURLを入れた）'
+    });
+  }
+  return out;
+}
+
+function syncNoteUrls_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName(KAISETSU.SHEET);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var values = sh.getDataRange().getDisplayValues();
+  var creator = NOTE_SYNC.CREATOR;
+  values.some(function (row) { return row.some(function (v) { var m = String(v).match(/^https:\/\/note\.com\/([A-Za-z0-9_\-]+)\/n\//); if (m) creator = m[1]; return !!m; }); });
+  var pub = notePublished_(creator);
+  if (!pub || !pub.length) return 0;
+  var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+  var ups = noteUrlUpdates_(values, pub, today);
+  ups.forEach(function (u) {
+    sh.getRange(u.row, u.cols.url + 1).setValue(u.url);
+    sh.getRange(u.row, u.cols.st + 1).setValue(u.st);
+    sh.getRange(u.row, u.cols.dr + 1).setValue(u.dr);
+    sh.getRange(u.row, u.cols.memo + 1).setValue(u.memo);
+  });
+  if (ups.length) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products）をすぐ最新に
+  return ups.length;
 }
 
 /* ---------------- 徹底解説 → ポータルへ自動で載せる（1時間ごと・メニューからも） ----------------

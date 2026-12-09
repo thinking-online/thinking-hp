@@ -620,7 +620,7 @@ def render_summary(b) -> str:
             ids = [q["id"] for q in p["questions"] if t["key"] in q.get("miss_types", [])]
             if ids:
                 groups.append(f'<div class="hit-grp"><span class="hit-part">大問{md(p["no"])}：</span>'
-                              f'{"　".join(md(x) for x in ids)}</div>')
+                              f'{"　".join('<span class="nw">' + md(x) + "</span>" for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
         trs.append(f'<tr><td class="key">{md("【" + t["key"] + "】" + t["name"])}</td><td class="hits">{hits}</td>'
@@ -637,7 +637,7 @@ def render_summary(b) -> str:
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')
     total = s.get("total_points", "")
-    rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c">{md(total)}</td>'
+    rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c"><span class="nw">{md(total)}</span></td>'
                 f'<td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
     out.append('<table class="selfscore"><thead><tr><th>大問</th><th class="c">設問</th><th>タイプ</th>'
                '<th class="c">配点</th><th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th>'

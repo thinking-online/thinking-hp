@@ -288,6 +288,13 @@
   }
   @media (prefers-reduced-motion:reduce){.sk::after{animation:none}.toc > *,.about summary svg{transition:none}}
 </style>
+<!-- 検索・AI向けの目印（構造化データ）：THINKING と「受験の王様」（note・Instagram・YouTube）が同じ運営であること、このページが「THINKING 学部別徹底解説シリーズ」の一覧であること。記事の一覧（ItemList）は、下の setItems で note の記事が読めた時に足す -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://thinking-online.com/#org","name":"学部別・逆算個別戦略塾 THINKING","alternateName":["THINKING","受験の王様"],"url":"https://thinking-online.com/","logo":"https://thinking-online.com/kaisetsu/og.jpg","founder":{"@type":"Person","@id":"https://thinking-online.com/founder#person","name":"朝倉徹大","alternateName":"受験の王様","url":"https://thinking-online.com/founder"},"sameAs":["https://www.instagram.com/king_of_juken/","https://note.com/king_of_juken","https://www.youtube.com/@eigo-king","https://www.youtube.com/@tetta-waseda-channel"]},
+{"@type":"CollectionPage","@id":"https://thinking-online.com/products#page","url":"https://thinking-online.com/products","name":"過去問 徹底解説シリーズ｜大学・学部・年度別の解答解説 — THINKING","inLanguage":"ja","isPartOf":{"@type":"WebSite","@id":"https://thinking-online.com/#site","url":"https://thinking-online.com/","name":"THINKING","publisher":{"@id":"https://thinking-online.com/#org"}},"about":{"@id":"https://thinking-online.com/products#series"},"publisher":{"@id":"https://thinking-online.com/#org"}},
+{"@type":"CreativeWorkSeries","@id":"https://thinking-online.com/products#series","name":"THINKING 学部別徹底解説シリーズ","description":"大学・学部・年度ごとに、過去問の全設問を1問ずつ解説するシリーズ。正解の根拠の英文と、ほかの選択肢がなぜ違うかまで書く。記事は note（受験の王様）で読める。","inLanguage":"ja","url":"https://thinking-online.com/products","author":{"@id":"https://thinking-online.com/#org"},"publisher":{"@id":"https://thinking-online.com/#org"}}
+]}
+</script>
 </head>
 <body>
 <div id="site-header"></div>
@@ -414,7 +421,21 @@ function fetchList() {
 function setItems(items) {
   // note の記事URLの行だけ出す。見本（?mock=）だけは記事のない行も note のトップへ
   S.items = (items || []).filter(function (it) { return it && it.u && it.y && (okUrl(it.url) || !!MOCK); });
-  renderTabs(); renderStats(); renderList();
+  renderTabs(); renderStats(); renderList(); addItemListLd();
+}
+/* 検索・AI向け：いま読める note の記事を ItemList の目印にして head に足す（見本の時は足さない） */
+function addItemListLd() {
+  if (MOCK) return;
+  var list = (S.items || []).filter(function (it) { return okUrl(it.url); });
+  var el = document.getElementById("ld-items");
+  if (!list.length) { if (el) el.remove(); return; }
+  var data = { "@context": "https://schema.org", "@type": "ItemList", "@id": "https://thinking-online.com/products#items",
+    "name": "THINKING 学部別徹底解説シリーズ（note の記事）", "numberOfItems": list.length,
+    "itemListElement": list.map(function (it, i) {
+      return { "@type": "ListItem", "position": i + 1, "url": it.url, "name": it.n || (it.u + " " + it.f + " " + (it.s || it.k) + " " + it.y) };
+    }) };
+  if (!el) { el = document.createElement("script"); el.type = "application/ld+json"; el.id = "ld-items"; document.head.appendChild(el); }
+  el.textContent = JSON.stringify(data);
 }
 
 /* ---------- 画面 ---------- */

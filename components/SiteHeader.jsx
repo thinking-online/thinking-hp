@@ -22,7 +22,7 @@ const SiteHeader = ({ current = "" }) => {
     { key: "support",  label: "サポート体制", en: "Support",  href: "/support" },
     { key: "voice",    label: "合格者の声",   en: "Voices",   href: "/voice" },
     { key: "price",    label: "料金・入塾",   en: "Pricing",  href: "/price" },
-    { key: "products", label: "過去問解説",   en: "Kaisetsu", href: "/products" },
+    { key: "products", label: "過去問解説",   en: "Kaisetsu", href: "/kaisetsu/" },
     { key: "faq",      label: "よくある質問", en: "FAQ",      href: "/faq" },
     { key: "founder",  label: "代表紹介",     en: "Founder",  href: "/founder" },
     { key: "blog",     label: "記事一覧",     en: "Journal",  href: "/blog" },

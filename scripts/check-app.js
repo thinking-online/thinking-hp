@@ -742,6 +742,40 @@ async function looksAll(pg, root, body) {
     }
     await q.close();
   }
+  // 過去問ポータル（/kakomon-portal/?preview=1 の見本）：問題集の表紙（大学の写真＋紺の札）、徹底解説の年度、徹底解説だけの問題集。下へ動かすと上の帯に今の問題集
+  {
+    const q = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    q.on('pageerror', e => errs.push('過去問ポータル：' + e.message));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
+    });
+    await q.route(/script\.google|fonts\.(googleapis|gstatic)|static\.line|liff/, r => r.abort());
+    const PV = { 'b/b0003/kaisetsu': '明治 法学部の徹底解説', 'b/b0013': '徹底解説だけの問題集', 'b/b0011': '対策問題集' };
+    for (const h of Object.keys(PV)) {
+      await q.setViewportSize({ width: 1280, height: 844 });
+      await q.goto('https://thinking-online.com/kakomon-portal/?preview=1#/' + h); await q.waitForTimeout(500);
+      if (!(await q.$('#bcard .bc-n'))) bad.push('過去問ポータル（' + PV[h] + '）：問題集の表紙が出ない');
+      if (h !== 'b/b0011' && (await q.$$('.yc')).length < 2) bad.push('過去問ポータル（' + PV[h] + '）：徹底解説の年度が出ない');
+      for (const vw of [390, 320]) {
+        await q.setViewportSize({ width: vw, height: 844 }); await q.evaluate(() => scrollTo(0, document.body.scrollHeight)); await q.waitForTimeout(300);
+        const w = await q.evaluate(() => { const e = document.querySelector('#where'); return e && e.classList.contains('on') ? { t: e.innerText, over: e.scrollWidth > e.clientWidth + 1 } : null; });
+        if (!w) bad.push('過去問ポータル（' + PV[h] + '・' + vw + 'px）：下へ動かしても、上の帯に問題集の名前が出ない');
+        else if (w.over) bad.push('過去問ポータル（' + PV[h] + '・' + vw + 'px）：上の帯の名前がはみ出す');
+        for (const m of await q.evaluate(LOOKS, '#where')) bad.push('過去問ポータル（' + PV[h] + '・上の帯・' + vw + 'px）：' + m);
+      }
+      await q.evaluate(() => { scrollTo(0, 0); document.querySelector('.top').style.position = 'static'; });
+      for (const vw of [1280, 390, 320]) {
+        await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);
+        const seen = new Set();
+        for (const m of await q.evaluate(LOOKS, '#bcard')) seen.add(m);
+        if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
+        for (const m of seen) bad.push('過去問ポータル（' + PV[h] + '・表紙・' + vw + 'px）：' + m);
+      }
+    }
+    await q.close();
+  }
   // タスクボードの入口（/app/tasks/）：LINE でログインして、タスクボード専用の通行証を、別のアドレスにある画面へ渡すだけ。
   // 画面そのものは別のリポジトリ（thinking-online/taskboard）にあり、そちらの check.js が調べる。ここに塾生ポータルの通行証を渡す道が無いことも見る
   {

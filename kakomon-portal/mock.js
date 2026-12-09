@@ -48,6 +48,12 @@ window.MOCK_BOOT = function () {
     } else items.push({ b: "b0003", k: "年度別解説", t: t, f: "mock-y" + y[0], p: true, d: i === 0 ? recent : "2026-09-01" });
   });
 
+  // 徹底解説だけの問題集（対策問題集はまだない学部。「徹底解説」タブから自動で作られる形）
+  books.push({ id: "b0013", g: "早慶", u: "早稲田大学", uy: "わせだ", n: "早稲田 法学部", cov: "法学部", kw: "早大 わせだ", s: false, p: true });
+  ["2026", "2025", "2024", "2023"].forEach(function (y, i) {
+    items.push({ b: "b0013", k: "年度別解説", t: y + "年度 英語 徹底解説", f: "mock-w" + y, p: true, d: i === 0 ? recent : "2026-09-01" });
+  });
+
   var bought = { b0002: true };
   var allowed = function (b) {
     if (role === "staff" || role === "student") return true;

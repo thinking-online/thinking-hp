@@ -719,6 +719,18 @@ async function looksAll(pg, root, body) {
       if (mode === '1' && !(await q.$('.ucell .ufs button[data-fac]'))) bad.push('徹底解説の一覧：大学の行に学部へのリンクが出ない');
       if (mode === MJ && (await q.$$('.ftiles button[data-fac]')).length < 2) bad.push('徹底解説の一覧：大学を選んでも学部の一覧が出ない');
       if (mode === KJ && !(await q.$('a.yr[target="_blank"][rel~="noopener"]'))) bad.push('徹底解説の一覧：学部を選んでも年度の行が出ない');
+      if (mode === KJ) {
+        // 学部の表紙（紺の札）が出る。下へ動かすと、上の紺の帯に「いまどの学部か」が出て、狭い画面でもはみ出さない
+        if (!(await q.$('#fcard .fh-n'))) bad.push('徹底解説の一覧：学部の画面に学部の表紙が出ない');
+        for (const vw of [390, 320]) {
+          await q.setViewportSize({ width: vw, height: 844 }); await q.evaluate(() => scrollTo(0, document.body.scrollHeight)); await q.waitForTimeout(300);
+          const w = await q.evaluate(() => { const e = document.querySelector('#where'); return e && e.classList.contains('on') ? { t: e.innerText, over: e.scrollWidth > e.clientWidth + 1 } : null; });
+          if (!w || !/学部/.test(w.t)) bad.push('徹底解説の一覧（学部・' + vw + 'px）：下へ動かしても、上の帯に学部の名前が出ない');
+          else if (w.over) bad.push('徹底解説の一覧（学部・' + vw + 'px）：上の帯の学部の名前がはみ出す');
+          for (const m of await q.evaluate(LOOKS, '#where')) bad.push('徹底解説の一覧（学部・上の帯・' + vw + 'px）：' + m);
+        }
+        await q.evaluate(() => scrollTo(0, 0)); await q.setViewportSize({ width: 1280, height: 844 });
+      }
       await q.evaluate(() => { document.querySelector('.top').style.position = 'static'; });   // 上に貼りつく帯が、下の文字と重なって見えないように
       for (const vw of [1280, 390, 320]) {
         await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);

@@ -368,7 +368,7 @@ def render_question(q, anchor: str = "") -> str:
     out = [f'<div class="question"{id_attr}>']
     out.append(
         f'<div class="q-top"><div class="q-head{" long-ans" if len(str(ans)) > 24 else ""}"><span class="q-ans">正解<span class="q-ans-v">{md(ans)}</span></span>'
-        f'<span class="q-no">設問{md(q["id"])}</span><span class="q-type">{md(q["type"])}</span></div>'
+        f'<span class="q-no">{"" if str(q["id"]).startswith("問") else "設問"}{md(q["id"])}</span><span class="q-type">{md(q["type"])}</span></div>'
     )
     out.append('<div class="q-body">')
     if q.get("target"):

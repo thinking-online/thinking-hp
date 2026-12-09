@@ -48,7 +48,7 @@ const SiteFooter = () => {
                 </span>
                 <span className="footer-sns-text">
                   <span className="footer-sns-name">Instagram</span>
-                  <span className="footer-sns-desc">自社運用「受験の王様」フォロワー8.5万人以上</span>
+                  <span className="footer-sns-desc">自社運用「受験の王様」<span style={{ whiteSpace: "nowrap" }}>フォロワー8.5万人以上</span></span>
                 </span>
               </a>
               <a
@@ -66,7 +66,7 @@ const SiteFooter = () => {
                 </span>
               </a>
               <a
-                href="https://www.youtube.com/@all-day-thinking"
+                href="https://www.youtube.com/@eigo-king"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-sns-link"
@@ -76,7 +76,7 @@ const SiteFooter = () => {
                 </span>
                 <span className="footer-sns-text">
                   <span className="footer-sns-name">YouTube</span>
-                  <span className="footer-sns-desc">オンライン塾THINKING・合格者対談チャンネル</span>
+                  <span className="footer-sns-desc">英語の王様<span style={{ whiteSpace: "nowrap" }}>【大学受験｜英語攻略チャンネル】</span></span>
                 </span>
               </a>
             </div>

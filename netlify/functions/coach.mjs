@@ -9,6 +9,7 @@
  */
 import * as Z from '../lib/zoom.mjs';
 import { db } from '../lib/db.mjs';
+import { goZoom } from '../lib/golink.mjs';
 
 const enc = encodeURIComponent;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,7 +38,7 @@ export default async (req, ctx) => {
         body: JSON.stringify({ person_id: st.person_id, meeting_id: room.meeting_id, registrant_id: r.registrantId, join_url: r.joinUrl }) });
       link = { join_url: r.joinUrl };
     }
-    return new Response(null, { status: 302, headers: { Location: link.join_url, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+    return goZoom(req, link.join_url, page);
   } catch (e) {
     console.error('coach', e.message);
     return page('うまく開けませんでした', '少したってから、もう一度このリンクを開いてください。続く時は塾長に知らせてください。', 500);

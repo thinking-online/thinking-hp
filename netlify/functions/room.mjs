@@ -7,6 +7,7 @@
  * 専用リンクは毎時の見回り（studyroom-hourly）が作る。まだ無い時は、少し待ってもらう。
  */
 import { db } from '../lib/db.mjs';
+import { goZoom } from '../lib/golink.mjs';
 
 const enc = encodeURIComponent;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +31,7 @@ export default async (req, ctx) => {
     if (!room) return page('いまは自習室が開いていません', '少したってから、もう一度このリンクを開いてください。');
     const link = (await db('zoom_links?select=join_url&student_id=eq.' + st.person_id + '&meeting_id=eq.' + room.meeting_id))[0];
     if (!link) return page('自習室の準備中です', '1時間ほどで入れるようになります。少したってから、もう一度このリンクを開いてください。');
-    return new Response(null, { status: 302, headers: { Location: link.join_url, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+    return goZoom(req, link.join_url, page);
   } catch (e) {
     console.error('room', e.message);
     return page('うまく開けませんでした', '少したってから、もう一度このリンクを開いてください。続く時はTHINKINGに知らせてください。', 500);

@@ -132,7 +132,12 @@
     return fetch('/.netlify/functions/line-relink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken(), relink: t }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d.status === 'ok') { try { history.replaceState(null, '', location.pathname); } catch (e) {} return false; }
+        if (d.status === 'ok') {
+          // つながったことを少し見せてから、ふつうにポータルへ
+          try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          show(mark('ok', 'g') + '<h1>LINEをつなぎ直しました</h1><p class="gwho">' + esc(d.name || '') + ' さん</p><p>これからは、このLINEからポータルに入れます。ポータルを開いています…</p>');
+          return new Promise(function (ok) { setTimeout(function () { ok(false); }, 1800); });
+        }
         var msg = { used: 'このリンクは、すでに使われています。', expired: 'このリンクは、期限が切れています。', taken: 'このLINEは、すでにほかの人として登録されています。', bad: 'このリンクは使えません。' }[d.status];
         if (!msg) return showRetry(), true;
         show(mark('info') + '<h1>LINEをつなげませんでした</h1><p>' + msg + '</p><p class="gnote">お手数ですが、THINKINGに新しいリンクをお願いしてください。</p>');

@@ -703,6 +703,25 @@ async function looksAll(pg, root, body) {
     const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }
+  // LINE のつなぎ直しリンク（/app/?relink=…）：つながった時・使えない時の画面（スマホと狭い画面）
+  for (const [st, want] of [['ok', 'LINEをつなぎ直しました'], ['used', 'すでに使われています'], ['taken', 'ほかの人として登録']]) {
+    const q = await b.newPage({ viewport: { width: 390, height: 760 } });
+    q.on('pageerror', e => errs.push('つなぎ直し：' + e.message));
+    await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : 'text/html' }); });
+    await q.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={init:()=>Promise.resolve(),isLoggedIn:()=>true,getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),login(){},logout(){}}' }));
+    let sent = null; await q.route('**/.netlify/functions/line-relink', r => { sent = JSON.parse(r.request().postData()); r.fulfill({ json: { status: st, name: '見本 太郎' } }); });
+    await q.route('**/.netlify/functions/auth-line', r => r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.now() + 3600e3, profile: { pid: 'p', role: 'student', name: '見本 太郎', code: 'T0001', grade: '高3' } } }));
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => r.fulfill({ json: [] }));
+    await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs|unpkg/, r => r.abort());
+    await q.goto('https://thinking-online.com/app/?relink=rl00000000000000000000000000000000000001'); await q.waitForTimeout(900);
+    const tx = await q.evaluate(() => document.body.innerText);
+    if (!sent || sent.relink !== 'rl00000000000000000000000000000000000001' || !tx.includes(want)) bad.push('つなぎ直し（' + st + '）：画面が違う ' + tx.replace(/\s+/g, ' ').slice(0, 120));
+    for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 760 }); await q.waitForTimeout(100); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('つなぎ直し（' + st + '・' + vw + 'px）：' + m); }
+    if (st === 'ok') { await q.waitForTimeout(2200); if (q.url().includes('relink=') || (await q.evaluate(() => document.body.innerText)).includes('つなぎ直しました')) bad.push('つなぎ直し：つないだあと、ポータルに進まない'); }
+    await q.close();
+  }
   // 過去問 徹底解説の一覧は2つ：HPの「過去問解説」タブ（/products・products.html・サイトの色とメニュー）と、noteに貼る独立したページ（/kaisetsu/・紺）。
   // どちらも見本データ（?mock=1）と、取れなかった時（?mock=fail）を、広い画面・スマホ・狭い画面で下まで見る
   for (const [PG, NM, STICKY] of [['products.html', '過去問解説（/products）', '.site-header,#where'], ['kaisetsu/', '徹底解説の一覧（/kaisetsu/）', '.top']]) {

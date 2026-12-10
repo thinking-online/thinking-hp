@@ -1,0 +1,1042 @@
+[
+ {
+  "id": "E01",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "repository copy of the paper itself (eScholarship, UC reprint) - first-page header as shown in search results; direct page fetch was blocked",
+  "source_urls": [
+   "https://escholarship.org/uc/item/47j5c59f",
+   "https://escholarship.org/content/qt47j5c59f/qt47j5c59f.pdf?t=s9tr7x"
+  ],
+  "notes": "Seen: authors 'Atkinson, Richard C.; Raugh, Michael R.', title, and running header '... Human Learning and Memory 1975, Vol. 104, No. 2, 126-133'. So 104(2), 126-133 is what the article itself prints. NOT seen: the APA PsycNet / DOI record (search did not return it). Inference only, from memory: in 1975 this JEP section was dual-numbered and APA's database numbering may show Vol. 1(2) for the same article. No change needed unless house style follows PsycNet numbering."
+ },
+ {
+  "id": "E02",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "RePEc/IDEAS record of the PNAS article, Nature Index DOI record, Penn CHIBE publication page (search result summaries); pnas.org page itself not seen",
+  "source_urls": [
+   "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html",
+   "https://www.nature.com/nature-index/article/10.1073/pnas.2422633122",
+   "https://chibe.upenn.edu/publications/generative-ai-without-guardrails-can-harm-learning-evidence-from-high-school-mathematics"
+  ],
+  "notes": "Seen: authors in order Hamsa Bastani, Osbert Bastani, Alp Sungu, Haosen Ge, Özge Kabakcı, Rei Mariman; PNAS vol. 122, issue 26, article e2422633122, 2025; title verbatim."
+ },
+ {
+  "id": "E03",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "indexing records (ScienceOpen, Scilit) via search result summaries; ScienceDirect publisher page not seen",
+  "source_urls": [
+   "https://www.scienceopen.com/document/vid/3cdcdeeb-1892-48aa-9fac-fd51780155c0",
+   "https://www.scilit.net/publications/040ac601d25073bdd60cbd5b850f2931"
+  ],
+  "notes": "Seen: JVLVB 11(6), 717-726, 1972, DOI 10.1016/S0022-5371(72)80006-9; authors John D. Bransford and Marcia K. Johnson. Caveat: the given names were reported in the summary of a query that itself contained them, so the initials are slightly weaker evidence than the other fields."
+ },
+ {
+  "id": "E04",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "copy of the published article PDF (first page) plus library catalogue record (search result summaries)",
+  "source_urls": [
+   "https://static1.squarespace.com/static/50f6f441e4b08191027c661d/t/51663d46e4b060cd9194ed75/1365654854068/Breines+&+Chen+2012+PSPB.pdf",
+   "https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_1081895422",
+   "https://pubmed.ncbi.nlm.nih.gov/22645164/"
+  ],
+  "notes": "Seen: Juliana G. Breines and Serena Chen; Personality and Social Psychology Bulletin 2012, Vol. 38 (9), p. 1133-1143; DOI 10.1177/0146167212445599."
+ },
+ {
+  "id": "E05",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record (via search result summary)",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/16796222/"
+  ],
+  "notes": "Seen: Amber Brooks, Leon Lack; Sleep 2006; 29(6):831-840; DOI 10.1093/sleep/29.6.831; title verbatim. PubMed prints 'which' in lower case after the colon; the list's capital 'Which' is only the list's own capitalisation style."
+ },
+ {
+  "id": "E06",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record (via search result summary); APA press release for author's full name",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/24364682/",
+   "https://www.apa.org/news/press/releases/2013/12/performance-anxiety"
+  ],
+  "notes": "Seen: J Exp Psychol Gen. 2014 Jun;143(3):1144-58; DOI 10.1037/a0035325; author Alison Wood Brooks (sole author). Epub Dec 2013, print issue 2014."
+ },
+ {
+  "id": "E07",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "copy of the published article PDF (first page) via search result summary; PsycNet page not seen",
+  "source_urls": [
+   "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf"
+  ],
+  "notes": "Seen: Roger Buehler, Dale Griffin, Michael Ross; Journal of Personality and Social Psychology 1994, Vol. 67, No. 3, 366-381; title with \"planning fallacy\" in quotation marks."
+ },
+ {
+  "id": "E08",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "no authoritative record seen (PubMed/PsycNet not returned in two searches): authors' initials, year, title, journal, volume(issue) and pages agree with the list, but only on the strength of a secondary citation"
+  ],
+  "corrected_citation": "",
+  "source_kind": "secondary citation only (reference list of a PMC article, which also gives the DOI)",
+  "source_urls": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4084803",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4036076"
+  ],
+  "notes": "Seen in the secondary citation: 'Butterfield B, Metcalfe J. Errors committed with high confidence are hypercorrected. Journal of Experimental Psychology: Learning, Memory, & Cognition. 2001;27(6):1491-1494. doi: 10.1037//0278-7393.27.6.1491'. The DOI string itself encodes vol. 27, issue 6, first page 1491, which is consistent. No difference found; evidence is weak rather than contradictory."
+ },
+ {
+  "id": "E09",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record plus first author's own publication page / university repository (search result summaries)",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/16719566/",
+   "https://www.yorku.ca/ncepeda/publications/CPVWR2006.html",
+   "https://digitalcommons.usf.edu/psy_facpub/1771/"
+  ],
+  "notes": "Seen: Psychol Bull. 2006 May;132(3):354-80; DOI 10.1037/0033-2909.132.3.354; 'Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006)' with title verbatim."
+ },
+ {
+  "id": "E10",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "issue number (6)",
+   "second author's initials (R. S.)"
+  ],
+  "corrected_citation": "",
+  "source_kind": "copy of the published article PDF (Stanford course copy) via search result summaries; ScienceDirect publisher page not returned in two searches",
+  "source_urls": [
+   "https://psych205.stanford.edu/papers/CraikLockhart72.pdf"
+  ],
+  "notes": "Seen: Craik and Lockhart, title verbatim, Journal of Verbal Learning and Verbal Behavior 11, 671-684 (1972). The article's own header carries no issue number. First author's initials F. I. M. were seen on the E11 source (same author). Inference only: E03 (same volume, pp. 717-726) was seen as issue 6, so pp. 671-684 being in issue 6 is consistent, and I recall issue 6 from memory, but neither is a sighting."
+ },
+ {
+  "id": "E11",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "reproduction of the original article (first page) via search result summary; PsycNet page not seen",
+  "source_urls": [
+   "https://support.pstnet.com/hc/en-us/article_attachments/360076397713"
+  ],
+  "notes": "Seen: Fergus I. M. Craik and Endel Tulving; Journal of Experimental Psychology: General, 1975, Vol. 104, No. 3, 268-294."
+ },
+ {
+  "id": "E12",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "university repository record and repository copy of the article (Univ. Konstanz KOPS / socmot) via search result summaries; tandfonline page not seen",
+  "source_urls": [
+   "https://kops.uni-konstanz.de/entities/publication/b80e704b-09c4-4e23-a3d5-e9c731be2f7b",
+   "https://www.socmot.uni-konstanz.de/sites/default/files/duckworth_self-regulation_11.pdf",
+   "https://www.socmot.uni-konstanz.de/node/94"
+  ],
+  "notes": "Seen: Angela Lee Duckworth, Heidi Grant, Benjamin Loew, Gabriele Oettingen, Peter M. Gollwitzer (this order); Educational Psychology vol. 31, no. 1, pp. 17-26 (2011); DOI 10.1080/01443410.2010.506003; title verbatim."
+ },
+ {
+  "id": "E13",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "author's institutional record (Duke Scholars) and journal society page (APS), PubMed-style citation in search result summaries",
+  "source_urls": [
+   "https://scholars.duke.edu/publication/954654",
+   "https://www.psychologicalscience.org/journals/pspi/1529100612453266/"
+  ],
+  "notes": "Seen: 'Dunlosky J, Rawson KA, Marsh EJ, Nathan MJ, Willingham DT'; Psychological Science in the Public Interest 14, no. 1 (January 2013): 4-58; DOI 10.1177/1529100612453266."
+ },
+ {
+  "id": "E14",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (ted.com talk page) via search result summary",
+  "source_urls": [
+   "https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve",
+   "https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve/transcript"
+  ],
+  "notes": "Seen: title 'The power of believing that you can improve', speaker credited as 'Carol Dweck', event TEDxNorrköping, dated November 2014. Not errors, but worth knowing: (a) TED credits her without the middle initial S.; (b) the YouTube/TEDx upload of the same talk is titled 'The Power of Yet', so the list's title is the ted.com title; (c) full APA 7 form would add the month and URL: Dweck, C. (2014, November). The power of believing that you can improve [Video]. TED Conferences. https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve"
+ },
+ {
+  "id": "E15",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record (PMID 16741280) as reported in search result summaries, plus Cornell eCommons citation",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/16741280/",
+   "https://ecommons.cornell.edu/entities/publication/f609cbe6-fa54-42f8-842d-d5232c58ce63"
+  ],
+  "notes": "Seen: Steffen Gais, Brian Lucas, Jan Born (this order); Learning & Memory 2006 May;13(3):259-262. The PubMed URL is built from the PMID quoted in the summary; the page itself was not opened."
+ },
+ {
+  "id": "E16",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "authors' institute copy of the published article (Univ. Bern, page header), RePEc and DOAJ-derived records (search result summaries); nature.com page not seen",
+  "source_urls": [
+   "https://www.kog.psy.unibe.ch/e48276/e1785865/s41599-025-05000-w1_ger.pdf",
+   "https://ideas.repec.org/a/pal/palcom/v12y2025i1d10.1057_s41599-025-05000-w.html",
+   "https://library.kab.ac.ug/Record/doaj-art-81edce83b52c450192a9352050c13ac6"
+  ],
+  "notes": "Seen: Romain Ghibellini and Beat Meier; page header 'Humanities and Social Sciences Communications (2025) 12:962'; DOI 10.1057/s41599-025-05000-w; published 2025-07-01. The source prints the subtitle in lower case ('a meta-analysis ...'); the list's capital A is the list's own style. The RePEc handle shows issue 1 (v12 i1); the list gives no issue, which matches the journal's own 'volume, article number' form."
+ },
+ {
+  "id": "E17",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "author's institutional publication page and repository record (Univ. Konstanz), CiNii record (search result summaries); PsycNet page not seen",
+  "source_urls": [
+   "https://www.socmot.uni-konstanz.de/publications/implementation-intentions-strong-effects-simple-plans",
+   "https://kops.uni-konstanz.de/entities/publication/cd4fd110-827b-4d7d-b857-3ed414c7f0f0",
+   "https://cir.nii.ac.jp/crid/1362825895458725376"
+  ],
+  "notes": "Seen: Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493-503; DOI 10.1037/0003-066X.54.7.493."
+ },
+ {
+  "id": "E18",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "author's institutional publication page / repository record (Univ. Konstanz) and a copy of the article (Stanford SPARQ) via search result summaries; PsycNet page not seen",
+  "source_urls": [
+   "https://www.socmot.uni-konstanz.de/node/211",
+   "https://kops.uni-konstanz.de/entities/publication/cae1c06f-6b81-4700-ae1d-a3959e2741f8",
+   "https://sparq.stanford.edu/sites/g/files/sbiybj19021/files/media/file/gollwitzer_brandstatter_1997_-_implementation_intentions_effective_goal_pursuit.pdf"
+  ],
+  "notes": "Seen: Gollwitzer, P. M., & Brandstätter, V. (1997). Implementation intentions and effective goal pursuit. Journal of Personality and Social Psychology, 73(1), 186-199; DOI 10.1037/0022-3514.73.1.186."
+ },
+ {
+  "id": "E19",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "author's institutional publication page / repository record (Univ. Konstanz) and WorldCat record (search result summaries); ScienceDirect page not seen",
+  "source_urls": [
+   "https://www.socmot.uni-konstanz.de/publications/implementation-intentions-and-goal-achievement-meta-analysis-effects-and-processes",
+   "https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f",
+   "https://search.worldcat.org/title/Implementation-Intentions-and-Goal-Achievement:-A-Metaanalysis-of-Effects-and-Processes/oclc/4922448186"
+  ],
+  "notes": "Seen: Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119; DOI 10.1016/S0065-2601(06)38002-1."
+ },
+ {
+  "id": "E20",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record for title/journal/volume/issue/pages; third-party journal database listing (Scilit / ISC) for the author names and order (search result summaries)",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/14652086/",
+   "https://scilit.com/publications/680fbf96b08fe1bee285694535b3aab0",
+   "https://manuscript.isc.ac/Inventory/10/522827.htm"
+  ],
+  "notes": "Seen: Clin Neurophysiol 2003 Dec;114(12):2268-78; DOI 10.1016/s1388-2457(03)00255-4; title verbatim; authors Mitsuo Hayashi, Akiko Masuda, Tadao Hori in that order. The author order was seen on the third-party listing, not on the PubMed text returned."
+ },
+ {
+  "id": "E21",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "authors' initials (S., C., A.) - surnames and order seen, given names/initials not shown in any result"
+  ],
+  "corrected_citation": "",
+  "source_kind": "indexing record (PubMed PMID 18729625 / Peeref) via search result summaries; citing PMC articles for author surnames and year",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/18729625/",
+   "https://peeref.com/works/65926085",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC3041927"
+  ],
+  "notes": "Seen: title verbatim; Journal of Abnormal Psychology, Volume 117, Issue 3, Pages 712-717; DOI 10.1037/a0012908; cited as 'Hayes, Hirsch, & Mathews, 2008'. No difference found."
+ },
+ {
+  "id": "E22",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record (via search result summary)",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/1206453/",
+   "https://scilit.net/publications/ce6ed8dc8572b762fbd835075d670987"
+  ],
+  "notes": "Seen: J Pers. 1975 Dec;43(4):647-60; DOI 10.1111/j.1467-6494.1975.tb00727.x; authors C. Peter Herman and Deborah S. Mack; title 'Restrained and unrestrained eating' (the trailing '1' in some indexes is a footnote mark, not part of the title)."
+ },
+ {
+  "id": "E23",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record (chapter: authors, title, 1984, vol. 62, pp. 141-56) + library catalogue record (book: title, editors, Raven Press, [1984]) + secondary citation (full chapter-in-book form)",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/6695111/",
+   "https://content.wellcomecollection.org/works/kuznpa8f",
+   "https://www.cambridge.org/core/journals/behavioural-and-cognitive-psychotherapy/article/abs/eating-and-its-disordersa-j-stunkard-and-e-stellar-eds-new-york-raven-press-1984-pp-xxii-280-5600/2A82FC41CD8F4238B462F0E1CC7AED7B",
+   "https://link.springer.com/referenceworkentry/10.1007/978-3-030-14504-0_25"
+  ],
+  "notes": "PubMed indexes the chapter as Herman CP, Polivy J. Res Publ Assoc Res Nerv Ment Dis. 1984;62:141-56 (the book is vol. 62 of that series). Wellcome catalogue: 'Eating and its disorders / editors, Albert J. Stunkard, Eliot Stellar', New York: Raven Press, [1984]. Two journal book reviews (Br J Psychiatry, Psychol Med) date the book 1983; the catalogue, PubMed and a third review give 1984, so 1984 stands."
+ },
+ {
+  "id": "E24",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/29533532/"
+  ],
+  "notes": "PubMed: Husmann PR, O'Loughlin VD. Anat Sci Educ. 2019 Jan;12(1):6-19. Epub 2018 Mar 13 (some secondary coverage cites 2018; the issue year is 2019)."
+ },
+ {
+  "id": "E25",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "university repository record (Harvard DASH) + author-hosted copy of the paper",
+  "source_urls": [
+   "https://dash.harvard.edu/handle/1/4214916",
+   "https://ehplab.squarespace.com/s/Jamieson2010GRE.pdf"
+  ],
+  "notes": "DASH record: Jamieson, Jeremy P., Wendy Berry Mendes, Erin Blackstock, Toni Schmader. 2010. ... Journal of Experimental Social Psychology 46(1): 208-212. Publisher/PubMed page itself was not among the results."
+ },
+ {
+  "id": "E26",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "year 1979 (seen only in secondary citations)",
+   "journal/series name 'TIMS Studies in Management Science' (seen only in secondary citations)",
+   "volume 12 (seen only in secondary citations)",
+   "pages 313-327 (seen only in secondary citations)"
+  ],
+  "corrected_citation": "",
+  "source_kind": "secondary citation only for the 1979 publication details; authors and title also seen on the Cambridge University Press record of the 1982 reprint and on the 1977 DTIC technical report",
+  "source_urls": [
+   "https://www.cambridge.org/core/books/abs/heuristics-and-biases/inside-the-planning-fallacy-the-causes-and-consequences-of-optimistic-time-predictions/CA157EF59A218C2B906A1795089E7650",
+   "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf",
+   "https://www.cambridge.org/core/books/judgment-under-uncertainty/intuitive-prediction-biases-and-corrective-procedures/3A2F2ECDC508C662BE17C0FE5FD73C90",
+   "https://apps.dtic.mil/sti/pdfs/ADA047747.pdf"
+  ],
+  "notes": "SEEN: authors and exact title on the CUP chapter record (reprint in Judgment under Uncertainty, 1982, pp. 414-421) and on the DTIC report; the string 'Kahneman, D., & Tversky, A. (1979). Intuitive prediction: Biases and corrective procedures. TIMS Studies in Management Science, 12, 313-327' in the reference list of Buehler, Griffin & Peetz (CUP chapter) - i.e. the list agrees with how the literature cites it. NOT SEEN: any publisher, INFORMS or library record of the 1979 volume itself (five searches). INFERENCE from background knowledge, not seen on a source: the volume is S. Makridakis & S. C. Wheelwright (Eds.), Forecasting, North-Holland, 1979, and the series' formal name is 'TIMS Studies in the Management Sciences'; the shorter form in the list is the conventional one. A check against a library catalogue record of that volume is recommended before print."
+ },
+ {
+  "id": "E27",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (Taylor & Francis table of contents, Educational Psychologist Vol 38 No 1) + copy of the paper's first-page header + university repository (UNSW)",
+  "source_urls": [
+   "https://www.tandfonline.com/toc/hedp20/38/1",
+   "https://unsworks.unsw.edu.au/entities/publication/2222917b-75b2-411f-b259-8a79dff5a22f/full",
+   "https://typeset.io/pdf/the-expertise-reversal-effect-5y3mqyx7oo.pdf"
+  ],
+  "notes": "Publisher TOC lists Slava Kalyuga, Paul Ayres, Paul Chandler & John Sweller, pp. 23-31. The University of Wollongong repository record shows a different order (Sweller first); that is a repository artifact, the publisher order matches the list."
+ },
+ {
+  "id": "E28",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "ERIC record",
+  "source_urls": [
+   "https://eric.ed.gov/?id=EJ640537"
+  ],
+  "notes": "ERIC EJ640537: Kalyuga, Slava; Chandler, Paul; Tuovinen, Juhani; Sweller, John. Journal of Educational Psychology, v93 n3 p579-88 Sep 2001. The University of Wollongong repository shows Sweller before Tuovinen; ERIC order matches the list."
+ },
+ {
+  "id": "E29",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "year 2022 (the posting/update date printed on the PRB page was not seen; 2022 is supported only indirectly)",
+   "author byline as printed on the PRB page (not seen directly; reported as Toshiko Kaneda and Carl Haub in search output of the PRB page)"
+  ],
+  "corrected_citation": "",
+  "source_kind": "publisher (PRB) page as surfaced in search results only - the page itself could not be opened (host www.prb.org not reachable from this session); plus secondary (Scientific American)",
+  "source_urls": [
+   "https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/",
+   "https://www.scientificamerican.com/article/how-many-people-have-ever-lived-on-earth/"
+  ],
+  "notes": "SEEN in search output of the PRB article: title 'How Many People Have Ever Lived on Earth?', authors Toshiko Kaneda and Carl Haub, a table using mid-2022 world population (7,963,000,000; 117,020,448,575 ever born) with sources dated November 2022. Scientific American says the Haub/Kaneda estimate 'appeared in 2022'. One search output attached a third name (Charlotte Greenbaum) to the 2022 World Population Data Sheet that the table cites - INFERENCE: that is the table's source note, not the article byline. The article has several dated versions (2018, 2020, ... 2022), so the page's own date line should be looked at once by a person."
+ },
+ {
+  "id": "E30",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed Central / PubMed",
+  "source_urls": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7176659",
+   "https://link.springer.com/article/10.1038/s41598-020-63846-3"
+  ],
+  "notes": "Jeffrey J. Kim, Stacey L. Parker, James R. Doty, Ross Cunnington, Paul Gilbert, James N. Kirby. Scientific Reports volume 10, article number 6789, published 22 April 2020. PMID 32322008."
+ },
+ {
+  "id": "E31",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (Hogrefe eContent) + university research-portal records (Penn State, Tilburg)",
+  "source_urls": [
+   "https://econtent.hogrefe.com/doi/10.1027/1864-9335/a000178",
+   "https://pure.psu.edu/en/publications/investigating-variation-in-replicability-a-many-labs-replication-/",
+   "https://research.tilburguniversity.edu/en/publications/investigating-variation-in-replicability-a-many-labs-replication-/"
+  ],
+  "notes": "Hogrefe record (Social Psychology: Vol 45, No 3, pp. 142-152): Richard A. Klein, Kate A. Ratliff, Michelangelo Vianello, Reginald B. Adams Jr., Stepan Bahnik (with diacritics: Štěpán Bahník), Michael J. Bernstein, Konrad Bocian, ... Brian A. Nosek (last). The six named authors, their order and the last author match the list."
+ },
+ {
+  "id": "E32",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/10626367/"
+  ],
+  "notes": "PubMed: J Pers Soc Psychol. 1999 Dec;77(6):1121-34."
+ },
+ {
+  "id": "E33",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "database record (ProQuest / APA PsycArticles)",
+  "source_urls": [
+   "https://www.proquest.com/docview/614325875/fulltextPDF"
+  ],
+  "notes": "Record: Latham, Gary P.; Baldes, J. James. Journal of Applied Psychology, Vol. 60, Issue 1 (Feb 1975), pp. 122-124, DOI 10.1037/h0076354."
+ },
+ {
+  "id": "E34",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "copy of the paper's own first page + university record (University of Melbourne Find an Expert)",
+  "source_urls": [
+   "https://www.ltl.org.uk/wp-content/uploads/2019/02/40-second-green-roof-views-sustain-attention.pdf",
+   "https://findanexpert.unimelb.edu.au/scholarlywork/977781-40-second-green-roof-views-sustain-attention--the-role-of-micro-breaks-in-attention-restoration"
+  ],
+  "notes": "K.E. Lee, K.J.H. Williams, L.D. Sargent, N.S.G. Williams, K.A. Johnson. Journal of Environmental Psychology 42 (2015) 182-189. DOI 10.1016/j.jenvp.2015.04.003."
+ },
+ {
+  "id": "E35",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed + author-lab copy of the paper",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/20438265/",
+   "https://uwaterloo.ca/memory-attention-cognition-lab/sites/default/files/uploads/files/jep10.pdf"
+  ],
+  "notes": "PubMed: J Exp Psychol Learn Mem Cogn. 2010 May;36(3):671-85. Colin M. MacLeod, Nigel Gopie, Kathleen L. Hourihan, Karen R. Neary, Jason D. Ozubko."
+ },
+ {
+  "id": "E36",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "proceedings long-form title wording 'Proceedings of the SIGCHI Conference on Human Factors in Computing Systems' (not quoted verbatim in any search output; low risk)"
+  ],
+  "corrected_citation": "",
+  "source_kind": "ACM Digital Library record + copy of the paper + author-institution page (UCI ISR)",
+  "source_urls": [
+   "https://dl.acm.org/doi/abs/10.1145/1054972.1055017",
+   "https://www.interruptions.net/literature/Mark-CHI05-p321-mark.pdf",
+   "https://isr.uci.edu/node/1329.html"
+  ],
+  "notes": "SEEN on the ACM DL record: Gloria Mark, Victor M. Gonzalez, Justin Harris; CHI '05; published April 2005; pages 321-330; DOI 10.1145/1054972.1055017. Title on the paper/UCI page: 'No Task Left Behind? Examining the Nature of Fragmented Work' (ACM metadata renders it 'No task left behind?: examining the nature of fragmented work'). NOT SEEN verbatim: the long proceedings title; the ACM record was described only as 'CHI '05 proceedings', and DBLP-derived records call it 'Proceedings of the 2005 Conference on Human Factors in Computing Systems, CHI 2005'. INFERENCE from background knowledge: the wording in the list is ACM's standard name for this volume. Diacritics: ACM prints 'Gonzalez' (as in the list); DBLP renders 'González'. One citing paper gives pages 113-120, which is that paper's error."
+ },
+ {
+  "id": "E37",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/21688924/"
+  ],
+  "notes": "PubMed: E. J. Masicampo, Roy F. Baumeister. J Pers Soc Psychol. 2011 Oct;101(4):667-83. DOI 10.1037/a0024192."
+ },
+ {
+  "id": "E38",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "library catalogue record built on APA PsycArticles/ProQuest metadata (PsycNet page itself not among results)",
+  "source_urls": [
+   "https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_journals_614263872"
+  ],
+  "notes": "Record: Walter Mischel, Ebbe B. Ebbesen. Journal of Personality and Social Psychology, vol. 16, no. 2, pp. 329-337, 1970. DOI 10.1037/h0029815. Not to be confused with Mischel, Ebbesen & Zeiss (1972), JPSP 21, 204-218."
+ },
+ {
+  "id": "E39",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/15892914/"
+  ],
+  "notes": "PubMed: Monk TH. Clin Sports Med. 2005 Apr;24(2):e15-23, xi-xii. DOI 10.1016/j.csm.2004.12.002. The extra 'xi-xii' in PubMed is the front-matter abstract; e15-e23 is the article."
+ },
+ {
+  "id": "E40",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (Springer) + PubMed",
+  "source_urls": [
+   "https://link.springer.com/article/10.3758/s13421-014-0416-z",
+   "https://profiles.wustl.edu/en/publications/expecting-to-teach-enhances-learning-and-organization-of-knowledg/"
+  ],
+  "notes": "Springer: Nestojko, J. F., Bui, D. C., Kornell, N., & Bjork, E. L. Memory & Cognition 42, 1038-1048 (2014). PubMed: Mem Cognit. 2014 Oct;42(7):1038-48 (PMID 24845756)."
+ },
+ {
+  "id": "E41",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher record (Springer, seen through an archived copy surfaced in search) + secondary (Wikipedia, Lindorfer 2012)",
+  "source_urls": [
+   "https://link.springer.com/article/10.1007/BF00410261",
+   "https://www.oeagp.at/wp-content/uploads/Lindorfer2012OvsiankinasPionierstudie.pdf",
+   "https://en.wikipedia.org/wiki/Maria_Ovsiankina"
+  ],
+  "notes": "Springer record: Psychologische Forschung 11, 302-379 (1928), DOI 10.1007/BF00410261. The article appears as part VI of the series 'Untersuchungen zur Handlungs- und Affektpsychologie'; the list (like most citations) gives only the article title, which is not an error."
+ },
+ {
+  "id": "E42",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (Springer) + PubMed",
+  "source_urls": [
+   "https://link.springer.com/article/10.1007/s10979-007-9109-5",
+   "https://pubmed.ncbi.nlm.nih.gov/17899340/"
+  ],
+  "notes": "Springer/PubMed: Timothy J. Perfect, Graham F. Wagstaff, Dawn Moore, Blake Andrews, Victoria Cleveland, Sarah Newcombe, Kelly-Ann Brisbane, Leanne Brown. Law and Human Behavior, volume 32, issue 4 (August 2008), pages 314-324. Published online 25 September 2007. DOI 10.1007/s10979-007-9109-5. All eight authors, order and initials (incl. K.-A.) match. Several citing papers drop Brisbane; the list is right to include her."
+ },
+ {
+  "id": "E43",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "year (sources conflict: ERIC gives 1992 / Winter 1992; the Taylor & Francis site is reported to label volume 31 as 1991; printed cover date not seen)"
+  ],
+  "corrected_citation": "",
+  "source_kind": "publisher page (Taylor & Francis, as surfaced in search) + ERIC record",
+  "source_urls": [
+   "https://www.tandfonline.com/doi/abs/10.1080/19388079209558078",
+   "https://eric.ed.gov/?id=EJ441049"
+  ],
+  "notes": "SEEN: T&F page title 'The cognitive functions of underlining as a study technique: Reading Research and Instruction: Vol 31, No 2'; author Sarah E. Peterson; pages 49-56; ERIC EJ441049 'Reading Research and Instruction, 1992'. The search output states that the publisher site lists the volume year as 1991 while ERIC and citing works (e.g. Dunlosky 2013) give 1992; a third-party database dates it 1991-12-01. INFERENCE: issue 2 of vol. 31 is the Winter 1991/92 issue, T&F labels the whole volume by its starting year, and 1992 (the form used by ERIC and the literature) is the right year to print. Author, title, journal, volume, issue and pages all match."
+ },
+ {
+  "id": "E44",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (SAGE) + reference lists on SAGE-hosted articles for the authors' initials",
+  "source_urls": [
+   "https://journals.sagepub.com/doi/10.1177/0146167299025002010"
+  ],
+  "notes": "SAGE: Lien B. Pham, Shelley E. Taylor. Personality and Social Psychology Bulletin 25(2), 250-260, 1999. DOI 10.1177/0146167299025002010. SAGE metadata prints the title as 'Process-Versus Outcome-Based' (no space after the hyphen); the list's 'process- versus outcome-based' is the correct suspended-hyphen form."
+ },
+ {
+  "id": "E45",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "university repository record (UCL Discovery), read through search results; page fetch was blocked",
+  "source_urls": [
+   "https://discovery-pp.ucl.ac.uk/id/eprint/1399515",
+   "https://westminsterresearch.westminster.ac.uk/item/8y95x/the-benefit-of-generating-errors-during-learning"
+  ],
+  "note": "UCL Discovery record: Potts, R; Shanks, DR; (2014) The Benefit of Generating Errors During Learning. Journal of Experimental Psychology: General, 143 (2) pp. 644-667. doi 10.1037/a0033194. Second search did not contain volume/issue/pages and returned the same values."
+ },
+ {
+  "id": "E46",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + publisher page (PNAS), read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/12149485/",
+   "https://www.pnas.org/doi/10.1073/pnas.172399499",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC124895"
+  ],
+  "note": "PubMed: Raichle ME, Gusnard DA. Proc Natl Acad Sci U S A. 2002 Aug 6;99(16):10237-9. doi 10.1073/pnas.172399499."
+ },
+ {
+  "id": "E47",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "ERIC record (EJ688037) + APA PsycNet DOI landing page, read through search results",
+  "source_urls": [
+   "https://eric.ed.gov/?id=EJ688037",
+   "https://psycnet.apa.org/doiLanding?doi=10.1037%2F0022-0663.97.1.70"
+  ],
+  "note": "Record: Rereading Effects Depend on Time of Test, Journal of Educational Psychology, Feb 2005, vol. 97, no. 1, pp. 70-80, doi 10.1037/0022-0663.97.1.70. Surnames and order seen on the record; the initials K. A. / W. were seen only in secondary citations (they agree with the list). One student study guide writes the title with an extra 'the' ('depend on the time of test'); the ERIC/PsycNet title has no 'the', as in the list."
+ },
+ {
+  "id": "E48",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + APA PsycNet DOI landing page + ERIC record (EJ859957), read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/19751074/",
+   "https://psycnet.apa.org/doiLanding?doi=10.1037%2Fa0016496",
+   "https://eric.ed.gov/?id=EJ859957"
+  ],
+  "note": "Authors Lindsey E. Richland, Nate Kornell, Liche Sean Kao (APA form Richland, L. E., Kornell, N., & Kao, L. S.); J Exp Psychol Appl 2009, 15(3), 243-257, doi 10.1037/a0016496."
+ },
+ {
+  "id": "E49",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + publisher page (SAGE), read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/16507066/",
+   "https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x"
+  ],
+  "note": "PubMed: Psychol Sci. 2006 Mar;17(3):249-55. Publisher page lists the authors as Henry L. Roediger, III and Jeffrey D. Karpicke, so the 'III' in the list is supported (PubMed drops the suffix)."
+ },
+ {
+  "id": "E50",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "university repository record (University of Groningen, pure.rug.nl), read through search results; publisher (Cell Press) and PubMed pages not seen",
+  "source_urls": [
+   "https://pure.rug.nl/ws/files/6682390/2004CurrBiolRoennebergSupp.pdf",
+   "https://bia.unibz.it/esploro/outputs/journalArticle/A-marker-for-the-end-of/991005772647801241",
+   "https://scilit.com/publications/7762fdef7e1b271fec48119b760df680"
+  ],
+  "note": "Groningen record: Roenneberg, T; Kuehnle, T; Pramstaller, PP; Ricken, J; Havel, M; Guth, A; Merrow, M. Current Biology, Vol. 14 (24), R1038-R1039, Dec 2004, doi 10.1016/j.cub.2004.11.039. Volume/issue/pages were returned by a search that did not contain them. One low-quality aggregator (scholarhub.vn) shows 'Jan Remi' in place of Jan Ricken; the repository record supports Ricken, as in the list."
+ },
+ {
+  "id": "E51",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (SpringerLink) + IES/ERIC record, read through search results",
+  "source_urls": [
+   "https://link.springer.com/article/10.3758/s13423-014-0588-3",
+   "https://ies.ed.gov/ncee/WWC/Study/80702"
+  ],
+  "note": "Springer: Doug Rohrer, Robert F. Dedrick, Kaleena Burgess; Psychonomic Bulletin & Review, Volume 21, Issue 5, pp 1323-1330 (2014). IES: v21 n5 p1323-1330. Search query did not contain volume/issue/pages."
+ },
+ {
+  "id": "E52",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher DOI citation (SpringerLink) + university repository record (University of South Florida), read through search results",
+  "source_urls": [
+   "https://doi.org/10.1007/S11251-007-9015-8",
+   "https://digitalcommons.usf.edu/psy_facpub/1767/"
+  ],
+  "note": "Springer citation: Rohrer, D., Taylor, K. The shuffling of mathematics problems improves learning. Instr Sci 35, 481-498 (2007). Issue number 6 was seen on the USF repository record ('v. 35, issue 6, p. 481-498', date 11-2007), not on the Springer snippet. The USF record carries the manuscript title 'The Shuffling of Mathematics Practice Problems Boosts Learning'; the published (Springer) title is the one in the list. One blog gives pages 381-498, a typo on its side."
+ },
+ {
+  "id": "E53",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record, read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/24815613/",
+   "https://www.psychologicalscience.org/journals/psychological-science/0956797614532657/"
+  ],
+  "note": "PubMed: David A. Rosenbaum, Lanyun Gong, Cory Adam Potts; Psychol Sci 2014 Jul;25(7):1487-96; doi 10.1177/0956797614532657. Search query did not contain volume/issue/pages."
+ },
+ {
+  "id": "E54",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "APA PsycNet DOI landing page, read through search results",
+  "source_urls": [
+   "https://psycnet.apa.org/doiLanding?doi=10.1037%2Fh0025378"
+  ],
+  "note": "PsycNet: Rothkopf, E. Z. (1968). Textual constraint as function of repeated inspection. Journal of Educational Psychology, 59(1, Pt. 1), 20-25. doi 10.1037/h0025378. Two remarks, neither an error in the list: (1) PsycNet prints the issue as '1, Pt. 1'; the list prints '59(1)'. (2) Some later reference lists write 'as a function of'; the PsycNet title has no 'a', so the list's wording is the correct one and should not be 'fixed'."
+ },
+ {
+  "id": "E55",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (ScienceDirect) + university research-database record (Leuphana FIS), read through search results",
+  "source_urls": [
+   "https://www.sciencedirect.com/science/article/abs/pii/S0361476X14000496",
+   "https://fis.leuphana.de/en/publications/drawing-pictures-during-learning-from-scientific-text-testing-the/"
+  ],
+  "note": "ScienceDirect: Schmeck, Mayer, Opfermann, Pfeiffer, Leutner; Contemporary Educational Psychology, vol. 39, issue 4, October 2014, pp. 275-286; doi 10.1016/j.cedpsych.2014.07.003. Full names on Leuphana record: Annett Schmeck, Richard E. Mayer, Maria Opfermann, Vanessa Pfeiffer, Detlev Leutner. ScienceDirect prints 'testing' in lower case after the colon; capital 'Testing' in the list is normal APA style."
+ },
+ {
+  "id": "E56",
+  "verdict": "difference_found",
+  "differences": [
+   "Author 2 family name: the list has 'Barbosa, L. C. L.' (treats 'Leal' as a given-name initial). The journal page and PMC byline give the name as 'Luis Carlos Leal Barbosa' (with accent: Luís), and PubMed-derived catalogue records invert it as 'Leal Barbosa, Luís Carlos', i.e. family name 'Leal Barbosa', given names 'Luís Carlos'. In the list's format that is 'Leal Barbosa, L. C.'"
+  ],
+  "unverified_fields": [
+   "The journal's own 'How to cite' line and the PubMed author string itself were not seen directly (page fetch blocked). The family-name split rests on PubMed-derived catalogue records shown in search results, so confirm on the DOI page before changing."
+  ],
+  "corrected_citation": "Souza, A. S., & Leal Barbosa, L. C. (2023). Should we turn off the music? Music with lyrics interferes with cognitive tasks. Journal of Cognition, 6(1), 24.",
+  "source_kind": "publisher page (Journal of Cognition) + PMC record + PubMed-derived catalogue records, read through search results",
+  "source_urls": [
+   "https://journalofcognition.org/articles/10.5334/joc.273",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162369/",
+   "https://ebusca.uv.mx/Record/pubmed-10162369",
+   "https://busqueda.bvsalud.org/portal/resource/es/mdl-37152835"
+  ],
+  "note": "All other fields match: year 2023 (published 4 May 2023), title, Journal of Cognition, volume 6, issue 1, article number 24, doi 10.5334/joc.273. First author Alessandra S. Souza."
+ },
+ {
+  "id": "E57",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified_fields": [
+   "End page (436): seen only in reference lists of other papers (several, all agreeing). Volume 80, issue 4 and start page 424 are confirmed by the DOI 10.1037/0022-0663.80.4.424 and the ERIC record EJ389952."
+  ],
+  "corrected_citation": "",
+  "source_kind": "ERIC record (EJ389952) + DOI metadata, read through search results; end page from secondary citations only",
+  "source_urls": [
+   "https://eric.ed.gov/?id=EJ389952",
+   "https://www.bohrium.com/paper-details/guidance-during-mathematical-problem-solving/812138457076858880-11152"
+  ],
+  "note": "Authors Rohani A. Tarmizi and John Sweller, 1988, title 'Guidance during mathematical problem solving', Journal of Educational Psychology all seen. No source contradicted 424-436."
+ },
+ {
+  "id": "E58",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (University of Chicago Press Journals) + RePEc record, read through search results",
+  "source_urls": [
+   "https://journals.uchicago.edu/doi/full/10.1086/691462",
+   "https://ideas.repec.org/a/ucp/jacres/doi10.1086-691462.html"
+  ],
+  "note": "Adrian F. Ward, Kristen Duke, Ayelet Gneezy, Maarten W. Bos; Journal of the Association for Consumer Research, Volume 2, Issue 2 (2017), pp. 140-154; doi 10.1086/691462. Search query did not contain volume/issue/pages."
+ },
+ {
+  "id": "E59",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + APA PsycNet DOI landing page + author-hosted PDF of the article, read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/3612492/",
+   "https://psycnet.apa.org/doiLanding?doi=10.1037%2F0022-3514.53.1.5",
+   "https://dtg.sites.fas.harvard.edu/DANWEGNER/pub/Wegner,Schneider,Carter,&White%201987.pdf"
+  ],
+  "note": "PubMed: J Pers Soc Psychol. 1987 Jul;53(1):5-13. PsycNet citation: Wegner, D. M., Schneider, D. J., Carter, S. R., & White, T. L. (1987), identical to the list. Style remark only: the article's own byline reads 'Samuel R. Carter III'. PsycNet omits the suffix, as the list does, but the list prints the suffix for Roediger (E49). If the book wants consistency, 'Carter, S. R., III' is the alternative form."
+ },
+ {
+  "id": "E60",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + publisher page (Nature) + university repository copy (eScholarship) + RePEc record, read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/31391586/",
+   "https://www.nature.com/articles/s41586-019-1466-y",
+   "https://escholarship.org/uc/item/4xx99912",
+   "https://ideas.repec.org/a/nat/nature/v573y2019i7774d10.1038_s41586-019-1466-y.html"
+  ],
+  "note": "Author order on the eScholarship record: David S. Yeager, Paul Hanselman, Gregory M. Walton, Jared S. Murray, Robert Crosnoe, Chandra Muller, Elizabeth Tipton, Barbara Schneider, Chris S. Hulleman, Cintia P. Hinojosa, David Paunesku, Carissa Romero, Kate Flint, Alice Roberts, Jill Trott, Ronaldo Iachan, Jenny Buontempo, Sophia Man Yang, Carlos M. Carvalho, P. Richard Hahn, Maithreyi Gopalan, Pratik Mhatre, Ronald Ferguson, Angela L. Duckworth, Carol S. Dweck. The six named authors, their order and the last author in the list are right. Nature vol. 573, issue 7774, pp. 364-369, 2019 (issue number returned by a search that did not contain it). The PubMed snippet itself did not show the author list."
+ },
+ {
+  "id": "E61",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "scan of the original article's first page (title, volume) + publisher record (SpringerLink, doi 10.1007/BF02409755; volume, pages) + scholarly secondary citations, read through search results",
+  "source_urls": [
+   "https://www.gwern.net/doc/psychology/willpower/1927-zeigarnik.pdf",
+   "https://link.springer.com/content/pdf/10.1007/BF02409755.pdf",
+   "https://link.springer.com/article/10.1007/BF02409756",
+   "https://uwaterloo.ca/memory-attention-cognition-lab/sites/default/files/uploads/files/zeigarnik2020.pdf",
+   "https://www.oeagp.at/wp-content/uploads/Lindorfer2012ZeigarniksPionierstudie.pdf"
+  ],
+  "note": "Original heading on the scan: 'Untersuchungen zur Handlungs- und Affektpsychologie. Herausgegeben von K. Lewin. III. Das Behalten erledigter und unerledigter Handlungen', by Bluma Zeigarnik, Psychologische Forschung Bd. 9. German spelling in the list matches. Pages 1-85: SpringerLink files this item under the series title 'Untersuchungen zur Handlungs- und Affektpsychologie' with Kurt Lewin (series editor) as author, vol. 9, pp. 1-85 (1927); the next item in the volume (doi 10.1007/BF02409756) runs pp. 86-158, which fits an end page of 85. The search that returned the Springer range contained '1-85', so the range also rests on the adjacent item and on consistent scholarly citations (MacLeod 2020; Lindorfer 2012). Variants to ignore: 'Über das Behalten von erledigten und unerledigten Handlungen' (header of a retyped PDF and some reference lists, not the original heading) and '1938, pp. 300-314' (my inference: the abridged English translation in Ellis's Source Book of Gestalt Psychology, not the 1927 paper)."
+ },
+ {
+  "id": "E62",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "publisher page (Oxford Academic), read through search results",
+  "source_urls": [
+   "https://academic.oup.com/jcr/article-abstract/45/3/673/4847790"
+  ],
+  "note": "Meng Zhu, Yang Yang, Christopher K. Hsee; The Mere Urgency Effect; Journal of Consumer Research, Volume 45, Issue 3, October 2018, Pages 673-690; doi 10.1093/jcr/ucy008. Second author is really 'Yang Yang', so 'Yang, Y.' is right. Search query did not contain volume/issue/pages."
+ },
+ {
+  "id": "E63",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + APA PsycNet DOI landing page, read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/650387/",
+   "https://psycnet.apa.org/doiLanding?doi=10.1037%2F0022-3514.36.4.405"
+  ],
+  "note": "PubMed: J Pers Soc Psychol. 1978 Apr;36(4):405-17. PsycNet: Berglas, S., & Jones, E. E. (1978). Drug choice as a self-handicapping strategy in response to noncontingent success. Journal of Personality and Social Psychology, 36(4), 405-417."
+ },
+ {
+  "id": "E64",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "PubMed record + author's institution publication page (Kellogg), read through search results",
+  "source_urls": [
+   "https://pubmed.ncbi.nlm.nih.gov/7965599/",
+   "https://www.kellogg.northwestern.edu/academics-research/research/detail/1994/the-temporal-pattern-to-the-experience-of-regret/"
+  ],
+  "note": "PubMed: Gilovich T, Medvec VH. The temporal pattern to the experience of regret. J Pers Soc Psychol. 1994 Sep;67(3):357-65. Search query did not contain volume/issue/pages."
+ },
+ {
+  "id": "E65",
+  "verdict": "all_fields_match",
+  "differences": [],
+  "unverified_fields": [],
+  "corrected_citation": "",
+  "source_kind": "APA PsycNet record (2000-13328-002) + PubMed record + author's institution publication page (Kellogg), read through search results",
+  "source_urls": [
+   "https://psycnet.apa.org/record/2000-13328-002",
+   "https://pubmed.ncbi.nlm.nih.gov/10707330/",
+   "https://www.kellogg.northwestern.edu/academics-research/research/detail/2000/the-spotlight-effect-in-social-judgment-an-egocentric-bias/"
+  ],
+  "note": "PsycNet: Gilovich, Medvec, Savitsky (2000). The spotlight effect in social judgment: An egocentric bias in estimates of the salience of one's own actions and appearance. Journal of Personality and Social Psychology, 78(2), 211-222; doi 10.1037/0022-3514.78.2.211. Surnames and order seen on the record; initials T. / V. H. / K. come from the search summary of the PubMed/Kellogg entries."
+ },
+ {
+  "id": "J01",
+  "verdict": "all_match",
+  "differences": [],
+  "unverified": [],
+  "notes": "Seen (search-result extract of the NDL record): author 新井紀子, publisher 東洋経済新報社, published 2018.2, 287p, 19cm. Japanese original, no translator. Title string with the space after 'vs.' is identical to the list on the bunshun.jp page titles and on a Scrapbox page; Rakuten Books shows it without the space ('AI vs.教科書が読めない子どもたち'). The publisher's own store page did not appear in the results and no page could be opened directly (network), so the space after 'vs.' is confirmed only on non-publisher pages. ISBN-10 4492762396 seen on Scrapbox only.",
+  "source_urls": [
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I028777417",
+   "https://bunshun.jp/articles/-/7071",
+   "https://books.rakuten.co.jp/rb/15297786/"
+  ]
+ },
+ {
+  "id": "J02",
+  "verdict": "all_match",
+  "differences": [],
+  "unverified": [],
+  "notes": "Seen (search-result titles/extract): CiNii Books record titled '記憶について : 実験心理学への貢献' (NCID BN00363779) with statement 'ヘルマン・エビングハウス著 ; 宇津木保訳 ; 望月衛閲', 誠信書房, 1978.6, 144p, 22cm. NDL record with the same title. Kinokuniya page title '記憶について / ヘルマン・エビングハウス/宇津木保' (ISBN 9784414302295 in the URL). So the author form is ヘルマン・エビングハウス (full given name, not 'H.エビングハウス'), publisher 誠信書房, year 1978, translator 宇津木保, 閲 望月衛. Identification with the 1885 work: the extract of the catalogue record gives the English title 'Memory : a contribution to experimental psychology' and the German original as Duncker & Humblot 1885; a separate CiNii record exists for 'Über das Gedächtnis : Untersuchungen zur experimentellen Psychologie'. INFERENCE (not seen stated): the Japanese subtitle 実験心理学への貢献 mirrors the English edition's subtitle (A Contribution to Experimental Psychology) rather than the German one (Untersuchungen zur experimentellen Psychologie), so the Japanese edition may have been translated via the 1913 English translation; the 原タイトル note of the record was not read directly. The list's full-width space between title and subtitle corresponds to ' : ' in the catalogues (style only). 誠信書房's own page was not seen.",
+  "source_urls": [
+   "https://ci.nii.ac.jp/ncid/BN00363779",
+   "https://ndlsearch.ndl.go.jp/books/R100000002-I000001381183",
+   "https://cir.nii.ac.jp/crid/1970304959848386229",
+   "https://www.kinokuniya.co.jp/f/dsg-01-9784414302295",
+   "https://cir.nii.ac.jp/crid/1130282271287809408"
+  ]
+ },
+ {
+  "id": "J03",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified": [
+   "Width of the plus sign: the list prints full-width '＋' (「25分＋5分」); every page seen (honto extract, Newsweek日本版 = CCCメディアハウス's own magazine site, Scrapbox page title) writes half-width '+' (「25分+5分」). The publisher's own book page (books.cccmh.co.jp) did not appear in results and could not be opened, so the form the publisher prints is not verified. Wording of title and subtitle is identical."
+  ],
+  "notes": "Seen (search-result extracts): title 'どんな仕事も「25分+5分」で結果が出る ポモドーロ・テクニック入門'; author フランチェスコ・シリロ; translator 斉藤裕一; publisher CCCメディアハウス (Newsweek日本版 article); honto: ISBN 978-4-484-19104-1, on sale 2019/03/27. Year 2019. One search summary rendered honto's publisher field as 'CEメディアハウス'; this looks like a garbled extract and was not relied on.",
+  "source_urls": [
+   "https://honto.jp/netstore/pd-book_29495353.html",
+   "https://www.newsweekjapan.jp/articles/-/33217",
+   "https://www.newsweekjapan.jp/articles/-/50563",
+   "https://www.lifehacker.jp/article/book_to_read-pomodoro_technique/"
+  ]
+ },
+ {
+  "id": "J04",
+  "verdict": "difference_found",
+  "differences": [
+   "Spacing in the main title. List: 『成功するにはポジティブ思考を捨てなさい　願望を…』 (no space). Publisher's own page title (kodansha.co.jp/titles/1000025171): '成功するには ポジティブ思考を捨てなさい 願望を実行計画に変えるWOOPの法則' (space between 成功するには and ポジティブ思考を捨てなさい). Wording, subtitle, author and publisher are otherwise identical. Spacing only; on the publisher's site the space may simply represent the line break on the cover."
+  ],
+  "unverified": [
+   "Publication year was not shown in any search result (recalled as 2015, NOT verified on a source).",
+   "Kodansha's page could not be opened directly (host not reachable from this session); title, author and translator are from the search-result page title and extract."
+  ],
+  "corrected_line": "J04 【優先】『成功するには ポジティブ思考を捨てなさい　願望を実行計画に変えるWOOPの法則』ガブリエル・エッティンゲン／講談社",
+  "notes": "Seen (search-result extract of Kodansha page): author ガブリエル・エッティンゲン, translator 大田直子, publisher 講談社, original title 'Rethinking Positive Thinking'. ISBN 9784062194730 appears in the gendai.media (Kodansha) URL.",
+  "source_urls": [
+   "https://www.kodansha.co.jp/titles/1000025171",
+   "https://www.kodansha.co.jp/book/products/0000189215",
+   "https://gendai.media/list/books/plus-alpha/9784062194730"
+  ]
+ },
+ {
+  "id": "J05",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified": [
+   "Width of the exclamation mark and the separator: the list prints 『マインドセット　「やればできる！」の研究』 (full-width ！, full-width space). Pages seen write half-width '!': Kinokuniya page title 'マインドセット:「やればできる!」の研究', HMV 'マインドセット 「やればできる!」の研究', NDL extract likewise. Catalogues normalise such marks to half-width, and 草思社's own page did not appear in results, so the form the publisher prints is not verified. Wording is identical."
+  ],
+  "notes": "Seen (search-result extract of NDL record): キャロル・S・ドゥエック 著, 草思社, 2016.1, 351p, 19cm, original title MINDSET. Translator 今西康子 (Kinokuniya/HMV). ISBN 9784794221780. HMV gives 2016年01月; Kinokuniya's '2016/05' is on its e-book listing (dsg-08-EK). Year 2016. A blog mentions the earlier edition was titled 『「やればできる!」の研究―能力を開花させるマインドセットの力』 (same publisher, not the edition cited).",
+  "source_urls": [
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I027008335",
+   "https://www.kinokuniya.co.jp/f/dsg-08-EK-0329875",
+   "https://honto.jp/netstore/pd-book_27600184.html"
+  ]
+ },
+ {
+  "id": "J06",
+  "verdict": "difference_found",
+  "differences": [
+   "Name of the release. List: 「令和7年産りんごの結果樹面積、収穫量及び出荷量」. MAFF (search-result extracts of the release PDF and of the 令和8年度 annual publication schedule): 「令和7年産りんごの栽培面積、結果樹面積、収穫量及び出荷量」 — '栽培面積、' comes first. The first extract came from a query that did not contain 栽培面積, and the release text itself opens with '栽培面積※は3万3,700ha、結果樹面積※は3万2,500haで…'. The list's wording matches the older (through 令和6年産) title pattern, not the 令和7年産 one."
+  ],
+  "unverified": [
+   "The PDF itself could not be opened (network), so the exact heading on the first page was read only through search-result extracts; please eyeball the PDF header once before printing.",
+   "Survey name 作物統計調査: not seen verbatim on the MAFF page. Consistent with what was seen (release sits under maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kazyu/ = 作物統計 > 作況調査(果樹); one extract describes it as 作物統計調査, another as 作物統計(果樹生産出荷統計)), but treat as inferred."
+  ],
+  "corrected_line": "J06 【優先】「作物統計調査　令和7年産りんごの栽培面積、結果樹面積、収穫量及び出荷量」農林水産省",
+  "notes": "Published 令和8年(2026年)5月26日. Figures seen in extracts: 栽培面積 3万3,700ha, 結果樹面積 3万2,500ha, 10a当たり収量 1,780kg, 収穫量 57万7,400t (前年産比5%減), 出荷量 52万9,700t. Prefecture shares of harvest: 青森県 61% (35万1,400t), 長野県 18% (10万6,400t) = second, 岩手県 5% (3万800t); MAFF text: '青森県が61%、長野県が18%、岩手県が5%となっており、この3県で全国の約8割'.",
+  "source_urls": [
+   "https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kazyu/pdf/syukaku_ringo_25.pdf",
+   "https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kazyu/index.html",
+   "https://www.maff.go.jp/j/tokei/sokuhou/yotei/index_nenkan_r8.html",
+   "https://www.maff.go.jp/tohoku/tiiki/aomori/attach/pdf/index-90.pdf"
+  ]
+ },
+ {
+  "id": "J07",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified": [
+   "That the book discusses the poor early reception of the first picture book 『あんぱんまん』 (1973): NOT confirmed. Two searches over the publisher blurb, the 新潮新書 editor's note and author interviews (PRESIDENT Online, 日経BOOKプラス) returned no passage about it. What was seen is only adjacent material (アンパンマン was first drawn as a 'grown-up fairy tale', the 1973 フレーベル館 picture book, the hit coming after the 1988 TV anime). The book's text/table of contents could not be read."
+  ],
+  "notes": "Bibliographic line matches. Seen (search-result extract of 新潮社 page, title '書籍詳細:アンパンマンと日本人', and of the NDL record): author 柳瀬博一, publisher 新潮社, 新潮新書, on sale 2025年3月17日, 税込968円, NDC 778.77. Product URL number 611080 is consistent with 新潮新書 1080 (inference from the URL). Japanese original, no translator.",
+  "source_urls": [
+   "https://www.shinchosha.co.jp/book/611080/",
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I033976548",
+   "https://www.shinchosha.co.jp/shinsho/henshucho/2025/20250325.html",
+   "https://bookplus.nikkei.com/atcl/column/041500053/061800407/",
+   "https://president.jp/articles/-/95921"
+  ]
+ },
+ {
+  "id": "J08",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified": [
+   "Attribution of the saying to 松浦静山(松浦清)『剣談』/『常静子剣談』: seen only on a Wikipedia mirror (ja.wikid.org 松浦清: source is the sword treatise 『剣談』, 'also written 『常静子剣談』', the words being 清's own) and, without any source work, on a proverb page (toshin.com). No scholarly article, catalogue note or primary text showing the sentence was seen. Reliability: LOW to MEDIUM (tertiary, mutually dependent sources).",
+   "Exact wording 「勝に不思議の勝あり、負に不思議の負なし」 (without okurigana) was not seen in any source; the pages seen give the modern form 「勝ちに不思議の勝ちあり、負けに不思議の負けなし」.",
+   "That the 常静子剣談 printed in 『新編武術叢書』 is credited there to 松浦静山, and its page range: not shown in the catalogue extract."
+  ],
+  "notes": "Seen with HIGH reliability (search-result extract of the NDL catalogue record): 『新編武術叢書』 武道書刊行会 編, 人物往来社, 1968, 546p, 22cm, NDC 789.3; its contents list includes 常静子剣談 alongside 本朝武芸小伝, 日本中興武術系譜略, 新撰武術流祖録, 撃剣叢談, 大阿記, 兵法三十五箇条 etc. So the title form 『常静子剣談』 and its inclusion in the collection are confirmed; the list line as printed shows no difference. Year 1968 confirmed (not printed).",
+  "source_urls": [
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001114451",
+   "https://ndlsearch.ndl.go.jp/books/R100000039-I2518501",
+   "https://ci.nii.ac.jp/ncid/BA42595972?l=ja",
+   "https://ja.wikid.org/%E6%9D%BE%E6%B5%A6%E6%B8%85",
+   "https://www.toshin.com/proverb/story-m.php?id=168"
+  ]
+ },
+ {
+  "id": "J09",
+  "verdict": "partly_unverified",
+  "differences": [],
+  "unverified": [
+   "Presence of the saying in the 岩波文庫 text: the sentence 「大事をなさんと欲せば、小さなる事を、怠らず勤むべし」 was seen (search-result extract) quoted in a PRESIDENT Online article about 『二宮翁夜話』, in exactly the list's wording, but the 巻/段 and the 岩波文庫 page were not seen, and the article is partly paywalled. Attribution to 二宮翁夜話 = supported by a secondary source; location in this edition = not verified."
+  ],
+  "notes": "Bibliographic line matches. Seen (search-result extracts of NDL records '二宮翁夜話 (岩波文庫)' and '二宮翁夜話 (岩波文庫 ; 897-898)'): 二宮尊徳 [述], 福住正兄 筆記, 佐々井信太郎 校訂, 岩波書店, 岩波文庫 897-898, first edition 昭和8 (1933). Other NDL records are later printings (1941 第13刷改版; 1943 14刷 229p; 1948; 1991 19刷, 岩波文庫 33-012-1). A separate 報徳文庫 edition (福住正兄著, 佐々井信太郎改訂校註, 1933) also exists and should not be confused with the 岩波 one.",
+  "source_urls": [
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001017303",
+   "https://ndlsearch.ndl.go.jp/books/R100000039-I1039609",
+   "https://ci.nii.ac.jp/ncid/BA43662769",
+   "https://president.jp/articles/-/5273"
+  ]
+ },
+ {
+  "id": "J10",
+  "verdict": "all_match",
+  "differences": [],
+  "unverified": [],
+  "notes": "Seen (search-result extract): the Cambridge University Press edition 'The Correspondence of Isaac Newton' lists the letter as 'Newton to Hooke, 5 February 1675/6', directly after item 152 'Hooke to Newton, 20 January 1675/6'. Linda Hall Library: the year is 1675 by the English (Old Style) calendar, 1676 by the continental one. The Historical Society of Pennsylvania, which holds the original, catalogues it as 'Isaac Newton letter to Robert Hooke, 1675' and notes the 'shoulders of giants' sentence is on the first page. Wikiquote gives the Gregorian equivalent 15 February 1676. So '1675/6年2月5日' (Old Style, dual year) is the standard scholarly dating; in modern reckoning 5 February 1676 (Julian) = 15 February 1676 (Gregorian). The exact wording of the sentence in the edition was not checked.",
+  "source_urls": [
+   "https://www.cambridge.org/core/books/abs/correspondence-of-isaac-newton/152-hooke-to-newton-20-january-16756/344A3D919A94EB5BC13C0F66B12F98BA",
+   "https://doi.org/10.1017/9781108699945.018",
+   "https://digitallibrary.hsp.org/Detail/objects/9792",
+   "https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-3/"
+  ]
+ }
+]

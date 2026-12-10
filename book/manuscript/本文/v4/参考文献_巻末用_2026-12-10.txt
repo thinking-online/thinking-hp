@@ -3,7 +3,7 @@
 ※ 載せ方は、杉浦さんにいただいた2冊の例に合わせています。
 　・論文など：著者（年）. 題. 雑誌名, 巻(号), ページ.（著者のアルファベット順）
 　・本：『題』著者／出版社
-※ 本文（01〜45番）で使っているものと、コラム・おわりにで使っているものを、分けてあります。
+※ 本文（01〜45番）で使っているものと、コラムで使っているものを、分けてあります。
 
 
 ━━━━━━━━━━━━━━━━━━━━
@@ -36,7 +36,7 @@ Duckworth, A. L., Grant, H., Loew, B., Oettingen, G., & Gollwitzer, P. M. (2011)
 
 Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. Psychological Science in the Public Interest, 14(1), 4-58.
 
-Dweck, C. S. (2014). The power of believing that you can improve [Video]. TED Conferences.
+Dweck, C. (2014). The power of believing that you can improve [Video]. TED Conferences.
 
 Gais, S., Lucas, B., & Born, J. (2006). Sleep after learning aids memory recall. Learning & Memory, 13(3), 259-262.
 
@@ -120,7 +120,7 @@ Rothkopf, E. Z. (1968). Textual constraint as function of repeated inspection. J
 
 Schmeck, A., Mayer, R. E., Opfermann, M., Pfeiffer, V., & Leutner, D. (2014). Drawing pictures during learning from scientific text: Testing the generative drawing effect and the prognostic drawing effect. Contemporary Educational Psychology, 39(4), 275-286.
 
-Souza, A. S., & Barbosa, L. C. L. (2023). Should we turn off the music? Music with lyrics interferes with cognitive tasks. Journal of Cognition, 6(1), 24.
+Souza, A. S., & Leal Barbosa, L. C. (2023). Should we turn off the music? Music with lyrics interferes with cognitive tasks. Journal of Cognition, 6(1), 24.
 
 Tarmizi, R. A., & Sweller, J. (1988). Guidance during mathematical problem solving. Journal of Educational Psychology, 80(4), 424-436.
 
@@ -141,14 +141,14 @@ Zhu, M., Yang, Y., & Hsee, C. K. (2018). The mere urgency effect. Journal of Con
 
 『AI vs. 教科書が読めない子どもたち』新井紀子／東洋経済新報社
 『記憶について　実験心理学への貢献』ヘルマン・エビングハウス／誠信書房
-『どんな仕事も「25分＋5分」で結果が出る　ポモドーロ・テクニック入門』フランチェスコ・シリロ／CCCメディアハウス
+『どんな仕事も「25分+5分」で結果が出る　ポモドーロ・テクニック入門』フランチェスコ・シリロ／CCCメディアハウス
 『成功するにはポジティブ思考を捨てなさい　願望を実行計画に変えるWOOPの法則』ガブリエル・エッティンゲン／講談社
-『マインドセット　「やればできる！」の研究』キャロル・S・ドゥエック／草思社
-「作物統計調査　令和7年産りんごの結果樹面積、収穫量及び出荷量」農林水産省
+『マインドセット　「やればできる!」の研究』キャロル・S・ドゥエック／草思社
+「作物統計調査（令和7年産りんご）」農林水産省
 
 
 ━━━━━━━━━━━━━━━━━━━━
-■ コラム・おわりにで使っているもの（入れる場合に足す）
+■ コラムで使っているもの（入れる場合に足す）
 ━━━━━━━━━━━━━━━━━━━━
 
 Berglas, S., & Jones, E. E. (1978). Drug choice as a self-handicapping strategy in response to noncontingent success. Journal of Personality and Social Psychology, 36(4), 405-417.
@@ -157,13 +157,4 @@ Gilovich, T., & Medvec, V. H. (1994). The temporal pattern to the experience of 
 
 Gilovich, T., Medvec, V. H., & Savitsky, K. (2000). The spotlight effect in social judgment: An egocentric bias in estimates of the salience of one's own actions and appearance. Journal of Personality and Social Psychology, 78(2), 211-222.
 
-『アンパンマンと日本人』柳瀬博一／新潮社
-
-
-━━━━━━━━━━━━━━━━━━━━
-■ 引用した言葉の出どころ（載せる場合に足す）
-━━━━━━━━━━━━━━━━━━━━
-
-『常静子剣談』松浦静山（『新編武術叢書』人物往来社 に収録）
-『二宮翁夜話』福住正兄 筆記、佐々井信太郎 校訂／岩波書店
-アイザック・ニュートンからロバート・フックへの手紙（1675/6年2月5日）
+『わたしが正義について語るなら』やなせたかし／ポプラ社

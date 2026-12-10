@@ -1,0 +1,169 @@
+参考文献
+
+※ 載せ方は、杉浦さんにいただいた2冊の例に合わせています。
+　・論文など：著者（年）. 題. 雑誌名, 巻(号), ページ.（著者のアルファベット順）
+　・本：『題』著者／出版社
+※ 本文（01〜45番）で使っているものと、コラム・おわりにで使っているものを、分けてあります。
+
+
+━━━━━━━━━━━━━━━━━━━━
+■ 論文・調査（本文 01〜45番）
+━━━━━━━━━━━━━━━━━━━━
+
+Atkinson, R. C., & Raugh, M. R. (1975). An application of the mnemonic keyword method to the acquisition of a Russian vocabulary. Journal of Experimental Psychology: Human Learning and Memory, 104(2), 126-133.
+
+Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. Proceedings of the National Academy of Sciences, 122(26), e2422633122.
+
+Bransford, J. D., & Johnson, M. K. (1972). Contextual prerequisites for understanding: Some investigations of comprehension and recall. Journal of Verbal Learning and Verbal Behavior, 11(6), 717-726.
+
+Breines, J. G., & Chen, S. (2012). Self-compassion increases self-improvement motivation. Personality and Social Psychology Bulletin, 38(9), 1133-1143.
+
+Brooks, A., & Lack, L. (2006). A brief afternoon nap following nocturnal sleep restriction: Which nap duration is most recuperative? Sleep, 29(6), 831-840.
+
+Brooks, A. W. (2014). Get excited: Reappraising pre-performance anxiety as excitement. Journal of Experimental Psychology: General, 143(3), 1144-1158.
+
+Buehler, R., Griffin, D., & Ross, M. (1994). Exploring the "planning fallacy": Why people underestimate their task completion times. Journal of Personality and Social Psychology, 67(3), 366-381.
+
+Butterfield, B., & Metcalfe, J. (2001). Errors committed with high confidence are hypercorrected. Journal of Experimental Psychology: Learning, Memory, and Cognition, 27(6), 1491-1494.
+
+Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3), 354-380.
+
+Craik, F. I. M., & Lockhart, R. S. (1972). Levels of processing: A framework for memory research. Journal of Verbal Learning and Verbal Behavior, 11(6), 671-684.
+
+Craik, F. I. M., & Tulving, E. (1975). Depth of processing and the retention of words in episodic memory. Journal of Experimental Psychology: General, 104(3), 268-294.
+
+Duckworth, A. L., Grant, H., Loew, B., Oettingen, G., & Gollwitzer, P. M. (2011). Self-regulation strategies improve self-discipline in adolescents: Benefits of mental contrasting and implementation intentions. Educational Psychology, 31(1), 17-26.
+
+Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology. Psychological Science in the Public Interest, 14(1), 4-58.
+
+Dweck, C. S. (2014). The power of believing that you can improve [Video]. TED Conferences.
+
+Gais, S., Lucas, B., & Born, J. (2006). Sleep after learning aids memory recall. Learning & Memory, 13(3), 259-262.
+
+Ghibellini, R., & Meier, B. (2025). Interruption, recall and resumption: A meta-analysis of the Zeigarnik and Ovsiankina effects. Humanities and Social Sciences Communications, 12, 962.
+
+Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493-503.
+
+Gollwitzer, P. M., & Brandstätter, V. (1997). Implementation intentions and effective goal pursuit. Journal of Personality and Social Psychology, 73(1), 186-199.
+
+Gollwitzer, P. M., & Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis of effects and processes. Advances in Experimental Social Psychology, 38, 69-119.
+
+Hayashi, M., Masuda, A., & Hori, T. (2003). The alerting effects of caffeine, bright light and face washing after a short daytime nap. Clinical Neurophysiology, 114(12), 2268-2278.
+
+Hayes, S., Hirsch, C., & Mathews, A. (2008). Restriction of working memory capacity during worry. Journal of Abnormal Psychology, 117(3), 712-717.
+
+Herman, C. P., & Mack, D. (1975). Restrained and unrestrained eating. Journal of Personality, 43(4), 647-660.
+
+Herman, C. P., & Polivy, J. (1984). A boundary model for the regulation of eating. In A. J. Stunkard & E. Stellar (Eds.), Eating and its disorders (pp. 141-156). Raven Press.
+
+Husmann, P. R., & O'Loughlin, V. D. (2019). Another nail in the coffin for learning styles? Disparities among undergraduate anatomy students' study strategies, class performance, and reported VARK learning styles. Anatomical Sciences Education, 12(1), 6-19.
+
+Jamieson, J. P., Mendes, W. B., Blackstock, E., & Schmader, T. (2010). Turning the knots in your stomach into bows: Reappraising arousal improves performance on the GRE. Journal of Experimental Social Psychology, 46(1), 208-212.
+
+Kahneman, D., & Tversky, A. (1979). Intuitive prediction: Biases and corrective procedures. TIMS Studies in Management Science, 12, 313-327.
+
+Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). The expertise reversal effect. Educational Psychologist, 38(1), 23-31.
+
+Kalyuga, S., Chandler, P., Tuovinen, J., & Sweller, J. (2001). When problem solving is superior to studying worked examples. Journal of Educational Psychology, 93(3), 579-588.
+
+Kaneda, T., & Haub, C. (2022). How many people have ever lived on Earth? Population Reference Bureau.
+
+Kim, J. J., Parker, S. L., Doty, J. R., Cunnington, R., Gilbert, P., & Kirby, J. N. (2020). Neurophysiological and behavioural markers of compassion. Scientific Reports, 10, 6789.
+
+Klein, R. A., Ratliff, K. A., Vianello, M., Adams, R. B., Jr., Bahník, Š., Bernstein, M. J., ... & Nosek, B. A. (2014). Investigating variation in replicability: A "Many Labs" replication project. Social Psychology, 45(3), 142-152.
+
+Kruger, J., & Dunning, D. (1999). Unskilled and unaware of it: How difficulties in recognizing one's own incompetence lead to inflated self-assessments. Journal of Personality and Social Psychology, 77(6), 1121-1134.
+
+Latham, G. P., & Baldes, J. J. (1975). The "practical significance" of Locke's theory of goal setting. Journal of Applied Psychology, 60(1), 122-124.
+
+Lee, K. E., Williams, K. J. H., Sargent, L. D., Williams, N. S. G., & Johnson, K. A. (2015). 40-second green roof views sustain attention: The role of micro-breaks in attention restoration. Journal of Environmental Psychology, 42, 182-189.
+
+MacLeod, C. M., Gopie, N., Hourihan, K. L., Neary, K. R., & Ozubko, J. D. (2010). The production effect: Delineation of a phenomenon. Journal of Experimental Psychology: Learning, Memory, and Cognition, 36(3), 671-685.
+
+Mark, G., Gonzalez, V. M., & Harris, J. (2005). No task left behind? Examining the nature of fragmented work. Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '05), 321-330.
+
+Masicampo, E. J., & Baumeister, R. F. (2011). Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals. Journal of Personality and Social Psychology, 101(4), 667-683.
+
+Mischel, W., & Ebbesen, E. B. (1970). Attention in delay of gratification. Journal of Personality and Social Psychology, 16(2), 329-337.
+
+Monk, T. H. (2005). The post-lunch dip in performance. Clinics in Sports Medicine, 24(2), e15-e23.
+
+Nestojko, J. F., Bui, D. C., Kornell, N., & Bjork, E. L. (2014). Expecting to teach enhances learning and organization of knowledge in free recall of text passages. Memory & Cognition, 42(7), 1038-1048.
+
+Ovsiankina, M. (1928). Die Wiederaufnahme unterbrochener Handlungen. Psychologische Forschung, 11, 302-379.
+
+Perfect, T. J., Wagstaff, G. F., Moore, D., Andrews, B., Cleveland, V., Newcombe, S., Brisbane, K.-A., & Brown, L. (2008). How can we help witnesses to remember more? It's an (eyes) open and shut case. Law and Human Behavior, 32(4), 314-324.
+
+Peterson, S. E. (1992). The cognitive functions of underlining as a study technique. Reading Research and Instruction, 31(2), 49-56.
+
+Pham, L. B., & Taylor, S. E. (1999). From thought to action: Effects of process- versus outcome-based mental simulations on performance. Personality and Social Psychology Bulletin, 25(2), 250-260.
+
+Potts, R., & Shanks, D. R. (2014). The benefit of generating errors during learning. Journal of Experimental Psychology: General, 143(2), 644-667.
+
+Raichle, M. E., & Gusnard, D. A. (2002). Appraising the brain's energy budget. Proceedings of the National Academy of Sciences, 99(16), 10237-10239.
+
+Rawson, K. A., & Kintsch, W. (2005). Rereading effects depend on time of test. Journal of Educational Psychology, 97(1), 70-80.
+
+Richland, L. E., Kornell, N., & Kao, L. S. (2009). The pretesting effect: Do unsuccessful retrieval attempts enhance learning? Journal of Experimental Psychology: Applied, 15(3), 243-257.
+
+Roediger, H. L., III, & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249-255.
+
+Roenneberg, T., Kuehnle, T., Pramstaller, P. P., Ricken, J., Havel, M., Guth, A., & Merrow, M. (2004). A marker for the end of adolescence. Current Biology, 14(24), R1038-R1039.
+
+Rohrer, D., Dedrick, R. F., & Burgess, K. (2014). The benefit of interleaved mathematics practice is not limited to superficially similar kinds of problems. Psychonomic Bulletin & Review, 21(5), 1323-1330.
+
+Rohrer, D., & Taylor, K. (2007). The shuffling of mathematics problems improves learning. Instructional Science, 35(6), 481-498.
+
+Rosenbaum, D. A., Gong, L., & Potts, C. A. (2014). Pre-crastination: Hastening subgoal completion at the expense of extra physical effort. Psychological Science, 25(7), 1487-1496.
+
+Rothkopf, E. Z. (1968). Textual constraint as function of repeated inspection. Journal of Educational Psychology, 59(1), 20-25.
+
+Schmeck, A., Mayer, R. E., Opfermann, M., Pfeiffer, V., & Leutner, D. (2014). Drawing pictures during learning from scientific text: Testing the generative drawing effect and the prognostic drawing effect. Contemporary Educational Psychology, 39(4), 275-286.
+
+Souza, A. S., & Barbosa, L. C. L. (2023). Should we turn off the music? Music with lyrics interferes with cognitive tasks. Journal of Cognition, 6(1), 24.
+
+Tarmizi, R. A., & Sweller, J. (1988). Guidance during mathematical problem solving. Journal of Educational Psychology, 80(4), 424-436.
+
+Ward, A. F., Duke, K., Gneezy, A., & Bos, M. W. (2017). Brain drain: The mere presence of one's own smartphone reduces available cognitive capacity. Journal of the Association for Consumer Research, 2(2), 140-154.
+
+Wegner, D. M., Schneider, D. J., Carter, S. R., & White, T. L. (1987). Paradoxical effects of thought suppression. Journal of Personality and Social Psychology, 53(1), 5-13.
+
+Yeager, D. S., Hanselman, P., Walton, G. M., Murray, J. S., Crosnoe, R., Muller, C., ... & Dweck, C. S. (2019). A national experiment reveals where a growth mindset improves achievement. Nature, 573(7774), 364-369.
+
+Zeigarnik, B. (1927). Das Behalten erledigter und unerledigter Handlungen. Psychologische Forschung, 9, 1-85.
+
+Zhu, M., Yang, Y., & Hsee, C. K. (2018). The mere urgency effect. Journal of Consumer Research, 45(3), 673-690.
+
+
+━━━━━━━━━━━━━━━━━━━━
+■ 本・統計（本文 01〜45番）
+━━━━━━━━━━━━━━━━━━━━
+
+『AI vs. 教科書が読めない子どもたち』新井紀子／東洋経済新報社
+『記憶について　実験心理学への貢献』ヘルマン・エビングハウス／誠信書房
+『どんな仕事も「25分＋5分」で結果が出る　ポモドーロ・テクニック入門』フランチェスコ・シリロ／CCCメディアハウス
+『成功するにはポジティブ思考を捨てなさい　願望を実行計画に変えるWOOPの法則』ガブリエル・エッティンゲン／講談社
+『マインドセット　「やればできる！」の研究』キャロル・S・ドゥエック／草思社
+「作物統計調査　令和7年産りんごの結果樹面積、収穫量及び出荷量」農林水産省
+
+
+━━━━━━━━━━━━━━━━━━━━
+■ コラム・おわりにで使っているもの（入れる場合に足す）
+━━━━━━━━━━━━━━━━━━━━
+
+Berglas, S., & Jones, E. E. (1978). Drug choice as a self-handicapping strategy in response to noncontingent success. Journal of Personality and Social Psychology, 36(4), 405-417.
+
+Gilovich, T., & Medvec, V. H. (1994). The temporal pattern to the experience of regret. Journal of Personality and Social Psychology, 67(3), 357-365.
+
+Gilovich, T., Medvec, V. H., & Savitsky, K. (2000). The spotlight effect in social judgment: An egocentric bias in estimates of the salience of one's own actions and appearance. Journal of Personality and Social Psychology, 78(2), 211-222.
+
+『アンパンマンと日本人』柳瀬博一／新潮社
+
+
+━━━━━━━━━━━━━━━━━━━━
+■ 引用した言葉の出どころ（載せる場合に足す）
+━━━━━━━━━━━━━━━━━━━━
+
+『常静子剣談』松浦静山（『新編武術叢書』人物往来社 に収録）
+『二宮翁夜話』福住正兄 筆記、佐々井信太郎 校訂／岩波書店
+アイザック・ニュートンからロバート・フックへの手紙（1675/6年2月5日）

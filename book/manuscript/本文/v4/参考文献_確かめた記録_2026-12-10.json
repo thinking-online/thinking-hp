@@ -1,0 +1,1830 @@
+[
+ {
+  "id": "A1",
+  "番号": "01",
+  "本文の内容": "高校生と大学生155人に同じ文章を何度も読ませ、穴埋め問題。1回より2回が高く、2回と4回はほとんど変わらなかった",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Rothkopf, E. Z.",
+    "year": "1968",
+    "title": "Textual constraint as function of repeated inspection",
+    "container": "Journal of Educational Psychology",
+    "volume_issue": "59（号数は未確認）",
+    "pages": "20-25",
+    "doi": "10.1037/h0025378",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "要旨で確認：大学生と高校生あわせて155人。2種類の文章のどちらかを0回・1回・2回・4回読む。学習はクローズ法（穴埋め）で測定。正答の割合は読む回数とともに上がるが、伸びはだんだん小さくなる（negatively accelerated）。Dunlosky et al. (2013) の rereading の節もこの研究を引いている：1,500語（革づくり）か750語（オーストラリア史）の文章、自分のペースで続けて読む、10分後に内容語の10%を抜いた穴埋めテスト、回数が増えるほど成績が上がった。同レビューは複数の研究をまとめて『読み返しの効果の大部分は2回目で得られる』と書いている。別の論文（Barnett & Seefeldt, 1989）も『2回読むと1回より穴埋めの点が有意に高い』とこの研究を紹介。題は一部の文献リストで『as a function of』と表記されている。",
+  "本文との違い": "『2回と4回はほとんど変わらなかった』は確認できなかった。確認できたのは『回数とともに上がるが伸びは小さくなる』という書き方まで。2回と4回の実際の数値は未確認（原論文の図を見る必要あり）。号数（1）も未確認。",
+  "出どころ": [
+   "https://www.bohrium.com/paper-details/textual-constraint-as-function-of-repeated-inspection/812082075594129408-11152",
+   "https://www.researchgate.net/publication/232427050_Textual_constraint_as_a_function_of_repeated_inspection",
+   "https://informahealthcare.com/doi/ref/10.1080/00224545.1971.9922497",
+   "https://journals.sagepub.com/doi/10.1080/10862968909547684",
+   "https://www.whz.de/fileadmin/lehre/hochschuldidaktik/docs/dunloskiimprovingstudentlearning.pdf"
+  ]
+ },
+ {
+  "id": "A2",
+  "番号": "01",
+  "本文の内容": "歴史の教科書。下線を引きながら読むグループと引かないグループ。1週間後のテスト。1か所で答えられる問題は差なし、何か所かを繋げる問題は下線の人が低い",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Peterson, S. E.",
+    "year": "1992",
+    "title": "The cognitive functions of underlining as a study technique",
+    "container": "Reading Research and Instruction",
+    "volume_issue": "31（号数は未確認）",
+    "pages": "49-56",
+    "doi": "10.1080/19388079209558078",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "ERIC（EJ441049）と文献リストで書誌を確認。著者は Sarah E. Peterson。内容は Dunlosky et al. (2013) の highlighting の節の説明で確認：教育学専攻の大学生が歴史の教科書の1章（約1万語）を読む。3群（下線を引いて自分の下線つき本文で復習／下線を引いて下線なしの本文で復習／下線なしで読むだけ）。学習は90分。1週間後に15分の復習をしてからテスト。テストは多肢選択40問（事実20問・推論20問）。事実の問題は3群でほぼ同じ。推論の問題は『下線を引き、その下線つき本文で復習した群』が不利だった。ERICの要旨：下線は符号化にも復習にも役立たず、推論的な想起にはかえって逆効果かもしれない。",
+  "本文との違い": "群は2つではなく3つ。推論の問題で低かったのは『下線を引いて、下線つきの本文で復習した群』（下線を引いた人すべてではない）。『1週間後のテスト』は、正確には1週間後に15分復習してからのテスト。参加者は大学生。二次情報のひとつに直後テストと遅延テストの両方があったような記述があり、原論文では未確認。号数（2）も未確認。",
+  "出どころ": [
+   "https://eric.ed.gov/?id=EJ441049",
+   "https://www.bohrium.com/paper-details/the-cognitive-functions-of-underlining-as-a-study-technique/811807626416357377-25405",
+   "https://journals.sagepub.com/stoken/rbtfl/Z10jaVH/60XQM/full",
+   "https://www.whz.de/fileadmin/lehre/hochschuldidaktik/docs/dunloskiimprovingstudentlearning.pdf"
+  ]
+ },
+ {
+  "id": "A3",
+  "番号": "01",
+  "本文の内容": "読み返す・線を引く・まとめるは、科学的には効果が低いとされている",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T.",
+    "year": "2013",
+    "title": "Improving students' learning with effective learning techniques: Promising directions from cognitive and educational psychology",
+    "container": "Psychological Science in the Public Interest",
+    "volume_issue": "14(1)",
+    "pages": "4-58",
+    "doi": "10.1177/1529100612453266",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "10の学習法を評価したレビュー。有用性が『低い（low utility）』とされたのは5つ：要約（summarization）、ハイライト・下線（highlighting）、キーワード記憶術、文章のイメージ化、読み返し（rereading）。『高い』は練習テストと分散学習の2つ。要約は、やり方が広すぎて比べにくいことも低評価の理由とされている。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://scholars.duke.edu/publication/954654",
+   "https://www.kent.edu/psychology/all-study-strategies-not-created-equal-according-kent-state-researchers",
+   "https://journals.sagepub.com/stoken/rbtfl/Z10jaVH/60XQM/full"
+  ]
+ },
+ {
+  "id": "A4",
+  "番号": "02",
+  "本文の内容": "ワシントン大学の実験。4回読むグループと、1回読んで3回思い出して書くグループ。直後は読むほうが高く、1週間後は逆",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Roediger, H. L., III, & Karpicke, J. D.",
+    "year": "2006",
+    "title": "Test-enhanced learning: Taking memory tests improves long-term retention",
+    "container": "Psychological Science",
+    "volume_issue": "17(3)",
+    "pages": "249-255",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "所属はセントルイスのワシントン大学（Washington University in St. Louis）。PubMed ID 16507066。実験2は3条件：SSSS（5分の学習を4回）、SSST（学習3回＋想起テスト1回）、STTT（学習1回＋想起テスト3回）。最終テストは5分後または1週間後（3×2の計画）。成績は思い出せたアイデア単位の割合。5分後：SSSS 83%、SSST 78%、STTT 71%。1週間後：SSSS 40%、SSST 56%、STTT 61%（数値は原論文の抜粋と二次情報から。実験2の人数は未確認）。DOIは検索結果では未確認。",
+  "本文との違い": "主張と合う。ただし実際は3条件で、本が書いていない『3回読んで1回思い出す』群（SSST）もある。日本語の『ワシントン大学』はシアトルの University of Washington と紛らわしいので、セントルイスの大学であることを書くとよい。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/16507066/",
+   "https://learninglab.psych.purdue.edu/downloads/2006/2006_Roediger_Karpicke_PsychSci.pdf",
+   "https://profiles.wustl.edu/en/publications/test-enhanced-learning-taking-memory-tests-improves-long-term-ret/",
+   "https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying-research-shows/"
+  ]
+ },
+ {
+  "id": "A5",
+  "番号": "03",
+  "本文の内容": "インディアナ大学。学生400人以上にタイプ診断。約3人に2人は診断のタイプに合った勉強をしていない。合った勉強をしても成績は変わらない。研究者は『タイプに合わせて学ぶという考えをすすめるべきではない』とまとめた",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Husmann, P. R., & O'Loughlin, V. D.",
+    "year": "2019",
+    "title": "Another nail in the coffin for learning styles? Disparities among undergraduate anatomy students' study strategies, class performance, and reported VARK learning styles",
+    "container": "Anatomical Sciences Education",
+    "volume_issue": "12(1)",
+    "pages": "6-19",
+    "doi": "10.1002/ase.1777",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（ID 29533532）で書誌を確認。電子版の公開は2018年3月13日、掲載号は2019年1月。著者は Polly Husmann と Valerie Dean O'Loughlin（インディアナ大学）。2015年と2016年の秋学期に解剖学を受けた学部生426人が、勉強法の調査とVARK（学習スタイル診断）に答えた。大半の学生は診断のタイプに合った勉強法を使っていなかった（英国心理学会の紹介記事では67%）。タイプに合った勉強をしているかどうかと成績は関係がなく、成績はどのVARKタイプとも相関しなかった。報道が引く著者の結論：教える側も学ぶ側も、勉強や指導のために学習スタイルをすすめるべきではない。要旨の結び：学習スタイルの通念は教育者も学生も退けるべきだ。Husmann のミドルイニシャル（R.）は検索結果では未表示。",
+  "本文との違い": "主張と合う。細かい点：これは実験ではなく調査（相関）研究で、対象は解剖学の授業を受けた学部生。『67%』は紹介記事の数字で、原論文の本文では未確認。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/29533532/",
+   "https://bps.org.uk/research-digest/another-nail-coffin-learning-styles",
+   "https://phys.org/news/2018-04-students-benefit-learningstyle.pdf"
+  ]
+ },
+ {
+  "id": "A6",
+  "番号": "03",
+  "本文の内容": "脳は体重の約2%で、体が使うエネルギーの約2割を使う",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Raichle, M. E., & Gusnard, D. A.",
+    "year": "2002",
+    "title": "Appraising the brain's energy budget",
+    "container": "Proceedings of the National Academy of Sciences of the United States of America",
+    "volume_issue": "99(16)",
+    "pages": "10237-10239",
+    "doi": "10.1073/pnas.172399499",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Attwell, D., & Laughlin, S. B.",
+    "year": "2001",
+    "title": "An energy budget for signaling in the grey matter of the brain",
+    "container": "Journal of Cerebral Blood Flow and Metabolism",
+    "volume_issue": "21(10)",
+    "pages": "1133-1145",
+    "doi": "10.1097/00004647-200110000-00001",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Raichle & Gusnard (2002) の冒頭に『平均的な成人では脳は体重の約2%。それでも体が使う酸素、つまりカロリーの約20%を占める』と書いてある（検索結果の本文抜粋で確認）。これは解説記事（コメンタリー）で、数字を測った原研究ではない。Raichle の後の総説はこの数字を Clarke & Sokoloff (1999) から引いている。別候補の Attwell & Laughlin (2001) にも『ヒトの脳は体重の2%だが、安静時の代謝の20%を占める』とある（データベース BioNumbers の引用で確認）。PubMed ID 11598490。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC124895",
+   "https://profiles.wustl.edu/en/publications/appraising-the-brains-energy-budget/",
+   "https://pubmed.ncbi.nlm.nih.gov/11598490/",
+   "https://bionumbers.hms.harvard.edu/bionumber.aspx?id=108620",
+   "https://bionumbers.hms.harvard.edu/bionumber.aspx?id=108621"
+  ]
+ },
+ {
+  "id": "A7",
+  "番号": "05",
+  "本文の内容": "アメリカの大学。大学生400人以上。文章を1回だけ／2回続けて／1週間あけてもう1回。直後のテストは続けて2回だけが高く、2日後のテストは間をあけた群だけが高い",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Rawson, K. A., & Kintsch, W.",
+    "year": "2005",
+    "title": "Rereading effects depend on time of test",
+    "container": "Journal of Educational Psychology",
+    "volume_issue": "97(1)",
+    "pages": "70-80",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "所属はコロラド大学ボルダー校（University of Colorado at Boulder）心理学部。要旨：2つの実験で大学生423人が文章を1回／続けて2回／1週間あけて2回読み、直後または2日後にテストを受けた。実験1の文章は炭素隔離についての説明文（1,730語）。結果（二次情報）：直後のテストは『続けて2回』が『1回』より高く、『間をあけて2回』は『1回』と有意差なし。2日後のテストは『間をあけて2回』が『1回』より高く、『続けて2回』は『1回』と差がなくなった。DOIは検索結果では未確認。",
+  "本文との違い": "主張と合う。423人は2つの実験の合計。",
+  "出どころ": [
+   "https://www.ovid.com/journals/jedup/pdf/00004760-200502000-00007~rereading-effects-depend-on-time-of-test",
+   "https://www.researchgate.net/publication/232549353_Rereading_Effects_Depend_on_Time_of_Test",
+   "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2018.02517/pdf"
+  ]
+ },
+ {
+  "id": "A8",
+  "番号": "05",
+  "本文の内容": "間をあけたほうが長く残ること（分散効果）は、記憶の研究で100年以上前から何度も確かめられている",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D.",
+    "year": "2006",
+    "title": "Distributed practice in verbal recall tasks: A review and quantitative synthesis",
+    "container": "Psychological Bulletin",
+    "volume_issue": "132(3)",
+    "pages": "354-380",
+    "doi": "10.1037/0033-2909.132.3.354",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Ebbinghaus, H.",
+    "year": "1885",
+    "title": "Über das Gedächtnis: Untersuchungen zur experimentellen Psychologie",
+    "container": "Leipzig: Duncker & Humblot",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": "『記憶について：実験心理学への貢献』ヘルマン・エビングハウス著、宇津木保訳、望月衛閲、誠信書房、1978年"
+   }
+  ],
+  "確かめた事実": "Cepeda et al. (2006)：PubMed（ID 16719566）で巻号・ページ・DOIを確認。184本の論文にある317の実験、839の比較をまとめたレビュー。著者の姓と順序は確認。イニシャルは候補の表記のまま（検索結果では未表示）。Ebbinghaus (1885)：ライプツィヒ、Duncker & Humblot 刊、169ページ＋前付け。英訳は1913年、Teachers College, Columbia University 刊。邦訳はCiNiiと複数の大学図書館の目録で確認：1978年6月刊、ix, 144ページ、22cm。目録の原題は英訳版の題（Memory: a contribution to experimental psychology）になっている。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/16719566/",
+   "https://www.deutsche-digitale-bibliothek.de/item/SVP7THL4MKFTWMNEQVMLQGEBWVC5V5JC",
+   "https://www.yorku.ca/pclassic/Ebbinghaus/wozniak.htm",
+   "https://ci.nii.ac.jp/ncid/BN00363779"
+  ]
+ },
+ {
+  "id": "A9",
+  "番号": "07",
+  "本文の内容": "同じ文章を、『あとでテストをします』と言われた群と『あとで人に教えます』と言われた群で読む。実際には教えない。教えるつもりの群のほうがよく覚えていた",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Nestojko, J. F., Bui, D. C., Kornell, N., & Bjork, E. L.",
+    "year": "2014",
+    "title": "Expecting to teach enhances learning and organization of knowledge in free recall of text passages",
+    "container": "Memory & Cognition",
+    "volume_issue": "42(7)",
+    "pages": "1038-1048",
+    "doi": "10.3758/s13421-014-0416-z",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "2つの実験。参加者は文章を『あとでテストを受ける』つもりか『ほかの学生に教える』つもりで学ぶ。実際には全員がテストを受け、だれも教えなかった。教えるつもりの群は、自由再生がより完全でよく整理されており、質問への正答も全体として多かった。差は要点についての質問でとくに大きい。著者の姓と順序は確認。イニシャルは候補の表記のまま（検索結果では未表示）。実験をした大学は未確認（セントルイスのワシントン大学が発表を出している）。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://link.springer.com/article/10.3758%2Fs13421-014-0416-z",
+   "https://profiles.wustl.edu/en/publications/expecting-to-teach-enhances-learning-and-organization-of-knowledg/",
+   "https://source.washu.edu/2014/07/expecting-to-teach-enhances-learning-recall/"
+  ]
+ },
+ {
+  "id": "A10",
+  "番号": "07・13",
+  "本文の内容": "カナダのウォータールー大学。単語のリストを半分は声に出して、半分は黙って読む。声に出した単語のほうがよく覚えていた（プロダクション効果）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "MacLeod, C. M., Gopie, N., Hourihan, K. L., Neary, K. R., & Ozubko, J. D.",
+    "year": "2010",
+    "title": "The production effect: Delineation of a phenomenon",
+    "container": "Journal of Experimental Psychology: Learning, Memory, and Cognition",
+    "volume_issue": "36(3)",
+    "pages": "671-685",
+    "doi": "10.1037/a0018785",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（ID 20438265）で書誌を確認。著者5人は全員ウォータールー大学（カナダ）。8つの再認実験。声に出して読んだ単語は黙読した単語より再認がよい。効果が出たのは、同じ人が1つのリストの中で音読と黙読をまぜて行う計画（参加者内・混合リスト）のときだけ。声を出さず口だけ動かしても、発音できる無意味語でも効果があった。この論文が『プロダクション効果』と名づけた。",
+  "本文との違い": "主張と合う。細かい点：テストは再認（見た単語かどうかの判断）。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/20438265/",
+   "https://uwaterloo.ca/memory-attention-cognition-lab/sites/default/files/uploads/files/jep10.pdf"
+  ]
+ },
+ {
+  "id": "A11",
+  "番号": "08",
+  "本文の内容": "ニューヨーク州立大学。何の話かわかりにくい文章を聞く。先に何の話かを知らされた群はよくわかり、よく思い出せた。聞いたあとで知らされた群は低いまま",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Bransford, J. D., & Johnson, M. K.",
+    "year": "1972",
+    "title": "Contextual prerequisites for understanding: Some investigations of comprehension and recall",
+    "container": "Journal of Verbal Learning and Verbal Behavior",
+    "volume_issue": "11(6)",
+    "pages": "717-726",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "所属はニューヨーク州立大学ストーニーブルック校（論文1ページ目の表記で確認）。4つの研究。文章を聞く前に関係する情報（題や絵）を与えられた群は、わかりやすさの評定も再生も高い。同じ情報を聞いたあとで与えられた群は低いまま。使われた文章は『洗濯』の文章（題を前に／後に）と『風船』の文章（絵つき／なし）。DOIは検索結果では未確認。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://www.scilit.net/publications/040ac601d25073bdd60cbd5b850f2931",
+   "https://paperguide.ai/papers/06070657-76e0-4355-b53c-5dfe9979bf2f/",
+   "https://scienceblogs.com/mixingmemory/2007/11/30/my-favorite-experiments-bransf"
+  ]
+ },
+ {
+  "id": "A12",
+  "番号": "09",
+  "本文の内容": "25分やって5分休むやり方（ポモドーロ・テクニック）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Cirillo, F.",
+    "year": "2018",
+    "title": "The Pomodoro Technique: The Acclaimed Time-Management System That Has Transformed How We Work",
+    "container": "New York: Currency",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": "『どんな仕事も「25分+5分」で結果が出る ポモドーロ・テクニック入門』フランチェスコ・シリロ著、斉藤裕一訳、CCCメディアハウス、2019年"
+   }
+  ],
+  "確かめた事実": "原著：Currency（Crown Publishing Group／Penguin Random House の一部門）、2018年8月14日刊、160ページ、ISBN 9781524760700。図書館の目録によると、もとは2006年に別の形で自費出版された（The Pomodoro Technique: Do More and Have Fun with Time Management）。英国版は副題が違う（The Life-Changing Time-Management System、Virgin Books、ロンドン、2018年）。邦訳：CiNiiで2019年3月刊、原題 The Pomodoro technique。楽天ブックスで発売日2019年3月23日ごろ、196ページ、ISBN 9784484191041。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://www.penguinrandomhouse.com/books/555557/the-pomodoro-technique-by-francesco-cirillo/9781524760700/",
+   "https://search.worldcat.org/de/title/967369622",
+   "https://ci.nii.ac.jp/ncid/BB28738079",
+   "https://books.rakuten.co.jp/rb/15822035/"
+  ]
+ },
+ {
+  "id": "A13",
+  "番号": "09",
+  "本文の内容": "途中で止まったことが気になる（ツァイガルニク効果）。途中で止めた作業を続けたくなることは多くの実験で確かめられている",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Zeigarnik, B.",
+    "year": "1927",
+    "title": "Das Behalten erledigter und unerledigter Handlungen",
+    "container": "Psychologische Forschung",
+    "volume_issue": "9（図書館の記録では1/2号）",
+    "pages": "1-85",
+    "doi": "未確認",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Ovsiankina, M.",
+    "year": "1928",
+    "title": "Die Wiederaufnahme unterbrochener Handlungen",
+    "container": "Psychologische Forschung",
+    "volume_issue": "11（号数は未確認）",
+    "pages": "302-379",
+    "doi": "10.1007/BF00410261",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Ghibellini, R., & Meier, B.",
+    "year": "2025",
+    "title": "Interruption, recall and resumption: a meta-analysis of the Zeigarnik and Ovsiankina effects",
+    "container": "Humanities and Social Sciences Communications",
+    "volume_issue": "12(1)",
+    "pages": "論文番号 962",
+    "doi": "10.1057/s41599-025-05000-w",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Zeigarnik (1927)：Kurt Lewin 編のシリーズ『Untersuchungen zur Handlungs- und Affektpsychologie』の第III論文。図書館の記録では第9巻1/2号。論文のまとめ：終わっていない作業は終わった作業の平均でほぼ2倍よく覚えられていた。題は一部の記録や英訳の見出しで『Über das Behalten von erledigten und unerledigten Handlungen』となっている。原誌の扉は『Das Behalten …』。DOIは未確認。Ovsiankina (1928)：同じシリーズの第VI論文。Springer の記録でDOIを確認。中断された作業は高い割合で再開された（二次情報）。Ghibellini & Meier (2025)：ベルン大学心理学研究所。結論は候補のとおり：終わっていない作業のほうがよく覚えられるという記憶の優位（ツァイガルニク効果）は見られず、中断した作業を再開する一般的な傾向（オヴシアンキナ効果）は見られた。著者の言い方：オヴシアンキナ効果は一般的な傾向だが、ツァイガルニク効果には普遍的な妥当性がない。",
+  "本文との違い": "『途中で止めた作業を続けたくなる』ことは、厳密にはツァイガルニク効果ではなくオヴシアンキナ効果と呼ばれる。ツァイガルニク効果（終わっていない作業のほうをよく覚えている）は2025年のメタ分析で確かめられなかった。本の書き方がこの2つを分けているか確認するとよい。",
+  "出どころ": [
+   "https://www.interruptions.net/literature/Zeigarnik-PsychologischeForschung27.pdf",
+   "https://www.oeagp.at/wp-content/uploads/Lindorfer2012ZeigarniksPionierstudie.pdf",
+   "https://www.oeagp.at/wp-content/uploads/Lindorfer2012OvsiankinasPionierstudie.pdf",
+   "https://en.wikipedia.org/wiki/Ovsiankina_effect",
+   "https://ideas.repec.org/a/pal/palcom/v12y2025i1d10.1057_s41599-025-05000-w.html",
+   "https://www.kog.psy.unibe.ch/e48276/e1785865/s41599-025-05000-w1_ger.pdf"
+  ]
+ },
+ {
+  "id": "A14",
+  "番号": "09",
+  "本文の内容": "緑のある景色を40秒見ただけで、そのあとの作業のミスが少なかった",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Lee, K. E., Williams, K. J. H., Sargent, L. D., Williams, N. S. G., & Johnson, K. A.",
+    "year": "2015",
+    "title": "40-second green roof views sustain attention: The role of micro-breaks in attention restoration",
+    "container": "Journal of Environmental Psychology",
+    "volume_issue": "42",
+    "pages": "182-189",
+    "doi": "10.1016/j.jenvp.2015.04.003",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "参加者150人。注意を保つ課題（画面に出る数字のうち3以外でキーを押す）をまず行い、40秒の小休憩で『花の咲く草地の屋上緑化』か『コンクリートむき出しの屋上』の景色を見て、もう一度同じ課題を行う。緑の屋上を見た群は、押し忘れのミス（omission errors）が少なく、反応のばらつきも小さかった。メルボルン大学の業績データベースに収録。著者の姓と順序は確認。イニシャルは候補の表記のまま（検索結果では未表示）。",
+  "本文との違い": "主張と合う。細かい点：少なかったのは押し忘れのミスで、比べた相手はコンクリートの屋上を見た群。",
+  "出どころ": [
+   "https://findanexpert.unimelb.edu.au/scholarlywork/977781-40-second-green-roof-views-sustain-attention--the-role-of-micro-breaks-in-attention-restoration",
+   "https://www.eurekalert.org/news-releases/761779",
+   "https://sciencedaily.com/releases/2015/05/150526093611.htm"
+  ]
+ },
+ {
+  "id": "A15",
+  "番号": "10",
+  "本文の内容": "全国の中学生と高校生が受けた読む力のテスト。アミラーゼの問題（新井紀子さんの本で紹介）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "新井紀子",
+    "year": "2018",
+    "title": "AI vs. 教科書が読めない子どもたち",
+    "container": "東洋経済新報社",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "国立国会図書館の書誌で確認：東洋経済新報社、2018年2月刊。東洋経済オンラインの記事が『前著「AI vs. 教科書が読めない子どもたち」に出てくる「アミラーゼ問題」』と書いており、この本に出ていることを確認。問題文：『アミラーゼという酵素はグルコースがつながってできたデンプンを分解するが、同じグルコースからできていても、形が違うセルロースは分解できない』。『セルロースは（　）と形が違う』の空欄を4つの選択肢から選ぶ。正解はデンプン。もとの文は東京書籍の高校教科書『新編 生物基礎』。テストはリーディングスキルテスト（RST）。2016年4月から2017年7月末までに全国で約2万5000人が受けた。本の中の掲載ページは未確認。正答率は資料によって数字が違い（16.3%、13%など）、本の記載は未確認。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://ndlsearch.ndl.go.jp/books/R100000002-I028777417",
+   "https://toyokeizai.net/articles/-/300847?page=3",
+   "https://toyokeizai.net/articles/-/256321?display=b",
+   "https://rst-web.s4e.jp/blogs/blog_entries/view/79/14becc1465ef44b8accb70991b0ae672?frame_id=3084"
+  ]
+ },
+ {
+  "id": "A16",
+  "番号": "10",
+  "本文の内容": "中学生が理科の文章を読む実験。図をかきながら読んだ群は読むだけの群よりテストの点が高く、図を正確にかけた人ほど点が高い",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Schmeck, A., Mayer, R. E., Opfermann, M., Pfeiffer, V., & Leutner, D.",
+    "year": "2014",
+    "title": "Drawing pictures during learning from scientific text: Testing the generative drawing effect and the prognostic drawing effect",
+    "container": "Contemporary Educational Psychology",
+    "volume_issue": "39（号数は未確認）",
+    "pages": "275-286",
+    "doi": "10.1016/j.cedpsych.2014.07.003",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "8年生が対象の2つの実験（実験1は48人、実験2は164人）。インフルエンザのしくみを説明する理科の文章を読み、理解テスト（多肢選択）と作図テストを受ける。実験1：読みながら絵をかいた群は、読むだけの群より理解テスト（d = 0.85）も作図テスト（d = 1.15）も高い。実験2：自分で絵をかいた群は統制群より理解テスト（d = 0.52）、作図テスト（d = 1.89）とも高い。著者が用意した絵を与えられた群（絵だけ／絵＋自分でかく）にはこの差が出なかった。どちらの実験でも、読んでいる間にかいた絵の正確さは、あとの理解テスト・作図テストの点と相関した（およそ r = .47〜.62）。著者の姓と順序は確認。イニシャルは候補の表記のまま（検索結果では未表示）。",
+  "本文との違い": "主張と合う。紹介記事のひとつは実験2を168人としているが、要旨は164人。号数（4）は未確認。",
+  "出どころ": [
+   "https://fis.leuphana.de/en/publications/drawing-pictures-during-learning-from-scientific-text-testing-the/",
+   "https://www.bps.org.uk/research-digest/want-learn-something-better-draw-it"
+  ]
+ },
+ {
+  "id": "A17",
+  "番号": "11",
+  "本文の内容": "トロント大学。単語ごとに質問を変える（大文字か／この文に入るか）。意味を考えた単語のほうがよく覚えていた。維持リハーサルと精緻化リハーサル",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Craik, F. I. M., & Tulving, E.",
+    "year": "1975",
+    "title": "Depth of processing and the retention of words in episodic memory",
+    "container": "Journal of Experimental Psychology: General",
+    "volume_issue": "104(3)",
+    "pages": "268-294",
+    "doi": "10.1037/0096-3445.104.3.268",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Craik, F. I. M., & Lockhart, R. S.",
+    "year": "1972",
+    "title": "Levels of processing: A framework for memory research",
+    "container": "Journal of Verbal Learning and Verbal Behavior",
+    "volume_issue": "11（号数は未確認）",
+    "pages": "671-684",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Craik & Tulving (1975)：APA PsycNet でDOIを、論文の紙面で巻号とページを確認。2人ともトロント大学。10の実験。単語についての質問に答えさせて処理の深さを変え、意味を考える深い処理をした単語ほどよく覚えていた。Craik & Lockhart (1972)：論文PDFの表記で第11巻、671-684ページを確認。号数とDOIは未確認。Lockhart のイニシャルは検索結果では未表示。",
+  "本文との違い": "質問の具体的な中身（大文字か／この文に入るか）は検索結果では確認できなかった。『維持リハーサル』『精緻化リハーサル』という用語がこの2本のどちらに出ているかも確認できなかった。",
+  "出どころ": [
+   "https://psycnet.apa.org/doiLanding?doi=10.1037%2F0096-3445.104.3.268",
+   "https://www.rotman-baycrest.on.ca/files/publicationmodule/@random45f5724eba2f8/JEP75.pdf",
+   "https://psych205.stanford.edu/papers/CraikLockhart72.pdf"
+  ]
+ },
+ {
+  "id": "A18",
+  "番号": "13",
+  "本文の内容": "イギリスの研究者。映像を見たあとで質問。目を閉じて答えた群は、正しく思い出せた数が多く、まちがいは増えなかった（アイクロージャー効果）",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Perfect, T. J., Wagstaff, G. F., Moore, D., Andrews, B., Cleveland, V., Newcombe, S., Brisbane, K.-A., & Brown, L.（2人目以降は検索結果で未確認。候補の表記のまま）",
+    "year": "2008",
+    "title": "How can we help witnesses to remember more? It's an (eyes) open and shut case",
+    "container": "Law and Human Behavior",
+    "volume_issue": "32(4)",
+    "pages": "314-324",
+    "doi": "10.1007/s10979-007-9109-5",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "題、雑誌、巻号、ページ、DOIは確認。5つの実験。思い出すときに目を閉じると、手がかり再生で正しい答えが増え、まちがった答えは増えなかった。材料（映像／実際のやりとり）、テストの形（手がかり再生／自由再生）、情報の種類（見たこと／聞いたこと）が変わっても同じ結果。同じ論文が2008年7月に The Jury Expert 誌にも再掲されている。",
+  "本文との違い": "主張と合う。ただし著者8人の全員の名前と順序は検索結果に表示されず、確認できなかった（著者欄は候補の表記のまま）。著者がイギリスの研究者であることも検索結果では確認できなかった。",
+  "出どころ": [
+   "https://www.altmetric.com/details/225042",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4064256",
+   "https://www.thejuryexpert.com/wp-content/uploads/PerfectTJEJuly2008.pdf"
+  ]
+ },
+ {
+  "id": "A19",
+  "番号": "14",
+  "本文の内容": "スタンフォード大学。外国語の単語を頭の中の絵と結びつけて覚えた群は、自由に覚えた群より覚えた数が多い",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Atkinson, R. C., & Raugh, M. R.",
+    "year": "1975",
+    "title": "An application of the mnemonic keyword method to the acquisition of a Russian vocabulary",
+    "container": "Journal of Experimental Psychology: Human Learning and Memory",
+    "volume_issue": "未確認（紙面の表記は Vol. 104, No. 2。候補の 1(2) は検索結果で確認できず）",
+    "pages": "126-133",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "著者は Richard C. Atkinson と Michael R. Raugh（スタンフォード大学）。論文のスキャンで題、雑誌名、年、ページを確認。キーワード法：外国語の単語を、音の似た英語の単語（キーワード）に結びつけ、そのキーワードと訳語を頭の中のイメージで結びつける。ロシア語の単語で、キーワード法の群と、やり方を指定しない統制群を比べた。いちばん重要なテストの正答率は、キーワード群72%、統制群46%。もとになった技術報告（Technical Report 237、1974年10月）でも同じ数字。DOIは未確認。",
+  "本文との違い": "主張と合う。細かい点：ただ絵と結びつけるのではなく、音の似た言葉を仲立ちにする方法（キーワード法）。巻号は要注意。1975年の紙面は Vol. 104, No. 2 と印刷されている。",
+  "出どころ": [
+   "https://escholarship.org/uc/item/5gb7g0zc",
+   "https://apps.dtic.mil/sti/pdfs/AD0787843.pdf"
+  ]
+ },
+ {
+  "id": "A20",
+  "番号": "15",
+  "本文の内容": "カリフォルニア大学アーバイン校。文章を読む前に先に問題を解いた群はほとんど答えられなかったが、あとのテストでは読む時間を長くもらった群より高い",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Richland, L. E., Kornell, N., & Kao, L. S.",
+    "year": "2009",
+    "title": "The pretesting effect: Do unsuccessful retrieval attempts enhance learning?",
+    "container": "Journal of Experimental Psychology: Applied",
+    "volume_issue": "15(3)",
+    "pages": "243-257",
+    "doi": "10.1037/a0016496",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（ID 19751074）で書誌を確認。Richland と Kao はカリフォルニア大学アーバイン校、Kornell はウィリアムズ大学。5つの実験。視覚（色覚異常）についての文章を読む。テスト条件は読む前に文章の中の内容について質問され、延長学習条件はその分長く読む時間をもらう。読んだあとのテストは、5つの実験すべてでテスト条件のほうが高かった。分析したのは事前テストで答えられなかった項目だけ。著者の姓と順序は確認。イニシャルは候補の表記のまま（検索結果では未表示）。",
+  "本文との違い": "主張と合う。細かい点：著者3人のうち Kornell は別の大学。事前テストの正答率の数字は未確認。後の論文によると、効果は事前に問われた内容に限られ、問われなかった内容では差がなかった。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/19751074/",
+   "https://learninglab.uchicago.edu/Pre-Testing_files/RichlandKornellKao.pdf"
+  ]
+ },
+ {
+  "id": "B1",
+  "番号": "17",
+  "本文の内容": "コーネル大学。テストの成績が低かった人ほど、自分の成績を実際より高く見積もっていた（ダニング＝クルーガー効果）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Kruger, J., & Dunning, D.",
+    "year": "1999",
+    "title": "Unskilled and unaware of it: How difficulties in recognizing one's own incompetence lead to inflated self-assessments",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "77(6)",
+    "pages": "1121-1134",
+    "doi": "10.1037//0022-3514.77.6.1121",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMedで書誌を確認（1999年12月、77巻6号、1121-34）。DOIはPubMedの表記（//は古い書き方で、10.1037/0022-3514.77.6.1121と同じもの）。著者2人の所属はコーネル大学（論文PDFの表記）。4つの研究で、ユーモア・文法・論理のテスト。下位4分の1の人は実際は12パーセンタイルなのに、自分を62パーセンタイルと見積もった。研究の1つはコーネル大学の学部生45人（二次資料）。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/10626367/",
+   "https://www.gwern.net/doc/psychology/1999-kruger.pdf"
+  ]
+ },
+ {
+  "id": "B2",
+  "番号": "18",
+  "本文の内容": "コロンビア大学。自信を持って答えて間違いだった時ほど、正しい答えを強く覚えていた",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Butterfield, B., & Metcalfe, J.",
+    "year": "2001",
+    "title": "Errors committed with high confidence are hypercorrected",
+    "container": "Journal of Experimental Psychology: Learning, Memory, and Cognition",
+    "volume_issue": "27(6)",
+    "pages": "1491-1494",
+    "doi": "10.1037//0278-7393.27.6.1491",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "書誌はPMC掲載論文の文献リストで確認（27(6):1491–1494、DOIも同リストの表記）。方法：一般知識の問題に答え、自信の度合いをつけ、正解を見てから再テスト。自信が高かった間違いのほうが、あとで正しく直る割合が高い。コロンビア大学：Wikipediaに「2001年にコロンビア大学のMetcalfeとButterfieldが名づけた」とあり、同じ著者の2006年の論文の所属もコロンビア大学心理学部。2001年論文そのものの所属欄と、参加者の人数・内訳は検索結果では見ていない（未確認）。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4084803",
+   "https://en.wikipedia.org/wiki/Hypercorrection_(psychology)",
+   "https://link.springer.com/article/10.1007/s11409-006-6894-z"
+  ]
+ },
+ {
+  "id": "B3",
+  "番号": "18",
+  "本文の内容": "りんごの収穫量が日本一は青森県で、日本全体の約6割。2番目は長野県。りんごはバラ科",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "農林水産省",
+    "year": "2026",
+    "title": "令和7年産りんごの結果樹面積、収穫量及び出荷量",
+    "container": "農林水産省「作物統計調査」（令和8年5月26日公表）",
+    "volume_issue": "未確認",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "いちばん新しいのは令和7年産（2025年産、令和8年5月26日公表）。統計の名前は農林水産省「作物統計調査」、公表資料の題は「令和7年産りんごの結果樹面積、収穫量及び出荷量」。全国：栽培面積3万3,700ha、結果樹面積3万2,500ha、収穫量57万7,400t（前年産より5%減）、出荷量52万9,700t。都道府県別の収穫量：青森県35万1,400t（61%）、長野県10万6,400t（18%）、岩手県3万800t（5%）、その他8万8,800t（15%）。参考・令和6年産（東北農政局の資料）：全国の収穫量60万9,200t、青森県37万500t（計算すると約61%）、長野県10万6,400t（約17.5%）。「青森県が約6割」「2位は長野県」は合っている。",
+  "本文との違い": "候補の「果樹生産出荷統計」という名前は検索結果では確かめられなかった（確認できたのは「作物統計調査」と公表資料の題。農水省のページのアドレスは作況調査（果樹）の区分）。「りんごはバラ科」は、公的機関の資料では確かめられなかった（個人運営のサイトに「バラ科リンゴ属の落葉高木」とあるのみ）。",
+  "出どころ": [
+   "https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kazyu/pdf/syukaku_ringo_25.pdf",
+   "https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kazyu/",
+   "https://www.maff.go.jp/tohoku/tiiki/aomori/attach/pdf/index-90.pdf"
+  ]
+ },
+ {
+  "id": "B4",
+  "番号": "20",
+  "本文の内容": "サウス・フロリダ大学。数学の4種類の問題。まとめて練習する群と混ぜて練習する群。練習中の正答率はまとめたほうが高く、あとのテストは混ぜたほうが大きく上",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Rohrer, D., & Taylor, K.",
+    "year": "2007",
+    "title": "The shuffling of mathematics problems improves learning",
+    "container": "Instructional Science",
+    "volume_issue": "35（号は未確認）",
+    "pages": "481-498",
+    "doi": "10.1007/s11251-007-9015-8",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Springerの表記は「Instr Sci 35, 481–498 (2007)」。号（候補では6）は検索結果に出なかった。南フロリダ大学の教員業績リポジトリに登録あり。実験2：大学生（1つの二次資料では18人）が、4種類の見慣れない立体（くさび形、回転楕円体、球状円すい、半円すい）の体積の求め方を学び、練習問題を種類ごとにまとめる群と混ぜる群に分けた。練習中の正答率はまとめた群89%、混ぜた群60%。1週間後のテストは混ぜた群63%、まとめた群20%（効果量d=1.34）。数字は複数の二次資料（解説記事、後年のレビュー）で一致。論文本文の表では確かめていない。",
+  "本文との違い": "本の内容と食いちがう点は見つからなかった。「数学の4種類の問題」は、正確には4種類の立体の体積を求める問題。",
+  "出どころ": [
+   "https://doi.org/10.1007/S11251-007-9015-8",
+   "https://digitalcommons.usf.edu/psy_facpub/1767/",
+   "https://buttondown.com/academicinfo/archive/infographic-of-interleaved-practice/",
+   "https://gwern.net/doc/psychology/spaced-repetition/2014-rohrer-2.pdf"
+  ]
+ },
+ {
+  "id": "B5",
+  "番号": "20",
+  "本文の内容": "中学生で確かめた実験。2週間後のテストで、混ぜて練習した内容は約7割、まとめて練習した内容は約4割",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Rohrer, D., Dedrick, R. F., & Burgess, K.",
+    "year": "2014",
+    "title": "The benefit of interleaved mathematics practice is not limited to superficially similar kinds of problems",
+    "container": "Psychonomic Bulletin & Review",
+    "volume_issue": "21(5)",
+    "pages": "1323-1330",
+    "doi": "10.3758/s13423-014-0588-3",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Springerの要旨で確認。7年生（日本の中学1年にあたる学年）140人の教室での実験。フロリダ州タンパの公立中学校、教師3人・8クラス（本文では175人中157人が参加、要旨では140人）。9週間、まとめる形か混ぜる形で練習し、2週間後に予告なしのテスト。混ぜた練習72%、まとめた練習38%（d=1.05）。米国教育省のWhat Works Clearinghouseの記録でも72%と38%。（著者のイニシャルは候補の表記のまま。検索結果で確かめたのは姓と順番）",
+  "本文との違い": "",
+  "出どころ": [
+   "https://link.springer.com/article/10.3758/s13423-014-0588-3",
+   "https://ies.ed.gov/ncee/WWC/Study/80702",
+   "https://www.gwern.net/doc/psychology/spaced-repetition/2014-rohrer.pdf"
+  ]
+ },
+ {
+  "id": "B6",
+  "番号": "21",
+  "本文の内容": "ロンドンの大学。知らない言葉の意味をまず自分で答えてみて、はずしてから正解を見た群のほうが、最初から正解を見た群より、あとのテストがよい",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Potts, R., & Shanks, D. R.",
+    "year": "2014",
+    "title": "The benefit of generating errors during learning",
+    "container": "Journal of Experimental Psychology: General",
+    "volume_issue": "143(2)",
+    "pages": "644-667",
+    "doi": "10.1037/a0033194",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "UCLのリポジトリで書誌とDOIを確認。著者は2人ともユニバーシティ・カレッジ・ロンドン（UCL）。4つの実験。なじみのない英単語の意味、または外国語の単語の訳を、(1)まず自分で答えてから正解を見る、(2)単語と正解を読むだけ、(3)選択肢から選んでから正解を見る、の3通りで学習。最後のテストでは(1)がほかの2つよりよかった。参加者は、この効果を実際より小さく見積もっていた。オンライン先行公開は2013年。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://discovery-pp.ucl.ac.uk/id/eprint/1399515",
+   "https://westminsterresearch.westminster.ac.uk/item/8y95x/the-benefit-of-generating-errors-during-learning"
+  ]
+ },
+ {
+  "id": "B7",
+  "番号": "21",
+  "本文の内容": "オーストラリアの大学。図形の問題を自力で解き続けた群より、解き方の見本を先に見た群のほうが成績がよい。ただし、できるようになった人では逆（自力で解いたほうが伸びる）",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Tarmizi, R. A., & Sweller, J.",
+    "year": "1988",
+    "title": "Guidance during mathematical problem solving",
+    "container": "Journal of Educational Psychology",
+    "volume_issue": "80(4)",
+    "pages": "424-436",
+    "doi": "10.1037/0022-0663.80.4.424",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Kalyuga, S., Chandler, P., Tuovinen, J., & Sweller, J.",
+    "year": "2001",
+    "title": "When problem solving is superior to studying worked examples",
+    "container": "Journal of Educational Psychology",
+    "volume_issue": "93(3)",
+    "pages": "579-588",
+    "doi": "10.1037/0022-0663.93.3.579",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J.",
+    "year": "2003",
+    "title": "The expertise reversal effect",
+    "container": "Educational Psychologist",
+    "volume_issue": "38(1)",
+    "pages": "23-31",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Sweller, J., & Cooper, G. A.",
+    "year": "1985",
+    "title": "The use of worked examples as a substitute for problem solving in learning algebra",
+    "container": "Cognition and Instruction",
+    "volume_issue": "2(1)",
+    "pages": "59-89",
+    "doi": "10.1207/s1532690xci0201_3",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "【図形の問題・見本のほうがよい】に合うのは Tarmizi & Sweller (1988)。幾何の実験5つ、オーストラリアの高校生127人（ERICの記録、1988年12月、80巻4号、424-36）。ニューサウスウェールズ大学（UNSW）教育学部の同じ題の博士論文がUNSWのリポジトリにある。結果：図と説明を別々に見比べる形の見本は、ふつうに問題を解くのと変わらないか、むしろ悪い。注意を分けなくてよい形にまとめた見本は、問題を解くよりよかった。【できるようになった人では逆】の出どころは Kalyuga et al. (2001)。機械系の職業訓練生が、リレー回路とそのプログラムを学ぶ訓練。初心者のうちは見本のほうがよく、経験を積むとその差が消え、問題を解くほうが有利になりうる（論文の題も「問題を解くほうがまさる時」）。Kalyuga et al. (2003) は、この現象に名前（expertise reversal effect）をつけて整理した総説。Sweller & Cooper (1985) は代数の実験（5つ）で、図形ではない。（著者のイニシャルは候補の表記のまま。検索結果で確かめたのは姓と順番） Kalyuga et al. (2003) のDOIは検索結果に出なかった（未確認）。Sweller & Cooper のDOIは文献サイトの表記。",
+  "本文との違い": "1つの実験ではなく、2つの別の研究をつないだ話になっている。図形の実験（1988）では、見本がいつもよかったわけではなく、見やすくまとめた形の見本のときだけ。「できるようになった人では逆」の実験（2001）は図形ではなく電気回路で、相手は職業訓練生。Sweller & Cooper (1985) は代数なので、この項目には合わない。",
+  "出どころ": [
+   "https://eric.ed.gov/?id=EJ389952",
+   "https://www.bohrium.com/paper-details/guidance-during-mathematical-problem-solving/812138457076858880-11152",
+   "https://unsworks.unsw.edu.au/entities/publication/0a163fec-b40a-48c5-ad9e-09df3df0d5de/full",
+   "https://ro.uow.edu.au/edupapers/139/",
+   "https://www.bohrium.com/paper-details/when-problem-solving-is-superior-to-studying-worked-examples/812134562300690433-11152",
+   "https://ro.uow.edu.au/edupapers/136",
+   "https://www.bohrium.com/paper-details/the-use-of-worked-examples-as-a-substitute-for-problem-solving-in-learning-algebra/812117060610949121-7582"
+  ]
+ },
+ {
+  "id": "B8",
+  "番号": "26",
+  "本文の内容": "計画錯誤。大学生に卒業論文が何日で終わるかを予想。予想の平均は約34日、最悪の場合の予想でも約49日、実際は約56日",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Buehler, R., Griffin, D., & Ross, M.",
+    "year": "1994",
+    "title": "Exploring the \"planning fallacy\": Why people underestimate their task completion times",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "67(3)",
+    "pages": "366-381",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Kahneman, D., & Tversky, A.",
+    "year": "1979",
+    "title": "Intuitive prediction: Biases and corrective procedures",
+    "container": "TIMS Studies in Management Science",
+    "volume_issue": "12",
+    "pages": "313-327",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Buehlerらの書誌は論文PDFの表記で確認（1994, Vol. 67, No. 3, 366-381）。DOIは検索結果に出なかった（未確認）。心理学の学生37人が卒業論文（senior thesis）を仕上げる日数を予想。予想の平均33.9日、実際の平均55.5日、予想どおりに終えたのは約30%（Wikipedia）。うまくいった場合の予想27.4日、最悪の場合の予想48.6日は、解説ブログにあるだけで、論文本文では確かめていない。「計画錯誤」の出どころ：Kahneman & Tversky (1979)。Buehlerら自身の総説がこの書誌で引いている。のちに Judgment under Uncertainty（Cambridge University Press）の414-421ページに再録。この論文は実験ではなく、1つの事例をもとにした提案。",
+  "本文との違い": "食いちがいは見つからなかった。ただし48.6日（最悪の場合の予想）は二次資料でしか確かめられていない。",
+  "出どころ": [
+   "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf",
+   "https://en.wikipedia.org/wiki/Planning_fallacy",
+   "https://siliconcanals.com/?p=106590",
+   "https://www.cambridge.org/core/books/judgment-under-uncertainty/intuitive-prediction-biases-and-corrective-procedures/3A2F2ECDC508C662BE17C0FE5FD73C90"
+  ]
+ },
+ {
+  "id": "B9",
+  "番号": "27",
+  "本文の内容": "1970年代のアメリカ。丸太を運ぶトラックの運転手。『ベストを尽くして』の時は積んでいい重さの約6割、具体的な数字の目標を渡すと約9割",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Latham, G. P., & Baldes, J. J.",
+    "year": "1975",
+    "title": "The \"practical significance\" of Locke's theory of goal setting",
+    "container": "Journal of Applied Psychology",
+    "volume_issue": "60(1)",
+    "pages": "122-124",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "ProQuestの記録で書誌を確認（Vol. 60, Iss. 1, 1975年2月, 122-124）。DOIは検索結果に出なかった（未確認）。6か所の伐採現場（オクラホマ州、二次資料）の丸太運搬トラック36台の積み荷の重さを12か月続けて記録。運転手は労働組合員。目標を決める前（「ベストを尽くせ」と言われていた時期）は法定の積載重量の約60%。「94%」という具体的で高い目標を渡すと、最初の1か月で80%を超え、数か月で約90%に上がってそのまま続いた。お金などの報酬はなし。同じ運転手の前と後をくらべた調査。LockeとLatham自身の回顧論文にも「60%から90%へ」とある。",
+  "本文との違い": "食いちがいはない。補足：渡した目標の数字は94%で、実際に届いたのが約90%。2つの群をくらべたのではなく、同じ運転手の前後をくらべている。",
+  "出どころ": [
+   "https://www.proquest.com/docview/614325875/fulltextPDF",
+   "https://www.researchgate.net/publication/232547582_The_practical_significance_of_Locke%27s_theory_of_goal_setting",
+   "https://med.stanford.edu/content/dam/sm/s-spire/documents/PD.locke-and-latham-retrospective_Paper.pdf"
+  ]
+ },
+ {
+  "id": "B10",
+  "番号": "28",
+  "本文の内容": "ニューヨーク大学。『いつ、どこで、何をするか』まで決めていた人は、決めていなかった人より実際にやった割合がはっきり高い（if-thenプラン）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Gollwitzer, P. M.",
+    "year": "1999",
+    "title": "Implementation intentions: Strong effects of simple plans",
+    "container": "American Psychologist",
+    "volume_issue": "54(7)",
+    "pages": "493-503",
+    "doi": "10.1037/0003-066X.54.7.493",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Gollwitzer, P. M., & Sheeran, P.",
+    "year": "2006",
+    "title": "Implementation intentions and goal achievement: A meta-analysis of effects and processes",
+    "container": "Advances in Experimental Social Psychology",
+    "volume_issue": "38",
+    "pages": "69-119",
+    "doi": "10.1016/S0065-2601(06)38002-1",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Gollwitzer, P. M., & Brandstätter, V.",
+    "year": "1997",
+    "title": "Implementation intentions and effective goal pursuit",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "73(1)",
+    "pages": "186-199",
+    "doi": "10.1037/0022-3514.73.1.186",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "2本とも書誌とDOIをコンスタンツ大学のリポジトリで確認。2006年のメタ分析は94の研究・8,000人以上で、目標達成への効果は中から大（d=0.65）。Gollwitzerの所属は、別の章の著者表記で「ニューヨーク大学／コンスタンツ大学」、Sheeranはシェフィールド大学。1999年論文のコピーに出ている所属はコンスタンツ大学。「いつ、どこで」を決めさせた実験そのものは Gollwitzer & Brandstätter (1997)（3本目に追加）：クリスマスイブにレポートを書く課題で、半分の人に「いつ、どこで書くか」を決めさせた。むずかしい目標は、実行の計画をつけた人のほうが約3倍多くやりとげた（研究1）。",
+  "本文との違い": "「ニューヨーク大学」は著者Gollwitzerの所属（コンスタンツ大学と兼ねる）としては確認できたが、実験がニューヨーク大学で行われたかは確かめられなかった。候補の2本は総説とメタ分析で、実験そのものの報告は1997年の論文。",
+  "出どころ": [
+   "https://www.socmot.uni-konstanz.de/publications/implementation-intentions-strong-effects-simple-plans",
+   "https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC4500900",
+   "https://www.socmot.uni-konstanz.de/node/211",
+   "https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions"
+  ]
+ },
+ {
+  "id": "B11",
+  "番号": "29",
+  "本文の内容": "どうにでもなれ効果。ダイエット中の人に先にミルクセーキを飲んでもらい、そのあとアイスクリームを好きなだけ。大きいミルクセーキを飲んだ人のほうがアイスを多く食べた",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Herman, C. P., & Mack, D.",
+    "year": "1975",
+    "title": "Restrained and unrestrained eating",
+    "container": "Journal of Personality",
+    "volume_issue": "43(4)",
+    "pages": "647-660",
+    "doi": "10.1111/j.1467-6494.1975.tb00727.x",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Herman, C. P., & Polivy, J.",
+    "year": "1984",
+    "title": "A boundary model for the regulation of eating",
+    "container": "In A. J. Stunkard & E. Stellar (Eds.), Eating and its disorders. New York: Raven Press",
+    "volume_issue": "",
+    "pages": "141-156",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "Herman & Mack はPubMedで書誌とDOIを確認（1975年12月）。実験：ミルクセーキを0杯・1杯・2杯のどれか飲んでもらい、そのあと「味見」としてアイスクリームを好きなだけ食べてもらう。食事を節制している人（restrained eaters）は、飲んだあと（1杯でも2杯でも）のほうが、飲まなかった時より多く食べた。節制していない人は逆で、飲んだあとは少なかった。名前の出どころ：ScienceDirect掲載の論文「Dietary restraint, attributional styles for eating, and preloading effects」に「Herman and Polivy (1984) がこのパターンをwhat-the-hell effectと呼んだ」とある。1984年の文献の書誌はSpringerの文献リストで確認。別の表記として Research Publications: Association for Research in Nervous and Mental Disease, 62, 141 もある（同じ本の叢書番号と思われる）。",
+  "本文との違い": "名前が最初に出た文献は確定できなかった。資料によって、1984年（Herman & Polivy）、1985年（Polivy & Herman）、1980年の章、2010年（Polivy）とばらばら。いちばん裏づけがあるのは1984年。候補の Polivy & Herman (1985) American Psychologist は書誌を確かめられなかった（未確認）。実験の中身：くらべたのは「大きい・小さい」ではなく0杯・1杯・2杯で、「飲んだ人のほうが飲まなかった人より多く食べた」。対象は、質問紙で「節制している」に分けられた人。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/1206453/",
+   "https://www.sciencedirect.com/science/article/abs/pii/S1471015300000052",
+   "https://link.springer.com/referenceworkentry/10.1007/978-3-030-14504-0_25",
+   "https://www.ssib.org/web/classic17.php",
+   "https://en.wikipedia.com/wiki/Counterregulatory_eating"
+  ]
+ },
+ {
+  "id": "B12",
+  "番号": "30",
+  "本文の内容": "単語を覚えたあと、そのまま寝た群と、同じ時間ずっと起きていた群。あとで思い出せた量は寝た群が多い",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Gais, S., Lucas, B., & Born, J.",
+    "year": "2006",
+    "title": "Sleep after learning aids memory recall",
+    "container": "Learning & Memory",
+    "volume_issue": "13(3)",
+    "pages": "259-262",
+    "doi": "10.1101/lm.132106",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Jenkins, J. G., & Dallenbach, K. M.",
+    "year": "1924",
+    "title": "Obliviscence during sleep and waking",
+    "container": "American Journal of Psychology",
+    "volume_issue": "35（号は未確認）",
+    "pages": "605-612",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "本の内容に合うのは Gais et al. (2006)。高校生が単語（語彙）を覚える実験2つ。覚えて数時間のうちに寝ると、時刻に関係なく、あとの思い出しがよい（24時間後または36時間後にテスト）。覚えてから昼間に14時間以上起きていた場合は成績が落ちた。実験2：覚えた夜に寝た群と、その夜に眠らなかった群を48時間後にくらべ、寝た群がよい。英語とドイツ語の単語かどうかは未確認。Jenkins & Dallenbach (1924) は無意味つづり（単語ではない）を2人が覚え、1・2・4・8時間後に、寝た場合と起きていた場合をくらべた古典。寝たほうが忘れにくい。巻とページは確認、号（候補では4）は未確認。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10807868",
+   "https://www.kellogg.northwestern.edu/faculty/research/detail/2014/sleep-after-learning-aids-memory-recall",
+   "https://scilit.com/publications/b956db966579401e4a4b5c9b646647f1"
+  ]
+ },
+ {
+  "id": "B13",
+  "番号": "31",
+  "本文の内容": "ポルトガルの大学。歌詞のある音楽を流すと、文章の理解も覚える力も落ちた。歌のない音楽では落ちなかった",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Souza, A. S., & Barbosa, L. C. L.",
+    "year": "2023",
+    "title": "Should we turn off the music? Music with lyrics interferes with cognitive tasks",
+    "container": "Journal of Cognition",
+    "volume_issue": "6(1)",
+    "pages": "24（論文番号）",
+    "doi": "10.5334/joc.273",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PMCの全文で確認（2023年5月4日公開）。著者は2人ともポルト大学（心理学・教育科学部、心理学センター）。大学生136人が参加し、2回とも受けたのは100人。課題は、ことばの記憶、目で見たものの記憶、文章の読解、計算の4つ。条件は、無音、歌のない音楽（ローファイ・ヒップホップ）、歌詞のある音楽。歌詞のある音楽は、ことばの記憶・見たものの記憶・読解を下げた（d≈−0.3）。計算への影響ははっきりしなかった（d=−.19）。歌のない音楽は、成績を下げも上げもしなかった。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10162369/"
+  ]
+ },
+ {
+  "id": "B14",
+  "番号": "32",
+  "本文の内容": "スタンフォード大学。幼稚園の子ども。お菓子が見えている子は長く待てず、見えない所に置かれた子はずっと長く待てた",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Mischel, W., & Ebbesen, E. B.",
+    "year": "1970",
+    "title": "Attention in delay of gratification",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "16(2)",
+    "pages": "329-337",
+    "doi": "10.1037/h0029815",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "書誌とDOIは図書館の記録とERIC（1970年10月、16(2):329-337）で確認。スタンフォード大学のビング保育園（Bing Nursery School）の子ども32人（男16、女16）。待っているあいだ、ごほうびが目の前にあるかないかを変えた。ごほうびに注意を向けられない時に、待てる時間が大きくのびた（要旨）。二次資料では「両方見えていると、ほとんどの子は待てない。両方とも見えなくすると約75%が待てた」。条件ごとの平均の待ち時間（分）は検索結果では確かめられなかった（未確認）。",
+  "本文との違い": "食いちがいはない。補足：場所は大学付属の保育園（nursery school）。",
+  "出どころ": [
+   "https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_journals_614263872",
+   "https://eric.ed.gov/?id=EJ028909",
+   "https://en.wikipedia.org/wiki/Stanford_marshmallow_experiment"
+  ]
+ },
+ {
+  "id": "B15",
+  "番号": "32",
+  "本文の内容": "作業を中断された人が元の作業に戻るまでに、平均で20分以上かかっていた（アメリカの大学の調査。よく言われる数字は23分15秒）",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Mark, G., Gonzalez, V. M., & Harris, J.",
+    "year": "2005",
+    "title": "No task left behind? Examining the nature of fragmented work",
+    "container": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI '05), Portland. ACM",
+    "volume_issue": "",
+    "pages": "321-330",
+    "doi": "10.1145/1054972.1055017",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Mark, G.（インタビュー）",
+    "year": "2006",
+    "title": "Too many interruptions at work?",
+    "container": "Gallup Business Journal",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Mark, G., Gudith, D., & Klocke, U.",
+    "year": "2008",
+    "title": "The cost of interrupted work: More speed and stress",
+    "container": "Proceedings of the SIGCHI Conference on Human Factors in Computing Systems (CHI 2008), Florence. ACM",
+    "volume_issue": "",
+    "pages": "107-110",
+    "doi": "10.1145/1357054.1357072",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "引くべき1本は Mark, Gonzalez, & Harris (2005)。カリフォルニア大学アーバイン校の調査で、情報をあつかう仕事の人24人を職場で観察。仕事はこま切れで、作業の57%が中断されていた。中断された仕事は、平均でほかの2つあまりの作業をはさんでから再開。「平均25分26秒で再開」は、複数の二次資料がこの2005年論文の数字としている（当時の報道でも「約25分」）。論文本文でこの数字そのものは見ていない。「23分15秒」は論文ではなく、2006年のGallup Business JournalのMarkへのインタビューに出てくる数字：36人を3日間追いかけた調査で、中断された仕事の81.9%がその日のうちに再開され、再開まで平均23分15秒。Mark, Gudith, & Klocke (2008) は48人（81%がドイツの大学生）のメールの課題の実験で、「中断された人は速く終えるが、ストレスやいらだちが増える」という結果。戻るまでの時間の数字は見つからなかった。",
+  "本文との違い": "「23分15秒」は、候補の2本の論文のどちらにも確認できない（インタビューでの発言）。論文にあるとされる数字は25分26秒。「20分以上」という書き方ならどちらの数字とも合う。2008年の論文は中身が別で、この項目には合わない。なお、戻るまでのあいだは何もしていないのではなく、ほかの作業をしている。",
+  "出どころ": [
+   "https://dl.acm.org/doi/10.1145/1054972.1055017",
+   "https://ics.uci.edu/~gmark/CHI2005.pdf",
+   "https://news.gallup.com/businessjournal/23146/too-many-interruptions-work.aspx",
+   "https://www.poynter.org/?p=71788",
+   "https://dl.acm.org/doi/10.1145/1357054.1357072",
+   "https://finance.biggo.com/news/202508240713_23_Minutes_Interruption_Recovery_Myth"
+  ]
+ },
+ {
+  "id": "B16",
+  "番号": "32",
+  "本文の内容": "テキサス大学。スマホを①机の上に伏せて置く②ポケットやカバン③別の部屋。成績がいちばんよかったのは別の部屋",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Ward, A. F., Duke, K., Gneezy, A., & Bos, M. W.",
+    "year": "2017",
+    "title": "Brain drain: The mere presence of one's own smartphone reduces available cognitive capacity",
+    "container": "Journal of the Association for Consumer Research",
+    "volume_issue": "2(2)",
+    "pages": "140-154",
+    "doi": "10.1086/691462",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "シカゴ大学出版のページとRePEcで書誌とDOIを確認。所属：Wardはテキサス大学オースティン校（マコームズ経営大学院）、DukeとGneezyはカリフォルニア大学サンディエゴ校（UCSD）、Bosはディズニー・リサーチ。実験は2つ、合わせて約800人。スマホを、机の上、ポケットかカバン、別の部屋、のどれかに置いて、作業記憶と流動性知能の課題。別の部屋に置いた人は、机の上に置いた人よりはっきり成績がよかった。電源が入っていても切れていても、表向きでも裏向きでも同じだった。スマホへの依存が強い人ほど影響が大きい。",
+  "本文との違い": "書誌は合っている。補足：WSJの記事では、参加者はUCSDの学部生520人。テキサス大学は第一著者の所属。机の上に「伏せて」置いたかは検索結果では確かめられなかった（WSJの記事の要約では表向きと読める。大学の記事では、表向きでも裏向きでも変わらないとある）。",
+  "出どころ": [
+   "https://journals.uchicago.edu/doi/10.1086/691462",
+   "https://ideas.repec.org/a/ucp/jacres/doi10.1086-691462.html",
+   "https://news.mccombs.utexas.edu/?p=439",
+   "https://www.npr.org/2019/09/06/758199383/the-distracting-draw-of-smartphones",
+   "https://uh.edu/ethicsinscience/Media/WSJ-Phones.pdf"
+  ]
+ },
+ {
+  "id": "B17",
+  "番号": "33",
+  "本文の内容": "ドイツの大学。8歳から90歳まで約2万5千人の寝る時刻と起きる時刻。朝型と夜型の2つには分かれず、真ん中が多い。10代は20歳ごろに向かって遅い時刻へずれる",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Roenneberg, T., Kuehnle, T., Pramstaller, P. P., Ricken, J., Havel, M., Guth, A., & Merrow, M.",
+    "year": "2004",
+    "title": "A marker for the end of adolescence",
+    "container": "Current Biology",
+    "volume_issue": "14(24)",
+    "pages": "R1038-R1039",
+    "doi": "10.1016/j.cub.2004.11.039",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "書誌とDOIを確認。ミュンヘン大学（LMU）のRoennebergら。8歳から90歳の約2万5千人に、寝る時刻と起きる時刻を質問紙（ミュンヘン・クロノタイプ質問紙）でたずねた。睡眠の時刻の変化が20歳ごろに急に向きを変える（ドイツの発表では女性19.5歳、男性20.9歳）。著者らはこれを「思春期の終わりの目印」と提案。（著者のイニシャルは候補の表記のまま。検索結果で確かめたのは姓と順番） 「朝型と夜型の2つに分かれず真ん中が多い」という分布の話と、「10代は遅い時刻へずれていく」という向きの説明は、この論文についての検索結果の文面でははっきり確かめられなかった（未確認）。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://www.nature.com/news/2004/041229/full/news041229-5.html",
+   "https://idw-online.de/de/news95513",
+   "https://pure.rug.nl/ws/files/6682390/2004CurrBiolRoennebergSupp.pdf"
+  ]
+ },
+ {
+  "id": "B18",
+  "番号": "33",
+  "本文の内容": "昼すぎに集中力が落ちるのは、お昼ごはんのせいだけではない。抜いても落ちる",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Monk, T. H.",
+    "year": "2005",
+    "title": "The post-lunch dip in performance",
+    "container": "Clinics in Sports Medicine",
+    "volume_issue": "24(2)",
+    "pages": "e15-e23",
+    "doi": "10.1016/j.csm.2004.12.002",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMedで確認（2005年4月、24(2):e15-23, xi-xii）。要旨に「昼食を食べていない人にも落ちこみは起きる」「体内時計の12時間周期の成分と関係している可能性」とある。炭水化物の多い昼食は落ちこみを大きくする。極端な朝型の人は落ちこみやすい。実験の報告ではなく総説。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/15892914/"
+  ]
+ },
+ {
+  "id": "B19",
+  "番号": "33",
+  "本文の内容": "10分から20分の仮眠で、眠気が取れて、そのあとの成績も上がった実験。仮眠の直前にカフェインをとると起きやすい",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Brooks, A., & Lack, L.",
+    "year": "2006",
+    "title": "A brief afternoon nap following nocturnal sleep restriction: Which nap duration is most recuperative?",
+    "container": "Sleep",
+    "volume_issue": "29(6)",
+    "pages": "831-840",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Hayashi, M., Masuda, A., & Hori, T.",
+    "year": "2003",
+    "title": "The alerting effects of caffeine, bright light and face washing after a short daytime nap",
+    "container": "Clinical Neurophysiology",
+    "volume_issue": "114(12)",
+    "pages": "2268-2278",
+    "doi": "10.1016/S1388-2457(03)00255-4",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "2本ともPubMedで確認。Brooks & Lack：健康な若い成人24人。前の夜の睡眠を約5時間にしぼり、午後3時に仮眠（なし、5分、10分、20分、30分）、そのあと3時間テスト。10分がいちばんよく、起きた直後から眠気も成績もよくなり、最長155分続いた。20分は起きて35分後から効果が出て最長125分。30分は起きた直後にぼんやりする時間があり、そのあと最長155分。5分は仮眠なしとほとんど変わらない。DOIは検索結果に出なかった（未確認）。Hayashiら：若い健康な成人10人、5条件（20分の仮眠だけ、カフェイン200mgを飲んでから仮眠、仮眠後に明るい光、仮眠後に洗顔、仮眠なし）。仮眠は12時40分から。カフェイン＋仮眠が、眠気にも成績にもいちばん効き、仮眠後の1時間ずっと続いた。（著者のイニシャルは候補の表記のまま。検索結果で確かめたのは姓と順番）",
+  "本文との違い": "食いちがいはない。補足：Brooks & Lack は前の夜に睡眠を減らした人での結果。Hayashiらの結果は「仮眠後の眠気が減り成績が上がる」で、「起きやすい」という測り方をしたかは未確認。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/16796222/",
+   "https://pubmed.ncbi.nlm.nih.gov/14652086/"
+  ]
+ },
+ {
+  "id": "C1",
+  "番号": "34",
+  "本文の内容": "ペンシルベニア州立大学。バケツが2つ。多くの人がスタートに近いほう（長く運ぶほう）を選んだ。理由は『早く終わらせたかったから』（プレクラスティネーション）",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Rosenbaum, D. A., Gong, L., & Potts, C. A.",
+    "year": "2014",
+    "title": "Pre-crastination: Hastening subgoal completion at the expense of extra physical effort",
+    "container": "Psychological Science",
+    "volume_issue": "25(7)",
+    "pages": "1487-1496",
+    "doi": "10.1177/0956797614532657",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 24815613）で題・誌名・2014年7月・25(7)・1487-1496・DOIを確認。オンライン公開は2014年5月8日。9つの実験。バケツ運びの課題で、参加者は運ぶ距離が長くなるのに近いほうのバケツをよく選んだ。著者の説明は「頭に覚えておく負担（ワーキングメモリ）を減らすため」。筆頭著者 Rosenbaum は確認。共著者（Gong, Potts）とイニシャル、所属（ペンシルベニア州立大学）は検索結果の文面に出ず、候補のまま記載。",
+  "本文との違い": "「理由は『早く終わらせたかったから』」と参加者が答えたことは未確認（確認できたのは著者による説明＝覚えておく負担を減らすため）。大学名も検索結果の文面では未確認。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/24815613/",
+   "https://www.psychologicalscience.org/journals/psychological-science/0956797614532657/",
+   "https://www.eurekalert.org/news-releases/488026",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4546999/"
+  ]
+ },
+ {
+  "id": "C2",
+  "番号": "35",
+  "本文の内容": "アメリカの大学。『まだ終わっていない用事』を抱えた人は、関係のない文章を読んでいる間も用事が頭に浮かび、別の課題の成績も落ちた。いつ・どうやるかまで決めると、邪魔は消えた",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Masicampo, E. J., & Baumeister, R. F.",
+    "year": "2011",
+    "title": "Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "101(4)",
+    "pages": "667-683",
+    "doi": "10.1037/a0024192",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 21688924）で2011年10月・101(4)・667-683・DOIを確認。要旨：まだ終えていない目標について具体的な計画を立てさせると、その目標が頭に浮かぶ効果（activation）と、ほかの課題のじゃまになる効果（interference）が消えた。実験を行った大学名は検索結果の文面では未確認。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/21688924/",
+   "https://supp.apa.org/psycarticles/supplemental/a0024192/a0024192_supp.html",
+   "https://users.wfu.edu/masicaej/publications.html"
+  ]
+ },
+ {
+  "id": "C3",
+  "番号": "35",
+  "本文の内容": "期限があるというだけで、得るものが小さいほうを選んでしまう",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Zhu, M., Yang, Y., & Hsee, C. K.",
+    "year": "2018",
+    "title": "The mere urgency effect",
+    "container": "Journal of Consumer Research",
+    "volume_issue": "45(3)",
+    "pages": "673-690",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "著者3人・2018年・45(3)・673-690を2つの記録で確認。5つの実験。期限がある（ように見える）だけで、客観的に得るものが小さい課題のほうを選びやすい。自分は忙しいと感じている人ほど強く出る。選ぶ時に得るものを思い出させると弱まる。Johns Hopkins 大学の紹介記事あり。DOIは検索結果に出ず未確認。同じ著者らの別論文「The Mere Deadline Effect」（45(5)）と混同しないこと。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://hub.jhu.edu/2018/05/31/meeting-deadlines-time-management-behaviors",
+   "https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/60282950",
+   "https://www.psychologytoday.com/us/blog/flex-your-feelings/202212/how-to-use-a-sense-of-urgency-to-do-what-actually-matters"
+  ]
+ },
+ {
+  "id": "C4",
+  "番号": "36",
+  "本文の内容": "UCLA。試験を1週間後にひかえた大学生。毎日5分、『いい点を取って喜んでいる自分』か『机に向かって勉強している自分』を思い描く。後者は勉強時間が長く点も高い。前者は勉強時間がかえって短い",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Pham, L. B., & Taylor, S. E.",
+    "year": "1999",
+    "title": "From thought to action: Effects of process- versus outcome-based mental simulations on performance",
+    "container": "Personality and Social Psychology Bulletin",
+    "volume_issue": "25(2)",
+    "pages": "未確認（候補：250-260）",
+    "doi": "10.1177/0146167299025002010",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "SAGE の論文ページ（DOI 10.1177/0146167299025002010）で著者・年・題・誌名を確認。巻号はDOIの番号（025・002）と合うが、ページは検索結果の文面に出ず。要旨：中間試験の5〜7日前から、大学1年生が (1) 試験でうまくやる過程（よい勉強のしかた）を思い描く、(2) 望む結果（よい成績を取ること）を思い描く、(3) その両方、のどれかを行った。過程を思い描くと勉強が増え、成績が上がった。成績への効果は「計画が増えたこと」と「不安が減ったこと」が仲立ちした。結果を思い描いた人は、そうでない人より成績が低かった。UCLA の Taylor 研究室の研究。",
+  "本文との違い": "「毎日5分」は未確認。「結果を思い描いた人は勉強時間がかえって短い」は未確認（確認できたのは成績が低いことまで）。群は2つだけでなく「両方を思い描く」群もある。",
+  "出どころ": [
+   "https://journals.sagepub.com/doi/10.1177/0146167299025002010",
+   "https://data.zhenzhi.com/details/1/887049030",
+   "https://taylorlab.psych.ucla.edu/wp-content/uploads/sites/5/2014/11/2011_Envisioning-the-Future-and-Self-Regulation.pdf",
+   "https://link.springer.com/article/10.3758/s13423-021-01880-6"
+  ]
+ },
+ {
+  "id": "C5",
+  "番号": "36",
+  "本文の内容": "WOOP。4つ（願い・いい場面・邪魔・その時どうするか）を30分、紙に書いた高校生は、別のことを書いた高校生より、そのあとに解いた練習問題が6割ほど多い",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Duckworth, A. L., Grant, H., Loew, B., Oettingen, G., & Gollwitzer, P. M.",
+    "year": "2011",
+    "title": "Self-regulation strategies improve self-discipline in adolescents: Benefits of mental contrasting and implementation intentions",
+    "container": "Educational Psychology",
+    "volume_issue": "31(1)",
+    "pages": "17-26",
+    "doi": "10.1080/01443410.2010.506003",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Oettingen, G.",
+    "year": "2014",
+    "title": "Rethinking Positive Thinking: Inside the New Science of Motivation",
+    "container": "Current（New York。Penguin 系）",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": "『成功するにはポジティブ思考を捨てなさい 願望を実行計画に変えるWOOPの法則』ガブリエル・エッティンゲン著、訳者 未確認、講談社、2015年（6月10日発売、ISBN 9784062194730）"
+   }
+  ],
+  "確かめた事実": "論文：著者5人・2011年・31(1)・17-26・DOIを確認。要旨：大学進学をめざす高校生（PSAT という試験の準備中）。願いと邪魔を見くらべ、「その時どうするか」を決める方法（MCII）を教わった生徒は、別の内容を書いた生徒より、練習問題を「60%を超えて多く」解いた（more than 60% more practice questions）。本：WorldCat で Current（New York）2014年、電子版は2014年10月16日。ペーパーバックは2015年11月（ISBN 9781617230233）。邦訳は講談社のページで題・発売日・ISBNを確認。",
+  "本文との違い": "「6割ほど多い」は要旨と合う。「30分、紙に書いた」と人数は未確認。邦訳の訳者名は検索結果に出ず未確認。",
+  "出どころ": [
+   "https://www.socmot.uni-konstanz.de/sites/default/files/duckworth_self-regulation_11.pdf",
+   "https://kops.uni-konstanz.de/entities/publication/b80e704b-09c4-4e23-a3d5-e9c731be2f7b/full",
+   "https://search.worldcat.org/oclc/881498635",
+   "https://www.kodansha.co.jp/book/products/0000189215"
+  ]
+ },
+ {
+  "id": "C6",
+  "番号": "37",
+  "本文の内容": "脳を調べた研究（2020年）。自分を責めている時、危険を感じた時に働く場所（扁桃体）が強く働いた。自分を励ましている時はおさえられた",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Kim, J. J., Parker, S. L., Doty, J. R., Cunnington, R., Gilbert, P., & Kirby, J. N.",
+    "year": "2020",
+    "title": "Neurophysiological and behavioural markers of compassion",
+    "container": "Scientific Reports",
+    "volume_issue": "10",
+    "pages": "6789（論文番号）",
+    "doi": "10.1038/s41598-020-63846-3",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Kim, J. J., Kent, K. M., Cunnington, R., Gilbert, P., & Kirby, J. N.",
+    "year": "2020",
+    "title": "Attachment styles modulate neural markers of threat and imagery when engaging in self-criticism",
+    "container": "Scientific Reports",
+    "volume_issue": "10",
+    "pages": "13776（論文番号）",
+    "doi": "10.1038/s41598-020-70772-x",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Longe, O., Maratos, F. A., Gilbert, P., Evans, G., Volker, F., Rockliff, H., & Rippon, G.",
+    "year": "2010",
+    "title": "Having a word with yourself: Neural correlates of self-criticism and self-reassurance",
+    "container": "NeuroImage",
+    "volume_issue": "49(2)",
+    "pages": "1849-1856",
+    "doi": "10.1016/j.neuroimage.2009.09.019",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "2020年の研究は1つ目の Kim ほか（Scientific Reports 10:6789、2020年4月22日公開、著者6人を確認）。失敗や拒絶などの場面について「自分を責める」「自分を励ます（self-reassurance）」の2つを脳の画像（fMRI）で比べた。要旨に「脅威にかかわる神経のネットワークは、自分を責めている時に高まり、思いやりを向けている時に下がった」とある。そのあと2週間の思いやりの練習で心拍のゆらぎ（HRV）も測った。2つ目の Kim, Kent ほか（10:13776）は同じ fMRI のデータ（40人）を分析し直したもので、自分を責めている時の扁桃体の活動を「脅威への反応」のしるしとして扱っている。Longe ほか（2010年1月15日号、著者7人を確認）は年が合わず、要旨の結果も「責める＝外側前頭前野・背側前帯状皮質、励ます＝左の側頭極・島」で、扁桃体は要旨に出てこない。よって本の「2020年」に合うのは Kim ほか（6789）。Longe 2010 は合わない。",
+  "本文との違い": "Kim ほか（6789）について検索結果で確認できた表現は「脅威にかかわる神経ネットワーク」で、「扁桃体」という語そのものは確認できなかった。扁桃体と書くなら本文での確認が必要（関連論文 13776 は同じデータで扁桃体を扱っている）。",
+  "出どころ": [
+   "https://link.springer.com/article/10.1038/s41598-020-63846-3",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7176659",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7426808/",
+   "https://dx.doi.org/10.1038/s41598-020-70772-x",
+   "https://pubmed.ncbi.nlm.nih.gov/19770047/"
+  ]
+ },
+ {
+  "id": "C7",
+  "番号": "37",
+  "本文の内容": "カリフォルニア大学。難しいテストのあと、思いやりのある言葉を伝えられた学生のほうが、次のテストに向けて長く勉強した",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Breines, J. G., & Chen, S.",
+    "year": "2012",
+    "title": "Self-compassion increases self-improvement motivation",
+    "container": "Personality and Social Psychology Bulletin",
+    "volume_issue": "38(9)",
+    "pages": "1133-1143",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 22645164）ほかで著者・年・38(9)・1133-1143を確認。4つの実験。実験3：最初のテストで失敗したあと、自分への思いやり（セルフ・コンパッション）をうながされた参加者は、難しいテストに向けて長く勉強した。比べた相手は「自尊心を高める」条件と「気をそらす」条件。紹介記事では、勉強時間は自尊心の群より33%、気をそらす群より51%長いとされる（論文の本文では未確認）。大学はカリフォルニア大学バークレー校（検索結果の要約による。論文の所属欄そのものは未確認）。DOIは未確認。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/22645164/",
+   "https://www.psychologytoday.com/us/blog/the-science-of-willpower/201206/does-self-compassion-or-criticism-motivate-self-improvement",
+   "https://www.scientificamerican.com/article/the-self-compassion-solution/"
+  ]
+ },
+ {
+  "id": "C8",
+  "番号": "39",
+  "本文の内容": "スタンフォード大学の研究者が講演で紹介：成績を『不合格』ではなく『Not Yet（まだ）』とつける高校。アメリカの高校1年生約1万2000人で、1時間足らずの学習で、成績が下のほうだった生徒の成績が上がった",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Dweck, C. S.",
+    "year": "2014（11月）",
+    "title": "The power of believing that you can improve",
+    "container": "TED（TEDxNorrköping での講演。TEDx 側の題は The Power of Yet）",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Yeager, D. S., Hanselman, P., Walton, G. M., et al.（著者の総数は検索結果に出ず）",
+    "year": "2019",
+    "title": "A national experiment reveals where a growth mindset improves achievement",
+    "container": "Nature",
+    "volume_issue": "573(7774)",
+    "pages": "364-369",
+    "doi": "10.1038/s41586-019-1466-y",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Dweck, C. S.",
+    "year": "未確認（原著）",
+    "title": "未確認（原著の題・出版社・年は今回の検索で確認していない）",
+    "container": "未確認",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": "『マインドセット 「やればできる!」の研究』キャロル・S・ドゥエック著、今西康子訳、草思社、2016年（ISBN 9784794221780）。2008年の旧版『「やればできる!」の研究 能力を開花させるマインドセットの力』の増補改訂版"
+   }
+  ],
+  "確かめた事実": "TED のサイトで題「The power of believing that you can improve」、TEDxNorrköping、2014年11月を確認。講演は「シカゴのある高校の話を聞いた」で始まり、主題は「まだ（yet / not yet）」。Nature 論文：2019年8月7日公開、573(7774)、364-369。米国の高校の9年生（日本の高校1年生にあたる）、全国を代表する標本、n = 12,490（論文の表）。オンラインの学習は25分×2回（1時間未満）。もとの成績が低かった生徒で9年生の主要科目の成績が上がった（上がり幅は4点満点で0.10点）。10年生で上級の数学を取る生徒も増えた。邦訳は NDL の記録などで題・訳者・出版社・ISBNを確認（NDL は2016年1月、書店の記録には2016年5月とするものもある）。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://www.ted.com/talks/carol_dweck_the_power_of_believing_that_you_can_improve",
+   "https://www.nature.com/articles/s41586-019-1466-y",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC6786290",
+   "https://www.psu.edu/news/research/story/study-shows-benefits-changing-students-mindsets-about-learning",
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I027008335"
+  ]
+ },
+ {
+  "id": "C9",
+  "番号": "40",
+  "本文の内容": "『考えるな』と言われると、かえって考えてしまう（シロクマの実験）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Wegner, D. M., Schneider, D. J., Carter, S. R., & White, T. L.",
+    "year": "1987",
+    "title": "Paradoxical effects of thought suppression",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "53(1)",
+    "pages": "5-13",
+    "doi": "10.1037/0022-3514.53.1.5",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 3612492）で1987年7月・53(1)・5-13・DOIを確認（PubMed の表記は 10.1037//0022-3514.53.1.5）。要旨：シロクマのことを考えないようにしたあとで「考えてよい」と言われた人は、最初から考えた人よりシロクマのことを多く考えた。参考：2025年の総説に、この効果は健康な人ではっきり示されていないとする指摘がある。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/3612492/",
+   "https://dtg.sites.fas.harvard.edu/DANWEGNER/pub/Wegner,Schneider,Carter,&White%201987.pdf",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC12689852/"
+  ]
+ },
+ {
+  "id": "C10",
+  "番号": "40",
+  "本文の内容": "心配ごとを考えている間は、頭が一度に扱える量がさらに減る。心配しやすい人ほどそうなる",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Hayes, S., Hirsch, C., & Mathews, A.",
+    "year": "2008",
+    "title": "Restriction of working memory capacity during worry",
+    "container": "Journal of Abnormal Psychology",
+    "volume_issue": "117(3)",
+    "pages": "712-717",
+    "doi": "10.1037/a0012908",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 18729625）と Peeref の記録で著者・年・117(3)・712-717・DOIを確認。心配しやすい人とそうでない人が、今の心配ごと、または自分に関係のある明るい話題を考えながら、キーをでたらめな順に押す課題をした。心配しやすい人だけが、心配ごとを考えている時に（明るい話題の時より）頭の空き容量が狭まった。",
+  "本文との違い": "「心配しやすい人ほどそうなる」→ 論文では「心配しやすい人では起きたが、そうでない人では起きなかった」（high but not low worriers）。段階的に強くなるという結果ではない。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/18729625/",
+   "https://peeref.com/works/65926085",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC3041927"
+  ]
+ },
+ {
+  "id": "C11",
+  "番号": "40",
+  "本文の内容": "ハーバード大学。大事な試験をひかえた学生の一部に『緊張は成績を下げるものではなく助けるものだ』と伝えた。練習の試験でも本番でも数学の点が高くなった",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Jamieson, J. P., Mendes, W. B., Blackstock, E., & Schmader, T.",
+    "year": "2010",
+    "title": "Turning the knots in your stomach into bows: Reappraising arousal improves performance on the GRE",
+    "container": "Journal of Experimental Social Psychology",
+    "volume_issue": "46(1)",
+    "pages": "208-212",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "ハーバード大学のリポジトリ（DASH）の記録で著者4人・2010年・46(1)・208-212を確認。GRE（大学院の入学試験）の準備をしている人が実験室で練習テストを受けた。一方の群には「緊張（からだの高ぶり）は成績を上げる」と伝え、もう一方には伝えなかった。伝えられた群は練習テストの数学で点が高かった。1〜3か月後に本番の GRE の成績表を持ってきてもらうと、本番の数学でも伝えられた群が高かった。人数・点数の数値・DOIは未確認。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://dash.harvard.edu/handle/1/4214916",
+   "https://dash.harvard.edu/entities/publication/73120378-8923-6bd4-e053-0100007fdf3b",
+   "https://ehplab.squarespace.com/s/Jamieson2010GRE.pdf"
+  ]
+ },
+ {
+  "id": "C12",
+  "番号": "40",
+  "本文の内容": "緊張を『ワクワクしている』と言いかえる",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Brooks, A. W.",
+    "year": "2014",
+    "title": "Get excited: Reappraising pre-performance anxiety as excitement",
+    "container": "Journal of Experimental Psychology: General",
+    "volume_issue": "143(3)",
+    "pages": "1144-1158",
+    "doi": "10.1037/a0035325",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 24364682）で2014年6月号・143(3)・1144-1158・DOIを確認。オンライン公開は2013年12月23日（2013年とする紹介もある）。カラオケ、人前でのスピーチ、数学の課題で、落ち着こうとするより「ワクワクしている」と言いかえた人のほうが、ワクワクを感じ、成績もよかった。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/24364682/",
+   "https://www.apa.org/news/press/releases/2013/12/performance-anxiety"
+  ]
+ },
+ {
+  "id": "C13",
+  "番号": "41",
+  "本文の内容": "これまでに生まれた人は1000億人以上と見積もられている（約1170億人）",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Kaneda, T., & Haub, C.",
+    "year": "2022（最新の更新。最初の見積もりは1995年。月日は未確認）",
+    "title": "How Many People Have Ever Lived on Earth?",
+    "container": "Population Reference Bureau（PRB）のウェブ記事",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "記事の題は「How Many People Have Ever Lived on Earth?」。PRB は1995年に最初の見積もりを出し、その後くり返し更新している。2018年3月9日版の署名は Toshiko Kaneda と Carl Haub。2021年5月18日付の版を引いた例もある。最新の数字は約1170億人（表では 117,020,448,575 人。2022年半ばの世界人口は 7,963,000,000 人。表の出典は Toshiko Kaneda, Charlotte Greenbaum, Carl Haub／2022 World Population Data Sheet）。以前の版は約1080億人、1995年の最初の版は1050億人。",
+  "本文との違い": "数字（約1170億人）は合う。2022年の更新版の正確な日付（月日）と、その版の署名（2人か3人か）は未確認。",
+  "出どころ": [
+   "https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/",
+   "https://www.prb.org/news/how-many-people-have-ever-lived-on-earth/",
+   "https://pubmed.ncbi.nlm.nih.gov/12288594/"
+  ]
+ },
+ {
+  "id": "C14",
+  "番号": "43",
+  "本文の内容": "ペンシルベニア大学。高校生の数学の授業。AIに答えも聞けた群は練習問題の成績が5割近く高いが、AIなしのテストでは2割近く低い。ヒントだけを出すAIの群は下がらなかった",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakcı, Ö., & Mariman, R.",
+    "year": "2025",
+    "title": "Generative AI without guardrails can harm learning: Evidence from high school mathematics",
+    "container": "Proceedings of the National Academy of Sciences",
+    "volume_issue": "122(26)",
+    "pages": "e2422633122（論文番号）",
+    "doi": "10.1073/pnas.2422633122",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "RePEc と Nature Index の記録で著者6人・2025年・122(26)・e2422633122を確認。2023年の秋学期、トルコの大きな高校で行われたランダム化実験。GPT-4 を使う2種類：答えも出す GPT Base と、ヒントだけ出す GPT Tutor。練習問題の正解は GPT Base の群で48%多く、GPT Tutor の群で127%多かった。AIなしの試験では、GPT Base の群はAIを使わなかった群より17%低く、GPT Tutor の群は使わなかった群とほぼ同じだった。",
+  "本文との違い": "数字（48%・17%）は合う。ただし実験の場所はアメリカではなくトルコの高校（研究者がペンシルベニア大学ウォートン校）。「ペンシルベニア大学。高校生の数学の授業」と書くと、アメリカの高校と読まれるおそれがある。",
+  "出どころ": [
+   "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html",
+   "https://www.nature.com/nature-index/article/10.1073/pnas.2422633122",
+   "https://knowledge.wharton.upenn.edu/article/without-guardrails-generative-ai-can-harm-education",
+   "https://papers.ssrn.com/abstract=4895486"
+  ]
+ },
+ {
+  "id": "C15",
+  "番号": "44",
+  "本文の内容": "サンクコスト。世界の36の研究グループが6,000人以上に聞いた。こごえる寒さの日に試合を見に行くか。チケットを自分で買った人は、タダでもらった人より『それでも行く』と強く答えた",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "Klein, R. A., et al.（著者の総数は検索結果に出ず。確認できた並び：Klein, R. A., Ratliff, K. A., Vianello, M., Adams, R. B., Bahník, Š., Bernstein, M. J., Bocian, K., … Nosek, B. A.）",
+    "year": "2014",
+    "title": "Investigating variation in replicability: A \"Many Labs\" replication project",
+    "container": "Social Psychology",
+    "volume_issue": "45(3)",
+    "pages": "142-152",
+    "doi": "10.1027/1864-9335/a000178",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Oppenheimer, D. M., Meyvis, T., & Davidenko, N.（もとの研究。姓と年のみ確認、イニシャルは候補のまま）",
+    "year": "2009",
+    "title": "未確認",
+    "container": "未確認",
+    "volume_issue": "未確認",
+    "pages": "未確認",
+    "doi": "未確認",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Thaler, R.（Oppenheimer らが作りかえた、もとの例。姓と年のみ確認）",
+    "year": "1985",
+    "title": "未確認",
+    "container": "未確認",
+    "volume_issue": "未確認",
+    "pages": "未確認",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "要旨：13の効果を、36の独立した標本（合計6,344人）で追試した。36のうち27は実験室、9はオンライン。25は米国、11はほかの国。10の効果は一貫して再現、1つ（imagined contact）は弱い支持、2つ（flag priming と currency priming）は再現されなかった。サンクコストは13のうちの1つで、もとの研究は Oppenheimer, Meyvis, & Davidenko (2009)（Thaler 1985 の例を作りかえたもの）とされている。追試の文面：好きなチームの大事な試合のチケットを「高いお金を払って買った」または「友だちからタダでもらった」。試合の日はこごえる寒さ。もとの研究では、買った人のほうが少しだけ「行く」と答えた。サンクコストは弱い支持・再現されずの3つに入っていないので、再現された10のうちに入る。追試での効果の大きさの数値は未確認。",
+  "本文との違い": "「36の研究グループ」は正確には「36の標本（実験室27・オンライン9）」。6,344人は13の効果をまとめた参加者の合計。もとの研究（Oppenheimer ほか 2009、Thaler 1985）の題・誌名・巻・ページは検索で確認できず未確認。",
+  "出どころ": [
+   "https://www.doi.org/10.1027/1864-9335/A000178",
+   "https://core.ac.uk/download/420823721.pdf",
+   "https://pure.psu.edu/en/publications/investigating-variation-in-replicability-a-many-labs-replication-/",
+   "https://dx.doi.org/10.5334/jopd.ad",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC12372683/"
+  ]
+ },
+ {
+  "id": "C16",
+  "番号": "コラム",
+  "本文の内容": "アメリカの大学。学生に恥ずかしいTシャツを着せて部屋に入ってもらう。本人は半分くらいの人が気づいたと予想。実際に気づいた人は予想の半分ほど（スポットライト効果）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Gilovich, T., Medvec, V. H., & Savitsky, K.",
+    "year": "2000",
+    "title": "The spotlight effect in social judgment: An egocentric bias in estimates of the salience of one's own actions and appearance",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "78(2)",
+    "pages": "211-222",
+    "doi": "未確認",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 10707330）ほかで著者3人・2000年・78(2)・211-222を確認。要旨：見ばえのよい絵、または恥ずかしい絵のTシャツを着た参加者は、何が描いてあったかを覚えている人の数を多く見積もりすぎた（研究1・2）。紹介記事など二次資料：歌手 Barry Manilow のTシャツを着て、ほかの人がいる部屋に入る。本人の予想は約半分、実際は約20%。大学名（コーネル）と正確な数字は論文の本文では未確認。DOIは未確認。",
+  "本文との違い": "二次資料の数字では「予想 約50% → 実際 約20%」で、「予想の半分ほど」よりやや少ない。正確な数字は論文で確認が必要。",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/10707330/",
+   "https://www.kellogg.northwestern.edu/academics-research/research/detail/2000/the-spotlight-effect-in-social-judgment-an-egocentric-bias/?p=1",
+   "https://en.wikipedia.org/wiki/Spotlight_effect"
+  ]
+ },
+ {
+  "id": "C17",
+  "番号": "コラム",
+  "本文の内容": "コーネル大学。短い間で見ると『やって失敗したこと』を強く後悔するが、長い年月で振り返ると『やらなかったこと』のほうが多く出てくる",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Gilovich, T., & Medvec, V. H.",
+    "year": "1994",
+    "title": "The temporal pattern to the experience of regret",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "67(3)",
+    "pages": "357-365",
+    "doi": "10.1037/0022-3514.67.3.357",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 7965599）で1994年9月・67(3)・357-365・DOIを確認。要旨：短い間では「したこと」のほうがつらいが、長い目で見ると「しなかったこと」のほうを後悔する。コーネル大学のリポジトリ（eCommons）にも記録がある。同じ2人の1995年の別論文（Psychological Review, 102(2), 379-395）と混同しないこと。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/7965599/",
+   "https://www.kellogg.northwestern.edu/academics-research/research/detail/1994/the-temporal-pattern-to-the-experience-of-regret/",
+   "https://forrt.org/flora-replication-atlas/doi/10.1037/0022-3514.67.3.357/"
+  ]
+ },
+ {
+  "id": "C18",
+  "番号": "コラム",
+  "本文の内容": "わざと本気を出さず、失敗した時の言い訳を先に用意しておく（セルフ・ハンディキャッピング）",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Berglas, S., & Jones, E. E.",
+    "year": "1978",
+    "title": "Drug choice as a self-handicapping strategy in response to noncontingent success",
+    "container": "Journal of Personality and Social Psychology",
+    "volume_issue": "36(4)",
+    "pages": "405-417",
+    "doi": "10.1037/0022-3514.36.4.405",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "PubMed（PMID 650387）と Scilit で1978年4月・36(4)・405-417・DOIを確認。2つの実験。出来と関係なく「成功」と伝えられた男性の参加者だけが、次のテストの前に「成績を下げる薬」を選びやすかった。女性ではこの結果は出なかった。別の1978年の論文（Jones & Berglas, Personality and Social Psychology Bulletin, 4, 200-206）と混同しないこと。",
+  "本文との違い": "",
+  "出どころ": [
+   "https://pubmed.ncbi.nlm.nih.gov/650387/",
+   "https://scilit.com/publications/63d705070ebd3cda04ff23a901da875a"
+  ]
+ },
+ {
+  "id": "C19",
+  "番号": "おわりに",
+  "本文の内容": "二宮尊徳『大事をなさんと欲せば、小さなる事を、怠らず勤むべし』",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "二宮尊徳（著）、福住正兄（筆記）、佐々井信太郎（校訂）",
+    "year": "1933",
+    "title": "二宮翁夜話",
+    "container": "岩波書店（岩波文庫 897-898）",
+    "volume_issue": "",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "NDL の記録：『二宮翁夜話』（岩波文庫 897-898）、二宮尊徳 著、福住正兄 筆記、佐々井信太郎 校訂、岩波書店、初版は昭和8年（1933年）。1991年刊の記録もある（岩波文庫 33-012-1、ISBN 4-00-330121-8。改版か重版かは未確認）。同じ1933年に報徳文庫（小田原）版もあるので混同に注意。この言葉を『二宮翁夜話』からの抜粋として紹介する記事（PRESIDENT Online）を確認。",
+  "本文との違い": "この言葉が『二宮翁夜話』にあることは紹介記事で確認しただけ。岩波文庫版の本文での表記、巻・話の番号、ページは未確認。",
+  "出どころ": [
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001017303",
+   "https://ndlsearch.ndl.go.jp/books/R100000039-I1039609",
+   "https://ci.nii.ac.jp/ncid/BA4718173X",
+   "https://president.jp/articles/-/5273"
+  ]
+ },
+ {
+  "id": "C20",
+  "番号": "コラム",
+  "本文の内容": "アンパンマンは、最初の絵本（1973年）が出た時、大人たちからの評判がよくなかった。『顔を食べさせるなんて、残酷だ』という声まであった",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "やなせたかし",
+    "year": "2009",
+    "title": "わたしが正義について語るなら",
+    "container": "ポプラ社（未来のおとなへ語る）。新装版あり（年は未確認）",
+    "volume_issue": "",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "やなせたかし",
+    "year": "未確認",
+    "title": "人生なんて夢だけど",
+    "container": "フレーベル館（もとは高知新聞の連載、2004年）",
+    "volume_issue": "",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "やなせたかし",
+    "year": "2013（単行本は1995）",
+    "title": "アンパンマンの遺書",
+    "container": "岩波書店（岩波現代文庫 文芸233、ISBN 9784006022334）",
+    "volume_issue": "",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "最初の絵本『あんぱんまん』は1973年、フレーベル館の月刊絵本「キンダーおはなしえほん」10月号。(1)『わたしが正義について語るなら』（ポプラ社、2009年12月、202ページ）：書評記事によれば「本は大悪評でした。特に大人にはダメだった」とあり、幼稚園の先生から「顔を食べさせるなんて残酷だ」という苦情、評論家から「図書館に置くべきではない」という声があったと書かれている。(2)『人生なんて夢だけど』（フレーベル館）：記事によれば、出版社から「これ一冊で、もう描かないでください」と言われ、幼稚園の先生から「顔を食べさせるなんて残酷」と苦情が来たと書かれている。(3) 候補の『アンパンマンの遺書』は書誌（岩波現代文庫 2013年12月、単行本1995年）を確認したが、この話が書いてあるかどうかは確認できなかった。",
+  "本文との違い": "本の記述（大人からの評判が悪かった、「顔を食べさせるなんて残酷だ」）は本人の回想と合う。ただしどの本も本文そのものは未確認で、記事による紹介のみ。ページ、『人生なんて夢だけど』の出版年は未確認。引くなら (1) が最も確か。候補の『アンパンマンの遺書』は裏づけが取れていない。",
+  "出どころ": [
+   "https://ddnavi.com/article/d1345120/a/",
+   "https://topics.smt.docomo.ne.jp/article/postseven/trend/postseven-2045588",
+   "https://news.yahoo.co.jp/articles/567a64f6aa4292ec6f00a167140fe786cb01f617",
+   "https://www.daily.co.jp/society/life/2023/09/27/0016855876.shtml",
+   "https://ndlsearch.ndl.go.jp/en/books/R100000038-I1564958",
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I025040399"
+  ]
+ },
+ {
+  "id": "C21",
+  "番号": "01",
+  "本文の内容": "『勝ちに不思議の勝ちあり、負けに不思議の負けなし』",
+  "結果": "一部だけ確かめた",
+  "文献": [
+   {
+    "authors": "松浦静山（松浦清。号は常静子とされる）",
+    "year": "未確認（江戸時代後期）",
+    "title": "常静子剣談（『剣談』とも）",
+    "container": "武道書刊行会 編『新編武術叢書』人物往来社、1968年（546ページ）に収録",
+    "volume_issue": "",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "吉田豊（編）",
+    "year": "未確認",
+    "title": "武道秘伝書",
+    "container": "徳間書店（現代人の古典シリーズ 5。原文と訳がのっているとする記事あり。書誌は未確認）",
+    "volume_issue": "",
+    "pages": "未確認",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "多くの解説が、出典を松浦静山の剣術書『常静子剣談』としている（『甲子夜話』とするブログもあり、ゆれがある）。原文は「予曰く、勝に不思議の勝あり、負に不思議の負なし」と紹介されている。松浦清（号は静山）は肥前平戸藩の第9代藩主で、心形刀流の達人、『甲子夜話』の著者。収録書：NDL の記録で『新編武術叢書』（武道書刊行会 編、人物往来社、1968年、546ページ）の内容細目に「常静子剣談」がある。東北大学附属図書館に『常静子剣談』（著者 常静子、別書名 武術叢書）の所蔵がある。国書刊行会 編『武術叢書』（1915年、562ページ）に入っているかは未確認。",
+  "本文との違い": "書名は『剣談』より『常静子剣談』とするものが多い。本の表記「勝ちに不思議の勝ちあり、負けに不思議の負けなし」は今の書き方で、原文は「勝に不思議の勝あり、負に不思議の負なし」とされる（二次情報）。原文そのもの、収録ページ、成立年、『武道秘伝書』の書誌は未確認。",
+  "出どころ": [
+   "https://ndlsearch.ndl.go.jp/books/R100000039-I2518501",
+   "https://touda.tohoku.ac.jp/collection/en/database/library/10050010000626",
+   "https://ndlsearch.ndl.go.jp/en/books/R100000002-I000001114451",
+   "https://ameblo.jp/takayanagi-wings/entry-12533028360.html",
+   "https://mediajuku.com/article/222",
+   "https://www.toshin.com/proverb/story-m.php?id=168"
+  ]
+ },
+ {
+  "id": "C22",
+  "番号": "41",
+  "本文の内容": "『巨人の肩の上に立つ』。ニュートンが手紙に書いた",
+  "結果": "確かめた",
+  "文献": [
+   {
+    "authors": "Newton, I.",
+    "year": "1675/6（2月5日。今の年の数え方では1676年）",
+    "title": "Letter to Robert Hooke, 5 February 1675/6",
+    "container": "原本：Historical Society of Pennsylvania, Simon Gratz autograph collection（公開名 Isaac Newton letter to Robert Hooke, 1675）",
+    "volume_issue": "",
+    "pages": "",
+    "doi": "",
+    "japanese_edition": ""
+   },
+   {
+    "authors": "Turnbull, H. W. (Ed.)",
+    "year": "1959",
+    "title": "The Correspondence of Isaac Newton, Vol. 1",
+    "container": "Cambridge University Press（手紙154番 Newton to Hooke, 5 February 1675/6）",
+    "volume_issue": "",
+    "pages": "未確認（前後の手紙が413-415と417-420なので416と見られるが、確認できず）",
+    "doi": "",
+    "japanese_edition": ""
+   }
+  ],
+  "確かめた事実": "宛先はロバート・フック。日付は1675/6年2月5日（当時のイングランドの暦。今の年の数え方では1676年、グレゴリオ暦では1676年2月15日）。原本はペンシルベニア歴史協会が持っていて、画像を公開している。この言葉は1枚目の3分の2あたりにある。原文のつづりは「ye shoulders of Giants」。標準の版は Turnbull 編『The Correspondence of Isaac Newton』第1巻（Cambridge、1959年）で、手紙154番。",
+  "本文との違い": "候補の「1675年／1676年2月5日」は、同じ手紙の年を2通りに書いたもの（古い暦の1675年＝今の数え方の1676年）。「1675/6年2月5日」または「1676年2月5日（旧暦）」と書くのが正確。",
+  "出どころ": [
+   "https://digitallibrary.hsp.org/Detail/objects/9792",
+   "https://www.lindahall.org/about/news/scientist-of-the-day/isaac-newton-3/",
+   "https://www.cambridge.org/core/books/abs/correspondence-of-isaac-newton/152-hooke-to-newton-20-january-16756/344A3D919A94EB5BC13C0F66B12F98BA",
+   "https://newtonproject.ox.ac.uk/catalogue/record/NATP00267",
+   "https://en.wikiquote.org/wiki/Newton"
+  ]
+ }
+]

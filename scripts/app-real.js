@@ -68,7 +68,7 @@
   }
   else
   if (PRINT && !S) show(mark('warn', 'w') + '<h1>印刷の画面を開けませんでした</h1><p>時間がたって、ログインの有効期限が切れています。塾生ポータルに戻って、もう一度「印刷する」を押してください。</p>');
-  else (S ? start().then(function () { liffInit().catch(function () {}); }) : login())
+  else ((S && !/[?&]relink=/.test(location.search)) ? start().then(function () { liffInit().catch(function () {}); }) : login())
     .catch(function (e) {
       if (e && e.portal) { keep(null); return showRetry(); }
       if (S) { console.error(e); return show(mark('warn', 'w') + '<h1>読み込めませんでした</h1><p>通信の状態を確かめて、少し待ってから開き直してください。</p>'); }
@@ -89,7 +89,7 @@
     .then(function () {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       if (staleTok()) return;
-      return invite().then(function (stop) { return stop || join(); }).then(function (stop) { if (!stop) return signIn(); });
+      return invite().then(function (stop) { return stop || join(); }).then(function (stop) { return stop || relink(); }).then(function (stop) { if (!stop) return signIn(); });
     }); }
 
   /* スタッフの招待リンク（?invite=…）：開いた人の LINE をスタッフとして登録してから、ふつうに入る */
@@ -119,6 +119,23 @@
         var msg = { used: 'この招待リンクは、すでに使われています。', expired: 'この招待リンクは、期限が切れています。', taken: 'このLINEは、すでに登録されています。いつものメニューから開いてください。', bad: 'この招待リンクは使えません。' }[d.status];
         if (!msg) return showRetry(), true;
         show(mark('info') + '<h1>登録ができませんでした</h1><p>' + msg + '</p><p class="gnote">お手数ですが、THINKINGに新しい招待リンクをお願いしてください。</p>');
+        return true;
+      });
+  }
+
+  /* LINE のつなぎ直しリンク（?relink=…）：LINE を作り直した生徒が、新しい LINE の中で開く。その LINE をその生徒につないでから、ふつうに入る */
+  function relink() {
+    var t = (location.search.match(/[?&]relink=([A-Za-z0-9_-]+)/) || [])[1];
+    if (!t) return Promise.resolve(false);
+    keep(null); S = null;
+    show(mark('info') + '<h1>LINEをつないでいます…</h1><p>そのまま少しお待ちください。</p>');
+    return fetch('/.netlify/functions/line-relink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: liff.getIDToken(), relink: t }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.status === 'ok') { try { history.replaceState(null, '', location.pathname); } catch (e) {} return false; }
+        var msg = { used: 'このリンクは、すでに使われています。', expired: 'このリンクは、期限が切れています。', taken: 'このLINEは、すでにほかの人として登録されています。', bad: 'このリンクは使えません。' }[d.status];
+        if (!msg) return showRetry(), true;
+        show(mark('info') + '<h1>LINEをつなげませんでした</h1><p>' + msg + '</p><p class="gnote">お手数ですが、THINKINGに新しいリンクをお願いしてください。</p>');
         return true;
       });
   }

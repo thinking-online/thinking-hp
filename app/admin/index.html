@@ -1145,6 +1145,25 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     };
     b0.onclick = function () { b0.disabled = true; get(false); };
   }
+  /* ---------- LINE のつなぎ直しリンク（生徒が LINE を作り直した時） ---------- */
+  function relinkCard(s) {
+    return '<div class="card" id="rlBox"><div class="ch"><h2>LINEのつなぎ直し</h2><span class="note">LINEを作り直した時に。新しいLINEで開くと、この生徒につながります（前のLINEでは入れなくなります）</span></div>' +
+      '<div id="rlIn"><p class="msg" style="margin:0 0 10px">いまのLINE：' + (s.line ? 'つながっています' : 'まだつながっていません') + '</p><button type="button" class="btn ghost" id="rlMake">つなぎ直しリンクを作る</button></div></div>';
+  }
+  function bindRelink(s) {
+    var b0 = $('#rlMake'); if (!b0) return;
+    b0.onclick = function () {
+      b0.disabled = true;
+      rpc('admin_relink_create', { p_student: s.id }).then(function (r) {
+        var url = location.origin + '/app/?relink=' + r.token, text = s.name + 'さん\nTHINKINGのLINEのつなぎ直しリンクです。新しいLINEアカウントの中でこのリンクを開くと、ポータルにまた入れるようになります（' + md(jst(r.expires_at)) + 'まで・1回だけ使えます）。\n' + url;
+        $('#rlIn').innerHTML = '<div class="lnk"><input readonly value="' + esc(url) + '" aria-label="LINEのつなぎ直しリンク"><button type="button" class="btn" id="rlCp">リンクをコピー</button></div>' +
+          '<div class="coact" style="margin-top:10px"><button type="button" class="btn ghost" id="rlTx">送る文をコピー</button><a class="btn ghost" href="https://line.me/R/share?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">LINEで送る</a></div>' +
+          '<p class="msg" style="margin:10px 0 0">' + md(jst(r.expires_at)) + 'まで・1回だけ使えます。もう一度作ると、前のリンクは使えなくなります。</p>';
+        $('#rlCp').onclick = function () { copyText(url, this); };
+        $('#rlTx').onclick = function () { copyText(text, this); };
+      }).catch(function (e) { if (e && e.expired) return again(); b0.disabled = false; b0.textContent = '作れませんでした。もう一度押してください'; });
+    };
+  }
   function openStudent(sid) {
     var s = D.by[sid]; if (!s) return;
     if (s.room) return openMember(s);
@@ -1154,7 +1173,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '<div class="card"><div class="ch"><h2>受講科目</h2><span class="note">やることリストと小テストの入力に出る科目</span></div><div class="subj" id="subjBox">' + SUBJ.map(function (k) { var on = s.subjects ? s.subjects.indexOf(k) >= 0 : false; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(k) + '"' + (on ? ' checked' : '') + '>' + esc(k) + '</label>'; }).join('') + '</div>' +
       '<div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="subjSave" disabled>受講科目を保存</button><span class="msg" id="subjMsg">' + (s.subjects ? s.subjects.length + '科目' : '未設定（いまは全科目が出ています）') + '</span></div></div>';
     if (canMoney()) h += '<div class="card"><div class="ch"><h2>契約と入金</h2><span class="note">支払方法・金額・名義と、月ごとの入金</span></div><div id="ctBox"><div class="empty">読み込んでいます…</div></div></div>';
-    if (canEdit()) h += roomLinkCard();
+    if (canEdit()) h += roomLinkCard() + relinkCard(s);
     if (canEdit()) h += '<details class="card ifd"><summary><h2>生徒の情報を直す</h2><span class="note">名前・学年・コース・在籍など</span></summary>' + infoForm(s) + '</details>';
     h += '<div class="card"><div class="ch"><h2>' + (D.money ? '契約' : '登録') + '</h2></div><dl class="kv">' +
       [['生徒番号', s.code], ['学年', s.grade], ['コース', s.course], ['始めた日', s.start ? s.start.replace(/-/g, '/') : ''], ['入塾した日', s.enrolled ? jst(s.enrolled).replace(/-/g, '/') : '']].concat(D.money ? [['プラン', s.plan], ['支払い方法', s.pay]] : []).concat([ ['LINE', s.line ? '連携済み' : '未連携'], ['志望校', t.map(function (x) { return x.u + (x.f ? ' ' + x.f : '') + (x.d ? '（' + md(x.d) + '）' : ''); }).join(' / ')]])
@@ -1171,7 +1190,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     h += '</div>';
     $('#dwp').innerHTML = h; $('#dw').hidden = false; $('#dwX').focus();
     $('#dwX').onclick = closeStudent;
-    if (canEdit()) { bindInfo(s); bindRoomLink(s); }
+    if (canEdit()) { bindInfo(s); bindRoomLink(s); bindRelink(s); }
     if (canMoney()) { (MN.d ? Promise.resolve() : loadMoney()).then(function () { contractBox(s); }).catch(function (e) { if (e.expired) return again(); var b = $('#ctBox'); if (b) b.innerHTML = '<div class="empty">読み込めませんでした</div>'; }); }
     var box = $('#subjBox'), btn = $('#subjSave'), msg = $('#subjMsg');
     var cur = function () { return $$('input', box).filter(function (i) { return i.checked; }).map(function (i) { return i.value; }); };
@@ -1196,7 +1215,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
         .map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] ? esc(r[1]) : '<span class="none">なし</span>') + '</dd>'; }).join('') + '</dl></div>';
     h += '<div class="card"><div class="ch"><h2>今週の自習室（' + md(MON) + '〜' + md(add(MON, 6)) + '）</h2></div><div class="tw"><table class="t"><thead><tr>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<th class="c">' + mdw(add(MON, i)) + '</th>'; }).join('') + '<th class="r">合計</th></tr></thead><tbody><tr>' +
       rw.map(function (v) { return '<td class="c"><span class="wkcell ' + (v >= 1 ? 'on' : 'off') + '">' + (v >= 1 ? durS(v) : '·') + '</span></td>'; }).join('') + '<td class="r num"><b>' + dur(rw.reduce(function (a, b) { return a + b; }, 0)) + '</b></td></tr></tbody></table></div></div>';
-    if (canEdit()) h += roomLinkCard();
+    if (canEdit()) h += roomLinkCard() + relinkCard(s);
     h += '</div>';
     $('#dwp').innerHTML = h; $('#dw').hidden = false; $('#dwX').focus();
     $('#dwX').onclick = closeStudent;
@@ -1210,7 +1229,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       }).catch(function (e) { if (e.expired) return again(); msg.className = 'msg ng'; msg.textContent = '保存できませんでした。もう一度押してください'; });
     };
     if (canEdit()) {
-      bindRoomLink(s);
+      bindRoomLink(s); bindRelink(s);
       $('#mbSave').onclick = function () { save(false); };
       $('#mbStop').onclick = function () { var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'もう一度押すと止めます（ポータルと自習室に入れなくなります）'; return; } save(true); };
     }

@@ -25,7 +25,7 @@
  *   同じ1時間ごとに、徹底解説の受け取り箱で片づけ済みの元PDFをゴミ箱へ移す（cleanupInbox_・タブ「受け取り箱の記録」）。
  */
 
-var VERSION = '1.5.0';
+var VERSION = '1.6.0';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
 var SETUP_VERSION = 23;
@@ -116,7 +116,7 @@ function json_(obj) {
 }
 
 /* ---------------- 徹底解説の公開一覧（action=kaisetsu・ログイン不要） ----------------
- * 公開ページ /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
+ * 公開ページ /products と /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
  * https://note.com/ で始まる行＝いま note で読める・買える記事だけを返す。シートの M列を埋めれば、デプロイなしで次の更新から出る。
  * 返すのは 大学・学部・年度・科目・note URL・noteタイトル（＋タイトルから取った問題数・範囲、note価格）だけ。
  * 問題PDF・解答PDF・完成PDF・原稿・画像フォルダなどドライブのリンク（E・F・G・K・O・P・R・U列）は絶対に返さない。
@@ -465,7 +465,217 @@ function saveCatalogDigest_(full) {
  * 中身が同じなら何もしない（端末の取り直しも起きない）。生徒の操作には一切重さを足さない。
  */
 function autoRefreshCatalog() {
+  try { syncNoteUrls_(); } catch (err) { console.error('syncNoteUrls_: ' + (err && err.stack || err)); }
+  try { syncKaisetsuToPortal_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
   refreshCatalog_();
+}
+
+/* ---------------- note で公開された記事を「徹底解説」タブに自動で書く（1時間ごと） ----------------
+ * note の公開一覧（note の公開API。ログイン不要）を読み、「徹底解説」タブで M列（note記事URL）が空の行のうち、
+ * N列（noteタイトル）と1文字も違わないタイトルの記事が公開されていれば：
+ *   M列 ← 記事のURL（→ 公開一覧ページ（/products・/kaisetsu/）に次の読み込みから出る）
+ *   状態 ← 5_販売中（4_完成 以前の時だけ。ほかの状態は変えない）
+ *   note下書き（AA列）← 公開済み（日付）
+ *   メモ（Q列）の最後 ← 「／note公開を自動で確認：日付（M列にURLを入れた）」
+ * タイトルが少しでも違う行は何もしない（取り違えを防ぐため。N列と note のタイトルをそろえれば次の1時間で入る）。
+ * M列がすでにある行・記事が消えた行には触らない（消す・入れかえるのは人が決める）。
+ * note の作者名（URLの名前）は M列にある URL から読む。1つもなければ NOTE_SYNC.CREATOR を使う。
+ */
+var NOTE_SYNC = { CREATOR: 'king_of_juken', MAX_PAGES: 30 };
+
+function noteNorm_(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+
+/** note の公開記事の一覧 [{name, url}]。途中で読めなければ null（中途半端な一覧では書かない） */
+function notePublished_(creator) {
+  var list = [];
+  for (var p = 1; p <= NOTE_SYNC.MAX_PAGES; p++) {
+    var r = UrlFetchApp.fetch('https://note.com/api/v2/creators/' + encodeURIComponent(creator) + '/contents?kind=note&page=' + p, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return null;
+    var d = (JSON.parse(r.getContentText()) || {}).data || {};
+    (d.contents || []).forEach(function (c) {
+      if (c && c.status === 'published' && c.name && /^https:\/\/note\.com\/[A-Za-z0-9_\-]+\/n\/[A-Za-z0-9]+$/.test(c.noteUrl || '')) list.push({ name: noteNorm_(c.name), url: c.noteUrl });
+    });
+    if (d.isLastPage || !(d.contents || []).length) return list;
+  }
+  return list;
+}
+
+/** シートの値（1行目が見出し）と note の一覧から、書きこむ内容を決める。シートに触らないので node でも試せる */
+function noteUrlUpdates_(values, published, today) {
+  var head = (values[0] || []).map(function (h) { return String(h || '').split('\n')[0].trim(); });
+  var find = function (test, fb) { for (var i = 0; i < head.length; i++) if (test(head[i])) return i; return fb; };
+  var c = {
+    st: find(function (h) { return h === '状態'; }, 7), url: find(function (h) { return /^note.*URL/i.test(h); }, 12),
+    n: find(function (h) { return /^noteタイトル/.test(h); }, 13), memo: find(function (h) { return h === 'メモ'; }, 16),
+    dr: find(function (h) { return /^note下書き/.test(h); }, 26)
+  };
+  var byName = {};
+  published.forEach(function (a) { (byName[a.name] = byName[a.name] || []).push(a.url); });
+  var used = {};
+  for (var r = 1; r < values.length; r++) { var u0 = String(values[r][c.url] || '').trim(); if (u0) used[u0.replace(/\/$/, '')] = 1; }
+  var out = [];
+  for (var i = 1; i < values.length; i++) {
+    var row = values[i], cell = function (k) { return String(row[k] == null ? '' : row[k]).trim(); };
+    if (cell(c.url)) continue;
+    var title = noteNorm_(cell(c.n));
+    var hit = title && byName[title];
+    if (!hit || hit.length !== 1 || used[hit[0]]) continue;   // 同じタイトルが2つある・別の行で使っている URL は書かない
+    used[hit[0]] = 1;
+    var st = cell(c.st), memo = cell(c.memo);
+    out.push({
+      row: i + 1, cols: c, url: hit[0],
+      st: /^[0-4]_/.test(st) || !st ? '5_販売中' : st,
+      dr: '公開済み（' + today + '）',
+      memo: memo + (memo ? '／' : '') + 'note公開を自動で確認：' + today + '（M列にURLを入れた）'
+    });
+  }
+  return out;
+}
+
+function syncNoteUrls_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName(KAISETSU.SHEET);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var values = sh.getDataRange().getDisplayValues();
+  var creator = NOTE_SYNC.CREATOR;
+  values.some(function (row) { return row.some(function (v) { var m = String(v).match(/^https:\/\/note\.com\/([A-Za-z0-9_\-]+)\/n\//); if (m) creator = m[1]; return !!m; }); });
+  var pub = notePublished_(creator);
+  if (!pub || !pub.length) return 0;
+  var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+  var ups = noteUrlUpdates_(values, pub, today);
+  ups.forEach(function (u) {
+    sh.getRange(u.row, u.cols.url + 1).setValue(u.url);
+    sh.getRange(u.row, u.cols.st + 1).setValue(u.st);
+    sh.getRange(u.row, u.cols.dr + 1).setValue(u.dr);
+    sh.getRange(u.row, u.cols.memo + 1).setValue(u.memo);
+  });
+  if (ups.length) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
+  return ups.length;
+}
+
+/* ---------------- 徹底解説 → ポータルへ自動で載せる（1時間ごと・メニューからも） ----------------
+ * 「徹底解説」タブで 状態が 4_完成 か 5_販売中 で、完成PDF（K列・本ごとのフォルダ）がある行を、
+ * ポータルの学部別の問題集ページ（区分「年度別解説」）に自動で並べる。毎回の指示は要らない。
+ *   1. 問題集：同じ大学で、問題集名が「<学部・日程>」で終わる問題集に入れる。なければ問題集を1つ作る（公開・「徹底解説だけ」とメモ）。
+ *   2. その問題集の教材に、同じ年度の「年度別解説」がすでにあれば何もしない（手で入れた行・前に自動で入れた行を優先）。
+ *   3. なければ、完成フォルダの PDF を「過去問ポータル（教材PDF）/<大学>/<問題集名>/」へコピーする
+ *      （note 購入者に渡す納品フォルダとは別のファイルにする決まり・DELIVERY_POLICY.md）。リンクを知っている全員が閲覧可にして、
+ *      教材シートに1行（前半・後半に分かれていれば2行）足す。タイトルは「<年>年度 <科目> 徹底解説[ 前半（p.1–81）]」。
+ * ポータルから外したい時は、教材シートの「公開」の☑を外す（行を消すと、次の1時間でまた足される）。
+ * フォルダや PDF の ID はコードに書かない（リポジトリが公開のため）。シートのリンクから読む。
+ */
+var KAISETSU_SYNC = { STATES: /^[45]_/, BUDGET_MS: 4 * 60 * 1000 };
+var UNI_YOMI = { '早稲田大学': ['わせだ', '早大 わせだ'], '慶應義塾大学': ['けいおうぎじゅく', '慶應 慶大 けいおう 慶応'] };
+
+function menuSyncKaisetsu() {
+  var n = syncKaisetsuToPortal_();
+  if (n.added) bumpCatalogVer_();
+  SpreadsheetApp.getUi().alert('徹底解説をポータルに載せました：問題集を ' + n.books + ' 冊作り、教材を ' + n.added + ' 件足しました。' + (n.skipped ? '\n（完成フォルダに PDF がなかった行：' + n.skipped + '）' : ''));
+}
+
+/** 「徹底解説」タブの1行（見出しつきの値）から、ポータルに載せる本の情報を取り出す。シートに触らないので node でも試せる */
+function kaisetsuRowsForPortal_(values) {
+  var head = (values[0] || []).map(function (h) { return String(h || '').split('\n')[0].trim(); });
+  var find = function (test, fb) { for (var i = 0; i < head.length; i++) if (test(head[i])) return i; return fb; };
+  var c = {
+    u: find(function (h) { return h === '大学'; }, 0), f: find(function (h) { return /^学部/.test(h); }, 1),
+    y: find(function (h) { return h === '年度'; }, 2), k: find(function (h) { return h === '科目'; }, 3),
+    st: find(function (h) { return h === '状態'; }, 7), pdf: find(function (h) { return /^完成PDF/.test(h); }, 10)
+  };
+  var out = [];
+  for (var r = 1; r < values.length; r++) {
+    var row = values[r], cell = function (i) { return String(row[i] == null ? '' : row[i]).trim(); };
+    var m = cell(c.pdf).match(/folders\/([A-Za-z0-9_-]{20,})/);
+    var y = cell(c.y).replace(/[^0-9]/g, '').slice(0, 4);
+    if (!KAISETSU_SYNC.STATES.test(cell(c.st)) || !m || !cell(c.u) || !cell(c.f) || y.length !== 4) continue;
+    out.push({ u: cell(c.u), f: cell(c.f), y: Number(y), k: cell(c.k) || '英語', folder: m[1] });
+  }
+  return out;
+}
+
+/** 完成PDFのファイル名から分冊の印を作る（例「…_前半（p1-81）.pdf」→「前半（p.1–81）」）。分冊でなければ空 */
+function kaisetsuPart_(name) {
+  var m = String(name).match(/(前半|後半|その\d|第\d部)(?:（p\.?\s*(\d+)\s*[-–〜~]\s*(\d+)）)?/);
+  if (!m) return '';
+  return m[1] + (m[2] ? '（p.' + m[2] + '–' + m[3] + '）' : '');
+}
+
+function syncKaisetsuToPortal_() {
+  var res = { books: 0, added: 0, skipped: 0 };
+  var sh = SpreadsheetApp.getActive().getSheetByName(KAISETSU.SHEET);
+  if (!sh || sh.getLastRow() < 2) return res;
+  var rows = kaisetsuRowsForPortal_(sh.getDataRange().getDisplayValues());
+  if (!rows.length) return res;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return res;
+  var start = Date.now();
+  try {
+    var bs = sheet_(SHEET.BOOKS), bv = bs.getDataRange().getValues(), bc = colIndex_(bv[0]);
+    var books = bv.slice(1).map(function (r) { return { u: String(r[bc['大学']] || '').trim(), n: String(r[bc['問題集名']] || '').trim(), uy: r[bc['大学よみ']], kw: r[bc['検索キーワード']], o: Number(r[bc['並び順']]) || 0 }; }).filter(function (b) { return b.n; });
+    var have = {};   // 問題集名 → {年: true}（年度別解説がもうある年）
+    itemRowsKind_().forEach(function (it) {
+      if (it.kind !== '年度別解説') return;
+      var m = it.title.match(/(\d{4})年度/); if (!m) return;
+      (have[it.book] = have[it.book] || {})[m[1]] = true;
+    });
+    rows.forEach(function (k) {
+      if (Date.now() - start > KAISETSU_SYNC.BUDGET_MS) return;   // 残りは次の1時間で
+      var book = books.filter(function (b) { return b.u === k.u && (b.n === k.f || b.n.slice(-(k.f.length + 1)) === ' ' + k.f); })[0];
+      if (!book) {
+        var same = books.filter(function (b) { return b.u === k.u; });
+        var short = same.length ? same[0].n.split(' ')[0] : k.u.replace(/大学$/, '');
+        book = { u: k.u, n: short + ' ' + k.f, o: same.reduce(function (m, b) { return Math.max(m, b.o); }, 0) + 1 };
+        var yomi = same.length ? [same[0].uy, same[0].kw] : (UNI_YOMI[k.u] || ['', '']);
+        var g = groupForUni_(k.u);
+        appendSafe_(bs, HEAD.BOOKS.map(function (h) {
+          if (h === '大学') return k.u;
+          if (h === '問題集名') return book.n;
+          if (h === 'グループ') return g;
+          if (h === '大学よみ') return yomi[0] || '';
+          if (h === '検索キーワード') return yomi[1] || '';
+          if (h === '対応する学部・日程') return k.f;
+          if (h === '公開') return true;
+          if (h === 'サンプル') return false;
+          if (h === '並び順') return book.o;
+          if (h === 'メモ') return '徹底解説だけ（「徹底解説」タブから自動で作った問題集）';
+          return '';
+        }));
+        books.push(book); res.books++;
+      }
+      if ((have[book.n] || {})[String(k.y)]) return;
+      var pdfs = [];
+      try {
+        var it = DriveApp.getFolderById(k.folder).getFiles();
+        while (it.hasNext()) { var f = it.next(); if (!f.isTrashed() && f.getMimeType() === MimeType.PDF) pdfs.push(f); }
+      } catch (err) { console.error('徹底解説の完成フォルダを開けない：' + k.u + ' ' + k.f + ' ' + k.y + ' ' + err); }
+      if (!pdfs.length) { res.skipped++; return; }
+      pdfs.sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
+      var parts = pdfs.map(function (f) { return kaisetsuPart_(f.getName()); });
+      if (pdfs.length > 1 && parts.some(function (p) { return !p; })) { res.skipped++; console.error('完成フォルダに分冊でない PDF が複数ある：' + k.u + ' ' + k.f + ' ' + k.y); return; }
+      if (parts.length > 1) pdfs.sort(function (a, b) { return kaisetsuPart_(a.getName()).indexOf('後半') - kaisetsuPart_(b.getName()).indexOf('後半'); });
+      var dest = bookFolder_(k.u, book.n);
+      pdfs.forEach(function (f, i) {
+        var part = kaisetsuPart_(f.getName());
+        var title = k.y + '年度 ' + k.k + ' 徹底解説' + (part ? ' ' + part : '');
+        var copy = f.makeCopy(fileNameFor_(book.n, title), dest);
+        share_(copy);
+        appendItem_(book.n, '年度別解説', title, copy, true, 10 + (2100 - k.y) * 2 + i);
+        res.added++;
+      });
+      (have[book.n] = have[book.n] || {})[String(k.y)] = true;
+    });
+    if (res.books) { fillBookIds_(); fillUniRows_(); }
+  } finally {
+    lock.releaseLock();
+  }
+  if (res.added || res.books) console.log('syncKaisetsuToPortal_: 問題集 ' + res.books + ' 冊、教材 ' + res.added + ' 件を足した');
+  return res;
+}
+
+/** 教材シートの行（区分つき） */
+function itemRowsKind_() {
+  var values = sheet_(SHEET.ITEMS).getDataRange().getValues();
+  var col = colIndex_(values[0]);
+  return values.slice(1).map(function (r) { return { book: String(r[col['問題集名']] || '').trim(), kind: String(r[col['区分']] || '').trim(), title: String(r[col['タイトル']] || '').trim() }; });
 }
 
 function refreshCatalog_() {
@@ -1088,6 +1298,7 @@ function onOpen() {
     .addItem('問題集リストを最新にする', 'menuSyncBooks')
     .addItem('今すぐ全員に反映', 'menuPublish')
     .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
+    .addItem('完成した徹底解説を今すぐポータルに載せる', 'menuSyncKaisetsu')
     .addItem('利用状況のまとめを今すぐ作る', 'menuReport')
     .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')
     .addSeparator()
@@ -1100,7 +1311,8 @@ function onSheetEdit(e) {
   var name = e && e.range ? e.range.getSheet().getName() : '';
   if (name === SHEET.USERS) bumpUserVer_();
   if (name === SHEET.REQ) bumpReqVer_();
-  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/kaisetsu/）をすぐ最新に
+  if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
+  if (name === KAISETSU.SHEET) { try { var ks = syncKaisetsuToPortal_(); if (ks.added) bumpCatalogVer_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + err); } }   // 完成にしたら、すぐポータルにも載せる
   if (name === SHEET.BOOKS) { fillBookIds_(); fillUniRows_(); }
   if (name === SHEET.BOOKS || name === SHEET.ITEMS || name === SHEET.CONFIG || name === SHEET.UNIS) bumpCatalogVer_();
 }

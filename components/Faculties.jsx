@@ -187,10 +187,10 @@ const Faculties = () => {
           </p>
           <SectionLink
             href="https://thinking-online.com/products"
-            en="Original Workbooks"
+            en="Past Exam Guides"
             className="reveal faculties-products-link"
           >
-            各大学・学部別のオリジナル問題集はコチラ
+            大学・学部・年度別の過去問 徹底解説はコチラ
           </SectionLink>
         </div>
       </div>

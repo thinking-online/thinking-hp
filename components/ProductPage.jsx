@@ -43,7 +43,7 @@ const ProductPage = ({ data }) => {
     window.THINKING_LINE_LIFF_URL;
   const SNS_INSTAGRAM = "https://www.instagram.com/king_of_juken/?hl=ja";
   const SNS_YOUTUBE_TETTA = "https://www.youtube.com/@tetta-waseda-channel";
-  const SNS_YOUTUBE_THINKING = "https://www.youtube.com/@all-day-thinking";
+  const SNS_YOUTUBE_THINKING = "https://www.youtube.com/@eigo-king";
   const [stickyVisible, setStickyVisible] = React.useState(false);
   const [openFaq, setOpenFaq] = React.useState(0);
 
@@ -180,7 +180,7 @@ const ProductPage = ({ data }) => {
       <nav className="product-breadcrumb" aria-label="パンくず">
         <a href="/">トップ</a>
         <span className="sep">／</span>
-        <a href="/products">問題集・教材</a>
+        <a href="/products">過去問解説</a>
         <span className="sep">／</span>
         <span className="current">{data.breadcrumb}</span>
       </nav>
@@ -219,7 +219,7 @@ const ProductPage = ({ data }) => {
               <a href={SNS_YOUTUBE_TETTA} target="_blank" rel="noopener noreferrer" aria-label="YouTube：てった｜私立文系の勝ち方ch">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z" /></svg>
               </a>
-              <a href={SNS_YOUTUBE_THINKING} target="_blank" rel="noopener noreferrer" aria-label="YouTube：オンライン塾THINKING・合格者対談チャンネル">
+              <a href={SNS_YOUTUBE_THINKING} target="_blank" rel="noopener noreferrer" aria-label="YouTube：英語の王様【大学受験｜英語攻略チャンネル】">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z" /></svg>
               </a>
               <a

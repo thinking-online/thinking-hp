@@ -444,6 +444,9 @@ add("コラム", "後悔の調査", "○", [5012],
      ("合", "短い間では「やったこと」、長い年月では「やらなかったこと」を後悔する")])
 
 
+# 2回目の確かめのあとで、巻末から外した行の、その時の番号（E10 = Craik & Lockhart 1972）
+REMOVED_E = [10]
+
 # 進み具合（番号は、この表の通し番号）。「済」＝著者が見て決めた。「途中」＝一部が残っている。「直しあり」＝まだ著者は見ていないが、原本で直した所がある
 STATE = {
     1: ("済", "直した（原本のコメント：修正1）"),
@@ -518,7 +521,9 @@ def main():
         if d:
             link[l] = "https://doi.org/" + d
         else:
-            urls = rec2.get(f"E{i:02d}", {}).get("source_urls", [])
+            # 2回目の確かめの番号は、その時の巻末の並び（65行）で付いている。あとで巻末から外した行の分だけ、番号をずらす
+            orig = i + sum(1 for r in REMOVED_E if r <= i + sum(1 for q in REMOVED_E if q <= i))
+            urls = rec2.get(f"E{orig:02d}", {}).get("source_urls", [])
             link[l] = urls[0] if urls else ""
     jlink = {
         "教科書が読めない子どもたち": rec2["J01"]["source_urls"],

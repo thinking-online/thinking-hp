@@ -420,7 +420,7 @@ def render_question(q, anchor: str = "") -> str:
                                  "wrong long-choice" if long_choice else "wrong",
                                  ["choice", "why", "lack"])))
     if q.get("rubric"):
-        rows = [[r["element"], r["points"], r["criteria"]] for r in q["rubric"]]
+        rows = [[r["element"], self_points(r["points"], _OFFICIAL), r["criteria"]] for r in q["rubric"]]
         out.append(callout("gold", "【採点の要素】",
                            table(["要素", "配点" if _OFFICIAL else "自己採点の点", "判定（ここまで書けていれば可／減点）"], rows, "rubric",
                                  ["el", "pt", ""])))

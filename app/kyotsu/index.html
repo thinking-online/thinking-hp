@@ -349,7 +349,7 @@ var IN_PORTAL = /[?&]in=portal\b/.test(location.search);
 var IMG = { smile: '/app/img/847a77fff6.webp', calm: '/app/img/bfe5302c08.webp', wow: '/app/img/a0ec83335d.webp', worry: '/app/img/3c2cd0a592.webp', cheer: '/app/img/ecf627ba2a.webp', wave: '/app/img/3f42b75550.webp', pray: '/app/img/386701c401.webp' };
 var CONTENT = { lessons: 8, explains: 24, words: 425, pdfs: 7 };   // 講座の中身の数（見せる用）
 var GRADES = ['中3', '高1', '高2', '高3', '既卒', 'その他'];
-var K = { s: 'ky_session', was: 'ky_was_locked', trial: 'ky_trial', draft: 'ky_draft', relog: 'ky_relog' };
+var K = { s: 'ky_session', st: 'ky_state', was: 'ky_was_locked', trial: 'ky_trial', draft: 'ky_draft', relog: 'ky_relog' };
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var st = { session: '', me: null, cfg: null, lessons: [], materials: [], progress: null, view: 'home' };
@@ -404,8 +404,8 @@ function sessionFromPortal() {
 function loginWith(r) {
   if (r.status === 'stopped') throw new Error('stopped');
   if (r.status !== 'ok') throw new Error(r.error || 'login');
-  st.session = r.session; ss(K.s, { token: r.session, exp: new Date(r.expiresAt).getTime() || Date.now() + 3600e3 });
-  st.progress = r.progress; apply(r); return r;
+  st.session = r.session; ls(K.s, { token: r.session, exp: new Date(r.expiresAt).getTime() || Date.now() + 3600e3 });
+  apply(r); return r;
 }
 function tokenFromLiff() {
   return load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); }).then(function () {
@@ -420,10 +420,21 @@ function tokenFromLiff() {
   });
 }
 function login() {
-  var saved = ss(K.s);
+  var saved = ls(K.s) || ss(K.s);
   if (saved && saved.token && saved.exp > Date.now() + 60e3) {
     st.session = saved.token;
-    return api('me').then(function (r) { apply(r); return r; }).catch(function () { ss(K.s, null); st.session = ''; return login(); });
+    var c = ls(K.st);
+    if (c && c.me && c.tok === saved.token.slice(-16)) {
+      // 前の画面をすぐ出して、うしろで新しくする（変わっていたら描き直す）
+      apply(c); st.fromCache = true;
+      api('me').then(function (r) {
+        var before = JSON.stringify([st.me, st.progress && st.progress.updated_at]);
+        apply(r);
+        if (JSON.stringify([st.me, st.progress && st.progress.updated_at]) !== before && !$('.sheet')) render();
+      }).catch(function (e) { if (e && e.message === 'relogin') { ls(K.st, null); location.reload(); } });
+      return Promise.resolve(c);
+    }
+    return api('me').then(function (r) { apply(r); return r; }).catch(function () { ls(K.s, null); ss(K.s, null); st.session = ''; return login(); });
   }
   function byLine() {
     return (IN_PORTAL ? tokenFromPortal() : tokenFromLiff()).then(function (idToken) {
@@ -441,7 +452,7 @@ function login() {
 function api(op, body) {
   var b = Object.assign({ op: op }, body || {});
   return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + st.session }, body: JSON.stringify(b) }).then(function (r) {
-    if (r.status === 401) { ss(K.s, null); throw new Error('relogin'); }
+    if (r.status === 401) { ls(K.s, null); ss(K.s, null); throw new Error('relogin'); }
     var ct = r.headers.get('content-type') || '';
     return (ct.indexOf('json') >= 0 ? r.json() : r.text()).then(function (d) { if (!r.ok) { var e = new Error((d && d.error) || 'http' + r.status); e.code = d && d.error; throw e; } return d; });
   });
@@ -451,12 +462,19 @@ function apply(r) {
   if (r.cfg) st.cfg = r.cfg;
   if (r.lessons) st.lessons = r.lessons;
   if (r.materials) st.materials = r.materials;
+  if ('progress' in r) st.progress = r.progress;
+  keepState();
+}
+/* 前に開いた時の画面の中身を、この端末に覚えておく（次に開いた時、すぐ出すため）。ログインの鍵と同じ人の分だけ使う */
+function keepState() {
+  if (!st.me || !st.session) return;
+  ls(K.st, { tok: st.session.slice(-16), me: st.me, cfg: st.cfg, lessons: st.lessons, materials: st.materials, progress: st.progress });
 }
 st.fetchData = function () { return api('data'); };
-st.saveVocab = function (v) { return api('save', { vocab: v }).then(function (r) { st.progress = Object.assign({}, st.progress, { vocab: v, updated_at: r.at }); return r; }); };
+st.saveVocab = function (v) { return api('save', { vocab: v }).then(function (r) { st.progress = Object.assign({}, st.progress, { vocab: v, updated_at: r.at }); keepState(); return r; }); };
 /* トレーニング（iikae.html など・同じ場所の iframe）：中身は講座のサーバーから、記録は progress.tools.<名前> に */
 st.fetchAsset = function (name) { return api('asset', { name: name }); };
-st.saveTool = function (name, v) { var t = {}; t[name] = v; return api('save', { tools: t }).then(function (r) { st.progress = Object.assign({}, st.progress, { tools: Object.assign({}, st.progress && st.progress.tools, t), updated_at: r.at }); return r; }); };
+st.saveTool = function (name, v) { var t = {}; t[name] = v; return api('save', { tools: t }).then(function (r) { st.progress = Object.assign({}, st.progress, { tools: Object.assign({}, st.progress && st.progress.tools, t), updated_at: r.at }); keepState(); return r; }); };
 function openUrl(u) {
   if (IN_PORTAL && /^https:\/\//.test(u) && u.indexOf(location.origin) !== 0) { window.parent.postMessage({ type: 'kp-open', url: u }, location.origin); return; }
   var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
@@ -862,7 +880,7 @@ function lesson(n) {
   var s = sheet('第' + n + '問', html, { onClose: function () { full(); } });
   function mark(k, on) {
     var p = Object.assign({}, lp()); if (on) p[k] = Date.now(); else delete p[k];
-    st.progress = Object.assign({}, st.progress, { lessons: p });
+    st.progress = Object.assign({}, st.progress, { lessons: p }); keepState();
     $$('[data-k="' + k + '"]', s).forEach(function (b) { b.setAttribute('aria-pressed', !!on); });
     clearTimeout(mark.t); mark.t = setTimeout(function () { api('save', { lessons: lp() }).catch(function () {}); }, 600);
   }

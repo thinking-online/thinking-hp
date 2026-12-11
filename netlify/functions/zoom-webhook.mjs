@@ -27,7 +27,7 @@ export default async (req) => {
   if (ev) {
     try { await onEvent(ev); } catch { return new Response('', { status: 500 }); }
   }
-  return new Response('', { status: 204 });
+  return new Response(null, { status: 204 }); // 204 は本文なし（'' を渡すと Node では作れず、関数ごと落ちて 502 になっていた）
 };
 
 /* 書けなかった時は 500 を返す。Zoom は少し後にもう一度送ってくる。それでもだめでも、会議の後のレポートで直る */

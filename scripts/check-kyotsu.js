@@ -181,6 +181,16 @@ const LIST = [
     if (answers && gotLogin) bad.push('ポータルの中：通行証があるのに LINE のログインも使っている');
     if (!answers && gotLogin !== 'from-portal') bad.push('ポータルの中（通行証なし）：塾生ポータルから IDトークンをもらっていない');
     if (liffLoaded) bad.push('ポータルの中：LINE（LIFF）を自分で読み込んでいる');
+    if (answers) {
+      // 2回目に開く時：サーバーが遅くても、前の画面をすぐ出す（ログインし直さない）
+      let logins = 0; await q.unroute('**/.netlify/functions/kyotsu');
+      await q.route('**/.netlify/functions/kyotsu', async r => { const bd = JSON.parse(r.request().postData()); if (/login/.test(bd.op)) logins++; await new Promise(z => setTimeout(z, 3000)); r.fulfill({ json: { me: Object.assign({}, ME0), cfg: CFG, progress: null } }).catch(() => {}); });
+      await q.reload(); await q.waitForTimeout(900);
+      const fr = q.frames().find(f => f.url().includes('/kyotsu/'));
+      const quick = fr ? await fr.evaluate(() => !document.querySelector('.gate') && document.body.innerText.length > 80) : false;
+      if (!quick) bad.push('2回目に開く時：前の画面がすぐ出ない');
+      if (logins) bad.push('2回目に開く時：ログインし直している');
+    }
     await q.close();
   }
   // 5. 特定商取引法に基づく表記

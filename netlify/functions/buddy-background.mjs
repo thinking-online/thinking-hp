@@ -7,6 +7,7 @@ import { verifySession } from '../lib/session.mjs';
 import { db } from '../lib/db.mjs';
 import { runAll, okSig, jday, analyze, makeLines } from '../lib/buddy.mjs';
 import { UUID } from './ai.mjs';
+import { beat } from '../lib/health.mjs';
 
 export default async (req) => {
   let b = {};
@@ -34,6 +35,9 @@ export default async (req) => {
     }
     opts = { force: !!b.force, only: UUID.test(String(b.student || '')) ? b.student : null };
   }
-  try { console.log('buddy', day, JSON.stringify(await runAll(day, opts))); }
+  try {
+    console.log('buddy', day, JSON.stringify(await runAll(day, opts)));
+    if (b.sig) await beat('buddy', { day });
+  }
   catch (e) { console.error('buddy', e.message); }
 };

@@ -48,7 +48,7 @@ a{color:var(--accent)}
 /* カード */
 .card{background:var(--surface);border-radius:var(--r);box-shadow:0 0 0 1px var(--hair);padding:18px 16px;margin-top:12px}
 .card h2{margin:0 0 4px;font-size:18px;line-height:1.35}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
 .lead{margin:4px 0 0;color:var(--ink2);font-size:14px}
 
 /* 上の帯 */
@@ -138,6 +138,10 @@ a{color:var(--accent)}
 @media (max-width:360px){.lock{grid-template-columns:minmax(0,1fr)}}
 .lk small{display:block;font-size:11px;color:var(--muted);line-height:1.3}
 .lock .lk small{white-space:nowrap}
+/* まだ開いていない一覧：押せるボタンに見えないよう、番号は灰色 */
+.lock .lk .no,.lk.lkd .no{background:#dde2ea;color:#4a5568}
+.lockline{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ink2)}
+.lockline svg{flex:none;width:15px;height:15px;color:var(--muted)}
 .lk svg{margin-left:auto;flex:none;width:16px;height:16px;color:var(--muted)}
 
 /* 体験（絶対語チェック）*/
@@ -189,7 +193,7 @@ a{color:var(--accent)}
 .ring small{font-size:9px;font-weight:700;margin-top:2px;white-space:nowrap}
 .tile{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;width:100%;padding:16px;border:0;border-radius:var(--r);background:linear-gradient(135deg,#1f3a6b,#14284b);color:#fff;text-align:left;margin-top:12px}
 .tile img{width:84px;height:84px;object-fit:contain}
-.tile .eyebrow{color:var(--yellow)}
+.tile .eyebrow{color:#c9d6ef}
 .tile h2{margin:4px 0 2px;font-size:19px}
 .tile p{margin:0;font-size:13px;color:#d6e0f2}
 .tile .go{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;min-height:40px;padding:0 16px;border-radius:10px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:14px;white-space:nowrap}
@@ -255,7 +259,8 @@ a{color:var(--accent)}
 .lc.done .st{background:var(--good);color:#fff}
 .lc .tp{font-size:12px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
 .lc .seg5{margin-top:2px}
-.lc .cnt{font-size:11px;font-weight:700;color:var(--muted)}
+.lc .cnt{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted)}
+.lc .cnt i{font-style:normal;font-size:18px;line-height:1;color:var(--muted)}
 
 /* 重ねて開く画面 */
 .sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -271,10 +276,18 @@ a{color:var(--accent)}
 .step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);margin-top:8px}
 .step b{display:block;font-size:15px}
 .step small{display:block;font-size:12px;color:var(--muted)}
-.tick{display:flex;align-items:center;justify-content:center;gap:4px;min-height:36px;min-width:76px;padding:0 10px;border:0;border-radius:9px;background:var(--sunken);color:var(--ink2);font-size:12px;font-weight:700;white-space:nowrap}
-.tick[aria-pressed="true"]{background:var(--good);color:#fff}
+/* 終わった印：四角のチェック欄に見せる（押すと緑のチェック）*/
+.tick{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 12px 0 10px;border:1.5px solid #c3cad6;border-radius:10px;background:var(--surface);color:var(--ink2);font-size:13px;font-weight:700;white-space:nowrap;line-height:1}
+.tick::before{content:"";flex:none;width:18px;height:18px;border:2px solid #8a94a6;border-radius:5px;box-sizing:border-box;background:#fff center/12px no-repeat}
+.tick[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.tick[aria-pressed="true"]::before{border-color:var(--good);background-color:var(--good);background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 12%27%3E%3Cpath d=%27M2 6.2l2.6 2.6L10 3.4%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E")}
+/* 手順の見出し：押せない文字なので、色の塗り・青を使わない */
+.sec{display:block;margin:24px 0 2px;font-size:17px;font-weight:800;color:var(--ink);line-height:1.4}
+.sec:first-child{margin-top:4px}
+.sec .sn{display:block;margin-bottom:2px;font-family:var(--fn);font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
+.sechint{margin:0 0 4px;font-size:12px;color:var(--muted)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.yr{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:999px;background:var(--yellow);color:var(--navy);font-size:11px;font-weight:800;white-space:nowrap;line-height:1}
+.yr{display:block;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1.3}
 
 /* 下からのシート（振り込みました）*/
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(10,18,32,.5);opacity:0;transition:opacity .2s}
@@ -533,10 +546,10 @@ function finalBox(c) {
       return '<div class="r"><span class="k">' + x[0] + '</span><span class="v" style="font-size:14px">' + x[1] + '</span></div>'; }).join('') + '</div></div>';
 }
 function previewCard() {
-  return '<section class="card"><div class="eyebrow">講座の中身</div><h2>大問ごとの動画講義と、10セット分の単語帳</h2><p class="pulse" style="animation:none;margin:6px 0 0;background:var(--sunken);color:var(--ink2)">入金を確かめたら、全部ひらきます</p>' +
+  return '<section class="card"><div class="eyebrow">講座の中身</div><h2>大問ごとの動画講義と、10セット分の単語帳</h2><p class="lockline">' + ICON.lock + '入金を確かめたら、全部ひらきます</p>' +
     '<p class="lead">第1問〜第8問を1本ずつ。講義のあと、本試験・追試験の3回分を自分で解いて、解説で答え合わせをします。</p><div class="lock">' +
     [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<div class="lk"><span class="no">' + n + '</span><span><b>第' + n + '問</b><small>動画・解説3本</small></span></div>'; }).join('') +
-    '</div><div class="lk" style="margin-top:8px"><span class="no">単</span><span><b>共通テスト英単語・熟語</b><small>2022〜2026年の本試験・追試験 10セットから</small></span>' + ICON.lock + '</div></section>';
+    '</div><div class="lk lkd" style="margin-top:8px"><span class="no">単</span><span><b>共通テスト英単語・熟語</b><small>2022〜2026年の本試験・追試験 10セットから</small></span>' + ICON.lock + '</div></section>';
 }
 
 /* ---------- 入金案内（申込のあと〜入金確認まで）---------- */
@@ -586,7 +599,7 @@ function payCard(c, me, payer, due, dueLeft) {
       '<div class="r key"><span class="k">振込名義</span><span class="v">' + esc(name) + '</span><button class="copy" type="button" data-copy="' + esc(name) + '">コピー</button></div></div>' +
       '<p class="note"><b>振込名義の頭に申込番号「' + esc(me.appNo) + '」</b>を入れてください。だれの入金かがすぐわかり、早く開きます。' + (b.note ? '<br>' + esc(b.note) : '') + '</p>'
     : '<p class="note">振込先は準備中です。LINE でお知らせします。</p>';
-  var cardHtml = c.cardUrl ? '<ol class="steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>払い終わったら、この画面に戻って「カードで払いました」を押してください。</li></ol>' +
+  var cardHtml = c.cardUrl ? '<ol class="steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>Stripe の画面の<b>「申込番号（5けた）」に「' + esc(me.appNo) + '」</b>を入れてください。</li><li>払い終わると、この講座のページに戻ります。「カードで払いました」を押してください。</li></ol>' +
       '<button class="btn big block navy" id="cardGo" type="button" style="margin-top:8px">カードで支払う（' + yen(c.price) + '円）</button>'
     : '<p class="note">カードでのお支払いは準備中です。銀行振込をお使いください。</p>';
   return '<section class="card" id="payCard"><div class="eyebrow">STEP 2 / お支払い</div><h2>お支払い</h2>' +
@@ -777,7 +790,7 @@ function full() {
       L.map(function (x, i) { var sp = stepsOf(x), d = lessonDone(x);
         return '<button class="lc ' + states[i] + '" type="button" data-open="' + x.n + '"><span class="top"><span class="no"><small>第</small><b>' + x.n + '</b><small>問</small></span><span class="st">' + { done: 'おわった', part: 'とちゅう', none: 'まだ' }[states[i]] + '</span></span>' +
           '<span class="tp">' + x.ps.map(function (q) { return esc(q[1]); }).join('・') + '</span>' +
-          '<span class="seg5">' + sp.map(function (on) { return '<i class="' + (on ? 'on' : '') + '"></i>'; }).join('') + '</span><span class="cnt">' + d.n + '/' + d.all + ' 済</span></button>'; }).join('') + '</div></section>' +
+          '<span class="seg5">' + sp.map(function (on) { return '<i class="' + (on ? 'on' : '') + '"></i>'; }).join('') + '</span><span class="cnt"><span>' + d.n + '/' + d.all + ' 済</span><i aria-hidden="true">›</i></span></button>'; }).join('') + '</div></section>' +
     '<section class="card"><div class="eyebrow">教材PDF</div><h2>印刷して使う単語帳</h2>' +
       ((st.materials || []).map(function (m) { return '<button class="row" type="button" data-pdf="' + esc(m.f) + '"><span class="ic">PDF</span><span><b>' + esc(m.t) + '</b><small>' + esc(m.d) + '</small></span><span class="chev">›</span></button>'; }).join('') || '<p class="sm muted">準備中です。</p>') + '</section>' +
     perksCard() +
@@ -807,26 +820,26 @@ function sheet(title, html, opt) {
 }
 function lesson(n) {
   var L = (st.lessons || []).filter(function (x) { return x.n === n; })[0]; if (!L) return;
-  function tick(k, label) { var on = !!lp()[k]; return '<button class="tick" type="button" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + label + '</button>'; }
+  function tick(k, label) { var on = !!lp()[k]; return '<button class="tick" type="button" data-k="' + k + '" aria-pressed="' + on + '">' + label + '</button>'; }
   var html = '<div class="wrap" style="padding-top:12px">' +
-    '<div class="eyebrow">1. 先に見る</div>' +
+    '<h3 class="sec"><span class="sn">STEP 1</span>動画とスライドを見る</h3><p class="sechint">見おわったら、右の「見た」にチェックをつけます。</p>' +
     '<div class="step"><span><b>動画講義</b><small>目の動かし方を先に確かめる</small></span>' + tick(n + 'v', '見た') + '<button class="btn block navy" type="button" data-url="' + esc(L.video) + '" data-mark="' + n + 'v" style="grid-column:1/-1">動画をひらく</button></div>' +
     '<div class="step"><span><b>講義のスライド</b><small>動画で使ったパワポ（PDF）</small></span>' + tick(n + 's', '見た') + '<button class="btn block ghost" type="button" data-pdfurl="' + esc(L.slides) + '" data-mark="' + n + 's" style="grid-column:1/-1">スライドをひらく</button></div>' +
-    '<div class="eyebrow" style="margin-top:20px">2. 自分で解く → 解説で答え合わせ</div>' +
+    '<h3 class="sec"><span class="sn">STEP 2</span>自分で解いて、解説で答え合わせ</h3><p class="sechint">問題を解いてから解説へ。おわったら「解いた」にチェック。</p>' +
     L.ps.map(function (p, i) {
       return '<div class="step"><span><span class="yr">' + esc(p[0]) + '</span><b style="margin-top:4px">' + esc(p[1]) + '</b></span>' + tick(n + 'p' + i, '解いた') +
-        '<div class="pair" style="grid-column:1/-1"><button class="btn ghost" type="button" data-pdfurl="' + esc(p[2]) + '">問題</button><button class="btn" type="button" data-page="' + esc(p[3]) + '" data-mark="' + n + 'p' + i + '">解説</button></div></div>';
+        '<div class="pair" style="grid-column:1/-1"><button class="btn navy" type="button" data-pdfurl="' + esc(p[2]) + '" data-t="問題">① 問題をひらく</button><button class="btn ghost" type="button" data-page="' + esc(p[3]) + '" data-mark="' + n + 'p' + i + '">② 解説をひらく</button></div></div>';
     }).join('') + '</div>';
   var s = sheet('第' + n + '問', html, { onClose: function () { full(); } });
   function mark(k, on) {
     var p = Object.assign({}, lp()); if (on) p[k] = Date.now(); else delete p[k];
     st.progress = Object.assign({}, st.progress, { lessons: p });
-    $$('[data-k="' + k + '"]', s).forEach(function (b) { b.setAttribute('aria-pressed', !!on); b.textContent = (on ? '✓ ' : '') + b.textContent.replace(/^✓ /, ''); });
+    $$('[data-k="' + k + '"]', s).forEach(function (b) { b.setAttribute('aria-pressed', !!on); });
     clearTimeout(mark.t); mark.t = setTimeout(function () { api('save', { lessons: lp() }).catch(function () {}); }, 600);
   }
   $$('.tick', s).forEach(function (b) { b.onclick = function () { mark(b.dataset.k, b.getAttribute('aria-pressed') !== 'true'); }; });
   $$('[data-url]', s).forEach(function (b) { b.onclick = function () { openUrl(b.dataset.url); if (b.dataset.mark && !lp()[b.dataset.mark]) mark(b.dataset.mark, true); }; });
-  $$('[data-pdfurl]', s).forEach(function (b) { b.onclick = function () { frameSheet(b.textContent, b.dataset.pdfurl); if (b.dataset.mark && !lp()[b.dataset.mark]) mark(b.dataset.mark, true); }; });
+  $$('[data-pdfurl]', s).forEach(function (b) { b.onclick = function () { frameSheet(b.dataset.t || b.textContent, b.dataset.pdfurl); if (b.dataset.mark && !lp()[b.dataset.mark]) mark(b.dataset.mark, true); }; });
   $$('[data-page]', s).forEach(function (b) { b.onclick = function () { frameSheet('解説', b.dataset.page); }; });
 }
 function frameSheet(title, url) {

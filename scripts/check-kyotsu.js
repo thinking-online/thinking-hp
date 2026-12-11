@@ -178,7 +178,7 @@ const LIST = [
     }
     await q.setViewportSize({ width: 390, height: 900 }); await q.evaluate(() => window.scrollTo(0, 0)); await shot(q, '10_特商法');
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['19,800円（税込）', '期限なし', '振込手数料', 'クーリング・オフ']) if (!tx.includes(w)) bad.push('特商法：「' + w + '」がない');
+    for (const w of ['19,800円（税込）', '期限なし', '振込手数料', 'クーリング・オフ', '返品・キャンセル']) if (!tx.includes(w)) bad.push('特商法：「' + w + '」がない');
     await q.close();
   }
   await b.close();

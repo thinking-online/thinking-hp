@@ -454,6 +454,9 @@ function apply(r) {
 }
 st.fetchData = function () { return api('data'); };
 st.saveVocab = function (v) { return api('save', { vocab: v }).then(function (r) { st.progress = Object.assign({}, st.progress, { vocab: v, updated_at: r.at }); return r; }); };
+/* トレーニング（iikae.html など・同じ場所の iframe）：中身は講座のサーバーから、記録は progress.tools.<名前> に */
+st.fetchAsset = function (name) { return api('asset', { name: name }); };
+st.saveTool = function (name, v) { var t = {}; t[name] = v; return api('save', { tools: t }).then(function (r) { st.progress = Object.assign({}, st.progress, { tools: Object.assign({}, st.progress && st.progress.tools, t), updated_at: r.at }); return r; }); };
 function openUrl(u) {
   if (IN_PORTAL && /^https:\/\//.test(u) && u.indexOf(location.origin) !== 0) { window.parent.postMessage({ type: 'kp-open', url: u }, location.origin); return; }
   var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
@@ -810,6 +813,7 @@ function full() {
       '<div class="vbar" aria-hidden="true"><i style="width:' + Math.min(100, vc / goal * 100) + '%"></i></div>' +
       '<div class="vnums"><span><b>' + vc + '</b>語 覚えた</span><span><b>' + due + '</b>語 今日の復習</span></div>' +
       '<span class="go">単語帳をひらく</span></div><img src="' + IMG.cheer + '" alt=""></button>' +
+    toolsCard() +
     '<section class="card"><div class="eyebrow">講義</div><h2>第1問〜第8問</h2><p class="lead">動画 → スライド → 3回分を自分で解く → 解説で答え合わせ。</p><div class="lgrid">' +
       L.map(function (x, i) { var sp = stepsOf(x), d = lessonDone(x);
         return '<button class="lc ' + states[i] + '" type="button" data-open="' + x.n + '"><span class="top"><span class="no"><small>第</small><b>' + x.n + '</b><small>問</small></span><span class="st">' + { done: 'おわった', part: 'とちゅう', none: 'まだ' }[states[i]] + '</span></span>' +
@@ -822,6 +826,7 @@ function full() {
     foot() + '</div>';
   $$('[data-open]').forEach(function (b) { b.onclick = function () { lesson(+b.dataset.open); }; });
   $('#vocabGo').onclick = vocab;
+  $$('[data-tool]').forEach(function (b) { b.onclick = function () { openTool(b.dataset.tool); }; });
   $$('[data-pdf]').forEach(function (b) { b.onclick = function () { openPdf(b.dataset.pdf, $('b', b).textContent); }; });
   var sg = $('#staffGo'); if (sg) sg.onclick = staff;
 }
@@ -874,6 +879,24 @@ function openPdf(f, title) {
   toast('ひらいています…');
   api('pdf', { f: f }).then(function (r) { if (r.url) openUrl(r.url); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
 }
+/* トレーニング：ここに1つ足すと、トップの「トレーニング」に並ぶ（line は記録から出す1行。数字には何の数かを書く）*/
+var TOOLS = [
+  { id: 'iikae', ic: '言換', title: '言い換えトレーニング', src: '/app/kyotsu/iikae.html',
+    line: function (r) {
+      if (!r || !r.total) return '本文と選択肢の言い換えを10の型で';
+      var t = todayStr(), seen = 0, due = 0, nw = 0, total = r.total;
+      if (r.r) for (var k in r.r) { var x = r.r[k]; seen++; if (x.b < 2 && x.d && x.d <= t) due++; if (x.f === t) nw++; }
+      var left = due + Math.min(Math.max(0, (r.per || 7) - nw), total - seen);
+      return total + '問中 ' + seen + '問 解いた・今日のぶん あと' + left + '問';
+    } },
+];
+function toolsCard() {
+  var tl = (st.progress && st.progress.tools) || {};
+  return '<section class="card"><div class="eyebrow">トレーニング</div><h2>選択肢で迷わない練習</h2>' + TOOLS.map(function (x) {
+    return '<button class="row" type="button" data-tool="' + x.id + '"><span class="ic">' + esc(x.ic) + '</span><span><b>' + esc(x.title) + '</b><small>' + esc(x.line(tl[x.id])) + '</small></span><span class="chev">›</span></button>';
+  }).join('') + '</section>';
+}
+function openTool(id) { var x = TOOLS.filter(function (t) { return t.id === id; })[0]; if (x) sheet(x.title, '<iframe title="' + esc(x.title) + '" src="' + x.src + '"></iframe>', { frame: true, onClose: function () { full(); } }); }
 function vocab() { sheet('共通テスト英単語・熟語', '<iframe title="単語帳" src="/app/kyotsu/vocab.html"></iframe>', { frame: true, onClose: function () { full(); } }); }
 
 /* お祝い（全部開いた時、1回だけ）*/

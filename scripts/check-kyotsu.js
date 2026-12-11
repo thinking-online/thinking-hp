@@ -18,6 +18,19 @@ const CFG = { title: '共通テスト英語リーディング講座', price: 198
 const LESSONS = [...Array(8)].map((_, i) => ({ n: i + 1, video: 'https://utage-system.com/video/x', slides: '/app/pdf/x.pdf', ps: [['2026年本試験', 'ダンス部の衣装', '/lesson/pdf/2026-main-q1.pdf', '/lesson/x.html'], ['2026年追試験', 'ホブストンの校外学習とても長い題名', '/lesson/pdf/a.pdf', '/lesson/x.html'], ['2025年本試験', '熱帯魚の水槽', '/lesson/pdf/b.pdf', '/lesson/x.html']] }));
 const MATERIALS = [{ f: 'core.pdf', t: '絶対おさえる 英単語・熟語', d: '5セット以上に出た単語341・熟語84' }, { f: 'freq.pdf', t: '頻出順 英単語・熟語（全部）', d: '10セットに出た語を、出た回数の多い順に' }];
 const FREE = { sets: ['2022本', '2022追'], words: [...Array(18)].map((_, i) => ({ id: i + 1, w: 'word' + i, ja: '意味' + i, lv: 2, s: Array(10).fill(1) })), idioms: [{ id: 1, w: 'take part in', ja: '参加する', s: Array(10).fill(1) }], free: true };
+/* 言い換えトレーニングの問題：本物は公開リポジトリに置かない（kyotsu_assets）。ふだんは形を確かめる見本の4問。
+   本物で全部の問題を確かめる時は IIKAE_BANK=（問題の JSON のファイル）node scripts/check-kyotsu.js */
+const IIKAE = process.env.IIKAE_BANK ? JSON.parse(fs.readFileSync(process.env.IIKAE_BANK, 'utf8')) : {
+  v: 1,
+  types: ['同じ意味の別の語', '品詞を変える', 'まとめる', '具体にする', '否定・反対の語で裏返す', '視点・主語を入れ替える', '構文を言い換える', '数・グラフ・時間を言い換える', '因果を言い換える', '要約する'].map((t, i) => ({ n: i + 1, t, s: '見本', ex: 'sample → example', look: '見本の見る所' })),
+  traps: { A: { t: '字面がそのまま', d: '見本' }, B: { t: '言い過ぎ', d: '見本' }, C: { t: '一部だけ正しい', d: '見本' }, D: { t: '因果・順番が逆', d: '見本' }, E: { t: '主語・時・数のずれ', d: '見本' }, F: { t: '本文に書いていない', d: '見本' } },
+  items: [
+    { id: 's1', ty: 1, k: 'judge', p: 'The sample sentence was written for the layout check only.', o: 'The sample sentence was made just for checking the layout.', a: 0, pr: [['written', 'made', '見本'], ['only', 'just', '見本']], why: '見本の解説。根拠 → 言い換え → 同じ事実か、の順に書く。' },
+    { id: 's2', ty: 8, k: 'pair', p: 'The number of sample questions doubled from two to four this week.', u: 'doubled', q: '下線部と同じ意味は？', c: ['became twice as many', 'became half as many', 'stayed the same', 'fell by two'], a: 0, ex: ['見本', '見本', '見本', '見本'], why: '見本の解説。' },
+    { id: 's3', ty: 9, k: 'trap', ask: 'D', p: 'Because the sample was short, the check finished quickly in the morning.', c: ['The sample was short because the check finished quickly.', 'Every check always finishes in one second.', 'The check finished quickly in the evening.', 'The sample was written by a famous writer.'], tl: ['D', 'B', 'E', 'F'], ex: ['見本', '見本', '見本', '見本'] },
+    { id: 's4', ty: 10, k: 'mini', p: 'This is a longer sample passage for the layout check. It has several sentences so that the screen can be checked from top to bottom on a narrow phone. The last sentence says that the check is only an example and has no real question in it.', q: 'Which best describes this passage?', c: ['It is an example used to check how the screen looks.', 'It is a real question from the exam.', 'It has only one sentence in it.', 'It was written by a student last year.'], a: 0, tl: [null, 'A', 'E', 'F'], ev: ['the check is only an example'], pr: [['the check is only an example', 'It is an example used to check', '見本']], ex: ['見本', '見本', '見本', '見本'], why: '見本の解説。' },
+  ],
+};
 const ME0 = { full: false, staff: false, via: 'apply', lineName: 'みほん', picture: '', appNo: null, name: '', kana: '', grade: '', examYear: null, target: '', payer: '', payMethod: null, status: 'none' };
 const LIST = [
   { id: '00000000-0000-0000-0000-000000000001', app_no: '48213', name: '見本 花子', kana: 'ミホン ハナコ', grade: '高3', exam_year: 2027, target: '早稲田大学 商学部', payer: '', pay_method: 'bank', status: 'reported', applied_at: '2026-12-13T10:00:00Z', reported_at: '2026-12-14T01:00:00Z', report: { method: 'bank', day: '2026-12-14', payer: '48213 ミホンハナコ' }, staff_memo: '', line_name: 'はなこ', progressAt: null },
@@ -50,6 +63,7 @@ const LIST = [
       if (body.op === 'unreport') { me = Object.assign({}, me, { status: 'applied' }); return r.fulfill({ json: st() }); }
       if (body.op === 'me') return r.fulfill({ json: st() });
       if (body.op === 'data') return r.fulfill({ json: FREE });
+      if (body.op === 'asset') return me.full && body.name === 'iikae' ? r.fulfill({ json: IIKAE }) : r.fulfill({ status: 403, json: { error: 'not_allowed' } });
       if (body.op === 'list' || body.op === 'paid') return r.fulfill({ json: { list: LIST } });
       if (body.op === 'codes') return r.fulfill({ json: { codes: [{ code: 'ABCD2345', memo: '振込名義がちがう人', usedAt: null, off: false }, { code: 'WXYZ6789', memo: '', usedAt: '2026-12-13T00:00:00Z', usedBy: '見本 花子', off: false }] } });
       if (body.op === 'cfg') return r.fulfill({ json: { cfg: CFG } });
@@ -186,9 +200,88 @@ const LIST = [
     for (const w of ['19,800円（税込）', '期限なし', '振込手数料', 'クーリング・オフ', '返品・キャンセル']) if (!tx.includes(w)) bad.push('特商法：「' + w + '」がない');
     await q.close();
   }
+  // 6. 言い換えトレーニング（本編のトップ → トレーニング → iframe の中）
+  {
+    const [q, log] = await open('言い換え', null, { me: Object.assign({}, ME0, { full: true, via: 'student', name: '見本 花子' }) });
+    const tx = await q.evaluate(() => document.body.innerText);
+    for (const w of ['トレーニング', '言い換えトレーニング']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
+    await q.click('[data-tool="iikae"]'); await q.waitForSelector('.sheet.on iframe'); await q.waitForTimeout(350);
+    const fr = q.frames().find(f => /iikae\.html/.test(f.url()));
+    if (!fr) bad.push('言い換え：iframe がひらかない');
+    else {
+      await fr.waitForSelector('.trio', { timeout: 8000 });
+      async function lk(tag) {
+        for (const vw of [390, 320, 1280]) {
+          await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(120);
+          const H = await fr.evaluate(() => document.documentElement.scrollHeight);
+          for (let y = 0; y < H; y += 600) { await fr.evaluate(y => window.scrollTo(0, y), y); await fr.waitForTimeout(30); for (const m of await fr.evaluate(LOOKS, '#ph')) bad.push('言い換え・' + tag + '（' + vw + 'px）：' + m); }
+          if (await fr.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('言い換え・' + tag + '（' + vw + 'px）：横にスクロールできてしまう');
+          await fr.evaluate(() => window.scrollTo(0, 0));
+        }
+        await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(80);
+      }
+      const ht = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['今日のぶん', '復習', '新しい問題', '型ごとの正答率', 'かかったワナ', '解いた問題', '正答率']) if (!ht.includes(w)) bad.push('言い換え・トップ：「' + w + '」が出ていない');
+      await lk('トップ'); await shot(q, '11_言い換え_トップ', false);
+      await fr.click('#ref'); await fr.waitForSelector('.ref'); await lk('型とワナの一覧'); await fr.click('#back'); await fr.waitForSelector('.trio');
+      // 今日のぶん：1問目はわざとまちがえる（最後にもう一度出る・あした出る）、あとは正解
+      const kinds = new Set(), seen = new Set(), ALL = !!process.env.IIKAE_BANK;
+      let n = 0, wrongOnce = false;
+      async function solve() {   // .fin（結果）が出るまで解く。1問目だけ、わざとまちがえる
+        for (let k = 0; k < 400; k++) {
+          if (await fr.$('.fin')) return;
+          await fr.waitForSelector('.opt:not([disabled])'); n++;
+          const info = await fr.evaluate(() => ({ t: document.querySelector('.tag.fm').textContent, id: document.querySelector('[data-q]').dataset.q }));
+          kinds.add(info.t); seen.add(info.id);
+          if (n <= 4 || ALL) await lk('問題（' + info.id + '）');
+          const it = IIKAE.items.find(x => x.id === info.id), right = it.k === 'trap' ? it.tl.indexOf(it.ask) : it.a;
+          const c = wrongOnce ? right : (right + 1) % (it.k === 'judge' ? 2 : 4); wrongOnce = true;
+          await fr.click('.opt[data-c="' + c + '"]');
+          await fr.waitForSelector('#nx');
+          const mk = await fr.evaluate(() => ({ r: [...document.querySelectorAll('.opt.r')].map(e => +e.dataset.c), w: [...document.querySelectorAll('.opt.w')].map(e => +e.dataset.c) }));
+          if (mk.r.length !== 1 || mk.r[0] !== right || (c !== right) !== (mk.w.length === 1)) bad.push('言い換え：答え合わせの色がちがう ' + info.id);
+          if (n <= 4 || ALL) { await lk('答え合わせ（' + info.id + '）'); if (n <= 4) await shot(q, '12_言い換え_答え' + n, false); }
+          const at = await fr.evaluate(() => document.querySelector('#after').innerText);
+          if (!at.includes('根拠から答えへ')) bad.push('言い換え・答え合わせ：「根拠から答えへ」が出ていない ' + info.id);
+          if (await fr.evaluate(() => document.querySelectorAll('#after .oi').length) !== (it.k === 'judge' ? 0 : 4)) bad.push('言い換え・答え合わせ：全部の選択肢の解説が出ていない ' + info.id);
+          await fr.click('#nx');
+        }
+      }
+      await fr.click('#go'); await solve();
+      await fr.waitForSelector('.fin'); await lk('結果'); await shot(q, '13_言い換え_結果', false);
+      await q.waitForTimeout(1800);   // 講座ポータルへの保存は少しまとめてから
+      const sv = log.ops.filter(o => o.op === 'save' && o.tools).pop();
+      if (!sv || !sv.tools.iikae || !Object.keys(sv.tools.iikae.r || {}).length) bad.push('言い換え：記録が講座ポータルに残らない');
+      else if (Object.keys(sv.tools).length !== 1) bad.push('言い換え：ほかのトレーニングの記録まで送っている');
+      const r = sv && sv.tools.iikae.r, first = r && r[Object.keys(r).find(k => r[k].b === 0)];
+      if (!first || !first.d) bad.push('言い換え：まちがえた問題が復習に入らない');
+      await fr.click('#hm'); await fr.waitForSelector('.trio');
+      if (!(await fr.$('#wrong'))) bad.push('言い換え：「まちがえた問題だけ解く」が出ない');
+      await lk('トップ（解いた後）'); await shot(q, '14_言い換え_トップ後', false);
+      if (ALL) {   // 本物の問題：型ごとの練習で、全部の問題を1回ずつ開いて確かめる
+        for (let t = 1; t <= IIKAE.types.length; t++) { await fr.click('[data-ty="' + t + '"]'); await solve(); await fr.click('#hm'); await fr.waitForSelector('.trio'); }
+        if (seen.size !== IIKAE.items.length) bad.push('言い換え：開けなかった問題がある（' + seen.size + '/' + IIKAE.items.length + '）');
+      }
+      for (const k of ['同じ事実？', '言い換えの対', 'ワナを当てる', '共テ形式']) if (!kinds.has(k)) bad.push('言い換え：「' + k + '」の問題が出ていない');
+      // 本編のトップに戻ると、数が出る
+      await q.click('.sheet [data-close]'); await q.waitForTimeout(450);
+      const t2 = await q.evaluate(() => document.querySelector('[data-tool="iikae"]').innerText);
+      if (!/問中 \d+問 解いた/.test(t2)) bad.push('本編：言い換えトレーニングの数が出ない ' + t2);
+      await looks(q, '本編（トレーニングの行）');
+    }
+    await q.close();
+    // 講座の外から直接ひらいた時は、中身を出さない
+    const q2 = await b.newPage({ viewport: { width: 390, height: 844 } });
+    await q2.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); const f = ROOT + u.pathname; r.fulfill({ body: fs.existsSync(f) ? fs.readFileSync(f) : '', contentType: 'text/html' }); });
+    await q2.goto('https://thinking-online.com/app/kyotsu/iikae.html'); await q2.waitForTimeout(300);
+    if (!(await q2.evaluate(() => document.body.innerText)).includes('講座のページ')) bad.push('言い換え：講座の外から開いた時の案内が出ない');
+    const page = fs.readFileSync(path.join(ROOT, 'app/kyotsu/iikae.html'), 'utf8');
+    if (IIKAE.items.some(x => page.includes(x.p.slice(0, 40)))) bad.push('言い換え：画面のファイル（公開）に問題の英文が入っている');
+    await q2.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   const uniq = [...new Set(bad)];
   if (uniq.length) { console.error('共通テスト講座の画面に直す所があります\n  ' + uniq.join('\n  ')); process.exit(1); }
-  console.log('共通テスト講座：申込・入金案内・報告（2段階）・確認中・本編・スタッフ・特商法の画面はOK（390px・320px）');
+  console.log('共通テスト講座：申込・入金案内・報告（2段階）・確認中・本編・スタッフ・特商法・言い換えトレーニングの画面はOK（390px・320px）');
 })();

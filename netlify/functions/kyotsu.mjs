@@ -13,7 +13,8 @@
  *   { op: 'unreport' }                    … 報告の取り消し（まだ振り込んでいなかった時）
  *   { op: 'redeem', code }                … 購入コード
  *   { op: 'data' }                        … 単語帳のデータ（全部見られない人には無料の分だけ）
- *   { op: 'save', vocab?, lessons? }      … 進み具合
+ *   { op: 'asset', name }                 … トレーニングの中身（全部見られる人だけ。name は ASSETS のどれか。中身は kyotsu_assets）
+ *   { op: 'save', vocab?, lessons?, tools? } … 進み具合（tools は { iikae: {...} } のように名前ごと。来た名前だけ上書き）
  *   { op: 'me' }                          … 今の状態を読み直す（入金確認を待っている画面が使う）
  *   { op: 'pdf', f }                      … 教材PDFの期限つきリンク（全部見られる人だけ）
  * スタッフだけ
@@ -85,6 +86,7 @@ export default async (req) => {
       case 'unreport': return json(await unreport(m));
       case 'redeem': return json(await redeem(m, b));
       case 'data': return await data(full(m));
+      case 'asset': if (!full(m)) return json({ error: 'not_allowed' }, 403); return await asset(b.name);
       case 'save': return json(await save(m, b));
       case 'pdf': if (!full(m)) return json({ error: 'not_allowed' }, 403); return json(await pdf(b));
     }
@@ -168,7 +170,7 @@ async function enter(line) {
   }
   if (m.stopped) return json({ status: 'stopped' });
   const s = issueKyotsuSession({ id: m.id, staff: m.via === 'staff' });
-  const p = await db('kyotsu_progress?select=vocab,lessons,updated_at&member_id=eq.' + m.id);
+  const p = await db('kyotsu_progress?select=*&member_id=eq.' + m.id);
   return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, progress: p[0] || null, ...(await state(m)) });
 }
 
@@ -258,10 +260,29 @@ async function data(isFull) {
   return new Response(body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' } });
 }
 
+/* ---------- トレーニングの中身（言い換えトレーニングの問題など。公開リポジトリに置かず、kyotsu_assets に gzip＋base64 で分けて入れる）---------- */
+const ASSETS = ['iikae'];
+const assetCache = {};
+async function asset(name) {
+  if (!ASSETS.includes(name)) throw new AuthError('bad_name');
+  if (!assetCache[name]) {
+    const parts = await db('kyotsu_assets?select=part,body&name=eq.' + name + '&order=part');
+    if (!parts.length) return json({ error: 'no_data' }, 404);
+    assetCache[name] = zlib.gunzipSync(Buffer.from(parts.map(p => p.body).join(''), 'base64'));
+  }
+  return new Response(assetCache[name], { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' } });
+}
+
 async function save(m, b) {
   const row = { member_id: m.id, updated_at: nowIso() };
   if (b.vocab && typeof b.vocab === 'object') row.vocab = b.vocab;
   if (b.lessons && typeof b.lessons === 'object') row.lessons = b.lessons;
+  if (b.tools && typeof b.tools === 'object' && !Array.isArray(b.tools)) {
+    // トレーニングごとの記録。来た名前だけ入れかえ、ほかのトレーニングの記録は残す
+    const add = Object.fromEntries(Object.entries(b.tools).filter(([k, v]) => /^[a-z]{2,20}$/.test(k) && v && typeof v === 'object').slice(0, 8));
+    const cur = await db('kyotsu_progress?select=tools&member_id=eq.' + m.id);
+    row.tools = { ...((cur[0] && cur[0].tools) || {}), ...add };
+  }
   if (JSON.stringify(row).length > 900000) throw new AuthError('too_big');
   await db('kyotsu_progress?on_conflict=member_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(row) });
   return { ok: true, at: row.updated_at };

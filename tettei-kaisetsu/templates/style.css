@@ -432,7 +432,8 @@ table.choices tr.c-ng .c-why .c-lbl { color: var(--verm-d); }
 table.choices .c-who { margin-top: 1mm; padding-top: 0.8mm; border-top: 0.4pt dotted #d9b7a9; font-size: 8.3pt; }
 table.choices .c-who .c-lbl { color: var(--verm-d); }
 
-table.rubric td.pt { width: 11mm; text-align: center; font-weight: 700; color: var(--gold-d); }
+table.rubric td.pt { width: 1%; white-space: nowrap; padding-left: 2mm; padding-right: 2mm; text-align: center; font-weight: 700; color: var(--gold-d); }
+table.rubric th:nth-child(2), table.structure th:nth-child(4) { white-space: nowrap; }
 table.rubric td.el { width: 30%; font-weight: 700; color: var(--navy); }
 
 /* ---------- 記述答案のマス目 ---------- */

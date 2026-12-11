@@ -349,7 +349,8 @@ def render_overview(b) -> str:
     out.append('<h2>大問構成</h2>')
     out.append(f'<div class="hero">{md(ov["exam_line"])}</div>')
     # 見出し・列の書式は data で上書きできる（structure_head / structure_cls）
-    out.append(table(ov.get("structure_head", ["大問", "形式・テーマ", "設問", "配点", "目安時間"]),
+    pts_head = "配点" if points_official(b) else "自己採点の点"
+    out.append(table(ov.get("structure_head", ["大問", "形式・テーマ", "設問", pts_head, "目安時間"]),
                      ov["structure"], "structure",
                      ov.get("structure_cls", ["c key", "", "", "c nowrap", "c nowrap"])))
     out.append('<h2>時間配分</h2>')
@@ -378,6 +379,9 @@ def min_chars(q):
 def chars_rule(q) -> str:
     lo = min_chars(q)
     return f"{lo}字以上{q['chars']}字以内" if lo else f"{q['chars']}字以内"
+
+
+_OFFICIAL = False  # render_html が本ごとに決める（配点を大学が公表している本だけ True）
 
 
 def render_question(q, anchor: str = "") -> str:
@@ -418,7 +422,7 @@ def render_question(q, anchor: str = "") -> str:
     if q.get("rubric"):
         rows = [[r["element"], r["points"], r["criteria"]] for r in q["rubric"]]
         out.append(callout("gold", "【採点の要素】",
-                           table(["要素", "配点", "判定（ここまで書けていれば可／減点）"], rows, "rubric",
+                           table(["要素", "配点" if _OFFICIAL else "自己採点の点", "判定（ここまで書けていれば可／減点）"], rows, "rubric",
                                  ["el", "pt", ""])))
     if q.get("chars"):
         per_row = q.get("per_row", 20)
@@ -724,6 +728,8 @@ def nowrap_short_th(src: str) -> str:
 
 
 def render_html(b) -> str:
+    global _OFFICIAL
+    _OFFICIAL = points_official(b)  # 採点の要素の表の見出し（render_question は本 b を受け取らないのでここで決める）
     css = CSS_PATH.read_text(encoding="utf-8")
     color = b.get("cover_color", "#1f2d3d")
     if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):

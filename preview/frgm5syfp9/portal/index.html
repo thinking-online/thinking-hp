@@ -2196,6 +2196,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
         <div class="group links">
           <button class="rowi stkrow" type="button" id="stkHome"><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi" type="button" id="kyotsuOpen"><span class="tx"><b>共通テスト講座</b><small>動画講義・過去問の解説・絶対語</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="sheetGo" hidden><span class="tx"><b>THINKINGシート</b><small>これまでの記録・ブラウザで開きます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b><small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span class="val">あと<span class="num">4</span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -4902,6 +4903,8 @@ function closeVw(){vwTok++;$('#vwBody').onscroll=null;$('#vw').classList.remove(
 /* 過去問ポータル。見本ではテスト用の表示（?preview=1）で開く */
 const KAKO_URL=location.protocol==='file:'?'../../../kakomon-portal/index.html?preview=1&in=portal':'/kakomon-portal/?preview=1&in=portal';
 $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
+const KYOTSU_URL=location.protocol==='file:'?'../../../app/kyotsu/index.html?in=portal':'/app/kyotsu/?in=portal';
+$('#kyotsuOpen').onclick=()=>openVw({kind:'page',title:'共通テスト講座',url:KYOTSU_URL});
 $('#vwX').onclick=()=>closeVw();
 
 {const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}

@@ -59,10 +59,10 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (!S || !(S.exp > REAL_NOW())) S = null;
   } else S = kept();
-  /* タスクボード（/app/tasks/）から LINE のログインに行くと、LINE はこのページ（/app/）に「?liff.state=/tasks/…」を付けて戻してくる。
+  /* タスクボード（/app/tasks/）・共通テスト講座（/app/kyotsu/）から LINE のログインに行くと、LINE はこのページ（/app/）に「?liff.state=/tasks/…」を付けて戻してくる。
      ここで塾生ポータルを開いてしまわず、LINE のログインを受け取ってから、元のタスクボードへ送り返す */
   var BACK = Q.get('liff.state') || '';
-  if (/^\/tasks\/([?#]|$)/.test(BACK)) {
+  if (/^\/(tasks|kyotsu)\/([?#]|$)/.test(BACK)) {
     var goBack = function () { location.replace('/app' + BACK); };
     liffInit().then(goBack, goBack);
   }

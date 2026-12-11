@@ -571,7 +571,7 @@ function waitBlock() {
   var me = st.me, c = st.cfg || {}, r = me.report || {};
   return '<div class="wait" style="margin-top:14px"><img src="' + IMG.pray + '" alt=""><div><span class="pulse"><i></i>確認中</span>' +
     '<p style="margin:6px 0 0;font-weight:700">報告ありがとうございます。着金を確かめたら、この画面が開きます。</p>' +
-    '<p class="xs muted" style="margin:2px 0 0">ふだんは' + (c.confirmHours || 24) + '時間以内。開いたら LINE でもお知らせします。</p></div></div>' +
+    '<p class="xs muted" style="margin:2px 0 0">ふだんは' + (c.confirmHours || 24) + '時間以内。確かめたら、この画面がそのまま講座に変わります。</p></div></div>' +
     '<div class="kv"><div class="r"><span class="k">報告した日</span><span class="v">' + (me.reportedAt ? md(ymd(new Date(new Date(me.reportedAt).getTime() + 9 * 3600e3))) : '') + '</span><span></span></div>' +
     (r.method === 'card' ? '<div class="r"><span class="k">お支払い</span><span class="v">クレジットカード</span><span></span></div>'
       : '<div class="r"><span class="k">振込日</span><span class="v">' + (r.day ? md(r.day) : '') + '</span><span></span></div><div class="r"><span class="k">振込名義</span><span class="v">' + esc(r.payer || '') + '</span><span></span></div>') +

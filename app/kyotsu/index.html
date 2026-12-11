@@ -389,6 +389,24 @@ function tokenFromPortal() {
     setTimeout(function () { if (!done) ng(new Error('timeout')); }, 15000);
   });
 }
+/* ポータルの中：まずポータルの通行証をもらう（もらえなければ、前のやり方＝LINE のログイン）*/
+function sessionFromPortal() {
+  return new Promise(function (ok) {
+    var done = false;
+    window.addEventListener('message', function on(e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'ky-session') return;
+      window.removeEventListener('message', on); done = true; ok(e.data.token || '');
+    });
+    try { window.parent.postMessage({ type: 'ky-need-session' }, location.origin); } catch (e) { ok(''); }
+    setTimeout(function () { if (!done) ok(''); }, 4000);
+  });
+}
+function loginWith(r) {
+  if (r.status === 'stopped') throw new Error('stopped');
+  if (r.status !== 'ok') throw new Error(r.error || 'login');
+  st.session = r.session; ss(K.s, { token: r.session, exp: new Date(r.expiresAt).getTime() || Date.now() + 3600e3 });
+  st.progress = r.progress; apply(r); return r;
+}
 function tokenFromLiff() {
   return load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
@@ -407,13 +425,17 @@ function login() {
     st.session = saved.token;
     return api('me').then(function (r) { apply(r); return r; }).catch(function () { ss(K.s, null); st.session = ''; return login(); });
   }
-  return (IN_PORTAL ? tokenFromPortal() : tokenFromLiff()).then(function (idToken) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'login', idToken: idToken }) }).then(function (r) { return r.json(); });
-  }).then(function (r) {
-    if (r.status === 'stopped') throw new Error('stopped');
-    if (r.status !== 'ok') throw new Error(r.error || 'login');
-    st.session = r.session; ss(K.s, { token: r.session, exp: new Date(r.expiresAt).getTime() || Date.now() + 3600e3 });
-    st.progress = r.progress; apply(r); return r;
+  function byLine() {
+    return (IN_PORTAL ? tokenFromPortal() : tokenFromLiff()).then(function (idToken) {
+      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'login', idToken: idToken }) }).then(function (r) { return r.json(); });
+    }).then(loginWith);
+  }
+  if (!IN_PORTAL) return byLine();
+  return sessionFromPortal().then(function (pt) {
+    if (!pt) return byLine();
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + pt }, body: JSON.stringify({ op: 'login_portal' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { return r.status === 'ok' || r.status === 'stopped' ? loginWith(r) : byLine(); });
   });
 }
 function api(op, body) {

@@ -653,6 +653,8 @@
         src.postMessage({ type: 'kp-token', token: liff.getIDToken() }, location.origin);
       }).catch(function () { src.postMessage({ type: 'kp-token', token: '' }, location.origin); });
     }
+    // 共通テスト講座（ポータルの中の iframe）：ポータルの通行証を渡す。LINE のログインには触らない
+    if (e.data.type === 'ky-need-session') src.postMessage({ type: 'ky-session', token: S && S.token && S.exp > Date.now() + 60e3 ? S.token : '' }, location.origin);
     if (e.data.type === 'kp-open' && /^https:\/\//.test(e.data.url || '')) openExternal(e.data.url);
   });
 

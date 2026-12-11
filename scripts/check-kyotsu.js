@@ -146,21 +146,26 @@ const LIST = [
     const [q] = await open('お祝い', null, { me: Object.assign({}, ME0, { full: true, via: 'apply', status: 'paid', appNo: '48213', name: '見本 花子', examYear: 2027 }) });
     await q.close(); await q0.close();
   }
-  // 4. 塾生ポータルの中（?in=portal）：LINE を自分で開かず、ポータルから IDトークンをもらう
-  {
+  // 4. 塾生ポータルの中（?in=portal）：LINE を自分で開かず、まずポータルの通行証で入る。もらえない時は、ポータルから IDトークンをもらう
+  for (const answers of [true, false]) {
     const q = await b.newPage({ viewport: { width: 390, height: 844 } });
-    let liffLoaded = 0, gotLogin = null;
+    let liffLoaded = 0, gotLogin = null, gotPortal = null;
+    const host = '<iframe id="f" src="/app/kyotsu/?in=portal" style="width:390px;height:800px"></iframe><script>addEventListener("message",e=>{if(!e.data)return;' +
+      (answers ? 'if(e.data.type==="ky-need-session")e.source.postMessage({type:"ky-session",token:"portal-sess"},location.origin);' : '') +
+      'if(e.data.type==="kp-need-token")e.source.postMessage({type:"kp-token",token:"from-portal"},location.origin)})</script>';
     await q.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url());
-      if (u.pathname === '/host.html') return r.fulfill({ contentType: 'text/html', body: '<iframe id="f" src="/app/kyotsu/?in=portal" style="width:390px;height:800px"></iframe><script>addEventListener("message",e=>{if(e.data&&e.data.type==="kp-need-token")e.source.postMessage({type:"kp-token",token:"from-portal"},location.origin)})</script>' });
+      if (u.pathname === '/host.html') return r.fulfill({ contentType: 'text/html', body: host });
       let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
       r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
     await q.route('https://static.line-scdn.net/**', r => { liffLoaded++; r.fulfill({ contentType: 'text/javascript', body: '' }); });
-    await q.route('**/.netlify/functions/kyotsu', r => { const bd = JSON.parse(r.request().postData()); if (bd.op === 'login') gotLogin = bd.idToken; r.fulfill({ json: { status: 'ok', session: 's', expiresAt: new Date(Date.now() + 3600e3).toISOString(), me: Object.assign({}, ME0), cfg: CFG } }); });
-    await q.goto('https://thinking-online.com/host.html'); await q.waitForTimeout(1500);
-    if (gotLogin !== 'from-portal') bad.push('ポータルの中：塾生ポータルから IDトークンをもらっていない');
+    await q.route('**/.netlify/functions/kyotsu', r => { const bd = JSON.parse(r.request().postData()); if (bd.op === 'login') gotLogin = bd.idToken; if (bd.op === 'login_portal') gotPortal = r.request().headers().authorization; r.fulfill({ json: { status: 'ok', session: 's', expiresAt: new Date(Date.now() + 3600e3).toISOString(), me: Object.assign({}, ME0), cfg: CFG } }); });
+    await q.goto('https://thinking-online.com/host.html'); await q.waitForTimeout(answers ? 1500 : 6000);
+    if (answers && gotPortal !== 'Bearer portal-sess') bad.push('ポータルの中：ポータルの通行証で入っていない');
+    if (answers && gotLogin) bad.push('ポータルの中：通行証があるのに LINE のログインも使っている');
+    if (!answers && gotLogin !== 'from-portal') bad.push('ポータルの中（通行証なし）：塾生ポータルから IDトークンをもらっていない');
     if (liffLoaded) bad.push('ポータルの中：LINE（LIFF）を自分で読み込んでいる');
     await q.close();
   }

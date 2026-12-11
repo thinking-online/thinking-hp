@@ -30,7 +30,7 @@
  */
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
-import { verifyLineIdToken, whoIs, issueKyotsuSession, verifyKyotsuSession, AuthError } from '../lib/session.mjs';
+import { verifyLineIdToken, verifySession, whoIs, issueKyotsuSession, verifyKyotsuSession, AuthError } from '../lib/session.mjs';
 import { db, rpc, setting } from '../lib/db.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
@@ -74,6 +74,7 @@ export default async (req) => {
   try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
   try {
     if (b.op === 'login') return await login(b);
+    if (b.op === 'login_portal') return await loginPortal(req.headers.get('authorization'));
     const who = verifyKyotsuSession(req.headers.get('authorization'));
     const m = await member(who.id);
     if (!m || m.stopped) return json({ error: 'not_allowed' }, 403);
@@ -135,11 +136,26 @@ async function state(m) {
 
 async function login({ idToken }) {
   const line = await verifyLineIdToken(idToken);
+  return enter(line);
+}
+/* 塾生ポータルの中から開いた時：ポータルの通行証（サーバーが署名したもの）で入る。
+   LINE のログインを使わないので、LINE の中の iframe でも止まらない。ポータルの通行証は読むだけで、書きかえない */
+async function loginPortal(header) {
+  const p = verifySession(header);
+  if (p.role !== 'student' && p.role !== 'staff') throw new AuthError('no_role');
+  const rows = await db('people?select=line_user_id&id=eq.' + encodeURIComponent(p.pid));
+  const lineUserId = rows && rows[0] && rows[0].line_user_id;
+  if (!lineUserId) throw new AuthError('no_role');
+  return enter({ lineUserId });
+}
+async function enter(line) {
   const who = await whoIs(line.lineUserId);      // 塾生ポータルと同じ判定（読むだけ）
   const inside = who && (who.role === 'student' || who.role === 'staff');
   const rows = await db('kyotsu_members?select=*&line_user_id=eq.' + encodeURIComponent(line.lineUserId));
   let m = rows && rows[0];
-  const seen = { line_name: line.name, picture: line.picture, last_seen_at: nowIso() };
+  const seen = { last_seen_at: nowIso() };
+  if (line.name) seen.line_name = line.name;
+  if (line.picture) seen.picture = line.picture;
   if (!m) {
     const row = { line_user_id: line.lineUserId, via: inside ? who.role : 'apply', person_id: inside ? who.pid : null, name: inside ? who.name : '', ...seen };
     m = (await db('kyotsu_members?on_conflict=line_user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(row) }))[0];

@@ -23,6 +23,7 @@
  * 1時間ごとに、シートの中身（問題集・教材・大学・設定）が前回から変わっていれば一覧を作り直して全員に反映する（autoRefreshCatalog）。
  *   手で直した分は onSheetEdit ですぐ反映。API や取り込みで足した分も、遅くとも1時間で反映される。
  *   同じ1時間ごとに、徹底解説の受け取り箱で片づけ済みの元PDFをゴミ箱へ移す（cleanupInbox_・タブ「受け取り箱の記録」）。
+ *   同じ1時間ごとに、完成した徹底解説をポータルに載せ、完成PDF（K列）を直した分は同じファイルIDのまま差し替える（syncKaisetsuToPortal_）。
  */
 
 var VERSION = '1.6.0';
@@ -466,7 +467,7 @@ function saveCatalogDigest_(full) {
  */
 function autoRefreshCatalog() {
   try { syncNoteUrls_(); } catch (err) { console.error('syncNoteUrls_: ' + (err && err.stack || err)); }
-  try { syncKaisetsuToPortal_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
+  try { syncKaisetsuToPortal_({ refresh: true }); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
   refreshCatalog_();
 }
 
@@ -552,24 +553,39 @@ function syncNoteUrls_() {
   return ups.length;
 }
 
-/* ---------------- 徹底解説 → ポータルへ自動で載せる（1時間ごと・メニューからも） ----------------
+/* ---------------- 徹底解説 → ポータルへ自動で載せる・最新に保つ（1時間ごと・メニューからも） ----------------
  * 「徹底解説」タブで 状態が 4_完成 か 5_販売中 で、完成PDF（K列・本ごとのフォルダ）がある行を、
- * ポータルの学部別の問題集ページ（区分「年度別解説」）に自動で並べる。毎回の指示は要らない。
+ * ポータルの学部別の問題集ページ（区分「年度別解説」）に自動で並べ、K の PDF を直したらポータル側も最新にする。毎回の指示は要らない。
  *   1. 問題集：同じ大学で、問題集名が「<学部・日程>」で終わる問題集に入れる。なければ問題集を1つ作る（公開・「徹底解説だけ」とメモ）。
- *   2. その問題集の教材に、同じ年度の「年度別解説」がすでにあれば何もしない（手で入れた行・前に自動で入れた行を優先）。
- *   3. なければ、完成フォルダの PDF を「過去問ポータル（教材PDF）/<大学>/<問題集名>/」へコピーする
- *      （note 購入者に渡す納品フォルダとは別のファイルにする決まり・DELIVERY_POLICY.md）。リンクを知っている全員が閲覧可にして、
- *      教材シートに1行（前半・後半に分かれていれば2行）足す。タイトルは「<年>年度 <科目> 徹底解説[ 前半（p.1–81）]」。
- * ポータルから外したい時は、教材シートの「公開」の☑を外す（行を消すと、次の1時間でまた足される）。
+ *   2. その問題集の教材で、同じ年度の「年度別解説」に「手の行」が1つでもあれば、その年度には何もしない（手で入れた行を優先）。
+ *      「自動の行」＝区分が年度別解説・タイトルが自動の形（<年>年度 <科目> 徹底解説[ 前半（p.1–81）]）・ファイルが
+ *      「過去問ポータル（教材PDF）/<大学>/<問題集名>/」にある・メモが空か KAISETSU_AUTO_MEMO を含む。この4つがそろわない行は手の行。
+ *      自動の行を手で管理したい時は、メモから KAISETSU_AUTO_MEMO を消して別のことを書く（次の1時間から触らない）。
+ *   3. 自動の行と K の PDF を「分冊の印」（前半・後半・その1・第1部、分冊でなければ空）で合わせる。ページの範囲は合わせ方に使わない。
+ *      - 中身が違えば（md5Checksum。無ければ大きさと更新日時）、ポータル側のファイルを **同じファイルIDのまま** 中身だけ差し替える
+ *        （replaceContent_・Drive API v3。お気に入り・「やった」が切れない）。毎時間ファイルを落とすのは、違う時だけ。
+ *      - ページの範囲が変わったら、教材シートのタイトルとファイル名（fileNameFor_）も新しい範囲に直す。
+ *      - K にあって自動の行がない分冊は、PDF を上のフォルダへ**コピー**して（note 購入者に渡す納品フォルダとは別のファイルにする決まり・
+ *        DELIVERY_POLICY.md）、リンクを知っている全員を閲覧可にし、教材シートに1行足す（メモに KAISETSU_AUTO_MEMO）。
+ *      - 分冊が減って余った自動の行は「公開」の☑を外すだけ。行は消さない・ファイルもゴミ箱に入れない（行を消すと次の1時間でまた足されるため）。
+ *   4. 「公開」の☑は、足す時と余った時のほかは触らない（ポータルから外したい時は☑を外す。行を消すと、次の1時間でまた足される）。
+ * 何か変えたら一覧の版を上げる（bumpCatalogVer_）。動くのは BUDGET_MS まで。残りは次の1時間で（同じ順に回るので必ず進む）。
+ * 「徹底解説」タブを手で直した時（onSheetEdit）は、足すだけの軽い動き（差し替えの確かめは1時間ごととメニューで）。
  * フォルダや PDF の ID はコードに書かない（リポジトリが公開のため）。シートのリンクから読む。
  */
 var KAISETSU_SYNC = { STATES: /^[45]_/, BUDGET_MS: 4 * 60 * 1000 };
+var KAISETSU_AUTO_MEMO = '自動（徹底解説タブから）';
 var UNI_YOMI = { '早稲田大学': ['わせだ', '早大 わせだ'], '慶應義塾大学': ['けいおうぎじゅく', '慶應 慶大 けいおう 慶応'] };
 
 function menuSyncKaisetsu() {
-  var n = syncKaisetsuToPortal_();
-  if (n.added) bumpCatalogVer_();
-  SpreadsheetApp.getUi().alert('徹底解説をポータルに載せました：問題集を ' + n.books + ' 冊作り、教材を ' + n.added + ' 件足しました。' + (n.skipped ? '\n（完成フォルダに PDF がなかった行：' + n.skipped + '）' : ''));
+  var n = syncKaisetsuToPortal_({ refresh: true });
+  SpreadsheetApp.getUi().alert('徹底解説をポータルに載せました：問題集を ' + n.books + ' 冊作り、教材を ' + n.added + ' 件足し、' +
+    n.replaced + ' 件を新しい版に差し替えました（ファイルのリンクはそのまま）。' +
+    (n.retitled ? '\n（ページの範囲が変わってタイトルを直した：' + n.retitled + ' 件）' : '') +
+    (n.unpublished ? '\n（分冊が減って「公開」の☑を外した：' + n.unpublished + ' 件）' : '') +
+    (n.skipped ? '\n（完成フォルダに PDF がない・分冊の名前が合わない行：' + n.skipped + '）' : '') +
+    (n.failed ? '\n（差し替えに失敗した：' + n.failed + ' 件。次の1時間でもう一度試します）' : '') +
+    (n.more ? '\n時間が足りなかったので、残りは次の1時間で続けます。' : ''));
 }
 
 /** 「徹底解説」タブの1行（見出しつきの値）から、ポータルに載せる本の情報を取り出す。シートに触らないので node でも試せる */
@@ -594,13 +610,111 @@ function kaisetsuRowsForPortal_(values) {
 
 /** 完成PDFのファイル名から分冊の印を作る（例「…_前半（p1-81）.pdf」→「前半（p.1–81）」）。分冊でなければ空 */
 function kaisetsuPart_(name) {
-  var m = String(name).match(/(前半|後半|その\d|第\d部)(?:（p\.?\s*(\d+)\s*[-–〜~]\s*(\d+)）)?/);
+  var m = String(name).match(/(前半|後半|その\d+|第\d+部)(?:[（(]p\.?\s*(\d+)\s*[-–〜~]\s*(\d+)[）)])?/);
   if (!m) return '';
   return m[1] + (m[2] ? '（p.' + m[2] + '–' + m[3] + '）' : '');
 }
 
-function syncKaisetsuToPortal_() {
-  var res = { books: 0, added: 0, skipped: 0 };
+/** 分冊の印だけ（ページの範囲なし）。ファイル名にもタイトルにも使える。分冊でなければ空 */
+function kaisetsuPartKey_(s) {
+  var m = String(s).match(/(前半|後半|その\d+|第\d+部)/);
+  return m ? m[1] : '';
+}
+
+/** 分冊の並び（前半→後半、その1→その2…） */
+function kaisetsuPartRank_(key) {
+  if (key === '前半') return 1;
+  if (key === '後半') return 2;
+  var m = String(key).match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+/** 自動の行のタイトル「<年>年度 <科目> 徹底解説[ <分冊の印>（p.a–b）]」 */
+function kaisetsuTitle_(y, k, partLabel) {
+  return y + '年度 ' + k + ' 徹底解説' + (partLabel ? ' ' + partLabel : '');
+}
+
+/** タイトルが自動の形なら {y, k, key}、違えば null */
+function kaisetsuTitleInfo_(title) {
+  var m = String(title || '').match(/^(\d{4})年度 (.+?) 徹底解説(?: (前半|後半|その\d+|第\d+部)(?:（p\.\d+–\d+）)?)?$/);
+  return m ? { y: Number(m[1]), k: m[2], key: m[3] || '' } : null;
+}
+
+/** 元（K）とポータル側のファイルの中身が違うか。md5Checksum があればそれで、なければ大きさと更新日時で決める */
+function kaisetsuFileChanged_(src, dst) {
+  if (!dst) return true;
+  if (src.md5 && dst.md5) return src.md5 !== dst.md5;
+  if (String(src.size || '') !== String(dst.size || '')) return true;
+  return new Date(src.modified).getTime() > new Date(dst.modified).getTime();
+}
+
+/**
+ * 1つの問題集・1つの年度・1つの科目について、何をするかを決める。シートにもドライブにも触らないので node でも試せる。
+ *   o.y, o.k     : 年度・科目
+ *   o.srcs       : K フォルダの PDF [{id, name, md5, size, modified}]
+ *   o.items      : その問題集の教材の行 [{rowNo, kind, title, fid, memo, publish}]
+ *   o.inDest     : 「<大学>/<問題集名>/」フォルダにあるファイル {ファイルID: {md5, size, modified}}
+ * 返すもの：{ skip: ''|'manual'|'nopdf'|'mixed'|'dupe', add: [{src, title, i}], update: [{rowNo, fid, src, title, oldTitle, content}],
+ *            unpublish: [{rowNo, memo}], mark: [{rowNo, memo}] }
+ */
+function kaisetsuSyncPlan_(o) {
+  var plan = { skip: '', add: [], update: [], unpublish: [], mark: [] };
+  var auto = [], manual = 0;
+  (o.items || []).forEach(function (it) {
+    if (it.kind !== '年度別解説') return;
+    var ym = String(it.title).match(/(\d{4})年度/);
+    if (!ym || Number(ym[1]) !== o.y) return;
+    var info = kaisetsuTitleInfo_(it.title);
+    var memo = String(it.memo || '').trim();
+    var isAuto = info && it.fid && o.inDest[it.fid] && (!memo || memo.indexOf(KAISETSU_AUTO_MEMO) >= 0);
+    if (!isAuto) { manual++; return; }
+    if (info.k !== o.k) return;   // 同じ年度の別の科目（その科目の行で扱う）
+    auto.push({ it: it, key: info.key, memo: memo, used: false });
+  });
+  if (manual) { plan.skip = 'manual'; return plan; }
+  var srcs = (o.srcs || []).slice();
+  if (!srcs.length) { plan.skip = 'nopdf'; return plan; }
+  var keys = srcs.map(function (s) { return kaisetsuPartKey_(s.name); });
+  if (srcs.length > 1 && keys.some(function (k) { return !k; })) { plan.skip = 'mixed'; return plan; }
+  if (keys.some(function (k, i) { return keys.indexOf(k) !== i; })) { plan.skip = 'dupe'; return plan; }
+  srcs.sort(function (a, b) {
+    return kaisetsuPartRank_(kaisetsuPartKey_(a.name)) - kaisetsuPartRank_(kaisetsuPartKey_(b.name)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  });
+  srcs.forEach(function (src, i) {
+    var key = kaisetsuPartKey_(src.name);
+    var title = kaisetsuTitle_(o.y, o.k, kaisetsuPart_(src.name));
+    var hit = auto.filter(function (a) { return !a.used && a.key === key; })[0];
+    if (!hit) { plan.add.push({ src: src, title: title, i: i }); return; }
+    hit.used = true;
+    var content = kaisetsuFileChanged_(src, o.inDest[hit.it.fid]);
+    if (content || hit.it.title !== title) plan.update.push({ rowNo: hit.it.rowNo, fid: hit.it.fid, src: src, title: title, oldTitle: hit.it.title, content: content });
+    if (!hit.memo) plan.mark.push({ rowNo: hit.it.rowNo, memo: KAISETSU_AUTO_MEMO });
+  });
+  auto.forEach(function (a) {
+    if (a.used || a.it.publish !== true) return;
+    plan.unpublish.push({ rowNo: a.it.rowNo, memo: (a.memo || KAISETSU_AUTO_MEMO) + '／分冊が変わったので公開を外した（' + (o.today || '') + '）' });
+  });
+  return plan;
+}
+
+/** Drive API v3 でファイルの一覧を全部読む（ページ送りつき） */
+function driveListAll_(q, fields) {
+  var out = [], token = null;
+  do {
+    var r = Drive.Files.list({ q: q, fields: 'nextPageToken,files(' + fields + ')', pageSize: 1000, pageToken: token, supportsAllDrives: true, includeItemsFromAllDrives: true });
+    out = out.concat(r.files || []);
+    token = r.nextPageToken;
+  } while (token);
+  return out;
+}
+
+/**
+ * opts.refresh = true（1時間ごと・メニュー）：足す＋自動の行を最新にする。
+ * opts.refresh = false（onSheetEdit）：その年度の年度別解説がまだ1つもない時に足すだけ（ドライブの確かめをしないので軽い）。
+ */
+function syncKaisetsuToPortal_(opts) {
+  var refresh = !!(opts && opts.refresh);
+  var res = { books: 0, added: 0, replaced: 0, retitled: 0, unpublished: 0, skipped: 0, failed: 0, more: false };
   var sh = SpreadsheetApp.getActive().getSheetByName(KAISETSU.SHEET);
   if (!sh || sh.getLastRow() < 2) return res;
   var rows = kaisetsuRowsForPortal_(sh.getDataRange().getDisplayValues());
@@ -608,17 +722,22 @@ function syncKaisetsuToPortal_() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return res;
   var start = Date.now();
+  var late = function () { if (Date.now() - start > KAISETSU_SYNC.BUDGET_MS) res.more = true; return res.more; };
+  var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
   try {
     var bs = sheet_(SHEET.BOOKS), bv = bs.getDataRange().getValues(), bc = colIndex_(bv[0]);
     var books = bv.slice(1).map(function (r) { return { u: String(r[bc['大学']] || '').trim(), n: String(r[bc['問題集名']] || '').trim(), uy: r[bc['大学よみ']], kw: r[bc['検索キーワード']], o: Number(r[bc['並び順']]) || 0 }; }).filter(function (b) { return b.n; });
-    var have = {};   // 問題集名 → {年: true}（年度別解説がもうある年）
-    itemRowsKind_().forEach(function (it) {
-      if (it.kind !== '年度別解説') return;
-      var m = it.title.match(/(\d{4})年度/); if (!m) return;
-      (have[it.book] = have[it.book] || {})[m[1]] = true;
-    });
+    var is = sheet_(SHEET.ITEMS), iv = is.getDataRange().getValues(), ic = colIndex_(iv[0]);
+    var items = [];
+    for (var j = 1; j < iv.length; j++) {
+      var bn = String(iv[j][ic['問題集名']] || '').trim();
+      if (!bn) continue;
+      items.push({ rowNo: j + 1, book: bn, kind: String(iv[j][ic['区分']] || '').trim(), title: String(iv[j][ic['タイトル']] || '').trim(), fid: fileIdOf_(iv[j][ic['ファイル']]), memo: String(iv[j][ic['メモ']] || '').trim(), publish: iv[j][ic['公開']] === true });
+    }
+    var setCell = function (rowNo, head, v) { is.getRange(rowNo, ic[head] + 1).setValue(v); };
+    var destCache = {}, seen = {};
     rows.forEach(function (k) {
-      if (Date.now() - start > KAISETSU_SYNC.BUDGET_MS) return;   // 残りは次の1時間で
+      if (late()) return;   // 残りは次の1時間で
       var book = books.filter(function (b) { return b.u === k.u && (b.n === k.f || b.n.slice(-(k.f.length + 1)) === ' ' + k.f); })[0];
       if (!book) {
         var same = books.filter(function (b) { return b.u === k.u; });
@@ -641,42 +760,64 @@ function syncKaisetsuToPortal_() {
         }));
         books.push(book); res.books++;
       }
-      if ((have[book.n] || {})[String(k.y)]) return;
-      var pdfs = [];
+      var sk = book.n + '\u0000' + k.y + '\u0000' + k.k;
+      if (seen[sk]) return;   // 同じ本・年度・科目の行が2つあっても、最初の行だけ（入れかわりを防ぐ）
+      seen[sk] = true;
+      var mine = items.filter(function (it) { return it.book === book.n; });
+      var hasYear = mine.some(function (it) { var m = it.kind === '年度別解説' && it.title.match(/(\d{4})年度/); return m && Number(m[1]) === k.y; });
+      if (hasYear && !refresh) return;   // 編集の時は足すだけ（最新にするのは1時間ごと）
+      var where = k.u + ' ' + k.f + ' ' + k.y + ' ' + k.k;
+      var srcs, inDest = {}, dest = null;
       try {
-        var it = DriveApp.getFolderById(k.folder).getFiles();
-        while (it.hasNext()) { var f = it.next(); if (!f.isTrashed() && f.getMimeType() === MimeType.PDF) pdfs.push(f); }
-      } catch (err) { console.error('徹底解説の完成フォルダを開けない：' + k.u + ' ' + k.f + ' ' + k.y + ' ' + err); }
-      if (!pdfs.length) { res.skipped++; return; }
-      pdfs.sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
-      var parts = pdfs.map(function (f) { return kaisetsuPart_(f.getName()); });
-      if (pdfs.length > 1 && parts.some(function (p) { return !p; })) { res.skipped++; console.error('完成フォルダに分冊でない PDF が複数ある：' + k.u + ' ' + k.f + ' ' + k.y); return; }
-      if (parts.length > 1) pdfs.sort(function (a, b) { return kaisetsuPart_(a.getName()).indexOf('後半') - kaisetsuPart_(b.getName()).indexOf('後半'); });
-      var dest = bookFolder_(k.u, book.n);
-      pdfs.forEach(function (f, i) {
-        var part = kaisetsuPart_(f.getName());
-        var title = k.y + '年度 ' + k.k + ' 徹底解説' + (part ? ' ' + part : '');
-        var copy = f.makeCopy(fileNameFor_(book.n, title), dest);
+        srcs = driveListAll_("'" + k.folder + "' in parents and trashed = false and mimeType = 'application/pdf'", 'id,name,md5Checksum,size,modifiedTime')
+          .map(function (f) { return { id: f.id, name: f.name, md5: f.md5Checksum || '', size: f.size || '', modified: f.modifiedTime || '' }; });
+        dest = bookFolder_(k.u, book.n);
+        if (hasYear) {
+          if (!destCache[book.n]) {
+            destCache[book.n] = {};
+            driveListAll_("'" + dest.getId() + "' in parents and trashed = false", 'id,md5Checksum,size,modifiedTime')
+              .forEach(function (f) { destCache[book.n][f.id] = { md5: f.md5Checksum || '', size: f.size || '', modified: f.modifiedTime || '' }; });
+          }
+          inDest = destCache[book.n];
+        }
+      } catch (err) { console.error('徹底解説の完成フォルダ・ポータルのフォルダを開けない：' + where + ' ' + err); res.skipped++; return; }
+      var plan = kaisetsuSyncPlan_({ y: k.y, k: k.k, srcs: srcs, items: mine, inDest: inDest, today: today });
+      if (plan.skip === 'manual') return;   // 手で入れた行を優先
+      if (plan.skip) { res.skipped++; console.error('徹底解説の完成フォルダの PDF が合わない（' + plan.skip + '）：' + where); return; }
+      plan.mark.forEach(function (m) { setCell(m.rowNo, 'メモ', m.memo); });
+      plan.unpublish.forEach(function (u) { setCell(u.rowNo, '公開', false); setCell(u.rowNo, 'メモ', u.memo); res.unpublished++; });
+      plan.update.forEach(function (u) {
+        if (late()) return;
+        try {
+          if (u.content) {
+            var blob = DriveApp.getFileById(u.src.id).getBlob();
+            replaceContent_({ book: book.n, title: u.title, fid: u.fid, rowNo: u.rowNo }, blob);   // 同じファイルIDのまま。名前と更新日も直す
+            res.replaced++;
+          } else {
+            Drive.Files.update({ name: fileNameFor_(book.n, u.title) }, u.fid, null, { supportsAllDrives: true });
+          }
+          if (u.title !== u.oldTitle) { setCell(u.rowNo, 'タイトル', u.title); res.retitled++; }
+        } catch (err) { res.failed++; console.error('徹底解説の差し替えに失敗：' + where + ' ' + u.oldTitle + ' ' + err); }
+      });
+      plan.add.forEach(function (a) {
+        if (late()) return;
+        var copy = DriveApp.getFileById(a.src.id).makeCopy(fileNameFor_(book.n, a.title), dest);
         share_(copy);
-        appendItem_(book.n, '年度別解説', title, copy, true, 10 + (2100 - k.y) * 2 + i);
+        appendItem_(book.n, '年度別解説', a.title, copy, true, 10 + (2100 - k.y) * 2 + a.i, KAISETSU_AUTO_MEMO);
+        items.push({ rowNo: 0, book: book.n, kind: '年度別解説', title: a.title, fid: copy.getId(), memo: KAISETSU_AUTO_MEMO, publish: true });
+        if (destCache[book.n]) destCache[book.n][copy.getId()] = { md5: a.src.md5, size: a.src.size, modified: new Date().toISOString() };
         res.added++;
       });
-      (have[book.n] = have[book.n] || {})[String(k.y)] = true;
     });
     if (res.books) { fillBookIds_(); fillUniRows_(); }
   } finally {
     lock.releaseLock();
   }
-  if (res.added || res.books) console.log('syncKaisetsuToPortal_: 問題集 ' + res.books + ' 冊、教材 ' + res.added + ' 件を足した');
+  if (res.added || res.replaced || res.retitled || res.unpublished) bumpCatalogVer_();
+  if (res.added || res.books || res.replaced || res.retitled || res.unpublished || res.failed) console.log('syncKaisetsuToPortal_: ' + JSON.stringify(res));
   return res;
 }
 
-/** 教材シートの行（区分つき） */
-function itemRowsKind_() {
-  var values = sheet_(SHEET.ITEMS).getDataRange().getValues();
-  var col = colIndex_(values[0]);
-  return values.slice(1).map(function (r) { return { book: String(r[col['問題集名']] || '').trim(), kind: String(r[col['区分']] || '').trim(), title: String(r[col['タイトル']] || '').trim() }; });
-}
 
 function refreshCatalog_() {
   var lock = LockService.getScriptLock();
@@ -1312,7 +1453,7 @@ function onSheetEdit(e) {
   if (name === SHEET.USERS) bumpUserVer_();
   if (name === SHEET.REQ) bumpReqVer_();
   if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
-  if (name === KAISETSU.SHEET) { try { var ks = syncKaisetsuToPortal_(); if (ks.added) bumpCatalogVer_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + err); } }   // 完成にしたら、すぐポータルにも載せる
+  if (name === KAISETSU.SHEET) { try { syncKaisetsuToPortal_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + err); } }   // 完成にしたら、すぐポータルにも載せる
   if (name === SHEET.BOOKS) { fillBookIds_(); fillUniRows_(); }
   if (name === SHEET.BOOKS || name === SHEET.ITEMS || name === SHEET.CONFIG || name === SHEET.UNIS) bumpCatalogVer_();
 }
@@ -1531,8 +1672,8 @@ function itemRows_() {
   return out;
 }
 
-/** 戦略編（Vol.0）は最初から無料公開にする（購入前に読める入口にするため。外したければ☑を外す） */
-function appendItem_(book, kind, title, file, publish, order) {
+/** 戦略編（Vol.0）は最初から無料公開にする（購入前に読める入口にするため。外したければ☑を外す）。memo は「メモ」列（省略できる） */
+function appendItem_(book, kind, title, file, publish, order, memo) {
   var row = HEAD.ITEMS.map(function (h) {
     if (h === '問題集名') return book;
     if (h === '区分') return kind;
@@ -1542,6 +1683,7 @@ function appendItem_(book, kind, title, file, publish, order) {
     if (h === '並び順') return order;
     if (h === '更新日') return new Date();
     if (h === '無料公開') return kind === '戦略編';
+    if (h === 'メモ') return memo || '';
     return '';
   });
   appendSafe_(sheet_(SHEET.ITEMS), row);

@@ -121,9 +121,9 @@ const LIST = [
   {
     const [q, log] = await open('本編', null, { me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生', appNo: null }), progress: { lessons: { '1v': 1, '1s': 1, '1p0': 1 }, vocab: { w: { w1: { b: 3 }, w2: { b: 4 } } } } });
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['第1問', '第8問', '単語帳をひらく', '見た講義', '覚えた語', '絶対おさえる']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
+    for (const w of ['第1問', '第8問', '単語帳をひらく', 'おわった大問', '覚えた語', '今日の復習', '本番', '絶対おさえる']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
     await looks(q, '本編'); await shot(q, '7_本編');
-    await q.click('.lsn[data-open="2"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(350);
+    await q.click('.lc[data-open="2"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(350);
     await looksIn(q, '講義（第2問）', '.sheet', '.sheet .body'); await shot(q, '8_講義', false);
     await q.click('.sheet .tick[data-k="2v"]'); await q.waitForTimeout(800);
     const sv = log.ops.filter(o => o.op === 'save').pop();

@@ -8,7 +8,7 @@ const vm = require("vm");
 
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../sales-gas/Sales.gs"), "utf8"), ctx);
-const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, SALES } = ctx;
+const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, SALES } = ctx;
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 const TITLE = "【明治大学 経営学部 英語 2023】過去問 全50問の解答・解説と傾向【受験の王様・THINKING】";
@@ -127,5 +127,11 @@ assert.ok(SALES.QUERY.includes("を購入しました") && SALES.QUERY.includes(
 assert.ok(!/subject:/i.test(SALES.QUERY));
 // 見出しに買った人の名前の列はない
 assert.ok(!SALES.HEAD.some((h) => /名前|氏名|購入者/.test(h)));
+
+// 行の空き：下に50行以上あれば足さない。少なければ100行（足りない分が多ければその分）足す
+assert.strictEqual(salesRoomNeed_(210, 160, 50, 100), 0);
+assert.strictEqual(salesRoomNeed_(210, 161, 50, 100), 100);
+assert.strictEqual(salesRoomNeed_(210, 210, 50, 100), 100);
+assert.strictEqual(salesRoomNeed_(210, 400, 50, 100), 240);
 
 console.log("sales.test.js: すべて合格");

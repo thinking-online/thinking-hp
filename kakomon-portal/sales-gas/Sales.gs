@@ -23,12 +23,19 @@
  *   - 題の頭の【大学 学部 科目 年度】で「徹底解説」タブの A〜D列（大学・学部・日程・年度・科目）につなぐ。合わない題は区分「シリーズ外」。
  *   - 「売上」タブの値は GAS が足すだけ。まとめは「売上まとめ」タブの数式が計算する（金額を手で書く所を作らない）。
  *
+ *   - 「売上」「売上まとめ」タブの下の空きが少なくなったら、1時間ごとに行を足す（「まだ売れていない本」の一覧が本の数だけ伸びるため）。
+ *
  * シートにも Gmail にも触らない部分（salesParse_ ほか）は node kakomon-portal/tests/sales.test.js で確かめる。
  */
 
 var SALES = {
   SHEET: '売上',
   KAISETSU_SHEET: '徹底解説',
+  SUMMARY_SHEET: '売上まとめ',
+  // 行の空きを保つ（「売上」は1購入1行で伸び、「売上まとめ」は いちばん下の「まだ売れていない本」の一覧が本の数だけ伸びる）。
+  // 最後の値の下の空きが SPARE 行より少なくなったら、GROW 行を下に足す（1時間ごとの取り込みのたびに見る）
+  SPARE: 50,
+  GROW: 100,
   HEAD: ['注文日時', '記事の題', '区分', '大学', '学部・日程', '科目', '年度', '金額（円）', '注文ID', '取り込んだ日時'],
   SERIES: '徹底解説',
   OUTSIDE: 'シリーズ外',
@@ -43,6 +50,13 @@ var SALES = {
 /* ====================================================================
  * シートにも Gmail にも触らない部分（node で試せる）
  * ==================================================================== */
+
+/** 下に足す行の数（0 なら足さない）。maxRows＝タブの行数、lastRow＝値が入っている最後の行 */
+function salesRoomNeed_(maxRows, lastRow, spare, grow) {
+  var free = maxRows - lastRow;
+  if (free >= spare) return 0;
+  return Math.max(grow, spare - free);
+}
 
 /** HTML の本文を、行の形を残した文字に直す */
 function salesHtmlToText_(html) {
@@ -273,6 +287,8 @@ function salesRun_(fn) {
     fn(ctx);
     salesFlush_(ctx);
     salesRematch_(sh, krows);
+    salesKeepRoom_(sh);
+    salesKeepRoom_(ss.getSheetByName(SALES.SUMMARY_SHEET));
     return true;
   } finally {
     lock.releaseLock();
@@ -324,6 +340,15 @@ function salesRematch_(sh, krows) {
   if (changed) rg.setValues(v);
 }
 
+/** タブの下の空きが少なければ行を足す（足した行は上の行の書式を受け継ぐ） */
+function salesKeepRoom_(sh) {
+  if (!sh) return;
+  var max = sh.getMaxRows(), add = salesRoomNeed_(max, sh.getLastRow(), SALES.SPARE, SALES.GROW);
+  if (!add) return;
+  sh.insertRowsAfter(max, add);
+  console.log('「' + sh.getName() + '」タブに ' + add + ' 行足しました（下の空きが ' + SALES.SPARE + ' 行より少なくなったため）');
+}
+
 function salesDecode_(data) {
   var bytes = typeof data === 'string' ? Utilities.base64DecodeWebSafe(data) : data;
   return Utilities.newBlob(bytes).getDataAsString('UTF-8');
@@ -358,4 +383,4 @@ function salesSheet_(ss) {
 }
 
 // node のテストから読めるように（Apps Script では module がないので何もしない）
-if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_ };
+if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_ };

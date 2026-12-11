@@ -256,6 +256,9 @@ async function looksAll(pg, root, body) {
     // 見本の生徒（最新版）：beta の機能が出て、off の機能は出ない
     const ft = await q.evaluate(() => [!document.querySelector('#lvCard').hidden, !document.querySelector('#stkHome').hidden, TP.on('habit'), document.querySelector('.asbar').innerText.includes('最新版'), !document.querySelector('#kyotsuOpen').hidden && document.querySelector('#kyotsuOpen').getBoundingClientRect().height > 0]);
     if (ft.join() !== 'true,true,false,true,true') bad.push('最新版：見本の生徒に機能が出ていない ' + ft.join());
+    // 共通テスト講座（ポータルの中の iframe）に通行証を渡せる。見本の生徒は日付をずらしているが、期限は本当の時計で見る
+    const kyTok = await q.evaluate(() => new Promise(ok => { addEventListener('message', e => { if (e.data && e.data.type === 'ky-session') ok(e.data.token); }); postMessage({ type: 'ky-need-session' }, location.origin); setTimeout(() => ok(null), 2000); }));
+    if (kyTok !== 'h.b.s') bad.push('共通テスト講座：見本の生徒を表示中に、ポータルの通行証を渡せない ' + kyTok);
     // 新しいメニュー：ホーム／やること／テスト／自習室／マイページ、聞くは右上
     const tabs = await q.evaluate(() => [...document.querySelectorAll('#tabbar button')].map(b => b.innerText.trim()).join('/'));
     if (tabs !== 'ホーム/やること/テスト/自習室/マイページ') bad.push('新しいメニュー：並びが違う ' + tabs);

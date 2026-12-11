@@ -499,10 +499,11 @@ PARTS = [  # (記号, 題, 中身の説明)
 ]   # 2026-11-30：並びを、ドライブのフォルダ（【2026/11/30時点 最新版】）の 01〜12 の順に合わせた
 # 2026-11-26：著者が、巻頭から第7章（45番）までの最新の原稿を貼った。「文字だけで読む」を、第7章まで、この原稿に入れかえた
 # 2026-11-30：著者「共有用のリンクのやつも最新版にして」→ 全体原稿（11/30時点）の文に入れかえた。おわりに・コラム候補・巻末付録も出す
-READY = {k: "2026/11/30" for k, _, _ in PARTS}   # 読める部分 → いつの時点か
+READY = {k: "2026/12/11" for k, _, _ in PARTS}   # 読める部分 → いつの時点か
 UPDATES = [("2026/11/20", "巻頭ページ、はじめに、第1章〜第4章と、書名・項目の言葉の案のページを掲載しました。"),
            ("2026/11/26", "巻頭ページに、参考イメージ（絵と組んだ時の見え方）を足しました。"),
-           ("2026/11/26", "第5章〜第7章を掲載しました。巻頭ページから第4章も、最新の原稿に入れかえました。イラスト付き（Word）は、巻頭ページから第4章までが、11月20日時点のものです。第5章から先は、準備中です。")]
+           ("2026/11/26", "第5章〜第7章を掲載しました。巻頭ページから第4章も、最新の原稿に入れかえました。イラスト付き（Word）は、巻頭ページから第4章までが、11月20日時点のものです。第5章から先は、準備中です。"),
+           ("2026/12/11", "原稿を、12月11日時点のものに入れかえました。参考文献と照らし合わせて、本文の言い回しを直しています（実験の説明を、元の論文に合わせました）。参考文献を、2つの形（巻末に載せる形／番号ごと）で足しました。")]
 # 巻頭ページの参考イメージ（2026-11-26、著者「杉浦さんに共有している巻頭ページの所に、参考イメージとして、このPDFを見られるようにしたい」）
 # 著者が作った、絵と組み方のラフ（PDF。1ページが、見開き1つ）。巻頭ページの文のあとに、見開きごとの画像で出す。PDFそのものも、開けるようにする
 KANTOU_PDF = os.path.join(ROOT, "assets", "巻頭_参考イメージ", "巻頭ページ_参考イメージ_20261126.pdf")
@@ -528,25 +529,28 @@ def kantou_image_html():
 #   フォルダ：【書籍】頭のいい人がやらないこと（https://drive.google.com/drive/folders/1N8TWbTzo9H6CAg3ZUDKFDWUn4DgA2_Ls）
 #   下は、その中の「｜2026/11/20」と日付が入った6つ。【全体原稿】（書いている途中のもの）は、つながない
 #   杉浦さんが開くには、著者が、6つを「リンクを知っている全員・閲覧者」で共有する必要がある
-WORD = {   # 2026-11-30：ドライブのフォルダ「【2026/11/30時点 最新版】頭のいい人が絶対やらないこと」の 01〜12（全体原稿の写しから、部分ごとに分けたもの）
-    "all": "1GPxAW7Tgw-il_q9Ym4fPz-x2lEFo8yB-pnduaWQ5_ok",      # 00【全体原稿】（11/30時点の、丸ごとの写し。約169MBあり、Wordでの保存には時間がかかる）
-    "kantou": "1gBAzUqk-wZqtJznXgx_iwnB2CGPDpfiu9SoZqS0KHVA",
-    "hajimeni": "1Pk2qBsZzLM55Xe_v8czqpEDvst6xpJqfliTpg2cCpcI",
-    "ch1": "1ThdN1EiGuDYFyWkc01czD2gDYxN1uMLbUOCZhCaA-u0",
-    "ch2": "1c92awW9usYmFAG14xpIh_IC88o1eONQug_N4oQDgHU0",
-    "ch3": "1LS1SLEDy7yWtCRtPNh3_F5kZ-cJMAmNdxi81B_xCnLc",
-    "ch4": "1PJ8acpJeRp2ZeL5fsnEnix4wahLLD9ALNQ2s5rpvKu8",
-    "ch5": "19wblHWk8LPsCaGBwixiv07xbJa27If1NaizZ7uOv3_o",
-    "ch6": "1_b--aUEu_PxFLu4ukoFDkfFgMIXWWjxknEREsmYF2YA",
-    "ch7": "17Kl-GN5KeUPLSDIJ2nqX-Cppt7zXw1d70NEXfJGWNHw",
-    "owari": "1sVRWfqTSOKgOsaaVH-1kWD5pHcnWRslEu_vGLP-9UtQ",
-    "column": "1HM6Vd7lZ6iBXBF-cFybgvsJLIBa5fxpO-N3IliKTuyM",
-    "furoku": "1rcRjcykPQz5v2kmgUS25vLTLE7JStDmOt-jO_3nvsNk",
+WORD = {   # 2026-12-11：フォルダ「【2026/12/11時点 最新版】」の 00〜12 に入れかえた（12/10版の原本の写し。写しには修正のコメントが付かない）。前は 2026-11-30：ドライブのフォルダ「【2026/11/30時点 最新版】頭のいい人が絶対やらないこと」の 01〜12（全体原稿の写しから、部分ごとに分けたもの）
+    "all": "1iZgmX3QGmrG_mDp_YBSV-jDoU9zYRgK0VFqOoL7WgLM",      # 00【全体原稿】（12/11時点の、丸ごとの写し。約169MBあり、Wordでの保存には時間がかかる）
+    "kantou": "10qRp9ecIDDG5_pUWNl039e7Nn5f3-rstvxO5cyG3umM",
+    "hajimeni": "1-sI5Q3bPkYPdvV0o6vSs9y80ZxE3ebq-xB246QDAfXc",
+    "ch1": "1Y7GU6oRWyfvHedRSFYXKSwz3-5KuGlnnOxFLMjQ-0Rg",
+    "ch2": "1t7VIRWH2U2UJy6TLy188HdMeg1eaUHKOuEmDuiQevzo",
+    "ch3": "1cbBa-XHjPtRUrgWohKM6kAY_KLlM12fBvlFVhnsUlqU",
+    "ch4": "1MwsgaYQGUS_GBG93nsTHY4pAXLG3GTVxaTU92vIhk_M",
+    "ch5": "1x5pdVBWvg9iOJouuaQGSumohW2wLPyMMAVBv4bYs0rM",
+    "ch6": "1h_K62Ek8V6lq-A-nsurYxQGRqKgplkhnNX2Lts_Q_3w",
+    "ch7": "17YnUH-J5xep8cxwbF4Qitjl1wb0qFY4-AIZGbo6xnIo",
+    "owari": "10kuq21PtKfYE91HT7iNZJllgVoCtjxsasWP9xHMAIdo",
+    "column": "1ToC2ng8Zu08Jjy5Va__aWTEZaQLNQRDbfWt8BtxW9f4",
+    "furoku": "1ejccO_TSAgb0JUXJrYOAZPF9ESQldMD3UAZycpB_85I",
 }
 # 11/20の時の6つ（巻頭ページ、はじめに、第1章〜第4章）は、前のフォルダに残っている（ここからは、もうつないでいない）
 # 2026-11-26、著者「イラスト付きは、1〜30番までは、前のドキュメントでやっていたから、見せていい」
 #   → Wordがある部分（巻頭ページ〜第4章。11月20日時点の文）は、リンクを出す。Wordがまだない部分（第5章から先）は、「準備中」と出す
-WORD_DATE = "11月30日"
+WORD_DATE = "12月11日"
+# 参考文献（2026-12-11、著者「参考文献の2つも、リンクにわかりやすく入れていきたい」）。同じフォルダの 13・14
+BUNKEN = [("巻末に載せる形", "著者のアルファベット順です。紙面に、そのまま載せる用です", "1atG2AHdVTm_mYgc7LEvW4voseQ5euOkvIQUb4mqlXAE"),
+          ("番号ごと", "本文の番号ごとに、そこで使っている文献を並べています。出どころを引く用です", "19Dcy5BbbTe-iZFOO6r4r_CZXgg0G2glYW8KUNfk2wns")]
 # 2026-11-26、著者「巻頭ページの、イラスト付きWordのボタンは、『Word』だけの表記にしてほしい」（巻頭ページは、絵の見え方を、参考イメージのほうで見せているため）
 WORD_LABEL = {"kantou": "Word", "owari": "Word"}   # おわりには、絵が入っていないので、「Word」だけの表記（2026-11-30）
 EXT = ' target="_blank" rel="noopener"'
@@ -747,15 +751,21 @@ def index_now(names):
 <p class="eyebrow">ご確認用</p>
 <h1>%s<small>（仮題）</small></h1>
 <p class="by">%s　／　%s 時点</p>
-<p class="lead">原稿を、ひと通り、このページに置きました。巻頭ページから、おわりに・巻末付録まで、お読みいただけます（11月30日時点の原稿です）。コラムは、候補を多めに置いています。どれを入れるか、文章の量をどうするかは、ご相談させてください。</p>
+<p class="lead">原稿を、ひと通り、このページに置きました。巻頭ページから、おわりに・巻末付録まで、お読みいただけます（12月11日時点の原稿です）。コラムは、候補を多めに置いています。どれを入れるか、文章の量をどうするかは、ご相談させてください。</p>
 </header>
 
 <section id="genko">
 <h2>原稿</h2>
 <p class="note">本の順番に並べています。一番上の「全体」からは、全部をまとめてご覧いただけます。</p>
 <ul class="how"><li><b>文字だけで読む</b><span>このページの中で、文だけを読めます。図とイラストは、入っていません。</span></li>
-<li><b>イラスト付き（Word）</b><span>図とイラストのラフ案が入った原稿を、Wordのファイルとして保存します。「ブラウザで開く」を押すと、保存せずに、そのまま見られます。全部の部分に、あります（11月30日時点のものです）。</span></li>
+<li><b>イラスト付き（Word）</b><span>図とイラストのラフ案が入った原稿を、Wordのファイルとして保存します。「ブラウザで開く」を押すと、保存せずに、そのまま見られます。全部の部分に、あります（12月11日時点のものです）。</span></li>
 <li><b>参考イメージ（PDF）</b><span>巻頭ページを、絵と組んだ時の見え方です（ラフ）。</span></li></ul>
+<ul class="parts">%s</ul>
+</section>
+
+<section id="bunken">
+<h2>参考文献</h2>
+<p class="note">本文で紹介している実験や調査の、出どころです。中身は同じで、並べ方だけが違います（12月11日時点）。</p>
 <ul class="parts">%s</ul>
 </section>
 
@@ -781,6 +791,7 @@ def index_now(names):
 <footer>このページは、ご確認用にお送りしているものです。</footer>
 </div>
 """ % (FONT, INDEX_CSS, LIST_CSS, esc(TITLE), esc(K.AUTHOR), max(READY.values()), "".join(rows),
+       "".join('<li><span class="nm">%s</span><span class="ds">%s</span><span class="act"><span class="bb"><a class="btn sub" href="https://docs.google.com/document/d/%s/export?format=docx"%s>Word</a><a class="btn" href="https://docs.google.com/document/d/%s/edit?usp=sharing"%s>ブラウザで開く</a></span></span></li>' % (esc(a), esc(b), i, EXT, i, EXT) for a, b, i in BUNKEN),
        "".join('<li><span class="nm">%s</span><span class="ds">%s</span><span class="act"><a class="btn" href="%s.html">見る</a></span></li>' % (esc(a), esc(b), k) for k, a, b, _, _ in SHIRYO),
        log, mokuji_html())
 

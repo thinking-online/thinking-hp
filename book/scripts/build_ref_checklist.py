@@ -18,6 +18,7 @@ KANMATSU = V4 / "参考文献_巻末用_2026-12-10.txt"
 REC1 = V4 / "参考文献_確かめた記録_2026-12-10.json"
 REC2 = V4 / "参考文献_2回目の確かめ_2026-12-10.json"
 OUT = V4 / "参考文献_最終チェック表_2026-12-10.md"
+DONE = V4 / "参考文献_最終チェック表_済んだもの.md"
 
 MARK = {
     "○": "○ そのままでよい",
@@ -528,17 +529,10 @@ def main():
         return c[0], link[c[0]]
 
     used = set()
-    body = []
-    count = {}
-    kinds = {}
-    attention = []
+    blocks = {}
     for n, e in enumerate(E, 1):
         st = STATE.get(n, ("まだ", ""))
-        kinds[st[0]] = kinds.get(st[0], 0) + 1
-        if st[0] != "済":
-            count[e["mark"]] = count.get(e["mark"], 0) + 1
-            if e["mark"] != "○":
-                attention.append((n, e))
+        body = []
         body.append(f"## {n}　{e['no']}　{e['title']}")
         body.append("")
         body.append(f"印：{MARK[e['mark']]}")
@@ -566,8 +560,8 @@ def main():
         body.append("")
         body.append("見る所")
         body.append("")
-        for st, t in e["points"]:
-            body.append(f"- □【{st}】{t}")
+        for k, t in e["points"]:
+            body.append(f"- □【{k}】{t}")
         if e["memo"]:
             body.append("")
             body.append("メモ")
@@ -575,74 +569,92 @@ def main():
             body.append(e["memo"])
         body.append("")
         body.append("")
+        blocks[n] = (st, e, body)
 
     left = [l for l in en + jp if l not in used]
-    npoints = {}
-    for e in E:
-        for st, _ in e["points"]:
-            npoints[st] = npoints.get(st, 0) + 1
+    done = [n for n in blocks if blocks[n][0][0] == "済"]
+    rest = [n for n in blocks if blocks[n][0][0] != "済"]
+    need = [n for k in ["▲", "△", "？"] for n in rest if blocks[n][1]["mark"] == k]   # 決める必要がある件
+    asis = [n for n in rest if blocks[n][1]["mark"] == "○"]                            # そのままでよい件
 
+    # 残っている件だけの表。済んだ件は、ここから消える（2026-12-11、著者の指示「OKになったものは消す。全部消えたらクリア」）
     head = []
-    head.append("# 参考文献　最終チェック表（2026-12-10作成、2026-12-11更新）")
+    head.append(f"# 参考文献　最終チェック表（残り {len(rest)} 件）")
     head.append("")
     head.append("本文でどう書いているか → それに当たる参考文献 を、1件ずつ並べた表です。")
-    head.append("最後に、人の目で1つ1つ確かめるためのものです。巻末には載せません。")
+    head.append("OKになった件は、この表から消していきます。この表が空になったら、クリアです。")
     head.append("")
-    head.append("- 本文の文：12/10版の原本（Googleドキュメント「00【全体原稿】…｜2026/12/10」）から取り出した写しを、機械で抜き出しています。一字一句、いまの原本のままです（2026-12-11の直しまで入っている）")
-    head.append("- 参考文献の文：巻末用の文（`参考文献_巻末用_2026-12-10.txt`）と同じ文です")
-    head.append("- 開くページ：その論文の公式のページ（doi.org で始まるもの）です。それがないものは、こちらが確かめた時に見たページ（論文の写し、図書館や出版社の記録）を入れています。有料で、要旨までしか読めないページもあります")
-    head.append(f"- 数：全部で {len(E)} 件。見る所は {sum(npoints.values())} か所")
+    head.append("## いまの状態（2026-12-11）")
     head.append("")
-    head.append("## 見る所の印")
+    head.append(f"- 全部で {len(E)} 件。済んだ {len(done)} 件は、この表から消した（記録は `参考文献_最終チェック表_済んだもの.md`）")
+    head.append(f"- 残り {len(rest)} 件：決める必要がある {len(need)} 件 ／ そのままでよい {len(asis)} 件")
+    head.append("- 番号は、最初の表のまま変えていない（原本のコメントに「チェック表32」のように書いてあるため）")
     head.append("")
-    head.append("- 【合】こちらで確かめて、合っていた。ただし、見たのは検索結果に出る要旨・公式の記録・紹介記事まで。論文の本文は読めていない")
+    head.append("## この表の読み方")
+    head.append("")
+    head.append("- 本文の文：12/10版の原本（Googleドキュメント）から取り出した写しを、機械で抜き出している。一字一句、いまの原本のまま")
+    head.append("- 参考文献の文：巻末用の文（`参考文献_巻末用_2026-12-10.txt`）と同じ")
+    head.append("- 開くページ：その論文の公式のページ（doi.org で始まるもの）。ないものは、こちらが確かめた時に見たページ")
+    head.append("- 【合】こちらで確かめて、合っていた（見たのは、検索結果に出る要旨・公式の記録・紹介記事まで）")
     head.append("- 【違】本文と、元の研究が食い違っている")
-    head.append("- 【未】こちらでは見られていない。人の目で見てほしい所")
+    head.append("- 【未】こちらでは見られていない")
     head.append("- 【注】まちがいではないが、知っておくとよいこと")
     head.append("")
-    head.append(f"見る所の数：【合】{npoints.get('合', 0)}　【違】{npoints.get('違', 0)}　【未】{npoints.get('未', 0)}　【注】{npoints.get('注', 0)}")
     head.append("")
-    head.append("## 進み具合")
-    head.append("")
-    head.append(f"- 【済】著者が見て、決めた：{kinds.get('済', 0)} 件")
-    head.append(f"- 【途中】一部が残っている：{kinds.get('途中', 0)} 件")
-    head.append(f"- まだ見ていない：{kinds.get('まだ', 0) + kinds.get('直しあり', 0)} 件（うち {kinds.get('直しあり', 0)} 件は、大学名だけ先に直してある）")
-    head.append("")
-    head.append("## 残っている件の印（【済】をのぞく）")
-    head.append("")
-    for k in ["▲", "△", "？", "○"]:
-        head.append(f"- {MARK[k]}：{count.get(k, 0)} 件")
-    head.append("")
-    head.append("## 先に見てほしい件（【済】をのぞく）")
-    head.append("")
-    for k in ["▲", "△", "？"]:
-        for n, e in attention:
-            if e["mark"] == k:
-                head.append(f"- {k}　{n}　{e['no']}　{e['title']}")
-    head.append("")
-    head.append("## 確かめ終わったら")
-    head.append("")
-    head.append("- 「□」を「■」に変えるか、紙に刷って印を付けてください")
-    head.append("- 【違】と【未】を見終わって、本文を直した所は、巻末用の文も合わせて見直します")
-    head.append("")
-    head.append("")
-    head.append("# 1件ずつのチェック")
-    head.append("")
-
-    tail = []
+    out = list(head)
+    out.append(f"# 1　決める必要がある件（{len(need)} 件）")
+    out.append("")
+    if need:
+        for n in need:
+            e = blocks[n][1]
+            out.append(f"- {e['mark']}　{n}　{e['no']}　{e['title']}")
+        out.append("")
+        out.append("")
+        for n in need:
+            out += blocks[n][2]
+    else:
+        out.append("なし（全部、済んだ）")
+        out.append("")
+        out.append("")
+    out.append(f"# 2　そのままでよい件（{len(asis)} 件）")
+    out.append("")
+    if asis:
+        out.append("こちらで確かめて、合っていた件です。見てOKなら、「○は全部OK」「6から20はOK」のように言ってください。この表から消します。")
+        out.append("")
+        out.append("")
+        for n in asis:
+            out += blocks[n][2]
+    else:
+        out.append("なし（全部、済んだ）")
+        out.append("")
     if left:
-        tail.append("# 巻末用の文にあって、この表に出てこない行")
-        tail.append("")
+        out.append("# 巻末用の文にあって、この表に出てこない行")
+        out.append("")
         for l in left:
-            tail.append("- " + l)
-        tail.append("")
+            out.append("- " + l)
+        out.append("")
+    OUT.write_text("\n".join(out).rstrip("\n") + "\n", encoding="utf-8")
 
-    OUT.write_text("\n".join(head + body + tail).rstrip("\n") + "\n", encoding="utf-8")
-    print("件:", len(E), "印:", count, "見る所:", npoints)
+    # 済んだ件の記録
+    arc = []
+    arc.append(f"# 参考文献　最終チェック表　済んだもの（{len(done)} 件）")
+    arc.append("")
+    arc.append("著者が見て、決めた件です。最終チェック表からは消してあります。")
+    arc.append("本文の文は、いまの原本（直したあと）の文です。直す前の文は、原本のコメントと `docs/58` の編集の記録にあります。")
+    arc.append("")
+    for n in done:
+        st, e, _ = blocks[n]
+        arc.append(f"- {n}　{e['no']}　{e['title']}：{st[1]}")
+    arc.append("")
+    arc.append("")
+    for n in done:
+        arc += blocks[n][2]
+    DONE.write_text("\n".join(arc).rstrip("\n") + "\n", encoding="utf-8")
+
+    print("全部:", len(E), "済:", len(done), "残り:", len(rest), "（決める:", len(need), "そのまま:", len(asis), "）")
     print("巻末にあって表にない行:", len(left))
     for l in left:
         print("  ", l[:80])
-
 
 if __name__ == "__main__":
     main()

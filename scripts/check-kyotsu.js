@@ -133,7 +133,7 @@ const LIST = [
     const stx = await q.evaluate(() => document.querySelector('.sheet').innerText);
     for (const w of ['48213', '入金を確認した', '48213 ミホンハナコ']) if (!stx.includes(w)) bad.push('スタッフ：「' + w + '」が出ていない');
     await looksIn(q, 'スタッフ（報告あり）', '.sheet', '.sheet .body'); await shot(q, '9_スタッフ', false);
-    for (const t of ['applied', 'paid', 'codes', 'cfg']) {
+    for (const t of ['applied', 'paid', 'cfg']) {
       await q.click('.sheet .tabs [data-t="' + t + '"]'); await q.waitForTimeout(400);
       await looksIn(q, 'スタッフ（' + t + '）', '.sheet', '.sheet .body');
     }

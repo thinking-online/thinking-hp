@@ -686,8 +686,10 @@ function reportSheet(method, payer) {
   };
 }
 
-/* 購入コード（予備）*/
+/* 購入コード（予備）。塾長の判断で今は使わない（2026-12-11）。使う時は USE_CODES を true に */
+var USE_CODES = false;
 function codeCard() {
+  if (!USE_CODES) return '';
   return '<section class="card"><details><summary style="cursor:pointer;font-weight:700">購入コードをお持ちの方</summary>' +
     '<p class="sm muted" style="margin:8px 0 0">THINKING から8けたのコードを受け取った方だけ。</p>' +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px"><input class="in code" id="cd" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="例）ABCD2345" aria-label="購入コード"><button class="btn" type="button" id="cdGo">使う</button></div>' +
@@ -871,7 +873,7 @@ function staff() {
   function draw() {
     var L = sv.list || [], cnt = { reported: 0, applied: 0, paid: 0, canceled: 0 };
     L.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; });
-    var tabs = [['reported', '報告あり'], ['applied', '未入金'], ['paid', '確認済'], ['canceled', '取消'], ['codes', 'コード'], ['pdf', '教材PDF'], ['cfg', '設定']];
+    var tabs = [['reported', '報告あり'], ['applied', '未入金'], ['paid', '確認済'], ['canceled', '取消'], ['pdf', '教材PDF'], ['cfg', '設定']];
     var h = '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (sv.tab === t[0]) + '">' + t[1] + (cnt[t[0]] != null && t[0] !== 'canceled' && t[0] !== 'paid' && cnt[t[0]] ? '<span class="n">' + cnt[t[0]] + '</span>' : (cnt[t[0]] != null ? '<span class="xs">' + cnt[t[0]] + '人</span>' : '')) + '</button>'; }).join('') + '</div><div id="sv"></div>';
     $('#sw').innerHTML = h;
     $$('#sw .tabs button').forEach(function (b) { b.onclick = function () { sv.tab = b.dataset.t; draw(); }; });

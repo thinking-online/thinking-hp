@@ -15,7 +15,7 @@ const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS 
 
 const BANK = { bank: '見本銀行', bankCode: '0000', branch: '見本支店', branchCode: '000', type: '普通', number: '0000000', holder: 'ミホン', note: '※振込手数料はご家庭にてご負担をお願いいたします。' };
 const CFG = { title: '共通テスト英語リーディング講座', price: 19800, bank: BANK, cardUrl: 'https://buy.stripe.com/test_x', dueDays: 3, perks: [], confirmHours: 24 };
-const LESSONS = [...Array(8)].map((_, i) => ({ n: i + 1, video: 'https://utage-system.com/video/x', slides: '/app/pdf/x.pdf', ps: [['2026年本試験', 'ダンス部の衣装', '/lesson/pdf/2026-main-q1.pdf', '/lesson/x.html'], ['2026年追試験', 'ホブストンの校外学習とても長い題名', '/lesson/pdf/a.pdf', '/lesson/x.html'], ['2025年本試験', '熱帯魚の水槽', '/lesson/pdf/b.pdf', '/lesson/x.html']] }));
+const LESSONS = [...Array(8)].map((_, i) => ({ n: i + 1, video: 'https://utage-system.com/video/x', slides: '/lesson/pdf/kyotsu-q5-slides.pdf', ps: [['2026年本試験', 'ダンス部の衣装', '/lesson/pdf/2026-main-q1.pdf', '/lesson/x.html'], ['2026年追試験', 'ホブストンの校外学習とても長い題名', '/lesson/pdf/a.pdf', '/lesson/x.html'], ['2025年本試験', '熱帯魚の水槽', '/lesson/pdf/b.pdf', '/lesson/x.html']] }));
 const MATERIALS = [{ f: 'core.pdf', t: '絶対おさえる 英単語・熟語', d: '5セット以上に出た単語341・熟語84' }, { f: 'freq.pdf', t: '頻出順 英単語・熟語（全部）', d: '10セットに出た語を、出た回数の多い順に' }];
 const FREE = { sets: ['2022本', '2022追'], words: [...Array(18)].map((_, i) => ({ id: i + 1, w: 'word' + i, ja: '意味' + i, lv: 2, s: Array(10).fill(1) })), idioms: [{ id: 1, w: 'take part in', ja: '参加する', s: Array(10).fill(1) }], free: true };
 const ME0 = { full: false, staff: false, via: 'apply', lineName: 'みほん', picture: '', appNo: null, name: '', kana: '', grade: '', examYear: null, target: '', payer: '', payMethod: null, status: 'none' };
@@ -56,6 +56,8 @@ const LIST = [
       if (body.op === 'save') return r.fulfill({ json: { ok: true, at: new Date().toISOString() } });
       return r.fulfill({ json: {} });
     });
+    // PDF を描く部品（pdf.js）：PDFJS に置き場（pdfjs-dist の build）があればそこから。なければネットから
+    if (process.env.PDFJS) await q.route('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/**', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(process.env.PDFJS, path.basename(new URL(r.request().url()).pathname))) }));
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utage|stripe/, r => r.abort());
     await q.goto(url || 'https://thinking-online.com/app/kyotsu/');
     await q.waitForSelector(opts.wait || '.band', { timeout: 10000 });
@@ -125,6 +127,18 @@ const LIST = [
     await looks(q, '本編'); await shot(q, '7_本編');
     await q.click('.lc[data-open="2"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(350);
     await looksIn(q, '講義（第2問）', '.sheet', '.sheet .body'); await shot(q, '8_講義', false);
+    // スライド：埋め込みの PDF ではなく、ページを絵にして並べる（LINE の中のブラウザで崩れないように）
+    await q.click('.sheet [data-mark="2s"]');
+    await q.waitForSelector('.sheet:last-of-type .pv-pg canvas', { timeout: 15000 }).catch(() => bad.push('スライド：ページの絵が出ない'));
+    const pv = await q.evaluate(() => { const s = [...document.querySelectorAll('.sheet')].pop(); return { iframe: !!s.querySelector('iframe'), pages: s.querySelectorAll('.pv-pg').length, cnt: (s.querySelector('.pv-cnt') || {}).textContent || '', w: s.querySelector('.pv-pg').getBoundingClientRect().width }; });
+    if (pv.iframe) bad.push('スライド：埋め込み（iframe）で開いている');
+    if (pv.pages < 2 || !/^1 \/ \d+ ページ$/.test(pv.cnt)) bad.push('スライド：ページ数の表示がおかしい ' + JSON.stringify(pv));
+    if (pv.w < 340) bad.push('スライド：ページが画面の幅に広がっていない ' + pv.w);
+    await q.waitForTimeout(1200); await shot(q, '8b_スライド', false);
+    await looksIn(q, 'スライド', '.sheet:last-of-type', '.sheet:last-of-type .body');
+    await q.evaluate(() => { [...document.querySelectorAll('.sheet')].pop().querySelector('.body').scrollTop = 0; }); await q.waitForTimeout(1500);
+    if (await q.evaluate(() => !document.querySelector('.sheet:last-of-type .pv-pg canvas'))) bad.push('スライド：上にもどった時にページの絵が描き直されない');
+    await q.click('.sheet:last-of-type [data-close]'); await q.waitForTimeout(400);
     await q.click('.sheet .tick[data-k="2v"]'); await q.waitForTimeout(800);
     const sv = log.ops.filter(o => o.op === 'save').pop();
     if (!sv || !sv.lessons || !sv.lessons['2v']) bad.push('講義：「見た」が残らない');

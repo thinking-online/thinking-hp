@@ -271,6 +271,14 @@ a{color:var(--accent)}
 .sheet .body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
 .sheet .body.frame{overflow:hidden}
 .sheet iframe{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+/* PDF：ページを絵にして上から順に並べる（LINE の中のブラウザは埋め込みの PDF が苦手なため） */
+.pv{display:flex;flex-direction:column;gap:12px;padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px))}
+.pv-pg{position:relative;background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(20,26,38,.12),0 0 0 1px var(--hair);overflow:hidden;aspect-ratio:1 / 1.414}
+.pv-pg canvas{display:block;width:100%;height:100%}
+.pv-cnt{position:sticky;top:10px;z-index:2;align-self:center;margin-bottom:-38px;height:28px;padding:0 12px;border-radius:14px;background:#1d2533;color:#fff;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .25s}
+.pv-cnt.dim{opacity:0}
+.pv-load{padding:48px 16px;text-align:center;font-size:14px;color:var(--muted)}
+.pv-out{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;box-shadow:0 2px 8px rgba(20,26,38,.18)}
 
 /* 講義の中身 */
 .step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);margin-top:8px}
@@ -473,7 +481,8 @@ function keepState() {
 st.fetchData = function () { return api('data'); };
 st.saveVocab = function (v) { return api('save', { vocab: v }).then(function (r) { st.progress = Object.assign({}, st.progress, { vocab: v, updated_at: r.at }); keepState(); return r; }); };
 function openUrl(u) {
-  if (IN_PORTAL && /^https:\/\//.test(u) && u.indexOf(location.origin) !== 0) { window.parent.postMessage({ type: 'kp-open', url: u }, location.origin); return; }
+  if (u.charAt(0) === '/') u = location.origin + u;
+  if (IN_PORTAL && /^https:\/\//.test(u)) { window.parent.postMessage({ type: 'kp-open', url: u }, location.origin); return; }
   var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
 }
 
@@ -866,7 +875,7 @@ function lesson(n) {
   var html = '<div class="wrap" style="padding-top:12px">' +
     '<h3 class="sec"><span class="sn">STEP 1</span>動画とスライドを見る</h3><p class="sechint">見おわったら、右の「見た」にチェックをつけます。</p>' +
     '<div class="step"><span><b>動画講義</b><small>目の動かし方を先に確かめる</small></span>' + tick(n + 'v', '見た') + '<button class="btn block navy" type="button" data-url="' + esc(L.video) + '" data-mark="' + n + 'v" style="grid-column:1/-1">動画をひらく</button></div>' +
-    '<div class="step"><span><b>講義のスライド</b><small>動画で使ったパワポ（PDF）</small></span>' + tick(n + 's', '見た') + '<button class="btn block ghost" type="button" data-pdfurl="' + esc(L.slides) + '" data-mark="' + n + 's" style="grid-column:1/-1">スライドをひらく</button></div>' +
+    '<div class="step"><span><b>講義のスライド</b><small>動画で使ったパワポ（PDF）</small></span>' + tick(n + 's', '見た') + '<button class="btn block ghost" type="button" data-pdfurl="' + esc(L.slides) + '" data-t="第' + n + '問のスライド" data-mark="' + n + 's" style="grid-column:1/-1">スライドをひらく</button></div>' +
     '<h3 class="sec"><span class="sn">STEP 2</span>自分で解いて、解説で答え合わせ</h3><p class="sechint">問題を解いてから解説へ。おわったら「解いた」にチェック。</p>' +
     L.ps.map(function (p, i) {
       return '<div class="step"><span><span class="yr">' + esc(p[0]) + '</span><b style="margin-top:4px">' + esc(p[1]) + '</b></span>' + tick(n + 'p' + i, '解いた') +
@@ -881,12 +890,76 @@ function lesson(n) {
   }
   $$('.tick', s).forEach(function (b) { b.onclick = function () { mark(b.dataset.k, b.getAttribute('aria-pressed') !== 'true'); }; });
   $$('[data-url]', s).forEach(function (b) { b.onclick = function () { openUrl(b.dataset.url); if (b.dataset.mark && !lp()[b.dataset.mark]) mark(b.dataset.mark, true); }; });
-  $$('[data-pdfurl]', s).forEach(function (b) { b.onclick = function () { frameSheet(b.dataset.t || b.textContent, b.dataset.pdfurl); if (b.dataset.mark && !lp()[b.dataset.mark]) mark(b.dataset.mark, true); }; });
+  $$('[data-pdfurl]', s).forEach(function (b) { b.onclick = function () { pdfSheet(b.dataset.t || b.textContent, b.dataset.pdfurl); if (b.dataset.mark && !lp()[b.dataset.mark]) mark(b.dataset.mark, true); }; });
   $$('[data-page]', s).forEach(function (b) { b.onclick = function () { frameSheet('解説', b.dataset.page); }; });
 }
 function frameSheet(title, url) {
-  var s = sheet(title, '<iframe title="' + esc(title) + '" src="' + esc(url) + '"></iframe><a class="btn ghost small" href="' + esc(url) + '" target="_blank" rel="noopener" style="position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))">別の画面でひらく</a>', { frame: true });
+  var s = sheet(title, '<iframe title="' + esc(title) + '" src="' + esc(url) + '"></iframe><button class="btn ghost small pv-out" type="button">別の画面でひらく</button>', { frame: true });
   $('.body', s).style.position = 'relative';
+  $('.pv-out', s).onclick = function () { openUrl(url); };
+}
+var pdfLib = null;
+function loadPdfJs() {
+  if (pdfLib) return pdfLib;
+  pdfLib = new Promise(function (ok, ng) {
+    var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload = function () { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); } catch (e) { ng(e); } };
+    sc.onerror = function () { pdfLib = null; ng(new Error('pdf.js')); }; document.head.appendChild(sc);
+  });
+  return pdfLib;
+}
+/* PDF をこの画面の中で見る：全ページを上から順に。見えそうなページだけ描き、離れたページの絵は捨てる（重くならないように）
+   読めなかった時だけ、今までどおり埋め込みで開く */
+function pdfSheet(title, url) {
+  var s = sheet(title, '<div class="pv-load">ひらいています…</div><button class="btn ghost small pv-out" type="button">別の画面でひらく</button>');
+  var body = $('.body', s), alive = true, oc = s.close;
+  s.close = function () { alive = false; oc(); };
+  $('[data-close]', s).onclick = s.close;
+  $('.pv-out', s).onclick = function () { openUrl(url); };
+  loadPdfJs().then(function (lib) { return lib.getDocument({ url: url }).promise; }).then(function (doc) {
+    if (!alive) return;
+    return doc.getPage(1).then(function (p1) {
+      if (!alive) return;
+      var N = doc.numPages, v1 = p1.getViewport({ scale: 1 });
+      var box = document.createElement('div'); box.className = 'pv';
+      box.innerHTML = N > 1 ? '<div class="pv-cnt">1 / ' + N + ' ページ</div>' : '';
+      $('.pv-load', s).replaceWith(box);
+      var W = Math.min(box.clientWidth - 24, 900), dpr = Math.min(2, window.devicePixelRatio || 1), pgs = [];
+      for (var i = 1; i <= N; i++) { var d = document.createElement('div'); d.className = 'pv-pg'; d.dataset.n = i; d.style.aspectRatio = v1.width + ' / ' + v1.height; box.appendChild(d); pgs.push(d); }
+      var drawn = {}, count = 0, busy = Promise.resolve();
+      function draw(n) {
+        if (n in drawn) return; drawn[n] = null; count++;
+        busy = busy.then(function () {
+          if (!alive || !(n in drawn)) return;
+          return (n === 1 ? Promise.resolve(p1) : doc.getPage(n)).then(function (pg) {
+            var v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: W / v0.width * dpr }), c = document.createElement('canvas');
+            c.width = vp.width; c.height = vp.height; pgs[n - 1].style.aspectRatio = v0.width + ' / ' + v0.height;
+            return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
+              if (!alive || !(n in drawn)) { c.width = c.height = 0; return; }
+              pgs[n - 1].replaceChildren(c); drawn[n] = c;
+            });
+          });
+        }).catch(function () {});
+      }
+      function drop(n) { var c = drawn[n]; delete drawn[n]; count--; if (c) { pgs[n - 1].replaceChildren(); c.width = c.height = 0; } }
+      var io = new IntersectionObserver(function (es) {
+        if (!alive) { io.disconnect(); return; }
+        es.forEach(function (e) { var n = +e.target.dataset.n; if (e.isIntersecting) draw(n); else if (count > 8 && n in drawn) drop(n); });
+      }, { root: body, rootMargin: '150% 0px' });
+      pgs.forEach(function (d) { io.observe(d); });
+      var cnt = $('.pv-cnt', box), dimT = 0;
+      if (cnt) body.onscroll = function () {
+        var mid = body.scrollTop + body.clientHeight / 3, k = 1;
+        for (var j = 0; j < pgs.length; j++) { if (pgs[j].offsetTop <= mid) k = j + 1; else break; }
+        cnt.textContent = k + ' / ' + N + ' ページ'; cnt.classList.remove('dim'); clearTimeout(dimT); dimT = setTimeout(function () { cnt.classList.add('dim'); }, 1400);
+      };
+    });
+  }).catch(function () {
+    if (!alive) return;
+    body.classList.add('frame'); body.style.position = 'relative';
+    body.innerHTML = '<iframe title="' + esc(title) + '" src="' + esc(url) + '"></iframe><button class="btn ghost small pv-out" type="button">別の画面でひらく</button>';
+    $('.pv-out', s).onclick = function () { openUrl(url); };
+  });
 }
 function openPdf(f, title) {
   toast('ひらいています…');

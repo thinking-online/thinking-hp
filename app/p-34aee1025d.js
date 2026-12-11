@@ -2294,6 +2294,8 @@ function closeVw(){vwTok++;$('#vwBody').onscroll=null;$('#vw').classList.remove(
 /* 過去問ポータル。見本ではテスト用の表示（?preview=1）で開く */
 const KAKO_URL='/kakomon-portal/?in=portal';
 $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
+const KYOTSU_URL='/app/kyotsu/?in=portal';
+$('#kyotsuOpen').onclick=()=>openVw({kind:'page',title:'共通テスト講座',url:KYOTSU_URL});
 $('#vwX').onclick=()=>closeVw();
 
 {const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}

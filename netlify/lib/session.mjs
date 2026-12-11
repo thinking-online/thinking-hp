@@ -129,3 +129,33 @@ export function verifySession(header, now = Math.floor(Date.now() / 1000)) {
 
 /** 書きかえてよい人か（見るだけのスタッフは断る） */
 export function mustWrite(who) { if (who && who.ro) throw new AuthError('read_only'); }
+
+/* ---------- 共通テスト講座ポータル（/app/kyotsu/）の通行証 ----------
+ * 塾生ポータルの通行証とは別物。pid を入れないので、生徒・保護者・お金などの表は1行も読めない。
+ * 中身は app_role = 'kyotsu'・km（kyotsu_members.id）・st（スタッフなら true）だけ。
+ * 読み書きは netlify/functions/kyotsu.mjs だけで、そこで verifyKyotsuSession を通す。 */
+export function issueKyotsuSession({ id, staff }, { ttl = 12 * 3600, now = Math.floor(Date.now() / 1000) } = {}) {
+  if (!id) throw new AuthError('no_role');
+  const { kid, key } = signingKey();
+  const head = { alg: 'ES256', typ: 'JWT', kid };
+  const body = { iss: env('SUPABASE_URL') + '/auth/v1', aud: 'authenticated', role: 'authenticated', sub: id, app_role: 'kyotsu', km: id, iat: now, exp: now + ttl };
+  if (staff) body.st = true;
+  const data = b64u(JSON.stringify(head)) + '.' + b64u(JSON.stringify(body));
+  const sig = crypto.sign('sha256', Buffer.from(data), { key, dsaEncoding: 'ieee-p1363' });
+  return { token: data + '.' + b64u(sig), expiresAt: (now + ttl) * 1000 };
+}
+
+export function verifyKyotsuSession(header, now = Math.floor(Date.now() / 1000)) {
+  const t = String(header || '').replace(/^Bearer\s+/i, '');
+  const [h, b, s] = t.split('.');
+  if (!h || !b || !s) throw new AuthError('no_session');
+  const head = JSON.parse(Buffer.from(h, 'base64url'));
+  const { kid, key } = verifyKey();
+  if (head.alg !== 'ES256' || head.kid !== kid) throw new AuthError('bad_session');
+  const ok = crypto.verify('sha256', Buffer.from(h + '.' + b), { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url'));
+  if (!ok) throw new AuthError('bad_session');
+  const body = JSON.parse(Buffer.from(b, 'base64url'));
+  if (!body.exp || body.exp < now) throw new AuthError('expired');
+  if (body.app_role !== 'kyotsu' || !body.km) throw new AuthError('bad_session');
+  return { id: body.km, staff: !!body.st };
+}

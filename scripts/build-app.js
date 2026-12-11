@@ -93,6 +93,9 @@ rep('<small id="qcRoomS">入室は21:00まで</small>', '<small id="qcRoomS"></s
 
 /* ---------- 過去問ポータル：本物を開く（ログインはポータルから IDトークンを渡す。app-real.js） ---------- */
 repRe(/const KAKO_URL=[^;]*;/, "const KAKO_URL='/kakomon-portal/?in=portal';");
+/* ---------- 共通テスト講座（/app/kyotsu/。別の通行証。ログインはポータルから IDトークンを渡す）。features の kyotsu がオンの人だけに出す ---------- */
+repRe(/const KYOTSU_URL=[^;]*;/, "const KYOTSU_URL='/app/kyotsu/?in=portal';");
+rep('<button class="rowi" type="button" id="kyotsuOpen">', '<button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden>');
 
 /* ---------- 印刷：「印刷する」で印刷の画面を出す（LINE の中では印刷できないので、端末のブラウザで開く） ---------- */
 rep("$('#prSave').onclick=savePDF;", "$('#prSave').onclick=()=>TP.print(prKind,prMono);window.__TP_PAGES=(k,m)=>prPages(k,m);");

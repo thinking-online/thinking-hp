@@ -29,7 +29,7 @@
 var VERSION = '1.6.0';
 
 /** シートの構造（列・入力規則・トリガー）を変えたら1つ上げる。シートを開いたときに自動でセットアップが走る */
-var SETUP_VERSION = 24;
+var SETUP_VERSION = 23;
 
 var SHEET = {
   BOOKS: '問題集',
@@ -1427,166 +1427,6 @@ function weeklyReport(e) {
 }
 
 /* ======================================================================
- * 赤本チェック（2026/12 追加）
- * 「赤本チェック」タブは数式の一覧（答えの確認タブ I列＝赤本で確認 の行と、徹底解説タブ X列＝解答の省略）。
- * スタッフが B列（赤本の結果）を選ぶと、同じ行の K列（元の場所）を読んで元のタブに書き写し、A・B を空に戻す。
- * 正は元のタブだけ（KEEP_CONSISTENT の「正は1か所」）。書き写した後は、数式がその行を「済み」（灰色）に移す。
- * シートに触らない部分（akahonSource_・akahonPlan_）は node kakomon-portal/tests/akahon-check.test.js で確かめる。
- * ==================================================================== */
-
-var AKAHON = {
-  SHEET: '赤本チェック',
-  ANS_SHEET: '答えの確認',
-  FIRST_ROW: 4,            // 1行目＝件数、2行目＝使い方、3行目＝見出し
-  WIDTH: 11,               // A〜K
-  COL: { MEMO: 1, CHOICE: 2, STATE: 3, BOOK: 4, DAIMON: 5, SETSUMON: 6, SRC: 11 },
-  KAI_X: 24,               // 徹底解説タブの X列（解答で省略・足りない所）
-  HELP_CELL: 'E2',
-  CHOICES: ['赤本と同じ（○）', '赤本と違う（×）', '赤本になし', '赤本で確かめた（省略の行）', '解説を直した'],
-  HELP: '赤本（書店・図書館）で上から順に見て、B 列で結果を選ぶ（見た本などのメモは、選ぶ前に A 列へ。なくてよい）。' +
-    '選ぶと元のタブ（K 列の場所：答えの確認／徹底解説）に日付つきで書き写され、この行は下の「済み」（灰色）に移る。' +
-    '「赤本と違う（×）」の行は赤い「要修正」で上に残るので、解説PDF・note をその日のうちに直してから B 列で「解説を直した」を選ぶ。' +
-    '解答の省略の行で見比べる答えがない時は「赤本で確かめた（省略の行）」。C〜K 列は数式で自動（ここには書き込まない）。'
-};
-
-/** K列「答えの確認!10」「徹底解説!26」→ { sheet, row }。形が違えば null */
-function akahonSource_(s) {
-  var m = /^(答えの確認|徹底解説)!(\d+)$/.exec(String(s == null ? '' : s).trim());
-  if (!m || Number(m[2]) < 2) return null;
-  return { sheet: m[1], row: Number(m[2]) };
-}
-
-/** 元のタブの見出しが思っている形か（列がずれていたら何も書かない） */
-function akahonHeadOk_(sheet, head) {
-  var h = (head || []).map(function (x) { return String(x == null ? '' : x); });
-  if (sheet === AKAHON.ANS_SHEET) return h[0] === '本' && h[6].indexOf('確認結果') === 0 && h[7].indexOf('確認した人') === 0 && h[8].indexOf('確かめ方') === 0;
-  if (sheet === KAISETSU.SHEET) return h[0] === '大学' && h[2] === '年度' && String(h[AKAHON.KAI_X - 1] || '').indexOf('解答で省略') === 0;
-  return false;
-}
-
-/**
- * 何を書くかを決める（シートに触らない）。
- * o = { choice, memo, date('yyyy-MM-dd'), sheet('答えの確認'|'徹底解説'),
- *       view: { book, daimon, setsumon }（赤本チェックの行に見えていたもの）,
- *       row: 元のタブのその行（答えの確認は A〜I、徹底解説は A〜X の配列） }
- * 返り値：{ ok: true, writes: [{ col, value }], result } か { ok: false, msg }
- */
-function akahonPlan_(o) {
-  var str = function (x) { return String(x == null ? '' : x).trim(); };
-  var choice = str(o.choice), memo = str(o.memo).replace(/\s*\n\s*/g, ' '), date = str(o.date);
-  var row = o.row || [], view = o.view || {};
-  if (AKAHON.CHOICES.indexOf(choice) < 0) return { ok: false, msg: '「' + choice + '」は選べる結果ではありません（' + AKAHON.CHOICES.join('／') + '）' };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, msg: '日付が読めません' };
-
-  if (o.sheet === AKAHON.ANS_SHEET) {
-    var A = str(row[0]), B = str(row[1]), C = str(row[2]), G = str(row[6]), H = String(row[7] == null ? '' : row[7]), I = str(row[8]);
-    if (!A || I !== '赤本で確認' || A !== str(view.book) || B !== str(view.daimon) || C !== str(view.setsumon)) {
-      return { ok: false, msg: '「答えの確認」の ' + (o.rowNo || '') + ' 行目が、この行の問題（' + str(view.book) + ' ' + str(view.daimon) + ' ' + str(view.setsumon) + '）と合いません。何も書いていません' };
-    }
-    var g = null, label;
-    if (choice === '赤本と同じ（○）') { g = '○'; label = '赤本と同じ（○）'; }
-    else if (choice === '赤本と違う（×）') { g = '×'; label = '赤本と違う（×）。解説PDF・note を直す'; }
-    else if (choice === '赤本になし') { g = '赤本になし'; label = '赤本になし。今の答えで確定'; }
-    else if (choice === '解説を直した') {
-      if (G.charAt(0) !== '×' || H.indexOf('直し済み') >= 0) return { ok: false, msg: '「解説を直した」は、確認結果が × でまだ直していない行だけ選べます' };
-      label = '解説を直した（直し済み）';
-    } else return { ok: false, msg: '答えの行は「赤本と同じ（○）」「赤本と違う（×）」「赤本になし」から選んでください' };
-    if (g !== null && G) return { ok: false, msg: 'もう結果が入っています（確認結果：' + G + '）。直す時は「答えの確認」タブで直接直してください' };
-    var line = date + ' 赤本チェックタブで記入：' + label + (memo ? '（' + memo + '）' : '');
-    var writes = [];
-    if (g !== null) writes.push({ col: 7, value: g });
-    writes.push({ col: 8, value: H.trim() ? H.replace(/\s+$/, '') + '\n' + line : line });
-    return { ok: true, writes: writes, result: label };
-  }
-
-  if (o.sheet === KAISETSU.SHEET) {
-    var hon = [row[0], row[1], row[2]].map(str).join(' ');
-    var X = String(row[AKAHON.KAI_X - 1] == null ? '' : row[AKAHON.KAI_X - 1]);
-    var x = X.trim();
-    if (!x || x.slice(0, 2) === 'なし' || hon !== str(view.book)) {
-      return { ok: false, msg: '「徹底解説」の ' + (o.rowNo || '') + ' 行目が、この行の本（' + str(view.book) + '）と合いません。何も書いていません' };
-    }
-    if (x.indexOf('解決済み') >= 0) return { ok: false, msg: 'もう解決済みです（X 列）。直す時は「徹底解説」タブで直接直してください' };
-    var needFix = x.indexOf('解説を直す必要あり') >= 0;
-    var text;
-    if (choice === '解説を直した') {
-      if (!needFix) return { ok: false, msg: '「解説を直した」は、赤本と違って「解説を直す必要あり」になっている行だけ選べます' };
-      text = '解説を直した・赤本で照合済み（解決済み）';
-    } else if (needFix) {
-      return { ok: false, msg: 'この行は赤本と違うと記録済みです。解説PDF・note を直したら「解説を直した」を選んでください' };
-    } else if (choice === '赤本と同じ（○）' || choice === '赤本で確かめた（省略の行）') text = '赤本で照合済み（解決済み）';
-    else if (choice === '赤本と違う（×）') text = '赤本と違う：解説を直す必要あり';
-    else text = '赤本になし（解決済み）';
-    var add = '→ ' + date + ' ' + text + (memo ? ' メモ：' + memo : '');
-    return { ok: true, writes: [{ col: AKAHON.KAI_X, value: X.replace(/\s+$/, '') + '\n' + add }], result: text };
-  }
-  return { ok: false, msg: '元の場所が読めません' };
-}
-
-/** 赤本チェックの1行（A〜K の値）を元のタブに書き写す。ok なら書いた */
-function akahonApply_(ss, v, date) {
-  var src = akahonSource_(v[AKAHON.COL.SRC - 1]);
-  if (!src) return { ok: false, msg: '元の場所（K 列）が読めません' };
-  var sh = ss.getSheetByName(src.sheet);
-  if (!sh) return { ok: false, msg: '「' + src.sheet + '」タブがありません' };
-  var width = src.sheet === KAISETSU.SHEET ? AKAHON.KAI_X : 9;
-  if (sh.getLastColumn() < width || src.row > sh.getLastRow()) return { ok: false, msg: '「' + src.sheet + '」の ' + src.row + ' 行目がありません' };
-  if (!akahonHeadOk_(src.sheet, sh.getRange(1, 1, 1, width).getValues()[0])) return { ok: false, msg: '「' + src.sheet + '」の見出しの形が変わっています。何も書いていません' };
-  var plan = akahonPlan_({
-    choice: v[AKAHON.COL.CHOICE - 1], memo: v[AKAHON.COL.MEMO - 1], date: date, sheet: src.sheet, rowNo: src.row,
-    view: { book: v[AKAHON.COL.BOOK - 1], daimon: v[AKAHON.COL.DAIMON - 1], setsumon: v[AKAHON.COL.SETSUMON - 1] },
-    row: sh.getRange(src.row, 1, 1, width).getValues()[0]
-  });
-  if (!plan.ok) return plan;
-  plan.writes.forEach(function (w) { sh.getRange(src.row, w.col).setValue(w.value); });
-  return plan;
-}
-
-/** 「赤本チェック」タブの B列（赤本の結果）が変わった時（onSheetEdit から） */
-function akahonOnEdit_(e) {
-  var rg = e.range, sh = rg.getSheet();
-  if (rg.getColumn() > AKAHON.COL.CHOICE || rg.getLastColumn() < AKAHON.COL.CHOICE) return;   // メモ（A列）だけの時は何もしない
-  var r0 = Math.max(rg.getRow(), AKAHON.FIRST_ROW), r1 = rg.getLastRow();
-  if (r1 < r0) return;
-  var ss = sh.getParent();
-  var lock = LockService.getDocumentLock();
-  if (!lock.tryLock(20000)) { ss.toast('ほかの書き込みが終わらないので、もう一度選んでください', '赤本チェック', 8); return; }
-  try {
-    var vals = sh.getRange(r0, 1, r1 - r0 + 1, AKAHON.WIDTH).getValues();
-    var date = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
-    var done = [], bad = [];
-    vals.forEach(function (v, i) {
-      if (!String(v[AKAHON.COL.CHOICE - 1]).trim()) return;
-      var name = String(v[AKAHON.COL.BOOK - 1]) + ' ' + String(v[AKAHON.COL.SETSUMON - 1]);
-      var res;
-      try { res = akahonApply_(ss, v, date); } catch (err) { res = { ok: false, msg: String(err) }; }
-      if (res.ok) done.push(name + '：' + res.result);
-      else bad.push(name + '：' + res.msg + (String(v[AKAHON.COL.MEMO - 1]).trim() ? '（メモ：' + v[AKAHON.COL.MEMO - 1] + '）' : ''));
-      // 書けた時も書けなかった時も A・B を空に戻す（数式の行が並び替わって、入力が別の問題の行に残らないように）
-      sh.getRange(r0 + i, AKAHON.COL.MEMO, 1, 2).clearContent();
-    });
-    SpreadsheetApp.flush();
-    if (bad.length) ss.toast(bad.join('\n'), '赤本チェック：書けなかった行があります', 30);
-    else if (done.length) ss.toast(done.join('\n'), '赤本チェック：元のタブに書きました', 6);
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-/** GAS を入れた後のセットアップで、入力の列（A・B）を出してプルダウンを付ける（何度実行しても同じ） */
-function setupAkahonInput_() {
-  var sh = SpreadsheetApp.getActive().getSheetByName(AKAHON.SHEET);
-  if (!sh) return;
-  var n = sh.getMaxRows() - AKAHON.FIRST_ROW + 1;
-  if (n < 1) return;
-  var rule = SpreadsheetApp.newDataValidation().requireValueInList(AKAHON.CHOICES, true).setAllowInvalid(false)
-    .setHelpText('赤本で見た結果を選ぶ。選ぶと元のタブに書き写され、この欄は空に戻る').build();
-  sh.getRange(AKAHON.FIRST_ROW, AKAHON.COL.CHOICE, n, 1).setDataValidation(rule);
-  sh.showColumns(AKAHON.COL.MEMO, 2);
-  sh.getRange(AKAHON.HELP_CELL).setValue(AKAHON.HELP);
-}
-
-/* ======================================================================
  * 運用メニュー
  * ==================================================================== */
 
@@ -1615,7 +1455,6 @@ function onSheetEdit(e) {
   if (name === KAISETSU.SHEET) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
   if (name === KAISETSU.SHEET) { try { syncKaisetsuToPortal_(); } catch (err) { console.error('syncKaisetsuToPortal_: ' + err); } }   // 完成にしたら、すぐポータルにも載せる
   if (name === SHEET.BOOKS) { fillBookIds_(); fillUniRows_(); }
-  if (name === AKAHON.SHEET) akahonOnEdit_(e);   // 赤本の結果を選んだら、元のタブ（答えの確認／徹底解説）に書き写す
   if (name === SHEET.BOOKS || name === SHEET.ITEMS || name === SHEET.CONFIG || name === SHEET.UNIS) bumpCatalogVer_();
 }
 
@@ -2066,7 +1905,6 @@ function setupCore_() {
   fillUniRows_();
   var left = shareMaterials_();
   applyValidation_();
-  try { setupAkahonInput_(); } catch (err) { console.error('setupAkahonInput_: ' + err); }   // SETUP_VERSION 24：赤本チェックの入力の列を出す
 
   ensureTriggers_();
 

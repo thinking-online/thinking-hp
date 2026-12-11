@@ -5,6 +5,7 @@
  * シートは読まない（シート → データベースは別。だからポータルは重くならない）。
  */
 import { rpc } from '../lib/db.mjs';
+import { beat } from '../lib/health.mjs';
 
 const jst = (n = 0) => new Date(Date.now() + 9 * 3600e3 + n * 86400e3).toISOString().slice(0, 10);
 
@@ -14,6 +15,7 @@ export default async () => {
     const from = jst(-dow), to = jst(13 - dow);
     const n = await rpc('make_tasks', { p_from: from, p_to: to });
     console.log('plan', from, to, n);
+    await beat('plan', { n });
   } catch (e) {
     console.error('plan', e.message);
   }

@@ -496,14 +496,18 @@ PARTS = [  # (記号, 題, 中身の説明)
     ("owari", "おわりに", ""),
     ("column", "コラム候補", "章の間に入れるコラムの候補"),
     ("furoku", "巻末付録", "付録のイメージ"),
-]   # 2026-11-30：並びを、ドライブのフォルダ（【2026/11/30時点 最新版】）の 01〜12 の順に合わせた
+    ("bunken", "参考文献（巻末に載せる形）", "著者のアルファベット順です。紙面に、そのまま載せる用です"),      # 2026-12-11、著者「参考文献を、サイトの中でも見られるように」。全体原稿の最後の「参考文献」
+    ("bunken_no", "参考文献（番号ごと）", "本文の番号ごとに、そこで使っている文献を並べています。出どころを引く用です"),   # 文は、manuscript/本文/v4/参考文献_番号ごと_….txt
+]
+BUNKEN_KEYS = ("bunken", "bunken_no")   # 入口のページでは、「参考文献」の欄に分けて出す
+BUNKEN_NO = os.path.join(ROOT, "manuscript", "本文", "v4", "参考文献_番号ごと_2026-12-11.txt")   # 2026-11-30：並びを、ドライブのフォルダ（【2026/11/30時点 最新版】）の 01〜12 の順に合わせた
 # 2026-11-26：著者が、巻頭から第7章（45番）までの最新の原稿を貼った。「文字だけで読む」を、第7章まで、この原稿に入れかえた
 # 2026-11-30：著者「共有用のリンクのやつも最新版にして」→ 全体原稿（11/30時点）の文に入れかえた。おわりに・コラム候補・巻末付録も出す
 READY = {k: "2026/12/11" for k, _, _ in PARTS}   # 読める部分 → いつの時点か
 UPDATES = [("2026/11/20", "巻頭ページ、はじめに、第1章〜第4章と、書名・項目の言葉の案のページを掲載しました。"),
            ("2026/11/26", "巻頭ページに、参考イメージ（絵と組んだ時の見え方）を足しました。"),
            ("2026/11/26", "第5章〜第7章を掲載しました。巻頭ページから第4章も、最新の原稿に入れかえました。イラスト付き（Word）は、巻頭ページから第4章までが、11月20日時点のものです。第5章から先は、準備中です。"),
-           ("2026/12/11", "原稿を、12月11日時点のものに入れかえました。参考文献と照らし合わせて、本文の言い回しを直しています（実験の説明を、元の論文に合わせました）。参考文献を、2つの形（巻末に載せる形／番号ごと）で足しました。")]
+           ("2026/12/11", "原稿を、12月11日時点のものに入れかえました。参考文献に合わせて、本文の細かい言い回しと表記を調整しています。参考文献を、2つの形（巻末に載せる形／番号ごと）で足しました。このページの中でも、Wordでも、ご覧いただけます。")]
 # 巻頭ページの参考イメージ（2026-11-26、著者「杉浦さんに共有している巻頭ページの所に、参考イメージとして、このPDFを見られるようにしたい」）
 # 著者が作った、絵と組み方のラフ（PDF。1ページが、見開き1つ）。巻頭ページの文のあとに、見開きごとの画像で出す。PDFそのものも、開けるようにする
 KANTOU_PDF = os.path.join(ROOT, "assets", "巻頭_参考イメージ", "巻頭ページ_参考イメージ_20261126.pdf")
@@ -530,7 +534,7 @@ def kantou_image_html():
 #   下は、その中の「｜2026/11/20」と日付が入った6つ。【全体原稿】（書いている途中のもの）は、つながない
 #   杉浦さんが開くには、著者が、6つを「リンクを知っている全員・閲覧者」で共有する必要がある
 WORD = {   # 2026-12-11：フォルダ「【2026/12/11時点 最新版】」の 00〜12 に入れかえた（12/10版の原本の写し。写しには修正のコメントが付かない）。前は 2026-11-30：ドライブのフォルダ「【2026/11/30時点 最新版】頭のいい人が絶対やらないこと」の 01〜12（全体原稿の写しから、部分ごとに分けたもの）
-    "all": "1iZgmX3QGmrG_mDp_YBSV-jDoU9zYRgK0VFqOoL7WgLM",      # 00【全体原稿】（12/11時点の、丸ごとの写し。約169MBあり、Wordでの保存には時間がかかる）
+    "all": "18b6pu2pP-WTjA_WQg7TM1sq19_O11g8oqBELTcrL0ME",      # 00【全体原稿】（12/11時点の、丸ごとの写し。約169MBあり、Wordでの保存には時間がかかる）
     "kantou": "10qRp9ecIDDG5_pUWNl039e7Nn5f3-rstvxO5cyG3umM",
     "hajimeni": "1-sI5Q3bPkYPdvV0o6vSs9y80ZxE3ebq-xB246QDAfXc",
     "ch1": "1Y7GU6oRWyfvHedRSFYXKSwz3-5KuGlnnOxFLMjQ-0Rg",
@@ -543,16 +547,15 @@ WORD = {   # 2026-12-11：フォルダ「【2026/12/11時点 最新版】」の 
     "owari": "10kuq21PtKfYE91HT7iNZJllgVoCtjxsasWP9xHMAIdo",
     "column": "1ToC2ng8Zu08Jjy5Va__aWTEZaQLNQRDbfWt8BtxW9f4",
     "furoku": "1ejccO_TSAgb0JUXJrYOAZPF9ESQldMD3UAZycpB_85I",
+    "bunken": "1atG2AHdVTm_mYgc7LEvW4voseQ5euOkvIQUb4mqlXAE",      # 13【参考文献｜巻末に載せる形】
+    "bunken_no": "19Dcy5BbbTe-iZFOO6r4r_CZXgg0G2glYW8KUNfk2wns",   # 14【参考文献｜番号ごと】
 }
 # 11/20の時の6つ（巻頭ページ、はじめに、第1章〜第4章）は、前のフォルダに残っている（ここからは、もうつないでいない）
 # 2026-11-26、著者「イラスト付きは、1〜30番までは、前のドキュメントでやっていたから、見せていい」
 #   → Wordがある部分（巻頭ページ〜第4章。11月20日時点の文）は、リンクを出す。Wordがまだない部分（第5章から先）は、「準備中」と出す
 WORD_DATE = "12月11日"
-# 参考文献（2026-12-11、著者「参考文献の2つも、リンクにわかりやすく入れていきたい」）。同じフォルダの 13・14
-BUNKEN = [("巻末に載せる形", "著者のアルファベット順です。紙面に、そのまま載せる用です", "1atG2AHdVTm_mYgc7LEvW4voseQ5euOkvIQUb4mqlXAE"),
-          ("番号ごと", "本文の番号ごとに、そこで使っている文献を並べています。出どころを引く用です", "19Dcy5BbbTe-iZFOO6r4r_CZXgg0G2glYW8KUNfk2wns")]
 # 2026-11-26、著者「巻頭ページの、イラスト付きWordのボタンは、『Word』だけの表記にしてほしい」（巻頭ページは、絵の見え方を、参考イメージのほうで見せているため）
-WORD_LABEL = {"kantou": "Word", "owari": "Word"}   # おわりには、絵が入っていないので、「Word」だけの表記（2026-11-30）
+WORD_LABEL = {"kantou": "Word", "owari": "Word", "bunken": "Word", "bunken_no": "Word"}   # おわりには、絵が入っていないので、「Word」だけの表記（2026-11-30）
 EXT = ' target="_blank" rel="noopener"'
 word_save = lambda key: "https://docs.google.com/document/d/%s/export?format=docx" % WORD[key]   # 押すと、Wordのファイルとして保存される
 word_open = lambda key: "https://docs.google.com/document/d/%s/edit?usp=sharing" % WORD[key]      # ブラウザで、Googleドキュメントとして開く
@@ -729,9 +732,13 @@ LIST_CSS = """
 
 
 def index_now(names):
-    rows = []
+    rows, brows = [], []
     for key, ttl, ds in PARTS:
         name, sub = names.get(key, (ttl, ds))
+        if key in BUNKEN_KEYS:
+            brows.append('<li><span class="nm">%s</span><span class="ds">%s</span><span class="act"><span class="bb"><a class="btn sub" href="%s"%s>Word</a><a class="btn" href="%s.html">このページで読む</a></span><span class="dt"><a class="lk" href="%s"%s>ブラウザで開く</a>　／　%s 時点</span></span></li>'
+                         % (esc(name.replace("参考文献（", "").replace("）", "")), esc(sub), word_save(key), EXT, key, word_open(key), EXT, READY[key]))
+            continue
         if key in READY:
             w = ('<a class="btn sub" href="%s"%s>%s</a>' % (word_save(key), EXT, WORD_LABEL.get(key, "イラスト付き（Word）"))) if key in WORD else '<span class="wait">イラスト付き：準備中</span>'
             o = ('<a class="lk" href="%s"%s>ブラウザで開く</a>　／　' % (word_open(key), EXT)) if key in WORD else ""
@@ -765,7 +772,7 @@ def index_now(names):
 
 <section id="bunken">
 <h2>参考文献</h2>
-<p class="note">本文で紹介している実験や調査の、出どころです。中身は同じで、並べ方だけが違います（12月11日時点）。</p>
+<p class="note">本文で紹介している実験や調査の、出どころです。中身は同じで、並べ方だけが違います。「このページで読む」を押すと、そのまま読めます。「Word」を押すと、Wordのファイルとして保存します。</p>
 <ul class="parts">%s</ul>
 </section>
 
@@ -791,7 +798,7 @@ def index_now(names):
 <footer>このページは、ご確認用にお送りしているものです。</footer>
 </div>
 """ % (FONT, INDEX_CSS, LIST_CSS, esc(TITLE), esc(K.AUTHOR), max(READY.values()), "".join(rows),
-       "".join('<li><span class="nm">%s</span><span class="ds">%s</span><span class="act"><span class="bb"><a class="btn sub" href="https://docs.google.com/document/d/%s/export?format=docx"%s>Word</a><a class="btn" href="https://docs.google.com/document/d/%s/edit?usp=sharing"%s>ブラウザで開く</a></span></span></li>' % (esc(a), esc(b), i, EXT, i, EXT) for a, b, i in BUNKEN),
+       "".join(brows),
        "".join('<li><span class="nm">%s</span><span class="ds">%s</span><span class="act"><a class="btn" href="%s.html">見る</a></span></li>' % (esc(a), esc(b), k) for k, a, b, _, _ in SHIRYO),
        log, mokuji_html())
 
@@ -930,6 +937,10 @@ figure.mi{margin:0 0 26px}
 figure.mi img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
 figure.mi figcaption{font-size:12.5px;color:var(--sub);line-height:1.6;margin-top:4px}
 p.pdfl{font-size:14px;margin:0 0 22px}
+h3.bh{margin:56px 0 14px;padding:8px 14px;background:var(--tint);border-left:5px solid var(--accent);font-size:clamp(15px,3.8vw,17px);line-height:1.6}
+p.ref{margin:0 0 12px;padding-left:1.6em;text-indent:-1.6em;font-size:14.5px;line-height:1.75;overflow-wrap:anywhere}
+p.bt{margin:20px 0 6px;font-size:13.5px;font-weight:700;color:var(--accent)}
+p.bnote{margin:0 0 8px;font-size:14px;line-height:1.8}
 h3.col{margin:64px 0 16px;padding:16px 0 0 0;border-left:0;border-top:1px solid var(--line);font-size:clamp(17px,4vw,20px)}
 h3.col span{display:block;font-family:var(--display);font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.3}
 """
@@ -1003,6 +1014,9 @@ def text_bodies():
         if k == "furoku":
             out["furoku"].append(("furoku", "巻末付録", h1(s["head"]) + text_html(s["lines"])))
             continue
+        if k == "bunken":                   # 参考文献（全体原稿の最後。巻末に載せる形）
+            out["bunken"] = bunken_secs(s["lines"], "参考文献")
+            continue
         if k == "column":                   # コラム候補。「・」で始まる行が、1本ずつの題（原稿では見出しの形）。題ごとに、飛べるようにする
             cur, n = ["top", "はじめの説明", h1("コラム候補"), []], 0
             def close():
@@ -1044,8 +1058,11 @@ def text_bodies():
     names["kantou"] = ("巻頭ページ", "表紙・タイトルの案、「10秒だけ、付き合ってください」")
     names["hajimeni"] = ("はじめに", "はじめに、この本の使い方")
     # 全体（まとめて見る）：部分ごとのページの中身を、本の順番に、1つのページに並べる。文字は、部分ごとのページと同じ（参考イメージの絵だけは、入れない）
+    with open(BUNKEN_NO, encoding="utf-8") as f:
+        L = f.read().split("\n")
+    out["bunken_no"] = bunken_secs(L[L.index("参考文献（本文の番号ごと）") + 1:], "参考文献（本文の番号ごと）")
     for key, ttl, ds in PARTS:
-        if key == "all":
+        if key in ("all", "bunken_no"):      # 番号ごとの版は、全体には入れない（中身が重なるため）
             continue
         for i, (sid, label, html) in enumerate(out[key]):
             if sid == "image":
@@ -1053,6 +1070,28 @@ def text_bodies():
             out["all"].append(("%s-%s" % (key, sid), ("◆ " + names.get(key, (ttl, ds))[0]) if i == 0 else label, html))
     names["all"] = ("全体（まとめて見る）", "巻頭ページから巻末付録までを、1つにまとめたものです。Wordは、画像が多く重いため、保存に時間がかかります")
     return out, names
+
+
+def bunken_secs(lines, head):
+    """参考文献の文を、読みやすい形にする。「■」の行ごとに、飛べるようにする。文は、1字も変えない。"""
+    secs, cur, n = [], ["top", "はじめ", '<h1 class="part">%s</h1>' % esc(head)], 0
+    for line in lines:
+        t = line.strip()
+        if not t or t.startswith("━"):
+            continue
+        if t.startswith("■"):
+            secs.append(tuple(cur))
+            n += 1
+            ttl = t[1:].strip()
+            cur = ["b%02d" % n, ttl.split("　")[0] if "番　" in ttl else ttl, '<h3 class="bh">%s</h3>' % esc(ttl)]
+        elif t.startswith("※"):
+            cur[2] += '<p class="bnote">%s</p>' % esc(t)
+        elif t.startswith("・"):
+            cur[2] += '<p class="bt">%s</p>' % esc(t[1:])
+        else:
+            cur[2] += '<p class="ref">%s</p>' % esc(t)
+    secs.append(tuple(cur))
+    return secs
 
 
 def text_part_page(key, title, secs):

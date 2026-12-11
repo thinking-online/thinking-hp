@@ -18,6 +18,19 @@ const CFG = { title: '共通テスト英語リーディング講座', price: 198
 const LESSONS = [...Array(8)].map((_, i) => ({ n: i + 1, video: 'https://utage-system.com/video/x', slides: '/lesson/pdf/kyotsu-q5-slides.pdf', ps: [['2026年本試験', 'ダンス部の衣装', '/lesson/pdf/2026-main-q1.pdf', '/lesson/x.html'], ['2026年追試験', 'ホブストンの校外学習とても長い題名', '/lesson/pdf/a.pdf', '/lesson/x.html'], ['2025年本試験', '熱帯魚の水槽', '/lesson/pdf/b.pdf', '/lesson/x.html']] }));
 const MATERIALS = [{ f: 'core.pdf', t: '絶対おさえる 英単語・熟語', d: '5セット以上に出た単語341・熟語84' }, { f: 'freq.pdf', t: '頻出順 英単語・熟語（全部）', d: '10セットに出た語を、出た回数の多い順に' }];
 const FREE = { sets: ['2022本', '2022追'], words: [...Array(18)].map((_, i) => ({ id: i + 1, w: 'word' + i, ja: '意味' + i, lv: 2, s: Array(10).fill(1) })), idioms: [{ id: 1, w: 'take part in', ja: '参加する', s: Array(10).fill(1) }], free: true };
+/* 言い換えトレーニングの問題：本物は公開リポジトリに置かない（kyotsu_assets）。ふだんは形を確かめる見本の4問。
+   本物で全部の問題を確かめる時は IIKAE_BANK=（問題の JSON のファイル）node scripts/check-kyotsu.js */
+const IIKAE = process.env.IIKAE_BANK ? JSON.parse(fs.readFileSync(process.env.IIKAE_BANK, 'utf8')) : {
+  v: 1,
+  types: ['同じ意味の別の語', '品詞を変える', 'まとめる', '具体にする', '否定・反対の語で裏返す', '視点・主語を入れ替える', '構文を言い換える', '数・グラフ・時間を言い換える', '因果を言い換える', '要約する'].map((t, i) => ({ n: i + 1, t, s: '見本', ex: 'sample → example', look: '見本の見る所' })),
+  traps: { A: { t: '字面がそのまま', d: '見本' }, B: { t: '言い過ぎ', d: '見本' }, C: { t: '一部だけ正しい', d: '見本' }, D: { t: '因果・順番が逆', d: '見本' }, E: { t: '主語・時・数のずれ', d: '見本' }, F: { t: '本文に書いていない', d: '見本' } },
+  items: [
+    { id: 's1', ty: 1, k: 'judge', p: 'The sample sentence was written for the layout check only.', o: 'The sample sentence was made just for checking the layout.', a: 0, pr: [['written', 'made', '見本'], ['only', 'just', '見本']], why: '見本の解説。根拠 → 言い換え → 同じ事実か、の順に書く。' },
+    { id: 's2', ty: 8, k: 'pair', p: 'The number of sample questions doubled from two to four this week.', u: 'doubled', q: '下線部と同じ意味は？', c: ['became twice as many', 'became half as many', 'stayed the same', 'fell by two'], a: 0, ex: ['見本', '見本', '見本', '見本'], why: '見本の解説。' },
+    { id: 's3', ty: 9, k: 'trap', ask: 'D', p: 'Because the sample was short, the check finished quickly in the morning.', c: ['The sample was short because the check finished quickly.', 'Every check always finishes in one second.', 'The check finished quickly in the evening.', 'The sample was written by a famous writer.'], tl: ['D', 'B', 'E', 'F'], ex: ['見本', '見本', '見本', '見本'] },
+    { id: 's4', ty: 10, k: 'mini', p: 'This is a longer sample passage for the layout check. It has several sentences so that the screen can be checked from top to bottom on a narrow phone. The last sentence says that the check is only an example and has no real question in it.', q: 'Which best describes this passage?', c: ['It is an example used to check how the screen looks.', 'It is a real question from the exam.', 'It has only one sentence in it.', 'It was written by a student last year.'], a: 0, tl: [null, 'A', 'E', 'F'], ev: ['the check is only an example'], pr: [['the check is only an example', 'It is an example used to check', '見本']], ex: ['見本', '見本', '見本', '見本'], why: '見本の解説。' },
+  ],
+};
 const ME0 = { full: false, staff: false, via: 'apply', lineName: 'みほん', picture: '', appNo: null, name: '', kana: '', grade: '', examYear: null, target: '', payer: '', payMethod: null, status: 'none' };
 const LIST = [
   { id: '00000000-0000-0000-0000-000000000001', app_no: '48213', name: '見本 花子', kana: 'ミホン ハナコ', grade: '高3', exam_year: 2027, target: '早稲田大学 商学部', payer: '', pay_method: 'bank', status: 'reported', applied_at: '2026-12-13T10:00:00Z', reported_at: '2026-12-14T01:00:00Z', report: { method: 'bank', day: '2026-12-14', payer: '48213 ミホンハナコ' }, staff_memo: '', line_name: 'はなこ', progressAt: null },
@@ -50,6 +63,7 @@ const LIST = [
       if (body.op === 'unreport') { me = Object.assign({}, me, { status: 'applied' }); return r.fulfill({ json: st() }); }
       if (body.op === 'me') return r.fulfill({ json: st() });
       if (body.op === 'data') return r.fulfill({ json: FREE });
+      if (body.op === 'asset') return me.full && body.name === 'iikae' ? r.fulfill({ json: IIKAE }) : r.fulfill({ status: 403, json: { error: 'not_allowed' } });
       if (body.op === 'list' || body.op === 'paid') return r.fulfill({ json: { list: LIST } });
       if (body.op === 'codes') return r.fulfill({ json: { codes: [{ code: 'ABCD2345', memo: '振込名義がちがう人', usedAt: null, off: false }, { code: 'WXYZ6789', memo: '', usedAt: '2026-12-13T00:00:00Z', usedBy: '見本 花子', off: false }] } });
       if (body.op === 'cfg') return r.fulfill({ json: { cfg: CFG } });
@@ -210,9 +224,188 @@ const LIST = [
     for (const w of ['19,800円（税込）', '期限なし', '振込手数料', 'クーリング・オフ', '返品・キャンセル']) if (!tx.includes(w)) bad.push('特商法：「' + w + '」がない');
     await q.close();
   }
+  // 6. 言い換えトレーニング（本編のトップ → トレーニング → iframe の中）
+  {
+    const [q, log] = await open('言い換え', null, { me: Object.assign({}, ME0, { full: true, via: 'student', name: '見本 花子' }) });
+    const tx = await q.evaluate(() => document.body.innerText);
+    for (const w of ['トレーニング', '言い換えトレーニング']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
+    await q.click('[data-tool="iikae"]'); await q.waitForSelector('.sheet.on iframe'); await q.waitForTimeout(350);
+    const fr = q.frames().find(f => /iikae\.html/.test(f.url()));
+    if (!fr) bad.push('言い換え：iframe がひらかない');
+    else {
+      await fr.waitForSelector('.trio', { timeout: 8000 });
+      async function lk(tag) {
+        for (const vw of [390, 320, 1280]) {
+          await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(120);
+          const H = await fr.evaluate(() => document.documentElement.scrollHeight);
+          for (let y = 0; y < H; y += 600) { await fr.evaluate(y => window.scrollTo(0, y), y); await fr.waitForTimeout(30); for (const m of await fr.evaluate(LOOKS, '#ph')) bad.push('言い換え・' + tag + '（' + vw + 'px）：' + m); }
+          if (await fr.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('言い換え・' + tag + '（' + vw + 'px）：横にスクロールできてしまう');
+          await fr.evaluate(() => window.scrollTo(0, 0));
+        }
+        await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(80);
+      }
+      const ht = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['今日のぶん', '復習', '新しい問題', '型ごとの正答率', 'かかったワナ', '解いた問題', '正答率']) if (!ht.includes(w)) bad.push('言い換え・トップ：「' + w + '」が出ていない');
+      await lk('トップ'); await shot(q, '11_言い換え_トップ', false);
+      await fr.click('#ref'); await fr.waitForSelector('.ref'); await lk('型とワナの一覧'); await fr.click('#back'); await fr.waitForSelector('.trio');
+      // 今日のぶん：1問目はわざとまちがえる（最後にもう一度出る・あした出る）、あとは正解
+      const kinds = new Set(), seen = new Set(), ALL = !!process.env.IIKAE_BANK;
+      let n = 0, wrongOnce = false;
+      async function solve() {   // .fin（結果）が出るまで解く。1問目だけ、わざとまちがえる
+        for (let k = 0; k < 400; k++) {
+          if (await fr.$('.fin')) return;
+          await fr.waitForSelector('.opt:not([disabled])'); n++;
+          const info = await fr.evaluate(() => ({ t: document.querySelector('.tag.fm').textContent, id: document.querySelector('[data-q]').dataset.q }));
+          kinds.add(info.t); seen.add(info.id);
+          if (n <= 4 || ALL) await lk('問題（' + info.id + '）');
+          const it = IIKAE.items.find(x => x.id === info.id), right = it.k === 'trap' ? it.tl.indexOf(it.ask) : it.a;
+          const c = wrongOnce ? right : (right + 1) % (it.k === 'judge' ? 2 : 4); wrongOnce = true;
+          await fr.click('.opt[data-c="' + c + '"]');
+          await fr.waitForSelector('#nx');
+          const mk = await fr.evaluate(() => ({ r: [...document.querySelectorAll('.opt.r')].map(e => +e.dataset.c), w: [...document.querySelectorAll('.opt.w')].map(e => +e.dataset.c) }));
+          if (mk.r.length !== 1 || mk.r[0] !== right || (c !== right) !== (mk.w.length === 1)) bad.push('言い換え：答え合わせの色がちがう ' + info.id);
+          if (n <= 4 || ALL) { await lk('答え合わせ（' + info.id + '）'); if (n <= 4) await shot(q, '12_言い換え_答え' + n, false); }
+          const at = await fr.evaluate(() => document.querySelector('#after').innerText);
+          if (!at.includes('根拠から答えへ')) bad.push('言い換え・答え合わせ：「根拠から答えへ」が出ていない ' + info.id);
+          if (await fr.evaluate(() => document.querySelectorAll('#after .oi').length) !== (it.k === 'judge' ? 0 : 4)) bad.push('言い換え・答え合わせ：全部の選択肢の解説が出ていない ' + info.id);
+          await fr.click('#nx');
+        }
+      }
+      await fr.click('#go'); await solve();
+      await fr.waitForSelector('.fin'); await lk('結果'); await shot(q, '13_言い換え_結果', false);
+      await q.waitForTimeout(1800);   // 講座ポータルへの保存は少しまとめてから
+      const sv = log.ops.filter(o => o.op === 'save' && o.tools).pop();
+      if (!sv || !sv.tools.iikae || !Object.keys(sv.tools.iikae.r || {}).length) bad.push('言い換え：記録が講座ポータルに残らない');
+      else if (Object.keys(sv.tools).length !== 1) bad.push('言い換え：ほかのトレーニングの記録まで送っている');
+      const r = sv && sv.tools.iikae.r, first = r && r[Object.keys(r).find(k => r[k].b === 0)];
+      if (!first || !first.d) bad.push('言い換え：まちがえた問題が復習に入らない');
+      await fr.click('#hm'); await fr.waitForSelector('.trio');
+      if (!(await fr.$('#wrong'))) bad.push('言い換え：「まちがえた問題だけ解く」が出ない');
+      await lk('トップ（解いた後）'); await shot(q, '14_言い換え_トップ後', false);
+      if (ALL) {   // 本物の問題：型ごとの練習で、全部の問題を1回ずつ開いて確かめる
+        for (let t = 1; t <= IIKAE.types.length; t++) { await fr.click('[data-ty="' + t + '"]'); await solve(); await fr.click('#hm'); await fr.waitForSelector('.trio'); }
+        if (seen.size !== IIKAE.items.length) bad.push('言い換え：開けなかった問題がある（' + seen.size + '/' + IIKAE.items.length + '）');
+      }
+      for (const k of ['同じ事実？', '言い換えの対', 'ワナを当てる', '共テ形式']) if (!kinds.has(k)) bad.push('言い換え：「' + k + '」の問題が出ていない');
+      // 本編のトップに戻ると、数が出る
+      await q.click('.sheet [data-close]'); await q.waitForTimeout(450);
+      const t2 = await q.evaluate(() => document.querySelector('[data-tool="iikae"]').innerText);
+      if (!/問中 \d+問 解いた/.test(t2)) bad.push('本編：言い換えトレーニングの数が出ない ' + t2);
+      await looks(q, '本編（トレーニングの行）');
+    }
+    await q.close();
+    // 講座の外から直接ひらいた時は、中身を出さない
+    const q2 = await b.newPage({ viewport: { width: 390, height: 844 } });
+    await q2.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); const f = ROOT + u.pathname; r.fulfill({ body: fs.existsSync(f) ? fs.readFileSync(f) : '', contentType: 'text/html' }); });
+    await q2.goto('https://thinking-online.com/app/kyotsu/iikae.html'); await q2.waitForTimeout(300);
+    if (!(await q2.evaluate(() => document.body.innerText)).includes('講座のページ')) bad.push('言い換え：講座の外から開いた時の案内が出ない');
+    const page = fs.readFileSync(path.join(ROOT, 'app/kyotsu/iikae.html'), 'utf8');
+    if (IIKAE.items.some(x => page.includes(x.p.slice(0, 40)))) bad.push('言い換え：画面のファイル（公開）に問題の英文が入っている');
+    await q2.close();
+  }
+  // 7. 大問別 戦略ツール（本編のトップ → トレーニング → iframe の中）。冊子（特典③ 第7章）の3人と答えがそろうか
+  {
+    const [q, log] = await open('戦略', null, { me: Object.assign({}, ME0, { full: true, via: 'student', name: '見本 花子', examYear: 2027 }) });
+    await q.click('[data-tool="senryaku"]'); await q.waitForSelector('.sheet.on iframe'); await q.waitForTimeout(350);
+    const fr = q.frames().find(f => /senryaku\.html/.test(f.url()));
+    if (!fr) bad.push('戦略：iframe がひらかない');
+    else {
+      await fr.waitForSelector('#add', { timeout: 8000 });
+      async function lk(tag) {
+        for (const vw of [390, 320, 1280]) {
+          await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(120);
+          const H = await fr.evaluate(() => document.documentElement.scrollHeight);
+          for (let y = 0; y < H; y += 600) { await fr.evaluate(y => window.scrollTo(0, y), y); await fr.waitForTimeout(30); for (const m of await fr.evaluate(LOOKS, '#ph')) bad.push('戦略・' + tag + '（' + vw + 'px）：' + m); }
+          if (await fr.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('戦略・' + tag + '（' + vw + 'px）：横にスクロールできてしまう');
+          await fr.evaluate(() => window.scrollTo(0, 0));
+        }
+        await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(80);
+      }
+      await lk('はじめ'); await shot(q, '15_戦略_はじめ', false);
+      // 3人（RULES.md 8）：大問ごとの印と点 → 1回分の入力（80分の点・無制限の点・うち印B）
+      const PT = [6, 12, 9, 12, 16, 12, 16, 17];
+      const P3 = {
+        ハル: { goal: 80, mk: { 4: { B: 3 }, 5: { B: 3 }, 6: { C: 3, B: 3 }, 7: { C: 9, B: 4 }, 8: { C: 13, B: 4 } }, cur: 58, unl: 83, main: 'C', ratio: 0.7, dir: 'speed', pick: [[8, 14.6, 16.2, 13], [7, 12.2, 12.2, 9]], third: [6, 4.9, 5.4] },
+        ソラ: { goal: 78, mk: { 1: { B: 2 }, 2: { B: 3 }, 3: { B: 3 }, 4: { A: 3 }, 5: { B: 6 }, 6: { B: 3 }, 7: { B: 3, C: 3 }, 8: { B: 8, C: 3 } }, cur: 63, unl: 69, main: 'B', ratio: 0.91, dir: 'read', pick: [[8, 8.5, 9.4, 7], [7, 5.4, 5.4, 4], [5, 4.8, 4.8, 4]] },
+        ミオ: { goal: 62, mk: { 1: { B: 2 }, 2: { B: 6 }, 3: { B: 3, A: 3 }, 4: { B: 3, A: 3 }, 5: { A: 6, B: 3 }, 6: { A: 6 }, 7: { A: 6, C: 3 }, 8: { A: 9 } }, cur: 47, unl: 50, main: 'A', ratio: 0.94, dir: 'read', pick: [[7, 6.0, 6.0, 6], [2, 5.8, 4.8, 4], [5, 5.4, 5.4, 5]] },
+      };
+      const testOf = (x, name) => ({ name, d: '2026-12-14', s: PT.map((pt, i) => { const m = Object.assign({ A: 0, B: 0, C: 0 }, x.mk[i + 1]); const p = pt - m.A - m.B - m.C; return { p, f: p + m.C, b: m.B }; }) });
+      for (const [who, x] of Object.entries(P3)) {
+        const R = await fr.evaluate(([t, g]) => { const R = window.SENRYAKU.analyse([t], g); return { cur: R.cur, unl: R.unl, main: R.main, ratio: R.ratio, dir: R.dir, gap: R.gap, stage: R.stage, pick: R.pick.map(r => [r.n, r.atk, r.back, r.gain]), cands: R.cands.map(r => [r.n, r.atk, r.back]) }; }, [testOf(x, who), x.goal]);
+        const want = { cur: x.cur, unl: x.unl, main: [x.main], ratio: x.ratio, dir: x.dir, gap: x.goal - x.cur, stage: null, pick: x.pick };
+        for (const k of Object.keys(want)) if (JSON.stringify(R[k]) !== JSON.stringify(want[k])) bad.push('戦略・' + who + 'さん：' + k + ' が冊子とちがう ' + JSON.stringify(R[k]) + ' ≠ ' + JSON.stringify(want[k]));
+        if (x.third && JSON.stringify(R.cands[2]) !== JSON.stringify(x.third)) bad.push('戦略・' + who + 'さん：3位の攻めポイントが冊子とちがう ' + JSON.stringify(R.cands[2]));
+      }
+      // 2段の目標：ミオさんの目標を 80点にすると、3つ足しても届かない → まずの目標 ＝ 47 ＋ 16（16.2 の小数切り捨て）
+      const st2 = await fr.evaluate(t => { const R = window.SENRYAKU.analyse([t], 80); return { stage: R.stage, gain: R.pick.map(r => r.gain) }; }, testOf(P3.ミオ, 'ミオ'));
+      if (!st2.stage || st2.stage.goal !== 63 || st2.gain.reduce((a, b) => a + b, 0) !== 16) bad.push('戦略：2段の目標がちがう ' + JSON.stringify(st2));
+      // 画面から入れる：ハルさん（目標80）
+      async function fill(x, name, times) {
+        await fr.click('#add'); await fr.waitForSelector('#grid');
+        await fr.fill('#nm', name);
+        if (await fr.$('#gl')) await fr.fill('#gl', String(x.goal));
+        const t = testOf(x, name);
+        for (let i = 0; i < 8; i++) {
+          const s = t.s[i];
+          await fr.fill('.gw[data-i="' + i + '"] [data-k="p"]', String(s.p));
+          if (s.f !== s.p) await fr.fill('.gw[data-i="' + i + '"] [data-k="f"]', String(s.f));
+          if (s.b) await fr.fill('.gw[data-i="' + i + '"] [data-k="b"]', String(s.b));
+        }
+        if (times) { await fr.click('#tgT'); for (let i = 0; i < 8; i++) await fr.fill('[data-t="' + i + '"]', String(times[i])); }
+      }
+      await fr.click('#add'); await fr.waitForSelector('#grid');
+      if (!(await fr.isDisabled('#ok'))) bad.push('戦略・入力：何も入れていないのに入れられる');
+      await fr.fill('.gw[data-i="0"] [data-k="p"]', '9');   // 配点6点の大問に9点
+      if (!(await fr.$('.gw[data-i="0"] .cell.bad'))) bad.push('戦略・入力：配点より大きい点が赤くならない');
+      await lk('入力（まちがい）'); await shot(q, '16_戦略_入力まちがい', false);
+      await fr.evaluate(() => { window.confirm = () => true; }); await fr.click('#back');   // 入れかけの点数を残さずにもどる
+      await fr.waitForSelector('#add');
+      await fill(P3.ハル, '2026年度 本試験');
+      if (await fr.isDisabled('#ok')) bad.push('戦略・入力：全部入れたのに入れられない ' + (await fr.textContent('#why')));
+      await lk('入力（ハルさん）'); await shot(q, '17_戦略_入力', false);
+      await fr.click('#ok'); await fr.waitForSelector('#rows');
+      const tx = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['攻める大問', '第8問', '+13', '+9', '取り返す点', '攻めポイント 14.6', '主な型', '時間がなかった', '0.70', '間に合わせる力から', '守る', '本番の時間割', '打ち切り', '6：2：2', '80分の通し', '目標まで', '22']) if (!tx.includes(w)) bad.push('戦略・結果：「' + w + '」が出ていない');
+      if (await fr.$('#stage')) bad.push('戦略・結果：ハルさんで2段の目標が出ている');
+      await lk('結果（ハルさん）'); await shot(q, '18_戦略_結果', true);
+      // 2回目（時間つき）：ぶれ と 時間の直し
+      const H2 = { goal: 80, mk: { 3: { B: 3 }, 4: { B: 3 }, 5: { A: 3, B: 3 }, 6: { B: 6, A: 3 }, 7: { C: 6, B: 4 }, 8: { C: 9, B: 4 } } };
+      await fill(H2, '2025年度 本試験', [3, 6, 6, 7, 17, 19, 14, 8]);
+      await lk('入力（時間つき）');
+      await fr.click('#ok'); await fr.waitForSelector('#rows');
+      const tx2 = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['直近2回の平均', 'ぶれ', '長くかかっています']) if (!tx2.includes(w)) bad.push('戦略・2回目：「' + w + '」が出ていない');
+      // 目標を上げて2段の目標を出す
+      await fr.fill('#goal', '99'); await fr.press('#goal', 'Tab'); await fr.waitForSelector('#stage');
+      await lk('結果（2回・2段の目標）'); await shot(q, '19_戦略_2回', true);
+      await q.waitForTimeout(1500);
+      const sv = log.ops.filter(o => o.op === 'save' && o.tools).pop();
+      if (!sv || !sv.tools.senryaku || (sv.tools.senryaku.tests || []).length !== 2) bad.push('戦略：記録が講座ポータルに残らない');
+      else if (Object.keys(sv.tools).length !== 1) bad.push('戦略：ほかのトレーニングの記録まで送っている');
+      else if (sv.tools.senryaku.goal !== 99 || !sv.tools.senryaku.sum || !sv.tools.senryaku.sum.top.length) bad.push('戦略：目標や要約が残らない ' + JSON.stringify(sv.tools.senryaku.sum));
+      await q.click('.sheet [data-close]'); await q.waitForTimeout(450);
+      const t2 = await q.evaluate(() => document.querySelector('[data-tool="senryaku"]').innerText);
+      if (!/攻める順 第\d問→第\d問/.test(t2)) bad.push('本編：戦略ツールの行に攻める順が出ない ' + t2);
+      await looks(q, '本編（戦略ツールの行）');
+    }
+    await q.close();
+    const q2 = await b.newPage({ viewport: { width: 390, height: 844 } });
+    await q2.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); const f = ROOT + u.pathname; r.fulfill({ body: fs.existsSync(f) ? fs.readFileSync(f) : '', contentType: 'text/html' }); });
+    await q2.goto('https://thinking-online.com/app/kyotsu/senryaku.html'); await q2.waitForTimeout(300);
+    if (!(await q2.evaluate(() => document.body.innerText)).includes('講座のページ')) bad.push('戦略：講座の外から開いた時の案内が出ない');
+    await q2.close();
+    // 講座を買っていない人（申込だけ）：入口が出ない・ページを直に開いても使えない
+    const [q3] = await open('戦略（未購入）', null, { wait: '#payCard', me: Object.assign({}, ME0, { status: 'applied', appNo: '48213', name: '見本 花子', kana: 'ミホン ハナコ', grade: '高3', examYear: 2027, payMethod: 'bank', appliedAt: '2026-12-13T23:30:00Z' }) });
+    if (await q3.$('[data-tool]')) bad.push('未購入：トレーニングの入口が出ている');
+    await q3.evaluate(() => { const f = document.createElement('iframe'); f.id = 'tf'; f.src = '/app/kyotsu/senryaku.html'; document.body.appendChild(f); });
+    await q3.waitForTimeout(800);
+    const tf = q3.frames().find(f => /senryaku\.html/.test(f.url()));
+    if (!tf || !(await tf.evaluate(() => document.body.innerText)).includes('講座が開いてから')) bad.push('未購入：戦略ツールが使えてしまう');
+    await q3.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   const uniq = [...new Set(bad)];
   if (uniq.length) { console.error('共通テスト講座の画面に直す所があります\n  ' + uniq.join('\n  ')); process.exit(1); }
-  console.log('共通テスト講座：申込・入金案内・報告（2段階）・確認中・本編・スタッフ・特商法の画面はOK（390px・320px）');
+  console.log('共通テスト講座：申込・入金案内・報告（2段階）・確認中・本編・スタッフ・特商法・言い換えトレーニング・大問別 戦略ツールの画面はOK（390px・320px）');
 })();

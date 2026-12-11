@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>言い換えトレーニング｜共通テスト講座</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* 共通テスト講座「言い換えトレーニング」。講座ポータル（/app/kyotsu/）の中で iframe として開く。
+   問題は講座のサーバーからもらう（KY.fetchAsset('iikae')。全部見られる人だけ）。このファイルに問題は書かない。
+   記録はこの端末（localStorage ky_iikae_v1）と講座ポータル（KY.saveTool → kyotsu_progress.tools.iikae）の両方。
+   色・字・余白は単語帳（vocab.html）と同じ。 */
+:root{
+  --bg:#e8ebf0; --canvas:#f3f5f8; --surface:#fff; --sunken:#eef1f5; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5f6b7c; --hair:#e3e7ed; --line:#d5dbe3;
+  --brand:#1a2a44; --accent:#2d5bd2; --accent-soft:#e7edfb; --on-accent:#fff;
+  --good:#1a7f52; --good-soft:#e3f3ec; --warn:#a4580b; --warn-soft:#fbefe1; --crit:#c2372a; --crit-soft:#fbe7e4;
+  --gold:#8a5d00; --gold-soft:#fbf2d9;
+  --h1:#ffe680; --h2:#cfe0ff; --h3:#c9efd9;
+  --r-lg:12px; --r-md:8px;
+  --f-ja:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --f-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Roboto,"Hiragino Sans",sans-serif;
+  --f-en:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Roboto,Arial,sans-serif;
+  --f-char:"Hiragino Maru Gothic ProN","Zen Maru Gothic",var(--f-ja);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.7;letter-spacing:.04em;line-break:strict;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.nw{white-space:nowrap}
+.ph{position:relative;max-width:440px;min-height:100%;margin:0 auto;background:var(--canvas)}
+@media (min-width:600px){.ph{box-shadow:0 0 0 1px var(--hair)}}
+.view{padding:20px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:13px;color:var(--muted);line-height:1.5}
+.ttl{font-size:24px;font-weight:800;line-height:1.3;letter-spacing:.02em}
+.sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px;margin:24px 4px 8px;font-size:15px;font-weight:800}
+.sec>span:first-child{white-space:nowrap}
+.sec .rest{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:16px;box-shadow:0 0 0 1px var(--line);min-width:0}
+.talk{display:flex;align-items:flex-end;gap:10px;margin:12px 0 4px}
+.talk img{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
+.bub{flex:1;padding:10px 14px;border-radius:16px;border-bottom-left-radius:6px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);font-family:var(--f-char);font-size:14px;line-height:1.65}
+/* 上の3つの数 */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.trio>div{padding:10px 10px 8px;min-width:0;display:flex;flex-direction:column;align-items:center}
+.trio>div+div{box-shadow:-1px 0 0 var(--line)}
+.trio .k{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.trio .v{font-family:var(--f-num);font-weight:800;font-size:26px;line-height:1.2;display:flex;align-items:baseline;gap:2px;white-space:nowrap}
+.trio .v small{font-size:12px;font-family:var(--f-ja);font-weight:700}
+.trio .s{font-size:11px;color:var(--muted);white-space:nowrap}
+/* 今日のぶん */
+.today{border-radius:16px;padding:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.today h2{font-size:17px;font-weight:800;line-height:1.4}
+.today .sub{font-size:13px;color:var(--ink2);margin-top:2px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;margin:14px 0}
+.plan .pb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;padding:6px 4px;border-radius:10px;background:var(--sunken)}
+.plan .pb.sum{background:var(--brand);color:#fff}
+.plan .pb .k{font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;line-height:1.3}
+.plan .pb.sum .k{color:#dbe4f3}
+.plan .pb .v{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:24px;line-height:1.15;white-space:nowrap}
+.plan .pb .v small{font-family:var(--f-ja);font-size:12px;font-weight:700}
+.plan .op{font-family:var(--f-num);font-weight:800;color:var(--muted);font-size:16px}
+.cta{width:100%;min-height:52px;border:0;border-radius:var(--r-md);background:var(--brand);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 16px}
+.btn{width:100%;min-height:46px;border:0;border-radius:var(--r-md);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 14px}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.cta:active,.btn:active,.opt:active,.tr:active{transform:scale(.98)}
+.done{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--good-soft);color:var(--good);font-weight:800;font-size:14px;margin:12px 0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--sunken);border-radius:10px;padding:4px;margin-top:6px}
+.seg button{border:0;background:none;border-radius:8px;min-height:36px;padding:0 6px;font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:14px;font-size:12px;font-weight:700;color:var(--ink2)}
+.fl small{font-weight:500;color:var(--muted);white-space:nowrap}
+/* 型ごとの正答率 */
+.list{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.tr{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 14px;min-height:64px;border:0;border-top:1px solid var(--hair);background:none;text-align:left}
+.tr:first-child{border-top:0}
+.no{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;font-family:var(--f-num);font-weight:800;font-size:16px;line-height:1}
+.tr .nm{display:block;font-weight:800;font-size:14px;line-height:1.4}
+.tr .ex{display:block;font-size:12px;color:var(--muted);line-height:1.4;font-family:var(--f-en);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px var(--hair)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--accent)}
+.bar i.lo{background:var(--warn)}
+.bar i.hi{background:var(--good)}
+.tr .side{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tr .pc{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:18px;line-height:1.1;white-space:nowrap}
+.tr .pc small{font-size:11px;font-family:var(--f-ja)}
+.tr .pc.none{font-size:12px;color:var(--muted);font-family:var(--f-ja);font-weight:700}
+.tr .ct{font-size:11px;color:var(--muted);white-space:nowrap}
+.weak{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:4px;background:var(--warn-soft);color:var(--warn);font-size:11px;font-weight:800;margin-left:6px;white-space:nowrap;vertical-align:1px;line-height:1}
+/* ワナ */
+.traps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:400px){.traps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;padding:8px 4px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:center}
+.tp .lt{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--crit-soft);color:var(--crit);font-family:var(--f-num);font-weight:800;font-size:14px;line-height:1}
+.tp .tn{font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}
+.tp .tc{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:15px;line-height:1.2;white-space:nowrap}
+.tp .tc small{font-family:var(--f-ja);font-size:11px;font-weight:700}
+.tp.top{box-shadow:0 0 0 2px var(--crit)}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.link{display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0 4px;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* 解いている時 */
+.qbar{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--canvas);box-shadow:0 1px 0 var(--hair)}
+.qbar .x{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.qbar .x svg{width:18px;height:18px;stroke:var(--ink2);fill:none;stroke-width:2;stroke-linecap:round}
+.qbar .meter{height:8px;border-radius:4px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;position:relative}
+.qbar .meter i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:4px;transition:width .3s}
+.qbar .pos{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:15px;white-space:nowrap}
+.qbar .pos small{font-family:var(--f-ja);font-size:11px;color:var(--muted);font-weight:700}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:10px}
+.tag{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1}
+.tag.ty{background:var(--brand);color:#fff}
+.tag.fm{background:var(--accent-soft);color:var(--accent)}
+.tag.re{background:var(--warn-soft);color:var(--warn)}
+.lbl{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin:14px 0 4px;letter-spacing:.06em}
+.en{font-family:var(--f-en);letter-spacing:0;font-size:16px;line-height:1.7;padding:12px 14px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow-wrap:break-word}
+.en.opt-s{background:var(--sunken);box-shadow:none}
+.en u{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--accent)}
+.en mark{color:var(--ink);border-radius:3px;padding:0 1px}
+mark.m0{background:var(--h1)}mark.m1{background:var(--h2)}mark.m2{background:var(--h3)}
+.qq{font-size:15px;font-weight:800;line-height:1.55;margin-top:14px}
+.qq.en2{font-family:var(--f-en);letter-spacing:0}
+.qq .tb{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 8px;border-radius:6px;background:var(--crit-soft);color:var(--crit);font-size:13px;font-weight:800;white-space:nowrap;line-height:1;vertical-align:1px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 12px;border:0;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:left;font-family:var(--f-en);letter-spacing:0;font-size:15px;line-height:1.5}
+.opt .ok{flex:0 0 26px;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--sunken);color:var(--ink2);font-family:var(--f-num);font-weight:800;font-size:13px;line-height:1}
+.opt .ot{flex:1;min-width:0}
+.opt.r{background:var(--good-soft);box-shadow:0 0 0 2px var(--good)}
+.opt.r .ok{background:var(--good);color:#fff}
+.opt.w{background:var(--crit-soft);box-shadow:0 0 0 2px var(--crit)}
+.opt.w .ok{background:var(--crit);color:#fff}
+.opt:disabled{cursor:default;color:var(--ink)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.judge .opt{justify-content:center;text-align:center;font-family:var(--f-ja);font-weight:800;font-size:15px;min-height:56px;white-space:nowrap}
+/* 答えた後 */
+.res{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:12px;font-weight:800;font-size:16px;line-height:1.4}
+.res.ok{background:var(--good-soft);color:var(--good)}
+.res.ng{background:var(--crit-soft);color:var(--crit)}
+.res .ic{flex:0 0 30px;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:16px;line-height:1}
+.res.ok .ic{background:var(--good)}.res.ng .ic{background:var(--crit)}
+.res small{display:block;font-size:12px;font-weight:700;color:var(--ink2)}
+.exp{margin-top:12px;padding:14px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.exp h3{font-size:13px;font-weight:800;color:var(--ink2);letter-spacing:.06em;margin-bottom:6px}
+.exp p{font-size:14px;line-height:1.75}
+.prs{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:6px;align-items:center;font-family:var(--f-en);letter-spacing:0;font-size:13px;line-height:1.45}
+.pr mark{padding:2px 6px;border-radius:5px;color:var(--ink);overflow-wrap:break-word}
+.pr .ar{color:var(--muted);text-align:center;font-family:var(--f-num)}
+.pr .nt{grid-column:1/-1;font-family:var(--f-ja);font-size:12px;color:var(--ink2);margin:-2px 0 4px}
+.ol{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.oi{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start}
+.oi .mk{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:14px;line-height:1;margin-top:1px}
+.oi .mk.o{background:var(--good);color:#fff}.oi .mk.x{background:var(--sunken);color:var(--ink2)}
+.oi .ot{font-family:var(--f-en);letter-spacing:0;font-size:13px;color:var(--ink2);line-height:1.5}
+.oi p{font-size:13px;line-height:1.65;margin-top:2px}
+.tb2{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:4px;background:var(--crit-soft);color:var(--crit);font-size:11px;font-weight:800;white-space:nowrap;line-height:1;margin-right:6px;vertical-align:1px}
+.tb2.ty2{background:var(--accent-soft);color:var(--accent)}
+.next{padding:16px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+/* 結果 */
+.fin{text-align:center;padding-top:12px}
+.fin img{width:120px;height:120px;object-fit:contain}
+.fin .sc{display:flex;align-items:baseline;justify-content:center;gap:4px;font-family:var(--f-num);font-weight:800;font-size:52px;line-height:1;margin-top:8px}
+.fin .sc small{font-size:18px;font-family:var(--f-ja)}
+.fin .kk{font-size:13px;color:var(--ink2);margin-top:8px}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+/* 一覧（型とワナ） */
+.ref{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--hair)}
+.ref:first-child{border-top:0}
+.ref span.no{display:flex;color:#fff;font-size:16px;line-height:1}
+.ref span.lt2{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--crit-soft);color:var(--crit);font-family:var(--f-num);font-weight:800;font-size:16px;line-height:1}
+.ref b{display:block;font-size:14px;line-height:1.45}
+.ref span{display:block;font-size:13px;color:var(--ink2);line-height:1.6}
+.ref .e{font-family:var(--f-en);letter-spacing:0;color:var(--muted);font-size:12px}
+.load{padding:120px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--brand);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap}
+@media (max-width:360px){.trio .v{font-size:22px}.plan .pb .v{font-size:20px}.plan{gap:4px}.en{font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="ph" id="ph"><div class="load" id="load">問題を読み込んでいます…</div></div>
+
+<script>
+(function(){
+"use strict";
+var D=null,S=null,KEY="ky_iikae_v1",PK=null,ph=document.getElementById("ph");
+var IMG={smile:"/app/img/847a77fff6.webp",calm:"/app/img/bfe5302c08.webp",wow:"/app/img/a0ec83335d.webp",worry:"/app/img/3c2cd0a592.webp",cheer:"/app/img/ecf627ba2a.webp"};
+var FM={judge:"同じ事実？",pair:"言い換えの対",trap:"ワナを当てる",mini:"共テ形式"};
+var SEC={judge:.5,pair:.5,trap:1,mini:2};   // 1問の目安（分）
+var ORDER=["judge","pair","judge","mini","trap","pair","judge"];   // 型の中で出す順（形をまぜる）
+var IV=[1,7];   // まちがえた → 次の日、1回できた → 7日後、2回続けてできた → 定着（もう出さない）
+var BY={},TY={},Q=null;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pad(n){return String(n).padStart(2,"0")}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function addDays(ds,n){var p=ds.split("-");return ymd(new Date(+p[0],+p[1]-1,+p[2]+n))}
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},1600)}
+
+/* ---------- 記録 ---------- */
+function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+  /* 講座ポータルに残っている記録の方が新しければ、そちらを使う（別の端末で解いた分） */
+  var sv=PK&&PK.progress&&PK.progress.tools&&PK.progress.tools.iikae;
+  if(sv&&typeof sv==="object"&&(!S||(sv.u||0)>(S.u||0)))S=JSON.parse(JSON.stringify(sv));
+  if(!S||typeof S!=="object")S={};S.r=S.r||{};S.days=S.days||{};S.trap=S.trap||{};S.per=[5,7,10].indexOf(S.per)>=0?S.per:7}
+var upT=0;
+function save(){S.u=Date.now();S.total=D.items.length;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveTool)PK.saveTool("iikae",S).catch(function(){})},1500)}
+function rec(id){return S.r[id]||null}
+function isDue(id,t){var r=rec(id);return !!(r&&r.b<2&&r.d<=t)}
+function dueList(){var t=today();return D.items.filter(function(x){return isDue(x.id,t)})}
+function newList(){return D.items.filter(function(x){return !rec(x.id)})}   // 出す順にならんでいる
+function newToday(){var t=today(),n=0;for(var k in S.r)if(S.r[k].f===t)n++;return n}
+function plan(){var due=dueList(),nw=newList().slice(0,Math.max(0,S.per-newToday()));return{due:due,nw:nw}}
+function mins(list){var m=0;list.forEach(function(x){m+=SEC[x.k]});return Math.max(1,Math.round(m))}
+function stat(ty){var n=0,c=0;D.items.forEach(function(x){if(ty&&x.ty!==ty)return;var r=rec(x.id);if(r){n+=r.n;c+=r.c}});return{n:n,c:c,p:n?Math.round(c/n*100):null}}
+function seenN(){var n=0;D.items.forEach(function(x){if(rec(x.id))n++});return n}
+function wrongList(){return D.items.filter(function(x){var r=rec(x.id);return r&&r.b===0})}
+function answer(x,ok,pick){var t=today(),r=S.r[x.id]||{b:0,n:0,c:0,f:t};r.n++;if(ok){r.c++;r.b=Math.min(2,(r.b||0)+1)}else r.b=0;r.d=r.b<2?addDays(t,IV[r.b]):"";r.l=ok?1:0;S.r[x.id]=r;
+  var d=S.days[t]||{n:0,c:0};d.n++;if(ok)d.c++;S.days[t]=d;
+  var ks=Object.keys(S.days).sort();if(ks.length>200)ks.slice(0,ks.length-200).forEach(function(k){delete S.days[k]});
+  /* かかったワナ：「同じ事実」とした誤りの文・選んだ誤りの選択肢のワナ */
+  var tr=null;if(!ok){if(x.k==="judge"&&x.a===1)tr=x.tr;else if(x.k==="mini"&&pick>=0)tr=x.tl[pick]}
+  if(tr)S.trap[tr]=(S.trap[tr]||0)+1;
+  save()}
+
+/* ---------- 色をつける（本文の言い方 ⇄ 選択肢の言い方）---------- */
+function marks(text,frags,cls){
+  var rs=[];frags.forEach(function(f,i){if(!f)return;var from=0;f.split(" ... ").forEach(function(part){var at=text.indexOf(part,from);if(at<0)return;from=at+part.length;
+    if(rs.some(function(r){return at<r[1]&&at+part.length>r[0]}))return;rs.push([at,at+part.length,i])})});
+  rs.sort(function(a,b){return a[0]-b[0]});var h="",p=0;
+  /* 1語ずつ mark にする（行をまたぐ mark を作らない） */
+  rs.forEach(function(r){var c=cls?cls(r[2]):"m"+(r[2]%3);h+=esc(text.slice(p,r[0]))+text.slice(r[0],r[1]).split(" ").map(function(w){return '<mark class="'+c+'">'+esc(w)+"</mark>"}).join('<mark class="'+c+'"> </mark>');p=r[1]});
+  return h+esc(text.slice(p))}
+function under(text,u){var at=text.indexOf(u);if(at<0)return esc(text);return esc(text.slice(0,at))+(u.length<=24?"<u class=\"nw\">":"<u>")+esc(u)+"</u>"+esc(text.slice(at+u.length))}
+
+/* ---------- ホーム ---------- */
+function home(){Q=null;var p=plan(),all=p.due.concat(p.nw),sn=seenN(),st=stat(0),t=today(),td=S.days[t]||{n:0,c:0};
+  var weakTy=null,wp=101;D.types.forEach(function(ty){var s=stat(ty.n);if(s.n>=3&&s.p<wp&&s.p<70){wp=s.p;weakTy=ty.n}});
+  var msg=!sn?"本文は読めたのに選択肢で迷う。その原因の多くは「言い換え」だよ。10の型を、毎日少しずつ練習しよう。":
+    all.length?(p.due.length?"まず、前にまちがえた問題から。同じ物差しを、全部の選択肢に当てよう。":"今日も新しい問題から。答えを見る前に、本文のどこが根拠か決めよう。"):
+    "今日のぶんは終わり！ 物差しは「言葉が同じか」ではなく「同じ事実か」。";
+  var h='<div class="view">'+
+   '<p class="eyebrow">共通テスト講座　トレーニング</p><h1 class="ttl">言い換えトレーニング</h1>'+
+   '<div class="trio">'+
+    '<div><span class="k">今日のぶん</span><span class="v">'+all.length+'<small>問</small></span><span class="s">のこり</span></div>'+
+    '<div><span class="k">解いた問題</span><span class="v">'+sn+'<small>/'+D.items.length+'問</small></span><span class="s">ぜんぶの問題中</span></div>'+
+    '<div><span class="k">正答率</span><span class="v">'+(st.p==null?'−':st.p+'<small>%</small>')+'</span><span class="s">'+(st.n?st.n+'回答えた中':'まだ解いていない')+'</span></div></div>'+
+   '<div class="talk"><img src="'+(all.length?IMG.smile:IMG.cheer)+'" alt=""><div class="bub">'+esc(msg)+'</div></div>'+
+   '<section class="today" style="margin-top:12px"><h2>今日のぶん</h2><p class="sub">まちがえた問題の復習が先、そのあと新しい問題</p>';
+  if(all.length){
+    h+='<div class="plan" aria-label="今日のぶんの内訳">'+
+      '<div class="pb"><span class="k">復習</span><span class="v">'+p.due.length+'<small>問</small></span></div><span class="op">＋</span>'+
+      '<div class="pb"><span class="k">新しい問題</span><span class="v">'+p.nw.length+'<small>問</small></span></div><span class="op">＝</span>'+
+      '<div class="pb sum"><span class="k">目安 '+mins(all)+'分</span><span class="v">'+all.length+'<small>問</small></span></div></div>'+
+      '<button class="cta" id="go">今日のぶんをはじめる</button>';
+  }else{
+    h+='<div class="done">✓ 今日は '+td.n+'問 解きました（正解 '+td.c+'問）</div>'+
+      (newList().length?'<button class="btn ghost" id="more">新しい問題を5問 足す</button>':'<p class="note">全部の問題を1回ずつ解きました。あとは、まちがえた問題が日をあけて出てきます。型を選んで解き直すこともできます。</p>');
+  }
+  h+='<div class="fl"><span>1日の新しい問題</span><small>あと '+newList().length+'問 未解答</small></div><div class="seg" role="group" aria-label="1日の新しい問題の数">'+
+    [5,7,10].map(function(n){return '<button data-per="'+n+'" aria-pressed="'+(S.per===n)+'">'+n+'問</button>'}).join("")+'</div></section>';
+  var wl=wrongList();
+  if(wl.length)h+='<button class="btn ghost" id="wrong" style="margin-top:10px">まちがえた問題だけ解く（'+wl.length+'問）</button>';
+  h+='<div class="sec"><span>型ごとの正答率</span><span class="rest">押すと、その型だけ練習</span></div><div class="list">'+
+    D.types.map(function(ty){var s=stat(ty.n),cls=s.p==null?"":s.p<60?"lo":s.p>=80?"hi":"",its=D.items.filter(function(x){return x.ty===ty.n}),
+      dn=its.filter(function(x){return rec(x.id)}).length;
+      return '<button class="tr" data-ty="'+ty.n+'"><span class="no">'+ty.n+'</span><span><span class="nm">'+esc(ty.t)+(weakTy===ty.n?'<span class="weak">苦手</span>':'')+'</span><span class="ex">'+esc(ty.ex)+'</span>'+
+        '<span class="bar" aria-hidden="true"><i class="'+cls+'" style="width:'+(s.p||0)+'%"></i></span></span>'+
+        '<span class="side">'+(s.p==null?'<span class="pc none">まだ</span>':'<span class="pc">'+s.p+'<small>%</small></span>')+'<span class="ct">'+dn+'/'+its.length+'問 解いた</span></span></button>'}).join("")+'</div>';
+  var tmax=0;"ABCDEF".split("").forEach(function(k){tmax=Math.max(tmax,S.trap[k]||0)});
+  h+='<div class="sec"><span>かかったワナ</span><span class="rest">まちがえた時に選んだ選択肢</span></div><div class="traps">'+
+    "ABCDEF".split("").map(function(k){var n=S.trap[k]||0;return '<div class="tp'+(tmax&&n===tmax?' top':'')+'"><span class="lt">'+k+'</span><span class="tn">'+esc(D.traps[k].t)+'</span><span class="tc">'+n+'<small>回</small></span></div>'}).join("")+'</div>'+
+    '<p class="note">'+(tmax?'赤い枠が、いちばんかかっているワナ。選択肢を読む時、まずそのワナを疑おう。':'まちがえると、どのワナにかかったかがここにたまります。')+'</p>'+
+    '<div style="text-align:center;margin-top:6px"><button class="link" id="ref">10の型と6つのワナの一覧</button></div></div>';
+  ph.innerHTML=h;window.scrollTo(0,0);
+  var g=document.getElementById("go");if(g)g.onclick=function(){start(p.due.concat(p.nw),"today")};
+  var m=document.getElementById("more");if(m)m.onclick=function(){start(newList().slice(0,5),"today")};
+  var w=document.getElementById("wrong");if(w)w.onclick=function(){start(shuf(wl.slice()),"wrong")};
+  ph.querySelectorAll("[data-per]").forEach(function(b){b.onclick=function(){S.per=+b.dataset.per;save();home()}});
+  ph.querySelectorAll("[data-ty]").forEach(function(b){b.onclick=function(){var n=+b.dataset.ty,its=D.items.filter(function(x){return x.ty===n});
+    var a=its.filter(function(x){return !rec(x.id)}),bw=its.filter(function(x){var r=rec(x.id);return r&&r.b===0}),c=its.filter(function(x){var r=rec(x.id);return r&&r.b>0});
+    start(a.concat(bw,c),"type")}});
+  document.getElementById("ref").onclick=refView}
+
+function refView(){var h='<div class="qbar"><button class="x" id="back" aria-label="もどる"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b style="font-size:15px">型とワナの一覧</b><span></span></div><div class="view" style="padding-top:12px">'+
+  '<div class="sec" style="margin-top:4px"><span>言い換えの10の型</span></div><div class="card">'+D.types.map(function(t){return '<div class="ref"><span class="no">'+t.n+'</span><div><b>'+esc(t.t)+'（'+esc(t.s)+'）</b><span class="e">'+esc(t.ex)+'</span><span>見る所：'+esc(t.look)+'</span></div></div>'}).join("")+'</div>'+
+  '<div class="sec"><span>誤りの選択肢の6つのワナ</span></div><div class="card">'+"ABCDEF".split("").map(function(k){return '<div class="ref"><span class="lt2">'+k+'</span><div><b>'+esc(D.traps[k].t)+'</b><span>'+esc(D.traps[k].d)+'</span></div></div>'}).join("")+'</div>'+
+  '<p class="note">物差しは1つ：選択肢を本文の該当箇所と「同じ事実か」で照らす。言葉が同じかではなく、意味が同じか。これを全部の選択肢に同じように当てる。</p></div>';
+  ph.innerHTML=h;window.scrollTo(0,0);document.getElementById("back").onclick=home}
+
+/* ---------- 解く ---------- */
+function start(list,mode){if(!list.length){toast("解く問題がありません");return}
+  Q={list:list.map(function(x){return{x:x,re:false}}),i:0,ok:0,first:list.length,mode:mode,res:[]};show()}
+function show(){if(Q.i>=Q.list.length)return fin();
+  var it=Q.list[Q.i],x=it.x,ty=TY[x.ty];
+  var ord=x.k==="judge"?[0,1]:shuf([0,1,2,3]);it.ord=it.ord||ord;ord=it.ord;
+  var n=Math.min(Q.i+1,Q.list.length),tot=Q.list.length;
+  var h='<div class="qbar"><button class="x" id="quit" aria-label="やめる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'+
+    '<div class="meter" aria-hidden="true"><i style="width:'+(Q.i/tot*100)+'%"></i></div><span class="pos" aria-label="'+tot+'問中'+n+'問目">'+n+'<small>/'+tot+'問</small></span></div>'+
+    '<div class="view" style="padding-top:14px" data-q="'+esc(x.id)+'"><div class="qhead"><span class="tag ty">型'+x.ty+' '+esc(ty.t)+'</span><span class="tag fm">'+FM[x.k]+'</span>'+(it.re?'<span class="tag re">もう一度</span>':'')+'</div>';
+  if(x.k==="judge"){
+    h+='<span class="lbl">本文</span><div class="en" id="pp" lang="en" data-jw>'+esc(x.p)+'</div><span class="lbl">選択肢</span><div class="en opt-s" id="oo" lang="en" data-jw>'+esc(x.o)+'</div>'+
+      '<p class="qq">選択肢は、本文と同じ事実？</p><div class="judge"><button class="opt" data-c="0">同じ事実</button><button class="opt" data-c="1">ちがう事実</button></div>';
+  }else{
+    h+='<span class="lbl">'+(x.k==="mini"?"本文（共テ形式）":"本文")+'</span><div class="en" id="pp" lang="en" data-jw>'+(x.k==="pair"?under(x.p,x.u):esc(x.p))+'</div>';
+    if(x.k==="trap")h+='<p class="qq">次の4つは、どれも本文と合わない選択肢。<span class="tb">'+x.ask+' '+esc(D.traps[x.ask].t)+'</span> のワナはどれ？</p>';
+    else if(x.k==="mini")h+='<p class="qq en2" lang="en">'+esc(x.q)+'</p>';
+    else h+='<p class="qq">'+esc(x.q)+'</p>';
+    h+='<div class="opts">'+ord.map(function(o,i){return '<button class="opt" data-c="'+o+'"><span class="ok">'+(i+1)+'</span><span class="ot" lang="en" data-jw>'+esc(x.c[o])+'</span></button>'}).join("")+'</div>';
+  }
+  h+='<div id="after"></div></div>';
+  ph.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById("quit").onclick=function(){if(Q.res.length&&!confirm("ここでやめますか？（答えた分は残ります）"))return;home()};
+  ph.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(+b.dataset.c)}})}
+function right(x){return x.k==="trap"?x.tl.indexOf(x.ask):x.a}
+function pick(c){var it=Q.list[Q.i],x=it.x,ok=c===right(x);
+  ph.querySelectorAll(".opt").forEach(function(b){b.disabled=true;var k=+b.dataset.c;if(k===right(x))b.classList.add("r");else if(k===c)b.classList.add("w")});
+  if(!it.re){answer(x,ok,c);Q.res.push({x:x,ok:ok});if(ok)Q.ok++;if(!ok)Q.list.push({x:x,re:true})}   // まちがえたら、この回の最後にもう一度
+  /* 本文と選択肢に色をつける */
+  var pp=document.getElementById("pp"),oo=document.getElementById("oo");
+  if(x.k==="judge"){pp.innerHTML=marks(x.p,x.pr.map(function(p){return p[0]}));oo.innerHTML=marks(x.o,x.pr.map(function(p){return p[1]}))}
+  else if(x.k==="mini"){pp.innerHTML=marks(x.p,(x.pr||[]).map(function(p){return p[0]}));
+    var cb=ph.querySelector('.opt[data-c="'+x.a+'"] .ot');if(cb)cb.innerHTML=marks(x.c[x.a],x.pr.map(function(p){return p[1]}))}
+  var h='<div class="res '+(ok?"ok":"ng")+'"><span class="ic">'+(ok?"○":"✕")+'</span><span>'+(ok?"正解":"ちがいます")+'<small>'+(x.k==="judge"?"答え："+(x.a?"ちがう事実"+(x.tr?"（ワナ "+x.tr+" "+esc(D.traps[x.tr].t)+"）":""):"同じ事実"):"答え："+(it.ord.indexOf(right(x))+1)+"番")+(!ok&&!it.re?"　この回の最後と、あした もう一度出ます":"")+'</small></span></div>';
+  if(x.k==="judge"||x.k==="mini"){h+='<div class="exp"><h3>言い換えの対（本文 → 選択肢）</h3><div class="prs">'+x.pr.map(function(p,i){return '<div class="pr"><mark class="m'+(i%3)+'" lang="en">'+esc(p[0])+'</mark><span class="ar">→</span><mark class="m'+(i%3)+'" lang="en">'+esc(p[1])+'</mark><span class="nt">'+esc(p[2])+'</span></div>'}).join("")+'</div></div>'}
+  var why=x.why;
+  if(!why&&x.k==="trap"){var T=D.traps[x.ask],oth=it.ord.filter(function(o){return o!==right(x)}).map(function(o){return (it.ord.indexOf(o)+1)+"番は"+x.tl[o]});
+    why="物差しは「"+x.ask+" "+T.t+"」＝ "+T.d+"。4つを1つずつ本文の該当箇所と照らし、どこがずれているかを言ってから、この物差しに当てる。当たるのは "+(it.ord.indexOf(right(x))+1)+"番だけ（"+oth.join("・")+"）。"}
+  if(why)h+='<div class="exp"><h3>根拠から答えへ</h3><p>'+esc(why)+'</p></div>';
+  if(x.k!=="judge"){h+='<div class="exp"><h3>全部の選択肢を同じ物差しで</h3><div class="ol">'+it.ord.map(function(o,i){var isR=o===right(x),lab="";
+      if(x.k==="trap")lab='<span class="tb2">'+x.tl[o]+' '+esc(D.traps[x.tl[o]].t)+'</span>';
+      else if(x.k==="mini")lab=x.tl[o]?'<span class="tb2">'+x.tl[o]+' '+esc(D.traps[x.tl[o]].t)+'</span>':'<span class="tb2 ty2">型'+x.ty+' '+esc(TY[x.ty].t)+'</span>';
+      return '<div class="oi"><span class="mk '+(isR?"o":"x")+'">'+(i+1)+'</span><div><div class="ot" lang="en" data-jw>'+esc(x.c[o])+'</div><p>'+lab+esc(x.ex[o])+'</p></div></div>'}).join("")+'</div></div>'}
+  h+='<div class="next"><button class="cta" id="nx">'+(Q.i+1>=Q.list.length?"結果を見る":"次の問題へ")+'</button></div>';
+  var af=document.getElementById("after");af.innerHTML=h;
+  document.getElementById("nx").onclick=function(){Q.i++;show()};
+  setTimeout(function(){af.querySelector(".res").scrollIntoView({behavior:"smooth",block:"start"})},60)}
+function fin(){var n=Q.res.length,ok=Q.ok,byTy={};
+  Q.res.forEach(function(r){var t=byTy[r.x.ty]||(byTy[r.x.ty]={n:0,c:0});t.n++;if(r.ok)t.c++});
+  var ng=Q.res.filter(function(r){return !r.ok}).length,p=plan(),left=p.due.length+p.nw.length;
+  var h='<div class="view"><div class="fin"><img src="'+(ok===n?IMG.cheer:ok>=n/2?IMG.smile:IMG.calm)+'" alt="">'+
+    '<p class="eyebrow">この回の正解（はじめて答えた分）</p><div class="sc">'+ok+'<small>/'+n+'問</small></div>'+
+    '<p class="kk">'+(ng?'まちがえた '+ng+'問は、あした もう一度出ます。':'全部正解。次は日をあけて確かめます。')+'</p></div>'+
+    '<div class="sec"><span>型ごと（この回）</span></div><div class="list">'+Object.keys(byTy).sort(function(a,b){return a-b}).map(function(k){var t=byTy[k];
+      return '<div class="tr" style="cursor:default"><span class="no">'+k+'</span><span class="nm">'+esc(TY[k].t)+'</span><span class="side"><span class="pc">'+t.c+'<small>/'+t.n+'問</small></span><span class="ct">正解の数</span></span></div>'}).join("")+'</div>'+
+    '<div class="acts">'+(Q.mode==="today"&&left?'<button class="cta" id="again">今日のぶんの続き（'+left+'問）</button>':'')+'<button class="btn ghost" id="hm">トレーニングのトップへ</button></div></div>';
+  ph.innerHTML=h;window.scrollTo(0,0);
+  var a=document.getElementById("again");if(a)a.onclick=function(){start(p.due.concat(p.nw),"today")};
+  document.getElementById("hm").onclick=home}
+
+/* ---------- はじめ ---------- */
+function boot(d){
+  /* 出す順：型を1つずつ回しながら、型の中は ORDER の形の順 */
+  var per={};d.items.forEach(function(x){(per[x.ty]=per[x.ty]||[]).push(x)});
+  Object.keys(per).forEach(function(t){var used={};per[t]=ORDER.map(function(k){var c=per[t].filter(function(x){return x.k===k&&!used[x.id]})[0];if(c)used[c.id]=1;return c}).filter(Boolean).concat(per[t].filter(function(x){return !used[x.id]&&ORDER.indexOf(x.k)<0}))});
+  var items=[],r=0,more=true;while(more){more=false;d.types.forEach(function(t){var a=per[t.n]||[];if(a[r]){items.push(a[r]);more=true}});r++}
+  d.items=items;D=d;D.types.forEach(function(t){TY[t.n]=t});items.forEach(function(x){BY[x.id]=x});
+  load();home()}
+var lm=document.getElementById("load");
+try{PK=window.parent&&window.parent!==window&&window.parent.KY}catch(e){PK=null}
+if(!PK||!PK.fetchAsset){lm.innerHTML='このトレーニングは <a href="/app/kyotsu/">共通テスト講座のページ</a> から開いてください。'}
+else{PK.fetchAsset("iikae").then(function(d){if(!d||!d.items)throw new Error("no_data");boot(d)}).catch(function(e){lm.textContent=e&&e.code==="not_allowed"?"このトレーニングは、講座が開いてから使えます。":"読み込めませんでした。開き直してください。"})}
+})();
+</script>
+</body>
+</html>

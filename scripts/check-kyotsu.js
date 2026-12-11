@@ -289,9 +289,101 @@ const LIST = [
     if (IIKAE.items.some(x => page.includes(x.p.slice(0, 40)))) bad.push('言い換え：画面のファイル（公開）に問題の英文が入っている');
     await q2.close();
   }
+  // 7. 大問別 戦略ツール（本編のトップ → トレーニング → iframe の中）。冊子（特典③ 第7章）の3人と答えがそろうか
+  {
+    const [q, log] = await open('戦略', null, { me: Object.assign({}, ME0, { full: true, via: 'student', name: '見本 花子', examYear: 2027 }) });
+    await q.click('[data-tool="senryaku"]'); await q.waitForSelector('.sheet.on iframe'); await q.waitForTimeout(350);
+    const fr = q.frames().find(f => /senryaku\.html/.test(f.url()));
+    if (!fr) bad.push('戦略：iframe がひらかない');
+    else {
+      await fr.waitForSelector('#add', { timeout: 8000 });
+      async function lk(tag) {
+        for (const vw of [390, 320, 1280]) {
+          await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(120);
+          const H = await fr.evaluate(() => document.documentElement.scrollHeight);
+          for (let y = 0; y < H; y += 600) { await fr.evaluate(y => window.scrollTo(0, y), y); await fr.waitForTimeout(30); for (const m of await fr.evaluate(LOOKS, '#ph')) bad.push('戦略・' + tag + '（' + vw + 'px）：' + m); }
+          if (await fr.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) bad.push('戦略・' + tag + '（' + vw + 'px）：横にスクロールできてしまう');
+          await fr.evaluate(() => window.scrollTo(0, 0));
+        }
+        await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(80);
+      }
+      await lk('はじめ'); await shot(q, '15_戦略_はじめ', false);
+      // 3人（RULES.md 8）：大問ごとの印と点 → 1回分の入力（80分の点・無制限の点・うち印B）
+      const PT = [6, 12, 9, 12, 16, 12, 16, 17];
+      const P3 = {
+        ハル: { goal: 80, mk: { 4: { B: 3 }, 5: { B: 3 }, 6: { C: 3, B: 3 }, 7: { C: 9, B: 4 }, 8: { C: 13, B: 4 } }, cur: 58, unl: 83, main: 'C', ratio: 0.7, dir: 'speed', pick: [[8, 14.6, 16.2, 13], [7, 12.2, 12.2, 9]], third: [6, 4.9, 5.4] },
+        ソラ: { goal: 78, mk: { 1: { B: 2 }, 2: { B: 3 }, 3: { B: 3 }, 4: { A: 3 }, 5: { B: 6 }, 6: { B: 3 }, 7: { B: 3, C: 3 }, 8: { B: 8, C: 3 } }, cur: 63, unl: 69, main: 'B', ratio: 0.91, dir: 'read', pick: [[8, 8.5, 9.4, 7], [7, 5.4, 5.4, 4], [5, 4.8, 4.8, 4]] },
+        ミオ: { goal: 62, mk: { 1: { B: 2 }, 2: { B: 6 }, 3: { B: 3, A: 3 }, 4: { B: 3, A: 3 }, 5: { A: 6, B: 3 }, 6: { A: 6 }, 7: { A: 6, C: 3 }, 8: { A: 9 } }, cur: 47, unl: 50, main: 'A', ratio: 0.94, dir: 'read', pick: [[7, 6.0, 6.0, 6], [2, 5.8, 4.8, 4], [5, 5.4, 5.4, 5]] },
+      };
+      const testOf = (x, name) => ({ name, d: '2026-12-14', s: PT.map((pt, i) => { const m = Object.assign({ A: 0, B: 0, C: 0 }, x.mk[i + 1]); const p = pt - m.A - m.B - m.C; return { p, f: p + m.C, b: m.B }; }) });
+      for (const [who, x] of Object.entries(P3)) {
+        const R = await fr.evaluate(([t, g]) => { const R = window.SENRYAKU.analyse([t], g); return { cur: R.cur, unl: R.unl, main: R.main, ratio: R.ratio, dir: R.dir, gap: R.gap, stage: R.stage, pick: R.pick.map(r => [r.n, r.atk, r.back, r.gain]), cands: R.cands.map(r => [r.n, r.atk, r.back]) }; }, [testOf(x, who), x.goal]);
+        const want = { cur: x.cur, unl: x.unl, main: [x.main], ratio: x.ratio, dir: x.dir, gap: x.goal - x.cur, stage: null, pick: x.pick };
+        for (const k of Object.keys(want)) if (JSON.stringify(R[k]) !== JSON.stringify(want[k])) bad.push('戦略・' + who + 'さん：' + k + ' が冊子とちがう ' + JSON.stringify(R[k]) + ' ≠ ' + JSON.stringify(want[k]));
+        if (x.third && JSON.stringify(R.cands[2]) !== JSON.stringify(x.third)) bad.push('戦略・' + who + 'さん：3位の攻めポイントが冊子とちがう ' + JSON.stringify(R.cands[2]));
+      }
+      // 2段の目標：ミオさんの目標を 80点にすると、3つ足しても届かない → まずの目標 ＝ 47 ＋ 16（16.2 の小数切り捨て）
+      const st2 = await fr.evaluate(t => { const R = window.SENRYAKU.analyse([t], 80); return { stage: R.stage, gain: R.pick.map(r => r.gain) }; }, testOf(P3.ミオ, 'ミオ'));
+      if (!st2.stage || st2.stage.goal !== 63 || st2.gain.reduce((a, b) => a + b, 0) !== 16) bad.push('戦略：2段の目標がちがう ' + JSON.stringify(st2));
+      // 画面から入れる：ハルさん（目標80）
+      async function fill(x, name, times) {
+        await fr.click('#add'); await fr.waitForSelector('#grid');
+        await fr.fill('#nm', name);
+        if (await fr.$('#gl')) await fr.fill('#gl', String(x.goal));
+        const t = testOf(x, name);
+        for (let i = 0; i < 8; i++) {
+          const s = t.s[i];
+          await fr.fill('.gw[data-i="' + i + '"] [data-k="p"]', String(s.p));
+          if (s.f !== s.p) await fr.fill('.gw[data-i="' + i + '"] [data-k="f"]', String(s.f));
+          if (s.b) await fr.fill('.gw[data-i="' + i + '"] [data-k="b"]', String(s.b));
+        }
+        if (times) { await fr.click('#tgT'); for (let i = 0; i < 8; i++) await fr.fill('[data-t="' + i + '"]', String(times[i])); }
+      }
+      await fr.click('#add'); await fr.waitForSelector('#grid');
+      if (!(await fr.isDisabled('#ok'))) bad.push('戦略・入力：何も入れていないのに入れられる');
+      await fr.fill('.gw[data-i="0"] [data-k="p"]', '9');   // 配点6点の大問に9点
+      if (!(await fr.$('.gw[data-i="0"] .cell.bad'))) bad.push('戦略・入力：配点より大きい点が赤くならない');
+      await lk('入力（まちがい）'); await shot(q, '16_戦略_入力まちがい', false);
+      await fr.evaluate(() => { window.confirm = () => true; }); await fr.click('#back');   // 入れかけの点数を残さずにもどる
+      await fr.waitForSelector('#add');
+      await fill(P3.ハル, '2026年度 本試験');
+      if (await fr.isDisabled('#ok')) bad.push('戦略・入力：全部入れたのに入れられない ' + (await fr.textContent('#why')));
+      await lk('入力（ハルさん）'); await shot(q, '17_戦略_入力', false);
+      await fr.click('#ok'); await fr.waitForSelector('#rows');
+      const tx = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['攻める大問', '第8問', '+13', '+9', '取り返す点', '攻めポイント 14.6', '主な型', '時間がなかった', '0.70', '間に合わせる力から', '守る', '本番の時間割', '打ち切り', '6：2：2', '80分の通し', '目標まで', '22']) if (!tx.includes(w)) bad.push('戦略・結果：「' + w + '」が出ていない');
+      if (await fr.$('#stage')) bad.push('戦略・結果：ハルさんで2段の目標が出ている');
+      await lk('結果（ハルさん）'); await shot(q, '18_戦略_結果', true);
+      // 2回目（時間つき）：ぶれ と 時間の直し
+      const H2 = { goal: 80, mk: { 3: { B: 3 }, 4: { B: 3 }, 5: { A: 3, B: 3 }, 6: { B: 6, A: 3 }, 7: { C: 6, B: 4 }, 8: { C: 9, B: 4 } } };
+      await fill(H2, '2025年度 本試験', [3, 6, 6, 7, 17, 19, 14, 8]);
+      await lk('入力（時間つき）');
+      await fr.click('#ok'); await fr.waitForSelector('#rows');
+      const tx2 = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['直近2回の平均', 'ぶれ', '長くかかっています']) if (!tx2.includes(w)) bad.push('戦略・2回目：「' + w + '」が出ていない');
+      // 目標を上げて2段の目標を出す
+      await fr.fill('#goal', '99'); await fr.press('#goal', 'Tab'); await fr.waitForSelector('#stage');
+      await lk('結果（2回・2段の目標）'); await shot(q, '19_戦略_2回', true);
+      await q.waitForTimeout(1500);
+      const sv = log.ops.filter(o => o.op === 'save' && o.tools).pop();
+      if (!sv || !sv.tools.senryaku || (sv.tools.senryaku.tests || []).length !== 2) bad.push('戦略：記録が講座ポータルに残らない');
+      else if (Object.keys(sv.tools).length !== 1) bad.push('戦略：ほかのトレーニングの記録まで送っている');
+      else if (sv.tools.senryaku.goal !== 99 || !sv.tools.senryaku.sum || !sv.tools.senryaku.sum.top.length) bad.push('戦略：目標や要約が残らない ' + JSON.stringify(sv.tools.senryaku.sum));
+      await q.click('.sheet [data-close]'); await q.waitForTimeout(450);
+      const t2 = await q.evaluate(() => document.querySelector('[data-tool="senryaku"]').innerText);
+      if (!/攻める順 第\d問→第\d問/.test(t2)) bad.push('本編：戦略ツールの行に攻める順が出ない ' + t2);
+      await looks(q, '本編（戦略ツールの行）');
+    }
+    await q.close();
+    const q2 = await b.newPage({ viewport: { width: 390, height: 844 } });
+    await q2.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); const f = ROOT + u.pathname; r.fulfill({ body: fs.existsSync(f) ? fs.readFileSync(f) : '', contentType: 'text/html' }); });
+    await q2.goto('https://thinking-online.com/app/kyotsu/senryaku.html'); await q2.waitForTimeout(300);
+    if (!(await q2.evaluate(() => document.body.innerText)).includes('講座のページ')) bad.push('戦略：講座の外から開いた時の案内が出ない');
+    await q2.close();
+  }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));
   const uniq = [...new Set(bad)];
   if (uniq.length) { console.error('共通テスト講座の画面に直す所があります\n  ' + uniq.join('\n  ')); process.exit(1); }
-  console.log('共通テスト講座：申込・入金案内・報告（2段階）・確認中・本編・スタッフ・特商法・言い換えトレーニングの画面はOK（390px・320px）');
+  console.log('共通テスト講座：申込・入金案内・報告（2段階）・確認中・本編・スタッフ・特商法・言い換えトレーニング・大問別 戦略ツールの画面はOK（390px・320px）');
 })();

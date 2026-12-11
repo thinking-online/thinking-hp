@@ -474,6 +474,8 @@ st.fetchData = function () { return api('data'); };
 st.saveVocab = function (v) { return api('save', { vocab: v }).then(function (r) { st.progress = Object.assign({}, st.progress, { vocab: v, updated_at: r.at }); keepState(); return r; }); };
 /* トレーニング（iikae.html など・同じ場所の iframe）：中身は講座のサーバーから、記録は progress.tools.<名前> に */
 st.fetchAsset = function (name) { return api('asset', { name: name }); };
+/* 本番までの日数（戦略ツールなどが使う。本番の日はここの examDay が正）*/
+st.exam = function () { var y = examYearOf(st.me), d = examDay(y); return { year: y, day: d, label: y + '年 ' + md(d), left: daysTo(d) }; };
 st.saveTool = function (name, v) { var t = {}; t[name] = v; return api('save', { tools: t }).then(function (r) { st.progress = Object.assign({}, st.progress, { tools: Object.assign({}, st.progress && st.progress.tools, t), updated_at: r.at }); keepState(); return r; }); };
 function openUrl(u) {
   if (IN_PORTAL && /^https:\/\//.test(u) && u.indexOf(location.origin) !== 0) { window.parent.postMessage({ type: 'kp-open', url: u }, location.origin); return; }
@@ -906,6 +908,12 @@ var TOOLS = [
       if (r.r) for (var k in r.r) { var x = r.r[k]; seen++; if (x.b < 2 && x.d && x.d <= t) due++; if (x.f === t) nw++; }
       var left = due + Math.min(Math.max(0, (r.per || 7) - nw), total - seen);
       return total + '問中 ' + seen + '問 解いた・今日のぶん あと' + left + '問';
+    } },
+  { id: 'senryaku', ic: '戦略', title: '大問別 戦略ツール', src: '/app/kyotsu/senryaku.html',
+    line: function (r) {
+      var m = r && r.sum;
+      if (!m || !m.top || !m.top.length) return '大問ごとの点数から、攻める順と時間の使い方を';
+      return '攻める順 ' + m.top.map(function (n) { return '第' + n + '問'; }).join('→') + (m.gap > 0 ? '・目標まで あと' + m.gap + '点' : '・目標の点に届いた');
     } },
 ];
 function toolsCard() {

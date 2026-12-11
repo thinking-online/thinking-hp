@@ -129,9 +129,11 @@ function meOf(m) {
   };
 }
 async function state(m) {
-  const c = await cfg();
-  if (full(m)) return { me: meOf(m), cfg: { title: c.title, perks: c.perks }, lessons: LESSONS, materials: MATERIALS.map(x => ({ f: x.f, t: x.t, d: x.d })) };
-  return { me: meOf(m), cfg: c };
+  // 設定と進み具合を同時に読む（サーバーとデータベースの往復を減らす）
+  const [c, p] = await Promise.all([cfg(), db('kyotsu_progress?select=vocab,lessons,updated_at&member_id=eq.' + m.id)]);
+  const progress = (p && p[0]) || null;
+  if (full(m)) return { me: meOf(m), cfg: { title: c.title, perks: c.perks }, lessons: LESSONS, materials: MATERIALS.map(x => ({ f: x.f, t: x.t, d: x.d })), progress };
+  return { me: meOf(m), cfg: c, progress };
 }
 
 async function login({ idToken }) {
@@ -149,10 +151,11 @@ async function loginPortal(header) {
   return enter({ lineUserId });
 }
 async function enter(line) {
-  const who = await whoIs(line.lineUserId);      // 塾生ポータルと同じ判定（読むだけ）
+  // 塾生ポータルと同じ判定（読むだけ）と、講座の記録を同時に読む
+  const [who, rows] = await Promise.all([whoIs(line.lineUserId), db('kyotsu_members?select=*&line_user_id=eq.' + encodeURIComponent(line.lineUserId))]);
   const inside = who && (who.role === 'student' || who.role === 'staff');
-  const rows = await db('kyotsu_members?select=*&line_user_id=eq.' + encodeURIComponent(line.lineUserId));
   let m = rows && rows[0];
+  let write = null;
   const seen = { last_seen_at: nowIso() };
   if (line.name) seen.line_name = line.name;
   if (line.picture) seen.picture = line.picture;
@@ -164,12 +167,14 @@ async function enter(line) {
     let via = m.via;
     if (inside) via = who.role;
     else if (via === 'student' || via === 'staff') via = m.status === 'paid' ? 'code' : 'apply';
-    m = (await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...seen, via, person_id: inside ? who.pid : m.person_id }) }))[0];
+    const ch = { ...seen, via, person_id: inside ? who.pid : m.person_id };
+    m = { ...m, ...ch };
+    write = db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', body: JSON.stringify(ch) });
   }
-  if (m.stopped) return json({ status: 'stopped' });
+  if (m.stopped) { if (write) await write; return json({ status: 'stopped' }); }
   const s = issueKyotsuSession({ id: m.id, staff: m.via === 'staff' });
-  const p = await db('kyotsu_progress?select=vocab,lessons,updated_at&member_id=eq.' + m.id);
-  return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, progress: p[0] || null, ...(await state(m)) });
+  const [st] = await Promise.all([state(m), write]);
+  return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, ...st });
 }
 
 /* ---------- 申込 ---------- */

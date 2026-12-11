@@ -102,6 +102,8 @@ u { text-decoration: underline; text-decoration-color: var(--verm); text-underli
 .tag.t-verm { color: var(--verm); }
 .muted { color: var(--muted); }
 .small { font-size: 8.2pt; line-height: 1.65; }
+/* 「※」で始まる注記は左寄せ（両端そろえだと「※ 」の空白だけが大きく伸びる。build.py の kome_cls） */
+p.kome { text-align: left; }
 
 /* ---------- 見出し ---------- */
 h1, h2, h3, h4 {
@@ -532,8 +534,16 @@ table.answers td.ans {
 table.answers td.chk { width: 36%; font-size: 7.9pt; }
 table.answers tr.mismatch td { background: var(--verm-soft) !important; }
 table.answers tr.mismatch td.chk { color: var(--verm-d); }
-table.review td.key { color: var(--gold-d); white-space: normal; width: 21%; }
-table.review td.hits { width: 30%; color: var(--verm); font-weight: 700; white-space: normal; overflow-wrap: break-word; }
+/* 失点の型の表は列の幅を固定する。型の名前は build.py の type_name_chunks で語の切れ目ごとに nowrap にしてあり、
+   自動の幅決めだと名前の列が広がりすぎてほかの列が縦に伸びる（ページ数が増える）ため */
+table.review { table-layout: fixed; width: 100%; }
+table.review th { box-sizing: border-box; }
+table.review th:nth-child(1) { width: 22%; }
+table.review th:nth-child(2) { width: 28%; }
+table.review th:nth-child(3) { width: 27%; }
+table.review th:nth-child(4) { width: 23%; }
+table.review td.key { color: var(--gold-d); white-space: normal; }
+table.review td.hits { color: var(--verm); font-weight: 700; white-space: normal; overflow-wrap: break-word; }
 table.review td.hits .hit-grp { margin: 0 0 0.4mm 0; }
 table.review td.hits .hit-part { color: var(--navy); white-space: nowrap; font-family: "Liberation Serif", "Noto Serif CJK JP", serif; }
 table.review td.hits .hit-n { color: var(--muted); font-weight: 400; font-size: 7.6pt; }

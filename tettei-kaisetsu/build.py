@@ -88,7 +88,7 @@ def md(text) -> str:
     if text is None:
         return ""
     if isinstance(text, (list, tuple)):
-        return "".join(f"<p>{md(t)}</p>" for t in text)
+        return "".join(f"<p{kome_cls(t)}>{md(t)}</p>" for t in text)
     s = html.escape(str(text), quote=False)
     s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
     s = re.sub(r"__(.+?)__", r"<u>\1</u>", s)
@@ -123,10 +123,15 @@ def callout(kind: str, label: str, inner: str, extra: str = "") -> str:
     return f'<div class="co co-{kind} {extra}">{lab}{inner}</div>'
 
 
+def kome_cls(text) -> str:
+    """「※」で始まる注記の段落は左寄せにする（両端そろえだと「※ 」の空白だけが大きく伸びる）。"""
+    return ' class="kome"' if isinstance(text, str) and text.lstrip().startswith("※") else ""
+
+
 def paras(text) -> str:
     if isinstance(text, (list, tuple)):
         return md(text)
-    return f"<p>{md(text)}</p>" if text else ""
+    return f"<p{kome_cls(text)}>{md(text)}</p>" if text else ""
 
 
 def mark_sno(h: str) -> str:
@@ -362,6 +367,19 @@ def q_anchor(pi: int, qi: int) -> str:
     return f"q-p{pi}-{qi}"
 
 
+def min_chars(q):
+    """字数の下限。data の "min_chars" か、なければ設問の type（「説明（100字以上120字以内）」など）から読む。"""
+    if q.get("min_chars"):
+        return int(q["min_chars"])
+    m = re.search(r"(\d+)\s*字以上", str(q.get("type", "")))
+    return int(m.group(1)) if m else None
+
+
+def chars_rule(q) -> str:
+    lo = min_chars(q)
+    return f"{lo}字以上{q['chars']}字以内" if lo else f"{q['chars']}字以内"
+
+
 def render_question(q, anchor: str = "") -> str:
     ans = q.get("answer_display", q["answer"])
     id_attr = f' id="{esc(anchor)}"' if anchor else ""
@@ -408,7 +426,7 @@ def render_question(q, anchor: str = "") -> str:
                         for ex in q.get("examples", []))
         out.append(callout("teal", "【答案例】", inner, "nobreak"))
         if q.get("blank_masu", True):
-            out.append(masu(q["chars"], "", per_row, f"自分の答案（{q['chars']}字以内）"))
+            out.append(masu(q["chars"], "", per_row, f"自分の答案（{chars_rule(q)}）"))
     elif q.get("examples"):
         inner = "".join(f'<p>{md(ex.get("label", ""))}　{md(ex["text"])}</p>' for ex in q["examples"])
         out.append(callout("teal", "【答案例】", inner))
@@ -582,6 +600,46 @@ def render_part(i, p) -> str:
     return "".join(out)
 
 
+# 失点の型の名前を折ってよい所：助詞（を・の・が…）の後ろで次が漢字・カタカナなどの所、「・」「、」の後ろ、
+# 閉じかっこの後ろ（次がひらがなでない時）、開きかっこの前。それ以外（語の途中）では折らない。
+_HIRA = "\u3041-\u309f"
+_TYPE_BREAK_RE = re.compile(
+    rf"(?:(?<=から)|(?<=まで)|(?<=より)|(?<=[をのがでにとへはも]))(?=[^{_HIRA}ー、。・）」』])"
+    rf"|(?<=[・、])(?=[^）」』])"
+    rf"|(?<=[）」』])(?=[^{_HIRA}ー、。・）」』])"
+    rf"|(?=[（「『])(?<!^)"
+)
+
+
+def type_name_chunks(name: str) -> str:
+    """失点の型の名前を語の切れ目ごとの {{…}}（改行させないまとまり）にする。"""
+    parts = [x for x in _TYPE_BREAK_RE.split(str(name)) if x]
+    return "".join("{{" + x + "}}" for x in parts)
+
+
+# 解答一覧・自己採点表の点の列。大学が配点を公表している本（例：早稲田政経の大問ごとの配点）だけ「配点」、
+# それ以外は THINKING が決めた自己採点の数え方なので「自己採点の点」とし、点に付いた【推定】（＝実際の配点の推定に
+# 見えてしまう）と「（自己採点用）」（見出しと重なる）は表の中では外す。data の summary["points_official"] で上書きできる。
+def points_official(b) -> bool:
+    s = b.get("summary", {})
+    if "points_official" in s:
+        return bool(s["points_official"])
+    line = b.get("overview", {}).get("exam_line", "")
+    line = "　".join(line) if isinstance(line, (list, tuple)) else str(line)
+    m = re.search(r"【配点】(.*)", line)
+    if not m:
+        return False
+    seg = re.split(r"　【", m.group(1))[0]
+    return bool(re.search(r"\d+\s*点", seg)) and not re.search(r"非公表|自己採点|記載なし|記載がない|ダミー", seg)
+
+
+def self_points(v, official: bool) -> str:
+    v = "—" if v is None else str(v)
+    if official:
+        return v
+    return re.sub(r"\s*(?:【推定】|（自己採点用）)", "", v).strip() or "—"
+
+
 def all_questions(b):
     for p in b["parts"]:
         for q in p["questions"]:
@@ -593,12 +651,14 @@ def render_summary(b) -> str:
     out = ['<h1 id="summary">総まとめ</h1>']
     out.append(f'<div class="chapter-lead">{md(s.get("lead", "まず自己採点。落とした問題を「型」で分けて、型ごとに復習する。"))}</div>')
 
+    official = points_official(b)
+    pts_head = "配点" if official else "自己採点の点"
     out.append('<h2 id="sum-answers">解答一覧</h2>')
     rows = []
     for p, q in all_questions(b):
-        rows.append([f'大問{p["no"]}', q["id"], q.get("answer_display", q["answer"]), q.get("points", "—"),
-                     q.get("checked", "未照合")])
-    html_t = table(["大問", "設問", "解答", "配点", "照合（資料との一致・不一致・推定の別）"], rows, "answers",
+        rows.append([f'大問{p["no"]}', q["id"], q.get("answer_display", q["answer"]),
+                     self_points(q.get("points", "—"), official), q.get("checked", "未照合")])
+    html_t = table(["大問", "設問", "解答", pts_head, "照合（資料との一致・不一致・推定の別）"], rows, "answers",
                    ["key nowrap", "c nowrap qid", "ans", "c nowrap", "chk"])
     # 資料と食い違った設問の行を目立たせる
     html_t = re.sub(r'<tr>(<td class="key nowrap">(?:(?!</tr>).)*?不一致)', r'<tr class="mismatch">\1', html_t)
@@ -623,7 +683,7 @@ def render_summary(b) -> str:
                               f'{"　".join('<span class="nw">' + md(x) + "</span>" for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
-        trs.append(f'<tr><td class="key">{md("【" + t["key"] + "】" + t["name"])}</td><td class="hits">{hits}</td>'
+        trs.append(f'<tr><td class="key">{md("【" + t["key"] + "】")}{md(type_name_chunks(t["name"]))}</td><td class="hits">{hits}</td>'
                    f'<td>{md(t["lack"])}</td><td>{md(t["action"])}</td></tr>')
     out.append('<table class="review"><thead><tr><th>失点の型</th><th>該当設問（大問別）</th><th>足りないもの</th>'
                '<th>次にやること</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
@@ -633,14 +693,14 @@ def render_summary(b) -> str:
     rows = []
     for p, q in all_questions(b):
         rows.append(f'<tr><td class="key nowrap">大問{md(p["no"])}</td><td class="c">{md(q["id"])}</td>'
-                    f'<td>{md(q["type"])}</td><td class="c">{md(q.get("points", "—"))}</td>'
+                    f'<td>{md(q["type"])}</td><td class="c">{md(self_points(q.get("points", "—"), official))}</td>'
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')
-    total = s.get("total_points", "")
+    total = self_points(s.get("total_points", ""), official) if s.get("total_points") else ""
     rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c"><span class="nw">{md(total)}</span></td>'
                 f'<td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
     out.append('<table class="selfscore"><thead><tr><th>大問</th><th class="c">設問</th><th>タイプ</th>'
-               '<th class="c">配点</th><th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th>'
+               f'<th class="c nw">{pts_head}</th><th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th>'
                '<th class="c">失点の型</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>")
     if s.get("closing"):
         out.append(paras(s["closing"]))
@@ -891,6 +951,8 @@ def check_answers(b, rep: Report):
             for ex in q.get("examples", []):
                 if q.get("chars") and len(ex["text"]) > q["chars"]:
                     rep.err(f"{tag}: 答案例が {len(ex['text'])} 字（指定 {q['chars']} 字）")
+                if q.get("chars") and min_chars(q) and len(ex["text"]) < min_chars(q):
+                    rep.err(f"{tag}: 答案例が {len(ex['text'])} 字（指定 {chars_rule(q)}）")
 
 
 def check_clipping(doc, rep: Report):

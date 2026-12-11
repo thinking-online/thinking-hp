@@ -9,6 +9,7 @@
 /* 共通テスト講座「大問別 戦略ツール」。講座ポータル（/app/kyotsu/）の中で iframe として開く。
    計算の決まりは特典③「可視化シート（大問別 得点分析）」と同じ（元は RULES.md：Drive の作業用バックアップ）。冊子と答えがずれないように、
    確かめ用の3人（ハル・ソラ・ミオ）の答えを scripts/check-kyotsu.js で見ている。
+   使えるのは講座を買った人（KY.me.full）だけ。
    記録はこの端末（localStorage ky_senryaku_v1）と講座ポータル（KY.saveTool → kyotsu_progress.tools.senryaku）の両方。
    色・字・余白は言い換えトレーニング（iikae.html）と同じ。 */
 :root{
@@ -436,6 +437,7 @@ window.SENRYAKU={analyse:analyse,allot:allot,DM:DM};   // 確かめ用（scripts
 var lm=document.getElementById("load");
 try{PK=window.parent&&window.parent!==window&&window.parent.KY}catch(e){PK=null}
 if(!PK||!PK.saveTool){lm.innerHTML='このツールは <a href="/app/kyotsu/">共通テスト講座のページ</a> から開いてください。'}
+else if(!(PK.me&&PK.me.full)){lm.textContent="このツールは、講座が開いてから使えます。"}   // 講座を買った人（全部見られる人）だけ
 else{load();home()}
 })();
 </script>

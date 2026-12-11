@@ -380,6 +380,14 @@ const LIST = [
     await q2.goto('https://thinking-online.com/app/kyotsu/senryaku.html'); await q2.waitForTimeout(300);
     if (!(await q2.evaluate(() => document.body.innerText)).includes('講座のページ')) bad.push('戦略：講座の外から開いた時の案内が出ない');
     await q2.close();
+    // 講座を買っていない人（申込だけ）：入口が出ない・ページを直に開いても使えない
+    const [q3] = await open('戦略（未購入）', null, { wait: '#payCard', me: Object.assign({}, ME0, { status: 'applied', appNo: '48213', name: '見本 花子', kana: 'ミホン ハナコ', grade: '高3', examYear: 2027, payMethod: 'bank', appliedAt: '2026-12-13T23:30:00Z' }) });
+    if (await q3.$('[data-tool]')) bad.push('未購入：トレーニングの入口が出ている');
+    await q3.evaluate(() => { const f = document.createElement('iframe'); f.id = 'tf'; f.src = '/app/kyotsu/senryaku.html'; document.body.appendChild(f); });
+    await q3.waitForTimeout(800);
+    const tf = q3.frames().find(f => /senryaku\.html/.test(f.url()));
+    if (!tf || !(await tf.evaluate(() => document.body.innerText)).includes('講座が開いてから')) bad.push('未購入：戦略ツールが使えてしまう');
+    await q3.close();
   }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));

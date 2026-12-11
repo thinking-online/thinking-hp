@@ -1,0 +1,131 @@
+// 売上の取り込み（kakomon-portal/sales-gas/Sales.gs）のうち、シートにも Gmail にも触らない部分を確かめる。
+// 実行：node kakomon-portal/tests/sales.test.js
+// 例文の名前・注文IDは作り物。
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../sales-gas/Sales.gs"), "utf8"), ctx);
+const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, SALES } = ctx;
+const plain = (x) => JSON.parse(JSON.stringify(x));
+
+const TITLE = "【明治大学 経営学部 英語 2023】過去問 全50問の解答・解説と傾向【受験の王様・THINKING】";
+const NAME = "見本花子";
+const ID = "0123456789abcdef0123456789abcdef";
+const body = (o = {}) => [
+  `${o.name ?? NAME}さんが「${o.title ?? TITLE}」を購入しました！`,
+  "",
+  "購入された記事",
+  `${o.title ?? TITLE}`,
+  "受験の王様",
+  "",
+  "注文ID",
+  o.id ?? ID,
+  "注文日時",
+  o.at ?? "2026年12月11日 17時02分",
+  "金額",
+  o.amount ?? "780円",
+  "",
+  "※このメールは送信専用です",
+].join("\n");
+
+// --- 正しい形 ---
+const p = plain(salesParse_(body()));
+assert.deepStrictEqual(p, { title: TITLE, orderId: ID, at: "2026-12-11 17:02", y: 2026, m: 12, d: 11, hh: 17, mm: 2, amount: 780 });
+// 名前はどこにも入らない
+assert.ok(!JSON.stringify(p).includes(NAME));
+assert.ok(!JSON.stringify(p).includes("見本"));
+
+// 金額のカンマ・CRLF・全角の空白
+const p2 = salesParse_(body({ amount: "1,280円", at: "2027年1月5日 9時07分" }).replace(/\n/g, "\r\n"));
+assert.strictEqual(p2.amount, 1280);
+assert.strictEqual(p2.at, "2027-01-05 09:07");
+
+// 題に 」 が入っていても最後まで取る
+const odd = "【早稲田大学 商学部 英語 2026】「読む」過去問 全40問";
+assert.strictEqual(salesParse_(body({ title: odd })).title, odd);
+
+// 頭の行がない時は「購入された記事」の次の行（URL は外す）
+const noHead = body().split("\n").slice(1).join("\n").replace(`${TITLE}\n受験の王様`, `${TITLE} <https://example.invalid/n/abc>\n受験の王様`);
+assert.strictEqual(salesParse_(noHead).title, TITLE);
+
+// 見出しと同じ行に値がある形
+assert.strictEqual(salesParse_(body().replace("注文ID\n" + ID, "注文ID：" + ID)).orderId, ID);
+
+// HTML のメール
+const html = `<html><body><p>${NAME}さんが「${TITLE}」を購入しました！</p><div>購入された記事</div><div><a href="https://example.invalid">${TITLE}</a></div><div>受験の王様</div>`
+  + `<table><tr><td>注文ID</td></tr><tr><td>${ID}</td></tr><tr><td>注文日時</td></tr><tr><td>2026年12月11日 17時02分</td></tr><tr><td>金額</td></tr><tr><td>780円</td></tr></table></body></html>`;
+const ph = plain(salesParse_(html));
+assert.strictEqual(ph.title, TITLE);
+assert.strictEqual(ph.orderId, ID);
+assert.strictEqual(ph.amount, 780);
+assert.ok(!JSON.stringify(ph).includes(NAME));
+
+// --- 形が違う時は null ---
+assert.strictEqual(salesParse_(""), null);
+assert.strictEqual(salesParse_("ただのお知らせです"), null);
+assert.strictEqual(salesParse_(body({ id: "1234" })), null);                       // 注文IDが32桁でない
+assert.strictEqual(salesParse_(body({ at: "2026/12/11 17:02" })), null);          // 日時の形が違う
+assert.strictEqual(salesParse_(body({ amount: "無料" })), null);                   // 金額がない
+assert.strictEqual(salesParse_(body({ at: "2026年13月11日 17時02分" })), null);    // ありえない日時
+assert.strictEqual(salesParse_(body().replace(/注文ID\n.*\n/, "")), null);         // 注文IDの欄がない
+
+// --- 徹底解説タブにつなぐ ---
+const rows = [
+  ["明治大学", "経営学部", "2023", "英語"],
+  ["明治大学", "経営学部", "2024", "英語"],
+  ["明治大学", "政治経済学部", "2023", "英語"],
+  ["明治大学", "文学部", "2023", "英語"],
+  ["早稲田大学", "政治経済学部", "2025", "総合問題"],
+  ["早稲田大学", "文化構想学部", "2025", "英語"],
+  ["早稲田大学", "文学部", "2025", "英語"],
+  ["慶應義塾大学", "経済学部", 2024, "英語"],
+];
+assert.deepStrictEqual(plain(salesMatch_(TITLE, rows)), { u: "明治大学", f: "経営学部", y: 2023, k: "英語" });
+// 題の後ろが変わっても【…】でつなぐ
+assert.deepStrictEqual(plain(salesMatch_("【明治大学 経営学部 英語 2023】新しい題", rows)), { u: "明治大学", f: "経営学部", y: 2023, k: "英語" });
+// 「経済学部」より「政治経済学部」
+assert.strictEqual(salesMatch_("【明治大学 政治経済学部 英語 2023】x", rows).f, "政治経済学部");
+// 「文学部」と「文化構想学部」を取り違えない
+assert.strictEqual(salesMatch_("【早稲田大学 文化構想学部 英語 2025】x", rows).f, "文化構想学部");
+assert.strictEqual(salesMatch_("【早稲田大学 文学部 英語 2025】x", rows).f, "文学部");
+// 科目が英語以外・年度が数のセル・全角の数字
+assert.strictEqual(salesMatch_("【早稲田大学 政治経済学部 総合問題 2025】x", rows).k, "総合問題");
+assert.strictEqual(salesMatch_("【慶應義塾大学 経済学部 英語 ２０２４】x", rows).y, 2024);
+// つながらない物
+assert.strictEqual(salesMatch_("【明治大学 経営学部 英語 2019】x", rows), null);   // 年度がない
+assert.strictEqual(salesMatch_("英単語のまとめ", rows), null);                     // 【】がない
+assert.strictEqual(salesMatch_("【受験の王様】勉強法", rows), null);
+assert.strictEqual(salesMatch_(TITLE, []), null);
+
+// --- 1行の中身 ---
+const r1 = plain(salesRowFor_(body(), rows));
+assert.strictEqual(r1.kind, SALES.SERIES);
+assert.strictEqual(r1.u, "明治大学");
+const r2 = plain(salesRowFor_(body({ title: "【受験の王様】勉強の進め方" }), rows));
+assert.strictEqual(r2.kind, SALES.OUTSIDE);
+assert.strictEqual(r2.u, "");
+assert.strictEqual(salesRowFor_("形が違う", rows), null);
+
+// --- Gmail API の payload から本文 ---
+const b64 = (s) => Buffer.from(s, "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_");
+const dec = (d) => Buffer.from(String(d).replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+const payload = { mimeType: "multipart/alternative", parts: [
+  { mimeType: "text/html", body: { data: b64(html) } },
+  { mimeType: "text/plain; charset=UTF-8", body: { data: b64(body()) } },
+] };
+assert.strictEqual(salesPayloadText_(payload, dec), body());
+const onlyHtml = { mimeType: "multipart/mixed", parts: [{ mimeType: "multipart/alternative", parts: [{ mimeType: "text/html", body: { data: b64(html) } }] }] };
+assert.strictEqual(salesParse_(salesPayloadText_(onlyHtml, dec)).orderId, ID);
+assert.strictEqual(salesPayloadText_({ mimeType: "text/plain", body: {} }, dec), "");
+
+// 検索は差出人のドメインと本文で絞り、件名に頼らない
+assert.ok(/from:\(note\.jp OR note\.com\)/.test(SALES.QUERY));
+assert.ok(SALES.QUERY.includes("を購入しました") && SALES.QUERY.includes("注文ID"));
+assert.ok(!/subject:/i.test(SALES.QUERY));
+// 見出しに買った人の名前の列はない
+assert.ok(!SALES.HEAD.some((h) => /名前|氏名|購入者/.test(h)));
+
+console.log("sales.test.js: すべて合格");

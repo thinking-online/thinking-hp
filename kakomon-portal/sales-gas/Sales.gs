@@ -1,0 +1,361 @@
+/**
+ * 徹底解説シリーズの売上を、note の購入通知メールから【過去問ポータル】DB の「売上」タブに1購入1行で足す。
+ * 設計と入れ方は kakomon-portal/開発ガイド.md §20。
+ *
+ * どこで動かすか（大事）
+ *   メールを読めるのは、この GAS を動かしている Google アカウントの Gmail だけ。購入通知は「受験の王様」用の Gmail に届くので、
+ *   このファイルは過去問ポータルの GAS（kakomon-portal/gas/・塾用アカウント・生徒のポータルの Webアプリ）には入れず、
+ *   受験の王様のアカウントで作る小さな別の GAS（スタンドアロン）に貼る。理由：
+ *   - ポータルの GAS に Gmail の権限を足すと、main に入って自動デプロイされた時点で、塾用アカウントが承認し直すまで
+ *     生徒のポータル（Webアプリ）と1時間ごとのトリガーが止まるおそれがある。
+ *   - 塾用アカウントで動かしても、受験の王様の Gmail は読めない。
+ *   書き込み先のシートは、スクリプト プロパティ SALES_SHEET_ID（DB のシートID）で決める（IDは公開リポジトリに書かない）。
+ *   SALES_SHEET_ID が空で、シートに紐づいた GAS として動いている時は、そのシートに書く。
+ *
+ * 動かす関数
+ *   salesSetup()        最初に1回、エディタで実行（承認ボタンが出る）。「売上」タブを確かめ、1時間ごとのトリガーを入れ、過去分の取り込みを始める。
+ *   salesImportRecent() 1時間ごと（トリガー）。ここ3日のメールを見て、まだない注文IDだけ足す。
+ *   salesBackfill()     過去の全部のメール。1回4分半まで動いて、続きは1分後に自分で再開する（6分の制限のため）。もう一度最初からやり直す時は salesBackfillRestart()。
+ *
+ * 決まり
+ *   - 買った人の名前は読まない・書かない（個人情報。売上の記録に要らない）。メール本文もログに出さない。
+ *   - 同じ注文IDは二重に足さない（「売上」タブの注文ID列で確かめる）。
+ *   - 題の頭の【大学 学部 科目 年度】で「徹底解説」タブの A〜D列（大学・学部・日程・年度・科目）につなぐ。合わない題は区分「シリーズ外」。
+ *   - 「売上」タブの値は GAS が足すだけ。まとめは「売上まとめ」タブの数式が計算する（金額を手で書く所を作らない）。
+ *
+ * シートにも Gmail にも触らない部分（salesParse_ ほか）は node kakomon-portal/tests/sales.test.js で確かめる。
+ */
+
+var SALES = {
+  SHEET: '売上',
+  KAISETSU_SHEET: '徹底解説',
+  HEAD: ['注文日時', '記事の題', '区分', '大学', '学部・日程', '科目', '年度', '金額（円）', '注文ID', '取り込んだ日時'],
+  SERIES: '徹底解説',
+  OUTSIDE: 'シリーズ外',
+  // 差出人は note のドメイン、本文に「を購入しました」「注文ID」。件名には頼らない。スクリプト プロパティ SALES_QUERY で上書きできる
+  QUERY: 'from:(note.jp OR note.com) "を購入しました" "注文ID"',
+  FROM_RE: /note\.(jp|com)/i,
+  RECENT: 'newer_than:3d',
+  BUDGET_MS: 270000,   // 4分半（6分の制限の前に止めて、続きは次に回す）
+  PAGE: 100
+};
+
+/* ====================================================================
+ * シートにも Gmail にも触らない部分（node で試せる）
+ * ==================================================================== */
+
+/** HTML の本文を、行の形を残した文字に直す */
+function salesHtmlToText_(html) {
+  return String(html || '')
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|div|tr|li|h[1-6]|table|td)>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&#(\d+);/g, function (m, n) { return String.fromCharCode(Number(n)); });
+}
+
+/** 行ごとに分け、前後の空白と空の行を落とす */
+function salesLines_(text) {
+  return String(text || '').replace(/\r\n?/g, '\n').split('\n')
+    .map(function (s) { return s.replace(/[ 　]/g, ' ').trim(); })
+    .filter(function (s) { return s !== ''; });
+}
+
+/** 見出し（「注文ID」など）の次の行。見出しと同じ行に「注文ID：…」と書かれていてもよい */
+function salesAfter_(lines, label) {
+  for (var i = 0; i < lines.length; i++) {
+    var s = lines[i];
+    if (s === label || s === label + '：' || s === label + ':') return lines[i + 1] || '';
+    if (s.indexOf(label) === 0) {
+      var rest = s.slice(label.length).replace(/^[\s:：]+/, '');
+      if (rest) return rest;
+    }
+  }
+  return '';
+}
+
+/**
+ * 購入通知メールの本文（文字）から {title, orderId, at, y, m, d, hh, mm, amount} を取り出す。形が違う時は null。
+ * 買った人の名前は返さない。
+ */
+function salesParse_(body) {
+  var text = String(body || '');
+  if (/<\/?(html|body|br|p|div|table|tr|td|a|span)\b/i.test(text)) text = salesHtmlToText_(text);
+  var lines = salesLines_(text);
+  if (!lines.length) return null;
+
+  // 題：本文の頭「◯◯さんが「題」を購入しました！」。題の中に 」 があってもよいように、行の最後の「」を購入しました」まで取る
+  var title = '';
+  for (var i = 0; i < lines.length && !title; i++) {
+    var m = lines[i].match(/さんが「(.+)」を購入しました/);
+    if (m) title = m[1];
+  }
+  // 頭の行がない時は「購入された記事」の次の行（リンクの URL が付いていたら外す）
+  if (!title) title = salesAfter_(lines, '購入された記事').replace(/\s*[<(（]?https?:\/\/\S+[>)）]?\s*$/, '');
+  title = title.replace(/\s+/g, ' ').trim();
+
+  var idLine = salesAfter_(lines, '注文ID');
+  var id = (idLine.match(/\b([0-9a-f]{32})\b/i) || [])[1] || '';
+
+  var dt = salesAfter_(lines, '注文日時').match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*(\d{1,2})\s*時\s*(\d{1,2})\s*分/);
+
+  var amLine = salesAfter_(lines, '金額');
+  var am = amLine.match(/([\d,，]+)\s*円/) || amLine.match(/[¥￥]\s*([\d,，]+)/);
+
+  if (!title || !id || !dt || !am) return null;
+  var amount = Number(am[1].replace(/[,，]/g, ''));
+  if (!isFinite(amount)) return null;
+  var y = Number(dt[1]), mo = Number(dt[2]), d = Number(dt[3]), hh = Number(dt[4]), mm = Number(dt[5]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mm > 59) return null;
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  return {
+    title: title.slice(0, 300),
+    orderId: id.toLowerCase(),
+    at: y + '-' + p2(mo) + '-' + p2(d) + ' ' + p2(hh) + ':' + p2(mm),
+    y: y, m: mo, d: d, hh: hh, mm: mm,
+    amount: amount
+  };
+}
+
+/** 比べるための形：全角英数を半角に、空白を消す */
+function salesNorm_(s) {
+  return String(s == null ? '' : s)
+    .replace(/[！-～]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[\s　]+/g, '');
+}
+
+/**
+ * 題の頭の【…】を「徹底解説」タブの行（[大学, 学部・日程, 年度, 科目, ...]）につなぐ。
+ * 大学・学部・年度が【…】の中にある行のうち、学部の名前がいちばん長い物（「経済学部」より「政治経済学部」）を選ぶ。
+ * 科目が違う行が残る時は、科目も【…】にある行に絞る。1行に決まらなければ null（＝シリーズ外）。
+ * 返す物：{u, f, y, k}（シートに書いてある形のまま）
+ */
+function salesMatch_(title, rows) {
+  var br = String(title || '').match(/【([^】]+)】/);
+  if (!br) return null;
+  var key = salesNorm_(br[1]);
+  var ym = key.match(/(\d{4})/g);
+  if (!ym) return null;
+  var cands = [];
+  (rows || []).forEach(function (r) {
+    var u = salesNorm_(r[0]), f = salesNorm_(r[1]), y = salesNorm_(r[2]).replace(/[^0-9]/g, '').slice(0, 4);
+    if (!u || !f || y.length !== 4) return;
+    if (ym.indexOf(y) < 0) return;
+    if (key.indexOf(u) < 0 || key.replace(u, '').indexOf(f) < 0) return;
+    cands.push(r);
+  });
+  if (!cands.length) return null;
+  var longest = Math.max.apply(null, cands.map(function (r) { return salesNorm_(r[1]).length; }));
+  cands = cands.filter(function (r) { return salesNorm_(r[1]).length === longest; });
+  if (cands.length > 1) {
+    var byK = cands.filter(function (r) { var k = salesNorm_(r[3]); return k && key.indexOf(k) >= 0; });
+    if (byK.length) cands = byK;
+  }
+  // 同じ本が2行ある（重ねて書いた）だけなら1つとみなす
+  var seen = {};
+  cands = cands.filter(function (r) { var id = [r[0], r[1], r[2], r[3]].map(salesNorm_).join('|'); if (seen[id]) return false; seen[id] = 1; return true; });
+  if (cands.length !== 1) return null;
+  var r = cands[0];
+  return { u: String(r[0]).trim(), f: String(r[1]).trim(), y: Number(salesNorm_(r[2]).replace(/[^0-9]/g, '').slice(0, 4)), k: String(r[3] == null ? '' : r[3]).trim() };
+}
+
+/**
+ * Gmail API のメッセージ（payload）から本文の文字を取り出す。text/plain を優先し、なければ text/html を文字に直す。
+ * decode は body.data（base64url の文字、または Apps Script が返すバイトの配列）を文字にする関数。
+ */
+function salesPayloadText_(payload, decode) {
+  var plain = [], html = [];
+  var walk = function (p) {
+    if (!p) return;
+    var type = String(p.mimeType || '').toLowerCase();
+    if (p.body && p.body.data != null && p.body.data !== '') {
+      if (type.indexOf('text/plain') === 0) plain.push(decode(p.body.data));
+      else if (type.indexOf('text/html') === 0) html.push(decode(p.body.data));
+    }
+    (p.parts || []).forEach(walk);
+  };
+  walk(payload);
+  if (plain.length) return plain.join('\n');
+  return html.length ? salesHtmlToText_(html.join('\n')) : '';
+}
+
+/** 1通のメールを「売上」タブの1行の中身にする（シートには書かない）。合わない時は null */
+function salesRowFor_(text, kaisetsuRows) {
+  var p = salesParse_(text);
+  if (!p) return null;
+  var hit = salesMatch_(p.title, kaisetsuRows);
+  return {
+    p: p,
+    kind: hit ? SALES.SERIES : SALES.OUTSIDE,
+    u: hit ? hit.u : '', f: hit ? hit.f : '', k: hit ? hit.k : '', y: hit ? hit.y : ''
+  };
+}
+
+/* ====================================================================
+ * ここから下はシート・Gmail・トリガーを使う（Apps Script の中だけで動く）
+ * ==================================================================== */
+
+/** 最初に1回、エディタで実行する */
+function salesSetup() {
+  var ss = salesBook_();
+  salesSheet_(ss);
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'salesImportRecent'; });
+  if (!has) ScriptApp.newTrigger('salesImportRecent').timeBased().everyHours(1).create();
+  console.log('「' + SALES.SHEET + '」タブと1時間ごとの取り込みを用意しました。続けて過去のメールを取り込みます');
+  salesBackfillRestart();
+}
+
+/** 1時間ごと：ここ数日のメールから、まだない注文だけ足す */
+function salesImportRecent() {
+  salesRun_(function (ctx) {
+    var q = salesQuery_() + ' ' + SALES.RECENT, token = null, added = 0;
+    do {
+      var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.PAGE, pageToken: token || undefined });
+      added += salesTake_(ctx, (res && res.messages) || []);
+      token = res && res.nextPageToken;
+    } while (token && Date.now() - ctx.start < SALES.BUDGET_MS);
+    return added;
+  });
+}
+
+/** 過去分を最初から取り込み直す（同じ注文IDは足さないので、何度やっても二重にならない） */
+function salesBackfillRestart() {
+  PropertiesService.getScriptProperties().deleteProperty('SALES_BACKFILL_TOKEN');
+  PropertiesService.getScriptProperties().setProperty('SALES_BACKFILL_STATE', 'running');
+  salesBackfill();
+}
+
+/** 過去分の取り込み。時間が足りなければ、どこまで見たかを覚えて1分後に続きから */
+function salesBackfill() {
+  var props = PropertiesService.getScriptProperties();
+  salesClearContinue_();
+  if (props.getProperty('SALES_BACKFILL_STATE') !== 'running') props.setProperty('SALES_BACKFILL_STATE', 'running');
+  var more = false;
+  var ran = salesRun_(function (ctx) {
+    var q = salesQuery_(), token = props.getProperty('SALES_BACKFILL_TOKEN') || null, added = 0, pages = 0;
+    while (true) {
+      var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.PAGE, pageToken: token || undefined });
+      added += salesTake_(ctx, (res && res.messages) || []);
+      pages++;
+      token = res && res.nextPageToken;
+      if (!token) { props.deleteProperty('SALES_BACKFILL_TOKEN'); props.setProperty('SALES_BACKFILL_STATE', 'done'); break; }
+      props.setProperty('SALES_BACKFILL_TOKEN', token);
+      if (Date.now() - ctx.start > SALES.BUDGET_MS) { more = true; break; }
+    }
+    console.log('過去分：' + pages + 'ページ見て ' + added + ' 件足しました' + (more ? '（続きは1分後）' : '（全部終わりました）'));
+    return added;
+  });
+  if (!ran) more = true;   // 1時間ごとの取り込みと重なった時も、1分後にやり直す
+  if (more) ScriptApp.newTrigger('salesBackfill').timeBased().after(60 * 1000).create();
+}
+
+function salesClearContinue_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'salesBackfill') ScriptApp.deleteTrigger(t);
+  });
+}
+
+/** 同時に2つ動かないようにして、シートの準備・書き込み・並べ替えをまとめて行う */
+function salesRun_(fn) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) { console.log('ほかの取り込みが動いているので、今回は休みます'); return false; }
+  try {
+    var ss = salesBook_();
+    var sh = salesSheet_(ss);
+    var ks = ss.getSheetByName(SALES.KAISETSU_SHEET);
+    var krows = ks && ks.getLastRow() > 1 ? ks.getRange(2, 1, ks.getLastRow() - 1, 4).getDisplayValues() : [];
+    var last = sh.getLastRow();
+    var ids = {};
+    if (last > 1) sh.getRange(2, 9, last - 1, 1).getDisplayValues().forEach(function (r) { if (r[0]) ids[String(r[0]).toLowerCase()] = 1; });
+    var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, out: [] };
+    fn(ctx);
+    salesFlush_(ctx);
+    salesRematch_(sh, krows);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** メールの一覧（id だけ）から、まだない注文を ctx.out にためる。足した数を返す */
+function salesTake_(ctx, msgs) {
+  var n = 0;
+  for (var i = 0; i < msgs.length; i++) {
+    var msg;
+    try { msg = Gmail.Users.Messages.get('me', msgs[i].id, { format: 'full' }); } catch (e) { console.error('メールを開けませんでした'); continue; }
+    var from = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'from'; }).map(function (h) { return h.value; })[0] || '';
+    if (!SALES.FROM_RE.test(from)) continue;   // note 以外から来た物は読まない
+    var row = salesRowFor_(salesPayloadText_(msg.payload, salesDecode_), ctx.krows);
+    if (!row || ctx.ids[row.p.orderId]) continue;
+    ctx.ids[row.p.orderId] = 1;
+    var p = row.p;
+    ctx.out.push([new Date(p.y, p.m - 1, p.d, p.hh, p.mm), p.title, row.kind, row.u, row.f, row.k, row.y, p.amount, p.orderId, new Date()]);
+    n++;
+    if (ctx.out.length >= 50) salesFlush_(ctx);   // 途中で止まっても、足した分は残す
+  }
+  return n;
+}
+
+/** ためた行を書いて、注文日時の新しい順に並べる */
+function salesFlush_(ctx) {
+  if (!ctx.out.length) return;
+  var sh = ctx.sh, start = sh.getLastRow() + 1, n = ctx.out.length, w = SALES.HEAD.length;
+  sh.getRange(start, 9, n, 1).setNumberFormat('@');   // 注文IDは文字のまま（数字だけの ID が数に化けないように）
+  sh.getRange(start, 1, n, w).setValues(ctx.out);
+  ctx.out = [];
+  var last = sh.getLastRow();
+  if (last > 2) sh.getRange(2, 1, last - 1, w).sort({ column: 1, ascending: false });
+}
+
+/** 「シリーズ外」の行を、徹底解説タブにあとから行が足された時のために、もう一度つなぎ直す */
+function salesRematch_(sh, krows) {
+  var last = sh.getLastRow();
+  if (last < 2) return;
+  var rg = sh.getRange(2, 2, last - 1, 6), v = rg.getValues(), changed = false;
+  for (var i = 0; i < v.length; i++) {
+    if (v[i][1] !== SALES.OUTSIDE) continue;
+    var hit = salesMatch_(v[i][0], krows);
+    if (!hit) continue;
+    v[i] = [v[i][0], SALES.SERIES, hit.u, hit.f, hit.k, hit.y];
+    changed = true;
+  }
+  if (changed) rg.setValues(v);
+}
+
+function salesDecode_(data) {
+  var bytes = typeof data === 'string' ? Utilities.base64DecodeWebSafe(data) : data;
+  return Utilities.newBlob(bytes).getDataAsString('UTF-8');
+}
+
+function salesQuery_() {
+  return PropertiesService.getScriptProperties().getProperty('SALES_QUERY') || SALES.QUERY;
+}
+
+function salesBook_() {
+  var id = PropertiesService.getScriptProperties().getProperty('SALES_SHEET_ID');
+  if (id) return SpreadsheetApp.openById(String(id).trim());
+  var ss = SpreadsheetApp.getActive();
+  if (!ss) throw new Error('スクリプト プロパティ SALES_SHEET_ID に【過去問ポータル】DB のシートIDを入れてください（プロジェクトの設定 → スクリプト プロパティ）');
+  return ss;
+}
+
+/** 「売上」タブがなければ作る（見出し・固定・列の形）。あれば何もしない */
+function salesSheet_(ss) {
+  var sh = ss.getSheetByName(SALES.SHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(SALES.SHEET);
+  sh.getRange(1, 1, 1, SALES.HEAD.length).setValues([SALES.HEAD])
+    .setFontWeight('bold').setFontColor('#ffffff').setBackground('#2b3a54')
+    .setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setFrozenRows(1);
+  sh.getRange('A2:A').setNumberFormat('yyyy/mm/dd hh:mm');
+  sh.getRange('H2:H').setNumberFormat('#,##0');
+  sh.getRange('I2:I').setNumberFormat('@');
+  sh.getRange('J2:J').setNumberFormat('yyyy/mm/dd hh:mm');
+  return sh;
+}
+
+// node のテストから読めるように（Apps Script では module がないので何もしない）
+if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_ };

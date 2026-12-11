@@ -981,15 +981,17 @@ function staff() {
 }
 
 /* ---------- はじめ ---------- */
-function fail(kind) {
+function fail(kind, why) {
   var msg = {
     stopped: ['この講座は今は使えません', 'くわしくは THINKING の公式LINEへお問い合わせください。'],
     net: ['読み込めませんでした', '通信を確かめて、もう一度ひらいてください。']
   }[kind] || ['ログインできませんでした', 'LINE でひらき直してください。'];
-  $('#app').innerHTML = '<div class="gate"><div class="card"><img src="' + IMG.worry + '" alt=""><h2>' + msg[0] + '</h2><p class="lead">' + msg[1] + '</p><button class="btn block" type="button" style="margin-top:16px" onclick="location.reload()">もう一度ひらく</button></div></div>';
+  $('#app').innerHTML = '<div class="gate"><div class="card"><img src="' + IMG.worry + '" alt=""><h2>' + msg[0] + '</h2><p class="lead">' + msg[1] + '</p><button class="btn block" type="button" style="margin-top:16px" onclick="location.reload()">もう一度ひらく</button>' + (why ? '<p class="xs muted" style="margin:12px 0 0;word-break:break-all">原因のメモ：' + esc(String(why).slice(0, 120)) + '</p>' : '') + '</div></div>';
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && st.me && !st.me.full && st.me.status === 'reported') recheck(); });
-login().then(render).catch(function (e) { fail(e && e.message === 'stopped' ? 'stopped' : e && /fetch|network/i.test(e.message) ? 'net' : 'login'); });
+login().then(function () {
+  try { render(); } catch (e) { fail('login', '画面 ' + (e && e.message)); }
+}).catch(function (e) { fail(e && e.message === 'stopped' ? 'stopped' : e && /fetch|network/i.test(e.message) ? 'net' : 'login', (IN_PORTAL ? 'portal ' : 'line ') + (e && e.message)); });
 })();
 </script>
 </body>

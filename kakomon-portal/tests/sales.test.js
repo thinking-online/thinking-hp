@@ -8,7 +8,7 @@ const vm = require("vm");
 
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../sales-gas/Sales.gs"), "utf8"), ctx);
-const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, SALES } = ctx;
+const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, salesUnseen_, SALES } = ctx;
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 const TITLE = "【明治大学 経営学部 英語 2023】過去問 全50問の解答・解説と傾向【受験の王様・THINKING】";
@@ -133,5 +133,13 @@ assert.strictEqual(salesRoomNeed_(210, 160, 50, 100), 0);
 assert.strictEqual(salesRoomNeed_(210, 161, 50, 100), 100);
 assert.strictEqual(salesRoomNeed_(210, 210, 50, 100), 100);
 assert.strictEqual(salesRoomNeed_(210, 400, 50, 100), 240);
+
+// まだ見ていないメールだけ開く（5分ごとの取り込みで、同じメールを毎回開かない）
+assert.deepStrictEqual(plain(salesUnseen_([{ id: "a" }, { id: "b" }, { id: "c" }], ["a", "c"])), [{ id: "b" }]);
+assert.deepStrictEqual(plain(salesUnseen_([{ id: "a" }], [])), [{ id: "a" }]);
+assert.deepStrictEqual(plain(salesUnseen_([], ["a"])), []);
+assert.deepStrictEqual(plain(salesUnseen_(null, null)), []);
+assert.strictEqual(SALES.EVERY_MIN, 5);   // Apps Script の分ごとのトリガーは 1・5・10・15・30 だけ
+assert.ok([1, 5, 10, 15, 30].indexOf(SALES.EVERY_MIN) >= 0);
 
 console.log("sales.test.js: すべて合格");

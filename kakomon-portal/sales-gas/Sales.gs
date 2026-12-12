@@ -13,8 +13,10 @@
  *   SALES_SHEET_ID が空で、シートに紐づいた GAS として動いている時は、そのシートに書く。
  *
  * 動かす関数
- *   salesSetup()        最初に1回、エディタで実行（承認ボタンが出る）。「売上」タブを確かめ、1時間ごとのトリガーを入れ、過去分の取り込みを始める。
- *   salesImportRecent() 1時間ごと（トリガー）。ここ3日のメールを見て、まだない注文IDだけ足す。
+ *   salesSetup()        最初に1回、エディタで実行（承認ボタンが出る）。「売上」タブを確かめ、5分ごとのトリガーを入れ、過去分の取り込みを始める。
+ *   salesImportRecent() 5分ごと（トリガー）。ここ3日のメールを見て、まだ見ていないメールがあれば開き、まだない注文IDだけ足す。
+ *                       新しいメールがない回は、シートを開かずにすぐ終わる（1日に使える実行時間を食わないため）。
+ *                       前の版で入れた「1時間ごと」のトリガーは、新しいコードが最初に動いた時に自分で5分ごとに入れ替える（TRIGGER_VER）。
  *   salesBackfill()     過去の全部のメール。1回4分半まで動いて、続きは1分後に自分で再開する（6分の制限のため）。もう一度最初からやり直す時は salesBackfillRestart()。
  *
  * 決まり
@@ -23,7 +25,7 @@
  *   - 題の頭の【大学 学部 科目 年度】で「徹底解説」タブの A〜D列（大学・学部・日程・年度・科目）につなぐ。合わない題は区分「シリーズ外」。
  *   - 「売上」タブの値は GAS が足すだけ。まとめは「売上まとめ」タブの数式が計算する（金額を手で書く所を作らない）。
  *
- *   - 「売上」「売上まとめ」タブの下の空きが少なくなったら、1時間ごとに行を足す（「まだ売れていない本」の一覧が本の数だけ伸びるため）。
+ *   - 「売上」「売上まとめ」タブの下の空きが少なくなったら、1時間に1回ほど見て行を足す（「まだ売れていない本」の一覧が本の数だけ伸びるため）。
  *
  * シートにも Gmail にも触らない部分（salesParse_ ほか）は node kakomon-portal/tests/sales.test.js で確かめる。
  */
@@ -43,6 +45,9 @@ var SALES = {
   QUERY: 'from:(note.jp OR note.com) "を購入しました" "注文ID"',
   FROM_RE: /note\.(jp|com)/i,
   RECENT: 'newer_than:3d',
+  EVERY_MIN: 5,          // 取り込みの間隔（分）。メールが来てから、遅くともこの分数でシートに入る
+  TRIGGER_VER: '5min',   // トリガーの入れ方を変えたら上げる（古いトリガーを消して入れ直す印）
+  MAINT_MS: 3600000,     // 新しいメールがなくても、1時間に1回はつなぎ直し・行の空きの確かめをする
   BUDGET_MS: 270000,   // 4分半（6分の制限の前に止めて、続きは次に回す）
   PAGE: 100
 };
@@ -216,22 +221,56 @@ function salesSetup() {
   var ss = salesBook_();
   salesSheet_(ss);
   var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'salesImportRecent'; });
-  if (!has) ScriptApp.newTrigger('salesImportRecent').timeBased().everyHours(1).create();
-  console.log('「' + SALES.SHEET + '」タブと1時間ごとの取り込みを用意しました。続けて過去のメールを取り込みます');
+  if (!has) salesResetTrigger_();
+  console.log('「' + SALES.SHEET + '」タブと' + SALES.EVERY_MIN + '分ごとの取り込みを用意しました。続けて過去のメールを取り込みます');
   salesBackfillRestart();
 }
 
-/** 1時間ごと：ここ数日のメールから、まだない注文だけ足す */
+/** 5分ごと：ここ数日のメールのうち、まだ見ていない物だけ開いて、まだない注文だけ足す */
 function salesImportRecent() {
-  salesRun_(function (ctx) {
-    var q = salesQuery_() + ' ' + SALES.RECENT, token = null, added = 0;
-    do {
-      var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.PAGE, pageToken: token || undefined });
-      added += salesTake_(ctx, (res && res.messages) || []);
-      token = res && res.nextPageToken;
-    } while (token && Date.now() - ctx.start < SALES.BUDGET_MS);
-    return added;
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('SALES_TRIGGER_VER') !== SALES.TRIGGER_VER) salesResetTrigger_();
+  // まずメールの一覧（id だけ）を取る。シートはまだ開かない
+  var q = salesQuery_() + ' ' + SALES.RECENT, token = null, all = [], start = Date.now();
+  do {
+    var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.PAGE, pageToken: token || undefined });
+    all = all.concat((res && res.messages) || []);
+    token = res && res.nextPageToken;
+  } while (token && Date.now() - start < SALES.BUDGET_MS);
+  var fresh = salesUnseen_(all, salesSeenGet_());
+  var maintDue = Date.now() - Number(props.getProperty('SALES_MAINT_AT') || 0) > SALES.MAINT_MS;
+  if (!fresh.length && !maintDue) return;   // 新しいメールなし：何もせず終わる
+  var ok = salesRun_(function (ctx) { return salesTake_(ctx, fresh); });
+  if (!ok) return;   // ほかの取り込みと重なった：見た印を付けず、次の回にやり直す
+  // 書き終わってから「見た」にする（途中で止まった時は、次の回にもう一度開く）。3日より古いメールは一覧から外れるので、印も増え続けない
+  salesSeenSet_(all.map(function (m) { return m.id; }));
+  props.setProperty('SALES_MAINT_AT', String(Date.now()));
+}
+
+/** まだ見ていないメールだけ残す（node で試せる） */
+function salesUnseen_(msgs, seenIds) {
+  var seen = {};
+  (seenIds || []).forEach(function (id) { seen[id] = 1; });
+  return (msgs || []).filter(function (m) { return m && m.id && !seen[m.id]; });
+}
+
+function salesSeenGet_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('SALES_SEEN') || '[]'); } catch (e) { return []; }
+}
+
+function salesSeenSet_(ids) {
+  // スクリプト プロパティ1つは約9KBまで。メールIDは16文字ほどなので、新しい方から400件まで持つ
+  PropertiesService.getScriptProperties().setProperty('SALES_SEEN', JSON.stringify(ids.slice(0, 400)));
+}
+
+/** 取り込みのトリガーを入れ直す（古い「1時間ごと」を消して、EVERY_MIN 分ごとを1つだけ入れる） */
+function salesResetTrigger_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'salesImportRecent') ScriptApp.deleteTrigger(t);
   });
+  ScriptApp.newTrigger('salesImportRecent').timeBased().everyMinutes(SALES.EVERY_MIN).create();
+  PropertiesService.getScriptProperties().setProperty('SALES_TRIGGER_VER', SALES.TRIGGER_VER);
+  console.log('取り込みのトリガーを ' + SALES.EVERY_MIN + ' 分ごとに入れ直しました');
 }
 
 /** 過去分を最初から取り込み直す（同じ注文IDは足さないので、何度やっても二重にならない） */
@@ -261,7 +300,7 @@ function salesBackfill() {
     console.log('過去分：' + pages + 'ページ見て ' + added + ' 件足しました' + (more ? '（続きは1分後）' : '（全部終わりました）'));
     return added;
   });
-  if (!ran) more = true;   // 1時間ごとの取り込みと重なった時も、1分後にやり直す
+  if (!ran) more = true;   // 5分ごとの取り込みと重なった時も、1分後にやり直す
   if (more) ScriptApp.newTrigger('salesBackfill').timeBased().after(60 * 1000).create();
 }
 
@@ -383,4 +422,4 @@ function salesSheet_(ss) {
 }
 
 // node のテストから読めるように（Apps Script では module がないので何もしない）
-if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_ };
+if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };

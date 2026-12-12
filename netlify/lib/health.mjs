@@ -64,17 +64,29 @@ export async function check() {
     if (stuck.length) problems.push('裏で考える AI（写真の解説など）が ' + stuck.length + '件、30分以上止まっています');
   });
 
-  // 4. Zoom の知らせ：きのう自習室が使われたのに、知らせからの記録が0件
+  // 4. Zoom の知らせ
+  //    会議の記録（room_meetings）は Zoom からの知らせでしか作られない。終わった会議は、
+  //    あとでレポートが届くと「知らせの入退室」が「レポートの入退室」に置きかわる（知らせ0件は正常）。
+  //    なので、見るのは ①終わったのにレポートで確定しない会議 ②始まったのに終わりの知らせが来ない会議
+  //    ③自習室の会議があるのに、3日間 会議の知らせが1件もない
   await safe('Zoom の知らせ', async () => {
+    const iso = ms => encodeURIComponent(new Date(Date.now() - ms).toISOString());
     const from = jday(-1) + 'T00:00:00+09:00', to = jday() + 'T00:00:00+09:00';
-    const q = s => db('room_sessions?select=id&source=eq.' + s + '&joined_at=gte.' + encodeURIComponent(from) + '&joined_at=lt.' + encodeURIComponent(to) + '&limit=200');
-    const [hook, rep, cfg, rooms] = await Promise.all([q('webhook'), q('report'),
-      db('settings?select=value&key=eq.zoom'), db('zoom_rooms?select=meeting_id,problems&active=eq.true')]);
+    const [cfg, rooms, unfin, open, recent, yday, rep] = await Promise.all([
+      db('settings?select=value&key=eq.zoom'),
+      db('zoom_rooms?select=meeting_id,problems&active=eq.true'),
+      db('room_meetings?select=meeting_uuid&finalized_at=is.null&ended_at=lt.' + iso(6 * H) + '&ended_at=gte.' + iso(72 * H)),
+      db('room_meetings?select=meeting_uuid&ended_at=is.null&started_at=lt.' + iso(24 * H) + '&started_at=gte.' + iso(72 * H)),
+      db('room_meetings?select=meeting_uuid&or=(started_at.gte.' + iso(72 * H) + ',ended_at.gte.' + iso(72 * H) + ')&limit=1'),
+      db('room_meetings?select=meeting_uuid&started_at=gte.' + encodeURIComponent(from) + '&started_at=lt.' + encodeURIComponent(to) + '&limit=200'),
+      db('room_sessions?select=id&source=eq.report&joined_at=gte.' + encodeURIComponent(from) + '&joined_at=lt.' + encodeURIComponent(to) + '&limit=500')]);
     const on = cfg[0] && cfg[0].value && cfg[0].value.enabled;
-    if (on && rep.length && !hook.length) problems.push('きのう自習室は使われたのに、Zoom からの入退室の知らせが1件も届いていません');
+    if (on && unfin.length) problems.push('終わった自習室の会議 ' + unfin.length + '件が、6時間たっても Zoom のレポートで確定していません');
+    if (on && open.length) problems.push('始まった自習室の会議 ' + open.length + '件に、1日たっても Zoom から「終わり」の知らせが来ていません');
+    if (on && rooms.length && !recent.length) problems.push('自習室の Zoom 会議があるのに、3日間 Zoom からの知らせが1件もありません（使われていないだけかもしれません）');
     const bad = rooms.filter(r => r.problems && r.problems.length);
     if (on && bad.length) problems.push('自習室の Zoom 会議の設定に問題があります（' + bad.length + '件。管理画面の自習室で確かめてください）');
-    facts.push('自習室（きのう）：知らせ ' + hook.length + '件・レポート ' + rep.length + '件');
+    facts.push('自習室（きのう）：会議 ' + yday.length + '回・入退室の記録 ' + rep.length + '件');
   });
 
   // 5. サーバーの場所：データベース（東京）までの往復が遅い＝サーバーがアメリカに戻っている

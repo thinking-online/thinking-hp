@@ -634,7 +634,11 @@ def points_official(b) -> bool:
     if not m:
         return False
     seg = re.split(r"　【", m.group(1))[0]
-    return bool(re.search(r"\d+\s*点", seg)) and not re.search(r"非公表|自己採点|記載なし|記載がない|ダミー", seg)
+    if re.search(r"非公表|自己採点|記載なし|記載がない|ダミー", seg):
+        return False
+    # 合計の点だけ（例：「200点（2022年度 一般選抜要項による）」）は、大問・設問ごとの配点の公表ではない。
+    # 大問ごとの点（「大問」の語がある、または点が2つ以上並ぶ）がある時だけ「配点」にする。
+    return bool(re.search(r"大問", seg) and re.search(r"\d+\s*点", seg)) or len(re.findall(r"\d+\s*点", seg)) >= 2
 
 
 def self_points(v, official: bool) -> str:

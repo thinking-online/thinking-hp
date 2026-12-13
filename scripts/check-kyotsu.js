@@ -139,7 +139,7 @@ const LIST = [
     await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]');
     await q.click('#go'); await q.waitForSelector('#payCard');
     const t2 = await q.evaluate(() => document.body.innerText);
-    for (const w of ['LIVE特典①', '受講生との対談動画', 'ご相談ください']) if (!t2.includes(w)) bad.push('セミナー後の入金案内：「' + w + '」が出ていない');
+    for (const w of ['LIVE特典①', '受講生との対談動画', 'ご相談ください', '申込番号を、LINEのトークに送っていただけると助かります']) if (!t2.includes(w)) bad.push('セミナー後の入金案内：「' + w + '」が出ていない');
     if (!t2.includes('お支払いの期限 12月20日')) bad.push('セミナー後の入金案内：期限が早い値段の最後の日になっていない');
     await looks(q, 'セミナー後の入金案内'); await shot(q, '0_セミナー後_入金案内');
     await q.close();

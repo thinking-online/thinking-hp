@@ -269,7 +269,8 @@ async function slack(m, rep) {
   const hook = env('SLACK_SALES_WEBHOOK_URL');
   if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return;
   const c = await cfg();
-  const text = `:moneybag: 共通テスト講座「${rep.method === 'card' ? 'カードで払いました' : '振り込みました'}」の報告\n`
+  // 売上の通知ではない（まだ確定していない）。売上は入金確認・カード決済の完了で kyotsuOpened が知らせる
+  const text = `:hourglass_flowing_sand: 共通テスト講座｜「${rep.method === 'card' ? 'カードで払いました' : '振り込みました'}」の報告（入金の確認待ち・まだ売上ではありません）\n`
     + `申込番号 *${m.app_no}*　${slackEsc(m.name)}（${slackEsc(m.grade)}）\n`
     + (rep.method === 'bank' ? `振込名義：${slackEsc(rep.payer)}　振込日：${rep.day}\n` : '')
     + `金額：${Number(priceNow(c).price).toLocaleString('ja-JP')}円\n`

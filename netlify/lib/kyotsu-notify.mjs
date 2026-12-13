@@ -66,12 +66,13 @@ export async function kyotsuOpened(m, info = {}) {
     return;
   }
   const line = await kyotsuLine(m, `${m.name || ''} さん\n\nお支払いを確認しました。ありがとうございます。\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\n${URL_KYOTSU}\n\n本番まで、いっしょに走りきりましょう。`, 'opened');
-  await slackSales((info.card
-      ? ':credit_card: *共通テスト講座：クレジットカードのお支払いが完了しました*\n'
-      : ':bank: *共通テスト講座：お振込みを確認しました*\n')
-    + `申込番号 *${slackEsc(m.app_no)}*　${slackEsc(m.name)}（${slackEsc(m.grade)}）` + (info.yen ? `　*${yen(info.yen)}円*` : '') + '\n'
-    + (info.card ? '→ 講座は自動で開きました（スタッフの作業はいりません）\n' : '→ 講座を開きました\n')
-    + (line.sent === 'off' ? '→ LINE の自動の知らせは止めてあります。Lステップから「講座が開きました」を送ってください（LINE名：' + slackEsc(m.line_name) + '）'
-      : line.ok ? '→ 本人の LINE に「講座が開きました」を送りました' + (line.sent === 'test' ? '（試し：スタッフにだけ）' : '')
-      : '→ LINE を送れませんでした。Lステップから送ってください（LINE名：' + slackEsc(m.line_name) + '）'));
+  // 売上の通知は「売上が確定した時」だけ（カードの決済完了・スタッフの振込確認）。何件目かも添える
+  let nth = 0;
+  try { nth = (await db('kyotsu_members?select=id&status=eq.paid&via=in.(apply,code)')).length; } catch { /* 数えられなくても送る */ }
+  await slackSales(`:moneybag: *共通テスト講座｜売れました！　${yen(info.yen)}円*\n`
+    + `${slackEsc(m.name)} さん（${slackEsc(m.grade)}）・申込番号 ${slackEsc(m.app_no)}・${info.card ? 'クレジットカード' : '銀行振込'}` + (nth ? `・${nth}件目` : '') + '\n'
+    + (info.card ? '講座は自動で開きました。\n' : '講座を開きました。\n')
+    + (line.sent === 'off' ? 'Lステップから「講座が開きました」のLINEを送ってください（LINE名：' + slackEsc(m.line_name) + '）'
+      : line.ok ? '本人の LINE に「講座が開きました」を送りました' + (line.sent === 'test' ? '（試し：スタッフにだけ）' : '')
+      : 'LINE を送れませんでした。Lステップから送ってください（LINE名：' + slackEsc(m.line_name) + '）'));
 }

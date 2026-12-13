@@ -355,7 +355,10 @@ function fin(){var n=Q.res.length,ok=Q.ok,byTy={};
 function boot(d){
   /* 出す順：型を1つずつ回しながら、型の中は ORDER の形の順 */
   var per={};d.items.forEach(function(x){(per[x.ty]=per[x.ty]||[]).push(x)});
-  Object.keys(per).forEach(function(t){var used={};per[t]=ORDER.map(function(k){var c=per[t].filter(function(x){return x.k===k&&!used[x.id]})[0];if(c)used[c.id]=1;return c}).filter(Boolean).concat(per[t].filter(function(x){return !used[x.id]&&ORDER.indexOf(x.k)<0}))});
+  /* ORDER を何周もくり返して、型の問題を全部ならべる（1周目は前からの7問なので、今までの順と同じ） */
+  Object.keys(per).forEach(function(t){var used={},out=[],got=true;
+    while(got){got=false;ORDER.forEach(function(k){var c=per[t].filter(function(x){return x.k===k&&!used[x.id]})[0];if(c){used[c.id]=1;out.push(c);got=true}})}
+    per[t]=out.concat(per[t].filter(function(x){return !used[x.id]}))});
   var items=[],r=0,more=true;while(more){more=false;d.types.forEach(function(t){var a=per[t.n]||[];if(a[r]){items.push(a[r]);more=true}});r++}
   d.items=items;D=d;D.types.forEach(function(t){TY[t.n]=t});items.forEach(function(x){BY[x.id]=x});
   load();home()}

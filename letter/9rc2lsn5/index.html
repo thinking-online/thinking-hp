@@ -145,6 +145,18 @@
     .ok{margin:0 0 1.4em;padding:14px 12px;border-radius:14px;border:1.5px solid #8bb174;background:#f2f8ec;text-align:center;font-weight:700;line-height:1.6;color:#1e4d24}
     .shot{margin:0 0 1.6em;text-align:center;font-size:14px;font-weight:700;color:var(--ink3)}
     @media (max-width:359px){ .sm .v b{font-size:28px} .yr b{font-size:15px} .yr small{font-size:12px} .badge{font-size:17px} }
+    .cinfo{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#eef6e6;font-size:14px;line-height:1.6}
+    .pace{margin:0 0 14px}
+    .pack{margin:0 0 1.6em;padding:16px;border:2.5px solid #222;border-radius:16px;background:#fdf3cf;box-shadow:4px 4px 0 #222}
+    .pack .ph{margin:0 0 10px;font-weight:800;font-size:19px;text-align:center}
+    .pack ul{list-style:none;margin:0 0 10px;padding:0}
+    .pack li{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 12px;background:#fff;border:1.5px solid #222;border-radius:12px;font-weight:700;line-height:1.5}
+    .pack .tg{display:inline-flex;align-items:center;justify-content:center;min-width:3.6em;min-height:30px;padding:0 8px;border-radius:999px;border:1.5px solid #222;font-size:14px;font-weight:800;white-space:nowrap}
+    .pack .pp{margin:6px 0;display:flex;align-items:baseline;justify-content:center;gap:4px;flex-wrap:wrap}
+    .pack .pp b{font-size:32px;font-weight:800;color:#C8372D;white-space:nowrap}
+    .pack .pp span{font-size:14px;font-weight:700;white-space:nowrap}
+    .pack .ps{margin:0 0 8px;font-size:14px;line-height:1.6;text-align:center}
+    .pack .go{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;min-height:54px;margin-top:10px;border-radius:14px;background:#C8372D;color:#fff;border:2.5px solid #222;font-weight:800;font-size:17px;text-decoration:none;text-align:center}
   </style>
 </head>
 <body>
@@ -167,12 +179,15 @@
     <p class="note" style="margin-top:0">過去問は、本番と同じ時間で解いた点を入れてください。年度は何年分でも（1〜3年分）大丈夫です。</p>
 
     <h2><span class="k">受ける学部を</span><span class="k">入れる</span></h2>
+    <label class="fl pace"><span>過去問を解くペース（1つの学部につき。本番までに解ける年数の計算に使います）</span><select id="pace"><option value="1">週に1年分</option><option value="2">週に2年分</option><option value="3">週に3年分</option></select></label>
     <div id="rows"></div>
     <div class="btns"><button class="btn add" type="button" id="add">＋ 学部を足す</button><button class="btn clr" type="button" id="clr">全部消す</button></div>
 
     <h2><span class="k">診断の</span><span class="k">結果</span></h2>
     <div class="sum" id="sum"></div>
     <div id="verdict"></div>
+    <h2><span class="k">あなたに合う</span><span class="k">講座のセット</span></h2>
+    <div id="pack"></div>
     <p class="shot"><span class="k">入れた内容は、この端末に残ります。</span><span class="k">結果はスクショして残してください。</span></p>
     <p>12月16日（水）の会で、<br />この使い方を実演します。</p>
     <p class="note" style="margin-top:0">明治大学の満点・合格最低点の出典：明治大学 2026年度 学部別入学試験結果。政経・理工・経営・情コミ・総合数理は追加合格、農は補欠合格を含む。ほかの大学は、各大学が公表している入試結果から入れてください。</p>
@@ -183,7 +198,7 @@
 var MEIJI=[["法・法律", 350, 231], ["商（学部別方式）", 350, 245], ["商（英語4技能試験利用方式）", 550, 381], ["政経・政治", 350, 238], ["政経・経済", 350, 243], ["政経・政策", 350, 232], ["文・日本文学", 300, 205], ["文・英米文学", 300, 201], ["文・ドイツ文学", 300, 201], ["文・フランス文学", 300, 205], ["文・演劇学", 300, 201], ["文・文芸メディア", 300, 204], ["文・日本史学", 300, 210], ["文・アジア史", 300, 209], ["文・西洋史学", 300, 214], ["文・考古学", 300, 199], ["文・地理学", 300, 199], ["文・臨床心理学", 300, 208], ["文・現代社会学", 300, 212], ["文・哲学", 300, 213], ["理工・電気電子工学", 360, 235], ["理工・生命理工学", 360, 245], ["理工・機械工学", 360, 248], ["理工・機械情報工学", 360, 244], ["理工・建築", 360, 259], ["理工・応用化学", 360, 242], ["理工・情報科学", 360, 256], ["理工・数学", 360, 240], ["理工・物理", 360, 262], ["農・農学", 450, 309], ["農・農芸化学", 450, 309], ["農・生命科学", 450, 312], ["農・食料環境政策", 450, 331], ["経営（共テ併用3科目）", 350, 261], ["経営（共テ併用英語4技能）", 230, 157], ["情報コミュニケーション", 300, 206], ["国際日本（2科目）", 350, 250], ["国際日本（英語4技能）", 150, 103], ["国際日本（共テ併用3科目）", 450, 336], ["国際日本（共テ併用英語4技能）", 250, 182], ["総合数理・現象数理", 320, 201], ["総合数理・先端メディアサイエンス", 320, 203], ["総合数理・ネットワークデザイン", 320, 188]];
 var KEY='hgs.v1',MAX=8,YN=['1年分目','2年分目','3年分目'];
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.length)return d}catch(e){}return [blank()];}
-function blank(){return {name:'',m:'',full:'',min:'',s:['','','']};}
+function blank(){return {name:'',m:'',full:'',min:'',s:['','',''],ex:''};}
 var D=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -201,12 +216,42 @@ function rowHTML(r,i){return '<div class="row" data-i="'+i+'"><span class="no">�
  '<label class="fl"><span>去年の合格最低点</span><span class="unit"><input inputmode="decimal" data-f="min" value="'+esc(r.min)+'" placeholder="例 245"><i>点</i></span></label></div>'+
  '<span style="display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink3)">自分の過去問の点（本番と同じ時間で）</span>'+
  '<div class="g3">'+[0,1,2].map(function(k){return '<label class="fl"><span>'+YN[k]+'</span><span class="unit"><input inputmode="decimal" data-f="s'+k+'" value="'+esc(r.s[k])+'" placeholder="点"><i>点</i></span></label>'}).join('')+'</div>'+
+ '<label class="fl" style="margin-top:10px"><span>本番の試験日（わかれば。講座の学部は自動で入ることがあります）</span><input type="date" data-f="ex" value="'+esc(r.ex||'')+'"></label>'+
  '<div class="res" data-res="'+i+'"></div></div>';}
 function resHTML(r){var J=judge(r),w=isW(r)?'<p class="wnote">早稲田は得点調整があるので、素点の%では比べられません。<a href="/waseda-score/">得点調整シミュレーター</a>で確かめてください。</p>':'';
- if(!J)return '<p style="margin:0;font-size:14px;line-height:1.6;color:var(--ink3)"><span class="k">満点と合格最低点を入れると、</span><span class="k">判定が出ます</span></p>'+w;
+ if(!J)return info(r)+'<p style="margin:0;font-size:14px;line-height:1.6;color:var(--ink3)"><span class="k">満点と合格最低点を入れると、</span><span class="k">判定が出ます</span></p>'+w;
  var h='<div class="line"><span>合格最低点は満点の</span><b>'+f1(J.mp)+'%</b></div>';
  if(J.ys.length){h+='<div class="yrs">'+J.ys.map(function(y){var d=Math.round((y.p-J.mp)*10)/10;return '<div class="yr"><small>'+YN[y.i]+'の得点率</small><span><b>'+f1(y.p)+'%</b><em class="'+(y.ok?'up':'dn')+'">最低点'+(d>=0?'＋':'−')+f1(Math.abs(d))+'pt</em></span></div>'}).join('')+'</div>';}
+ h+=info(r);
  h+='<div class="badge b-'+J.j+'">'+(J.j==='まだ'?'自分の点を入れると判定が出ます':'判定：'+J.j)+'</div>';return h+w;}
+
+var CJ=null,PK='hgs.pace',PACE=+(localStorage.getItem(PK)||1)||1;
+function courses(){var a=[];if(CJ)CJ.unis.forEach(function(u){u.f.forEach(function(f){f.kw.split('|').forEach(function(k){a.push({u:u,f:f,k:k})})})});a.sort(function(x,y){return y.k.length-x.k.length});return a;}
+function match(r){if(!CJ||!r.name)return null;var nm=String(r.name).replace(/[\s　]/g,'');var hit=null;
+ CJ.unis.some(function(u){var re=new RegExp('^('+u.kw+')(義塾)?(大学)?');if(!re.test(nm))return false;var rest=nm.replace(re,'').replace(/^[・\/／]/,'');
+  var cs=[];u.f.forEach(function(f){f.kw.split('|').forEach(function(k){cs.push({f:f,k:k})})});cs.sort(function(x,y){return y.k.length-x.k.length});
+  cs.some(function(c){if(rest.indexOf(c.k)===0){hit={u:u.u,f:c.f};return true}return false});return true;});return hit;}
+function exDate(r,C){var v=r.ex||(C&&C.f.exam)||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;return {d:new Date(v+'T00:00:00'),own:!!r.ex};}
+function info(r){var C=match(r),h='';
+ if(C){var y=C.f.years;h+='<p class="cinfo"><span class="k">講座で選べる学部：</span><span class="k"><b>'+esc(C.u+' '+C.f.n)+'</b></span><span class="k">（解説 '+y[0]+'〜'+y[y.length-1]+'年度・'+y.length+'年分）</span></p>';}
+ var E=exDate(r,C);if(E){var t=new Date();t.setHours(0,0,0,0);var days=Math.round((E.d-t)/86400000);
+  if(days>0){var wk=Math.floor(days/7),can=wk*PACE;h+='<div class="line"><span>本番まで</span><b>'+days+'日</b></div><div class="line"><span>週'+PACE+'年分なら、解けるのは</span><b>あと'+can+'年分</b></div>';
+   if(!E.own&&C&&C.f.examNote)h+='<p class="ps" style="margin:4px 0 0;font-size:12px">試験日：'+esc(C.f.exam.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$2月$3日'))+'（'+esc(C.f.examNote)+'）。<span class="k">ちがう日に受けるなら、試験日を入れ直してください。</span></p>';
+   if(C&&can<C.f.years.length&&wk>0)h+='<p class="wnote" style="color:#8a5a00;border-color:#e3c46b;background:#fff8e1">講座の'+C.f.years.length+'年分を全部解くには、<span class="k">週に'+Math.ceil(C.f.years.length/wk)+'年分のペース</span>が必要です。</p>';}}
+ return h;}
+function packHTML(){var el=document.getElementById('pack');if(!el)return;if(!CJ){el.innerHTML='';return;}
+ var seen={},M=[];D.forEach(function(r){var C=match(r);if(!C)return;var key=C.u+C.f.n;if(seen[key])return;seen[key]=1;var J=judge(r);M.push({c:C,j:J?J.j:'まだ'});});
+ var P=CJ.price,yen=function(n){return n.toLocaleString('ja-JP')+'円'};
+ if(!M.length){el.innerHTML='<p class="note" style="margin-top:0">講座で選べる学部（早慶・明治・立教）を入れると、ここに<span class="k">あなたに合うセットが出ます。</span></p>';return;}
+ var ord=['挑戦','本命','確保'],pick=[];ord.forEach(function(k){var x=M.filter(function(m){return m.j===k&&pick.indexOf(m)<0})[0];if(x)pick.push(x)});M.forEach(function(m){if(pick.length<3&&pick.indexOf(m)<0)pick.push(m)});
+ var other=D.filter(function(r){return r.name&&!match(r)}).length;var byU={};M.forEach(function(m){byU[m.c.u]=(byU[m.c.u]||0)+1});var bigU=Object.keys(byU).filter(function(u){return byU[u]>=4})[0];
+ var title,price,sub;
+ if(M.length===1){title='1学部';price=P.one;sub='あと2学部足しても、3段セットなら'+yen(P.set3)+'です。';}
+ else{title='併願3段セット';price=P.set3;sub=M.length===2?'あと1学部、好きな学部を選べます。':(M.length>3?'講座で選べる学部が'+M.length+'つあります。3つを選んでください。':'');}
+ var li=pick.map(function(m){return '<li><span class="tg b-'+m.j+'">'+m.j+'</span><span>'+esc(m.c.u+' '+m.c.f.n)+'</span></li>'}).join('');
+ el.innerHTML='<div class="pack"><p class="ph">あなたの'+title+'</p><ul>'+li+'</ul><p class="pp"><b>'+yen(price)+'</b><span>（税込・1回払い）</span></p>'+(sub?'<p class="ps">'+sub+'</p>':'')+
+  (other?'<p class="ps">ほかの大学・学部の講座は、<span class="k">いま作っています。</span></p>':'')+(bigU?'<p class="ps">'+esc(bigU)+'を4学部以上受けるなら、<span class="k">大学まとめ（'+yen(P.uni)+'）の方が得です。</span></p>':'')+
+  '<a class="go" href="/letter/x3pw1shh/"><span>講座の中身と</span><span>値段を見る</span></a><p class="ps" style="margin:10px 0 0"><a href="/letter/kz5bpwm5/">保護者の方へ（1枚にまとめたページ）</a></p></div>';}
 var rowsEl=document.getElementById('rows');
 function render(){rowsEl.innerHTML=D.map(rowHTML).join('');D.forEach(function(r,i){upd(i)});document.getElementById('add').disabled=D.length>=MAX;sum();}
 function upd(i){var el=rowsEl.querySelector('[data-res="'+i+'"]');if(el)el.innerHTML=resHTML(D[i]);}
@@ -215,7 +260,8 @@ function sum(){var c={'挑戦':0,'本命':0,'確保':0},n=0;D.forEach(function(r
  var v=document.getElementById('verdict');
  if(!n)v.innerHTML='<p class="note" style="margin-top:0">学部と点数を入れると、ここに挑戦・本命・確保の数が出ます。</p>';
  else if(!c['確保'])v.innerHTML='<p class="alarm">確保が1つもありません。<br />組み直しのサインです。</p>';
- else v.innerHTML='<p class="ok">確保が'+c['確保']+'学部あります。<br />確保の学部は、型の違う大学がまじっているかも見てください。</p>';}
+ else v.innerHTML='<p class="ok">確保が'+c['確保']+'学部あります。<br />確保の学部は、型の違う大学がまじっているかも見てください。</p>';
+ packHTML();}
 function onIn(e){var t=e.target,f=t.dataset.f;if(!f)return;var i=+t.closest('.row').dataset.i,r=D[i];
  if(f==='m'){r.m=t.value;if(t.value!==''){var m=MEIJI[+t.value];r.name='明治 '+m[0];r.full=String(m[1]);r.min=String(m[2]);var row=t.closest('.row');row.querySelector('[data-f="name"]').value=r.name;row.querySelector('[data-f="full"]').value=r.full;row.querySelector('[data-f="min"]').value=r.min;}}
  else if(f[0]==='s'&&f.length===2)r.s[+f[1]]=t.value;else r[f]=t.value;
@@ -225,6 +271,8 @@ rowsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]')
 document.getElementById('add').addEventListener('click',function(){if(D.length>=MAX)return;D.push(blank());save();render();var l=rowsEl.lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'});});
 document.getElementById('clr').addEventListener('click',function(){if(!confirm('入れた内容を全部消します。よろしいですか？'))return;D=[blank()];save();render();});
 render();
+fetch('/letter/x3pw1shh/courses.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){CJ=j;render();}).catch(function(){});
+document.getElementById('pace').value=String(PACE);document.getElementById('pace').addEventListener('change',function(e){PACE=+e.target.value||1;try{localStorage.setItem(PK,PACE)}catch(_){ }render();});
 })();
 </script>
 </body>

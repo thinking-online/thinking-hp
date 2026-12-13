@@ -631,7 +631,7 @@ function entry(idx,startAt){
       document.getElementById("tm").oninput=function(){var v=Math.round(+this.value);w.t[i]=v>0&&v<=80?v:0};
       document.getElementById("next").onclick=function(){if(errOf(i)||w.s[i].p==null)return;k++;draw()};
       upd();
-      if(w.s[i].p==null)setTimeout(function(){try{document.getElementById("p").focus({preventScroll:true})}catch(e){}},50);
+      if(w.s[i].p==null)setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body&&a.id!=="next"&&a.id!=="prev")return;try{document.getElementById("p").focus({preventScroll:true})}catch(e){}},50);   // ほかの欄を触っている時は、カーソルを取らない
     }else{
       ph.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){k=+b.dataset.go;draw()}});
       var ok=document.getElementById("ok");ok.disabled=!okAll();

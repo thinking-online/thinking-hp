@@ -706,6 +706,33 @@ async function looksAll(pg, root, body) {
     const r2 = await q.$('tr[data-sid]:visible'); if (r2) { await r2.click(); await q.waitForTimeout(300); const dt = await q.evaluate(() => document.querySelector('#dwp').innerText); if (/プラン|支払い方法/.test(dt)) bad.push('管理画面（見るだけ）：生徒の詳細にプラン・支払いが出ている'); }
     await q.close();
   }
+  // このポータルの使い方（見本）：はじめての設定のあとに1回出る → 6枚 → はじめる → マイページの行からいつでも
+  {
+    const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+    q.on('pageerror', e => errs.push('使い方：' + e.message));
+    await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });
+    await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs|unpkg|supabase/, r => r.abort());
+    await q.addInitScript(() => { try { localStorage.setItem('tp.setup1', '1'); } catch (e) {} });
+    await q.goto('https://thinking-online.com/preview/frgm5syfp9/portal/');
+    const shown = await q.waitForSelector('#tut.on', { timeout: 6000 }).then(() => true, () => false);
+    if (!shown) bad.push('使い方：はじめて開いた時に出ない');
+    else {
+      for (let i = 0; i < 6; i++) {
+        await q.waitForTimeout(550);
+        for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(120); for (const m of await looksAll(q, '#tut', '#tutBody')) bad.push('使い方 ' + (i + 1) + '/6（' + vw + 'px）：' + m); }
+        await q.setViewportSize({ width: 390, height: 844 });
+        if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-tut' + (i + 1) + '.png') });
+        await q.click('#tutNext');
+      }
+      await q.waitForTimeout(400);
+      if (!(await q.evaluate(() => document.querySelector('#tut').hidden))) bad.push('使い方：「はじめる」で閉じない');
+      if (!(await q.evaluate(() => localStorage.getItem('tp.tut1')))) bad.push('使い方：見たことが残らない');
+      await q.evaluate(() => { const r = document.querySelector('#tutRow'); r.scrollIntoView(); r.click(); }); await q.waitForSelector('#tut.on', { timeout: 3000 }).catch(() => bad.push('使い方：マイページの行から開けない'));
+    }
+    await q.close();
+  }
   // LINE のつなぎ直しリンク（/app/?relink=…）：つながった時・使えない時の画面（スマホと狭い画面）
   for (const [st, want] of [['ok', 'LINEをつなぎ直しました'], ['used', 'すでに使われています'], ['taken', 'ほかの人として登録']]) {
     const q = await b.newPage({ viewport: { width: 390, height: 760 } });

@@ -89,6 +89,11 @@ p{margin:0}
   <div class="list">
 ${built.map(b => `    <a href="./${b.name}/"><b>${esc(b.label)}</b><small>${esc(b.desc)}</small><em>${esc(b.where)}</em></a>`).join('\n')}
   </div>
+  <h2 style="font-size:17px;margin:8px 0 0">共通テスト講座</h2>
+  <div class="list">
+    <a href="/app/kyotsu/?demo=seminar"><b>セミナー後の画面</b><small>LIVEのあと王様LINEから開く画面。特典・残り1ヶ月の攻略法・申込。</small><em>スマホで見る</em></a>
+    <a href="/app/kyotsu/?demo=full"><b>購入後の講座ポータル</b><small>申込・入金のあと生徒が使う画面。講義・大問別 戦略ツール・単語帳・言い換え。</small><em>スマホで見る</em></a>
+  </div>
   <div class="note">
     <b>直してほしい所の伝え方</b>
     <p>気になった画面のスクショを撮って、Claude に「ここをこうしたい」と一言そえて送ってください。どのページのどこかが分かれば、言葉はざっくりで大丈夫です。</p>

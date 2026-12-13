@@ -2126,3 +2126,38 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
   .stage{display:block}
   .device{width:auto;max-height:none;border-radius:0;box-shadow:none;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
 }
+
+/* ポータルの使い方（はじめて開いた時に1回。マイページからいつでも）*/
+.tut .tp{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.tut .tp.anim>*{animation:tutIn .4s cubic-bezier(.2,.8,.2,1) both}
+.tut .tp.anim>*:nth-child(2){animation-delay:.06s}.tut .tp.anim>*:nth-child(3){animation-delay:.12s}.tut .tp.anim>*:nth-child(4){animation-delay:.18s}
+@keyframes tutIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tut .tk2{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.tut h2{margin:0;font-size:24px;line-height:1.35;font-weight:800;word-break:auto-phrase;text-wrap:balance}
+.tut p.d{margin:0;font-size:15px;line-height:1.8;color:var(--ink2)}
+.tut .ph2{position:relative;border-radius:22px;background:var(--surface);border:1px solid var(--line);padding:14px 12px 10px;overflow:hidden}
+.tut .ph2 .scr{display:flex;flex-direction:column;gap:8px;min-height:120px}
+.tut .ph2 .ln{height:12px;border-radius:6px;background:var(--sunken)}
+.tut .ph2 .ln.w6{width:60%}.tut .ph2 .ln.w8{width:80%}.tut .ph2 .ln.w4{width:40%}
+.tut .ph2 .bx{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:12px;background:var(--sunken);font-size:13px;font-weight:700;color:var(--ink2)}
+.tut .ph2 .bx.hl{background:var(--ink);color:var(--surface)}
+.tut .ph2 .bx i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;border-radius:6px;border:2px solid currentColor;font-style:normal;font-size:12px;line-height:1}
+.tut .ph2 .tb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:10px;padding-top:8px;border-top:1px solid var(--hair)}
+.mr.tut[data-th]{--pg:#243f94}
+.tut .ph2 .tb span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;line-height:1.2;min-width:0}
+.tut .ph2 .tb span i{display:flex;align-items:center;justify-content:center;width:44px;height:26px;border-radius:13px}
+.tut .ph2 .tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tut .ph2 .tb span.on{color:var(--ink);font-weight:800}
+.tut .ph2 .tb span.on i{background:var(--ink);color:var(--surface);animation:tutPulse 1.6s ease-in-out .4s 3}
+@keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}50%{box-shadow:0 0 0 4px rgba(120,140,170,.35)}}
+.tut .ph2 .askp{position:absolute;right:10px;top:10px;display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;border-radius:999px;background:var(--sunken);font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.tut .ph2 .askp.on{background:var(--ink);color:var(--surface);animation:tutPulse 1.6s ease-in-out .4s 3}
+@media (max-width:360px){.tut .ph2{padding-inline:8px}.tut .ph2 .tb{gap:0}.tut .ph2 .tb span{letter-spacing:-.04em}.tut .ph2 .tb span i{width:38px}}
+.tut .say{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center}
+.tut .say .cav{width:48px;height:48px}
+.tut .say .b{padding:10px 12px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1px solid var(--line);font-size:14px;line-height:1.7;color:var(--ink)}
+.tut .cov{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:28px}
+.tut .cov .cav{width:120px;height:120px}
+.tut .cov .num{display:flex;align-items:baseline;gap:2px;font-weight:800;font-size:15px}
+.tut .cov .num b{font-size:40px;line-height:1}
+@media (prefers-reduced-motion:reduce){.tut .tp.anim>*,.tut .ph2 .tb span.on i,.tut .ph2 .askp.on{animation:none}}

@@ -422,7 +422,7 @@ const LIST = [
           if (s.b) await fr.fill('#b', String(s.b));
           if (times) await fr.fill('#tm', String(times[i]));
           if (i === 7 && !times) { await lk('入力（第8問）'); await shot(q, '17_戦略_入力', false); }
-          if (await fr.isDisabled('#next')) bad.push('戦略・入力：第' + (i + 1) + '問を入れたのに次へ進めない ' + (await fr.textContent('#out')));
+          if (await fr.isDisabled('#next')) { console.log('DIAG', i, await fr.evaluate(() => [...document.querySelectorAll('#p,#f,#b,#tm')].map(e => e.id + '=' + e.value + (e.closest('[hidden]') ? '(隠)' : '')).join(' ') + ' / ' + document.getElementById('out').textContent)); bad.push('戦略・入力：第' + (i + 1) + '問を入れたのに次へ進めない ' + (await fr.textContent('#out')) + ' ' + JSON.stringify(await fr.evaluate(() => ['p', 'f', 'b', 'tm'].map(k => document.getElementById(k).value + (document.getElementById(k).closest('[hidden]') ? '(隠)' : ''))))); return; }
           await fr.click('#next');
         }
         await fr.waitForSelector('#ok');
@@ -488,6 +488,30 @@ const LIST = [
     const tf = q3.frames().find(f => /senryaku\.html/.test(f.url()));
     if (!tf || !(await tf.evaluate(() => document.body.innerText)).includes('講座が開いてから')) bad.push('未購入：戦略ツールが使えてしまう');
     await q3.close();
+  }
+  // D. 幹部が見る見本（ログインなし）：?demo=seminar・?demo=full。サーバーに何も送らない・LINE のログインに行かない
+  for (const mode of ['seminar', 'full']) {
+    const [q, log] = await open('見本ログインなし ' + mode, 'https://thinking-online.com/app/kyotsu/?demo=' + mode, { wait: mode === 'seminar' ? '.wz' : '.todaycard' });
+    const tx = await q.evaluate(() => document.body.innerText);
+    for (const w of ['見本（ログインなし）', 'セミナー後', '購入後'].concat(mode === 'seminar' ? ['LIVE、おつかれさま', '合言葉'] : ['今日はこの3つ', '大問ごとの講義', '（見本）'])) if (!tx.includes(w)) bad.push('見本ログインなし ' + mode + '：「' + w + '」が出ていない');
+    await looks(q, '見本ログインなし ' + mode); await shot(q, 'D_見本_' + mode);
+    if (mode === 'full') {
+      await q.click('[data-tool="senryaku"]'); await q.waitForSelector('.sheet.on iframe'); const fr = q.frames().find(f => f.url().includes('senryaku'));
+      if (!fr || !(await fr.waitForSelector('#rows', { timeout: 5000 }).then(() => true, () => false))) bad.push('見本ログインなし：戦略ツールに見本の記録が出ない');
+      await q.waitForTimeout(1300); await shot(q, 'D_見本_戦略', false);
+      await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
+      await q.click('#vocabGo'); await q.waitForSelector('.sheet.on iframe'); await q.waitForTimeout(1500);
+      const vf = q.frames().find(f => f.url().includes('vocab'));
+      if (!vf || (await vf.evaluate(() => document.body.innerText)).includes('読み込めません')) bad.push('見本ログインなし：単語帳が開かない');
+      await shot(q, 'D_見本_単語帳', false);
+    } else {
+      await q.fill('#ppIn', 'なんでも'); await q.click('#ppGo'); await q.waitForSelector('[data-perk]');
+      await q.click('.wz [data-go="3"]'); await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]'); await q.check('#f-agree'); await q.click('#go'); await q.waitForSelector('#payCard');
+      const t3 = await q.evaluate(() => document.body.innerText);
+      if (!t3.includes('00000') || !t3.includes('見本銀行')) bad.push('見本ログインなし：申込のあとの見本の入金案内が出ない');
+    }
+    if (log.ops.length || log.portal) bad.push('見本ログインなし ' + mode + '：サーバーに送っている ' + JSON.stringify(log.ops.map(o => o.op)));
+    await q.close();
   }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));

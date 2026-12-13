@@ -2348,9 +2348,45 @@ function renderFs(){
   }
 }
 function openFs(){fsStep=0;fsBn=store.get('buddy','')||'';fsPen='';fsPenOk=false;fsErr='';if(store.get('pen1',''))fsStep=0;renderFs();const o=$('#fs');o.hidden=false;$('#fsBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
-function closeFs(){setTimeout(()=>{try{rsCheck()}catch(e){}},500);store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
+function closeFs(){setTimeout(()=>{try{rsCheck()}catch(e){}},500);setTimeout(()=>{try{tutAuto()}catch(e){}},700);store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
 $('#fsSkip').onclick=()=>{fsStep=2;renderFs()};
-window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs()});
+window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs(),tut:()=>openTut()});
+/* ----- このポータルの使い方：はじめて開いた時に1回（はじめての設定のあと）。マイページの「このポータルの使い方」からいつでも -----
+   本番は features の guide がオンの時だけ（beta なら見本 太郎だけ）。 */
+const tutOn=()=>!(window.TP&&TP.real)||(TP.on&&TP.on('guide'));
+let tutI=0;
+function tutTabs(on){
+  const tb=$('#tabbar');if(!tb)return '';
+  return '<div class="tb">'+[...tb.querySelectorAll('button')].slice(0,5).map(b=>{const sv=b.querySelector('svg'),t=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();return '<span class="'+(b.dataset.go===on?'on':'')+'"><i>'+(sv?sv.outerHTML:'')+'</i>'+esc(t)+'</span>'}).join('')+'</div>'}
+function tutPages(){
+  const nm=(window.TP&&TP.given)||''+TP.given+'',B=bn();
+  const ph=(on,body,ask)=>'<div class="ph2" aria-hidden="true"><span class="askp'+(ask?' on':'')+'">聞く</span><div class="scr">'+body+'</div>'+tutTabs(on)+'</div>';
+  const say=(t,f)=>'<div class="say"><span class="cav">'+charSVG(f||'happy')+'</span><div class="b">'+t+'</div></div>';
+  return [
+    {cov:1,html:'<div class="cov"><span class="cav">'+charSVG('happy')+'</span><div class="tk2">THINKING ポータル</div><h2>このポータルの使い方</h2><p class="d">毎日どこで何をするか、'+esc(B)+'が1分で案内するよ。</p><div class="num"><b>6</b>枚</div></div>'},
+    {k:'1 / 5　ホーム',t:'毎日、まずはホームを開く',d:'今日やることの数と、自習室・小テストの予定がひと目でわかります。迷ったらホームに戻ればOK。',ph:ph('home','<div class="ln w6"></div><div class="bx hl"><i>✓</i>今日やること 3つ</div><div class="bx">自習室 21:00まで</div><div class="ln w8"></div>'),say:'朝と夜、1日2回のぞくのがおすすめ！'},
+    {k:'2 / 5　やること',t:'今日の課題を、上から順に',d:'終わったら丸をタップしてチェック。全部チェックできたら、その日はクリアです。',ph:ph('todo','<div class="bx hl"><i>✓</i>英単語 1〜100</div><div class="bx"><i></i>英文法 第3章</div><div class="bx"><i></i>古文単語 1〜50</div>'),say:'チェックするとレベルが上がるよ。'},
+    {k:'3 / 5　テスト',t:'小テストの点数と、合格までの道のり',d:'小テストの点数はここで入れます。80%に届かなかった範囲は、やることに復習として戻ってきます。',ph:ph('test','<div class="ln w4"></div><div class="bx hl">今週の小テスト　点数を入れる</div><div class="bx">合格までの道のり</div>'),say:'点数を入れると、次の作戦が出るよ。'},
+    {k:'4 / 5　自習室',t:'自習室に入って、いっしょに勉強',d:'「入る」を押すとZoomの自習室に入れます。入った時間は自動で記録されます。',ph:ph('room','<div class="bx hl">自習室に入る</div><div class="ln w8"></div><div class="ln w6"></div>'),say:'いま自習している仲間も見えるよ。'},
+    {k:'5 / 5　聞く・マイページ',t:'わからない所は「聞く」から',d:'右上の「聞く」から、写真をとって先生に質問できます。続けた記録・志望校・設定はマイページに。この使い方も、マイページからいつでも見直せます。',ph:ph('more','<div class="ln w6"></div><div class="bx">続けた記録</div><div class="bx hl">このポータルの使い方</div>',1),say:esc(nm)+'、いっしょにがんばろう！','f':'happy'}
+  ]}
+function openTut(){if(!$('#tut'))return;tutI=0;const o=$('#tut');o.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));drawTut();o.focus()}
+function closeTut(){store.set('tut1',1);const o=$('#tut');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:240)}
+function drawTut(){
+  const P=tutPages();tutI=Math.max(0,Math.min(P.length-1,tutI));const pg=P[tutI],last=tutI===P.length-1;
+  $('#tutSeg').innerHTML=P.map((_,i)=>'<i class="'+(i<tutI?'on':i===tutI?'cur':'')+'"></i>').join('');
+  $('#tutBody').innerHTML='<div class="tp'+(RM()?'':' anim')+'">'+(pg.cov?pg.html:'<div class="tk2">'+pg.k+'</div><h2>'+pg.t+'</h2>'+pg.ph+'<p class="d">'+pg.d+'</p>'+(pg.say?'<div class="say"><span class="cav">'+charSVG(pg.f||'happy')+'</span><div class="b">'+pg.say+'</div></div>':''))+'</div>';
+  $('#tutBody').scrollTop=0;
+  $('#tutPrev').style.visibility=tutI?'visible':'hidden';
+  $('#tutNext').textContent=last?'はじめる':tutI===0?'見てみる':'次へ'}
+$('#tutX').onclick=closeTut;
+$('#tutPrev').onclick=()=>{tutI--;drawTut()};
+$('#tutNext').onclick=()=>{if(tutI>=tutPages().length-1)closeTut();else{tutI++;drawTut()}};
+$('#tut').addEventListener('keydown',e=>{if(e.key==='Escape')closeTut();if(e.key==='ArrowRight')$('#tutNext').click();if(e.key==='ArrowLeft'&&tutI)$('#tutPrev').click()});
+$('#tutRow').onclick=openTut;
+function tutAuto(){if(!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f&&!f.hidden)return;if(!$('#mr').hidden)return;openTut()}
+if(tutOn())$('#tutRow').hidden=false;
+setTimeout(tutAuto,1400);
 applyBuddy();
 if(!store.get('setup1',0)&&TP.on('setup'))setTimeout(openFs,600);
 

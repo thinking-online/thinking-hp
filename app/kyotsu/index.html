@@ -124,6 +124,9 @@ a{color:var(--accent)}
 .row .chev svg{width:18px;height:18px;display:block}
 .pvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#7a1f1f;color:#fff;font-size:13px;font-weight:700}
 .pvbar span{min-width:0}
+.pvbar .pvsw{display:flex;flex:none;gap:6px}
+.pvbar .pvsw button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.pvbar .pvsw button[aria-pressed="true"]{background:#fff;color:#7a1f1f}
 .pvbar button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#7a1f1f;font-size:13px;font-weight:800;white-space:nowrap}
 body:has(.pvbar) .wrap{padding-bottom:72px}
 /* セミナー後の上の帯：残りの日数を1日1マスで見せる */
@@ -307,7 +310,7 @@ body:has(.pvbar) .wrap{padding-bottom:72px}
 .stn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;color:#fff;position:relative;z-index:1}
 .stn .dot{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#2a4170;color:#c9d6ef;font-family:var(--fn);font-size:13px;font-weight:800;line-height:1;box-shadow:0 0 0 3px var(--navy)}
 .stn.part .dot{background:#3d63c4;color:#fff}
-.stn.done .dot{background:#2fae74;color:#fff}
+.stn.done .dot{background:#1f8a5a;color:#fff}
 .stn.cur .dot{background:var(--yellow);color:var(--navy);box-shadow:0 0 0 3px var(--navy),0 0 0 6px rgba(255,224,102,.35)}
 .stn.goal .dot{background:#fff;color:var(--navy)}
 .stn .lb{font-size:10px;font-weight:700;color:#d6e0f2;white-space:nowrap;line-height:1}
@@ -471,6 +474,7 @@ body:has(.pvbar) .wrap{padding-bottom:72px}
 var LIFF_ID = '2010454771-xOstJdRg';
 var API = '/.netlify/functions/kyotsu';
 var IN_PORTAL = /[?&]in=portal\b/.test(location.search);
+var DEMO = (location.search.match(/[?&]demo=(seminar|full)\b/) || [])[1] || '';   // 幹部が見る見本（ログインなし・サーバーに送らない）。中身は demo.js
 var IMG = { smile: '/app/img/847a77fff6.webp', calm: '/app/img/bfe5302c08.webp', wow: '/app/img/a0ec83335d.webp', worry: '/app/img/3c2cd0a592.webp', cheer: '/app/img/ecf627ba2a.webp', wave: '/app/img/3f42b75550.webp', pray: '/app/img/386701c401.webp' };
 var CONTENT = { lessons: 8, explains: 24, words: 425, pdfs: 7 };   // 講座の中身の数（見せる用）
 var GRADES = ['中3', '高1', '高2', '高3', '既卒', 'その他'];
@@ -587,6 +591,7 @@ function login() {
   });
 }
 function api(op, body) {
+  if (PV && PV.demo && !PV.ops[op]) return Promise.resolve({ pv: true });
   if (PV && PV.ops[op]) return new Promise(function (ok, ng) { setTimeout(function () { try { ok(Object.assign({ pv: true }, PV.ops[op](body || {}))); } catch (e) { ng(e); } }, 250); });
   var b = Object.assign({ op: op }, body || {});
   return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + st.session }, body: JSON.stringify(b) }).then(function (r) {
@@ -616,7 +621,9 @@ st.fetchAsset = function (name) { return api('asset', { name: name }); };
 /* 本番までの日数（戦略ツールなどが使う。本番の日はここの examDay が正）*/
 st.exam = function () { var y = examYearOf(st.me), d = examDay(y); return { year: y, day: d, label: y + '年 ' + md(d), left: daysTo(d) }; };
 st.saveTool = function (name, v) { var t = {}; t[name] = v; return api('save', { tools: t }).then(function (r) { st.progress = Object.assign({}, st.progress, { tools: Object.assign({}, st.progress && st.progress.tools, t), updated_at: r.at }); keepState(); return r; }); };
+function demoNo() { toast('見本では開きません（本物は講座の中で開きます）'); }
 function openUrl(u) {
+  if (DEMO && !u) return demoNo();
   if (u.charAt(0) === '/') u = location.origin + u;
   if (IN_PORTAL && /^https:\/\//.test(u)) { window.parent.postMessage({ type: 'kp-open', url: u }, location.origin); return; }
   var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
@@ -626,12 +633,18 @@ function openUrl(u) {
 function render() {
   var me = st.me;
   if (!me) return;
-  var pb = $('#pvbar'); if (PV && !pb) { pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar'; pb.innerHTML = '<span>お客さんの見え方（見本）。送っても記録されません</span><button type="button">やめる</button>'; document.body.appendChild(pb); $('button', pb).onclick = function () { location.replace(location.pathname + '#staff'); location.reload(); }; }
+  var pb = $('#pvbar'); if (DEMO && !pb) {
+    pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar';
+    pb.innerHTML = '<span>見本（ログインなし）。入れても記録されません</span><span class="pvsw"><button type="button" data-d="seminar"' + (DEMO === 'seminar' ? ' aria-pressed="true"' : '') + '>セミナー後</button><button type="button" data-d="full"' + (DEMO === 'full' ? ' aria-pressed="true"' : '') + '>購入後</button></span>';
+    document.body.appendChild(pb);
+    $$('[data-d]', pb).forEach(function (b) { b.onclick = function () { try { sessionStorage.removeItem(K.wstep); } catch (e) {} location.href = location.pathname + '?demo=' + b.dataset.d; }; });
+  }
+  if (PV && !pb) { pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar'; pb.innerHTML = '<span>お客さんの見え方（見本）。送っても記録されません</span><button type="button">やめる</button>'; document.body.appendChild(pb); $('button', pb).onclick = function () { location.replace(location.pathname + '#staff'); location.reload(); }; }
   if (me.full) {
     var wasLocked = ls(K.was);
     full();
     if (wasLocked) { ls(K.was, null); setTimeout(party, 400); }
-    else if (!ls(K.guide) && !PV && location.hash !== '#staff') setTimeout(guide, 300);
+    else if (!ls(K.guide) && (!PV || PV.demo) && location.hash !== '#staff') setTimeout(guide, 300);
   } else {
     ls(K.was, 1);
     if (!me.appNo || me.status === 'none' || me.status === 'canceled') applyForm();
@@ -1111,7 +1124,7 @@ function trustCard() {
 function bindGift() {
   $$('[data-perk]').forEach(function (b) { b.onclick = function () {
     toast('ひらいています…');
-    api('pdf', { f: b.dataset.perk }).then(function (r) { if (r.url) pdfSheet(b.dataset.t, r.url); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
+    api('pdf', { f: b.dataset.perk }).then(function (r) { if (r.url) pdfSheet(b.dataset.t, r.url); else if (DEMO) demoNo(); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
   }; });
   $$('[data-trust]').forEach(function (b) { b.onclick = function () { openUrl(b.dataset.trust); }; });
   var pf = $('#ppForm');
@@ -1176,6 +1189,7 @@ function lesson(n) {
   $$('[data-page]', s).forEach(function (b) { b.onclick = function () { frameSheet('解説', b.dataset.page); }; });
 }
 function frameSheet(title, url) {
+  if (DEMO && !url) return demoNo();
   var s = sheet(title, '<iframe title="' + esc(title) + '" src="' + esc(url) + '"></iframe><button class="btn ghost small pv-out" type="button">別の画面でひらく</button>', { frame: true });
   $('.body', s).style.position = 'relative';
   $('.pv-out', s).onclick = function () { openUrl(url); };
@@ -1193,6 +1207,7 @@ function loadPdfJs() {
 /* PDF をこの画面の中で見る：全ページを上から順に。見えそうなページだけ描き、離れたページの絵は捨てる（重くならないように）
    読めなかった時だけ、今までどおり埋め込みで開く */
 function pdfSheet(title, url) {
+  if (DEMO && !url) return demoNo();
   var s = sheet(title, '<div class="pv-load">ひらいています…</div><button class="btn ghost small pv-out" type="button">別の画面でひらく</button>');
   var body = $('.body', s), alive = true, oc = s.close;
   s.close = function () { alive = false; oc(); };
@@ -1270,7 +1285,7 @@ function startPreview() {
 }
 function openPdf(f, title) {
   toast('ひらいています…');
-  api('pdf', { f: f }).then(function (r) { if (r.url) openUrl(r.url); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
+  api('pdf', { f: f }).then(function (r) { if (r.url) openUrl(r.url); else if (DEMO) demoNo(); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
 }
 /* トレーニング：ここに1つ足すと、トップの「トレーニング」に並ぶ（line は記録から出す1行。数字には何の数かを書く）*/
 var TOOLS = [
@@ -1425,9 +1440,12 @@ function fail(kind, why) {
   $('#app').innerHTML = '<div class="gate"><div class="card"><img src="' + IMG.worry + '" alt=""><h2>' + msg[0] + '</h2><p class="lead">' + msg[1] + '</p><button class="btn block" type="button" style="margin-top:16px" onclick="location.reload()">もう一度ひらく</button>' + (why ? '<p class="xs muted" style="margin:12px 0 0;word-break:break-all">原因のメモ：' + esc(String(why).slice(0, 120)) + '</p>' : '') + '</div></div>';
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && st.me && !st.me.full && (st.me.status === 'reported' || (st.me.appNo && st.me.payMethod === 'card'))) recheck(); });
-login().then(function () {
+(DEMO ? load('/app/kyotsu/demo.js').then(function () {
+  var d = window.KY_DEMO(DEMO, todayStr());
+  PV = { ops: d.ops, demo: true }; st.me = d.me; st.cfg = d.cfg; st.lessons = d.lessons; st.materials = d.materials; st.progress = d.progress;
+}) : login().then(function () {
   if (st.me && st.me.staff && location.hash === '#preview') return startPreview();
-}).then(function () {
+})).then(function () {
   try { render(); } catch (e) { fail('login', '画面 ' + (e && e.message)); }
 }).catch(function (e) { fail(e && e.message === 'stopped' ? 'stopped' : e && /fetch|network/i.test(e.message) ? 'net' : 'login', (IN_PORTAL ? 'portal ' : 'line ') + (e && e.message)); });
 })();

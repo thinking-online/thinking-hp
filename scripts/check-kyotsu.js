@@ -104,9 +104,10 @@ const LIST = [
     const C2 = Object.assign({}, CFG, { title: '【超直前】共通テスト英語 可視化講座', early: '2026-12-20', priceLate: 29800, late: false,
       perks: [{ t: '【LIVE特典①】共通テスト特化の英単語帳（10セット・頻出順）', d: '10セットに出た語を、出た回数の多い順に', f: 'perk1.pdf' }, { t: '【LIVE特典②】可視化リーディング「言い換え」の型', d: '思考・トレーニングBook', f: 'perk2.pdf' }, { t: '【LIVE特典③】可視化シート（大問別 得点分析）', d: '', f: '' }],
       perkLock: true, trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }, { t: '英語講座の手書き感想集', url: 'https://example.com/a' }, { t: 'TVで紹介されました', url: 'https://example.com/b' }] });
-    const [q, log] = await open('セミナー後', null, { wait: '#fm', cfg: C2 });
+    const [q, log] = await open('セミナー後', null, { wait: '.wz', cfg: C2 });
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['ご参加ありがとうございました', 'LIVE特典①', 'LIVE特典③', '合言葉', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '申込フォームへ']) if (!tx.includes(w)) bad.push('セミナー後：「' + w + '」が出ていない');
+    for (const w of ['ご参加ありがとうございました', 'STEP 1 / 3', 'LIVE特典①', 'LIVE特典③', '合言葉', '次へ：講座のご案内を見る']) if (!tx.includes(w)) bad.push('セミナー後 STEP1：「' + w + '」が出ていない');
+    if (tx.includes('申込フォーム')) bad.push('セミナー後 STEP1：申込フォームまで一度に出ている');
     await looks(q, 'セミナー後'); await shot(q, '0_セミナー後');
     if (await q.$('[data-perk]')) bad.push('セミナー後：合言葉の前に特典が開ける');
     await q.fill('#ppIn', 'まちがい'); await q.click('#ppGo'); await q.waitForSelector('#ppErr:not([hidden])');
@@ -118,6 +119,14 @@ const LIST = [
     await q.click('[data-perk="perk1.pdf"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(500);
     if (!log.ops.some(o => o.op === 'pdf' && o.f === 'perk1.pdf')) bad.push('セミナー後：特典を押しても PDF を取りに行かない');
     await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
+    await q.click('[data-ws="1"] [data-go="2"]'); await q.waitForSelector('[data-ws="2"]:not([hidden])');
+    const tx2 = await q.evaluate(() => document.body.innerText);
+    for (const w of ['STEP 2 / 3', '講座の進め方', '大問別 戦略ツール', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '次へ：申し込む']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
+    if (tx2.includes('LIVE特典①')) bad.push('セミナー後 STEP2：特典の画面が残っている');
+    await looks(q, 'セミナー後 STEP2'); await shot(q, '0_セミナー後_講座');
+    await q.click('#toForm'); await q.waitForSelector('#fm');
+    if (!(await q.evaluate(() => document.body.innerText.includes('STEP 3 / 3')))) bad.push('セミナー後 STEP3：見出しが出ていない');
+    await looks(q, 'セミナー後 STEP3'); await shot(q, '0_セミナー後_申込');
     await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]'); await q.check('#f-agree');
     await q.click('#go'); await q.waitForSelector('#payCard');
     const t2 = await q.evaluate(() => document.body.innerText);
@@ -131,11 +140,12 @@ const LIST = [
   {
     const SC = Object.assign({}, CFG, { title: '【超直前】共通テスト英語 可視化講座', early: '2026-12-20', priceLate: 29800, perkPass: 'サクラ',
       perks: [{ t: '共通テスト特化の英単語帳', d: '10セット・頻出順', f: 'perk1.pdf' }], trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }] });
-    const [q, log] = await open('見本', 'https://thinking-online.com/app/kyotsu/#preview', { wait: '#fm', staffCfg: SC, me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生' }) });
+    const [q, log] = await open('見本', 'https://thinking-online.com/app/kyotsu/#preview', { wait: '.wz', staffCfg: SC, me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生' }) });
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['ご参加ありがとうございました', 'お客さんの見え方', '合言葉', '19,800', '29,800']) if (!tx.includes(w)) bad.push('見本：「' + w + '」が出ていない');
+    for (const w of ['ご参加ありがとうございました', 'お客さんの見え方', '合言葉']) if (!tx.includes(w)) bad.push('見本：「' + w + '」が出ていない');
     await looks(q, '見本');
     await q.fill('#ppIn', 'さくら'); await q.click('#ppGo'); await q.waitForSelector('[data-perk="perk1.pdf"]');
+    await q.click('.wz [data-go="3"]'); await q.waitForSelector('#fm');
     await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]'); await q.check('#f-agree');
     await q.click('#go'); await q.waitForSelector('#payCard');
     if (log.ops.some(o => ['apply', 'perk_pass', 'report'].includes(o.op))) bad.push('見本：申込や合言葉をサーバーに送ってしまっている');
@@ -146,7 +156,8 @@ const LIST = [
 
   // 1. 申込フォーム → 送る → 入金案内
   {
-    const [q, log] = await open('申込', null, { wait: '#fm' });
+    const [q, log] = await open('申込', null, { wait: '.wz' });
+    await q.click('.wz [data-go="3"]'); await q.waitForSelector('#fm');
     await looks(q, '申込フォーム'); await shot(q, '1_申込');
     if (!(await q.isDisabled('#go'))) bad.push('申込フォーム：何も入れていないのに送れる');
     await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'みほん はなこ'); await q.click('#f-target'); await q.click('[data-g="高2"]');

@@ -126,6 +126,30 @@ a{color:var(--accent)}
 .pvbar span{min-width:0}
 .pvbar button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#7a1f1f;font-size:13px;font-weight:800;white-space:nowrap}
 body:has(.pvbar) .wrap{padding-bottom:72px}
+/* セミナー後：1画面ずつ進む（特典 → 講座 → 申込）*/
+.wz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px;position:relative;z-index:1}
+.wz button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#e6ecf7;font-size:13px;font-weight:800;line-height:1;white-space:nowrap}
+.wz .n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-family:var(--fn);font-size:12px;line-height:1}
+.wz button.done .n{background:#17784d}
+.wz button[aria-current="step"]{background:var(--yellow);color:var(--navy)}
+.wz button[aria-current="step"] .n{background:var(--navy);color:var(--yellow)}
+.wsh{display:flex;align-items:center;gap:8px;margin:18px 2px 0}
+.wsh .k{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--navy);color:#fff;font-family:var(--fn);font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
+.wsh h2{margin:0;font-size:20px;line-height:1.3}
+.wnav{margin-top:16px}
+.wnav .link{display:block;margin:8px auto 0}
+.say2{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:end}
+.say2 img{width:76px;height:76px;object-fit:contain}
+.say2 .b{position:relative;padding:12px 14px;border-radius:14px 14px 14px 4px;background:var(--accent-soft);color:var(--navy);font-size:14px;font-weight:700;line-height:1.6}
+/* 講座の進め方（4つの道具がどうつながるか）*/
+.flow{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.flow::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:2px;background:var(--hair)}
+.flow li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:8px 0;position:relative}
+.flow .no{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--fn);font-weight:800;font-size:15px;line-height:1;box-shadow:0 0 0 4px var(--surface)}
+.flow li.daily .no{background:var(--yellow);color:var(--navy);font-size:12px}
+.flow b{display:block;font-size:15px;line-height:1.4;padding-top:6px}
+.flow small{display:block;font-size:13px;color:var(--ink2);line-height:1.55;margin-top:2px}
+.flow .tag{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:0 8px;margin-right:6px;border-radius:6px;background:var(--accent-soft);color:var(--navy);font-size:11px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:1px}
 .thanks{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
 .thanks img{width:64px;height:64px;object-fit:contain}
 .thanks p{margin:0;font-size:14px;color:var(--ink2)}
@@ -385,7 +409,7 @@ var IN_PORTAL = /[?&]in=portal\b/.test(location.search);
 var IMG = { smile: '/app/img/847a77fff6.webp', calm: '/app/img/bfe5302c08.webp', wow: '/app/img/a0ec83335d.webp', worry: '/app/img/3c2cd0a592.webp', cheer: '/app/img/ecf627ba2a.webp', wave: '/app/img/3f42b75550.webp', pray: '/app/img/386701c401.webp' };
 var CONTENT = { lessons: 8, explains: 24, words: 425, pdfs: 7 };   // 講座の中身の数（見せる用）
 var GRADES = ['中3', '高1', '高2', '高3', '既卒', 'その他'];
-var K = { s: 'ky_session', st: 'ky_state', was: 'ky_was_locked', trial: 'ky_trial', draft: 'ky_draft', relog: 'ky_relog' };
+var K = { s: 'ky_session', st: 'ky_state', was: 'ky_was_locked', trial: 'ky_trial', draft: 'ky_draft', relog: 'ky_relog', wstep: 'ky_wstep' };
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var st = { session: '', me: null, cfg: null, lessons: [], materials: [], progress: null, view: 'home' };
@@ -576,6 +600,16 @@ function foot() {
   return '<p class="foot"><a href="/app/kyotsu/tokushoho.html">特定商取引法に基づく表記</a>　·　お問い合わせは' + (me.via === 'student' || me.via === 'staff' ? ' THINKING の公式LINEへ' : '、このページを案内したLINEへ') + '</p>';
 }
 
+/* 講座の進め方：動画 → スライド → 3回分を解いて解説 → 点数を入れる。毎日は単語と言い換え */
+function flowCard(title, lead) {
+  return '<section class="card"><div class="eyebrow">講座の進め方</div><h2>' + (title || '大問ごとに、この順で進めます') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + '<ol class="flow">' +
+    [['1', '動画講義を見る', '第1問〜第8問を1本ずつ。どこを見て、どう読むかを知る', '動画'],
+     ['2', 'スライドで見直す', '動画で使ったパワポ。大事な所だけ、あとから確かめる', 'PDF'],
+     ['3', '過去問3回分を解いて、解説で答え合わせ', '本試験・追試験から3回分。解き筋がわかる解説つき', '解説'],
+     ['4', '点数を入れて、伸ばす大問を決める', '「大問別 戦略ツール」が、次にどこを取り返すかを出す', '可視化']].map(function (x) {
+      return '<li><span class="no">' + x[0] + '</span><span><b><span class="tag">' + x[3] + '</span>' + x[1] + '</b><small>' + x[2] + '</small></span></li>'; }).join('') +
+    '<li class="daily"><span class="no">毎日</span><span><b>単語帳と言い換え特訓</b><small>本番に出る語を毎日少しずつ。選択肢の言い換えに気づく練習も</small></span></li></ol></section>';
+}
 /* ---------- 申込フォーム ---------- */
 function applyForm() {
   var me = st.me, c = st.cfg || {}, dr = ls(K.draft) || {};
@@ -589,16 +623,26 @@ function applyForm() {
   }
   var welcome = !me.appNo || me.status === 'none' || me.status === 'canceled';
   var cnt = countBox(f.exam_year && daysTo(examDay(f.exam_year)) >= 0 ? +f.exam_year : nextExamYear());
+  var WS = welcome ? Math.min(3, Math.max(1, +ss(K.wstep) || 1)) : 3;
+  function wsWrap(n, html) { return welcome ? '<div data-ws="' + n + '"' + (n === WS ? '' : ' hidden') + '>' + html + '</div>' : html; }
+  function wsHead(n, t) { return '<div class="wsh"><span class="k">STEP ' + n + ' / 3</span><h2>' + t + '</h2></div>'; }
+  var lockN = (c.perks || []).length;
   $('#app').innerHTML = '<div class="wrap">' +
     (welcome
-      ? band('ご参加ありがとうございました', 'セミナーの特典と、講座のご案内です', cnt) +
-        '<section class="card"><div class="thanks"><img src="' + IMG.smile + '" alt=""><p>' + (me.lineName ? esc(me.lineName) + ' さん、' : '') + '最後まで見てくださって、ありがとうございました。約束の特典は、すぐ下から開けます。</p></div></section>' +
-        giftCard() +
-        '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番までの残りの時間で、第1問〜第8問の「解き筋」が見えるようにする講座です。</p>' + statsRow() + offerBox(c) +
-        '<button class="btn big block" type="button" id="toForm" style="margin-top:12px">申込フォームへ</button></section>' +
-        trustCard()
+      ? band('ご参加ありがとうございました', 'セミナーの特典と、講座のご案内です', cnt +
+          '<nav class="wz" aria-label="進み方">' + [['特典', 1], ['講座', 2], ['申込', 3]].map(function (x) { return '<button type="button" data-go="' + x[1] + '"' + (x[1] === WS ? ' aria-current="step"' : '') + (x[1] < WS ? ' class="done"' : '') + '><span class="n">' + (x[1] < WS ? '✓' : x[1]) + '</span>' + x[0] + '</button>'; }).join('') + '</nav>') +
+        wsWrap(1, wsHead(1, '特典を受け取る') +
+          '<section class="card"><div class="say2"><img src="' + IMG.smile + '" alt=""><div class="b">' + (me.lineName ? esc(me.lineName) + ' さん、' : '') + '最後まで見てくださって、ありがとうございました！約束の特典は、このすぐ下から開けます。</div></div></section>' +
+          giftCard() +
+          '<div class="wnav"><button class="btn big block" type="button" data-go="2">次へ：講座のご案内を見る</button></div>') +
+        wsWrap(2, wsHead(2, '講座を知る') +
+          '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番までの残りの時間で、第1問〜第8問の「解き筋」が見えるようにする講座です。</p>' + statsRow() + offerBox(c) + '</section>' +
+          flowCard('大問ごとに、この順で進めます', 'ポータルを開くと「今日やること」が1つずつ出るので、迷わず進められます。') +
+          trustCard() +
+          '<div class="wnav"><button class="btn big block" type="button" data-go="3" id="toForm">次へ：申し込む</button><button class="link" type="button" data-go="1">‹ 特典にもどる</button></div>')
       : band('申込フォーム', esc(c.title || '') + '　' + yen(c.price) + '円（税込）', cnt + statsRow())) +
-    '<form class="card" id="fm" novalidate><div class="eyebrow">STEP 1 / 申込</div><h2>受講する人について</h2><p class="lead">送ると申込番号が出て、お支払いの案内に進みます。お支払いはまだ発生しません。</p>' +
+    (welcome ? '<div data-ws="3"' + (WS === 3 ? '' : ' hidden') + '>' + wsHead(3, '申し込む') : '') +
+    '<form class="card" id="fm" novalidate><div class="eyebrow">申込フォーム</div><h2>受講する人について</h2><p class="lead">送ると申込番号が出て、お支払いの案内に進みます。お支払いはまだ発生しません。</p>' +
     '<div class="f"><label for="f-name">受講する人のお名前 <span class="req">必須</span></label><input class="in" id="f-name" autocomplete="name" maxlength="60" placeholder="例）山田 花子" value="' + esc(f.name) + '"></div>' +
     '<div class="f"><label for="f-kana">フリガナ（カタカナ）<span class="req">必須</span></label><input class="in" id="f-kana" maxlength="60" placeholder="例）ヤマダ ハナコ" value="' + esc(f.kana) + '"><div class="err" id="e-kana" hidden>カタカナで入れてください</div></div>' +
     '<div class="f"><div class="lab">学年（2026年度）<span class="req">必須</span></div><div class="chips" id="f-grade">' +
@@ -613,9 +657,14 @@ function applyForm() {
     finalBox(c) +
     '<div class="err" id="e-all" hidden></div>' +
     '<div class="f"><button class="btn big block" id="go" type="submit" disabled>申し込んで、席を確保する</button></div>' +
-    '</form>' + previewCard() + foot() + '</div>';
+    '</form>' + (welcome ? '<div class="wnav"><button class="link" type="button" data-go="2">‹ 講座のご案内にもどる</button></div></div>' : previewCard()) + foot() + '</div>';
   bindGift();
-  var tf = $('#toForm'); if (tf) tf.onclick = function () { $('#fm').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $$('[data-go]').forEach(function (b) { b.onclick = function () {
+    var n = +b.dataset.go; ss(K.wstep, n);
+    $$('[data-ws]').forEach(function (x) { x.hidden = +x.dataset.ws !== n; });
+    $$('.wz button').forEach(function (x) { var k = +x.dataset.go; if (k === n) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); x.classList.toggle('done', k < n); $('.n', x).textContent = k < n ? '✓' : k; });
+    window.scrollTo(0, 0);
+  }; });
   function sync() {
     f.name = $('#f-name').value.trim(); f.kana = $('#f-kana').value.trim(); f.target = $('#f-target').value.trim(); f.payer = $('#f-payer').value.trim(); f.agree = $('#f-agree').checked;
     ls(K.draft, { name: f.name, kana: f.kana, grade: f.grade, exam_year: f.exam_year, target: f.target, payer: f.payer, pay_method: f.pay_method });

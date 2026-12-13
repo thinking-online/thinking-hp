@@ -389,7 +389,7 @@ def render_question(q, anchor: str = "") -> str:
     id_attr = f' id="{esc(anchor)}"' if anchor else ""
     out = [f'<div class="question"{id_attr}>']
     out.append(
-        f'<div class="q-top"><div class="q-head{" long-ans" if len(str(ans)) > 24 else ""}"><span class="q-ans">正解<span class="q-ans-v">{md(ans)}</span></span>'
+        f'<div class="q-top"><div class="q-head{" long-ans" if len(str(ans)) > 24 else ""}"><span class="q-ans">{q.get("ans_label", "正解")}<span class="q-ans-v">{md(q.get("ans_show", ans))}</span></span>'
         f'<span class="q-no">{"" if str(q["id"]).startswith("問") else "設問"}{md(q["id"])}</span><span class="q-type">{md(q["type"])}</span></div>'
     )
     out.append('<div class="q-body">')
@@ -406,7 +406,7 @@ def render_question(q, anchor: str = "") -> str:
     if q.get("evidence"):
         out.append(render_evidence(q, ans))
     elif q.get("basis"):
-        head = f'<p class="basis-ans">正解 <span class="ok">{md(ans)}</span></p>' if not q.get("chars") else ""
+        head = f'<p class="basis-ans">{q.get("ans_label", "正解")} <span class="ok">{md(q.get("ans_show", ans))}</span></p>' if not q.get("chars") else ""
         out.append(callout("teal", "【正解の根拠】", head + paras(q["basis"]), "basis"))
     if q.get("choices"):
         # v2：全選択肢の表。旧の誤答表（wrong）が残っていても出さない（重複させない）
@@ -451,7 +451,7 @@ def render_evidence(q, ans) -> str:
     """根拠の文：場所 → 英文｜訳（並べる。**…** は決め手の語句として強調）→ 決め手。"""
     inner = ['<div class="co-lbl">【根拠の文】</div>']
     if not q.get("chars"):
-        inner.append(f'<p class="basis-ans">正解 <span class="ok">{md(ans)}</span></p>')
+        inner.append(f'<p class="basis-ans">{q.get("ans_label", "正解")} <span class="ok">{md(q.get("ans_show", ans))}</span></p>')
     if q.get("basis"):
         inner.append(f'<div class="ev-sum">{paras(q["basis"])}</div>')
     for ev in q["evidence"]:

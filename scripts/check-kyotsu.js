@@ -56,13 +56,14 @@ const LIST = [
     let me = Object.assign({}, ME0, opts.me || {});
     await q.route('**/.netlify/functions/kyotsu', r => {
       const body = JSON.parse(r.request().postData() || '{}'); log.ops.push(body);
-      const C = opts.cfg || CFG; const st = () => me.full ? { me, cfg: { title: C.title, perks: C.perks, trust: C.trust }, lessons: LESSONS, materials: MATERIALS } : { me, cfg: C };
+      let C = opts.cfg || CFG; const st = () => me.full ? { me, cfg: { title: C.title, perks: C.perks, trust: C.trust }, lessons: LESSONS, materials: MATERIALS } : { me, cfg: C };
       if (body.op === 'login') return r.fulfill({ json: Object.assign({ status: 'ok', session: 'k.s.t', expiresAt: new Date(Date.now() + 3600e3).toISOString(), progress: opts.progress || null }, st()) });
       if (body.op === 'apply') { me = Object.assign({}, me, { appNo: '48213', name: body.name, kana: body.kana, grade: body.grade, examYear: body.exam_year, target: body.target, payer: body.payer, payMethod: body.pay_method, status: 'applied', appliedAt: '2026-12-13T23:30:00Z' }); return r.fulfill({ json: st() }); }
       if (body.op === 'report') { me = Object.assign({}, me, { status: 'reported', reportedAt: '2026-12-13T23:40:00Z', report: { method: body.method, day: body.day, payer: body.payer } }); return r.fulfill({ json: st() }); }
       if (body.op === 'unreport') { me = Object.assign({}, me, { status: 'applied' }); return r.fulfill({ json: st() }); }
       if (body.op === 'me') return r.fulfill({ json: st() });
       if (body.op === 'data') return r.fulfill({ json: FREE });
+      if (body.op === 'perk_pass') { if (body.pass !== 'かしか') return r.fulfill({ status: 400, json: { error: 'wrong_pass' } }); C = Object.assign({}, C, { perkLock: false }); return r.fulfill({ json: st() }); }
       if (body.op === 'pdf') return r.fulfill({ json: { url: '/lesson/pdf/kyotsu-q5-slides.pdf' } });
       if (body.op === 'asset') return me.full && body.name === 'iikae' ? r.fulfill({ json: IIKAE }) : r.fulfill({ status: 403, json: { error: 'not_allowed' } });
       if (body.op === 'list' || body.op === 'paid') return r.fulfill({ json: { list: LIST } });
@@ -102,11 +103,18 @@ const LIST = [
   {
     const C2 = Object.assign({}, CFG, { title: '【超直前】共通テスト英語 可視化講座', early: '2026-12-20', priceLate: 29800, late: false,
       perks: [{ t: '【LIVE特典①】共通テスト特化の英単語帳（10セット・頻出順）', d: '10セットに出た語を、出た回数の多い順に', f: 'perk1.pdf' }, { t: '【LIVE特典②】可視化リーディング「言い換え」の型', d: '思考・トレーニングBook', f: 'perk2.pdf' }, { t: '【LIVE特典③】可視化シート（大問別 得点分析）', d: '', f: '' }],
-      trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }, { t: '英語講座の手書き感想集', url: 'https://example.com/a' }, { t: 'TVで紹介されました', url: 'https://example.com/b' }] });
+      perkLock: true, trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }, { t: '英語講座の手書き感想集', url: 'https://example.com/a' }, { t: 'TVで紹介されました', url: 'https://example.com/b' }] });
     const [q, log] = await open('セミナー後', null, { wait: '#fm', cfg: C2 });
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['ご参加ありがとうございました', 'LIVE特典①', 'LIVE特典③', '準備中', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '申込フォームへ']) if (!tx.includes(w)) bad.push('セミナー後：「' + w + '」が出ていない');
+    for (const w of ['ご参加ありがとうございました', 'LIVE特典①', 'LIVE特典③', '合言葉', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '申込フォームへ']) if (!tx.includes(w)) bad.push('セミナー後：「' + w + '」が出ていない');
     await looks(q, 'セミナー後'); await shot(q, '0_セミナー後');
+    if (await q.$('[data-perk]')) bad.push('セミナー後：合言葉の前に特典が開ける');
+    await q.fill('#ppIn', 'まちがい'); await q.click('#ppGo'); await q.waitForSelector('#ppErr:not([hidden])');
+    await looks(q, 'セミナー後（合言葉ちがい）');
+    await q.fill('#ppIn', 'かしか'); await q.click('#ppGo'); await q.waitForSelector('[data-perk="perk1.pdf"]');
+    if (!(await q.evaluate(() => document.body.innerText.includes('準備中')))) bad.push('セミナー後：PDF のない特典に「準備中」が出ていない');
+    if (await q.$('#ppForm')) bad.push('セミナー後：合言葉が合っても入れる欄が残っている');
+    await looks(q, 'セミナー後（特典が開いた）'); await shot(q, '0_セミナー後_開いた');
     await q.click('[data-perk="perk1.pdf"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(500);
     if (!log.ops.some(o => o.op === 'pdf' && o.f === 'perk1.pdf')) bad.push('セミナー後：特典を押しても PDF を取りに行かない');
     await q.click('.sheet [data-close]'); await q.waitForTimeout(400);

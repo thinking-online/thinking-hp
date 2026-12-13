@@ -119,6 +119,9 @@ a{color:var(--accent)}
 .trustg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .trustg button{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 10px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--navy);font-size:13px;font-weight:800;line-height:1.35;text-align:center}
 @media (max-width:380px){.trustg{grid-template-columns:minmax(0,1fr)}.trustg button{min-height:48px}}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.pp .btn{min-width:72px}
+.row .chev svg{width:18px;height:18px;display:block}
 .thanks{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
 .thanks img{width:64px;height:64px;object-fit:contain}
 .thanks p{margin:0;font-size:14px;color:var(--ink2)}
@@ -901,9 +904,15 @@ var NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩']
 function giftCard() {
   var p = (st.cfg && st.cfg.perks) || [];
   if (!p.length) return '';
-  return '<section class="card" id="gifts"><div class="eyebrow">LIVE特典</div><h2>特典' + p.length + 'つ、ここからいつでも開けます</h2><p class="lead">このページはブックマークしておくと、あとで見返せます。</p>' + p.map(function (x, i) {
-    return '<button class="row" type="button"' + (x.f ? ' data-perk="' + esc(x.f) + '"' : ' disabled') + ' data-t="' + esc(x.t) + '"><span class="ic">特典' + (NUM[i] || '') + '</span><span><b>' + esc(x.t) + '</b>' + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><span class="chev">' + (x.f ? '›' : '準備中') + '</span></button>';
-  }).join('') + '</section>';
+  var lock = !!(st.cfg && st.cfg.perkLock);
+  return '<section class="card" id="gifts"><div class="eyebrow">LIVE特典</div><h2>特典' + p.length + 'つ、' + (lock ? '合言葉で開きます' : 'ここからいつでも開けます') + '</h2>' +
+    (lock ? '<p class="lead">セミナーの中でお伝えした合言葉を入れてください。一度入れると、このLINEアカウントではいつでも開けます。</p>' +
+      '<form id="ppForm" class="pp" novalidate><input class="in" id="ppIn" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="合言葉" aria-label="合言葉"><button class="btn" id="ppGo" type="submit">開く</button></form><div class="err" id="ppErr" hidden></div>'
+      : '<p class="lead">このページはブックマークしておくと、あとで見返せます。</p>') +
+    p.map(function (x, i) {
+      var can = x.f && !lock;
+      return '<button class="row" type="button"' + (can ? ' data-perk="' + esc(x.f) + '"' : ' disabled') + ' data-t="' + esc(x.t) + '"><span class="ic">特典' + (NUM[i] || '') + '</span><span><b>' + esc(x.t) + '</b>' + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><span class="chev">' + (lock ? ICON.lock : x.f ? '›' : '準備中') + '</span></button>';
+    }).join('') + '</section>';
 }
 /* 信頼材料（対談動画・感想・取材など）*/
 function trustCard() {
@@ -918,6 +927,18 @@ function bindGift() {
     api('pdf', { f: b.dataset.perk }).then(function (r) { if (r.url) pdfSheet(b.dataset.t, r.url); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
   }; });
   $$('[data-trust]').forEach(function (b) { b.onclick = function () { openUrl(b.dataset.trust); }; });
+  var pf = $('#ppForm');
+  if (pf) pf.onsubmit = function (e) {
+    e.preventDefault();
+    var v = $('#ppIn').value.trim(), go = $('#ppGo'), er = $('#ppErr'); if (!v) return;
+    go.disabled = true; er.hidden = true;
+    api('perk_pass', { pass: v }).then(function (r) {
+      apply(r); var g = $('#gifts'); g.outerHTML = giftCard(); bindGift(); toast('特典が開きました'); $('#gifts').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }).catch(function (x) {
+      go.disabled = false; er.hidden = false;
+      er.textContent = x.code === 'wrong_pass' ? '合言葉がちがうようです。もう一度入れてください' : x.code === 'too_many' ? '何度もまちがえたため、止めています。このページを案内したLINEへご連絡ください' : '送れませんでした。もう一度押してください';
+    });
+  };
 }
 /* 値段（12/20 までは早い値段、12/21 からは直前の値段）*/
 function offerBox(c) {
@@ -1159,12 +1180,12 @@ function staff() {
         inp('c-cardl', 'その次の日からのカードの支払いリンク（Stripe）', c.cardUrlLate, 'https://buy.stripe.com/...') +
         '<h2 style="margin-top:20px">信頼材料のボタン</h2><div class="f"><label for="c-trust">1行に1つ。「ボタンの名前｜https://…」</label><textarea class="in" id="c-trust" rows="4">' + esc((c.trust || []).map(function (p) { return p.t + '｜' + p.url; }).join('\n')) + '</textarea></div>' +
         '<h2 style="margin-top:20px">振込先</h2>' + inp('b-bank', '金融機関', b.bank) + inp('b-code', '金融機関コード', b.bankCode) + inp('b-branch', '支店', b.branch) + inp('b-bcode', '支店コード', b.branchCode) + inp('b-type', '口座種別', b.type || '普通') + inp('b-num', '口座番号', b.number) + inp('b-holder', '口座名義', b.holder) + inp('b-note', 'ひとこと（手数料など）', b.note) +
-        '<h2 style="margin-top:20px">特典</h2><div class="f"><label for="c-perks">1行に1つ。「名前｜説明｜perk1.pdf」（PDF は「教材PDF」の特典①〜③に入れる）</label><textarea class="in" id="c-perks" rows="4">' + esc((c.perks || []).map(function (p) { return p.t + '｜' + p.d + (p.f ? '｜' + p.f : ''); }).join('\n')) + '</textarea></div>' +
+        '<h2 style="margin-top:20px">特典</h2>' + inp('c-pass', '特典の合言葉（セミナー中に伝える。空なら合言葉なし）', c.perkPass) + '<div class="f"><label for="c-perks">1行に1つ。「名前｜説明｜perk1.pdf」（PDF は「教材PDF」の特典①〜③に入れる）</label><textarea class="in" id="c-perks" rows="4">' + esc((c.perks || []).map(function (p) { return p.t + '｜' + p.d + (p.f ? '｜' + p.f : ''); }).join('\n')) + '</textarea></div>' +
         '<button class="btn block big" type="button" id="c-save" style="margin-top:16px">保存する</button></section>';
       $('#c-save').onclick = function () {
         var val = function (id) { return $('#' + id).value.trim(); };
         var nc = { title: val('c-title'), price: val('c-price'), dueDays: val('c-due'), confirmHours: val('c-hours'), cardUrl: val('c-card'),
-          early: val('c-early'), priceLate: val('c-late'), cardUrlLate: val('c-cardl'),
+          perkPass: val('c-pass'), early: val('c-early'), priceLate: val('c-late'), cardUrlLate: val('c-cardl'),
           trust: val('c-trust').split('\n').map(function (l) { var p = l.split(/[｜|]/); return { t: (p[0] || '').trim(), url: (p.slice(1).join('|') || '').trim() }; }).filter(function (p) { return p.t && p.url; }),
           bank: { bank: val('b-bank'), bankCode: val('b-code'), branch: val('b-branch'), branchCode: val('b-bcode'), type: val('b-type'), number: val('b-num'), holder: val('b-holder'), note: val('b-note') },
           perks: val('c-perks').split('\n').map(function (l) { var p = l.split(/[｜|]/), f = /^perk\d\.pdf$/.test((p[p.length - 1] || '').trim()) ? p.pop().trim() : ''; return { t: (p[0] || '').trim(), d: (p.slice(1).join('｜') || '').trim(), f: f }; }).filter(function (p) { return p.t; }) };

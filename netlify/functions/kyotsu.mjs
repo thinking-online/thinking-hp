@@ -52,6 +52,7 @@ export const DEFAULT_CFG = {
   priceLate: 0,        // early を過ぎてからの値段（0 なら price のまま）
   cardUrlLate: '',     // priceLate 用の Stripe の支払いリンク
   trust: [],           // 信頼材料のボタン [{t, url}]
+  perkPass: '',        // 特典の合言葉（セミナー中に伝える）。空なら合言葉なしで、ログインした人はだれでも開ける
 
   bank: null,          // { bank, branch, branchCode, type, number, holder, bankCode, note }
   cardUrl: '',         // Stripe の支払いリンク
@@ -100,7 +101,8 @@ export default async (req) => {
       case 'data': return await data(full(m));
       case 'asset': if (!full(m)) return json({ error: 'not_allowed' }, 403); return await asset(b.name);
       case 'save': return json(await save(m, b));
-      case 'pdf': if (!full(m) && !PERKS.some(x => x.f === b.f)) return json({ error: 'not_allowed' }, 403); return json(await pdf(b));
+      case 'pdf': if (!full(m) && !(PERKS.some(x => x.f === b.f) && perkOk(m, await cfg()))) return json({ error: 'not_allowed' }, 403); return json(await pdf(b));
+      case 'perk_pass': return json(await perkPass(m, b));
     }
     if (!who.staff || m.via !== 'staff') return json({ error: 'not_allowed' }, 403);
     switch (b.op) {
@@ -141,11 +143,26 @@ export function priceNow(c, day = today()) {
   return { price: late ? c.priceLate : c.price, cardUrl: late ? (c.cardUrlLate || '') : c.cardUrl, late, early: c.early || '', priceEarly: c.price, priceLate: c.priceLate || 0 };
 }
 const pub = c => ({ title: c.title, perks: c.perks, trust: c.trust });
+/* 特典を開けるか：合言葉がない時・合言葉が合った人・全部見られる人 */
+function perkOk(m, c) { return !c.perkPass || !!m.perk_at || full(m); }
+const normPass = v => String(v || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+async function perkPass(m, b) {
+  const c = await cfg();
+  if (perkOk(m, c)) return state(m);
+  if ((m.perk_tries || 0) >= 20) throw new AuthError('too_many');
+  if (!normPass(b.pass) || normPass(b.pass) !== normPass(c.perkPass)) {
+    await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', body: JSON.stringify({ perk_tries: (m.perk_tries || 0) + 1 }) });
+    throw new AuthError('wrong_pass');
+  }
+  const r = await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ perk_at: nowIso() }) });
+  return state(r[0]);
+}
 function meOf(m) {
   return {
     full: full(m), staff: m.via === 'staff', via: m.via, lineName: m.line_name, picture: m.picture,
     appNo: m.app_no, name: m.name, kana: m.kana, grade: m.grade, examYear: m.exam_year, target: m.target, payer: m.payer,
     payMethod: m.pay_method, status: m.status, appliedAt: m.applied_at, reportedAt: m.reported_at, report: m.report, paidAt: m.paid_at,
+    perkOpen: !!m.perk_at,
   };
 }
 async function state(m) {
@@ -153,7 +170,7 @@ async function state(m) {
   const [c, p] = await Promise.all([cfg(), db('kyotsu_progress?select=*&member_id=eq.' + m.id)]);
   const progress = (p && p[0]) || null;
   if (full(m)) return { me: meOf(m), cfg: pub(c), lessons: LESSONS, materials: MATERIALS.map(x => ({ f: x.f, t: x.t, d: x.d })), progress };
-  return { me: meOf(m), cfg: { ...c, ...priceNow(c), cardUrlLate: undefined }, progress };
+  return { me: meOf(m), cfg: { ...c, ...priceNow(c), cardUrlLate: undefined, perkPass: undefined, perkLock: !perkOk(m, c) }, progress };
 }
 
 async function login({ idToken }) {
@@ -383,6 +400,7 @@ async function cfgSet({ cfg: c }) {
     if (c.cardUrl != null) v.cardUrl = stripe(c.cardUrl);
     if (c.cardUrlLate != null) v.cardUrlLate = stripe(c.cardUrlLate);
     if (c.priceLate != null) v.priceLate = Math.max(0, Math.min(1000000, parseInt(c.priceLate) || 0));
+    if (c.perkPass != null) v.perkPass = clean(c.perkPass, 40);
     if (c.early != null) v.early = /^\d{4}-\d{2}-\d{2}$/.test(c.early) ? c.early : '';
     if (Array.isArray(c.trust)) v.trust = c.trust.slice(0, 8).map(p => ({ t: clean(p.t, 40), url: /^https:\/\/[^\s<>"']+$/.test(p.url || '') ? String(p.url).slice(0, 400) : '' })).filter(p => p.t && p.url);
     if (c.dueDays != null) v.dueDays = Math.max(1, Math.min(30, parseInt(c.dueDays) || 3));

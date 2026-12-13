@@ -129,6 +129,18 @@
     .steps b{display:block;font-weight:800}
     .steps span{font-size:14px;color:#3d4650}
     .pnow{white-space:nowrap}
+    [hidden]{display:none!important}
+    .ptag{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;margin:0 auto 8px;padding:4px 12px;border-radius:999px;background:#C8372D;color:#fff;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap}
+    .cd{margin:12px 0 2px}
+    .cd .cdl{font-size:13px;font-weight:800;line-height:1.5;color:#222}
+    .cdg{display:flex;justify-content:center;gap:6px;margin-top:6px}
+    .cdc{display:flex;align-items:center;justify-content:center;min-width:60px;height:46px;padding:0 6px;border-radius:10px;background:#222;color:#fff}
+    .cdc>span{display:flex;align-items:baseline;gap:2px;white-space:nowrap;line-height:1}
+    .cdc b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+    .cdc i{font-style:normal;font-size:11px;font-weight:700;color:#fff}
+    .fcd{margin:0 0 6px;text-align:center;font-size:13px;font-weight:800;line-height:1.4;color:#C8372D;white-space:nowrap}
+    .fcd b{font-variant-numeric:tabular-nums}
+    @media (max-width:359px){ .cdg{gap:4px} .cdc{min-width:52px;height:42px;padding:0 4px} .cdc b{font-size:20px} .fcd{font-size:12px} }
     @media (max-width:359px){ .price .pv b{font-size:38px} .ba p{padding:34px 10px 10px} .ba .bl{top:8px} }
   </style>
 </head>
@@ -142,9 +154,11 @@
     <figure class="vid wide"><video controls playsinline preload="none" poster="img/promo.jpg?v=2" width="1280" height="720"><source src="img/promo.mp4?v=4" type="video/mp4" /></video><figcaption><span class="k">講座の中身を、</span><span class="k">約95秒で（音が出ます）</span></figcaption></figure>
     <div class="nums"><div class="nm"><span class="v"><b>8</b><span>本</span></span><span class="l">動画講義</span></div><div class="nm"><span class="v"><b>24</b><span>本</span></span><span class="l">過去問の解説</span></div><div class="nm"><span class="v"><b>425</b><span>語</span></span><span class="l">絶対語</span></div><div class="nm"><span class="v"><b>7</b><span>冊</span></span><span class="l">教材PDF</span></div></div>
     <div class="price">
+      <p class="ptag early">勉強会に参加した方の特別価格</p>
       <p class="pl early"><span class="k">12月15日（火）23:59までの</span><span class="k">お申し込み・お支払いで</span></p>
       <p class="pv"><b class="pnum">19,800</b><span>円（税込）</span></p>
       <p class="pn early"><span class="k">12月16日からは</span> <span class="k">24,800円になります</span></p>
+      <div class="cd early"><p class="cdl">特別価格の終わりまで、あと</p><div class="cdg"><span class="cdc"><span><b data-cd="d">2</b><i>日</i></span></span><span class="cdc"><span><b data-cd="h">00</b><i>時間</i></span></span><span class="cdc"><span><b data-cd="m">00</b><i>分</i></span></span><span class="cdc"><span><b data-cd="s">00</b><i>秒</i></span></span></div></div>
       <p class="pn"><span class="k">1回払い・</span><span class="k">月額なし・</span><span class="k">期限なし</span></p>
     </div>
     <a class="cta go" href="https://liff.line.me/2010454771-xOstJdRg"><span>講座を</span><span>申し込む</span></a>
@@ -248,20 +262,28 @@
     <p>何をやるか迷っている時間が、<br />いちばんもったいない。</p>
     <p>今日から本番まで、<br />やることは全部ここにあります。</p>
     <div class="price end">
+      <p class="ptag early">勉強会に参加した方の特別価格</p>
       <p class="pl early"><span class="k">12月15日（火）23:59までの</span><span class="k">お申し込み・お支払いで</span></p>
       <p class="pv"><b class="pnum">19,800</b><span>円（税込）</span></p>
       <p class="pn early"><span class="k">12月16日からは</span> <span class="k">24,800円になります</span></p>
+      <div class="cd early"><p class="cdl">特別価格の終わりまで、あと</p><div class="cdg"><span class="cdc"><span><b data-cd="d">2</b><i>日</i></span></span><span class="cdc"><span><b data-cd="h">00</b><i>時間</i></span></span><span class="cdc"><span><b data-cd="m">00</b><i>分</i></span></span><span class="cdc"><span><b data-cd="s">00</b><i>秒</i></span></span></div></div>
       <p class="pn"><span class="k">1回払い・</span><span class="k">月額なし・</span><span class="k">期限なし</span></p>
     </div>
     <a class="cta go" href="https://liff.line.me/2010454771-xOstJdRg"><span>講座を</span><span>申し込む</span></a>
   </main>
   <footer><span class="k">© THINKING</span> <span class="k">受験の王様</span></footer>
-  <div class="fix"><div class="in"><a class="cta go" href="https://liff.line.me/2010454771-xOstJdRg"><span>講座を</span><span>申し込む</span></a></div></div>
+  <div class="fix"><div class="in"><p class="fcd early">特別価格（19,800円）の終わりまで <b data-cd="all">2日 00:00:00</b></p><a class="cta go" href="https://liff.line.me/2010454771-xOstJdRg"><span>講座を</span><span>申し込む</span></a></div></div>
   <script>
 (function(){if(Date.now()<Date.parse('2026-12-16T00:00:00+09:00'))return;
 document.querySelectorAll('.early').forEach(function(e){e.hidden=true});
 document.querySelectorAll('.pnow').forEach(function(e){e.textContent='24,800円'});
 document.querySelectorAll('.pnum').forEach(function(e){e.textContent='24,800'});})();
+(function(){var END=Date.parse('2026-12-16T00:00:00+09:00');var els=document.querySelectorAll('[data-cd]');if(!els.length)return;
+function z(n){return(n<10?'0':'')+n}
+function tick(){var r=END-Date.now();if(r<=0){location.reload();return}
+var t=Math.floor(r/1000),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sc=t%60;
+els.forEach(function(e){var k=e.getAttribute('data-cd');e.textContent=k==='d'?d:k==='h'?z(h):k==='m'?z(m):k==='s'?z(sc):d+'日 '+z(h)+':'+z(m)+':'+z(sc)});}
+if(Date.now()<END){tick();setInterval(tick,1000)}})();
 (function(){var fx=document.querySelector('.fix');
 if(fx&&'IntersectionObserver' in window){var vis=new Set();var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vis.add(e.target):vis.delete(e.target)});fx.style.display=vis.size?'none':'';});document.querySelectorAll('main a.cta').forEach(function(a){io.observe(a)});}})();
 </script>

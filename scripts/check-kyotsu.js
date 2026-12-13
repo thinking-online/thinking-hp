@@ -56,13 +56,14 @@ const LIST = [
     let me = Object.assign({}, ME0, opts.me || {});
     await q.route('**/.netlify/functions/kyotsu', r => {
       const body = JSON.parse(r.request().postData() || '{}'); log.ops.push(body);
-      const st = () => me.full ? { me, cfg: { title: CFG.title, perks: [] }, lessons: LESSONS, materials: MATERIALS } : { me, cfg: CFG };
+      const C = opts.cfg || CFG; const st = () => me.full ? { me, cfg: { title: C.title, perks: C.perks, trust: C.trust }, lessons: LESSONS, materials: MATERIALS } : { me, cfg: C };
       if (body.op === 'login') return r.fulfill({ json: Object.assign({ status: 'ok', session: 'k.s.t', expiresAt: new Date(Date.now() + 3600e3).toISOString(), progress: opts.progress || null }, st()) });
       if (body.op === 'apply') { me = Object.assign({}, me, { appNo: '48213', name: body.name, kana: body.kana, grade: body.grade, examYear: body.exam_year, target: body.target, payer: body.payer, payMethod: body.pay_method, status: 'applied', appliedAt: '2026-12-13T23:30:00Z' }); return r.fulfill({ json: st() }); }
       if (body.op === 'report') { me = Object.assign({}, me, { status: 'reported', reportedAt: '2026-12-13T23:40:00Z', report: { method: body.method, day: body.day, payer: body.payer } }); return r.fulfill({ json: st() }); }
       if (body.op === 'unreport') { me = Object.assign({}, me, { status: 'applied' }); return r.fulfill({ json: st() }); }
       if (body.op === 'me') return r.fulfill({ json: st() });
       if (body.op === 'data') return r.fulfill({ json: FREE });
+      if (body.op === 'pdf') return r.fulfill({ json: { url: '/lesson/pdf/kyotsu-q5-slides.pdf' } });
       if (body.op === 'asset') return me.full && body.name === 'iikae' ? r.fulfill({ json: IIKAE }) : r.fulfill({ status: 403, json: { error: 'not_allowed' } });
       if (body.op === 'list' || body.op === 'paid') return r.fulfill({ json: { list: LIST } });
       if (body.op === 'codes') return r.fulfill({ json: { codes: [{ code: 'ABCD2345', memo: '振込名義がちがう人', usedAt: null, off: false }, { code: 'WXYZ6789', memo: '', usedAt: '2026-12-13T00:00:00Z', usedBy: '見本 花子', off: false }] } });
@@ -95,6 +96,27 @@ const LIST = [
       for (let y = 0; y < Math.max(H, 1); y += 500) { await q.evaluate(([s, y]) => { const e = document.querySelector(s); if (e) e.scrollTop = y; }, [body, y]); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, sel)) bad.push(tag + '（' + vw + 'px）：' + m); }
     }
     await q.setViewportSize({ width: 390, height: 844 });
+  }
+
+  // 0. セミナー後：お礼・特典・信頼材料・早い値段 → 申込 → 入金案内（特典はそのまま見られる）
+  {
+    const C2 = Object.assign({}, CFG, { title: '【超直前】共通テスト英語 可視化講座', early: '2026-12-20', priceLate: 29800, late: false,
+      perks: [{ t: '【LIVE特典①】共通テスト特化の英単語帳（10セット・頻出順）', d: '10セットに出た語を、出た回数の多い順に', f: 'perk1.pdf' }, { t: '【LIVE特典②】可視化リーディング「言い換え」の型', d: '思考・トレーニングBook', f: 'perk2.pdf' }, { t: '【LIVE特典③】可視化シート（大問別 得点分析）', d: '', f: '' }],
+      trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }, { t: '英語講座の手書き感想集', url: 'https://example.com/a' }, { t: 'TVで紹介されました', url: 'https://example.com/b' }] });
+    const [q, log] = await open('セミナー後', null, { wait: '#fm', cfg: C2 });
+    const tx = await q.evaluate(() => document.body.innerText);
+    for (const w of ['ご参加ありがとうございました', 'LIVE特典①', 'LIVE特典③', '準備中', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '申込フォームへ']) if (!tx.includes(w)) bad.push('セミナー後：「' + w + '」が出ていない');
+    await looks(q, 'セミナー後'); await shot(q, '0_セミナー後');
+    await q.click('[data-perk="perk1.pdf"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(500);
+    if (!log.ops.some(o => o.op === 'pdf' && o.f === 'perk1.pdf')) bad.push('セミナー後：特典を押しても PDF を取りに行かない');
+    await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
+    await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]'); await q.check('#f-agree');
+    await q.click('#go'); await q.waitForSelector('#payCard');
+    const t2 = await q.evaluate(() => document.body.innerText);
+    for (const w of ['LIVE特典①', '受講生との対談動画', 'ご相談ください']) if (!t2.includes(w)) bad.push('セミナー後の入金案内：「' + w + '」が出ていない');
+    if (!t2.includes('お支払いの期限 12月20日')) bad.push('セミナー後の入金案内：期限が早い値段の最後の日になっていない');
+    await looks(q, 'セミナー後の入金案内'); await shot(q, '0_セミナー後_入金案内');
+    await q.close();
   }
 
   // 1. 申込フォーム → 送る → 入金案内

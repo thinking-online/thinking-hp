@@ -77,6 +77,11 @@ a{color:var(--accent)}
 .stat .v b{font-family:var(--fn);font-size:24px;font-weight:800;letter-spacing:-.03em}
 .stat .v span{font-size:12px;font-weight:700}
 .stat .k{margin-top:5px;font-size:11px;font-weight:700;color:#d6e0f2;white-space:nowrap;line-height:1}
+.card .stats{margin-top:12px}
+.card .stat{background:var(--accent-soft)}
+.card .stat .v{color:var(--navy)}
+.card .stat .k{color:var(--ink2)}
+@media (max-width:380px){.card .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* 進み方（申込→開く）*/
 .track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:4px;position:relative}
@@ -101,6 +106,22 @@ a{color:var(--accent)}
 .price .v{display:flex;align-items:baseline;gap:3px;line-height:1;white-space:nowrap}
 .price .v b{font-family:var(--fn);font-size:30px;font-weight:800;letter-spacing:-.02em}
 .price .v span{font-size:13px;font-weight:700}
+.offer{margin-top:10px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--hair)}
+.offer .now{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:14px;background:var(--navy);color:#fff}
+.offer .now .k{font-size:13px;font-weight:700;line-height:1.4}
+.offer .now .k small{display:block;font-size:12px;font-weight:600;color:#fff;opacity:.85}
+.offer .now .v{display:flex;align-items:baseline;gap:3px;line-height:1;white-space:nowrap}
+.offer .now .v b{font-family:var(--fn);font-size:30px;font-weight:800;letter-spacing:-.02em}
+.offer .now .v span{font-size:13px;font-weight:700}
+.offer .next{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;padding:10px 14px;background:var(--surface);color:var(--ink2);font-size:13px;font-weight:700}
+.offer .next .v{white-space:nowrap}
+.offer .left{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:800;white-space:nowrap}
+.trustg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.trustg button{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 10px;border:0;border-radius:12px;background:var(--accent-soft);color:var(--navy);font-size:13px;font-weight:800;line-height:1.35;text-align:center}
+@media (max-width:380px){.trustg{grid-template-columns:minmax(0,1fr)}.trustg button{min-height:48px}}
+.thanks{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.thanks img{width:64px;height:64px;object-fit:contain}
+.thanks p{margin:0;font-size:14px;color:var(--ink2)}
 .due{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:14px;font-weight:700}
 .due svg{flex:none;width:20px;height:20px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--sunken);margin-top:14px}
@@ -529,7 +550,8 @@ var ICON = {
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
 };
 function foot() {
-  return '<p class="foot"><a href="/app/kyotsu/tokushoho.html">特定商取引法に基づく表記</a>　·　お問い合わせは THINKING の公式LINEへ</p>';
+  var me = st.me || {};
+  return '<p class="foot"><a href="/app/kyotsu/tokushoho.html">特定商取引法に基づく表記</a>　·　お問い合わせは' + (me.via === 'student' || me.via === 'staff' ? ' THINKING の公式LINEへ' : '、このページを案内したLINEへ') + '</p>';
 }
 
 /* ---------- 申込フォーム ---------- */
@@ -543,8 +565,17 @@ function applyForm() {
   function yearChips() {
     return years.map(function (y) { return '<button type="button" data-y="' + y + '" aria-pressed="' + (+f.exam_year === y) + '">' + y + '年1月<small>' + md(examDay(y)).replace(/（.）/, '') + '</small></button>'; }).join('');
   }
+  var welcome = !me.appNo || me.status === 'none' || me.status === 'canceled';
+  var cnt = countBox(f.exam_year && daysTo(examDay(f.exam_year)) >= 0 ? +f.exam_year : nextExamYear());
   $('#app').innerHTML = '<div class="wrap">' +
-    band('申込フォーム', esc(c.title || '共通テスト英語リーディング講座') + '　' + yen(c.price) + '円（税込）', countBox(f.exam_year && daysTo(examDay(f.exam_year)) >= 0 ? +f.exam_year : nextExamYear()) + statsRow()) +
+    (welcome
+      ? band('ご参加ありがとうございました', 'セミナーの特典と、講座のご案内です', cnt) +
+        '<section class="card"><div class="thanks"><img src="' + IMG.smile + '" alt=""><p>' + (me.lineName ? esc(me.lineName) + ' さん、' : '') + '最後まで見てくださって、ありがとうございました。約束の特典は、すぐ下から開けます。</p></div></section>' +
+        giftCard() +
+        '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番までの残りの時間で、第1問〜第8問の「解き筋」が見えるようにする講座です。</p>' + statsRow() + offerBox(c) +
+        '<button class="btn big block" type="button" id="toForm" style="margin-top:12px">申込フォームへ</button></section>' +
+        trustCard()
+      : band('申込フォーム', esc(c.title || '') + '　' + yen(c.price) + '円（税込）', cnt + statsRow())) +
     '<form class="card" id="fm" novalidate><div class="eyebrow">STEP 1 / 申込</div><h2>受講する人について</h2><p class="lead">送ると申込番号が出て、お支払いの案内に進みます。お支払いはまだ発生しません。</p>' +
     '<div class="f"><label for="f-name">受講する人のお名前 <span class="req">必須</span></label><input class="in" id="f-name" autocomplete="name" maxlength="60" placeholder="例）山田 花子" value="' + esc(f.name) + '"></div>' +
     '<div class="f"><label for="f-kana">フリガナ（カタカナ）<span class="req">必須</span></label><input class="in" id="f-kana" maxlength="60" placeholder="例）ヤマダ ハナコ" value="' + esc(f.kana) + '"><div class="err" id="e-kana" hidden>カタカナで入れてください</div></div>' +
@@ -561,6 +592,8 @@ function applyForm() {
     '<div class="err" id="e-all" hidden></div>' +
     '<div class="f"><button class="btn big block" id="go" type="submit" disabled>申し込んで、席を確保する</button></div>' +
     '</form>' + previewCard() + foot() + '</div>';
+  bindGift();
+  var tf = $('#toForm'); if (tf) tf.onclick = function () { $('#fm').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   function sync() {
     f.name = $('#f-name').value.trim(); f.kana = $('#f-kana').value.trim(); f.target = $('#f-target').value.trim(); f.payer = $('#f-payer').value.trim(); f.agree = $('#f-agree').checked;
     ls(K.draft, { name: f.name, kana: f.kana, grade: f.grade, exam_year: f.exam_year, target: f.target, payer: f.payer, pay_method: f.pay_method });
@@ -596,7 +629,8 @@ function applyForm() {
 /* 申込の前に必ず見せる「最終確認」（特定商取引法の最終確認画面のきまり）*/
 function finalBox(c) {
   return '<div class="f"><div class="lab">申し込む前に確かめてください</div><div class="kv" style="margin-top:0">' +
-    [['金額', yen(c.price) + '円（税込）・1回だけ'], ['お支払い', '銀行振込：申込から' + (c.dueDays || 3) + '日以内／カード：申込のあとすぐ'], ['使えるように', '入金を確かめたら（目安' + (c.confirmHours || 24) + '時間以内）'], ['使える期間', '期限なし'], ['キャンセル', '入金前ならいつでも。講座が開いたあとの返金はできません']].map(function (x) {
+    [['金額', yen(c.price) + '円（税込）・1回だけ' + (c.early && c.priceLate && !c.late ? '（' + md(dayAfter(c.early)) + 'からは' + yen(c.priceLate) + '円）' : '')],
+     ['お支払い', c.early && c.priceLate && !c.late ? md(c.early) + 'までに、銀行振込かカードで' : '銀行振込：申込から' + (c.dueDays || 3) + '日以内／カード：申込のあとすぐ'], ['使えるように', '入金を確かめたら（目安' + (c.confirmHours || 24) + '時間以内）'], ['使える期間', '期限なし'], ['キャンセル', '入金前ならいつでも。講座が開いたあとの返金はできません']].map(function (x) {
       return '<div class="r"><span class="k">' + x[0] + '</span><span class="v" style="font-size:14px">' + x[1] + '</span></div>'; }).join('') + '</div></div>';
 }
 function previewCard() {
@@ -610,7 +644,7 @@ function previewCard() {
 var pollT = 0;
 function payPage(fresh) {
   var me = st.me, c = st.cfg || {}, reported = me.status === 'reported';
-  var due = me.appliedAt ? ymd(new Date(new Date(me.appliedAt).getTime() + 9 * 3600e3 + (c.dueDays || 3) * 864e5)) : todayStr();
+  var due = payDue(c, me);
   var dueLeft = daysTo(due);
   var stepNow = reported ? 3 : 1;   // 0申込 1支払い 2報告 3確認 4開く
   var steps = ['申込', '支払い', '報告', '確認', '開く'];
@@ -623,14 +657,14 @@ function payPage(fresh) {
   var pay = reported ? '' : payCard(c, me, payer, due, dueLeft);
   $('#app').innerHTML = '<div class="wrap">' +
     band(reported ? 'お支払いを確かめています' : (fresh ? '申込を受け付けました' : 'お支払いのご案内'), esc(me.name) + ' さん（' + esc(me.grade) + '）', countBox(examYearOf(me)) + statsRow()) +
-    head + pay + trialCard() + previewCard() + codeCard() +
+    head + pay + giftCard() + trustCard() + trialCard() + previewCard() + codeCard() +
     '<section class="card"><h2>申込の内容</h2><div class="kv">' +
       [['お名前', me.name], ['フリガナ', me.kana], ['学年', me.grade], ['受ける試験', me.examYear + '年1月'], ['志望校', me.target || '—'], ['お支払い', me.payMethod === 'card' ? 'クレジットカード' : '銀行振込']].map(function (x) {
         return '<div class="r"><span class="k">' + x[0] + '</span><span class="v">' + esc(x[1]) + '</span><span></span></div>'; }).join('') +
     '</div><button class="link" id="editApp" type="button">申込の内容を直す</button></section>' + foot() + '</div>';
   bindPay(c, me, payer);
   $('#editApp').onclick = function () { applyForm(); window.scrollTo(0, 0); };
-  bindTrial(); bindCode();
+  bindTrial(); bindCode(); bindGift();
   clearInterval(pollT);
   if (reported) pollT = setInterval(function () { if (!document.hidden) recheck(); }, 45000);
 }
@@ -653,12 +687,13 @@ function payCard(c, me, payer, due, dueLeft) {
       '<div class="r key"><span class="k">振込名義</span><span class="v">' + esc(name) + '</span><button class="copy" type="button" data-copy="' + esc(name) + '">コピー</button></div></div>' +
       '<p class="note"><b>振込名義の頭に申込番号「' + esc(me.appNo) + '」</b>を入れてください。だれの入金かがすぐわかり、早く開きます。' + (b.note ? '<br>' + esc(b.note) : '') + '</p>'
     : '<p class="note">振込先は準備中です。LINE でお知らせします。</p>';
-  var cardHtml = c.cardUrl ? '<ol class="steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>Stripe の画面の<b>「申込番号（5けた）」に「' + esc(me.appNo) + '」</b>を入れてください。</li><li>払い終わると、この講座のページに戻ります。「カードで払いました」を押してください。</li></ol>' +
+  var cardHtml = c.cardUrl ? '<ol class="steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>Stripe の画面の<b>「申込番号（5けた）」に「' + esc(me.appNo) + '」</b>を入れてください。</li><li>払い終わると、自動で講座が開きます（ふつうは数分以内）。このページに戻ると、そのまま講座に変わります。</li></ol>' +
       '<button class="btn big block navy" id="cardGo" type="button" style="margin-top:8px">カードで支払う（' + yen(c.price) + '円）</button>'
     : '<p class="note">カードでのお支払いは準備中です。銀行振込をお使いください。</p>';
   return '<section class="card" id="payCard"><div class="eyebrow">STEP 2 / お支払い</div><h2>お支払い</h2>' +
-    '<div class="price"><span class="k">代金（税込）</span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div>' +
-    '<div class="due">' + ICON.clock + '<span><span class="nw">お支払いの期限 ' + md(due) + '</span>' + (dueLeft >= 0 ? ' <span class="nw">（あと' + dueLeft + '日）</span>' : '') + '</span></div>' +
+    offerBox(c) +
+    '<div class="due">' + ICON.clock + '<span><span class="nw">お支払いの期限 ' + md(due) + '</span>' + (dueLeft >= 0 ? ' <span class="nw">（' + (dueLeft ? 'あと' + dueLeft + '日' : '今日まで') + '）</span>' : '') + '</span></div>' +
+    '<p class="xs muted" style="margin:6px 2px 0">期限までのお支払いがむずかしい時は、このページを案内したLINEに「申込番号」と一緒にご相談ください。</p>' +
     '<div class="seg" id="payTab"><button type="button" data-m="bank" aria-pressed="' + (method === 'bank') + '">銀行振込</button><button type="button" data-m="card" aria-pressed="' + (method === 'card') + '">クレジットカード</button></div>' +
     '<div id="pm-bank"' + (method === 'bank' ? '' : ' hidden') + '>' + bankHtml + '</div>' +
     '<div id="pm-card"' + (method === 'card' ? '' : ' hidden') + '>' + cardHtml + '</div>' +
@@ -858,11 +893,43 @@ function full() {
   $$('[data-tool]').forEach(function (b) { b.onclick = function () { openTool(b.dataset.tool); }; });
   $$('[data-pdf]').forEach(function (b) { b.onclick = function () { openPdf(b.dataset.pdf, $('b', b).textContent); }; });
   var sg = $('#staffGo'); if (sg) sg.onclick = staff;
+  bindGift();
 }
-function perksCard() {
+function perksCard() { return giftCard(); }
+/* 特典（セミナーの参加者なら、申し込まなくても開ける）*/
+var NUM = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+function giftCard() {
   var p = (st.cfg && st.cfg.perks) || [];
   if (!p.length) return '';
-  return '<section class="card"><div class="eyebrow">特典</div><h2>受講している人だけ</h2>' + p.map(function (x) { return '<div class="row" style="cursor:default"><span class="ic">特典</span><span><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span><span></span></div>'; }).join('') + '</section>';
+  return '<section class="card" id="gifts"><div class="eyebrow">LIVE特典</div><h2>特典' + p.length + 'つ、ここからいつでも開けます</h2><p class="lead">このページはブックマークしておくと、あとで見返せます。</p>' + p.map(function (x, i) {
+    return '<button class="row" type="button"' + (x.f ? ' data-perk="' + esc(x.f) + '"' : ' disabled') + ' data-t="' + esc(x.t) + '"><span class="ic">特典' + (NUM[i] || '') + '</span><span><b>' + esc(x.t) + '</b>' + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><span class="chev">' + (x.f ? '›' : '準備中') + '</span></button>';
+  }).join('') + '</section>';
+}
+/* 信頼材料（対談動画・感想・取材など）*/
+function trustCard() {
+  var t = (st.cfg && st.cfg.trust) || [];
+  if (!t.length) return '';
+  return '<section class="card"><div class="eyebrow">THINKING について</div><h2>はじめての方へ</h2><p class="lead">講師や、受講した人の声をまとめています。</p><div class="trustg">' +
+    t.map(function (x) { return '<button type="button" data-trust="' + esc(x.url) + '">' + esc(x.t) + '</button>'; }).join('') + '</div></section>';
+}
+function bindGift() {
+  $$('[data-perk]').forEach(function (b) { b.onclick = function () {
+    toast('ひらいています…');
+    api('pdf', { f: b.dataset.perk }).then(function (r) { if (r.url) pdfSheet(b.dataset.t, r.url); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
+  }; });
+  $$('[data-trust]').forEach(function (b) { b.onclick = function () { openUrl(b.dataset.trust); }; });
+}
+/* 値段（12/20 までは早い値段、12/21 からは直前の値段）*/
+function offerBox(c) {
+  var early = c.early && c.priceLate && !c.late, left = early ? daysTo(c.early) : 0;
+  if (!early) return '<div class="offer"><div class="now"><span class="k">受講料（税込・1回だけ）</span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div></div>';
+  return '<div class="offer"><div class="now"><span class="k">' + md(c.early) + 'までの<br>お申込み・お支払いで<small>税込・1回だけ</small></span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div>' +
+    '<div class="next"><span>' + md(dayAfter(c.early)) + 'からは <span class="v">' + yen(c.priceLate) + '円</span></span><span class="left">' + (left <= 0 ? '今日まで' : 'あと' + left + '日') + '</span></div></div>';
+}
+function dayAfter(s) { return ymd(new Date(Date.parse(s + 'T00:00:00Z') + 864e5)); }
+function payDue(c, me) {
+  if (c.early && c.priceLate && !c.late) return c.early;
+  return me.appliedAt ? ymd(new Date(new Date(me.appliedAt).getTime() + 9 * 3600e3 + (c.dueDays || 3) * 864e5)) : todayStr();
 }
 
 /* 重ねて開く画面 */
@@ -1068,7 +1135,7 @@ function staff() {
     $('#cgo').onclick = function () { api('codes_new', { n: $('#cn').value, memo: $('#cm').value }).then(function (r) { list(r); toast('つくりました'); }); };
   }
   function pdfView(v) {
-    var M = st.materials || [];
+    var M = (st.materials || []).concat([1, 2, 3].map(function (i) { return { f: 'perk' + i + '.pdf', t: 'LIVE特典' + NUM[i - 1] + ' の PDF' }; }));
     v.innerHTML = '<section class="card"><h2>教材PDF</h2><p class="lead">ここで入れたPDFが、受講している人の「教材PDF」から開けます。同じ名前に入れ直すと差しかわります。</p>' +
       M.map(function (m) { return '<div class="row" style="cursor:default"><span class="ic">PDF</span><span><b>' + esc(m.t) + '</b><small>' + esc(m.f) + '</small></span><label class="btn ghost small" style="cursor:pointer">選ぶ<input type="file" accept="application/pdf" data-f="' + esc(m.f) + '" hidden></label></div>'; }).join('') + '</section>';
     $$('input[type=file]', v).forEach(function (inp) { inp.onchange = function () {
@@ -1086,15 +1153,21 @@ function staff() {
       function inp(id, lab, val, ph) { return '<div class="f"><label for="' + id + '">' + lab + '</label><input class="in" id="' + id + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '"></div>'; }
       v.innerHTML = '<section class="card"><h2>講座の設定</h2><p class="lead">ここは公開リポジトリに残らず、データベースだけに入ります。</p>' +
         inp('c-title', '講座の名前', c.title) + inp('c-price', '金額（税込・円）', c.price) + inp('c-due', '入金の期限（申込から何日）', c.dueDays) + inp('c-hours', '入金確認の目安（時間）', c.confirmHours) +
-        inp('c-card', 'カードの支払いリンク（Stripe）', c.cardUrl, 'https://buy.stripe.com/...') +
+        inp('c-card', 'カードの支払いリンク（Stripe・上の金額）', c.cardUrl, 'https://buy.stripe.com/...') +
+        '<h2 style="margin-top:20px">値段の切りかえ</h2><p class="sm muted" style="margin:0">この日までは上の金額。次の日から下の金額とリンクに変わります（空なら切りかえなし）。</p>' +
+        inp('c-early', '早い値段の最後の日（例 2026-12-20）', c.early, 'YYYY-MM-DD') + inp('c-late', 'その次の日からの金額（税込・円）', c.priceLate || '') +
+        inp('c-cardl', 'その次の日からのカードの支払いリンク（Stripe）', c.cardUrlLate, 'https://buy.stripe.com/...') +
+        '<h2 style="margin-top:20px">信頼材料のボタン</h2><div class="f"><label for="c-trust">1行に1つ。「ボタンの名前｜https://…」</label><textarea class="in" id="c-trust" rows="4">' + esc((c.trust || []).map(function (p) { return p.t + '｜' + p.url; }).join('\n')) + '</textarea></div>' +
         '<h2 style="margin-top:20px">振込先</h2>' + inp('b-bank', '金融機関', b.bank) + inp('b-code', '金融機関コード', b.bankCode) + inp('b-branch', '支店', b.branch) + inp('b-bcode', '支店コード', b.branchCode) + inp('b-type', '口座種別', b.type || '普通') + inp('b-num', '口座番号', b.number) + inp('b-holder', '口座名義', b.holder) + inp('b-note', 'ひとこと（手数料など）', b.note) +
-        '<h2 style="margin-top:20px">特典</h2><div class="f"><label for="c-perks">1行に1つ。「名前｜説明」</label><textarea class="in" id="c-perks" rows="4">' + esc((c.perks || []).map(function (p) { return p.t + '｜' + p.d; }).join('\n')) + '</textarea></div>' +
+        '<h2 style="margin-top:20px">特典</h2><div class="f"><label for="c-perks">1行に1つ。「名前｜説明｜perk1.pdf」（PDF は「教材PDF」の特典①〜③に入れる）</label><textarea class="in" id="c-perks" rows="4">' + esc((c.perks || []).map(function (p) { return p.t + '｜' + p.d + (p.f ? '｜' + p.f : ''); }).join('\n')) + '</textarea></div>' +
         '<button class="btn block big" type="button" id="c-save" style="margin-top:16px">保存する</button></section>';
       $('#c-save').onclick = function () {
         var val = function (id) { return $('#' + id).value.trim(); };
         var nc = { title: val('c-title'), price: val('c-price'), dueDays: val('c-due'), confirmHours: val('c-hours'), cardUrl: val('c-card'),
+          early: val('c-early'), priceLate: val('c-late'), cardUrlLate: val('c-cardl'),
+          trust: val('c-trust').split('\n').map(function (l) { var p = l.split(/[｜|]/); return { t: (p[0] || '').trim(), url: (p.slice(1).join('|') || '').trim() }; }).filter(function (p) { return p.t && p.url; }),
           bank: { bank: val('b-bank'), bankCode: val('b-code'), branch: val('b-branch'), branchCode: val('b-bcode'), type: val('b-type'), number: val('b-num'), holder: val('b-holder'), note: val('b-note') },
-          perks: val('c-perks').split('\n').map(function (l) { var p = l.split(/[｜|]/); return { t: (p[0] || '').trim(), d: (p.slice(1).join('｜') || '').trim() }; }).filter(function (p) { return p.t; }) };
+          perks: val('c-perks').split('\n').map(function (l) { var p = l.split(/[｜|]/), f = /^perk\d\.pdf$/.test((p[p.length - 1] || '').trim()) ? p.pop().trim() : ''; return { t: (p[0] || '').trim(), d: (p.slice(1).join('｜') || '').trim(), f: f }; }).filter(function (p) { return p.t; }) };
         if (!nc.bank.bank) delete nc.bank;
         api('cfg_set', { cfg: nc }).then(function (r) { c = r.cfg; st.cfgFull = c; toast('保存しました'); form(); }).catch(function () { toast('保存できませんでした'); });
       };
@@ -1110,7 +1183,7 @@ function fail(kind, why) {
   }[kind] || ['ログインできませんでした', 'LINE でひらき直してください。'];
   $('#app').innerHTML = '<div class="gate"><div class="card"><img src="' + IMG.worry + '" alt=""><h2>' + msg[0] + '</h2><p class="lead">' + msg[1] + '</p><button class="btn block" type="button" style="margin-top:16px" onclick="location.reload()">もう一度ひらく</button>' + (why ? '<p class="xs muted" style="margin:12px 0 0;word-break:break-all">原因のメモ：' + esc(String(why).slice(0, 120)) + '</p>' : '') + '</div></div>';
 }
-document.addEventListener('visibilitychange', function () { if (!document.hidden && st.me && !st.me.full && st.me.status === 'reported') recheck(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && st.me && !st.me.full && (st.me.status === 'reported' || (st.me.appNo && st.me.payMethod === 'card'))) recheck(); });
 login().then(function () {
   try { render(); } catch (e) { fail('login', '画面 ' + (e && e.message)); }
 }).catch(function (e) { fail(e && e.message === 'stopped' ? 'stopped' : e && /fetch|network/i.test(e.message) ? 'net' : 'login', (IN_PORTAL ? 'portal ' : 'line ') + (e && e.message)); });

@@ -906,7 +906,7 @@ function giftCard() {
   if (!p.length) return '';
   var lock = !!(st.cfg && st.cfg.perkLock);
   return '<section class="card" id="gifts"><div class="eyebrow">LIVE特典</div><h2>特典' + p.length + 'つ、' + (lock ? '合言葉で開きます' : 'ここからいつでも開けます') + '</h2>' +
-    (lock ? '<p class="lead">セミナーの中でお伝えした合言葉を入れてください。一度入れると、このLINEアカウントではいつでも開けます。</p>' +
+    (lock ? '<p class="lead">LIVEに最後まで参加してくださった方だけの特典です。LIVEの中でお伝えした合言葉を入れてください。一度入れると、このLINEアカウントではいつでも開けます。</p>' +
       '<form id="ppForm" class="pp" novalidate><input class="in" id="ppIn" autocomplete="off" autocapitalize="off" maxlength="40" placeholder="合言葉" aria-label="合言葉"><button class="btn" id="ppGo" type="submit">開く</button></form><div class="err" id="ppErr" hidden></div>'
       : '<p class="lead">このページはブックマークしておくと、あとで見返せます。</p>') +
     p.map(function (x, i) {

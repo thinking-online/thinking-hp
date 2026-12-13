@@ -149,7 +149,7 @@ const normPass = v => String(v || '').normalize('NFKC').toLowerCase().replace(/\
 async function perkPass(m, b) {
   const c = await cfg();
   if (perkOk(m, c)) return state(m);
-  if ((m.perk_tries || 0) >= 20) throw new AuthError('too_many');
+  if ((m.perk_tries || 0) >= 10) throw new AuthError('too_many');   // 10回まちがえたら止める（LIVEに最後まで参加した人だけの特典）
   if (!normPass(b.pass) || normPass(b.pass) !== normPass(c.perkPass)) {
     await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', body: JSON.stringify({ perk_tries: (m.perk_tries || 0) + 1 }) });
     throw new AuthError('wrong_pass');

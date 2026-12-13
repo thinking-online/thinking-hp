@@ -124,7 +124,15 @@ const LIST = [
     const tx2 = await q.evaluate(() => document.body.innerText);
     for (const w of ['STEP 2 / 3', '講座の進め方', '大問別 戦略ツール', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '次へ：講座を申し込む', '残り1ヶ月の攻略法']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
     if (tx2.includes('LIVE特典①')) bad.push('セミナー後 STEP2：特典の画面が残っている');
+    for (const w of ['毎日が、こう変わります', '直前の50点台から', '特別価格の終わりまで', '勉強会に参加した方の特別価格']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
+    if (!(await q.evaluate(() => { const b = document.getElementById('wsbar'); return b && !b.hidden && /\d+日 \d\d:\d\d:\d\d/.test(b.innerText); }))) bad.push('セミナー後 STEP2：下の「講座を申し込む」とカウントダウンが出ていない');
+    if (!(await q.evaluate(() => /^\d+$/.test((document.querySelector('[data-kcd="d"]') || {}).textContent || '')))) bad.push('セミナー後 STEP2：カウントダウンの数字が入っていない');
+    await q.evaluate(() => document.getElementById('toForm').scrollIntoView()); await q.waitForTimeout(400);
+    if (await q.evaluate(() => !document.getElementById('wsbar').hidden)) bad.push('セミナー後 STEP2：下の「次へ」が見えているのに、下のバーが消えない');
+    await q.evaluate(() => scrollTo(0, 0));
+    await q.evaluate(() => { document.getElementById('wsbar').style.display = 'none'; });   // 画面の下に止まるバー：重なりの確かめからは外す
     await looks(q, 'セミナー後 STEP2'); await shot(q, '0_セミナー後_講座');
+    await q.evaluate(() => { document.getElementById('wsbar').style.display = ''; });
     await q.click('#toForm'); await q.waitForSelector('#fm');
     if (!(await q.evaluate(() => document.body.innerText.includes('STEP 3 / 3')))) bad.push('セミナー後 STEP3：見出しが出ていない');
     await looks(q, 'セミナー後 STEP3'); await shot(q, '0_セミナー後_申込');

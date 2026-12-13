@@ -167,6 +167,41 @@ body:has(.sheet.on) .pvbar{display:none}
 .wsh{display:flex;align-items:center;gap:8px;margin:18px 2px 0}
 .wsh .k{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--navy);color:#fff;font-family:var(--fn);font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
 .wsh h2{margin:0;font-size:20px;line-height:1.3}
+/* STEP 2：講座のご案内（販売ページの中身をここで見せる）*/
+.pvid{margin:12px 0 0}
+.pvid video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#0c1730}
+.pvid figcaption{margin-top:6px;font-size:12px;color:var(--muted);text-align:center}
+.pains{list-style:none;margin:10px 0 12px;padding:0;display:grid;gap:8px}
+.pains li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sunken);font-size:14px;font-weight:700;line-height:1.55;color:var(--ink)}
+.pains li::before{content:"×";display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--ink2);font-size:14px;font-weight:800;line-height:1}
+.chg{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.chg:first-of-type{border-top:0;padding-top:4px}
+.chg h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;line-height:1.4}
+.chg h3 .no{display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--fn);font-size:13px;font-weight:800;line-height:1}
+.chg .bd{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:10px;align-items:start}
+.chg .ba p{margin:0 0 6px;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.6}
+.chg .ba .lb{display:inline-flex;align-items:center;justify-content:center;min-height:20px;margin-right:6px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:1px}
+.chg .ba .was{background:var(--sunken);color:var(--ink2)}
+.chg .ba .was .lb{background:#fff;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.chg .ba .now{background:#fff6d6;color:#2b2100;font-weight:700}
+.chg .ba .now .lb{background:var(--crit);color:#fff}
+.chg img{display:block;width:88px;height:auto;border-radius:10px;box-shadow:0 0 0 1.5px var(--line)}
+.case{display:block;width:100%;height:auto;margin-top:10px;border-radius:12px}
+.offer .tagsp{display:flex;align-items:center;justify-content:center;padding:6px 10px;background:var(--crit);color:#fff;font-size:12px;font-weight:800;line-height:1.4;white-space:nowrap}
+.kcd{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px 12px;background:var(--surface);border-top:1px solid var(--hair)}
+.kcd .k{font-size:12px;font-weight:800;color:var(--crit);line-height:1.4}
+.kcd .cg{display:flex;justify-content:center;gap:6px}
+.kcd .cc{display:flex;align-items:center;justify-content:center;min-width:56px;height:42px;padding:0 6px;border-radius:10px;background:var(--navy);color:#fff}
+.kcd .cc>span{display:flex;align-items:baseline;gap:2px;line-height:1;white-space:nowrap}
+.kcd .cc b{font-family:var(--fn);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.kcd .cc i{font-style:normal;font-size:11px;font-weight:700}
+.wsbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);box-shadow:0 -1px 0 var(--hair)}
+.wsbar .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.wsbar .t{text-align:center;font-size:12px;font-weight:800;color:var(--crit);line-height:1.3;white-space:nowrap}
+.wsbar .t b{font-variant-numeric:tabular-nums}
+.wsbar .btn{width:100%}
+body.has-wsbar{padding-bottom:110px}
+@media (max-width:359px){.chg .bd{grid-template-columns:minmax(0,1fr) 72px}.chg img{width:72px}.kcd .cg{gap:4px}.kcd .cc{min-width:50px;height:40px;padding:0 4px}.kcd .cc b{font-size:19px}}
 .formcue{display:flex;flex-direction:column;align-items:center;gap:4px;margin:12px 0 0;padding:14px 16px 10px;border-radius:16px;background:#fff6d6;box-shadow:inset 0 0 0 2px #f0c64a;text-align:center;color:#3a2c00}
 .formcue b{font-size:17px;line-height:1.4}
 .formcue span{font-size:13px;line-height:1.6;text-wrap:pretty}
@@ -702,6 +737,30 @@ function welcomeHero(y, steps) {
     '<div class="bd"><div class="left"><span class="k">本番まで あと</span><span class="v"><b>' + n + '</b><span>日</span></span></div><div><div class="cal" aria-hidden="true">' + cells + '</div>' +
     '<div class="lg"><span><i></i>今日</span><span><i class="x"></i>本番</span><span>1マス＝1日</span></div></div></div></div>' + steps + '</header>';
 }
+/* STEP 2 の中身：販売ページ（/letter/q5k8t3vw/）と同じ話を、LINEの中で最後まで読めるように */
+var LPI = '/letter/q5k8t3vw/img/';
+var CHANGES = [
+  ['毎朝、迷わずに始められる', '何から手をつけるか考えているうちに、時間がすぎていく。', '開くと「今日はこの3つ」。上から順にやるだけで、本番までの1ヶ月がつながります。', 'b01', 'ホーム画面。本番まであと何日かと、今日やる3つ'],
+  ['伸びる大問から、点を取り返せる', '合計点だけを見て、全部の大問を同じようにやり直す。', '大問ごとの点を入れると、「攻める大問」と目標まであと何点かが出ます。', 'b02', '大問別 戦略ツール。攻める大問と、目標まであと何点か'],
+  ['80分で、最後まで解き切れる', '時間が足りず、後ろの大問をまるごと落とす。', '講義で「どこに目を動かすか」を先に知り、本番の問題3回分で練習します。', 'b03', '大問のページ。動画とスライド、3回分の練習'],
+  ['本文が「読める」に変わる', '知らない単語で止まり、読み直して、また時間が減る。', '本試験・追試験10回分に出た語を、出た回が多い順に。読める割合が上がるのが見えます。', 'b04', '単語帳。本文の何%が読めるか'],
+  ['選択肢のワナに引っかからない', '本文は読めていたのに、選択肢で間違える。', '本文と選択肢の言い換えを10の型で練習。毎日数分で、迷う問題が減ります。', 'b05', '言い換えトレーニング']
+];
+function pitchCards(c) {
+  return '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番の日、「やり切った」と言える1ヶ月に。毎朝ひらけば、今日やることが決まっている講座です。</p>' +
+    '<figure class="pvid"><video controls playsinline preload="metadata" poster="' + LPI + 'promo.jpg?v=2"><source src="' + LPI + 'promo.mp4?v=4" type="video/mp4"></video><figcaption>講座の中身を、約95秒で（音が出ます）</figcaption></figure>' +
+    statsRow() + offerBox(c) + '</section>' +
+    '<section class="card"><div class="eyebrow">いま、こんな状態ではありませんか？</div><ul class="pains"><li>過去問を解いても、点数が動かない</li><li>単語？文法？長文？何からやるか、決まらない</li><li>本番の80分で、最後まで解き終わらない</li></ul>' +
+    '<p class="lead">どれも、才能や勉強量の問題ではありません。<b>「どこで落としているか」と「今日なにをやるか」が決まっていないだけ</b>です。</p></section>' +
+    '<section class="card"><div class="eyebrow">講座を始めると</div><h2>毎日が、こう変わります</h2>' +
+    CHANGES.map(function (x, i) {
+      return '<div class="chg"><h3><span class="no">' + (i + 1) + '</span>' + x[0] + '</h3><div class="bd"><div class="ba"><p class="was"><span class="lb">これまで</span>' + x[1] + '</p><p class="now"><span class="lb">これから</span>' + x[2] + '</p></div>' +
+        '<img src="' + LPI + x[3] + '.jpg?v=1" alt="（見本の画面）' + x[4] + '" width="600" height="800" loading="lazy"></div></div>';
+    }).join('') + '</section>' +
+    '<section class="card"><div class="eyebrow">教え子の実例</div><h2>直前の50点台から、本番92点へ</h2>' +
+    '<img class="case" src="/letter/r8n2v6jt/img/case.jpg?v=1" alt="共通テスト英語Rが直前の時期に50点台だった教え子が、本番で92点。やったことは、大問別に落とした点を出し、勝負する大問を決めて徹底すること。" width="1200" height="675" loading="lazy">' +
+    '<p class="lead" style="margin-top:10px">やったのは、演習の量を増やすことではなく、大問別に落とした点を出して、勝負する大問だけを徹底すること。この講座は、そのやり方を第1問〜第8問の全部に広げたものです。</p></section>';
+}
 /* 講座の進め方：動画 → スライド → 3回分を解いて解説 → 点数を入れる。毎日は単語と言い換え */
 function flowCard(title, lead) {
   return '<section class="card"><div class="eyebrow">講座の進め方</div><h2>' + (title || '大問ごとに、この順で進めます') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + '<ol class="flow">' +
@@ -738,7 +797,7 @@ function applyForm() {
           giftCard() +
           '<div class="wnav"><button class="btn big block" type="button" data-go="2">次へ：残り1ヶ月の攻略法を見る</button></div>') +
         wsWrap(2, wsHead(2, '残り1ヶ月の攻略法') +
-          '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番までの残りの時間で、第1問〜第8問の「解き筋」が見えるようにする講座です。</p>' + statsRow() + offerBox(c) + '</section>' +
+          pitchCards(c) +
           flowCard('大問ごとに、この順で進めます', 'ポータルを開くと「今日やること」が1つずつ出るので、迷わず進められます。') +
           trustCard() +
           '<div class="wnav"><button class="btn big block" type="button" data-go="3" id="toForm">次へ：講座を申し込む</button><button class="link" type="button" data-go="1">‹ 特典にもどる</button></div>')
@@ -759,14 +818,21 @@ function applyForm() {
     finalBox(c) +
     '<div class="err" id="e-all" hidden></div>' +
     '<div class="f"><button class="btn big block" id="go" type="submit" disabled>申し込んで、席を確保する</button></div>' +
-    '</form>' + (welcome ? '<div class="wnav"><button class="link" type="button" data-go="2">‹ 攻略法にもどる</button></div></div>' : previewCard()) + foot() + '</div>';
+    '</form>' + (welcome ? '<div class="wnav"><button class="link" type="button" data-go="2">‹ 攻略法にもどる</button></div></div>' : previewCard()) + foot() + '</div>' +
+    (welcome ? '<div class="wsbar" id="wsbar" hidden><div class="in">' + (kcdLeft(c) > 0 ? '<span class="t" data-kcdbox>特別価格（' + yen(c.price) + '円）の終わりまで <b data-kcd="all"></b></span>' : '') + '<button class="btn big block" type="button" data-go="3">講座を申し込む</button></div></div>' : '');
   bindGift();
   $$('[data-go]').forEach(function (b) { b.onclick = function () {
     var n = +b.dataset.go; ss(K.wstep, n);
     $$('[data-ws]').forEach(function (x) { x.hidden = +x.dataset.ws !== n; });
     $$('.wz button').forEach(function (x) { var k = +x.dataset.go; if (k === n) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); x.classList.toggle('done', k < n); $('.n', x).textContent = k < n ? '✓' : k; });
+    WS = n; wsBar();
     window.scrollTo(0, 0);
   }; });
+  /* STEP 2 の間は、画面の下に「講座を申し込む」を出しておく（下の「次へ」が見えている間は隠す）*/
+  var wsSeen = false;
+  function wsBar() { var b = $('#wsbar'); if (!b) return; var on = WS === 2 && !wsSeen; b.hidden = !on; document.body.classList.toggle('has-wsbar', WS === 2); }
+  if ($('#wsbar') && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { wsSeen = e.isIntersecting; }); wsBar(); }).observe($('#toForm'));
+  wsBar(); kcdRun();
   function sync() {
     f.name = $('#f-name').value.trim(); f.kana = $('#f-kana').value.trim(); f.target = $('#f-target').value.trim(); f.payer = $('#f-payer').value.trim(); f.agree = $('#f-agree').checked;
     ls(K.draft, { name: f.name, kana: f.kana, grade: f.grade, exam_year: f.exam_year, target: f.target, payer: f.payer, pay_method: f.pay_method });
@@ -791,7 +857,7 @@ function applyForm() {
     e.preventDefault(); sync(); if ($('#go').disabled) return;
     var b = $('#go'); b.disabled = true; b.textContent = '送っています…';
     api('apply', { name: f.name, kana: f.kana, grade: f.grade, exam_year: f.exam_year, target: f.target, payer: f.payer, pay_method: f.pay_method }).then(function (r) {
-      apply(r); ls(K.draft, null); window.scrollTo(0, 0); payPage(true);
+      apply(r); ls(K.draft, null); document.body.classList.remove('has-wsbar'); window.scrollTo(0, 0); payPage(true);
     }).catch(function (er) {
       b.disabled = false; b.textContent = '申し込んで、席を確保する';
       var m = $('#e-all'); m.hidden = false; m.textContent = er.code === 'bad_form' ? '入力を見直してください（フリガナはカタカナ）' : '送れませんでした。通信を確かめて、もう一度押してください。';
@@ -875,6 +941,7 @@ function payCard(c, me, payer, due, dueLeft) {
     '<button class="btn big block good" id="repGo" type="button">' + (method === 'card' ? 'カードで払いました' : '振り込みました') + '</button></div></section>';
 }
 function bindPay(c, me, payer) {
+  kcdRun();
   $$('[data-copy]').forEach(function (b) { b.onclick = function () { copy(b.dataset.copy, b); }; });
   var t = $('#payTab');
   if (t) $$('#payTab button').forEach(function (b) { b.onclick = function () {
@@ -1158,8 +1225,27 @@ function bindGift() {
 function offerBox(c) {
   var early = c.early && c.priceLate && !c.late, left = early ? daysTo(c.early) : 0;
   if (!early) return '<div class="offer"><div class="now"><span class="k">受講料（税込・1回だけ）</span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div></div>';
-  return '<div class="offer"><div class="now"><span class="k">' + md(c.early) + 'までの<br>お申込み・お支払いで<small>税込・1回だけ</small></span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div>' +
-    '<div class="next"><span>' + md(dayAfter(c.early)) + 'からは <span class="v">' + yen(c.priceLate) + '円</span></span><span class="left">' + (left <= 0 ? '今日まで' : 'あと' + left + '日') + '</span></div></div>';
+  return '<div class="offer">' + (kcdLeft(c) > 0 ? '<div class="tagsp">勉強会に参加した方の特別価格</div>' : '') + '<div class="now"><span class="k">' + md(c.early) + 'までの<br>お申込み・お支払いで<small>税込・1回だけ</small></span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div>' +
+    '<div class="next"><span>' + md(dayAfter(c.early)) + 'からは <span class="v">' + yen(c.priceLate) + '円</span></span><span class="left">' + (left <= 0 ? '今日まで' : 'あと' + left + '日') + '</span></div>' + kcdBox(c) + '</div>';
+}
+/* 特別価格の終わりまでのカウントダウン（日・時間・分・秒）*/
+function kcdEnd(c) { return c && c.early && c.priceLate && !c.late ? Date.parse(dayAfter(c.early) + 'T00:00:00+09:00') : 0; }
+function kcdLeft(c) { var e = kcdEnd(c); return e ? e - Date.now() : 0; }
+function kcdBox(c) {
+  if (kcdLeft(c) <= 0) return '';
+  return '<div class="kcd" data-kcdbox><span class="k">特別価格の終わりまで、あと</span><span class="cg">' +
+    [['d', '日'], ['h', '時間'], ['m', '分'], ['s', '秒']].map(function (x) { return '<span class="cc"><span><b data-kcd="' + x[0] + '">0</b><i>' + x[1] + '</i></span></span>'; }).join('') + '</span></div>';
+}
+var kcdT = 0;
+function kcdRun() {
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var r = kcdLeft(st.cfg || {});
+    if (r <= 0) { $$('[data-kcdbox]').forEach(function (e) { e.hidden = true; }); clearInterval(kcdT); kcdT = 0; return; }
+    var t = Math.floor(r / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sc = t % 60;
+    $$('[data-kcd]').forEach(function (e) { var k = e.getAttribute('data-kcd'); e.textContent = k === 'd' ? d : k === 'h' ? z(h) : k === 'm' ? z(m) : k === 's' ? z(sc) : d + '日 ' + z(h) + ':' + z(m) + ':' + z(sc); });
+  }
+  tick(); if (!kcdT && kcdLeft(st.cfg || {}) > 0) kcdT = setInterval(tick, 1000);
 }
 function dayAfter(s) { return ymd(new Date(Date.parse(s + 'T00:00:00Z') + 864e5)); }
 function payDue(c, me) {

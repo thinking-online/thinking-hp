@@ -167,6 +167,10 @@ body:has(.sheet.on) .pvbar{display:none}
 .wsh{display:flex;align-items:center;gap:8px;margin:18px 2px 0}
 .wsh .k{display:inline-flex;align-items:center;justify-content:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--navy);color:#fff;font-family:var(--fn);font-size:12px;font-weight:800;line-height:1;white-space:nowrap}
 .wsh h2{margin:0;font-size:20px;line-height:1.3}
+.formcue{display:flex;flex-direction:column;align-items:center;gap:4px;margin:12px 0 0;padding:14px 16px 10px;border-radius:16px;background:#fff6d6;box-shadow:inset 0 0 0 2px #f0c64a;text-align:center;color:#3a2c00}
+.formcue b{font-size:17px;line-height:1.4}
+.formcue span{font-size:13px;line-height:1.6;text-wrap:pretty}
+.formcue i{font-style:normal;font-size:22px;line-height:1;font-weight:800;color:#8a6400}
 .wnav{margin-top:16px}
 .wnav .link{display:block;margin:8px auto 0}
 .say2{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:end}
@@ -728,7 +732,7 @@ function applyForm() {
   $('#app').innerHTML = '<div class="wrap">' +
     (welcome
       ? welcomeHero(f.exam_year && daysTo(examDay(f.exam_year)) >= 0 ? +f.exam_year : nextExamYear(),
-          '<nav class="wz" aria-label="進み方">' + [['特典', 1], ['攻略法', 2], ['はじめる', 3]].map(function (x) { return '<button type="button" data-go="' + x[1] + '"' + (x[1] === WS ? ' aria-current="step"' : '') + (x[1] < WS ? ' class="done"' : '') + '><span class="n">' + (x[1] < WS ? '✓' : x[1]) + '</span>' + x[0] + '</button>'; }).join('') + '</nav>') +
+          '<nav class="wz" aria-label="進み方">' + [['特典', 1], ['攻略法', 2], ['申し込む', 3]].map(function (x) { return '<button type="button" data-go="' + x[1] + '"' + (x[1] === WS ? ' aria-current="step"' : '') + (x[1] < WS ? ' class="done"' : '') + '><span class="n">' + (x[1] < WS ? '✓' : x[1]) + '</span>' + x[0] + '</button>'; }).join('') + '</nav>') +
         wsWrap(1, wsHead(1, '特典を受け取る') +
           '<section class="card"><div class="say2"><img src="' + IMG.smile + '" alt=""><div class="b">' + (me.lineName ? esc(me.lineName) + ' さん、' : '') + '最後まで見てくださって、ありがとうございました！約束の特典は、このすぐ下から開けます。</div></div></section>' +
           giftCard() +
@@ -737,9 +741,9 @@ function applyForm() {
           '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番までの残りの時間で、第1問〜第8問の「解き筋」が見えるようにする講座です。</p>' + statsRow() + offerBox(c) + '</section>' +
           flowCard('大問ごとに、この順で進めます', 'ポータルを開くと「今日やること」が1つずつ出るので、迷わず進められます。') +
           trustCard() +
-          '<div class="wnav"><button class="btn big block" type="button" data-go="3" id="toForm">次へ：攻略をはじめる</button><button class="link" type="button" data-go="1">‹ 特典にもどる</button></div>')
+          '<div class="wnav"><button class="btn big block" type="button" data-go="3" id="toForm">次へ：講座を申し込む</button><button class="link" type="button" data-go="1">‹ 特典にもどる</button></div>')
       : band('申込フォーム', esc(c.title || '') + '　' + yen(c.price) + '円（税込）', cnt + statsRow())) +
-    (welcome ? '<div data-ws="3"' + (WS === 3 ? '' : ' hidden') + '>' + wsHead(3, '攻略をはじめる') : '') +
+    (welcome ? '<div data-ws="3"' + (WS === 3 ? '' : ' hidden') + '>' + wsHead(3, '共通テスト講座を申し込む') + '<div class="formcue"><b>この下が申込フォームです</b><span>名前・学年などを入れて送るだけ。1分でおわります。お支払いは、このあとの画面で。</span><i aria-hidden="true">↓</i></div>' : '') +
     '<form class="card" id="fm" novalidate><div class="eyebrow">申込フォーム</div><h2>受講する人について</h2><p class="lead">送ると申込番号が出て、お支払いの案内に進みます。お支払いはまだ発生しません。</p>' +
     '<div class="f"><label for="f-name">受講する人のお名前 <span class="req">必須</span></label><input class="in" id="f-name" autocomplete="name" maxlength="60" placeholder="例）山田 花子" value="' + esc(f.name) + '"></div>' +
     '<div class="f"><label for="f-kana">フリガナ（カタカナ）<span class="req">必須</span></label><input class="in" id="f-kana" maxlength="60" placeholder="例）ヤマダ ハナコ" value="' + esc(f.kana) + '"><div class="err" id="e-kana" hidden>カタカナで入れてください</div></div>' +

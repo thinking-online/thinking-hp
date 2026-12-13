@@ -122,7 +122,7 @@ const LIST = [
     await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
     await q.click('[data-ws="1"] [data-go="2"]'); await q.waitForSelector('[data-ws="2"]:not([hidden])');
     const tx2 = await q.evaluate(() => document.body.innerText);
-    for (const w of ['STEP 2 / 3', '講座の進め方', '大問別 戦略ツール', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '次へ：攻略をはじめる', '残り1ヶ月の攻略法']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
+    for (const w of ['STEP 2 / 3', '講座の進め方', '大問別 戦略ツール', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '次へ：講座を申し込む', '残り1ヶ月の攻略法']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
     if (tx2.includes('LIVE特典①')) bad.push('セミナー後 STEP2：特典の画面が残っている');
     await looks(q, 'セミナー後 STEP2'); await shot(q, '0_セミナー後_講座');
     await q.click('#toForm'); await q.waitForSelector('#fm');
@@ -147,6 +147,7 @@ const LIST = [
     await looks(q, '見本');
     await q.fill('#ppIn', 'さくら'); await q.click('#ppGo'); await q.waitForSelector('[data-perk="perk1.pdf"]');
     await q.click('.wz [data-go="3"]'); await q.waitForSelector('#fm');
+    { const t3 = await q.evaluate(() => document.body.innerText); for (const w of ['STEP 3 / 3', '共通テスト講座を申し込む', 'この下が申込フォームです', '申し込む']) if (!t3.includes(w)) bad.push('セミナー後 STEP3：「' + w + '」が出ていない'); await looks(q, 'セミナー後 STEP3'); await shot(q, '0c_STEP3'); }
     await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]'); await q.check('#f-agree');
     await q.click('#go'); await q.waitForSelector('#payCard');
     if (log.ops.some(o => ['apply', 'perk_pass', 'report'].includes(o.op))) bad.push('見本：申込や合言葉をサーバーに送ってしまっている');

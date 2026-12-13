@@ -440,7 +440,7 @@ const LIST = [
       await fill(P3.ハル, '2026年度 本試験');
       if (await fr.isDisabled('#ok')) bad.push('戦略・入力：全部入れたのに入れられない ' + (await fr.textContent('#why')));
       await lk('確かめる（ハルさん）'); await shot(q, '17b_戦略_確かめる', false);
-      await fr.click('#ok'); await fr.waitForSelector('#done');
+      await fr.click('#ok'); await fr.waitForSelector('#done'); await fr.waitForTimeout(1300);
       const td = await fr.evaluate(() => document.body.innerText);
       for (const w of ['入れました', '第8問', '次にやることは', '講義を見直して', 'くわしい戦略を見る']) if (!td.includes(w)) bad.push('戦略・入れたあと：「' + w + '」が出ていない');
       await lk('入れたあと（ハルさん）'); await shot(q, '17c_戦略_次にやること', false);
@@ -450,7 +450,7 @@ const LIST = [
       else { await q.waitForTimeout(400); await q.evaluate(() => { const a = document.querySelectorAll('.sheet'); a[a.length - 1].querySelector('[data-close]').click(); }); await q.waitForTimeout(450); }
       await fr.click('#detail');
 
-      await fr.waitForSelector('#rows');
+      await fr.waitForSelector('#rows'); await fr.waitForTimeout(1300);
       const tx = await fr.evaluate(() => document.body.innerText);
       for (const w of ['攻める大問', '第8問', '+13', '+9', '取り返す点', '攻めポイント 14.6', '主な型', '時間がなかった', '0.70', '間に合わせる力から', '守る', '本番の時間割', '打ち切り', '6：2：2', '80分の通し', '目標まで', '22']) if (!tx.includes(w)) bad.push('戦略・結果：「' + w + '」が出ていない');
       if (await fr.$('#stage')) bad.push('戦略・結果：ハルさんで2段の目標が出ている');
@@ -458,7 +458,7 @@ const LIST = [
       // 2回目（時間つき）：ぶれ と 時間の直し
       const H2 = { goal: 80, mk: { 3: { B: 3 }, 4: { B: 3 }, 5: { A: 3, B: 3 }, 6: { B: 6, A: 3 }, 7: { C: 6, B: 4 }, 8: { C: 9, B: 4 } } };
       await fill(H2, '2025年度 本試験', [3, 6, 6, 7, 17, 19, 14, 8]);
-      await fr.click('#ok'); await fr.waitForSelector('#done'); await fr.click('#detail'); await fr.waitForSelector('#rows');
+      await fr.click('#ok'); await fr.waitForSelector('#done'); await fr.click('#detail'); await fr.waitForSelector('#rows'); await fr.waitForTimeout(1300);
       const tx2 = await fr.evaluate(() => document.body.innerText);
       for (const w of ['直近2回の平均', 'ぶれ', '長くかかっています']) if (!tx2.includes(w)) bad.push('戦略・2回目：「' + w + '」が出ていない');
       // 目標を上げて2段の目標を出す

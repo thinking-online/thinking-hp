@@ -803,7 +803,7 @@ function applyForm() {
   var me = st.me, c = st.cfg || {}, dr = ls(K.draft) || {};
   var f = {
     name: me.name || dr.name || '', kana: me.kana || dr.kana || '', grade: me.grade || dr.grade || '', exam_year: me.examYear || dr.exam_year || 0,
-    target: me.target || dr.target || '', payer: me.payer || dr.payer || '', pay_method: me.payMethod || dr.pay_method || 'bank', agree: false
+    target: me.target || dr.target || '', payer: me.payer || dr.payer || '', pay_method: me.payMethod || dr.pay_method || 'bank'
   };
   var a = acadYear(), years = [a + 1, a + 2, a + 3, a + 4];
   function yearChips() {
@@ -841,10 +841,10 @@ function applyForm() {
       '<button type="button" data-p="bank" aria-pressed="' + (f.pay_method === 'bank') + '">銀行振込</button><button type="button" data-p="card" aria-pressed="' + (f.pay_method === 'card') + '">クレジットカード</button></div>' +
       '<div class="help">あとから変えられます。</div></div>' +
     '<div class="f" id="payerBox"' + (f.pay_method === 'bank' ? '' : ' hidden') + '><label for="f-payer">振込名義（カタカナ）<span class="opt">任意</span></label><input class="in" id="f-payer" maxlength="60" placeholder="保護者の方の名前で振り込む時だけ" value="' + esc(f.payer) + '"><div class="help">空なら受講する人のフリガナで振り込む前提にします。</div><div class="err" id="e-payer" hidden>カタカナで入れてください</div></div>' +
-    '<div class="f"><label class="check" for="f-agree"><input type="checkbox" id="f-agree"><span><a href="/app/kyotsu/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a>（金額・お支払い・返金のきまり）を読みました</span></label></div>' +
     finalBox(c) +
     '<div class="err" id="e-all" hidden></div>' +
     '<div class="f"><button class="btn big block" id="go" type="submit" disabled>申し込んで、席を確保する</button></div>' +
+    '<p class="xs muted" style="margin:8px 2px 0;text-align:center"><span class="nw">金額・お支払い・返金のきまりは</span> <a class="nw" href="/app/kyotsu/tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a></p>' +
     '</form>' + (welcome ? '<div class="wnav"><button class="link" type="button" data-go="2">‹ 攻略法にもどる</button></div></div>' : previewCard()) + foot() + '</div>' +
     (welcome ? '<div class="wsbar" id="wsbar" hidden><div class="in">' + (kcdLeft(c) > 0 ? '<span class="t" data-kcdbox>特別価格（' + yen(c.price) + '円）の終わりまで <b data-kcd="all"></b></span>' : '') + '<button class="btn big block" type="button" data-go="3">講座を申し込む</button></div></div>' : '');
   bindGift();
@@ -861,17 +861,16 @@ function applyForm() {
   if ($('#wsbar') && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { wsSeen = e.isIntersecting; }); wsBar(); }).observe($('#toForm'));
   wsBar(); kcdRun();
   function sync() {
-    f.name = $('#f-name').value.trim(); f.kana = $('#f-kana').value.trim(); f.target = $('#f-target').value.trim(); f.payer = $('#f-payer').value.trim(); f.agree = $('#f-agree').checked;
+    f.name = $('#f-name').value.trim(); f.kana = $('#f-kana').value.trim(); f.target = $('#f-target').value.trim(); f.payer = $('#f-payer').value.trim();
     ls(K.draft, { name: f.name, kana: f.kana, grade: f.grade, exam_year: f.exam_year, target: f.target, payer: f.payer, pay_method: f.pay_method });
     var kanaOk = /^[ァ-ヶー　 ・]+$/.test(f.kana), payerOk = !f.payer || /^[ァ-ヶー　 ・]+$/.test(f.payer);
     $('#e-kana').hidden = !f.kana || kanaOk; $('#f-kana').classList.toggle('bad', !!f.kana && !kanaOk);
     $('#e-payer').hidden = payerOk; $('#f-payer').classList.toggle('bad', !payerOk);
-    $('#go').disabled = !(f.name && kanaOk && f.grade && f.exam_year && payerOk && f.agree);
+    $('#go').disabled = !(f.name && kanaOk && f.grade && f.exam_year && payerOk);
   }
   $$('#fm .in').forEach(function (i) { i.addEventListener('input', sync); });
   $('#f-kana').addEventListener('blur', function () { var v = this.value.replace(/[ぁ-ゖ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) + 96); }); if (v !== this.value) { this.value = v; sync(); } });
   $('#f-payer').addEventListener('blur', function () { var v = this.value.replace(/[ぁ-ゖ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) + 96); }); if (v !== this.value) { this.value = v; sync(); } });
-  $('#f-agree').addEventListener('change', sync);
   $$('#f-grade button').forEach(function (b) { b.onclick = function () {
     f.grade = b.dataset.g; $$('#f-grade button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     var y = yearFor(f.grade); if (y) { f.exam_year = y; $$('#f-year button').forEach(function (x) { x.setAttribute('aria-pressed', +x.dataset.y === y); }); updCount(); }

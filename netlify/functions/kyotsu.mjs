@@ -145,7 +145,7 @@ export function priceNow(c, day = today()) {
 const pub = c => ({ title: c.title, perks: c.perks, trust: c.trust });
 /* 特典を開けるか：合言葉がない時・合言葉が合った人・全部見られる人 */
 function perkOk(m, c) { return !c.perkPass || !!m.perk_at || full(m); }
-const normPass = v => String(v || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+const normPass = v => String(v || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 96));   // ひらがなはカタカナに（さくら＝サクラ）
 async function perkPass(m, b) {
   const c = await cfg();
   if (perkOk(m, c)) return state(m);

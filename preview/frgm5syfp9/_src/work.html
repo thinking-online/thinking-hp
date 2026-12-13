@@ -67,6 +67,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
 .tabs .c{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--sunken);color:var(--ink2);font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .tabs .c.hot{background:var(--crit);color:#fff}
+@media (max-width:360px){.tabs{gap:0}.tabs button{font-size:12.5px;gap:3px}.tabs .c{min-width:18px;height:18px;padding:0 4px;font-size:11px}}
 
 .main{max-width:1120px;margin:0 auto;padding:18px 16px 96px;display:flex;flex-direction:column;gap:18px}
 .narrow{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px}
@@ -219,6 +220,24 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
 .okp p{margin:0;color:var(--ink2)}
 .copy{width:100%;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:var(--sunken);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink2);margin:0;font-family:inherit}
 
+/* 毎日のルーティン */
+.rtr .rb{cursor:default;padding-top:10px;padding-bottom:10px}
+.rtr .rb:hover .rt{text-decoration:none}
+.row.rtr.done .rb:hover .rt{text-decoration:line-through}
+.rtr .rt{font-size:15px}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);line-height:1}
+.dots i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+.dots i.d{background:var(--good);box-shadow:none}
+.dots i.x{box-shadow:none;background:var(--hair);border-radius:4px;height:4px;margin:6px 0}
+.rti{display:flex;flex-direction:column;gap:8px;padding:12px 0}
+.rti + .rti{box-shadow:0 -1px 0 var(--hair)}
+.rti .hd2{display:flex;align-items:flex-start;gap:8px}
+.rti .hd2 b{flex:1;min-width:0;overflow-wrap:anywhere}
+.wd{display:flex;gap:6px;flex-wrap:wrap}
+.wd button{width:40px;height:40px;border-radius:50%;border:0;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.wd button.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+
 /* 下に出る知らせ */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;background:var(--brand);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);animation:up .2s ease both}
 .toast span{min-width:0}
@@ -306,6 +325,67 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
     B.list.forEach(function (r) { if (r.status !== 'dropped') r.parts.forEach(function (p, i) { if (p.d) out.push({ r: r, i: i, at: p.d, day: jst(p.d) }); }); });
     return out.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   }
+  /* ---------- ルーティン（毎日あたらしく始まる。やらなかった分は持ち越さない） ---------- */
+  function rtsOf(who, day) { return (B.routines || []).filter(function (t) { return t.person === who && (!day || t.days.indexOf(dow(day)) >= 0); }); }
+  function rtDone(t, day) { return t.checks.indexOf(day || TODAY) >= 0; }
+  function rtById(id) { var a = B.routines || []; for (var i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+  function streak(t) {   // つづいている日数（やる曜日だけ数える。今日がまだなら、きのうまで）
+    var n = 0, d = TODAY; if (!rtDone(t, d)) d = add(d, -1);
+    for (var k = 0; k < 34; k++, d = add(d, -1)) { if (t.days.indexOf(dow(d)) < 0) continue; if (!rtDone(t, d)) break; n++; }
+    return n;
+  }
+  function daysTxt(days) { var k = days.slice().sort().join(''); return k === '0123456' ? '毎日' : k === '12345' ? '平日（月〜金）' : [1, 2, 3, 4, 5, 6, 0].filter(function (w) { return days.indexOf(w) >= 0; }).map(function (w) { return WD[w]; }).join('・') + '曜日'; }
+  function rtRow(t, ck) {
+    var done = rtDone(t), st = streak(t);
+    return '<div class="row rtr' + (done ? ' done' : '') + (ck ? '' : ' nock') + '" data-rt="' + t.id + '">' +
+      (ck ? '<button class="ck" type="button" data-act="rt" aria-label="' + (done ? 'まだに戻す' : 'やったにする') + '：' + esc(t.title) + '">' + CHECK + '</button>' : '') +
+      '<div class="rb"><span class="rt">' + esc(t.title) + '</span><span class="rm">' + (ck ? '' : '<span class="chip' + (done ? ' good' : '') + '">' + (done ? 'やった' : 'まだ') + '</span>') + (t.est ? '<span class="chip">目安 ' + dur(t.est) + '</span>' : '') + (st >= 2 ? '<span class="chip good">' + st + '日つづいている</span>' : '') + (t.days.length < 7 ? '<span class="by">' + daysTxt(t.days) + '</span>' : '') + '</span></div></div>';
+  }
+  function rtBox() {   // 自分の今日のルーティン
+    var ts = rtsOf(B.me.id, TODAY), all = rtsOf(B.me.id), d = ts.filter(function (t) { return rtDone(t); }).length;
+    return '<section class="sec"><div class="sh"><h2>毎日のルーティン</h2><small>' + (ts.length ? d + ' / ' + ts.length + ' やった。毎日あたらしく始まります' : '') + '</small><span class="sp"></span><button class="btn ghost sm" type="button" data-act="rts" data-who="' + B.me.id + '">' + (all.length ? 'ルーティンを直す' : 'ルーティンを登録する') + '</button></div>' +
+      listBox(ts.map(function (t) { return rtRow(t, true); }), all.length ? '今日やるルーティンはありません。' : '毎日やる仕事を登録すると、ここに毎朝ならびます。依頼とちがって、やらなかった分は次の日に持ち越しません。') + '</section>';
+  }
+  function teamBox() {   // 塾長：スタッフの今日のルーティン
+    var by = {}, order = [];
+    (B.routines || []).forEach(function (t) { if (t.person === B.me.id) return; if (!by[t.person]) { by[t.person] = { name: t.person_name, ts: [] }; order.push(t.person); } if (t.days.indexOf(dow(TODAY)) >= 0) by[t.person].ts.push(t); });
+    if (!order.length) return '';
+    return '<section class="sec"><div class="sh"><h2>スタッフのルーティン</h2><small>今日の分。開くと、この7日が見られます</small></div><div class="list">' + order.map(function (id) {
+      var x = by[id], d = x.ts.filter(function (t) { return rtDone(t); }).length, left = x.ts.filter(function (t) { return !rtDone(t); });
+      return '<div class="row nock"><button class="rb" type="button" data-act="rts" data-who="' + id + '"><span class="rt">' + esc(x.name) + '</span><span class="rm">' + (x.ts.length ? '<span class="chip' + (d === x.ts.length ? ' good' : '') + '">今日 ' + d + ' / ' + x.ts.length + ' やった</span>' : '<span class="chip">今日はなし</span>') + '</span>' +
+        (left.length ? '<span class="pln">まだ：' + esc(left.map(function (t) { return t.title; }).join('、')) + '</span>' : '') + '</button></div>'; }).join('') + '</div></section>';
+  }
+  function week7(t) {
+    var h = ''; for (var k = 6; k >= 0; k--) { var d = add(TODAY, -k), on = t.days.indexOf(dow(d)) >= 0; h += '<span><i class="' + (!on ? 'x' : rtDone(t, d) ? 'd' : '') + '"></i>' + WD[dow(d)] + '</span>'; }
+    return '<div class="dots" role="img" aria-label="この7日の記録">' + h + '</div>';
+  }
+  function rtsHtml() {
+    var who = UI.rtWho || B.me.id, own = B.me.owner, people = [{ id: B.me.id, name: '自分' }].concat(own ? (B.staff || []).filter(function (x) { return x.id !== B.me.id; }) : []);
+    var ts = rtsOf(who), f = UI.rtForm;
+    var h = '<div class="shh"><h2>毎日のルーティン</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb">';
+    if (people.length > 1) h += '<div class="flt" role="group" aria-label="だれのルーティンか">' + people.map(function (x) { return '<button type="button" data-act="rtwho" data-who="' + x.id + '" class="' + (who === x.id ? 'on' : '') + '">' + esc(x.name) + '</button>'; }).join('') + '</div>';
+    if (f) {
+      h += '<div class="card"><h3>' + (f.id ? 'ルーティンを直す' : 'ルーティンを足す') + '</h3>' +
+        '<div class="fld"><label for="rtTitle">やること<span class="req">必ず</span></label><input class="in" id="rtTitle" maxlength="100" placeholder="例：Slack と LINE の未読を返す" value="' + esc(f.title) + '"></div>' +
+        '<div class="fld"><span class="lb">やる曜日</span><div class="opt"><button type="button" data-act="rtdays" data-d="0123456" class="' + (f.days.length === 7 ? 'on' : '') + '">毎日</button><button type="button" data-act="rtdays" data-d="12345" class="' + (f.days.slice().sort().join('') === '12345' ? 'on' : '') + '">平日</button></div>' +
+          '<div class="wd">' + [1, 2, 3, 4, 5, 6, 0].map(function (w) { return '<button type="button" data-act="rtday" data-w="' + w + '" class="' + (f.days.indexOf(w) >= 0 ? 'on' : '') + '" aria-pressed="' + (f.days.indexOf(w) >= 0) + '" aria-label="' + WD[w] + '曜日">' + WD[w] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="fld"><span class="lb">かかる時間（目安）</span><div class="opt">' + [0, 5, 10, 15, 30, 45, 60].concat([0, 5, 10, 15, 30, 45, 60].indexOf(f.est) < 0 ? [f.est] : []).map(function (m) { return '<button type="button" data-act="rtest" data-m="' + m + '" class="' + (f.est === m ? 'on' : '') + '">' + (m ? dur(m) : '決めない') + '</button>'; }).join('') + '</div></div>' +
+        '<span class="msg" id="rtMsg" role="alert"></span><div class="acts"><button class="btn" type="button" data-act="rtsave">' + (f.id ? '直した内容で保存する' : 'このルーティンを登録する') + '</button><button class="btn ghost" type="button" data-act="rtcancel">やめる</button></div>' +
+        (f.id ? '<button class="btn danger sm" type="button" data-act="rtstop" style="align-self:flex-start">このルーティンをやめる</button>' : '') + '</div>';
+    } else {
+      h += '<div class="card"><span class="pln">登録した物が、やる曜日の朝に「今日」へ並びます。やらなかった分は次の日に持ち越しません。丸はこの7日の記録です（緑＝やった日、線＝やらない曜日）。</span>' +
+        (ts.length ? ts.map(function (t) { var st = streak(t); return '<div class="rti"><div class="hd2"><b>' + esc(t.title) + '</b><button class="btn ghost sm" type="button" data-act="rtedit" data-rt="' + t.id + '">直す</button></div><div class="rm"><span class="chip">' + daysTxt(t.days) + '</span>' + (t.est ? '<span class="chip">目安 ' + dur(t.est) + '</span>' : '') + (st >= 2 ? '<span class="chip good">' + st + '日つづいている</span>' : '') + '</div>' + week7(t) + '</div>'; }).join('') : '<div class="empty">まだ登録がありません。</div>') +
+        '<div class="acts"><button class="btn" type="button" data-act="rtnew">ルーティンを足す</button></div></div>';
+    }
+    return h + '</div>';
+  }
+  function vRt() {   // スタッフの「ルーティン」の画面
+    var ts = rtsOf(B.me.id, TODAY), d = ts.filter(function (t) { return rtDone(t); }).length, fin = ts.length > 0 && d === ts.length;
+    var hero = '<div class="hero' + (fin ? ' fin' : '') + '"><span class="day">' + mdw(TODAY) + '</span><div class="big"><b>' + (!ts.length ? '今日のルーティンはありません' : fin ? '今日の分、ぜんぶ終わり' : '今日 <span class="num" style="font-size:inherit;color:inherit;font-weight:inherit">' + d + ' / ' + ts.length + '</span> やった') + '</b></div>' +
+      (ts.length ? '<div class="segs" aria-hidden="true">' + ts.map(function (t) { return '<i class="' + (rtDone(t) ? 'd' : '') + '"></i>'; }).join('') + '</div>' : '') + '</div>';
+    return '<div class="narrow">' + hero + rtBox() + '</div>';
+  }
+
   function fresh() { return B.list.filter(function (r) { return isOpen(r) && !r.seen && !mineReq(r); }); }
   function lastEv(r) { return r.ev && r.ev.length ? r.ev[r.ev.length - 1] : null; }
 
@@ -356,25 +436,26 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
     var total = plan.length + done.length, leftMin = 0; plan.forEach(function (x) { leftMin += x.r.est; });
     var late = B.list.filter(function (r) { return isOpen(r) && P.by[r.id].late && r.due >= TODAY; });
     var over = B.list.filter(function (r) { return isOpen(r) && r.due < TODAY; });
-    var fr = fresh(), fin = total > 0 && !plan.length;
-    var segs = done.map(function () { return '<i class="d"></i>'; }).join('') + plan.map(function () { return '<i></i>'; }).join('');
+    var rts = rtsOf(B.me.id, TODAY), rtD = rts.filter(function (t) { return rtDone(t); }).length, all = total + rts.length, allD = done.length + rtD;
+    var fr = fresh(), fin = all > 0 && allD === all;
+    var segs = rts.map(function (t) { return '<i class="' + (rtDone(t) ? 'd' : '') + '"></i>'; }).join('') + done.map(function () { return '<i class="d"></i>'; }).join('') + plan.map(function () { return '<i></i>'; }).join('');
     var hero = '<div class="hero' + (fin ? ' fin' : '') + '"><span class="day">' + mdw(TODAY) + '</span>' +
-      (total === 0 ? '<div class="big"><b>今日やる依頼はありません</b></div>' :
-        fin ? '<div class="big"><b>今日の分、ぜんぶ終わり</b><span>' + done.length + 'こ おわらせた</span></div>' :
-        '<div class="big"><b>今日の分 <span class="num" style="font-size:inherit;color:inherit;font-weight:inherit">' + done.length + ' / ' + total + '</span> おわり</b><span>のこり ' + plan.length + 'こ・約' + dur(leftMin) + '</span></div>') +
-      (total ? '<div class="segs" aria-hidden="true">' + segs + '</div>' : '') +
-      '<div class="legend"><span>今日 依頼に使える時間 <b>' + dur(capOf(B.cap, TODAY)) + '</b></span>' + (fin ? nextUp() : '') + '</div></div>';
+      (all === 0 ? '<div class="big"><b>今日やることはありません</b></div>' :
+        fin ? '<div class="big"><b>今日の分、ぜんぶ終わり</b><span>' + allD + 'こ おわらせた</span></div>' :
+        '<div class="big"><b>今日の分 <span class="num" style="font-size:inherit;color:inherit;font-weight:inherit">' + allD + ' / ' + all + '</span> おわり</b>' + (plan.length ? '<span>依頼ののこり ' + plan.length + 'こ・約' + dur(leftMin) + '</span>' : '') + '</div>') +
+      (all ? '<div class="segs" aria-hidden="true">' + segs + '</div>' : '') +
+      '<div class="legend">' + (rts.length ? '<span>ルーティン <b>' + rtD + ' / ' + rts.length + '</b></span>' : '') + (total ? '<span>依頼 <b>' + done.length + ' / ' + total + '</b></span>' : '') + '<span>今日 依頼に使える時間 <b>' + dur(capOf(B.cap, TODAY)) + '</b></span>' + (!plan.length && total ? nextUp() : '') + '</div></div>';
     var notes = '';
     if (over.length) notes += '<button class="note crit" type="button" data-act="open" data-id="' + over[0].id + '"><span>期限をすぎた依頼が ' + over.length + '件<small>' + esc(over[0].title) + (over.length > 1 ? ' ほか' : '') + '。今日の一番上に入れています</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
     if (late.length) notes += '<button class="note" type="button" data-act="open" data-id="' + late[0].id + '"><span>このままだと期限に間に合わない依頼が ' + late.length + '件<small>' + esc(late[0].title) + (late.length > 1 ? ' ほか' : '') + '。期限を相談するか、やる日を前に動かす</small></span><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
-    var todo = '<section class="sec"><div class="sh"><h2>今日やること</h2><small>期限の近い順。上からやれば大丈夫</small></div>' +
-      listBox(plan.map(function (x) { return partRow(x.r, x.i, { ck: true }); }), total ? '今日の分は全部終わりました。おつかれさまでした。' : '依頼が届くと、ここに自動で並びます。') + '</section>';
+    var todo = '<section class="sec"><div class="sh"><h2>今日やる依頼</h2><small>期限の近い順。上からやれば大丈夫</small></div>' +
+      listBox(plan.map(function (x) { return partRow(x.r, x.i, { ck: true }); }), total ? '今日の依頼は全部終わりました。おつかれさまでした。' : '依頼が届くと、ここに自動で並びます。') + '</section>';
     var doneSec = done.length ? '<section class="sec"><div class="sh"><h2>今日おわったもの</h2><small>' + done.length + 'こ</small></div>' + listBox(done.map(function (x) { return partRow(x.r, x.i, { ck: true }); }), '') + '</section>' : '';
     var newSec = fr.length ? '<section class="sec"><div class="sh"><h2>新しく届いた依頼</h2><small>' + fr.length + '件。開くと「見た」になります</small></div>' + listBox(fr.map(reqRow), '') + '</section>' : '';
     var tm = add(TODAY, 1), tp = P.days[tm] || [];
     var tmSec = '<section class="sec"><div class="sh"><h2>あした ' + mdw(tm) + '</h2><small>' + (tp.length ? tp.length + 'こ の予定' : '') + '</small><span class="sp"></span><button class="btn ghost sm" type="button" data-go="plan">この先の予定</button></div>' +
       listBox(tp.map(function (x) { return partRow(x.r, x.i, { ck: false }); }), 'あしたの予定は、まだありません。') + '</section>';
-    return '<div class="cols"><div class="col">' + hero + notes + todo + doneSec + '</div><div class="col">' + newSec + tmSec + weekBox() + '</div></div>';
+    return '<div class="cols"><div class="col">' + hero + notes + rtBox() + todo + doneSec + '</div><div class="col">' + newSec + teamBox() + tmSec + weekBox() + '</div></div>';
   }
   function nextUp() {   // 今日の分が終わった後：先に進めたい時の入口
     var d = add(TODAY, 1), k = 0; while (k < 60 && !(P.days[d] || []).length) { d = add(d, 1); k++; }
@@ -581,32 +662,34 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
     var p = $('#shp'), h = '';
     if (kind === 'req') { var r = byId(UI.id); if (!r) return closeSheet(); h = detailHtml(r); }
     else if (kind === 'cap') h = capHtml();
+    else if (kind === 'rts') h = rtsHtml();
     else if (kind === 'form') h = '<div class="shh"><h2>' + (UI.form.id ? '内容を直す' : '依頼を足す') + '</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb">' + formHtml() + '</div>';
     else if (kind === 'sent') h = '<div class="shh"><h2>依頼を足す</h2><button class="icb" type="button" data-act="close" aria-label="閉じる">' + XICON + '</button></div><div class="shb" id="shb">' + sentHtml() + '</div>';
-    var o = $('#shb'), y = o ? o.scrollTop : 0; p.innerHTML = h; $('#sh').hidden = false; document.body.style.overflow = 'hidden'; if (kind === 'req' && p.dataset.k === kind + UI.id) $('#shb').scrollTop = y; p.dataset.k = kind + (UI.id || '');
+    var o = $('#shb'), y = o ? o.scrollTop : 0, key = kind + (kind === 'rts' ? (UI.rtWho || '') + (UI.rtForm ? 'f' : '') : UI.id || ''); p.innerHTML = h; $('#sh').hidden = false; document.body.style.overflow = 'hidden'; if ((kind === 'req' || kind === 'rts') && p.dataset.k === key) $('#shb').scrollTop = y; p.dataset.k = key;
     bindForm(p);
   }
-  function closeSheet() { UI.sheet = null; UI.dueEdit = false; UI.form = null; if (UI.view !== 'new') UI.sent = null; $('#sh').hidden = true; document.body.style.overflow = ''; $('#shp').dataset.k = ''; }
+  function closeSheet() { UI.sheet = null; UI.dueEdit = false; UI.form = null; UI.rtForm = null; if (UI.view !== 'new') UI.sent = null; $('#sh').hidden = true; document.body.style.overflow = ''; $('#shp').dataset.k = ''; }
   function openReq(id) { var r = byId(id); if (!r) return; UI.dueEdit = false; if (B.me.owner && !r.seen && !mineReq(r)) DO.edit(id, { seen: true }, true); sheet('req', id); }
 
   /* ---------- 全体を描く ---------- */
-  var OWNER_TABS = [['today', '今日'], ['plan', '予定'], ['all', '依頼'], ['done', 'おわった']], STAFF_TABS = [['new', '依頼する'], ['mine', '出した依頼']];
+  var OWNER_TABS = [['today', '今日'], ['plan', '予定'], ['all', '依頼'], ['done', 'おわった']], STAFF_TABS = [['new', '依頼する'], ['mine', '出した依頼'], ['rt', 'ルーティン']];
   function render() {
     replan();
     var own = B.me.owner, tabs = own ? OWNER_TABS : STAFF_TABS;
-    if (!tabs.some(function (t) { return t[0] === UI.view; })) UI.view = tabs[0][0];
+    if (!tabs.some(function (t) { return t[0] === UI.view; })) UI.view = !own && rtsOf(B.me.id).length ? 'rt' : tabs[0][0];
     if (UI.view === 'new' && !UI.form && !UI.sent) UI.form = newForm();
-    var cnt = { today: (P.days[TODAY] || []).length, all: B.list.filter(isOpen).length, mine: B.list.filter(function (r) { return mineReq(r) && isOpen(r); }).length }, hot = own && fresh().length;
-    $('#tabs').innerHTML = tabs.map(function (t) { var c = cnt[t[0]]; return '<button type="button" data-go="' + t[0] + '" class="' + (UI.view === t[0] ? 'on' : '') + '"' + (UI.view === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (c ? '<span class="c' + (t[0] === 'all' && hot ? ' hot' : '') + '" title="' + (t[0] === 'today' ? '今日ののこり' : '進めている依頼') + '">' + c + '</span>' : '') + '</button>'; }).join('');
+    var cnt = { rt: rtsOf(B.me.id, TODAY).filter(function (t) { return !rtDone(t); }).length, today: (P.days[TODAY] || []).length + (own ? rtsOf(B.me.id, TODAY).filter(function (t) { return !rtDone(t); }).length : 0), all: B.list.filter(isOpen).length, mine: B.list.filter(function (r) { return mineReq(r) && isOpen(r); }).length }, hot = own && fresh().length;
+    $('#tabs').innerHTML = tabs.map(function (t) { var c = cnt[t[0]]; return '<button type="button" data-go="' + t[0] + '" class="' + (UI.view === t[0] ? 'on' : '') + '"' + (UI.view === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (c ? '<span class="c' + (t[0] === 'all' && hot ? ' hot' : '') + '" title="' + (t[0] === 'today' || t[0] === 'rt' ? '今日ののこり' : '進めている依頼') + '">' + c + '</span>' : '') + '</button>'; }).join('');
     $('#who').textContent = (B.me.name || '') + (own ? '' : '（依頼を出す人）');
     $('#capBtn').hidden = !own; $('#addBtn').hidden = !own;
     var v = UI.view, m = $('#main');
-    m.innerHTML = v === 'today' ? vToday() : v === 'plan' ? vPlan() : v === 'all' ? vAll() : v === 'done' ? vDone() : v === 'mine' ? vMine() : vNew();
+    m.innerHTML = v === 'today' ? vToday() : v === 'plan' ? vPlan() : v === 'all' ? vAll() : v === 'done' ? vDone() : v === 'mine' ? vMine() : v === 'rt' ? vRt() : vNew();
     if (v === 'new') bindForm(m);
     if (UI.sheet === 'req') sheet('req');
+    if (UI.sheet === 'rts') sheet('rts');
     $$('#demoBar [data-as]').forEach(function (b) { b.classList.toggle('on', (b.dataset.as === 'owner') === !!own); });
   }
-  function go(v) { UI.view = v; if (v !== 'new') UI.sent = null; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
+  function go(v) { clearTimeout(UI.toast); $('#toastBox').innerHTML = ''; UI.view = v; if (v !== 'new') UI.sent = null; try { history.replaceState(null, '', '#' + v); } catch (e) {} render(); window.scrollTo(0, 0); }
   function toast(msg, undo) {
     clearTimeout(UI.toast); var bx = $('#toastBox');
     bx.innerHTML = '<div class="toast" role="status"><span>' + esc(msg) + '</span>' + (undo ? '<button type="button" id="undo">元に戻す</button>' : '') + '</div>';
@@ -634,6 +717,19 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
       if (!quiet) render(); send('work_edit', { p_id: id, p: p }).catch(function () {});
     },
     note: function (id, text) { var r = byId(id); if (!r) return; log(r, 'note', { text: text }); if (!B.me.owner) r.seen = null; render(); send('work_note', { p_id: id, p_text: text }).catch(function () {}); },
+    rt: function (id, done) {
+      var t = rtById(id); if (!t) return; var i = t.checks.indexOf(TODAY);
+      if (done && i < 0) t.checks.push(TODAY); else if (!done && i >= 0) t.checks.splice(i, 1);
+      render(); send('work_routine_check', { p_id: id, p_done: done }).catch(function () {});
+    },
+    rtSave: function (f, who) {
+      if (!DEMO) return rpc('work_routine_save', { p: { id: f.id || '', person: f.id ? '' : who, title: f.title, days: f.days, est: f.est } }).then(function () { return fetchData(); });
+      var t = f.id && rtById(f.id);
+      if (t) { t.title = f.title; t.days = f.days.slice(); t.est = f.est; }
+      else { var nm = who === B.me.id ? B.me.name : ((B.staff || []).filter(function (x) { return x.id === who; })[0] || {}).name || ''; B.routines.push({ id: 't' + Date.now(), person: who, person_name: nm, title: f.title, days: f.days.slice(), est: f.est, checks: [] }); }
+      return Promise.resolve();
+    },
+    rtStop: function (id) { B.routines = (B.routines || []).filter(function (t) { return t.id !== id; }); render(); send('work_routine_stop', { p_id: id }).catch(function () {}); },
     cap: function (cap) { B.cap = cap; render(); send('work_set_cap', { p: cap }).catch(function () {}); },
     add: function (p) {
       if (!DEMO) return rpc('work_add', { p: p }).then(function (id) { return fetchData().then(function () { return id; }); });
@@ -650,11 +746,29 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
     var as = e.target.closest('[data-as]'); if (as && DEMO) { closeSheet(); UI.view = ''; UI.sent = null; UI.form = null; demoAs(as.dataset.as); return render(); }
     var a = e.target.closest('[data-act]'); if (!a) return;
     var act = a.dataset.act, host = a.closest('[data-id]'), id = a.dataset.id || (host && host.dataset.id) || UI.id, r = id && byId(id);
+    if (act === 'rt') { var rid = a.closest('[data-rt]').dataset.rt, was0 = rtDone(rtById(rid)); DO.rt(rid, !was0);
+      if (!was0) { var lf = rtsOf(B.me.id, TODAY).filter(function (t) { return !rtDone(t); }).length; toast(lf ? 'やった！ ルーティンはあと ' + lf + 'こ' : '今日のルーティン、ぜんぶ終わり！', function () { DO.rt(rid, false); }); }
+      return; }
+    if (act === 'rts') { UI.rtWho = a.dataset.who || B.me.id; UI.rtForm = null; return sheet('rts'); }
+    if (act === 'rtwho') { UI.rtWho = a.dataset.who; UI.rtForm = null; return sheet('rts'); }
+    if (act === 'rtnew') { UI.rtForm = { id: null, title: '', days: [0, 1, 2, 3, 4, 5, 6], est: 0 }; sheet('rts'); var ti = $('#rtTitle'); if (ti) ti.focus(); return; }
+    if (act === 'rtedit') { var t0 = rtById(a.dataset.rt); UI.rtForm = { id: t0.id, title: t0.title, days: t0.days.slice(), est: t0.est }; return sheet('rts'); }
+    if (act === 'rtcancel') { UI.rtForm = null; return sheet('rts'); }
+    if (act === 'rtday' || act === 'rtdays' || act === 'rtest') { var F = UI.rtForm; F.title = $('#rtTitle').value;
+      if (act === 'rtday') { var w = +a.dataset.w, ix = F.days.indexOf(w); if (ix >= 0) F.days.splice(ix, 1); else F.days.push(w); }
+      else if (act === 'rtdays') F.days = a.dataset.d.split('').map(Number); else F.est = +a.dataset.m;
+      return sheet('rts'); }
+    if (act === 'rtsave') { var G = UI.rtForm, ms = $('#rtMsg'); G.title = $('#rtTitle').value.trim();
+      if (!G.title) { ms.textContent = 'やることを書いてください。'; return $('#rtTitle').focus(); }
+      if (!G.days.length) { ms.textContent = 'やる曜日を1つ以上えらんでください。'; return; }
+      a.disabled = true;
+      return void DO.rtSave(G, UI.rtWho || B.me.id).then(function () { UI.rtForm = null; render(); toast(G.id ? '直しました' : 'ルーティンを登録しました'); }).catch(function (e) { if (e && e.expired) return again(); a.disabled = false; ms.textContent = '保存できませんでした。電波を確かめて、もう一度押してください。'; }); }
+    if (act === 'rtstop') { var sid = UI.rtForm.id; UI.rtForm = null; DO.rtStop(sid); return toast('ルーティンをやめました'); }
     if (act === 'open') return openReq(id);
     if (act === 'close') return closeSheet(), render();
     if (act === 'part') {
       var i = +host.dataset.i, was = !!r.parts[i].d; DO.part(id, i, !was);
-      if (!was) { var leftN = (P.days[TODAY] || []).length; toast(r.status === 'done' && r.parts.length > 1 ? '依頼まるごと完了！' : leftN ? 'おわり！ 今日はあと ' + leftN + 'こ' : '今日の分、ぜんぶ終わり！', function () { DO.part(id, i, false); }); }
+      if (!was) { var leftN = (P.days[TODAY] || []).length; toast(r.status === 'done' && r.parts.length > 1 ? '依頼まるごと完了！' : leftN ? 'おわり！ 今日はあと ' + leftN + 'こ' : '今日の依頼、ぜんぶ終わり！', function () { DO.part(id, i, false); }); }
       return;
     }
     if (act === 'pull') { DO.edit(id, { pin: TODAY }); return toast('次の分を、今日に入れました'); }
@@ -726,8 +840,8 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
 
   /*DEMO<*/
   /* ---------- 見本のデータ（本番には入らない） ---------- */
-  var DEMO_ME = { owner: { id: 'o1', name: '塾長', owner: true }, staff: { id: 's1', name: 'しょう', owner: false } };
-  function demoAs(k) { B.me = DEMO_ME[k]; }
+  var DEMO_ME = { owner: { id: 'o1', name: '塾長', owner: true }, staff: { id: 's1', name: 'しょう', owner: false } }, DEMO_RT = null;
+  function demoAs(k) { B.me = DEMO_ME[k]; DEMO_RT = DEMO_RT || B.routines; var mine = DEMO_RT.filter(function (t) { return t.person === B.me.id; }); B.routines = k === 'owner' ? DEMO_RT : mine; B.staff = k === 'owner' ? [{ id: 's3', name: 'けんた' }, { id: 's1', name: 'しょう' }, { id: 's2', name: 'みさき' }] : []; }
   function demoBoard() {
     var T = jst(), at = function (d, h) { return new Date(Date.parse(add(T, d) + 'T' + (h || '10:00') + ':00+09:00')).toISOString(); }, n = 0;
     function R(by, name, kind, title, detail, due, est, labels, done, o) {
@@ -738,7 +852,20 @@ select.in{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50
       return { id: id, by: by, by_name: name, kind: kind, title: title, detail: detail, due: add(T, due), est: est, pin: o.pin == null ? null : add(T, o.pin), status: all ? 'done' : 'open', seen: o.fresh ? null : cr, done_at: all ? last : null, created: cr, ev: ev, parts: parts };
     }
     var Y = ['2022年度', '2023年度', '2024年度', '2025年度', '2026年度'], K = '赤本・過去問｜英語｜完成PDF作成';
-    return { now: new Date().toISOString(), me: DEMO_ME.owner, cap: [120, 180, 180, 180, 180, 180, 120], list: [
+    // ルーティン：miss は、この14日でやらなかった日（何日前か）。今日の分は today で決める
+    function RT(id, who, name, title, days, est, miss, today) { var ck = []; for (var k = 14; k >= 1; k--) { var d = add(T, -k); if (days.indexOf(dow(d)) >= 0 && miss.indexOf(k) < 0) ck.push(d); } if (today) ck.push(T); return { id: id, person: who, person_name: name, title: title, days: days, est: est, checks: ck }; }
+    var ALL = [0, 1, 2, 3, 4, 5, 6], WK = [1, 2, 3, 4, 5];
+    return { now: new Date().toISOString(), me: DEMO_ME.owner, cap: [120, 180, 180, 180, 180, 180, 120],
+      staff: [{ id: 's3', name: 'けんた' }, { id: 's1', name: 'しょう' }, { id: 's2', name: 'みさき' }],
+      routines: [
+        RT('t1', 'o1', '塾長', 'Slack と LINE の未読を返す', ALL, 15, [], true),
+        RT('t2', 'o1', '塾長', '自習室に来ていない生徒に声をかける', ALL, 10, [5], true),
+        RT('t3', 'o1', '塾長', '小テストの点数を見て、ひとこと返す', WK, 20, [3, 9], false),
+        RT('t4', 'o1', '塾長', '入金の確認', [1, 4], 10, [], false),
+        RT('t5', 's1', 'しょう', '質問対応の記録を書く', ALL, 10, [4], true),
+        RT('t6', 's1', 'しょう', '教材フォルダの整理', WK, 15, [1, 2, 8], false),
+        RT('t7', 's2', 'みさき', '保護者LINEの未読を確認する', ALL, 10, [], true)
+      ], list: [
       R('s1', 'しょう', K, '早稲田大学 政治経済学部', '英語の過去問を5年分、完成PDFの作成。\nよろしくお願いします！', 1, 60, Y, [[-2, '14:10'], [-1, '11:30'], [0, '09:40']]),
       R('s1', 'しょう', K, '早稲田大学 教育学部', '英語の過去問を5年分、完成PDFの作成。', 4, 60, Y, null, { ev: [{ at: at(-2, '18:20'), by: 'しょう', t: 'note', b: { text: '2026年度は問題がまだ届いていないので、最後で大丈夫です。' } }] }),
       R('s2', 'みさき', '保護者対応｜返信の確認', '高2 保護者面談の候補日を3つ決める', '12月後半で、平日の夜か土曜の午前の候補をください。保護者に今日中に返したいです。', 0, 15, null, null, { cr: 0, fresh: true }),

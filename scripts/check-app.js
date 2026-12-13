@@ -643,7 +643,11 @@ async function looksAll(pg, root, body) {
     const OWN = '00000000-0000-0000-0000-0000000000a1', STF = '00000000-0000-0000-0000-0000000000b2';
     const rq = (id, by, name, kind, title, due, est, labels, done, more) => Object.assign({ id, by, by_name: name, kind, title, detail: '内容の見本。長い文でも枠からはみ出さないかを確かめるための文です。', due: day(due), est, pin: null, status: 'open', seen: '2026-12-05T03:00:00Z', done_at: null, created: '2026-12-04T07:57:00Z',
       parts: (labels || ['']).map((l, i) => ({ l, d: done && done[i] ? done[i] : null })), ev: [{ at: '2026-12-04T07:57:00Z', by: name, t: 'new', b: {} }] }, more || {});
-    const mk = () => ({ now: '2026-12-07T05:00:00Z', me: { id: OWN, name: '見本 先生', owner: true }, cap: [120, 180, 180, 180, 180, 180, 120], list: [
+    const rt = (id, who, name, title, days, est, checks) => ({ id, person: who, person_name: name, title, days, est, checks });
+    const mk = () => ({ now: '2026-12-07T05:00:00Z', me: { id: OWN, name: '見本 先生', owner: true }, cap: [120, 180, 180, 180, 180, 180, 120],
+      staff: [{ id: OWN, name: '見本 先生' }, { id: STF, name: '確認 太郎' }],
+      routines: [rt('k1', OWN, '見本 先生', '未読の連絡を返す', [0, 1, 2, 3, 4, 5, 6], 15, [day(-3), day(-2), day(-1), day(0)]), rt('k2', OWN, '見本 先生', '点数を見てひとこと返す、とても長い名前のルーティンでも枠からはみ出さないか', [1, 2, 3, 4, 5], 20, [day(-4)]),
+        rt('k3', OWN, '見本 先生', '火曜だけの確認', [2], 0, []), rt('k4', STF, '確認 太郎', '記録を書く', [0, 1, 2, 3, 4, 5, 6], 10, [day(-1)]), rt('k5', STF, '確認 太郎', '教材の整理', [1, 2, 3, 4, 5], 0, [day(0)])], list: [
       rq('w1', STF, '確認 太郎', '過去問｜英語｜完成PDF作成', '確認大学 第一学部', 1, 60, ['2022年度', '2023年度', '2024年度', '2025年度', '2026年度'], ['2026-12-05T05:00:00Z', '2026-12-06T02:00:00Z', '2026-12-07T00:40:00Z']),
       rq('w2', STF, '確認 太郎', '過去問｜英語｜完成PDF作成', '確認大学 第二学部のとても長い名前の学部（昼夜開講制・国際教養コース）', 2, 120, ['2022年度', '2023年度', '2024年度', '2025年度', '2026年度'], null, { ev: [{ at: '2026-12-04T07:57:00Z', by: '確認 太郎', t: 'new', b: {} }, { at: '2026-12-05T01:00:00Z', by: '確認 太郎', t: 'note', b: { text: '最後の年度は、あとで大丈夫です。' } }, { at: '2026-12-05T02:00:00Z', by: '見本 先生', t: 'due', b: { from: day(1), to: day(2), why: '面談の週のため' } }] }),
       rq('w3', STF, '確認 太郎', '案内文｜確認', '案内文の最終チェック', -1, 15, null, null),
@@ -677,9 +681,9 @@ async function looksAll(pg, root, body) {
     await q.goto('https://thinking-online.com/app/work/'); await q.waitForTimeout(800);
     const t0 = await q.evaluate(() => document.body.innerText);
     if (/見本です|塾長の画面/.test(t0)) bad.push('依頼ボード：本番に見本の帯が出ている');
-    if (!/今日の分\s*1 \/ 4\s*おわり/.test(t0)) bad.push('依頼ボード：今日の進み（1 / 4）が出ていない ' + t0.slice(0, 160).replace(/\n/g, ' '));
+    if (!/今日の分\s*2 \/ 6\s*おわり/.test(t0) || !/ルーティン\s*1 \/ 2/.test(t0) || !/依頼\s*1 \/ 4/.test(t0)) bad.push('依頼ボード：今日の進み（ルーティン1/2＋依頼1/4＝2/6）が出ていない ' + t0.slice(0, 160).replace(/\n/g, ' '));
     // 今日の並び：期限切れ → 今日まで → あしたまで（期限の近い順）。使える時間3時間のうち1時間は終わらせた分なので、2時間の依頼は今日に入らない
-    const order = await q.evaluate(() => [...document.querySelectorAll('#main .col:first-child .sec:first-of-type .row .rt')].map(e => e.innerText.replace(/\s+/g, '')));
+    const order = await q.evaluate(() => [...document.querySelectorAll('#main .col:first-child .row[data-i]:not(.done) .rt')].map(e => e.innerText.replace(/\s+/g, '')));
     if (order.join('|') !== '案内文の最終チェック|面談の候補日を3つ決める|確認大学第一学部2025年度') bad.push('依頼ボード：今日やることの並びが違う ' + order.join('|'));
     if (!t0.includes('期限をすぎた依頼が 1件') || !t0.includes('間に合わない依頼が 1件') || !t0.includes('新しく届いた依頼')) bad.push('依頼ボード：知らせ（期限切れ・間に合わない・新着）が出ていない');
     for (const v of ['today', 'plan', 'all', 'done']) { await q.evaluate(v => { location.hash = v; }, v); await q.waitForTimeout(250); await sizes(v, 'body'); }
@@ -688,10 +692,30 @@ async function looksAll(pg, root, body) {
     await q.click('.row[data-id="w3"] .ck'); await q.waitForTimeout(200);
     const c1 = CALL.find(x => x[0] === 'work_part');
     if (!c1 || c1[1].p_id !== 'w3' || c1[1].p_i !== 0 || c1[1].p_done !== true) bad.push('依頼ボード：おわりの印がサーバーに送られていない ' + JSON.stringify(CALL));
-    if (!/今日の分\s*2 \/ 4\s*おわり/.test(await q.evaluate(() => document.body.innerText))) bad.push('依頼ボード：おわりにしても数字が進まない');
+    if (!/今日の分\s*3 \/ 6\s*おわり/.test(await q.evaluate(() => document.body.innerText))) bad.push('依頼ボード：おわりにしても数字が進まない');
     await sizes('おわりの知らせ', '#toastBox');
     await q.click('#undo'); await q.waitForTimeout(200);
     if (!CALL.some(x => x[0] === 'work_part' && x[1].p_done === false)) bad.push('依頼ボード：「元に戻す」がサーバーに送られていない');
+    // ルーティン：今日の曜日の分だけ出る。印を付けると送られる。登録・直す・スタッフの様子
+    const r0 = await q.evaluate(() => ({ rows: [...document.querySelectorAll('.row.rtr[data-rt]')].map(e => e.dataset.rt).join(','), t: document.body.innerText }));
+    if (r0.rows !== 'k1,k2' || r0.t.includes('火曜だけの確認')) bad.push('依頼ボード：今日のルーティンの並びが違う ' + r0.rows);
+    if (!r0.t.includes('4日つづいている') || !r0.t.includes('スタッフのルーティン') || !/今日 1 \/ 2 やった/.test(r0.t) || !r0.t.includes('まだ：記録を書く')) bad.push('依頼ボード：ルーティンのつづいた日数・スタッフの様子が出ていない');
+    await q.click('.row.rtr[data-rt="k2"] .ck'); await q.waitForTimeout(200);
+    if (!CALL.some(x => x[0] === 'work_routine_check' && x[1].p_id === 'k2' && x[1].p_done === true)) bad.push('依頼ボード：ルーティンの印が送られていない');
+    if (!/今日の分\s*3 \/ 6\s*おわり/.test(await q.evaluate(() => document.body.innerText))) bad.push('依頼ボード：ルーティンをやっても数字が進まない');
+    await q.click('#undo'); await q.waitForTimeout(200);
+    if (!CALL.some(x => x[0] === 'work_routine_check' && x[1].p_done === false)) bad.push('依頼ボード：ルーティンの「元に戻す」が送られていない');
+    await q.click('[data-act="rts"][data-who="' + OWN + '"]'); await q.waitForTimeout(250); await sizes('ルーティンの一覧', '#sh', '#shb');
+    if (!(await q.evaluate(() => document.querySelector('#shp').innerText)).includes('火曜だけの確認')) bad.push('依頼ボード：ルーティンの一覧に、今日やらない曜日の物が出ていない');
+    await q.click('[data-act="rtnew"]'); await q.waitForTimeout(150); await q.fill('#rtTitle', '足したルーティン'); await q.click('[data-act="rtdays"][data-d="12345"]'); await q.click('[data-act="rtday"][data-w="5"]'); await q.click('[data-act="rtest"][data-m="10"]'); await q.waitForTimeout(150);
+    await sizes('ルーティンを足す', '#sh', '#shb');
+    if ((await q.inputValue('#rtTitle')) !== '足したルーティン') bad.push('依頼ボード：曜日を押すと、書いた名前が消える');
+    await q.click('[data-act="rtsave"]'); await q.waitForTimeout(400);
+    const rs = CALL.find(x => x[0] === 'work_routine_save'); if (!rs || rs[1].p.title !== '足したルーティン' || rs[1].p.days.slice().sort().join('') !== '1234' || rs[1].p.est !== 10 || rs[1].p.person !== OWN) bad.push('依頼ボード：ルーティンの登録が送られていない ' + JSON.stringify(rs));
+    await q.click('[data-act="rtwho"][data-who="' + STF + '"]'); await q.waitForTimeout(200); await sizes('スタッフのルーティン', '#sh', '#shb');
+    await q.click('[data-act="rtedit"][data-rt="k4"]'); await q.waitForTimeout(150); await q.click('[data-act="rtstop"]'); await q.waitForTimeout(200);
+    if (!CALL.some(x => x[0] === 'work_routine_stop' && x[1].p_id === 'k4')) bad.push('依頼ボード：ルーティンをやめるが送られていない');
+    await q.keyboard.press('Escape'); await q.waitForTimeout(150);
     // 依頼の詳細：開くと「見た」になる。やる日・時間・期限を変える・ひとこと
     await q.click('.row[data-id="w4"] .rb'); await q.waitForTimeout(250);
     if (!CALL.some(x => x[0] === 'work_edit' && x[1].p_id === 'w4' && x[1].p.seen)) bad.push('依頼ボード：開いても「見た」が送られていない');
@@ -723,10 +747,16 @@ async function looksAll(pg, root, body) {
     const ad = CALL.find(x => x[0] === 'work_add'); if (!ad || ad[1].p.parts.length !== 5 || ad[1].p.due !== day(7) || ad[1].p.title !== '足した依頼の見本') bad.push('依頼ボード：足した依頼が送られていない ' + JSON.stringify(ad));
     await sizes('足した後', '#sh', '#shb'); await q.keyboard.press('Escape');
     // スタッフ（依頼を出す人）：依頼する・出した依頼だけ。進める印・やる日・時間は出ない
-    WB = mk(); WB.me = { id: STF, name: '確認 太郎', owner: false }; CALL.length = 0;
+    WB = mk(); WB.me = { id: STF, name: '確認 太郎', owner: false }; WB.staff = []; WB.routines = WB.routines.filter(x => x.person === STF); CALL.length = 0;
     await q.evaluate(() => { location.hash = ''; }); await q.reload(); await q.waitForTimeout(800);
     const s0 = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabs button')].map(e => e.innerText.replace(/\s+/g, '')).join(','), add: !document.querySelector('#addBtn').hidden, cap: !document.querySelector('#capBtn').hidden }));
-    if (!/^依頼する,出した依頼/.test(s0.tabs) || s0.add || s0.cap) bad.push('依頼ボード（スタッフ）：塾長用の物が見えている ' + JSON.stringify(s0));
+    if (!/^依頼する,出した依頼\d*,ルーティン/.test(s0.tabs) || s0.add || s0.cap) bad.push('依頼ボード（スタッフ）：塾長用の物が見えている ' + JSON.stringify(s0));
+    const sr = await q.evaluate(() => document.body.innerText);
+    if (!/今日\s*1 \/ 2\s*やった/.test(sr) || !sr.includes('記録を書く') || sr.includes('スタッフのルーティン')) bad.push('依頼ボード（スタッフ）：自分のルーティンの画面が最初に出ていない');
+    await sizes('スタッフのルーティンの画面', 'body');
+    await q.click('.row.rtr[data-rt="k4"] .ck'); await q.waitForTimeout(200);
+    if (!CALL.some(x => x[0] === 'work_routine_check' && x[1].p_id === 'k4')) bad.push('依頼ボード（スタッフ）：ルーティンの印が送られていない');
+    await q.click('[data-go="new"]'); await q.waitForTimeout(250);
     await q.fill('#fKind', '過去問｜英語｜完成PDF作成'); await q.fill('#fTitle', '確認大学 第三学部'); await q.fill('#fParts', '2022〜2026年度'); await q.fill('#fDue', day(1)); await q.waitForTimeout(200);
     if (!(await q.evaluate(() => document.querySelector('#fFeas').innerText)).includes('間に合')) bad.push('依頼ボード（スタッフ）：期限の見込みが出ていない');
     await sizes('依頼する', 'body');

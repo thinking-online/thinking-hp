@@ -26,6 +26,7 @@
 | audit_log | お金や在籍を変えた記録（消さない） |
 | settings | 設定 |
 | work_requests / work_events | 依頼ボード（/app/work/）。スタッフから塾長への依頼と、その記録。読み書きは work_ で始まる関数だけ |
+| work_routines / work_routine_checks | 依頼ボードの「毎日のルーティン」と、その日にやった印。読み書きは work_routine_ で始まる関数だけ |
 
 ## 見られる範囲（行の守り・RLS）
 

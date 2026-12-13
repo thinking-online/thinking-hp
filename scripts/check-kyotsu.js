@@ -204,15 +204,36 @@ const LIST = [
   // 2. 本編（全部ひらいた人）・お祝い・講義・スタッフ
   {
     const [q, log] = await open('本編', null, { me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生', appNo: null }), guide: true, progress: { lessons: { '1v': 1, '1s': 1, '1p0': 1 }, vocab: { w: { w1: { b: 3 }, w2: { b: 4 } } } } });
-    // はじめて開いた時：使い方の案内が出る（4枚）→ はじめる → 2回目からは出ない。右上の「使い方」でまた見られる
-    await q.waitForSelector('.guide', { timeout: 3000 }).catch(() => bad.push('本編：はじめて開いた時に使い方の案内が出ない'));
-    for (let i = 0; i < 4; i++) {
-      await looksIn(q, '使い方 ' + (i + 1) + '/4', '.guide', '.guide .gd'); if (i < 2) await shot(q, '7a_使い方' + (i + 1), false);
-      await q.click('.guide [data-n]'); await q.waitForTimeout(120);
+    // はじめて開いた時：使い方の案内が出る。本物の画面を光らせて「次へ」で進む（8つ）。自動では進まない。
+    // 途中で第1問のページを開いて見せるが、チェック（見た・解いた）は押さず、記録をサーバーに送らない。2回目からは出ない。右上の「使い方」でまた見られる
+    await q.waitForSelector('.ktour', { timeout: 3000 }).catch(() => bad.push('本編：はじめて開いた時に使い方の案内が出ない'));
+    const N = await q.evaluate(() => document.querySelectorAll('.ktour .seg i').length);
+    if (N !== 8) bad.push('使い方：画面の数が8つでない ' + N);
+    const saves0 = log.ops.filter(o => o.op === 'save').length;
+    for (let i = 0; i < N; i++) {
+      await q.waitForTimeout(i === 0 ? 2600 : 1700);
+      const k = await q.evaluate(() => (document.querySelector('.ktour .tx small') || {}).textContent || '');
+      if (!k.includes((i + 1) + ' / ' + N)) bad.push('使い方：' + (i + 1) + '番目の画面になっていない（自動で進んだ？）「' + k + '」');
+      const h = await q.evaluate(() => { const e = document.querySelector('.ktour .hole'), c = document.querySelector('.ktour .kc'); const r = e.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { w: r.width, h: r.height, top: r.top, bot: r.bottom, ct: cr.top, cb: cr.bottom, vh: innerHeight }; });
+      if (h.w < 20 || h.h < 20) bad.push('使い方 ' + (i + 1) + '：光らせる所が見つからない');
+      else if (h.bot < 0 || h.top > h.vh) bad.push('使い方 ' + (i + 1) + '：光らせた所が画面の外');
+      if (h.cb > h.vh + 1 || h.ct < -1) bad.push('使い方 ' + (i + 1) + '：説明のカードが画面からはみ出す');
+      const sh = await q.evaluate(() => !!document.querySelector('.sheet.on'));
+      if ((i === 4) !== sh) bad.push('使い方 ' + (i + 1) + '：第1問のページが' + (sh ? '開いたまま' : '開いていない'));
+      await looksIn(q, '使い方 ' + (i + 1) + '/' + N, '.ktour .kc', '.ktour .kc');
+      if ([0, 3, 4, 7].includes(i)) await shot(q, '7a_使い方' + (i + 1), false);
+      await q.click('.ktour .knx'); await q.waitForTimeout(150);
     }
-    if (await q.$('.guide')) bad.push('使い方：「はじめる」で閉じない');
+    await q.waitForTimeout(400);
+    if (await q.$('.ktour')) bad.push('使い方：「はじめる」で閉じない');
+    if (await q.$('.sheet')) bad.push('使い方：終わっても第1問のページが残っている');
+    if (log.ops.filter(o => o.op === 'save').length !== saves0) bad.push('使い方：見せただけなのに記録をサーバーに送った');
     if (!(await q.evaluate(() => localStorage.getItem('ky_guide')))) bad.push('使い方：見たことが残らない（毎回出てしまう）');
-    await q.click('#howGo'); await q.waitForSelector('.guide'); await q.click('.guide [data-x]');
+    await q.click('#howGo'); await q.waitForSelector('.ktour'); await q.waitForTimeout(300);
+    await q.click('.ktour .knx'); await q.waitForTimeout(200); await q.click('.ktour .kpv'); await q.waitForTimeout(200);
+    if (!(await q.evaluate(() => document.querySelector('.ktour .tx small').textContent.includes('1 /')))) bad.push('使い方：「もどる」で前の画面にもどらない');
+    await q.click('.ktour .x'); await q.waitForTimeout(300);
+    if (await q.$('.ktour')) bad.push('使い方：「とばす」で閉じない');
     const tx = await q.evaluate(() => document.body.innerText);
     for (const w of ['第1問', '第8問', '今日はこの3つ', 'を解く', '今日の復習', '大問ごとの講義', '毎日つかう道具', '単語帳をひらく', 'おわった大問', '覚えた語', '本番', '絶対おさえる', '使い方']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
     await looks(q, '本編'); await shot(q, '7_本編');

@@ -447,6 +447,33 @@ body.has-wsbar{padding-bottom:110px}
 .howbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;letter-spacing:0}
 .brand .rt{display:flex;align-items:center;gap:8px}
 /* 使い方（はじめて開いた時と、いつでも）*/
+/* 使い方（本物の画面を光らせて、「次へ」で進む）*/
+.ktour{position:fixed;inset:0;z-index:90}
+.ktour .hole{position:fixed;left:0;top:0;width:0;height:0;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 4000px rgba(10,18,32,.62);pointer-events:none}
+.ktour .fin{position:fixed;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(255,255,255,.5);border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .25s,scale .15s}
+.ktour .fin.on{opacity:1}.ktour .fin.tap{scale:.7}
+.ktour .kc{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:496px;margin:0 auto;padding:12px 14px 14px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.3);outline:none}
+.ktour .kc.up{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
+.ktour .kc.sw{animation:ktIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ktIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ktour .seg{display:flex;gap:4px;margin-right:64px}
+.ktour .seg i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.ktour .seg i.on{background:var(--navy)}
+.ktour .x{position:absolute;right:10px;top:4px;display:flex;align-items:center;justify-content:center;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--sunken);color:var(--ink2);font-size:12px;font-weight:700;white-space:nowrap}
+.ktour .row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:start;margin-top:10px}
+.ktour .row img{width:48px;height:48px;object-fit:contain}
+.ktour .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ktour .tx small{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.ktour .tx b{font-size:17px;line-height:1.45;word-break:auto-phrase}
+.ktour .tx p{margin:0;font-size:14px;line-height:1.7;color:var(--ink2)}
+.ktour .nav{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;margin-top:12px}
+.ktour .nav button{display:flex;align-items:center;justify-content:center;height:44px;border-radius:12px;font-size:15px;font-weight:800;white-space:nowrap}
+.ktour .kpv{border:1px solid var(--line);background:var(--surface);color:var(--navy)}
+.ktour .kpv:disabled{opacity:.35}
+.ktour .knx{border:0;background:var(--navy);color:#fff}
+.ktour .knx.rdy{animation:ktRdy 1.4s ease-in-out 3}
+@keyframes ktRdy{0%,100%{box-shadow:0 0 0 0 rgba(45,91,210,0)}50%{box-shadow:0 0 0 6px rgba(45,91,210,.35)}}
+@media (prefers-reduced-motion:reduce){.ktour .kc.sw,.ktour .knx.rdy{animation:none}}
 .guide{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,18,32,.6)}
 .guide .gd{width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;background:var(--surface);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
 .guide .gtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1155,29 +1182,90 @@ function todayCard(next, nextStep) {
       return '<li><button type="button" data-todo="' + x.go + '"><span class="n">' + (i + 1) + '</span><span><b><span class="k">' + x.k + '</span>' + x.t + '</b><small>' + x.d + '</small></span><span class="chev" aria-hidden="true">›</span></button></li>';
     }).join('') + '</ol></section>';
 }
-/* このポータルの使い方（はじめて開いた時に1回。いつでも「使い方」から）*/
-var GUIDE = [
-  { img: 'wave', t: 'ようこそ！ここが講座のポータルです', d: '本番まで、毎日ここを開いて「今日やること」を上から順にやるだけ。何をやるかは、ポータルが決めてくれます。' },
-  { img: 'calm', t: '大問ごとに、この順で進めます', d: '第1問から1つずつ。動画を見たら「見た」、過去問を解いたら「解いた」にチェックすると、次にやることが進みます。', mini: ['動画講義', 'スライド', '3回分を解く', '解説で答え合わせ'] },
-  { img: 'wow', t: '点数を入れると、次がわかる', d: '過去問を解いたら「大問別 戦略ツール」に、大問ごとの点数を1画面ずつ入れます。どの大問を攻めるか、毎日なにをやるかが出ます。', mini: ['解く', '点数を入れる', '攻める大問'] },
-  { img: 'cheer', t: '毎日の土台は、単語と言い換え', d: '単語帳は毎日5分の復習。言い換えトレーニングは、選択肢で迷わないための練習です。印刷したい人は PDF もあります。この説明は、右上の「使い方」からいつでも見られます。' }
+/* このポータルの使い方（はじめて開いた時に1回。いつでも「使い方」から）
+   本物の画面を光らせて、「次へ」で1つずつ進む。自分のペースで。チェックや記録は押さない（指で示すだけ）*/
+var TOUR = [
+  { q: '.hgrid', img: 'wave', t: 'ようこそ！ここが講座のポータルです', d: '本番まであと何日か、おわった大問、覚えた語。いまの自分が、ここでひと目でわかります。' },
+  { q: '.route', img: 'calm', t: '第1問から本番までの道のり', d: 'おわった大問には ✓ がつき、いま進める大問が光ります。左から順に、本番の★まで進みます。' },
+  { q: '.todaycard', img: 'smile', t: '毎日、ここを上から順にやるだけ', d: '今日やることが3つ出ます。押すと、その画面がそのまま開きます。何をやるか考えなくて大丈夫。' },
+  { q: '.lgrid', fin: '.lc[data-open="1"]', tap: 1, img: 'calm', t: '大問ごとの講義', d: '第1問〜第8問を、1つずつ。押すと、その大問のページが開きます。' },
+  { open: 1, q: '.sheet .step', fin: '.sheet .tick', img: 'wow', t: '動画 → スライド → 3回分の練習', d: '見おわったら「見た」、解いたら「解いた」にチェック。チェックすると、ホームの道のりと今日やることが進みます。' },
+  { q: '#vocabGo', img: 'cheer', t: '単語帳は、毎日5分', d: '本番に出た語を、出た回が多い順に。今日の復習の数がここに出ます。' },
+  { q: '[data-tool]', all: 1, img: 'wow', t: '選択肢で迷わない練習', d: '大問別 戦略ツールで点数を入れると、攻める大問が出ます。言い換えトレーニングは、選択肢のワナに気づく練習です。' },
+  { q: '#howGo', img: 'smile', t: 'この説明は、いつでもここから', d: '迷ったら、右上の「使い方」を押してください。では、今日の1つ目から始めましょう！' }
 ];
 function guide() {
-  var i = 0, g = document.createElement('div'); g.className = 'guide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'このポータルの使い方');
-  document.body.appendChild(g); document.body.style.overflow = 'hidden';
-  function close() { ls(K.guide, 1); g.remove(); if (!$('.sheet')) document.body.style.overflow = ''; }
-  function draw() {
-    var x = GUIDE[i], last = i === GUIDE.length - 1;
-    g.innerHTML = '<div class="gd"><div class="gtop"><span class="k">このポータルの使い方　' + (i + 1) + ' / ' + GUIDE.length + '</span><button type="button" data-x>' + (last ? '閉じる' : 'とばす') + '</button></div>' +
-      '<div class="pic"><img src="' + IMG[x.img] + '" alt=""></div><h3>' + x.t + '</h3><p>' + x.d + '</p>' +
-      (x.mini ? '<div class="mini">' + x.mini.map(function (m) { return '<span>' + m + '</span>'; }).join('<i aria-hidden="true">→</i>') + '</div>' : '') +
-      '<div class="dots" aria-hidden="true">' + GUIDE.map(function (y, j) { return '<i class="' + (j === i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
-      '<div class="gnav' + (i ? '' : ' one') + '">' + (i ? '<button class="btn ghost" type="button" data-p>もどる</button>' : '') + '<button class="btn" type="button" data-n>' + (last ? 'はじめる' : '次へ') + '</button></div></div>';
-    $('[data-x]', g).onclick = close;
-    $('[data-n]', g).onclick = function () { if (last) close(); else { i++; draw(); } };
-    var pv = $('[data-p]', g); if (pv) pv.onclick = function () { i--; draw(); };
+  if ($('.ktour')) return;
+  var i = 0, on = true, hc = null, fc = null, tgt = null, fin = null, up = null;
+  var RMo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var o = document.createElement('div'); o.className = 'ktour';
+  o.innerHTML = '<div class="hole"></div><div class="fin" aria-hidden="true"></div>' +
+    '<div class="kc" role="dialog" aria-modal="true" aria-label="このポータルの使い方" tabindex="-1"><div class="seg" aria-hidden="true">' + TOUR.map(function () { return '<i></i>'; }).join('') + '</div>' +
+    '<div class="row"><img alt=""><div class="tx" aria-live="polite"><small></small><b></b><p></p></div></div>' +
+    '<div class="nav"><button type="button" class="kpv" aria-label="前へ">‹ もどる</button><button type="button" class="knx">次へ</button></div><button type="button" class="x">とばす</button></div>';
+  document.body.appendChild(o);
+  var hole = $('.hole', o), fn = $('.fin', o), kc = $('.kc', o);
+  function q(sel) { return $$(sel).filter(function (e) { var r = e.getBoundingClientRect(); return r.width && r.height; }); }
+  function sheetOff() { var sh = $('.sheet'); if (sh) sh.close(); }
+  function rectOf(list) {
+    if (!list || !list.length) return null; var a = list[0].getBoundingClientRect(), b = list[list.length - 1].getBoundingClientRect();
+    return { x: Math.min(a.left, b.left), y: a.top, w: Math.max(a.right, b.right) - Math.min(a.left, b.left), h: b.bottom - a.top };
   }
-  draw();
+  function bring() {
+    var r = rectOf(tgt); if (!r) return;
+    var sc = tgt[0].closest('.sheet .body'), vh = innerHeight, room = vh - (kc.offsetHeight + 40);
+    var want = r.h < room - 60 ? 70 : 60, dy = r.y - want;
+    if (Math.abs(dy) < 4) return;
+    if (sc) sc.scrollTo({ top: sc.scrollTop + dy, behavior: RMo ? 'auto' : 'smooth' });
+    else window.scrollTo({ top: Math.max(0, scrollY + dy), behavior: RMo ? 'auto' : 'smooth' });
+  }
+  function draw() {
+    var S = TOUR[i], last = i === TOUR.length - 1;
+    if (!S.open) sheetOff();
+    $('img', kc).src = IMG[S.img] || IMG.smile;
+    $('small', kc).textContent = 'このポータルの使い方　' + (i + 1) + ' / ' + TOUR.length;
+    $('b', kc).textContent = S.t; $('p', kc).textContent = S.d;
+    $('.knx', kc).textContent = last ? 'はじめる' : '次へ'; $('.kpv', kc).disabled = i === 0;
+    $('.x', kc).hidden = last;
+    $$('.seg i', kc).forEach(function (e, k) { e.className = k <= i ? 'on' : ''; });
+    kc.classList.remove('sw'); void kc.offsetWidth; kc.classList.add('sw');
+    $('.knx', kc).classList.remove('rdy');
+    tgt = null; fin = null; fn.classList.remove('on');
+    var step = i;
+    function aim() {
+      if (!on || step !== i) return;
+      var l = q(S.q); tgt = S.all ? l : l.slice(0, 1); bring();
+      setTimeout(function () {
+        if (!on || step !== i) return;
+        if (S.fin) { fin = q(S.fin)[0] || null; fn.classList.toggle('on', !!fin); }
+        setTimeout(function () {
+          if (!on || step !== i) return;
+          if (S.tap && fin) { fn.classList.add('tap'); setTimeout(function () { fn.classList.remove('tap'); }, 220); }
+          $('.knx', kc).classList.add('rdy');
+        }, S.fin ? 1100 : 300);
+      }, 450);
+    }
+    if (S.open) { if (!$('.sheet')) lesson(S.open); setTimeout(aim, 420); } else setTimeout(aim, $('.sheet') ? 320 : 30);
+  }
+  function loop() {
+    if (!on) return;
+    var r = rectOf(tgt), P = 6, k = RMo ? 1 : .22;
+    var t = r ? { x: r.x - P, y: r.y - P, w: r.w + P * 2, h: r.h + P * 2 } : { x: innerWidth / 2, y: innerHeight / 2, w: 0, h: 0 };
+    if (!hc) hc = Object.assign({}, t); else ['x', 'y', 'w', 'h'].forEach(function (z) { hc[z] += (t[z] - hc[z]) * k; });
+    hole.style.transform = 'translate(' + hc.x + 'px,' + hc.y + 'px)'; hole.style.width = hc.w + 'px'; hole.style.height = hc.h + 'px';
+    if (fin) { var f = fin.getBoundingClientRect(), fx = f.left + f.width / 2, fy = f.top + f.height / 2; if (!fc) fc = { x: innerWidth * .7, y: innerHeight * .6 }; var m = RMo ? 1 : .16; fc.x += (fx - fc.x) * m; fc.y += (fy - fc.y) * m; fn.style.transform = 'translate(' + fc.x + 'px,' + fc.y + 'px)'; }
+    var u = r ? (r.y + r.h / 2 > innerHeight * .55) : false; if (u !== up) { up = u; kc.classList.toggle('up', u); }
+    requestAnimationFrame(loop);
+  }
+  function end() { if (!on) return; on = false; ls(K.guide, 1); sheetOff(); o.remove(); document.removeEventListener('keydown', key); window.scrollTo(0, 0); }
+  function go(n) { if (n < 0) return; if (n >= TOUR.length) return end(); i = n; draw(); }
+  function key(e) { if (e.key === 'Escape') end(); else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); }
+  $('.knx', kc).onclick = function () { go(i + 1); };
+  $('.kpv', kc).onclick = function () { go(i - 1); };
+  $('.x', kc).onclick = end;
+  o.addEventListener('click', function (e) { if (!kc.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } });
+  document.addEventListener('keydown', key);
+  draw(); requestAnimationFrame(loop); setTimeout(function () { try { kc.focus({ preventScroll: true }); } catch (e) {} }, 50);
 }
 function perksCard() { return giftCard(); }
 /* 特典（セミナーの参加者なら、申し込まなくても開ける）*/

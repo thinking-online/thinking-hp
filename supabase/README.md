@@ -66,6 +66,7 @@
 - 外す：その人の `line_user_id` を null にする（すぐ入れなくなる。タスクと記録は残る）
 - 足す：`tb_people` に1行足す（id・name・sort。Slack にいる人は slack_id も）。ページの色は、画面のリポジトリ（taskboard）の `index.html` の COLORS
 - 毎日のルーティン（0047）：`tb_routines`（だれの・やること・やる曜日・目安の時間）と `tb_routine_checks`（その日に「やった」印）。やらなかった日は何も残らない
+- ルーティンのリンクと並び順（0049）：`tb_routines.link`（作業する場所。http(s) で始まる物だけ）と `ord`（つかんで並べた順。`taskboard_routine_order` が本人か管理者の時だけ書く）
   - 本人は自分の分だけ見られて、印を付けられるのも本人だけ。`tb_people.admin` が true の人（塾長）は、全員の分を見られて、登録・直すこともできる
   - 管理者を変える： `update tb_people set admin = true where id = 'rui';`
 - Slack：Netlify の環境変数 `SLACK_WEBHOOK_URL`（投稿専用・1チャンネル）。変えた後は公開し直す。URL はリポジトリに書かない

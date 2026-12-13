@@ -2176,7 +2176,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 .tut .cov .num b{font-size:40px;line-height:1}
 .tut .cov .note{font-size:13px;color:var(--muted)}
 /* 使い方ツアー：本物の画面を自動で動かして見せる。見ている間は画面を押せない（押しても何も保存しない） */
-.tour{position:absolute;inset:0;z-index:48;overflow:hidden;cursor:pointer}
+.tour{position:absolute;inset:0;z-index:48;overflow:hidden}
 .tour-hole{position:absolute;left:0;top:0;width:0;height:0;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 0 4000px rgba(8,12,22,.6);pointer-events:none}
 .tour-fin{position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .25s,scale .16s ease}
 .tour-fin.on{opacity:1}.tour-fin.tap{scale:.72}
@@ -2195,7 +2195,10 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 .tour-tx small{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
 .tour-tx b{font-size:17px;line-height:1.45;word-break:auto-phrase}
 .tour-tx p{margin:0;font-size:14px;line-height:1.7;color:var(--ink2);text-wrap:pretty;word-break:normal}
-.tour-nav{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:8px}
+.tour-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px}
+.tour-next.rdy{animation:trRdy 1.4s ease-in-out 3}
+@keyframes trRdy{0%,100%{box-shadow:0 0 0 0 rgba(36,63,148,0)}50%{box-shadow:0 0 0 6px rgba(36,63,148,.28)}}
+@media (prefers-reduced-motion:reduce){.tour-next.rdy{animation:none}}
 .tour-ib{display:flex;align-items:center;justify-content:center;height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .tour-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tour-ib svg.fl{fill:currentColor;stroke:none}
@@ -2602,7 +2605,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-label="このポータルの使い方" tabindex="-1">
         <div class="tour-seg" id="tourSeg"></div>
         <div class="tour-row"><span class="cav" id="tourAv"></span><div class="tour-tx" aria-live="polite"><small id="tourK"></small><b id="tourT"></b><p id="tourD"></p></div></div>
-        <div class="tour-nav"><button type="button" class="tour-ib" id="tourPrev" aria-label="前の画面"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="tour-ib" id="tourPlay" aria-label="一時停止"></button><button type="button" class="tour-next" id="tourNext">次へ</button><button type="button" class="tour-ib" id="tourX" aria-label="使い方を閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="tour-nav"><button type="button" class="tour-ib" id="tourPrev" aria-label="前の画面"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="tour-next" id="tourNext">次へ</button><button type="button" class="tour-ib" id="tourX" aria-label="使い方を閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       </div>
     </div>
     <section class="prsheet" id="prSheet" hidden aria-label="印刷用のPDF">
@@ -5050,7 +5053,7 @@ function tutPages(){
   const ph=(on,body,ask)=>'<div class="ph2" aria-hidden="true"><span class="askp'+(ask?' on':'')+'">聞く</span><div class="scr">'+body+'</div>'+tutTabs(on)+'</div>';
   const say=(t,f)=>'<div class="say"><span class="cav">'+charSVG(f||'happy')+'</span><div class="b">'+t+'</div></div>';
   return [
-    {cov:1,html:'<div class="cov"><span class="cav">'+charSVG('happy')+'</span><div class="tk2">THINKING ポータル</div><h2>このポータルの使い方</h2><p class="d">本物の画面を動かしながら、毎日どこで何をするか'+esc(B)+'が案内するよ。</p><div class="num"><span>自動で進んで 約</span><b>40</b>秒</div><p class="note">見ている間に押しても、何も記録されません</p></div>'}
+    {cov:1,html:'<div class="cov"><span class="cav">'+charSVG('happy')+'</span><div class="tk2">THINKING ポータル</div><h2>このポータルの使い方</h2><p class="d">本物の画面を動かしながら、毎日どこで何をするか'+esc(B)+'が案内するよ。</p><div class="num"><span>全部で</span><b>7</b>画面</div><p class="note">「次へ」を押して、自分のペースで進めます。見ている間に押しても、何も記録されません</p></div>'}
   ]}
 function openTut(){if(!$('#tut'))return;tutI=0;const o=$('#tut');o.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));drawTut();o.focus()}
 function closeTut(){store.set('tut1',1);const o=$('#tut');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:240)}
@@ -5066,7 +5069,7 @@ $('#tutPrev').onclick=()=>{tutI--;drawTut()};
 $('#tutNext').onclick=()=>{closeTut();tourStart()};
 $('#tut').addEventListener('keydown',e=>{if(e.key==='Escape')closeTut();if(e.key==='ArrowRight')$('#tutNext').click();if(e.key==='ArrowLeft'&&tutI)$('#tutPrev').click()});
 $('#tutRow').onclick=openTut;
-/* ----- 使い方ツアー：本物の画面へ移って、指の丸が押して見せる。自動で進む（止める・戻る・次へ・閉じる）。
+/* ----- 使い方ツアー：本物の画面へ移って、指の丸が押して見せる。進むのは「次へ」を押した時だけ（戻る・次へ・閉じる）。
    画面を移る（go）と、見た目だけのチェックの他は何もしない。保存・送信・Zoom などは一切押さない ----- */
 const TR={on:false,i:0,el:0,last:0,fired:0,pause:false,h:null,f:null,hc:null,fc:null,up:null,S:[]};
 const trV=s=>{const e=typeof s==='string'?$(s):s;return e&&e.getClientRects().length&&e.offsetParent!==null?e:null};
@@ -5102,25 +5105,34 @@ function tourSteps(){
     {from:'room',k:'聞く',t:'わからない所は「聞く」から',d:'写真をとって送ると、先生に質問できます。どの画面でも、右上の「聞く」から。',f:'think',dur:7500,a:[
       [0,()=>trAim(askBtn())],[1000,trTap],[1250,()=>trLeave('ask')],
       [1800,()=>trAim(trPick('#askIn .pick','#p-ask .top'),trPick('#askIn .pk.main'))]]},
-    {from:'ask',k:'マイページ',t:'この使い方は、いつでも見直せます',d:'続けた記録・志望校・設定はマイページに。「このポータルの使い方」から、もう一度この案内が見られます。',f:'cheer',dur:6500,a:[
+    {from:'ask',k:'過去問ポータル',t:'志望校の過去問対策は、ここから',d:'大学・学部ごとの過去問の解説と対策が、ポータルの中でそのまま開きます。ホームの「過去問ポータル」から。',f:'think',dur:6500,a:[
+      [0,()=>trGo('home')],[150,()=>trAim(trPick('#kakoOpen'))],[1500,trTap],
+      [1750,()=>{TR.f=null;$('#tourFin').classList.toggle('on',false);const b=trPick('#kakoOpen');if(b){TR.vw=1;TR.kp=trKpSave();b.click()}}],
+      [2500,()=>trAim(trPick('#vwBody'),null)]]},
+    {from:'home',k:'マイページ',t:'この使い方は、いつでも見直せます',d:'続けた記録・志望校・設定はマイページに。「このポータルの使い方」から、もう一度この案内が見られます。',f:'cheer',dur:6500,a:[
       ...(more?trTabStep('more'):[[0,()=>trGo('test')],[300,()=>trAim(trPick('#p-test .gear'))],[1000,trTap],[1250,()=>trLeave('more')]]),
       [1900,()=>trAim(trPick('#tutRow','#p-more .top'))],
       [3600,()=>{const e=trPick('#tutRow');if(e)trAim(e,null)}]]}
   ]}
+/* 案内で開いた過去問ポータルが自分で書くメモ（kp.〜）は、閉じたあと元の中身に戻す（見ただけで何も変えない） */
+function trKpSave(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('kp.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function trKpBack(o){if(!o)return;try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('kp.')===0)ks.push(k)}ks.forEach(k=>{if(!(k in o))localStorage.removeItem(k)});Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}catch(e){}}
+function trVwOff(){if(TR.vw){TR.vw=0;const v=$('#vw');if(v&&!v.hidden)closeVw();const o=TR.kp;TR.kp=null;trKpBack(o);setTimeout(()=>trKpBack(o),400)}}
 function trStep(i){
-  TR.i=Math.max(0,Math.min(TR.S.length-1,i));TR.el=0;TR.fired=0;TR.f=null;TR.h=null;trFakeOff();
+  trVwOff();TR.i=Math.max(0,Math.min(TR.S.length-1,i));TR.el=0;TR.fired=0;TR.f=null;TR.h=null;trFakeOff();
   const S=TR.S[TR.i];trGo(S.from);$('#scr').scrollTop=0;$('#tourFin').classList.remove('on');
   $('#tourAv').innerHTML=charSVG(S.f||'happy');$('#tourK').textContent=(TR.i+1)+' / '+TR.S.length+'　'+S.k;$('#tourT').textContent=S.t;$('#tourD').textContent=S.d;
   const last=TR.i===TR.S.length-1;$('#tourNext').textContent=last?'はじめる':'次へ';$('#tourPrev').disabled=TR.i===0;
   const c=$('#tourCard');c.classList.remove('sw');void c.offsetWidth;c.classList.add('sw');
   $('#tourSeg').innerHTML=TR.S.map(()=>'<i><b></b></i>').join('')}
-function trPlayIc(){$('#tourPlay').innerHTML=TR.pause?'<svg class="fl" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg class="fl" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>';$('#tourPlay').setAttribute('aria-label',TR.pause?'再生':'一時停止')}
+function trPlayIc(){if(!$('#tourPlay'))return;$('#tourPlay').innerHTML=TR.pause?'<svg class="fl" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg class="fl" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>';$('#tourPlay').setAttribute('aria-label',TR.pause?'再生':'一時停止')}
 function trRect(e,box){if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height}}
 function trLoop(t){
   if(!TR.on)return;const dt=Math.min(64,t-(TR.last||t));TR.last=t;const S=TR.S[TR.i];
   if(!TR.pause){TR.el+=dt;while(TR.on&&TR.fired<S.a.length&&S.a[TR.fired][0]<=TR.el){const fn=S.a[TR.fired][1];TR.fired++;try{fn()}catch(e){}}
-    if(TR.el>=S.dur){if(TR.i<TR.S.length-1)trStep(TR.i+1);else TR.el=S.dur}}
-  const S2=TR.S[TR.i];$$('#tourSeg b').forEach((b,j)=>b.style.transform='scaleX('+(j<TR.i?1:j>TR.i?0:Math.min(1,TR.el/S2.dur))+')');
+    if(TR.el>=S.dur)TR.el=S.dur}
+  {const n=$('#tourNext'),rd=TR.fired>=S.a.length&&TR.el>=(S.a.length?S.a[S.a.length-1][0]:0)+900;if(n.classList.contains('rdy')!==rd)n.classList.toggle('rdy',rd)}
+  const S2=TR.S[TR.i];$$('#tourSeg b').forEach((b,j)=>b.style.transform='scaleX('+(j<=TR.i?1:0)+')');
   const tour=$('#tour'),box=tour.getBoundingClientRect(),k=RM()?1:.2,ho=$('#tourHole');
   const hr=trRect(TR.h,box),P=6,tgt=hr?{x:hr.x-P,y:hr.y-P,w:hr.w+P*2,h:hr.h+P*2}:{x:box.width/2,y:box.height/2,w:0,h:0};
   if(!TR.hc)TR.hc=Object.assign({},tgt);else['x','y','w','h'].forEach(q=>TR.hc[q]+=(tgt[q]-TR.hc[q])*k);
@@ -5129,13 +5141,11 @@ function trLoop(t){
   const up=hr?(hr.y+hr.h/2>box.height*.5):false;if(up!==TR.up){TR.up=up;const c=$('#tourCard');c.classList.toggle('up',up);c.classList.remove('sw');void c.offsetWidth;c.classList.add('sw')}
   requestAnimationFrame(trLoop)}
 function tourStart(){const o=$('#tour');if(!o)return;store.set('tut1',1);TR.S=tourSteps();TR.on=true;TR.pause=false;TR.hc=null;TR.fc=null;TR.up=null;TR.last=0;o.hidden=false;trPlayIc();trStep(0);$('#tourCard').focus({preventScroll:true});requestAnimationFrame(trLoop)}
-function tourEnd(){if(!TR.on)return;TR.on=false;trFakeOff();$('#tour').hidden=true;$$('#tour .tour-rp').forEach(x=>x.remove());trGo('home');$('#scr').scrollTop=0}
+function tourEnd(){if(!TR.on)return;TR.on=false;trFakeOff();trVwOff();$('#tour').hidden=true;$$('#tour .tour-rp').forEach(x=>x.remove());trGo('home');$('#scr').scrollTop=0}
 $('#tourNext').onclick=e=>{e.stopPropagation();if(TR.i>=TR.S.length-1)tourEnd();else trStep(TR.i+1)};
 $('#tourPrev').onclick=e=>{e.stopPropagation();trStep(TR.i-1)};
-$('#tourPlay').onclick=e=>{e.stopPropagation();TR.pause=!TR.pause;trPlayIc()};
 $('#tourX').onclick=e=>{e.stopPropagation();tourEnd()};
 $('#tourCard').addEventListener('click',e=>e.stopPropagation());
-$('#tour').addEventListener('click',()=>{TR.pause=!TR.pause;trPlayIc()});
 $('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&TR.i)$('#tourPrev').click()});
 window.thinkingDemo.tour=()=>tourStart();
 function tutAuto(){if(!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f&&!f.hidden)return;if(!$('#mr').hidden)return;openTut()}

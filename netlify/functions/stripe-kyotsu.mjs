@@ -39,6 +39,7 @@ export function appNoOf(s) {
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
   const raw = await req.text();
+  if (!env('STRIPE_WEBHOOK_SECRET')) { console.error('stripe-kyotsu: STRIPE_WEBHOOK_SECRET がない'); return new Response('no secret', { status: 503 }); }   // 鍵がない時は「偽物」と見分けがつくように別の返事
   if (!verifyStripe(raw, req.headers.get('stripe-signature'), env('STRIPE_WEBHOOK_SECRET'))) return new Response('bad signature', { status: 400 });
   let ev;
   try { ev = JSON.parse(raw); } catch { return new Response('bad json', { status: 400 }); }

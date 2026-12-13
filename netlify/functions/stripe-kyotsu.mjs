@@ -11,7 +11,9 @@
  */
 import crypto from 'node:crypto';
 import { db } from '../lib/db.mjs';
-import { kyotsuOpened } from '../lib/kyotsu-notify.mjs';
+import { kyotsuOpened, slackSales } from '../lib/kyotsu-notify.mjs';
+
+const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const env = k => (globalThis.process && process.env[k]) || '';
 
@@ -51,11 +53,19 @@ export default async (req) => {
     const rows = no ? await db('kyotsu_members?select=*&app_no=eq.' + no) : [];
     const m = rows[0];
     if (!m) { await kyotsuOpened(null, { card: true, unknown: true, no, yen, who, session: s.id }); return Response.json({ ok: true, unknown: true }); }
-    if (m.status === 'paid') return Response.json({ ok: true, already: true });
+    if (m.status === 'paid') {
+      // 同じ支払いの知らせが2回来た時は何もしない。別の支払い（2回払ってしまった）なら、返金のためにスタッフへ知らせる
+      if (!(m.report && m.report.stripe === s.id)) await slackSales(':warning: 共通テスト講座：もう開いている人から、もう1回カード払いがありました（2回払いの可能性）\n'
+        + `申込番号 *${m.app_no}*　${slackEsc(m.name)}　金額：${Number(yen || 0).toLocaleString('ja-JP')}円　名前・メール：${slackEsc(who)}\n`
+        + 'Stripe の入金一覧で確かめて、2回目の分を返金してください。');
+      return Response.json({ ok: true, already: true });
+    }
     const at = new Date().toISOString();
-    const report = { method: 'card', day: at.slice(0, 10), at, stripe: s.id, yen };
-    const r = await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=representation' },
+    const report = { method: 'card', day: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), at, stripe: s.id, yen };   // day は日本の日付
+    // status が paid でない時だけ書きかえる（同じ知らせが同時に2つ来ても、開く処理と通知は1回だけ）
+    const r = await db('kyotsu_members?id=eq.' + m.id + '&status=neq.paid', { method: 'PATCH', headers: { Prefer: 'return=representation' },
       body: JSON.stringify({ status: 'paid', paid_at: at, pay_method: 'card', report, reported_at: m.reported_at || at }) });
+    if (!r || !r[0]) return Response.json({ ok: true, already: true });
     await kyotsuOpened(r[0], { card: true, yen });
     return Response.json({ ok: true });
   } catch (e) {

@@ -66,8 +66,11 @@ export async function kyotsuOpened(m, info = {}) {
     return;
   }
   const line = await kyotsuLine(m, `${m.name || ''} さん\n\nお支払いを確認しました。ありがとうございます。\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\n${URL_KYOTSU}\n\n本番まで、いっしょに走りきりましょう。`, 'opened');
-  await slackSales(`:white_check_mark: 共通テスト講座：講座を開きました（${info.card ? 'カード払い・自動' : '振込・スタッフが確認'}）\n`
-    + `申込番号 *${slackEsc(m.app_no)}*　${slackEsc(m.name)}（${slackEsc(m.grade)}）` + (info.yen ? `　${yen(info.yen)}円` : '') + '\n'
+  await slackSales((info.card
+      ? ':credit_card: *共通テスト講座：クレジットカードのお支払いが完了しました*\n'
+      : ':bank: *共通テスト講座：お振込みを確認しました*\n')
+    + `申込番号 *${slackEsc(m.app_no)}*　${slackEsc(m.name)}（${slackEsc(m.grade)}）` + (info.yen ? `　*${yen(info.yen)}円*` : '') + '\n'
+    + (info.card ? '→ 講座は自動で開きました（スタッフの作業はいりません）\n' : '→ 講座を開きました\n')
     + (line.sent === 'off' ? '→ LINE の自動の知らせは止めてあります。Lステップから「講座が開きました」を送ってください（LINE名：' + slackEsc(m.line_name) + '）'
       : line.ok ? '→ 本人の LINE に「講座が開きました」を送りました' + (line.sent === 'test' ? '（試し：スタッフにだけ）' : '')
       : '→ LINE を送れませんでした。Lステップから送ってください（LINE名：' + slackEsc(m.line_name) + '）'));

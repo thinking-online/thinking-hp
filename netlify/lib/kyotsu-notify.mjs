@@ -57,6 +57,11 @@ export async function kyotsuLine(m, text, kind) {
   return { sent: conf.mode, ok, error };
 }
 
+/** 講座が開いた時に本人へ送る文（自動の LINE と、Lステップから手で送る時の見本で同じもの） */
+export function openedText(m) {
+  return `${m.name || ''} さん\n\nお支払いを確認しました。ありがとうございます！\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\n${URL_KYOTSU}\n\nいつものLINEでログインすると、そのまま講座が開きます。\n本番まで、いっしょに走りきりましょう。`;
+}
+
 /** 入金確認（カードの自動確認・スタッフの「入金確認」）のあとに呼ぶ。m が null なら「だれのかわからないカード払い」 */
 export async function kyotsuOpened(m, info = {}) {
   if (!m) {
@@ -65,7 +70,8 @@ export async function kyotsuOpened(m, info = {}) {
       + 'Stripe の入金一覧で確かめて、講座ページの「スタッフ」→ 未入金 から、その人の「入金確認」を押してください → ' + URL_KYOTSU + '#staff');
     return;
   }
-  const line = await kyotsuLine(m, `${m.name || ''} さん\n\nお支払いを確認しました。ありがとうございます。\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\n${URL_KYOTSU}\n\n本番まで、いっしょに走りきりましょう。`, 'opened');
+  const msg = openedText(m);
+  const line = await kyotsuLine(m, msg, 'opened');
   // 売上の通知は「売上が確定した時」だけ（カードの決済完了・スタッフの振込確認）。累計と今日の分も添える
   let sum = null;
   try {
@@ -82,7 +88,7 @@ export async function kyotsuOpened(m, info = {}) {
     + `${slackEsc(m.name)} さん（${slackEsc(m.grade)}）・申込番号 ${slackEsc(m.app_no)}・${info.card ? 'クレジットカード' : '銀行振込'}\n`
     + (sum ? `:chart_with_upwards_trend: 累計 *${sum.n}件　${yen(sum.yen)}円*　（今日 ${sum.tn}件　${yen(sum.tyen)}円）\n` : '')
     + (info.card ? '講座は自動で開きました。\n' : '講座を開きました。\n')
-    + (line.sent === 'off' ? 'Lステップから「講座が開きました」のLINEを送ってください（LINE名：' + slackEsc(m.line_name) + '）'
-      : line.ok ? '本人の LINE に「講座が開きました」を送りました' + (line.sent === 'test' ? '（試し：スタッフにだけ）' : '')
-      : 'LINE を送れませんでした。Lステップから送ってください（LINE名：' + slackEsc(m.line_name) + '）'));
+    + (line.sent === 'live' && line.ok ? '本人の LINE に「講座が開きました」を送りました'
+      : (line.sent === 'test' && line.ok ? '（試しの送信：スタッフにだけ届きました）\n' : line.sent === 'live' ? 'LINE を自動で送れませんでした。\n' : '')
+        + `:point_right: Lステップで *LINE名「${slackEsc(m.line_name)}」* を探して、下の文を送ってください\n\`\`\`${slackEsc(msg)}\`\`\``));
 }

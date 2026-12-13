@@ -68,7 +68,7 @@ const LIST = [
       if (body.op === 'asset') return me.full && body.name === 'iikae' ? r.fulfill({ json: IIKAE }) : r.fulfill({ status: 403, json: { error: 'not_allowed' } });
       if (body.op === 'list' || body.op === 'paid') return r.fulfill({ json: { list: LIST } });
       if (body.op === 'codes') return r.fulfill({ json: { codes: [{ code: 'ABCD2345', memo: '振込名義がちがう人', usedAt: null, off: false }, { code: 'WXYZ6789', memo: '', usedAt: '2026-12-13T00:00:00Z', usedBy: '見本 花子', off: false }] } });
-      if (body.op === 'cfg') return r.fulfill({ json: { cfg: CFG, wired: { slack: true, stripe: false } } });
+      if (body.op === 'cfg') return r.fulfill({ json: { cfg: opts.staffCfg || CFG, wired: { slack: true, stripe: false } } });
       if (body.op === 'save') return r.fulfill({ json: { ok: true, at: new Date().toISOString() } });
       return r.fulfill({ json: {} });
     });
@@ -124,6 +124,23 @@ const LIST = [
     for (const w of ['LIVE特典①', '受講生との対談動画', 'ご相談ください']) if (!t2.includes(w)) bad.push('セミナー後の入金案内：「' + w + '」が出ていない');
     if (!t2.includes('お支払いの期限 12月20日')) bad.push('セミナー後の入金案内：期限が早い値段の最後の日になっていない');
     await looks(q, 'セミナー後の入金案内'); await shot(q, '0_セミナー後_入金案内');
+    await q.close();
+  }
+
+  // 0b. スタッフの「お客さんの見え方（見本）」：お礼の画面が出て、申込はサーバーに送らない
+  {
+    const SC = Object.assign({}, CFG, { title: '【超直前】共通テスト英語 可視化講座', early: '2026-12-20', priceLate: 29800, perkPass: 'サクラ',
+      perks: [{ t: '共通テスト特化の英単語帳', d: '10セット・頻出順', f: 'perk1.pdf' }], trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }] });
+    const [q, log] = await open('見本', 'https://thinking-online.com/app/kyotsu/#preview', { wait: '#fm', staffCfg: SC, me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生' }) });
+    const tx = await q.evaluate(() => document.body.innerText);
+    for (const w of ['ご参加ありがとうございました', 'お客さんの見え方', '合言葉', '19,800', '29,800']) if (!tx.includes(w)) bad.push('見本：「' + w + '」が出ていない');
+    await looks(q, '見本');
+    await q.fill('#ppIn', 'さくら'); await q.click('#ppGo'); await q.waitForSelector('[data-perk="perk1.pdf"]');
+    await q.fill('#f-name', '見本 花子'); await q.fill('#f-kana', 'ミホン ハナコ'); await q.click('[data-g="高3"]'); await q.check('#f-agree');
+    await q.click('#go'); await q.waitForSelector('#payCard');
+    if (log.ops.some(o => ['apply', 'perk_pass', 'report'].includes(o.op))) bad.push('見本：申込や合言葉をサーバーに送ってしまっている');
+    if (!(await q.evaluate(() => document.body.innerText.includes('00000')))) bad.push('見本：申込のあと見本の申込番号が出ていない');
+    await looks(q, '見本の入金案内'); await shot(q, '0b_見本');
     await q.close();
   }
 

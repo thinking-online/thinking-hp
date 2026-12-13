@@ -122,6 +122,10 @@ a{color:var(--accent)}
 .pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
 .pp .btn{min-width:72px}
 .row .chev svg{width:18px;height:18px;display:block}
+.pvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#7a1f1f;color:#fff;font-size:13px;font-weight:700}
+.pvbar span{min-width:0}
+.pvbar button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#7a1f1f;font-size:13px;font-weight:800;white-space:nowrap}
+body:has(.pvbar) .wrap{padding-bottom:72px}
 .thanks{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
 .thanks img{width:64px;height:64px;object-fit:contain}
 .thanks p{margin:0;font-size:14px;color:var(--ink2)}
@@ -494,6 +498,7 @@ function login() {
   });
 }
 function api(op, body) {
+  if (PV && PV.ops[op]) return new Promise(function (ok, ng) { setTimeout(function () { try { ok(Object.assign({ pv: true }, PV.ops[op](body || {}))); } catch (e) { ng(e); } }, 250); });
   var b = Object.assign({ op: op }, body || {});
   return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + st.session }, body: JSON.stringify(b) }).then(function (r) {
     if (r.status === 401) { ls(K.s, null); ss(K.s, null); throw new Error('relogin'); }
@@ -502,6 +507,7 @@ function api(op, body) {
   });
 }
 function apply(r) {
+  if (PV && !r.pv) return;   // 見本の最中に、前に頼んだ本物の返事が来ても使わない
   if (r.me) st.me = r.me;
   if (r.cfg) st.cfg = r.cfg;
   if (r.lessons) st.lessons = r.lessons;
@@ -511,7 +517,7 @@ function apply(r) {
 }
 /* 前に開いた時の画面の中身を、この端末に覚えておく（次に開いた時、すぐ出すため）。ログインの鍵と同じ人の分だけ使う */
 function keepState() {
-  if (!st.me || !st.session) return;
+  if (!st.me || !st.session || PV) return;   // お客さんの見え方（見本）の時は覚えない
   ls(K.st, { tok: st.session.slice(-16), me: st.me, cfg: st.cfg, lessons: st.lessons, materials: st.materials, progress: st.progress });
 }
 st.fetchData = function () { return api('data'); };
@@ -531,6 +537,7 @@ function openUrl(u) {
 function render() {
   var me = st.me;
   if (!me) return;
+  var pb = $('#pvbar'); if (PV && !pb) { pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar'; pb.innerHTML = '<span>お客さんの見え方（見本）。送っても記録されません</span><button type="button">やめる</button>'; document.body.appendChild(pb); $('button', pb).onclick = function () { location.replace(location.pathname + '#staff'); location.reload(); }; }
   if (me.full) {
     if (ls(K.was)) { ls(K.was, null); setTimeout(party, 400); }
     full();
@@ -1068,6 +1075,31 @@ function pdfSheet(title, url) {
     $('.pv-out', s).onclick = function () { openUrl(url); };
   });
 }
+/* 講座が開いた時に本人へ送る文（netlify/lib/kyotsu-notify.mjs の openedText と同じ文）。Lステップから手で送る時に使う */
+function openedText(x) {
+  return (x.name || '') + ' さん\n\nお支払いを確認しました。ありがとうございます！\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\nhttps://thinking-online.com/app/kyotsu/\n\nいつものLINEでログインすると、そのまま講座が開きます。\n本番まで、いっしょに走りきりましょう。';
+}
+/* ---------- お客さんの見え方（スタッフだけ。#preview）----------
+   セミナーの参加者がはじめて開いた時と同じ画面を出す。申込・報告・合言葉は、この端末の中だけで動かす（サーバーには送らない） */
+var PV = null;
+function startPreview() {
+  return api('cfg').then(function (r) {
+    var c = r.cfg || {}, t = todayStr(), late = !!(c.early && c.priceLate && t > c.early);
+    var norm = function (v) { return String(v || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[ぁ-ゖ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) + 96); }); };
+    var cfgP = Object.assign({}, c, { price: late ? c.priceLate : c.price, cardUrl: late ? (c.cardUrlLate || '') : c.cardUrl, late: late, perkLock: !!c.perkPass, perkPass: undefined, cardUrlLate: undefined });
+    var me = { full: false, staff: false, via: 'apply', lineName: st.me.lineName, picture: st.me.picture, status: 'none', appNo: null };
+    PV = { ops: {
+      me: function () { return { me: me, cfg: cfgP }; },
+      apply: function (b) { me = Object.assign({}, me, { appNo: '00000', name: b.name, kana: b.kana, grade: b.grade, examYear: b.exam_year, target: b.target, payer: b.payer, payMethod: b.pay_method, status: 'applied', appliedAt: new Date().toISOString() }); return { me: me, cfg: cfgP }; },
+      report: function (b) { me = Object.assign({}, me, { status: 'reported', reportedAt: new Date().toISOString(), report: { method: b.method, day: b.day, payer: b.payer } }); return { me: me, cfg: cfgP }; },
+      unreport: function () { me = Object.assign({}, me, { status: 'applied' }); return { me: me, cfg: cfgP }; },
+      perk_pass: function (b) { if (norm(b.pass) !== norm(c.perkPass)) { var e = new Error('wrong_pass'); e.code = 'wrong_pass'; throw e; } cfgP = Object.assign({}, cfgP, { perkLock: false }); return { me: me, cfg: cfgP }; },
+      save: function () { return { ok: true, at: new Date().toISOString() }; },
+      redeem: function () { var e = new Error('code_none'); e.code = 'code_none'; throw e; }
+    } };
+    st.me = me; st.cfg = cfgP; st.progress = null;
+  });
+}
 function openPdf(f, title) {
   toast('ひらいています…');
   api('pdf', { f: f }).then(function (r) { if (r.url) openUrl(r.url); else toast('まだ準備中です'); }).catch(function () { toast('ひらけませんでした'); });
@@ -1118,9 +1150,10 @@ function staff() {
     var L = sv.list || [], cnt = { reported: 0, applied: 0, paid: 0, canceled: 0 };
     L.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; });
     var tabs = [['reported', '報告あり'], ['applied', '未入金'], ['paid', '確認済'], ['canceled', '取消'], ['pdf', '教材PDF'], ['cfg', '設定']];
-    var h = '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (sv.tab === t[0]) + '">' + t[1] + (cnt[t[0]] != null && t[0] !== 'canceled' && t[0] !== 'paid' && cnt[t[0]] ? '<span class="n">' + cnt[t[0]] + '</span>' : (cnt[t[0]] != null ? '<span class="xs">' + cnt[t[0]] + '人</span>' : '')) + '</button>'; }).join('') + '</div><div id="sv"></div>';
+    var h = '<a class="btn block ghost" href="#preview" id="pvGo" style="margin-bottom:10px">お客さんの見え方を見る（見本）</a><div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (sv.tab === t[0]) + '">' + t[1] + (cnt[t[0]] != null && t[0] !== 'canceled' && t[0] !== 'paid' && cnt[t[0]] ? '<span class="n">' + cnt[t[0]] + '</span>' : (cnt[t[0]] != null ? '<span class="xs">' + cnt[t[0]] + '人</span>' : '')) + '</button>'; }).join('') + '</div><div id="sv"></div>';
     $('#sw').innerHTML = h;
     $$('#sw .tabs button').forEach(function (b) { b.onclick = function () { sv.tab = b.dataset.t; draw(); }; });
+    $('#pvGo').onclick = function (e) { e.preventDefault(); location.replace(location.pathname + '#preview'); location.reload(); };
     var v = $('#sv');
     if (sv.tab === 'codes') return codesView(v);
     if (sv.tab === 'pdf') return pdfView(v);
@@ -1129,6 +1162,7 @@ function staff() {
     if (sv.tab === 'reported') rows.sort(function (a, b) { return (a.reported_at || '').localeCompare(b.reported_at || ''); });
     v.innerHTML = rows.length ? rows.map(apRow).join('') : '<p class="card sm muted">いまはいません。</p>';
     $$('[data-act]', v).forEach(function (b) { b.onclick = function () { act(b.dataset.act, b.dataset.id, b); }; });
+    $$('[data-msg]', v).forEach(function (b) { b.onclick = function () { var x = L.filter(function (y) { return y.id === b.dataset.msg; })[0]; if (x) copy(openedText(x), null); }; });
     $$('[data-memo]', v).forEach(function (t) { t.onchange = function () { api('memo', { id: t.dataset.memo, memo: t.value }).then(function () { toast('メモを残しました'); }); }; });
   }
   function ago(iso) { if (!iso) return ''; var d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); return d <= 0 ? '今日' : d + '日前'; }
@@ -1140,7 +1174,7 @@ function staff() {
       '<div class="meta">申込 ' + ago(x.applied_at) + (x.paid_at ? '・確認 ' + ago(x.paid_at) : '') + (x.progressAt ? '・最後に学習 ' + ago(x.progressAt) : '') + '</div>' +
       (x.status === 'reported' || (x.reported_at && x.status !== 'paid') ? '<div class="rep">' + (r.method === 'card' ? 'カードで払いました（Stripe の入金一覧で確かめる）' : '<span class="nw">振込日 ' + (r.day ? md(r.day) : '') + '</span>・<span class="nw">名義 <b>' + esc(r.payer || '') + '</b></span>') + '・<span class="nw">報告 ' + ago(x.reported_at) + '</span></div>' : '') +
       '<div class="acts">' +
-        (x.status === 'paid' ? '<button class="btn ghost small" type="button" data-act="unpaid" data-id="' + x.id + '">入金確認をとり消す</button>'
+        (x.status === 'paid' ? '<button class="btn small" type="button" data-msg="' + x.id + '">Lステップで送る文をコピー</button><button class="btn ghost small" type="button" data-act="unpaid" data-id="' + x.id + '">入金確認をとり消す</button>'
           : x.status === 'canceled' ? '<button class="btn ghost small" type="button" data-act="uncancel" data-id="' + x.id + '">取消をもどす</button>'
           : '<button class="btn good small" type="button" data-act="paid" data-id="' + x.id + '">入金を確認した（講座を開く）</button><button class="btn ghost small" type="button" data-act="cancel" data-id="' + x.id + '">申込を取り消す</button>') +
       '</div><input class="in" style="margin-top:8px;min-height:40px;font-size:14px" data-memo="' + x.id + '" placeholder="スタッフのメモ" value="' + esc(x.staff_memo || '') + '" aria-label="スタッフのメモ"></div>';
@@ -1220,6 +1254,8 @@ function fail(kind, why) {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden && st.me && !st.me.full && (st.me.status === 'reported' || (st.me.appNo && st.me.payMethod === 'card'))) recheck(); });
 login().then(function () {
+  if (st.me && st.me.staff && location.hash === '#preview') return startPreview();
+}).then(function () {
   try { render(); } catch (e) { fail('login', '画面 ' + (e && e.message)); }
 }).catch(function (e) { fail(e && e.message === 'stopped' ? 'stopped' : e && /fetch|network/i.test(e.message) ? 'net' : 'login', (IN_PORTAL ? 'portal ' : 'line ') + (e && e.message)); });
 })();

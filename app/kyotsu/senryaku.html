@@ -459,7 +459,7 @@ function home(){
       '<div style="margin-top:14px"><button class="cta" id="add">1回目の点数を入れる</button></div></div>';
     ph.innerHTML=h;window.scrollTo(0,0);document.getElementById("add").onclick=function(){entry(null)};return}
   var g=R.gap,img=g!=null&&g<=0?IMG.cheer:R.pick.length?IMG.smile:IMG.cheer;
-  h+='<div class="hero">'+donut(R.cur,R.goal,'今の点',R.n>1?'直近'+R.n+'回の平均':'80分の点')+'<div class="hk">'+
+  h+='<div class="hero">'+donut(R.cur,R.goal,'今の点',R.n>1?R.n+'回の平均':'80分の点')+'<div class="hk">'+
     '<div class="r"><span class="k">目標の点</span>'+(R.goal?'<span class="v"><b data-count="'+R.goal+'">'+R.goal+'</b><small>点</small></span>':'<span class="none">下で入れる</span>')+'</div>'+
     (R.goal?(g>0?'<div class="r up pop2"><span class="k">目標まで</span><span class="v">あと<b data-count="'+g+'">'+g+'</b><small>点</small></span></div>':'<div class="r ok pop2"><span class="k">目標まで</span><span class="v">届いた！</span></div>'):'<div class="r"><span class="k">目標まで</span><span class="none">目標で出る</span></div>')+
     '<div class="r"><span class="k">最後まで解くと</span><span class="v"><b data-count="'+R.unl+'">'+R.unl+'</b><small>点</small></span></div></div></div>';
@@ -467,7 +467,7 @@ function home(){
     "攻めるのは "+R.pick.map(function(r){return "第"+r.n+"問"}).join("と")+"。"+(R.goal&&g>0?(R.stage?"まずは "+R.stage.goal+"点を目指そう。":"ここで "+g+"点 取り返す計画だよ。"):R.goal?"目標に届いているから、次の目標を決めよう。":"目標の点を入れると、何点ずつ取り返すかが出るよ。");
   h+='<div class="talk"><img src="'+img+'" alt=""><div class="bub">'+esc(msg)+'</div></div>';
 
-  h+='<div class="sec"><span>大問ごとの得点率</span><span class="rest">'+(R.n>1?'直近'+R.n+'回の平均':'1回分')+'</span></div>'+barChart(R);
+  h+='<div class="sec"><span>大問ごとの得点率</span><span class="rest">'+(R.n>1?R.n+'回の平均':'1回分')+'</span></div>'+barChart(R);
   if(S.tests.length>1)h+='<div class="sec"><span>回ごとの点</span><span class="rest">80分の合計・新しい6回</span></div>'+lineChart(S.tests,R.goal);
   /* 攻める大問 */
   h+='<div class="sec"><span>攻める大問</span><span class="rest">攻めポイントが大きい順</span></div>';
@@ -531,7 +531,7 @@ function home(){
     (timed.length?'':'<li>大問ごとにかかった時間を入れると、ここに直す所が出ます（任意）。</li>')+'</ul></div>';
 
   /* 大問ごとの表 */
-  h+='<div class="sec"><span>大問ごと</span><span class="rest">'+(R.n>1?'直近'+R.n+'回の平均':'1回分')+'</span></div><div class="list" id="rows">'+R.rows.map(function(r){
+  h+='<div class="sec"><span>大問ごと</span><span class="rest">'+(R.n>1?R.n+'回の平均':'1回分')+'</span></div><div class="list" id="rows">'+R.rows.map(function(r){
     var tag=r.keep?'<span class="mk keep">守る</span>':R.pick.indexOf(r)>=0?'<span class="mk atk">攻める</span>':'',cls=r.rate>=KEEP?"hi":r.rate<60?"lo":"";
     return '<div class="tr"><span class="no '+(r.keep?"k":R.pick.indexOf(r)>=0?"":"o")+'">'+r.n+'</span><div><div class="nm">第'+r.n+'問<small>'+nf(r.p)+' / '+r.d.pt+'点</small>'+tag+(r.wob!=null&&r.wob>=30?'<span class="mk wob">ぶれ '+r.wob+'%</span>':'')+'</div>'+
       '<span class="bar" aria-hidden="true"><i class="'+cls+'" style="width:'+r.rate+'%"></i></span>'+
@@ -692,7 +692,7 @@ function done(edited){
   items.push({c:"b",t:bt[0],d:bt[1],go:bt[2],act:bt[3]});
   items.push({c:"c",t:"次に解いた回も入れる",d:"入れるたびに、攻める大問を決め直します（直近3回の平均）。",go:"くわしい戦略を見る",act:function(){home()}});
   var h='<div class="view done" id="done"><img src="'+(g!=null&&g<=0||!R.pick.length?IMG.cheer:IMG.smile)+'" alt=""><h2>'+(edited?'直しました！':'入れました！')+'</h2>'+
-    '<div class="hero" style="text-align:left">'+donut(R.cur,R.goal,'今の点',R.n>1?'直近'+R.n+'回の平均':'80分の点')+'<div class="hk">'+
+    '<div class="hero" style="text-align:left">'+donut(R.cur,R.goal,'今の点',R.n>1?R.n+'回の平均':'80分の点')+'<div class="hk">'+
       '<div class="r up pop2"><span class="k">攻める大問</span><span class="v">'+(top?'<small>第</small>'+top.n+'<small>問</small>':'<small>なし</small>')+'</span></div>'+
       '<div class="r"><span class="k">目標まで</span>'+(R.goal?(g>0?'<span class="v">あと<b data-count="'+g+'">'+g+'</b><small>点</small></span>':'<span class="v">届いた！</span>'):'<span class="none">目標で出る</span>')+'</div></div></div>'+
     '<div class="talk" style="text-align:left"><img src="'+IMG.calm+'" alt=""><div class="bub">'+esc(say)+'<br>次にやることは、この3つだよ。</div></div>'+

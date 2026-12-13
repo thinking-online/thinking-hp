@@ -2165,6 +2165,34 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 .tut .cov .cav{width:120px;height:120px}
 .tut .cov .num{display:flex;align-items:baseline;gap:2px;font-weight:800;font-size:15px}
 .tut .cov .num b{font-size:40px;line-height:1}
+.tut .cov .note{font-size:13px;color:var(--muted)}
+/* 使い方ツアー：本物の画面を自動で動かして見せる。見ている間は画面を押せない（押しても何も保存しない） */
+.tour{position:absolute;inset:0;z-index:48;overflow:hidden;cursor:pointer}
+.tour-hole{position:absolute;left:0;top:0;width:0;height:0;border-radius:16px;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 0 4000px rgba(8,12,22,.6);pointer-events:none}
+.tour-fin{position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .25s,scale .16s ease}
+.tour-fin.on{opacity:1}.tour-fin.tap{scale:.72}
+.tour-rp{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #fff;pointer-events:none;animation:tourRp .6s ease-out forwards}
+@keyframes tourRp{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+.tour-card{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;cursor:auto}
+.tour-card.up{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
+.tour-card.sw{animation:tourIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tourIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tour-seg{display:flex;gap:4px}
+.tour-seg i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.tour-seg i b{position:absolute;inset:0;background:var(--ink);transform-origin:left center;transform:scaleX(0)}
+.tour-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.tour-row .cav{width:40px;height:40px}
+.tour-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tour-tx small{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.tour-tx b{font-size:17px;line-height:1.45;word-break:auto-phrase}
+.tour-tx p{margin:0;font-size:14px;line-height:1.7;color:var(--ink2);text-wrap:pretty;word-break:normal}
+.tour-nav{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px;gap:8px}
+.tour-ib{display:flex;align-items:center;justify-content:center;height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.tour-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tour-ib svg.fl{fill:currentColor;stroke:none}
+.tour-next{display:flex;align-items:center;justify-content:center;height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--surface);font-weight:800;font-size:15px;white-space:nowrap}
+.tour-ib:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){.tour-card.sw,.tour-rp{animation:none}}
 @media (prefers-reduced-motion:reduce){.tut .tp.anim>*,.tut .ph2 .tb span.on i,.tut .ph2 .askp.on{animation:none}}
 </style>
 
@@ -2559,6 +2587,15 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <div class="mr-body" id="tutBody"></div>
       <div class="mr-nav"><button type="button" class="mr-prev" id="tutPrev">戻る</button><button type="button" class="btn mr-next" id="tutNext">次へ</button></div>
     </section>
+    <div class="tour" id="tour" hidden>
+      <div class="tour-hole" id="tourHole"></div>
+      <div class="tour-fin" id="tourFin" aria-hidden="true"></div>
+      <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-label="このポータルの使い方" tabindex="-1">
+        <div class="tour-seg" id="tourSeg"></div>
+        <div class="tour-row"><span class="cav" id="tourAv"></span><div class="tour-tx" aria-live="polite"><small id="tourK"></small><b id="tourT"></b><p id="tourD"></p></div></div>
+        <div class="tour-nav"><button type="button" class="tour-ib" id="tourPrev" aria-label="前の画面"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="tour-ib" id="tourPlay" aria-label="一時停止"></button><button type="button" class="tour-next" id="tourNext">次へ</button><button type="button" class="tour-ib" id="tourX" aria-label="使い方を閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+    </div>
     <section class="prsheet" id="prSheet" hidden aria-label="印刷用のPDF">
       <div class="prhead"><b>印刷用のPDF</b><button class="x" type="button" id="prClose" aria-label="閉じる">×</button></div>
       <div class="prbody">
@@ -5004,12 +5041,7 @@ function tutPages(){
   const ph=(on,body,ask)=>'<div class="ph2" aria-hidden="true"><span class="askp'+(ask?' on':'')+'">聞く</span><div class="scr">'+body+'</div>'+tutTabs(on)+'</div>';
   const say=(t,f)=>'<div class="say"><span class="cav">'+charSVG(f||'happy')+'</span><div class="b">'+t+'</div></div>';
   return [
-    {cov:1,html:'<div class="cov"><span class="cav">'+charSVG('happy')+'</span><div class="tk2">THINKING ポータル</div><h2>このポータルの使い方</h2><p class="d">毎日どこで何をするか、'+esc(B)+'が1分で案内するよ。</p><div class="num"><b>6</b>枚</div></div>'},
-    {k:'1 / 5　ホーム',t:'毎日、まずはホームを開く',d:'今日やることの数と、自習室・小テストの予定がひと目でわかります。迷ったらホームに戻ればOK。',ph:ph('home','<div class="ln w6"></div><div class="bx hl"><i>✓</i>今日やること 3つ</div><div class="bx">自習室 21:00まで</div><div class="ln w8"></div>'),say:'朝と夜、1日2回のぞくのがおすすめ！'},
-    {k:'2 / 5　やること',t:'今日の課題を、上から順に',d:'終わったら丸をタップしてチェック。全部チェックできたら、その日はクリアです。',ph:ph('todo','<div class="bx hl"><i>✓</i>英単語 1〜100</div><div class="bx"><i></i>英文法 第3章</div><div class="bx"><i></i>古文単語 1〜50</div>'),say:'チェックするとレベルが上がるよ。'},
-    {k:'3 / 5　テスト',t:'小テストの点数と、合格までの道のり',d:'小テストの点数はここで入れます。80%に届かなかった範囲は、やることに復習として戻ってきます。',ph:ph('test','<div class="ln w4"></div><div class="bx hl">今週の小テスト　点数を入れる</div><div class="bx">合格までの道のり</div>'),say:'点数を入れると、次の作戦が出るよ。'},
-    {k:'4 / 5　自習室',t:'自習室に入って、いっしょに勉強',d:'「入る」を押すとZoomの自習室に入れます。入った時間は自動で記録されます。',ph:ph('room','<div class="bx hl">自習室に入る</div><div class="ln w8"></div><div class="ln w6"></div>'),say:'いま自習している仲間も見えるよ。'},
-    {k:'5 / 5　聞く・マイページ',t:'わからない所は「聞く」から',d:'右上の「聞く」から、写真をとって先生に質問できます。続けた記録・志望校・設定はマイページに。この使い方も、マイページからいつでも見直せます。',ph:ph('more','<div class="ln w6"></div><div class="bx">続けた記録</div><div class="bx hl">このポータルの使い方</div>',1),say:esc(nm)+'、いっしょにがんばろう！','f':'happy'}
+    {cov:1,html:'<div class="cov"><span class="cav">'+charSVG('happy')+'</span><div class="tk2">THINKING ポータル</div><h2>このポータルの使い方</h2><p class="d">本物の画面を動かしながら、毎日どこで何をするか'+esc(B)+'が案内するよ。</p><div class="num"><span>自動で進んで 約</span><b>40</b>秒</div><p class="note">見ている間に押しても、何も記録されません</p></div>'}
   ]}
 function openTut(){if(!$('#tut'))return;tutI=0;const o=$('#tut');o.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));drawTut();o.focus()}
 function closeTut(){store.set('tut1',1);const o=$('#tut');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:240)}
@@ -5019,12 +5051,84 @@ function drawTut(){
   $('#tutBody').innerHTML='<div class="tp'+(RM()?'':' anim')+'">'+(pg.cov?pg.html:'<div class="tk2">'+pg.k+'</div><h2>'+pg.t+'</h2>'+pg.ph+'<p class="d">'+pg.d+'</p>'+(pg.say?'<div class="say"><span class="cav">'+charSVG(pg.f||'happy')+'</span><div class="b">'+pg.say+'</div></div>':''))+'</div>';
   $('#tutBody').scrollTop=0;
   $('#tutPrev').style.visibility=tutI?'visible':'hidden';
-  $('#tutNext').textContent=last?'はじめる':tutI===0?'見てみる':'次へ'}
+  $('#tutNext').textContent='見てみる'}
 $('#tutX').onclick=closeTut;
 $('#tutPrev').onclick=()=>{tutI--;drawTut()};
-$('#tutNext').onclick=()=>{if(tutI>=tutPages().length-1)closeTut();else{tutI++;drawTut()}};
+$('#tutNext').onclick=()=>{closeTut();tourStart()};
 $('#tut').addEventListener('keydown',e=>{if(e.key==='Escape')closeTut();if(e.key==='ArrowRight')$('#tutNext').click();if(e.key==='ArrowLeft'&&tutI)$('#tutPrev').click()});
 $('#tutRow').onclick=openTut;
+/* ----- 使い方ツアー：本物の画面へ移って、指の丸が押して見せる。自動で進む（止める・戻る・次へ・閉じる）。
+   画面を移る（go）と、見た目だけのチェックの他は何もしない。保存・送信・Zoom などは一切押さない ----- */
+const TR={on:false,i:0,el:0,last:0,fired:0,pause:false,h:null,f:null,hc:null,fc:null,up:null,S:[]};
+const trV=s=>{const e=typeof s==='string'?$(s):s;return e&&e.getClientRects().length&&e.offsetParent!==null?e:null};
+const trPick=(...a)=>{for(const x of a){const e=trV(x);if(e)return e}return null};
+const trTab=k=>trV('#tabbar [data-go="'+k+'"]');
+function trGo(p){if(p==='todo')todoDay=TODAY;go(p);if(p==='ask')navBack='room'}
+function trFakeOff(){$$('.task.tour-fake').forEach(x=>{x.classList.remove('done','tour-fake');const i=x.querySelector('input');if(i)i.checked=done.has(i.dataset.key)})}
+function trShow(e){if(!e)return;const sc=$('#scr');if(!sc.contains(e))return;const r=e.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r.top<q.top+60||r.bottom>q.bottom-230)sc.scrollTo({top:Math.max(0,sc.scrollTop+r.top-q.top-80),behavior:RM()?'auto':'smooth'})}
+function trAim(h,f){TR.h=h||null;TR.f=f===undefined?(h||null):f;trShow(h);$('#tourFin').classList.toggle('on',!!TR.f)}
+function trTap(){const f=$('#tourFin');if(!TR.f||!TR.fc)return;f.classList.add('tap');setTimeout(()=>f.classList.remove('tap'),200);if(RM())return;const rp=document.createElement('i');rp.className='tour-rp';rp.style.left=TR.fc.x+'px';rp.style.top=TR.fc.y+'px';$('#tour').appendChild(rp);setTimeout(()=>rp.remove(),650)}
+function trLeave(p){TR.f=null;$('#tourFin').classList.remove('on');trGo(p)}
+function trTabStep(k){return[[0,()=>trAim(trTab(k))],[1000,trTap],[1250,()=>trLeave(k)]]}
+function tourSteps(){
+  const more=!!trTab('more');
+  const askBtn=()=>trPick('#p-room .askbtn','#tabbar [data-go="ask"]','#p-room [data-go="ask"]');
+  return [
+    {from:'home',k:'ホーム',t:'毎日、まずはホームを開く',d:'今日やることの数と、今週どこまで進んだかがひと目でわかります。迷ったらホームに戻ればOK。',f:'happy',dur:7000,a:[
+      [0,()=>trAim(trPick('.today','#p-home .top'))],
+      [2600,()=>trAim(trPick('.weekline','.today'))],
+      [4600,()=>trAim(trPick('#focus','#nextList','.today'))]]},
+    {from:'home',k:'やること',t:'今日の課題を、上から順に',d:'終わったら右の丸をタップしてチェック。全部チェックできたら、その日はクリアです。',f:'wink',dur:8000,a:[
+      ...trTabStep('todo'),
+      [1800,()=>{const t=$$('#todoList .task:not(.done)').find(x=>trV(x))||$$('#todoList .task').find(x=>trV(x));TR.task=t;trAim(t||trPick('#todoList','#p-todo .top'),t?t.querySelector('.box'):null)}],
+      [3600,()=>{trTap();const t=TR.task;if(t&&!t.classList.contains('done')){t.classList.add('done','tour-fake');const i=t.querySelector('input');if(i)i.checked=true}}]]},
+    {from:'todo',k:more?'テスト':'記録',t:'小テストの点数と、合格までの道のり',d:'小テストの点数はここで入れます。80%に届かなかった範囲は、やることに復習として戻ってきます。',f:'think',dur:7500,a:[
+      ...trTabStep('test'),
+      [1800,()=>trAim(trPick('#qinReal','#segReal','#testEmpty','#road','#p-test .top'))],
+      [4400,()=>trAim(trPick('#road','#qinReal','#p-test .top'))]]},
+    {from:'test',k:'自習室',t:'Zoomの自習室で、いっしょに勉強',d:'「自習室に入る」を押すとZoomの自習室に入れます。入った時間は自動で記録されます。',f:'happy',dur:7500,a:[
+      ...trTabStep('room'),
+      [1800,()=>trAim(trPick('#roomCard','#p-room .top'),trPick('#roomBtn'))],
+      [3800,trTap]]},
+    {from:'room',k:'聞く',t:'わからない所は「聞く」から',d:'写真をとって送ると、先生に質問できます。どの画面でも、右上の「聞く」から。',f:'think',dur:7500,a:[
+      [0,()=>trAim(askBtn())],[1000,trTap],[1250,()=>trLeave('ask')],
+      [1800,()=>trAim(trPick('#askIn .pick','#p-ask .top'),trPick('#askIn .pk.main'))]]},
+    {from:'ask',k:'マイページ',t:'この使い方は、いつでも見直せます',d:'続けた記録・志望校・設定はマイページに。「このポータルの使い方」から、もう一度この案内が見られます。',f:'cheer',dur:6500,a:[
+      ...(more?trTabStep('more'):[[0,()=>trGo('test')],[300,()=>trAim(trPick('#p-test .gear'))],[1000,trTap],[1250,()=>trLeave('more')]]),
+      [1900,()=>trAim(trPick('#tutRow','#p-more .top'))],
+      [3600,()=>{const e=trPick('#tutRow');if(e)trAim(e,null)}]]}
+  ]}
+function trStep(i){
+  TR.i=Math.max(0,Math.min(TR.S.length-1,i));TR.el=0;TR.fired=0;TR.f=null;TR.h=null;trFakeOff();
+  const S=TR.S[TR.i];trGo(S.from);$('#scr').scrollTop=0;$('#tourFin').classList.remove('on');
+  $('#tourAv').innerHTML=charSVG(S.f||'happy');$('#tourK').textContent=(TR.i+1)+' / '+TR.S.length+'　'+S.k;$('#tourT').textContent=S.t;$('#tourD').textContent=S.d;
+  const last=TR.i===TR.S.length-1;$('#tourNext').textContent=last?'はじめる':'次へ';$('#tourPrev').disabled=TR.i===0;
+  const c=$('#tourCard');c.classList.remove('sw');void c.offsetWidth;c.classList.add('sw');
+  $('#tourSeg').innerHTML=TR.S.map(()=>'<i><b></b></i>').join('')}
+function trPlayIc(){$('#tourPlay').innerHTML=TR.pause?'<svg class="fl" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg class="fl" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>';$('#tourPlay').setAttribute('aria-label',TR.pause?'再生':'一時停止')}
+function trRect(e,box){if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height}}
+function trLoop(t){
+  if(!TR.on)return;const dt=Math.min(64,t-(TR.last||t));TR.last=t;const S=TR.S[TR.i];
+  if(!TR.pause){TR.el+=dt;while(TR.on&&TR.fired<S.a.length&&S.a[TR.fired][0]<=TR.el){const fn=S.a[TR.fired][1];TR.fired++;try{fn()}catch(e){}}
+    if(TR.el>=S.dur){if(TR.i<TR.S.length-1)trStep(TR.i+1);else TR.el=S.dur}}
+  const S2=TR.S[TR.i];$$('#tourSeg b').forEach((b,j)=>b.style.transform='scaleX('+(j<TR.i?1:j>TR.i?0:Math.min(1,TR.el/S2.dur))+')');
+  const tour=$('#tour'),box=tour.getBoundingClientRect(),k=RM()?1:.2,ho=$('#tourHole');
+  const hr=trRect(TR.h,box),P=6,tgt=hr?{x:hr.x-P,y:hr.y-P,w:hr.w+P*2,h:hr.h+P*2}:{x:box.width/2,y:box.height/2,w:0,h:0};
+  if(!TR.hc)TR.hc=Object.assign({},tgt);else['x','y','w','h'].forEach(q=>TR.hc[q]+=(tgt[q]-TR.hc[q])*k);
+  ho.style.transform='translate('+TR.hc.x+'px,'+TR.hc.y+'px)';ho.style.width=TR.hc.w+'px';ho.style.height=TR.hc.h+'px';
+  const fr=trRect(TR.f,box);if(fr){const ft={x:fr.x+fr.w/2,y:fr.y+fr.h/2};if(!TR.fc)TR.fc={x:box.width*.7,y:box.height*.62};const m=RM()?1:.14;TR.fc.x+=(ft.x-TR.fc.x)*m;TR.fc.y+=(ft.y-TR.fc.y)*m;$('#tourFin').style.transform='translate('+TR.fc.x+'px,'+TR.fc.y+'px)'}
+  const up=hr?(hr.y+hr.h/2>box.height*.5):false;if(up!==TR.up){TR.up=up;const c=$('#tourCard');c.classList.toggle('up',up);c.classList.remove('sw');void c.offsetWidth;c.classList.add('sw')}
+  requestAnimationFrame(trLoop)}
+function tourStart(){const o=$('#tour');if(!o)return;store.set('tut1',1);TR.S=tourSteps();TR.on=true;TR.pause=false;TR.hc=null;TR.fc=null;TR.up=null;TR.last=0;o.hidden=false;trPlayIc();trStep(0);$('#tourCard').focus({preventScroll:true});requestAnimationFrame(trLoop)}
+function tourEnd(){if(!TR.on)return;TR.on=false;trFakeOff();$('#tour').hidden=true;$$('#tour .tour-rp').forEach(x=>x.remove());trGo('home');$('#scr').scrollTop=0}
+$('#tourNext').onclick=e=>{e.stopPropagation();if(TR.i>=TR.S.length-1)tourEnd();else trStep(TR.i+1)};
+$('#tourPrev').onclick=e=>{e.stopPropagation();trStep(TR.i-1)};
+$('#tourPlay').onclick=e=>{e.stopPropagation();TR.pause=!TR.pause;trPlayIc()};
+$('#tourX').onclick=e=>{e.stopPropagation();tourEnd()};
+$('#tourCard').addEventListener('click',e=>e.stopPropagation());
+$('#tour').addEventListener('click',()=>{TR.pause=!TR.pause;trPlayIc()});
+$('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&TR.i)$('#tourPrev').click()});
+window.thinkingDemo.tour=()=>tourStart();
 function tutAuto(){if(!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f&&!f.hidden)return;if(!$('#mr').hidden)return;openTut()}
 if(tutOn())$('#tutRow').hidden=false;
 setTimeout(tutAuto,1400);

@@ -719,17 +719,32 @@ async function looksAll(pg, root, body) {
     const shown = await q.waitForSelector('#tut.on', { timeout: 6000 }).then(() => true, () => false);
     if (!shown) bad.push('使い方：はじめて開いた時に出ない');
     else {
-      for (let i = 0; i < 6; i++) {
-        await q.waitForTimeout(550);
-        for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(120); for (const m of await looksAll(q, '#tut', '#tutBody')) bad.push('使い方 ' + (i + 1) + '/6（' + vw + 'px）：' + m); }
-        await q.setViewportSize({ width: 390, height: 844 });
-        if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-tut' + (i + 1) + '.png') });
-        await q.click('#tutNext');
+      await q.waitForTimeout(500);
+      for (const m of await looksAll(q, '#tut', '#tutBody')) bad.push('使い方の表紙：' + m);
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-tut0.png') });
+      const before = await q.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k !== 'tp.tut1').sort().map(k => [k, localStorage.getItem(k)])));
+      await q.click('#tutNext');
+      const tour = await q.waitForSelector('#tour:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
+      if (!tour) bad.push('使い方：「見てみる」で本物の画面の案内が始まらない');
+      else {
+        const pages = [];
+        for (let i = 0; i < 6; i++) {
+          await q.waitForTimeout(4600);   // 指の丸が押し終わるまで
+          pages.push(await q.evaluate(() => (document.querySelector('.page.on') || {}).id));
+          for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(250); for (const m of await q.evaluate(LOOKS, '#tourCard')) bad.push('使い方 ' + (i + 1) + '/6（' + vw + 'px）：' + m); }
+          await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(300);
+          if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-tut' + (i + 1) + '.png') });
+          if (i < 5) await q.click('#tourNext');
+        }
+        if (pages.join(',') !== 'p-home,p-todo,p-test,p-room,p-ask,p-more') bad.push('使い方：案内の画面の順番がちがう（' + pages.join(',') + '）');
+        await q.click('#tourNext'); await q.waitForTimeout(300);
+        if (!(await q.evaluate(() => document.querySelector('#tour').hidden && document.querySelector('#p-home').classList.contains('on')))) bad.push('使い方：「はじめる」でホームに戻らない');
+        const after = await q.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k !== 'tp.tut1').sort().map(k => [k, localStorage.getItem(k)])));
+        if (before !== after) bad.push('使い方：案内を見ただけで記録が変わった');
+        if (await q.evaluate(() => document.querySelectorAll('.task.tour-fake').length)) bad.push('使い方：見本のチェックが残っている');
       }
-      await q.waitForTimeout(400);
-      if (!(await q.evaluate(() => document.querySelector('#tut').hidden))) bad.push('使い方：「はじめる」で閉じない');
       if (!(await q.evaluate(() => localStorage.getItem('tp.tut1')))) bad.push('使い方：見たことが残らない');
-      await q.evaluate(() => { const r = document.querySelector('#tutRow'); r.scrollIntoView(); r.click(); }); await q.waitForSelector('#tut.on', { timeout: 3000 }).catch(() => bad.push('使い方：マイページの行から開けない'));
+      await q.evaluate(() => { document.querySelector('#tabbar [data-go="more"]').click(); const r = document.querySelector('#tutRow'); r.scrollIntoView(); r.click(); }); await q.waitForSelector('#tut.on', { timeout: 3000 }).catch(() => bad.push('使い方：マイページの行から開けない'));
     }
     await q.close();
   }

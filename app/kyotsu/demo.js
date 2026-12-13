@@ -7,10 +7,12 @@
     ['include', '含む'], ['increase', '増える'], ['local', '地元の'], ['material', '材料'], ['method', '方法'], ['opportunity', '機会'], ['participate', '参加する'], ['prefer', '〜の方を好む'], ['provide', '提供する'], ['purpose', '目的'],
     ['receive', '受け取る'], ['reduce', '減らす'], ['require', '必要とする'], ['research', '研究'], ['result', '結果'], ['similar', '似ている'], ['suggest', '提案する'], ['survey', '調査'], ['various', 'さまざまな'], ['volunteer', 'ボランティア']];
   var IDIOMS = [['take part in', '参加する'], ['according to', '〜によると'], ['instead of', '〜の代わりに'], ['be likely to', '〜しそうだ'], ['as a result', 'その結果']];
-  var SETS = ['2022本', '2022追', '2023本', '2023追', '2024本', '2024追', '2025本', '2025追', '2026本', '2026追'];
+  var SETS = ['2022本試', '2022追試', '2023本試', '2023追試', '2024本試', '2024追試', '2025本試', '2025追試', '2026本試', '2026追試'];
   function sets(i) { var s = []; for (var k = 0; k < 10; k++) s.push((i * 7 + k * 3) % 4 ? 1 : 0); s[i % 10] = 1; return s; }
   var DATA = {
     sets: SETS,
+    base: SETS.map(function () { return 50; }),   // 見本：どの回も、基本の語で 50語分は読める（単語帳のホームの「読める割合」に使う）
+    tot: SETS.map(function () { return 80; }),
     words: WORDS.map(function (x, i) { return { id: i + 1, w: x[0], ja: x[1], lv: i < 12 ? 1 : 2, n: 10 - (i % 7), s: sets(i) }; }),
     idioms: IDIOMS.map(function (x, i) { return { id: i + 1, w: x[0], ja: x[1], s: sets(i + 3) }; })
   };

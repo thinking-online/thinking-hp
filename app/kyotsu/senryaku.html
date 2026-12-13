@@ -246,8 +246,9 @@ h1,h2,h3,p{margin:0}
 .dmh p{font-size:13px;color:var(--ink2);line-height:1.6}
 .q{margin-top:14px;padding:14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 .q .qt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;line-height:1.45}
+.q .qt .nw{display:inline-block}
 .q .qn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-family:var(--f-num);font-size:13px;font-weight:800;line-height:1}
-.q .qh{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:4px}
+.q .qh{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:4px;text-wrap:pretty}
 .stp{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-top:10px}
 .stp button{display:flex;align-items:center;justify-content:center;height:52px;border:0;border-radius:12px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-num);font-size:24px;font-weight:800;color:var(--brand);line-height:1}
 .stp .box{display:flex;align-items:center;justify-content:center;gap:4px;height:52px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -259,6 +260,14 @@ h1,h2,h3,p{margin:0}
 .stp .box input:focus{outline:none}
 .stp .box:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.kind button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:14px;font-weight:800;white-space:nowrap}
+.kind button[aria-pressed="true"]{background:var(--brand);box-shadow:none;color:#fff}
+.kd{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.kd .sub{font-size:13px;font-weight:800;color:var(--ink2);margin-top:10px}.kd .sub:first-child{margin-top:0}
+.kd .qh{margin-top:0}
+.nmrow{margin-top:14px}
+.chips2 button[aria-pressed="true"]{background:var(--brand);color:#fff}
 .chips2 button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--brand);font-size:13px;font-weight:800;white-space:nowrap;display:flex;align-items:center;justify-content:center}
 .out{margin-top:14px;padding:12px 14px;border-radius:var(--r-lg);background:var(--sunken)}
 .out .h{font-size:13px;font-weight:800;color:var(--ink2)}
@@ -338,8 +347,8 @@ function md(s){var p=String(s||"").split("-");return p.length<3?"":(+p[1])+"月"
 function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},1600)}
 
 /* ---------- 計算（RULES.md 2〜5。冊子の第4〜6章と同じ）----------
-   1回分 t.s[i] = {p:80分の点, f:時間無制限の点（2色あわせた点）, b:2色目でも落とした点のうち 本文は読めていた点（印B）}
-   印C ＝ f − p（2色目で正解できた）、印B ＝ b、印A ＝ 配点 − f − b（それ以外） */
+   1回分 t.s[i] = {p:80分の点, f:時間を止めて最後まで解いた点（80分の点もふくむ）, b:最後まで解いても落とした点のうち 本文は読めていた点（印B）}
+   印C ＝ f − p（80分のあとで正解できた）、印B ＝ b、印A ＝ 配点 − f − b（それ以外） */
 function marksOf(d,s){var f=s.f==null?s.p:s.f,b=s.b||0;return{C:f-s.p,B:b,A:d.pt-f-b}}
 function analyse(tests,goal){
   var L=(tests||[]).slice(-3),k=L.length;if(!k)return null;   // 直近3回までを平均
@@ -444,16 +453,16 @@ function home(){
   if(!R){
     h+='<div class="talk"><img src="'+IMG.smile+'" alt=""><div class="bub">過去問を1回解いたら、点数を入れてね。どの大問から攻めるか、毎日なにをやるかを出すよ。</div></div>'+
       '<div class="card" style="margin-top:12px"><span class="lbl">こうやって使います</span><ol class="howto">'+
-      '<li><span class="n">1</span><span><b>過去問を80分で解く <span class="pen p1">1色目</span></b><small>本番と同じように時間を測って。</small></span></li>'+
-      '<li><span class="n">2</span><span><b>時間を止めて、続きを解く <span class="pen p2">2色目</span></b><small>ペンの色を変えて、時間を気にせず最後まで。</small></span></li>'+
-      '<li><span class="n">3</span><span><b>丸つけして、ここに入れる</b><small>大問ごとに1画面ずつ。1回分で3分くらい。</small></span></li></ol></div>'+
+      '<li><span class="n">1</span><span><b>80分で解く</b><small>本番と同じように時間を測って。80分たったら、どこまで解けたかに線を引く。</small></span></li>'+
+      '<li><span class="n">2</span><span><b>時間を止めて、最後まで解く</b><small>時間は気にせず、残りの問題も全部。</small></span></li>'+
+      '<li><span class="n">3</span><span><b>丸つけして、2つの点を入れる</b><small>大問ごとに「80分の点」と「最後まで解いた点」。1回分で3分くらい。</small></span></li></ol></div>'+
       '<div style="margin-top:14px"><button class="cta" id="add">1回目の点数を入れる</button></div></div>';
     ph.innerHTML=h;window.scrollTo(0,0);document.getElementById("add").onclick=function(){entry(null)};return}
   var g=R.gap,img=g!=null&&g<=0?IMG.cheer:R.pick.length?IMG.smile:IMG.cheer;
   h+='<div class="hero">'+donut(R.cur,R.goal,'今の点',R.n>1?'直近'+R.n+'回の平均':'80分の点')+'<div class="hk">'+
     '<div class="r"><span class="k">目標の点</span>'+(R.goal?'<span class="v"><b data-count="'+R.goal+'">'+R.goal+'</b><small>点</small></span>':'<span class="none">下で入れる</span>')+'</div>'+
     (R.goal?(g>0?'<div class="r up pop2"><span class="k">目標まで</span><span class="v">あと<b data-count="'+g+'">'+g+'</b><small>点</small></span></div>':'<div class="r ok pop2"><span class="k">目標まで</span><span class="v">届いた！</span></div>'):'<div class="r"><span class="k">目標まで</span><span class="none">目標で出る</span></div>')+
-    '<div class="r"><span class="k">2色目まで</span><span class="v"><b data-count="'+R.unl+'">'+R.unl+'</b><small>点</small></span></div></div></div>';
+    '<div class="r"><span class="k">最後まで解くと</span><span class="v"><b data-count="'+R.unl+'">'+R.unl+'</b><small>点</small></span></div></div></div>';
   var msg=!R.pick.length?"どの大問も得点率90%以上。全部「守る」大問だよ。目標を上げて、時間を短くできる大問を探そう。":
     "攻めるのは "+R.pick.map(function(r){return "第"+r.n+"問"}).join("と")+"。"+(R.goal&&g>0?(R.stage?"まずは "+R.stage.goal+"点を目指そう。":"ここで "+g+"点 取り返す計画だよ。"):R.goal?"目標に届いているから、次の目標を決めよう。":"目標の点を入れると、何点ずつ取り返すかが出るよ。");
   h+='<div class="talk"><img src="'+img+'" alt=""><div class="bub">'+esc(msg)+'</div></div>';
@@ -546,10 +555,15 @@ function keepScroll(fn){var y=window.scrollY;fn();window.scrollTo(0,y)}
 
 /* ---------- 1回分を入れる（1画面に1つずつ：名前 → 第1問〜第8問 → 確かめる）---------- */
 var ICO={prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+var KIND=[["kako","過去問"],["moshi","模試"],["book","問題集"],["etc","その他"]];
+var KAKO=["2026年度 本試験","2026年度 追試験","2025年度 本試験","2025年度 追試験"];
+var ORG=["河合塾","駿台","東進","ベネッセ","代ゼミ","Z会","学校"];
+function kindOf(n){return !n?"kako":/^20\d\d年度/.test(n)?"kako":/模試/.test(n)?"moshi":/問題集|予想|実戦/.test(n)?"book":"etc"}
 function entry(idx,startAt){
   var t=idx==null?null:S.tests[idx],w=t?JSON.parse(JSON.stringify(t)):{name:"",d:today(),s:DM.map(function(){return{p:null,f:null,b:null}}),t:null};
   if(!w.t)w.t=DM.map(function(){return 0});
-  var k=startAt||0,dirty=false,goal0=S.goal;
+  w.kind=kindOf(w.name);var pk={org:"",no:0,bk:""};
+  var k=startAt||0,dirty=false,goal0=S.goal,fT={};
   function fOf(s){return s.f==null?s.p:s.f}
   function errOf(i){var d=DM[i],s=w.s[i],p=s.p,f=fOf(s),b=s.b||0;
     if(p==null)return "";
@@ -566,45 +580,48 @@ function entry(idx,startAt){
     if(k===0){
       h=top(t?'点数を直す':'点数を入れる')+'<div class="view">'+
         '<div class="talk" style="margin-top:0"><img src="'+IMG.smile+'" alt=""><div class="bub">丸つけはおわった？ 大問ごとに1画面ずつ入れていくよ。</div></div>'+
-        '<div class="q"><label class="qt" for="nm"><span class="qn">1</span>どの問題を解いた？</label><input class="txt" id="nm" type="text" maxlength="30" placeholder="例：2026年度 本試験" value="'+esc(w.name)+'" style="margin-top:10px"><div class="chips2">'+
-          ["2026年度 本試験","2025年度 本試験","2026年度 追試験","模試"].map(function(x){return '<button type="button" data-nm="'+x+'">'+x+'</button>'}).join("")+'</div></div>'+
+        '<div class="q"><div class="qt"><span class="qn">1</span>どの問題を解いた？</div>'+
+          '<div class="kind" role="group" aria-label="問題の種類">'+KIND.map(function(x){return '<button type="button" data-kind="'+x[0]+'" aria-pressed="'+(w.kind===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
+          '<div class="kd" id="kd"></div>'+
+          '<div class="nmrow"><label class="lbl" for="nm">この名前で残します（自由に直せます）</label><input class="txt" id="nm" type="text" maxlength="30" placeholder="例：学校の模試 第1回" value="'+esc(w.name)+'"></div></div>'+
         (goal0?'':'<div class="q"><label class="qt" for="gl"><span class="qn">2</span>目標の点は？（あとで変えられる）</label><div class="inrow" style="margin-top:10px"><input class="num" id="gl" type="number" inputmode="numeric" min="1" max="100" placeholder="−" value="'+(S.goal||"")+'"><span class="unit">点 / 100点</span></div><p class="qh">空でも先に進めます。</p></div>')+
         '</div><div class="navb one"><button class="cta" id="next">次へ：第1問</button></div>';
     }else if(k<=8){
       var i=k-1,d=DM[i],s=w.s[i];
       h=top('第'+d.n+'問')+'<div class="view" data-dm="'+i+'">'+
         '<div class="dmh"><span class="big"><span><small>第</small><b>'+d.n+'</b><small>問</small></span></span><div><h2>配点 '+d.pt+'点</h2><p>本番の目安 '+d.m+'分。丸つけした点を入れてね。</p></div></div>'+
-        '<div class="q"><div class="qt"><span class="qn">1</span>80分で取れた点 <span class="pen p1">1色目</span></div>'+step("p","80分で取れた点",s.p,"−",d.pt,"点")+
+        '<div class="q"><div class="qt"><span class="qn">1</span>80分で取れた点は？</div>'+step("p","80分で取れた点",s.p,"−",d.pt,"点")+
           '<div class="chips2"><button type="button" data-full>満点（'+d.pt+'点）</button><button type="button" data-zero>0点</button></div></div>'+
-        '<div class="q" id="qf"><div class="qt"><span class="qn">2</span>時間を止めて続けたら、何点？ <span class="pen p2">2色目まで</span></div><p class="qh">1色目と2色目をあわせた点。2色目で正解できた所が「時間がなかった（印C）」になります。</p>'+step("f","2色目まであわせた点",s.f!=null&&s.f!==s.p?s.f:null,"同じ",d.pt,"点")+'</div>'+
-        '<div class="q" id="qb"><div class="qt"><span class="qn">3</span>2色目でも間違えた所のうち、本文は読めていた点は？</div><p class="qh">本文のその部分の意味は取れていたのに、選択肢で間違えた点（印B）。わからなければ 0 のままで大丈夫。</p>'+step("b","印Bの点",s.b||null,"0",d.pt,"点")+'</div>'+
+        '<div class="q" id="qf"><div class="qt"><span class="qn">2</span><span><span class="nw">時間を止めて、</span><span class="nw">最後まで解いた点は？</span></span></div><p class="qh">①の点もふくめた合計。①と同じなら、そのまま次へ。</p>'+step("f","最後まで解いた点",s.f!=null?s.f:s.p,"−",d.pt,"点")+'</div>'+
+        '<div class="q" id="qb"><div class="qt"><span class="qn">3</span><span><span class="nw">それでも間違えた所のうち、</span><span class="nw">本文は読めていた点は？</span></span></div><p class="qh">本文の意味はわかっていたのに、選択肢で間違えた点。わからなければ 0 のままで大丈夫。</p>'+step("b","本文は読めていた点",s.b||null,"0",d.pt,"点")+'</div>'+
         '<div class="out" id="out" aria-live="polite"></div>'+
-        '<div class="opt"><label class="lbl" for="tm">かかった時間（任意・1色目）</label><div class="inrow"><input class="num" id="tm" type="number" inputmode="numeric" min="0" max="80" placeholder="−" value="'+(w.t[i]>0?w.t[i]:"")+'"><span class="unit">分（目安 '+d.m+'分）</span></div></div>'+
+        '<div class="opt"><label class="lbl" for="tm">かかった時間（任意・80分のうち）</label><div class="inrow"><input class="num" id="tm" type="number" inputmode="numeric" min="0" max="80" placeholder="−" value="'+(w.t[i]>0?w.t[i]:"")+'"><span class="unit">分（目安 '+d.m+'分）</span></div></div>'+
         '</div><div class="navb"><span class="why" id="why"></span><button class="pv" id="prev" aria-label="前へ">'+ICO.prev+'</button><button class="cta" id="next">'+(k<8?'次へ：第'+(d.n+1)+'問':'次へ：確かめる')+'</button></div>';
     }else{
       var P=0,F=0;w.s.forEach(function(s){P+=s.p||0;F+=fOf(s)||0});
       h=top('確かめる')+'<div class="view">'+
         '<div class="talk" style="margin-top:0"><img src="'+IMG.cheer+'" alt=""><div class="bub">全部入ったよ！ まちがいがなければ「入れる」を押してね。</div></div>'+
-        '<div class="card" style="margin-top:12px"><span class="lbl">'+esc(w.name||"この回")+'</span><table class="cf"><thead><tr><th>大問</th><th>80分</th><th>2色目まで</th><th>落とした点の印</th><th></th></tr></thead><tbody>'+
+        '<div class="card" style="margin-top:12px"><span class="lbl">'+esc(w.name||"この回")+'</span><table class="cf"><thead><tr><th>大問</th><th>80分</th><th>最後まで</th><th>落とした点の印</th><th></th></tr></thead><tbody>'+
         DM.map(function(d,i){var s=w.s[i],m=marksOf(d,{p:s.p,f:fOf(s),b:s.b||0});return '<tr><td>第'+d.n+'問</td><td>'+nv(s.p,'点')+'</td><td>'+nv(fOf(s),'点')+'</td><td>'+(d.pt-s.p?["C","B","A"].filter(function(x){return m[x]}).map(function(x){return '<span class="mk '+x+'">'+x+' '+m[x]+'</span>'}).join(" "):'<span class="mk keep">満点</span>')+'</td><td><button class="ed" type="button" data-go="'+(i+1)+'">直す</button></td></tr>'}).join("")+
-        '</tbody></table><div class="tot"><span>80分 合計 '+nv(P,'点')+'</span><span>2色目まで 合計 '+nv(F,'点')+'</span></div></div>'+
+        '</tbody></table><div class="tot"><span>80分 合計 '+nv(P,'点')+'</span><span>最後まで 合計 '+nv(F,'点')+'</span></div></div>'+
         '</div><div class="navb"><span class="why" id="why"></span><button class="pv" id="prev" aria-label="前へ">'+ICO.prev+'</button><button class="cta" id="ok">この回を入れる</button></div>';
     }
     ph.innerHTML=h;window.scrollTo(0,0);bind()}
   function val(el){var v=el.value.trim();if(v==="")return null;v=+v;return isFinite(v)?v:NaN}
   function upd(){
     var i=k-1,d=DM[i],pE=document.getElementById("p"),fE=document.getElementById("f"),bE=document.getElementById("b");
+    var p0=val(pE);if(!fT[i]&&p0!=null&&!isNaN(p0))fE.value=p0;
     var p=val(pE),f=val(fE),b=val(bE);
     w.s[i]={p:p,f:f,b:b};
     var e=errOf(i),fe=f==null?p:f;
     document.getElementById("qf").hidden=!(p!=null&&p<d.pt&&!(e==="p"));
     document.getElementById("qb").hidden=!(p!=null&&p<d.pt&&fe!=null&&fe<d.pt&&e!=="p"&&e!=="f");
-    if(document.getElementById("qf").hidden&&fE.value!==""&&!(p!=null&&p<d.pt)){fE.value="";w.s[i].f=null}
+    if(document.getElementById("qf").hidden&&!(p!=null&&p<d.pt)){fE.value=p==null?"":p;w.s[i].f=null;fT[i]=false}
     if(document.getElementById("qb").hidden&&bE.value!==""&&e!=="b"){bE.value="";w.s[i].b=null}
     e=errOf(i);
     ["p","f","b"].forEach(function(x){document.getElementById("box-"+x).classList.toggle("bad",e===x)});
     var o=document.getElementById("out"),why=document.getElementById("why"),nx=document.getElementById("next");
-    if(e){var msg={p:"80分の点は 0〜"+d.pt+"点",f:"2色目までの点は "+p+"〜"+d.pt+"点（80分の点より少なくならない）",b:"印Bは 0〜"+Math.max(0,d.pt-fe)+"点（2色目でも落とした点まで）"}[e];
+    if(e){var msg={p:"80分の点は 0〜"+d.pt+"点",f:"②は "+p+"〜"+d.pt+"点（①の80分の点より少なくならない）",b:"③は 0〜"+Math.max(0,d.pt-fe)+"点（最後まで解いても落とした点まで）"}[e];
       o.className="out err";o.innerHTML='<div class="h">'+msg+'</div>';why.textContent="赤い所を直してください";nx.disabled=true;return}
     if(p==null){o.className="out";o.innerHTML='<div class="h">まず ① の点を入れてね</div>';why.textContent="";nx.disabled=true;return}
     var m=marksOf(d,{p:p,f:fe,b:b||0}),lost=d.pt-p;nx.disabled=false;why.textContent="";
@@ -616,14 +633,30 @@ function entry(idx,startAt){
     var pv=document.getElementById("prev");if(pv)pv.onclick=function(){k--;draw()};
     if(k===0){
       var nm=document.getElementById("nm");nm.oninput=function(){dirty=true;w.name=nm.value.trim().slice(0,30)};
-      ph.querySelectorAll("[data-nm]").forEach(function(b){b.onclick=function(){nm.value=b.dataset.nm;dirty=true;w.name=b.dataset.nm}});
+      var setNm=function(v){nm.value=v;w.name=v;dirty=true};
+      var compose=function(){if(w.kind==="moshi"&&pk.org)setNm((pk.org==="学校"?"学校の共通テスト模試":pk.org+" 共通テスト模試")+(pk.no?" 第"+pk.no+"回":""));
+        if(w.kind==="book")setNm((pk.bk||"問題集")+(pk.no?" 第"+pk.no+"回":""))};
+      var nos=function(n){var a=[];for(var j=1;j<=n;j++)a.push('<button type="button" data-no="'+j+'" aria-pressed="'+(pk.no===j)+'">第'+j+'回</button>');return '<div class="chips2">'+a.join("")+'</div>'};
+      var drawKind=function(){var kd=document.getElementById("kd"),h2="";
+        if(w.kind==="kako")h2='<p class="qh">2025年度から大問が8つになりました。それより前の年（大問6つ）は、形がちがうのでここでは使えません。</p><div class="chips2">'+KAKO.map(function(x){return '<button type="button" data-nm="'+x+'" aria-pressed="'+(w.name===x)+'">'+x+'</button>'}).join("")+'</div>';
+        else if(w.kind==="moshi")h2='<div class="sub">どこの模試？</div><div class="chips2">'+ORG.map(function(x){return '<button type="button" data-org="'+x+'" aria-pressed="'+(pk.org===x)+'">'+x+'</button>'}).join("")+'</div><div class="sub">第何回？</div>'+nos(6);
+        else if(w.kind==="book")h2='<div class="sub">問題集の名前</div><input class="txt" id="bk" type="text" maxlength="20" placeholder="例：実戦問題集" value="'+esc(pk.bk)+'" style="margin-top:6px"><div class="sub">第何回？</div>'+nos(10);
+        else h2='<p class="qh">学校のプリントや、自分で作った回など。下の「名前」の欄に入れてください。</p>';
+        kd.innerHTML=h2;
+        kd.querySelectorAll("[data-nm]").forEach(function(b){b.onclick=function(){setNm(b.dataset.nm);drawKind()}});
+        kd.querySelectorAll("[data-org]").forEach(function(b){b.onclick=function(){pk.org=b.dataset.org;compose();drawKind()}});
+        kd.querySelectorAll("[data-no]").forEach(function(b){b.onclick=function(){pk.no=+b.dataset.no;compose();drawKind()}});
+        var bk=document.getElementById("bk");if(bk)bk.oninput=function(){pk.bk=bk.value.trim();compose()}};
+      ph.querySelectorAll("[data-kind]").forEach(function(b){b.onclick=function(){w.kind=b.dataset.kind;ph.querySelectorAll("[data-kind]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});drawKind();if(w.kind==="etc")nm.focus()}});
+      drawKind();
       var gl=document.getElementById("gl");
       document.getElementById("next").onclick=function(){w.name=nm.value.trim().slice(0,30);if(gl){var g=Math.round(+gl.value);S.goal=g>=1&&g<=100?g:0}k=1;draw()};
     }else if(k<=8){
       var i=k-1,d=DM[i];
-      ["p","f","b"].forEach(function(x){var el=document.getElementById(x);el.oninput=function(){dirty=true;upd()}});
+      ["p","f","b"].forEach(function(x){var el=document.getElementById(x);el.oninput=function(){dirty=true;if(x==="f")fT[i]=true;upd()}});
+      if(w.s[i].f!=null&&w.s[i].f!==w.s[i].p)fT[i]=true;
       ph.querySelectorAll("[data-inc],[data-dec]").forEach(function(b){b.onclick=function(){
-        var id=b.dataset.inc||b.dataset.dec,el=document.getElementById(id),v=val(el),s=w.s[i];
+        var id=b.dataset.inc||b.dataset.dec,el=document.getElementById(id),v=val(el),s=w.s[i];if(id==="f")fT[i]=true;
         if(v==null||isNaN(v))v=id==="p"?(b.dataset.inc?-1:d.pt+1):id==="f"?(s.p==null?0:s.p):0;
         v+=b.dataset.inc?1:-1;v=Math.max(0,Math.min(d.pt,v));el.value=v;dirty=true;upd()}});
       ph.querySelector("[data-full]").onclick=function(){document.getElementById("p").value=d.pt;dirty=true;upd()};

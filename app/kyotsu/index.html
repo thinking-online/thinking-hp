@@ -123,12 +123,14 @@ a{color:var(--accent)}
 .pp .btn{min-width:72px}
 .row .chev svg{width:18px;height:18px;display:block}
 .pvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:#7a1f1f;color:#fff;font-size:13px;font-weight:700}
-.pvbar span{min-width:0}
+.pvbar span{min-width:0;line-height:1.4}.pvbar small{font-size:12px;font-weight:700}
 .pvbar .pvsw{display:flex;flex:none;gap:6px}
 .pvbar .pvsw button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
 .pvbar .pvsw button[aria-pressed="true"]{background:#fff;color:#7a1f1f}
 .pvbar button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#7a1f1f;font-size:13px;font-weight:800;white-space:nowrap}
 body:has(.pvbar) .wrap{padding-bottom:72px}
+body:has(.sheet.on) .pvbar{display:none}
+@media (max-width:360px){.pvbar{flex-wrap:wrap;row-gap:8px}.pvbar>span:first-child{flex:1 1 100%}body:has(.pvbar) .wrap{padding-bottom:112px}}
 /* セミナー後の上の帯：残りの日数を1日1マスで見せる */
 .whero{padding-bottom:18px}
 .whero .hi{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:end;margin-top:10px;position:relative;z-index:1}
@@ -614,7 +616,14 @@ function keepState() {
   if (!st.me || !st.session || PV) return;   // お客さんの見え方（見本）の時は覚えない
   ls(K.st, { tok: st.session.slice(-16), me: st.me, cfg: st.cfg, lessons: st.lessons, materials: st.materials, progress: st.progress });
 }
-st.fetchData = function () { return api('data'); };
+// 単語データは大きい（数MB）ので、1回読んだら持っておく。ホームを開いた時に先に読み始めて、単語帳はすぐ開くように
+var dataP = null;
+function cloneD(d) { try { return typeof structuredClone === 'function' ? structuredClone(d) : JSON.parse(JSON.stringify(d)); } catch (e) { return d; } }
+st.fetchData = function () {
+  if (!dataP) dataP = api('data').then(function (d) { if (!d || d.error || !d.words) dataP = null; return d; }, function (e) { dataP = null; throw e; });
+  return dataP.then(cloneD);
+};
+function prefetchData() { if (dataP || !(st.me && st.me.full)) return; var go = function () { st.fetchData().catch(function () {}); }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500); }
 st.saveVocab = function (v) { return api('save', { vocab: v }).then(function (r) { st.progress = Object.assign({}, st.progress, { vocab: v, updated_at: r.at }); keepState(); return r; }); };
 /* トレーニング（iikae.html など・同じ場所の iframe）：中身は講座のサーバーから、記録は progress.tools.<名前> に */
 st.fetchAsset = function (name) { return api('asset', { name: name }); };
@@ -635,7 +644,7 @@ function render() {
   if (!me) return;
   var pb = $('#pvbar'); if (DEMO && !pb) {
     pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar';
-    pb.innerHTML = '<span>見本（ログインなし）。入れても記録されません</span><span class="pvsw"><button type="button" data-d="seminar"' + (DEMO === 'seminar' ? ' aria-pressed="true"' : '') + '>セミナー後</button><button type="button" data-d="full"' + (DEMO === 'full' ? ' aria-pressed="true"' : '') + '>購入後</button></span>';
+    pb.innerHTML = '<span>見本（ログインなし）<br><small>入れても記録されません</small></span><span class="pvsw"><button type="button" data-d="seminar"' + (DEMO === 'seminar' ? ' aria-pressed="true"' : '') + '>セミナー後</button><button type="button" data-d="full"' + (DEMO === 'full' ? ' aria-pressed="true"' : '') + '>購入後</button></span>';
     document.body.appendChild(pb);
     $$('[data-d]', pb).forEach(function (b) { b.onclick = function () { try { sessionStorage.removeItem(K.wstep); } catch (e) {} location.href = location.pathname + '?demo=' + b.dataset.d; }; });
   }
@@ -1009,6 +1018,7 @@ function vocabCount() { var v = st.progress && st.progress.vocab, n = 0; if (v &
 function vocabDue() { var v = st.progress && st.progress.vocab, n = 0, t = todayStr(); if (v && v.w) for (var k in v.w) { var r = v.w[k]; if (r && r.b && r.b < 6 && r.d && r.d <= t) n++; } return n; }
 function stepsOf(L) { var p = lp(); return [p[L.n + 'v'], p[L.n + 's']].concat(L.ps.map(function (x, i) { return p[L.n + 'p' + i]; })).map(function (x) { return !!x; }); }
 function full() {
+  setTimeout(prefetchData, 1200);
   var me = st.me, y = examYearOf(me), L = st.lessons || [], left = daysTo(examDay(y));
   var states = L.map(function (x) { var d = lessonDone(x); return d.n >= d.all ? 'done' : d.n ? 'part' : 'none'; });
   var doneN = states.filter(function (x) { return x === 'done'; }).length, restN = L.length - doneN;

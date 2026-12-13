@@ -502,7 +502,8 @@ const LIST = [
       await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
       await q.click('#vocabGo'); await q.waitForSelector('.sheet.on iframe'); await q.waitForTimeout(1500);
       const vf = q.frames().find(f => f.url().includes('vocab'));
-      if (!vf || (await vf.evaluate(() => document.body.innerText)).includes('読み込めません')) bad.push('見本ログインなし：単語帳が開かない');
+      const vt = vf ? await vf.evaluate(() => document.body.innerText) : '';
+      if (!vf || /読み込めません|表示できません|読み込んでいます/.test(vt) || !vt.includes('覚えた')) bad.push('見本ログインなし：単語帳が開かない（' + vt.slice(0, 60).replace(/\s+/g, ' ') + '）');
       await shot(q, 'D_見本_単語帳', false);
     } else {
       await q.fill('#ppIn', 'なんでも'); await q.click('#ppGo'); await q.waitForSelector('[data-perk]');

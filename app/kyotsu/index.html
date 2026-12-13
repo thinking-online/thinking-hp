@@ -860,7 +860,7 @@ function payCard(c, me, payer, due, dueLeft) {
       '<div class="r key"><span class="k">振込名義</span><span class="v">' + esc(name) + '</span><button class="copy" type="button" data-copy="' + esc(name) + '">コピー</button></div></div>' +
       '<p class="note"><b>振込名義の頭に申込番号「' + esc(me.appNo) + '」</b>を入れてください。だれの入金かがすぐわかり、早く開きます。' + (b.note ? '<br>' + esc(b.note) : '') + '</p>'
     : '<p class="note">振込先は準備中です。LINE でお知らせします。</p>';
-  var cardHtml = c.cardUrl ? '<ol class="steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>Stripe の画面の<b>「申込番号（5けた）」に「' + esc(me.appNo) + '」</b>を入れてください。</li><li>払い終わると、自動で講座が開きます（ふつうは数分以内）。このページに戻ると、そのまま講座に変わります。</li></ol>' +
+  var cardHtml = c.cardUrl ? '<ol class="steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>払い終わると、自動で講座が開きます（ふつうは数分以内）。LINE に戻ってこのページを開くと、そのまま講座に変わります。</li><li class="sm muted">申込番号は、このボタンから開けば自動で伝わります。入れる所があれば「' + esc(me.appNo) + '」です。</li></ol>' +
       '<button class="btn big block navy" id="cardGo" type="button" style="margin-top:8px">カードで支払う（' + yen(c.price) + '円）</button>'
     : '<p class="note">カードでのお支払いは準備中です。銀行振込をお使いください。</p>';
   return '<section class="card" id="payCard"><div class="eyebrow">STEP 2 / お支払い</div><h2>お支払い</h2>' +

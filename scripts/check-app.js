@@ -728,19 +728,22 @@ async function looksAll(pg, root, body) {
       if (!tour) bad.push('使い方：「見てみる」で本物の画面の案内が始まらない');
       else {
         const pages = [];
-        for (let i = 0; i < 6; i++) {
-          await q.waitForTimeout(4600);   // 指の丸が押し終わるまで
+        for (let i = 0; i < 7; i++) {
+          await q.waitForTimeout(i === 0 ? 8200 : 4600);   // 指の丸が押し終わるまで（1枚目は、自動で次へ進まないことも確かめる）
+          if (i === 0 && !/^1 \//.test(await q.textContent('#tourK'))) bad.push('使い方：「次へ」を押していないのに、次の画面へ進んだ');
           pages.push(await q.evaluate(() => (document.querySelector('.page.on') || {}).id));
-          for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(250); for (const m of await q.evaluate(LOOKS, '#tourCard')) bad.push('使い方 ' + (i + 1) + '/6（' + vw + 'px）：' + m); }
+          if (i === 5 && !(await q.evaluate(() => !document.querySelector('#vw').hidden))) bad.push('使い方：過去問ポータルが開かない');
+          if (i === 6 && !(await q.evaluate(() => document.querySelector('#vw').hidden))) bad.push('使い方：過去問ポータルが閉じないまま次へ進んだ');
+          for (const vw of [390, 320]) { await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(250); for (const m of await q.evaluate(LOOKS, '#tourCard')) bad.push('使い方 ' + (i + 1) + '/7（' + vw + 'px）：' + m); }
           await q.setViewportSize({ width: 390, height: 844 }); await q.waitForTimeout(300);
           if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-tut' + (i + 1) + '.png') });
-          if (i < 5) await q.click('#tourNext');
+          if (i < 6) await q.click('#tourNext');
         }
-        if (pages.join(',') !== 'p-home,p-todo,p-test,p-room,p-ask,p-more') bad.push('使い方：案内の画面の順番がちがう（' + pages.join(',') + '）');
+        if (pages.join(',') !== 'p-home,p-todo,p-test,p-room,p-ask,p-home,p-more') bad.push('使い方：案内の画面の順番がちがう（' + pages.join(',') + '）');
         await q.click('#tourNext'); await q.waitForTimeout(300);
         if (!(await q.evaluate(() => document.querySelector('#tour').hidden && document.querySelector('#p-home').classList.contains('on')))) bad.push('使い方：「はじめる」でホームに戻らない');
         const after = await q.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k !== 'tp.tut1').sort().map(k => [k, localStorage.getItem(k)])));
-        if (before !== after) bad.push('使い方：案内を見ただけで記録が変わった');
+        if (before !== after) { const B = new Map(JSON.parse(before)), A = new Map(JSON.parse(after)); bad.push('使い方：案内を見ただけで記録が変わった（' + [...new Set([...B.keys(), ...A.keys()])].filter(k => B.get(k) !== A.get(k)).join('・') + '）'); }
         if (await q.evaluate(() => document.querySelectorAll('.task.tour-fake').length)) bad.push('使い方：見本のチェックが残っている');
       }
       if (!(await q.evaluate(() => localStorage.getItem('tp.tut1')))) bad.push('使い方：見たことが残らない');

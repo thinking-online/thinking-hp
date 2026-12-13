@@ -791,13 +791,25 @@ function applyForm() {
     e.preventDefault(); sync(); if ($('#go').disabled) return;
     var b = $('#go'); b.disabled = true; b.textContent = '送っています…';
     api('apply', { name: f.name, kana: f.kana, grade: f.grade, exam_year: f.exam_year, target: f.target, payer: f.payer, pay_method: f.pay_method }).then(function (r) {
-      apply(r); ls(K.draft, null); window.scrollTo(0, 0); payPage(true);
+      apply(r); ls(K.draft, null); window.scrollTo(0, 0); payPage(true); tellLine(st.me && st.me.appNo);
     }).catch(function (er) {
       b.disabled = false; b.textContent = '申し込んで、席を確保する';
       var m = $('#e-all'); m.hidden = false; m.textContent = er.code === 'bad_form' ? '入力を見直してください（フリガナはカタカナ）' : '送れませんでした。通信を確かめて、もう一度押してください。';
     });
   };
   sync();
+}
+/* 申し込んだことを、本人のトークに一言送る（LINE の中で開いた時だけ）。
+   Lステップがこの文に反応して「講座申込」のタグを付け、追いメッセージの送り先から外す。
+   送れなくても（権限がない・LINEの外で開いた）申し込みには関係ないので、何もしない */
+function tellLine(no) {
+  if (!no || PV || DEMO) return;
+  try {
+    if (typeof liff === 'undefined' || !liff.isInClient || !liff.isInClient() || !liff.sendMessages) return;
+    var c = liff.getContext && liff.getContext();
+    if (!c || c.type !== 'utou') return;
+    liff.sendMessages([{ type: 'text', text: '共通テスト講座に申し込みました（申込番号 ' + no + '）' }]).catch(function () {});
+  } catch (e) {}
 }
 /* 申込の前に必ず見せる「最終確認」（特定商取引法の最終確認画面のきまり）*/
 function finalBox(c) {

@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>併願診断シート｜挑戦・本命・確保を、自分の過去問の点で分ける — THINKING</title>
-  <meta name="description" content="受ける学部ごとに、去年の合格最低点と自分の過去問の点を入れると、挑戦・本命・確保に分けます。明治大学は2026年度の公表データから満点と最低点を選べます。" />
+  <meta name="description" content="受ける学部ごとに、去年の合格最低点と自分の過去問の点を入れると、挑戦・本命・確保に分けます。慶應・明治・青学・立教（文学部）・中央・学習院は、大学の公表データから満点と最低点を選べます。" />
   <meta name="theme-color" content="#222222" />
   <meta name="robots" content="noindex, nofollow" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="併願診断シート｜挑戦・本命・確保を、自分の過去問の点で分ける" />
-  <meta property="og:description" content="受ける学部ごとに、去年の合格最低点と自分の過去問の点を入れると、挑戦・本命・確保に分けます。明治大学は2026年度の公表データから満点と最低点を選べます。" />
+  <meta property="og:description" content="受ける学部ごとに、去年の合格最低点と自分の過去問の点を入れると、挑戦・本命・確保に分けます。慶應・明治・青学・立教（文学部）・中央・学習院は、大学の公表データから満点と最低点を選べます。" />
   <meta property="og:image" content="https://thinking-online.com/letter/9rc2lsn5/img/00.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <style>
@@ -108,11 +108,16 @@
     .row .del{position:absolute;right:10px;top:12px;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border:1px solid #b9c4cc;border-radius:999px;background:#fff;color:#536471;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer}
     .fl{display:block;margin:0 0 10px}
     .fl > span{display:block;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink3);line-height:1.4}
-    .row input,.row select{display:block;width:100%;min-width:0;height:46px;padding:0 10px;border:1.5px solid #8b98a5;border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-family:inherit}
-    .row select{padding-right:4px}
+    .row input,.row select,#pace{display:block;width:100%;min-width:0;height:46px;padding:0 10px;border:1.5px solid #8b98a5;border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-family:inherit}
+    .row select,#pace{padding-right:4px}
     .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .g2 .fl,.g3 .fl{margin:0}
+    .pick{margin-bottom:6px}
+    @media (max-width:480px){.pick{grid-template-columns:1fr}.pick .fl+.fl{margin-top:8px}}
+    .pick select:disabled{opacity:.6}
+    .phint{margin:0 0 8px;font-size:12.5px;line-height:1.6;color:var(--ink3)}
+    .pnote{margin:0 0 10px;padding:6px 10px;border-radius:8px;background:#fff8e1;border:1.5px solid #e3c46b;font-size:12.5px;line-height:1.6;color:#5c4400}
     .fl > .unit,.unit{display:flex;align-items:center;gap:4px;margin:0;font-size:inherit;color:var(--ink)}
     .unit input{flex:1 1 auto}
     .unit i{font-style:normal;font-size:14px;font-weight:700;white-space:nowrap}
@@ -190,15 +195,15 @@
     <div id="pack"></div>
     <p class="shot"><span class="k">入れた内容は、この端末に残ります。</span><span class="k">結果はスクショして残してください。</span></p>
     <p>12月16日（水）の会で、<br />この使い方を実演します。</p>
-    <p class="note" style="margin-top:0">明治大学の満点・合格最低点の出典：明治大学 2026年度 学部別入学試験結果。政経・理工・経営・情コミ・総合数理は追加合格、農は補欠合格を含む。ほかの大学は、各大学が公表している入試結果から入れてください。</p>
+    <p class="note" style="margin-top:0">「大学を選ぶ」で入る満点・合格最低点は、各大学が公表している入試結果の数字です（年度と、得点調整の有無などは、選んだ時に表示します）。共通テストの点を足す方式は入れていません。リストにない大学・方式（早稲田など）は、大学が公表している入試結果から入れてください。</p>
   </main>
   <footer><span class="k">© THINKING</span> <span class="k">受験の王様</span></footer>
 <script>
 (function(){
-var MEIJI=[["法・法律", 350, 231], ["商（学部別方式）", 350, 245], ["商（英語4技能試験利用方式）", 550, 381], ["政経・政治", 350, 238], ["政経・経済", 350, 243], ["政経・政策", 350, 232], ["文・日本文学", 300, 205], ["文・英米文学", 300, 201], ["文・ドイツ文学", 300, 201], ["文・フランス文学", 300, 205], ["文・演劇学", 300, 201], ["文・文芸メディア", 300, 204], ["文・日本史学", 300, 210], ["文・アジア史", 300, 209], ["文・西洋史学", 300, 214], ["文・考古学", 300, 199], ["文・地理学", 300, 199], ["文・臨床心理学", 300, 208], ["文・現代社会学", 300, 212], ["文・哲学", 300, 213], ["理工・電気電子工学", 360, 235], ["理工・生命理工学", 360, 245], ["理工・機械工学", 360, 248], ["理工・機械情報工学", 360, 244], ["理工・建築", 360, 259], ["理工・応用化学", 360, 242], ["理工・情報科学", 360, 256], ["理工・数学", 360, 240], ["理工・物理", 360, 262], ["農・農学", 450, 309], ["農・農芸化学", 450, 309], ["農・生命科学", 450, 312], ["農・食料環境政策", 450, 331], ["経営（共テ併用3科目）", 350, 261], ["経営（共テ併用英語4技能）", 230, 157], ["情報コミュニケーション", 300, 206], ["国際日本（2科目）", 350, 250], ["国際日本（英語4技能）", 150, 103], ["国際日本（共テ併用3科目）", 450, 336], ["国際日本（共テ併用英語4技能）", 250, 182], ["総合数理・現象数理", 320, 201], ["総合数理・先端メディアサイエンス", 320, 203], ["総合数理・ネットワークデザイン", 320, 188]];
+var SC=null;
 var KEY='hgs.v1',MAX=8,YN=['1年分目','2年分目','3年分目'];
 function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.length)return d}catch(e){}return [blank()];}
-function blank(){return {name:'',m:'',full:'',min:'',s:['','',''],ex:''};}
+function blank(){return {pu:'',pk:'',name:'',full:'',min:'',s:['','',''],ex:''};}
 var D=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -208,9 +213,15 @@ function f1(x){return x.toFixed(1);}
 function judge(r){var full=num(r.full),min=num(r.min);if(!full||min===null||min>full)return null;var ys=[];r.s.forEach(function(v,i){var n=num(v);if(n!==null&&n<=full)ys.push({i:i,n:n,p:pct(n,full),ok:n>=min});});
   var mp=pct(min,full);if(!ys.length)return {mp:mp,ys:ys,j:'まだ'};var k=ys.filter(function(y){return y.ok}).length;return {mp:mp,ys:ys,j:k===ys.length?'確保':(k===0?'挑戦':'本命')};}
 function isW(r){return /早稲田|早大|わせだ/.test(r.name);}
-function opts(sel){var o='<option value="">選ばない（自分で入れる）</option>';MEIJI.forEach(function(m,i){o+='<option value="'+i+'"'+(String(sel)===String(i)?' selected':'')+'>明治 '+esc(m[0])+'</option>'});return o;}
+function scU(u){if(!SC)return null;for(var i=0;i<SC.unis.length;i++)if(SC.unis[i].u===u)return SC.unis[i];return null;}
+function scR(r){var U=scU(r.pu);if(!U||r.pk==='')return null;for(var i=0;i<U.rows.length;i++)if(U.rows[i].l===r.pk)return {U:U,R:U.rows[i]};return null;}
+function uOpts(sel){var o='<option value="">選ばない（自分で入れる）</option>';if(SC)SC.unis.forEach(function(U){o+='<option value="'+esc(U.u)+'"'+(sel===U.u?' selected':'')+'>'+esc(U.u)+'</option>'});return o;}
+function kOpts(r){var U=scU(r.pu);if(!U)return '';var o='<option value="">学部・方式を選ぶ</option>';U.rows.forEach(function(R){o+='<option value="'+esc(R.l)+'"'+(r.pk===R.l?' selected':'')+'>'+esc(R.l)+'</option>'});return o;}
+function pickNote(r){var X=scR(r);if(!X)return '';var R=X.R,t=R.y+'年度の公表値（'+esc(X.U.u)+'）';if(R.n)t+='・'+esc(R.n);return '<p class="pnote">'+t+'</p>';}
 function rowHTML(r,i){return '<div class="row" data-i="'+i+'"><span class="no">学部'+(i+1)+'</span>'+(D.length>1?'<button class="del" type="button" data-del="'+i+'">この行を消す</button>':'')+
- '<label class="fl"><span>明治大学は、ここから選ぶと満点と最低点が入ります</span><select data-f="m">'+opts(r.m)+'</select></label>'+
+ '<div class="g2 pick"><label class="fl"><span>大学を選ぶ</span><select data-f="pu">'+uOpts(r.pu)+'</select></label>'+
+ '<label class="fl"><span>学部・方式を選ぶ</span><select data-f="pk"'+(scU(r.pu)?'':' disabled')+'>'+(scU(r.pu)?kOpts(r):'<option value="">先に大学を選ぶ</option>')+'</select></label></div>'+
+ '<p class="phint">選ぶと、満点と合格最低点が入ります。リストにない大学は、下に自分で入れてください。</p><div data-pn="'+i+'">'+pickNote(r)+'</div>'+
  '<label class="fl"><span>大学・学部（例：早稲田 商）</span><input type="text" data-f="name" value="'+esc(r.name)+'" placeholder="大学・学部" autocomplete="off"></label>'+
  '<div class="g2" style="margin-bottom:10px"><label class="fl"><span>満点</span><span class="unit"><input inputmode="decimal" data-f="full" value="'+esc(r.full)+'" placeholder="例 350"><i>点</i></span></label>'+
  '<label class="fl"><span>去年の合格最低点</span><span class="unit"><input inputmode="decimal" data-f="min" value="'+esc(r.min)+'" placeholder="例 245"><i>点</i></span></label></div>'+
@@ -263,7 +274,8 @@ function sum(){var c={'挑戦':0,'本命':0,'確保':0},n=0;D.forEach(function(r
  else v.innerHTML='<p class="ok">確保が'+c['確保']+'学部あります。<br />確保の学部は、型の違う大学がまじっているかも見てください。</p>';
  packHTML();}
 function onIn(e){var t=e.target,f=t.dataset.f;if(!f)return;var i=+t.closest('.row').dataset.i,r=D[i];
- if(f==='m'){r.m=t.value;if(t.value!==''){var m=MEIJI[+t.value];r.name='明治 '+m[0];r.full=String(m[1]);r.min=String(m[2]);var row=t.closest('.row');row.querySelector('[data-f="name"]').value=r.name;row.querySelector('[data-f="full"]').value=r.full;row.querySelector('[data-f="min"]').value=r.min;}}
+ if(f==='pu'){r.pu=t.value;r.pk='';save();render();return;}
+ if(f==='pk'){r.pk=t.value;var X=scR(r);if(X){r.name=X.U.s+' '+X.R.l;r.full=X.R.full==null?'':String(X.R.full);r.min=X.R.min==null?'':String(X.R.min);var row=t.closest('.row');row.querySelector('[data-f="name"]').value=r.name;row.querySelector('[data-f="full"]').value=r.full;row.querySelector('[data-f="min"]').value=r.min;}var pn=rowsEl.querySelector('[data-pn="'+i+'"]');if(pn)pn.innerHTML=pickNote(r);}
  else if(f[0]==='s'&&f.length===2)r.s[+f[1]]=t.value;else r[f]=t.value;
  save();upd(i);sum();}
 rowsEl.addEventListener('input',onIn);rowsEl.addEventListener('change',function(e){if(e.target.tagName==='SELECT')onIn(e)});
@@ -271,6 +283,7 @@ rowsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]')
 document.getElementById('add').addEventListener('click',function(){if(D.length>=MAX)return;D.push(blank());save();render();var l=rowsEl.lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'start'});});
 document.getElementById('clr').addEventListener('click',function(){if(!confirm('入れた内容を全部消します。よろしいですか？'))return;D=[blank()];save();render();});
 render();
+fetch('/letter/9rc2lsn5/scores.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){SC=j;var ch=0;D.forEach(function(r){if(r.pu===undefined){r.pu='';r.pk='';}if(r.m!==undefined&&r.m!==''&&!r.pu){var U=scU('明治大学'),R=U&&U.rows[+r.m];if(R){r.pu='明治大学';r.pk=R.l;}ch=1;}delete r.m;});if(ch)save();render();}).catch(function(){});
 fetch('/letter/x3pw1shh/courses.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){CJ=j;render();}).catch(function(){});
 document.getElementById('pace').value=String(PACE);document.getElementById('pace').addEventListener('change',function(e){PACE=+e.target.value||1;try{localStorage.setItem(PK,PACE)}catch(_){ }render();});
 })();

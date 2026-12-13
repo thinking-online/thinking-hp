@@ -126,7 +126,33 @@ a{color:var(--accent)}
 .pvbar span{min-width:0}
 .pvbar button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#7a1f1f;font-size:13px;font-weight:800;white-space:nowrap}
 body:has(.pvbar) .wrap{padding-bottom:72px}
-/* セミナー後：1画面ずつ進む（特典 → 講座 → 申込）*/
+/* セミナー後の上の帯：残りの日数を1日1マスで見せる */
+.whero{padding-bottom:18px}
+.whero .hi{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:end;margin-top:10px;position:relative;z-index:1}
+.whero h1{margin:0;font-size:min(24px,5.6vw);line-height:1.35;letter-spacing:-.01em}
+.whero h1 .nw{display:block}
+.whero h1 em{font-style:normal;color:var(--yellow)}
+.whero .hi p{margin:6px 0 0;font-size:13px;color:#dbe4f3;line-height:1.6}
+.whero .hi img{width:76px;height:76px;object-fit:contain;justify-self:end}
+.tk{position:relative;z-index:1;margin-top:14px;border-radius:16px;background:#fff;color:var(--navy);overflow:hidden}
+.tk .tt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--yellow);font-size:12px;font-weight:800;letter-spacing:.04em}
+.tk .tt span:last-child{font-family:var(--fn);white-space:nowrap}
+@media (max-width:360px){.whero .hi{grid-template-columns:minmax(0,1fr) 64px}.whero .hi img{width:64px;height:64px}.tk .tt{flex-wrap:wrap;gap:2px 8px;font-size:11px}.tk .tt span{white-space:nowrap}.tk .bd{gap:10px}.tk .left{min-width:64px}.tk .left .v b{font-size:38px}}
+.tk .bd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px 14px;border-top:2px dashed #e7d38a}
+.tk .left{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px}
+.tk .left .k{font-size:11px;font-weight:800;color:var(--ink2);white-space:nowrap;line-height:1}
+.tk .left .v{display:flex;align-items:baseline;gap:1px;margin-top:4px;line-height:1}
+.tk .left .v b{font-family:var(--fn);font-size:44px;font-weight:800;letter-spacing:-.04em}
+.tk .left .v span{font-size:14px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.cal i{display:block;aspect-ratio:1;border-radius:3px;background:#dfe6f3}
+.cal i.t{background:var(--accent);box-shadow:0 0 0 2px #b9cbf3}
+.cal i.x{background:var(--navy);border-radius:50%}
+.tk .lg{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:11px;font-weight:700;color:var(--ink2);line-height:1.3}
+.tk .lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tk .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--accent)}
+.tk .lg i.x{background:var(--navy);border-radius:50%}
+/* セミナー後：1画面ずつ進む（特典 → 攻略法 → はじめる）*/
 .wz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px;position:relative;z-index:1}
 .wz button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#e6ecf7;font-size:13px;font-weight:800;line-height:1;white-space:nowrap}
 .wz .n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-family:var(--fn);font-size:12px;line-height:1}
@@ -357,6 +383,45 @@ body:has(.pvbar) .wrap{padding-bottom:72px}
 .pop h3{margin:0;font-size:18px}
 .pop .grip{width:40px;height:4px;border-radius:9px;background:var(--line);margin:-8px auto 12px}
 
+/* 今日やること（上から順に）*/
+.todo{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:66px;padding:10px 12px;border:0;border-radius:14px;background:var(--sunken);text-align:left}
+.todo .n{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--fn);font-weight:800;font-size:15px;line-height:1}
+.todo .ok .n{background:var(--good)}
+.todo b{display:block;font-size:15px;line-height:1.4}
+.todo small{display:block;font-size:12px;color:var(--ink2);line-height:1.5;margin-top:1px}
+.todo .k{display:inline-flex;align-items:center;justify-content:center;min-height:20px;padding:0 7px;margin-right:6px;border-radius:6px;background:var(--surface);color:var(--navy);font-size:11px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:1px;box-shadow:inset 0 0 0 1px var(--line)}
+.todo .chev{color:var(--muted);font-size:20px;line-height:1}
+.todo li:first-child button{background:var(--navy);color:#fff}
+.todo li:first-child small{color:#dbe4f3}
+.todo li:first-child .n{background:var(--yellow);color:var(--navy)}
+.todo li:first-child .chev{color:#fff}
+.todo li:first-child .k{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.sechd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 4px 0}
+.sechd h2{margin:0;font-size:17px;line-height:1.35}
+.sechd span{font-size:12px;color:var(--muted);white-space:nowrap}
+.howbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;letter-spacing:0}
+.brand .rt{display:flex;align-items:center;gap:8px}
+/* 使い方（はじめて開いた時と、いつでも）*/
+.guide{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,18,32,.6)}
+.guide .gd{width:100%;max-width:520px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;background:var(--surface);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.guide .gtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.guide .gtop .k{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.guide .gtop button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:var(--sunken);color:var(--ink2);font-size:13px;font-weight:700;white-space:nowrap}
+.guide .pic{display:flex;align-items:center;justify-content:center;height:132px;margin-top:6px;border-radius:16px;background:var(--accent-soft)}
+.guide .pic img{width:116px;height:116px;object-fit:contain}
+.guide h3{margin:14px 0 4px;font-size:21px;line-height:1.35;text-wrap:balance;word-break:auto-phrase}
+.guide p{margin:0;font-size:14px;color:var(--ink2);line-height:1.7}
+.guide .mini{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.guide .mini span{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 10px;border-radius:10px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;line-height:1;white-space:nowrap}
+.guide .mini i{font-style:normal;color:var(--muted);font-weight:800}
+.guide .dots{display:flex;justify-content:center;gap:6px;margin:16px 0 12px}
+.guide .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.guide .dots i.on{width:22px;border-radius:4px;background:var(--navy)}
+.guide .gnav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.guide .gnav .ghost{min-width:96px}
+.guide .gnav.one{grid-template-columns:minmax(0,1fr)}
+
 /* お祝い */
 .party{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,18,32,.6)}
 .party .in2{width:100%;max-width:380px;border-radius:20px;background:var(--surface);padding:24px 20px;text-align:center;position:relative;overflow:hidden}
@@ -409,7 +474,7 @@ var IN_PORTAL = /[?&]in=portal\b/.test(location.search);
 var IMG = { smile: '/app/img/847a77fff6.webp', calm: '/app/img/bfe5302c08.webp', wow: '/app/img/a0ec83335d.webp', worry: '/app/img/3c2cd0a592.webp', cheer: '/app/img/ecf627ba2a.webp', wave: '/app/img/3f42b75550.webp', pray: '/app/img/386701c401.webp' };
 var CONTENT = { lessons: 8, explains: 24, words: 425, pdfs: 7 };   // 講座の中身の数（見せる用）
 var GRADES = ['中3', '高1', '高2', '高3', '既卒', 'その他'];
-var K = { s: 'ky_session', st: 'ky_state', was: 'ky_was_locked', trial: 'ky_trial', draft: 'ky_draft', relog: 'ky_relog', wstep: 'ky_wstep' };
+var K = { s: 'ky_session', st: 'ky_state', was: 'ky_was_locked', trial: 'ky_trial', draft: 'ky_draft', relog: 'ky_relog', wstep: 'ky_wstep', guide: 'ky_guide' };
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 var st = { session: '', me: null, cfg: null, lessons: [], materials: [], progress: null, view: 'home' };
@@ -563,8 +628,10 @@ function render() {
   if (!me) return;
   var pb = $('#pvbar'); if (PV && !pb) { pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar'; pb.innerHTML = '<span>お客さんの見え方（見本）。送っても記録されません</span><button type="button">やめる</button>'; document.body.appendChild(pb); $('button', pb).onclick = function () { location.replace(location.pathname + '#staff'); location.reload(); }; }
   if (me.full) {
-    if (ls(K.was)) { ls(K.was, null); setTimeout(party, 400); }
+    var wasLocked = ls(K.was);
     full();
+    if (wasLocked) { ls(K.was, null); setTimeout(party, 400); }
+    else if (!ls(K.guide) && !PV && location.hash !== '#staff') setTimeout(guide, 300);
   } else {
     ls(K.was, 1);
     if (!me.appNo || me.status === 'none' || me.status === 'canceled') applyForm();
@@ -600,6 +667,15 @@ function foot() {
   return '<p class="foot"><a href="/app/kyotsu/tokushoho.html">特定商取引法に基づく表記</a>　·　お問い合わせは' + (me.via === 'student' || me.via === 'staff' ? ' THINKING の公式LINEへ' : '、このページを案内したLINEへ') + '</p>';
 }
 
+function welcomeHero(y, steps) {
+  var me = st.me || {}, d = examDay(y), n = Math.max(0, daysTo(d)), cells = '';
+  for (var i = 0; i <= Math.min(n, 59); i++) cells += '<i class="' + (i === 0 ? 't' : i === Math.min(n, 59) ? 'x' : '') + '"></i>';
+  return '<header class="band whero"><div class="brand"><span>THINKING 共通テスト講座</span>' + (me.lineName ? '<span class="who">' + (me.picture ? '<img src="' + esc(me.picture) + '" alt="">' : '') + esc(me.lineName) + '</span>' : '') + '</div>' +
+    '<div class="hi"><div><h1><span class="nw">LIVE、おつかれさま！</span><span class="nw">残り<em>' + n + '日</em>で攻略しよう</span></h1><p>特典を受け取って、本番までの作戦を立てよう。</p></div><img src="' + IMG.wave + '" alt=""></div>' +
+    '<div class="tk" aria-label="共通テスト本番まであと' + n + '日"><div class="tt"><span>' + y + '年 共通テスト　英語リーディング</span><span>' + md(d) + '</span></div>' +
+    '<div class="bd"><div class="left"><span class="k">本番まで あと</span><span class="v"><b>' + n + '</b><span>日</span></span></div><div><div class="cal" aria-hidden="true">' + cells + '</div>' +
+    '<div class="lg"><span><i></i>今日</span><span><i class="x"></i>本番</span><span>1マス＝1日</span></div></div></div></div>' + steps + '</header>';
+}
 /* 講座の進め方：動画 → スライド → 3回分を解いて解説 → 点数を入れる。毎日は単語と言い換え */
 function flowCard(title, lead) {
   return '<section class="card"><div class="eyebrow">講座の進め方</div><h2>' + (title || '大問ごとに、この順で進めます') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + '<ol class="flow">' +
@@ -629,19 +705,19 @@ function applyForm() {
   var lockN = (c.perks || []).length;
   $('#app').innerHTML = '<div class="wrap">' +
     (welcome
-      ? band('ご参加ありがとうございました', 'セミナーの特典と、講座のご案内です', cnt +
-          '<nav class="wz" aria-label="進み方">' + [['特典', 1], ['講座', 2], ['申込', 3]].map(function (x) { return '<button type="button" data-go="' + x[1] + '"' + (x[1] === WS ? ' aria-current="step"' : '') + (x[1] < WS ? ' class="done"' : '') + '><span class="n">' + (x[1] < WS ? '✓' : x[1]) + '</span>' + x[0] + '</button>'; }).join('') + '</nav>') +
+      ? welcomeHero(f.exam_year && daysTo(examDay(f.exam_year)) >= 0 ? +f.exam_year : nextExamYear(),
+          '<nav class="wz" aria-label="進み方">' + [['特典', 1], ['攻略法', 2], ['はじめる', 3]].map(function (x) { return '<button type="button" data-go="' + x[1] + '"' + (x[1] === WS ? ' aria-current="step"' : '') + (x[1] < WS ? ' class="done"' : '') + '><span class="n">' + (x[1] < WS ? '✓' : x[1]) + '</span>' + x[0] + '</button>'; }).join('') + '</nav>') +
         wsWrap(1, wsHead(1, '特典を受け取る') +
           '<section class="card"><div class="say2"><img src="' + IMG.smile + '" alt=""><div class="b">' + (me.lineName ? esc(me.lineName) + ' さん、' : '') + '最後まで見てくださって、ありがとうございました！約束の特典は、このすぐ下から開けます。</div></div></section>' +
           giftCard() +
-          '<div class="wnav"><button class="btn big block" type="button" data-go="2">次へ：講座のご案内を見る</button></div>') +
-        wsWrap(2, wsHead(2, '講座を知る') +
+          '<div class="wnav"><button class="btn big block" type="button" data-go="2">次へ：残り1ヶ月の攻略法を見る</button></div>') +
+        wsWrap(2, wsHead(2, '残り1ヶ月の攻略法') +
           '<section class="card"><div class="eyebrow">講座のご案内</div><h2>' + esc(c.title || '') + '</h2><p class="lead">本番までの残りの時間で、第1問〜第8問の「解き筋」が見えるようにする講座です。</p>' + statsRow() + offerBox(c) + '</section>' +
           flowCard('大問ごとに、この順で進めます', 'ポータルを開くと「今日やること」が1つずつ出るので、迷わず進められます。') +
           trustCard() +
-          '<div class="wnav"><button class="btn big block" type="button" data-go="3" id="toForm">次へ：申し込む</button><button class="link" type="button" data-go="1">‹ 特典にもどる</button></div>')
+          '<div class="wnav"><button class="btn big block" type="button" data-go="3" id="toForm">次へ：攻略をはじめる</button><button class="link" type="button" data-go="1">‹ 特典にもどる</button></div>')
       : band('申込フォーム', esc(c.title || '') + '　' + yen(c.price) + '円（税込）', cnt + statsRow())) +
-    (welcome ? '<div data-ws="3"' + (WS === 3 ? '' : ' hidden') + '>' + wsHead(3, '申し込む') : '') +
+    (welcome ? '<div data-ws="3"' + (WS === 3 ? '' : ' hidden') + '>' + wsHead(3, '攻略をはじめる') : '') +
     '<form class="card" id="fm" novalidate><div class="eyebrow">申込フォーム</div><h2>受講する人について</h2><p class="lead">送ると申込番号が出て、お支払いの案内に進みます。お支払いはまだ発生しません。</p>' +
     '<div class="f"><label for="f-name">受講する人のお名前 <span class="req">必須</span></label><input class="in" id="f-name" autocomplete="name" maxlength="60" placeholder="例）山田 花子" value="' + esc(f.name) + '"></div>' +
     '<div class="f"><label for="f-kana">フリガナ（カタカナ）<span class="req">必須</span></label><input class="in" id="f-kana" maxlength="60" placeholder="例）ヤマダ ハナコ" value="' + esc(f.kana) + '"><div class="err" id="e-kana" hidden>カタカナで入れてください</div></div>' +
@@ -657,7 +733,7 @@ function applyForm() {
     finalBox(c) +
     '<div class="err" id="e-all" hidden></div>' +
     '<div class="f"><button class="btn big block" id="go" type="submit" disabled>申し込んで、席を確保する</button></div>' +
-    '</form>' + (welcome ? '<div class="wnav"><button class="link" type="button" data-go="2">‹ 講座のご案内にもどる</button></div></div>' : previewCard()) + foot() + '</div>';
+    '</form>' + (welcome ? '<div class="wnav"><button class="link" type="button" data-go="2">‹ 攻略法にもどる</button></div></div>' : previewCard()) + foot() + '</div>';
   bindGift();
   $$('[data-go]').forEach(function (b) { b.onclick = function () {
     var n = +b.dataset.go; ss(K.wstep, n);
@@ -934,37 +1010,80 @@ function full() {
       return '<button type="button" class="stn ' + states[i] + (next && x.n === next.n ? ' cur' : '') + '" data-open="' + x.n + '" role="listitem" aria-label="第' + x.n + '問 ' + { done: 'おわった', part: 'とちゅう', none: 'まだ' }[states[i]] + '"><span class="dot">' + (states[i] === 'done' ? '✓' : x.n) + '</span><span class="lb">第' + x.n + '問</span></button>';
     }).join('') + '<div class="stn goal" role="listitem"><span class="dot">★</span><span class="lb">本番</span></div></div>';
   $('#app').innerHTML = '<div class="wrap">' +
-    '<header class="band hero"><div class="brand"><span>THINKING 共通テスト講座</span>' + (me.lineName ? '<span class="who">' + (me.picture ? '<img src="' + esc(me.picture) + '" alt="">' : '') + esc(me.lineName) + '</span>' : '') + '</div>' +
+    '<header class="band hero"><div class="brand"><span>THINKING 共通テスト講座</span><span class="rt"><button class="howbtn" type="button" id="howGo">？ 使い方</button>' + (me.lineName ? '<span class="who">' + (me.picture ? '<img src="' + esc(me.picture) + '" alt="">' : '') + esc(me.lineName) + '</span>' : '') + '</span></div>' +
       '<h1>' + esc(me.name || me.lineName || '') + ' さんの<br>共通テスト作戦</h1>' +
       '<div class="hgrid"><div class="box" aria-label="本番まであと' + left + '日"><span class="k">本番まで あと</span><span class="v"><b>' + left + '</b><span>日</span></span><span class="s">' + y + '年 ' + md(examDay(y)) + '</span></div>' +
       '<div class="plan"><div class="pl"><span class="k">おわった大問</span><span class="v"><b>' + doneN + '</b><span>/' + L.length + '問</span></span></div>' +
       '<div class="pl"><span class="k">覚えた語</span><span class="v"><b>' + vc + '</b><span>/' + goal + '語</span></span></div>' +
       '<p class="pace">' + paceTxt + '</p></div></div>' + route + '</header>' +
-    (next ? '<section class="card todaycard"><div class="eyebrow">今日の1本</div><div class="tc"><div class="bignum"><small>第</small><b>' + next.n + '</b><small>問</small></div><div><h2>' + nextStep + '</h2><p class="lead">' + next.ps.map(function (q) { return esc(q[1]); }).join('・') + '</p>' +
-      '<div class="seg5" aria-label="第' + next.n + '問の進み具合">' + stepsOf(next).map(function (on, i) { return '<i class="' + (on ? 'on' : '') + '"></i>'; }).join('') + '</div><p class="xs muted" style="margin:4px 0 0">動画・スライド・3回分を解く　' + lessonDone(next).n + '/' + lessonDone(next).all + ' 済</p></div></div>' +
-      '<button class="btn block big" type="button" data-open="' + next.n + '" style="margin-top:14px">第' + next.n + '問をひらく</button></section>'
-      : '<section class="card todaycard"><div class="today"><img src="' + IMG.cheer + '" alt=""><div class="say">8問ぜんぶおわり！単語の復習と、解説の読み直しで仕上げよう。</div></div></section>') +
-    '<button class="tile" type="button" id="vocabGo"><div><div class="eyebrow">単語帳</div><h2>共通テスト英単語・熟語</h2>' +
-      '<div class="vbar" aria-hidden="true"><i style="width:' + Math.min(100, vc / goal * 100) + '%"></i></div>' +
-      '<div class="vnums"><span><b>' + vc + '</b>語 覚えた</span><span><b>' + due + '</b>語 今日の復習</span></div>' +
-      '<span class="go">単語帳をひらく</span></div><img src="' + IMG.cheer + '" alt=""></button>' +
-    toolsCard() +
-    '<section class="card"><div class="eyebrow">講義</div><h2>第1問〜第8問</h2><p class="lead">動画 → スライド → 3回分を自分で解く → 解説で答え合わせ。</p><div class="lgrid">' +
+    todayCard(next, nextStep) +
+    '<div class="sechd"><h2>大問ごとの講義</h2><span>動画 → スライド → 3回分</span></div>' +
+    '<section class="card" style="margin-top:8px"><p class="lead" style="margin:0">1つの大問を、上から順に。見たら「見た」、解いたら「解いた」にチェックします。</p><div class="lgrid">' +
       L.map(function (x, i) { var sp = stepsOf(x), d = lessonDone(x);
         return '<button class="lc ' + states[i] + '" type="button" data-open="' + x.n + '"><span class="top"><span class="no"><small>第</small><b>' + x.n + '</b><small>問</small></span><span class="st">' + { done: 'おわった', part: 'とちゅう', none: 'まだ' }[states[i]] + '</span></span>' +
           '<span class="tp">' + x.ps.map(function (q) { return esc(q[1]); }).join('・') + '</span>' +
           '<span class="seg5">' + sp.map(function (on) { return '<i class="' + (on ? 'on' : '') + '"></i>'; }).join('') + '</span><span class="cnt"><span>' + d.n + '/' + d.all + ' 済</span><i aria-hidden="true">›</i></span></button>'; }).join('') + '</div></section>' +
-    '<section class="card"><div class="eyebrow">教材PDF</div><h2>印刷して使う単語帳</h2>' +
+    '<div class="sechd"><h2>毎日つかう道具</h2><span>すきま時間に</span></div>' +
+    '<button class="tile" type="button" id="vocabGo" style="margin-top:8px"><div><div class="eyebrow">単語帳</div><h2>共通テスト英単語・熟語</h2>' +
+      '<div class="vbar" aria-hidden="true"><i style="width:' + Math.min(100, vc / goal * 100) + '%"></i></div>' +
+      '<div class="vnums"><span><b>' + vc + '</b>語 覚えた</span><span><b>' + due + '</b>語 今日の復習</span></div>' +
+      '<span class="go">単語帳をひらく</span></div><img src="' + IMG.cheer + '" alt=""></button>' +
+    toolsCard() +
+    '<div class="sechd"><h2>PDF と LIVE特典</h2><span>印刷して使う</span></div>' +
+    '<section class="card" style="margin-top:8px"><div class="eyebrow">教材PDF</div><h2>印刷して使う単語帳</h2>' +
       ((st.materials || []).map(function (m) { return '<button class="row" type="button" data-pdf="' + esc(m.f) + '"><span class="ic">PDF</span><span><b>' + esc(m.t) + '</b><small>' + esc(m.d) + '</small></span><span class="chev">›</span></button>'; }).join('') || '<p class="sm muted">準備中です。</p>') + '</section>' +
     perksCard() +
     (me.staff ? '<section class="card"><div class="eyebrow">スタッフ</div><h2>申込者と入金確認</h2><p class="lead">報告が来た人の入金を確かめて、講座を開きます。</p><button class="btn block navy" type="button" id="staffGo" style="margin-top:12px">スタッフの画面をひらく</button></section>' : '') +
+    '<section class="card"><div class="thanks"><img src="' + IMG.calm + '" alt=""><p>どこに何があるか迷ったら、いつでも「使い方」を見てね。</p></div><button class="btn block ghost" type="button" id="howGo2" style="margin-top:12px">このポータルの使い方を見る</button></section>' +
     foot() + '</div>';
+  $('#howGo').onclick = guide; $('#howGo2').onclick = guide;
+  $$('[data-todo]').forEach(function (b) { b.onclick = function () { var v = b.dataset.todo; if (v === 'vocab') vocab(); else if (v.indexOf('tool:') === 0) openTool(v.slice(5)); else lesson(+v); }; });
   $$('[data-open]').forEach(function (b) { b.onclick = function () { lesson(+b.dataset.open); }; });
   $('#vocabGo').onclick = vocab;
   $$('[data-tool]').forEach(function (b) { b.onclick = function () { openTool(b.dataset.tool); }; });
   $$('[data-pdf]').forEach(function (b) { b.onclick = function () { openPdf(b.dataset.pdf, $('b', b).textContent); }; });
   var sg = $('#staffGo'); if (sg) sg.onclick = staff;
   bindGift();
+}
+/* 今日やること：上から順に3つ。1つ目がいちばん大事 */
+function todayCard(next, nextStep) {
+  var tl = (st.progress && st.progress.tools) || {}, sy = tl.senryaku, due = vocabDue(), vc = vocabCount(), solved = 0;
+  var p = lp(); for (var k in p) if (/p\d$/.test(k)) solved++;
+  var items = [];
+  if (next) items.push({ go: next.n, k: '第' + next.n + '問', t: nextStep, d: next.ps.map(function (q) { return esc(q[1]); }).join('・') });
+  else items.push({ go: 'tool:senryaku', k: '仕上げ', t: '過去問を通しで解いて、点数を入れる', d: '8問ぜんぶおわり！ 本番と同じ80分で解こう' });
+  items.push({ go: 'vocab', k: '単語帳', t: due ? '今日の復習 ' + due + '語' : vc ? '新しい語を覚える' : '最初の10語を覚える', d: '毎日5分。覚えた語 ' + vc + '/' + CONTENT.words + '語' });
+  if (solved && !(sy && sy.tests && sy.tests.length)) items.push({ go: 'tool:senryaku', k: '戦略', t: '解いた回の点数を入れる', d: '攻める大問と、毎日やることが出ます' });
+  else if (sy && sy.sum && sy.sum.top && sy.sum.top.length) items.push({ go: 'tool:iikae', k: '言い換え', t: '言い換えトレーニング 今日のぶん', d: '選択肢で迷わない練習。攻める順 ' + sy.sum.top.map(function (n) { return '第' + n + '問'; }).join('→') });
+  else items.push({ go: 'tool:iikae', k: '言い換え', t: '言い換えトレーニング 今日のぶん', d: '本文と選択肢の言い換えに気づく練習' });
+  return '<section class="card todaycard"><div class="say2" style="grid-template-columns:56px minmax(0,1fr)"><img src="' + IMG.wave + '" alt="" style="width:56px;height:56px"><div class="b">今日はこの3つ。上から順にやろう！</div></div>' +
+    '<ol class="todo" aria-label="今日やること">' + items.map(function (x, i) {
+      return '<li><button type="button" data-todo="' + x.go + '"><span class="n">' + (i + 1) + '</span><span><b><span class="k">' + x.k + '</span>' + x.t + '</b><small>' + x.d + '</small></span><span class="chev" aria-hidden="true">›</span></button></li>';
+    }).join('') + '</ol></section>';
+}
+/* このポータルの使い方（はじめて開いた時に1回。いつでも「使い方」から）*/
+var GUIDE = [
+  { img: 'wave', t: 'ようこそ！ここが講座のポータルです', d: '本番まで、毎日ここを開いて「今日やること」を上から順にやるだけ。何をやるかは、ポータルが決めてくれます。' },
+  { img: 'calm', t: '大問ごとに、この順で進めます', d: '第1問から1つずつ。動画を見たら「見た」、過去問を解いたら「解いた」にチェックすると、次にやることが進みます。', mini: ['動画講義', 'スライド', '3回分を解く', '解説で答え合わせ'] },
+  { img: 'wow', t: '点数を入れると、次がわかる', d: '過去問を解いたら「大問別 戦略ツール」に、大問ごとの点数を1画面ずつ入れます。どの大問を攻めるか、毎日なにをやるかが出ます。', mini: ['解く', '点数を入れる', '攻める大問'] },
+  { img: 'cheer', t: '毎日の土台は、単語と言い換え', d: '単語帳は毎日5分の復習。言い換えトレーニングは、選択肢で迷わないための練習です。印刷したい人は PDF もあります。この説明は、右上の「使い方」からいつでも見られます。' }
+];
+function guide() {
+  var i = 0, g = document.createElement('div'); g.className = 'guide'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true'); g.setAttribute('aria-label', 'このポータルの使い方');
+  document.body.appendChild(g); document.body.style.overflow = 'hidden';
+  function close() { ls(K.guide, 1); g.remove(); if (!$('.sheet')) document.body.style.overflow = ''; }
+  function draw() {
+    var x = GUIDE[i], last = i === GUIDE.length - 1;
+    g.innerHTML = '<div class="gd"><div class="gtop"><span class="k">このポータルの使い方　' + (i + 1) + ' / ' + GUIDE.length + '</span><button type="button" data-x>' + (last ? '閉じる' : 'とばす') + '</button></div>' +
+      '<div class="pic"><img src="' + IMG[x.img] + '" alt=""></div><h3>' + x.t + '</h3><p>' + x.d + '</p>' +
+      (x.mini ? '<div class="mini">' + x.mini.map(function (m) { return '<span>' + m + '</span>'; }).join('<i aria-hidden="true">→</i>') + '</div>' : '') +
+      '<div class="dots" aria-hidden="true">' + GUIDE.map(function (y, j) { return '<i class="' + (j === i ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<div class="gnav' + (i ? '' : ' one') + '">' + (i ? '<button class="btn ghost" type="button" data-p>もどる</button>' : '') + '<button class="btn" type="button" data-n>' + (last ? 'はじめる' : '次へ') + '</button></div></div>';
+    $('[data-x]', g).onclick = close;
+    $('[data-n]', g).onclick = function () { if (last) close(); else { i++; draw(); } };
+    var pv = $('[data-p]', g); if (pv) pv.onclick = function () { i--; draw(); };
+  }
+  draw();
 }
 function perksCard() { return giftCard(); }
 /* 特典（セミナーの参加者なら、申し込まなくても開ける）*/
@@ -1176,6 +1295,10 @@ function toolsCard() {
     return '<button class="row" type="button" data-tool="' + x.id + '"><span class="ic">' + esc(x.ic) + '</span><span><b>' + esc(x.title) + '</b><small>' + esc(x.line(tl[x.id])) + '</small></span><span class="chev">›</span></button>';
   }).join('') + '</section>';
 }
+/* 戦略ツールなど（iframe の中）から、講義・単語帳・ほかのツールを開く */
+st.openLesson = function (n) { lesson(n); };
+st.openVocab = function () { vocab(); };
+st.openTool = function (id) { openTool(id); };
 function openTool(id) { var x = TOOLS.filter(function (t) { return t.id === id; })[0]; if (x) sheet(x.title, '<iframe title="' + esc(x.title) + '" src="' + x.src + '"></iframe>', { frame: true, onClose: function () { full(); } }); }
 function vocab() { sheet('共通テスト英単語・熟語', '<iframe title="単語帳" src="/app/kyotsu/vocab.html"></iframe>', { frame: true, onClose: function () { full(); } }); }
 
@@ -1186,7 +1309,7 @@ function party() {
   for (var i = 0; i < 36; i++) conf += '<i class="conf" style="left:' + (Math.random() * 100) + '%;background:' + cols[i % 5] + ';animation-delay:' + (Math.random() * .8) + 's"></i>';
   d.innerHTML = '<div class="in2">' + conf + '<img src="' + IMG.cheer + '" alt=""><h3>講座が全部ひらきました</h3><p>入金を確かめました。今日から本番まで、いっしょに走ろう。まずは第1問の動画から。</p><button class="btn block big" type="button">はじめる</button></div>';
   document.body.appendChild(d);
-  $('button', d).onclick = function () { d.remove(); };
+  $('button', d).onclick = function () { d.remove(); if (!ls(K.guide)) guide(); };
 }
 
 /* ---------- スタッフ ---------- */

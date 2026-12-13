@@ -44,6 +44,7 @@ const LIST = [
     const q = await b.newPage({ viewport: { width: 390, height: 844 } });
     q.on('pageerror', e => errs.push(state + '：' + e.message));
     await q.clock.setFixedTime(new Date('2026-12-14T08:30:00+09:00'));
+    if (!opts.guide) await q.addInitScript(() => { try { localStorage.setItem('ky_guide', '1'); } catch (e) {} });   // 使い方の案内は 2. だけで見る
     const log = { logout: 0, ops: [], portal: 0 };
     await q.exposeFunction('__logout', () => { log.logout++; });
     await q.route('https://thinking-online.com/**', r => {
@@ -106,7 +107,7 @@ const LIST = [
       perkLock: true, trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }, { t: '英語講座の手書き感想集', url: 'https://example.com/a' }, { t: 'TVで紹介されました', url: 'https://example.com/b' }] });
     const [q, log] = await open('セミナー後', null, { wait: '.wz', cfg: C2 });
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['ご参加ありがとうございました', 'STEP 1 / 3', 'LIVE特典①', 'LIVE特典③', '合言葉', '次へ：講座のご案内を見る']) if (!tx.includes(w)) bad.push('セミナー後 STEP1：「' + w + '」が出ていない');
+    for (const w of ['LIVE、おつかれさま', 'STEP 1 / 3', 'LIVE特典①', 'LIVE特典③', '合言葉', '次へ：残り1ヶ月の攻略法を見る', '残り33日']) if (!tx.includes(w)) bad.push('セミナー後 STEP1：「' + w + '」が出ていない');
     if (tx.includes('申込フォーム')) bad.push('セミナー後 STEP1：申込フォームまで一度に出ている');
     await looks(q, 'セミナー後'); await shot(q, '0_セミナー後');
     if (await q.$('[data-perk]')) bad.push('セミナー後：合言葉の前に特典が開ける');
@@ -121,7 +122,7 @@ const LIST = [
     await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
     await q.click('[data-ws="1"] [data-go="2"]'); await q.waitForSelector('[data-ws="2"]:not([hidden])');
     const tx2 = await q.evaluate(() => document.body.innerText);
-    for (const w of ['STEP 2 / 3', '講座の進め方', '大問別 戦略ツール', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '次へ：申し込む']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
+    for (const w of ['STEP 2 / 3', '講座の進め方', '大問別 戦略ツール', '受講生との対談動画', '19,800', '29,800', 'あと6日', '12月21日', '次へ：攻略をはじめる', '残り1ヶ月の攻略法']) if (!tx2.includes(w)) bad.push('セミナー後 STEP2：「' + w + '」が出ていない');
     if (tx2.includes('LIVE特典①')) bad.push('セミナー後 STEP2：特典の画面が残っている');
     await looks(q, 'セミナー後 STEP2'); await shot(q, '0_セミナー後_講座');
     await q.click('#toForm'); await q.waitForSelector('#fm');
@@ -142,7 +143,7 @@ const LIST = [
       perks: [{ t: '共通テスト特化の英単語帳', d: '10セット・頻出順', f: 'perk1.pdf' }], trust: [{ t: '受講生との対談動画', url: 'https://www.youtube.com/x' }] });
     const [q, log] = await open('見本', 'https://thinking-online.com/app/kyotsu/#preview', { wait: '.wz', staffCfg: SC, me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生' }) });
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['ご参加ありがとうございました', 'お客さんの見え方', '合言葉']) if (!tx.includes(w)) bad.push('見本：「' + w + '」が出ていない');
+    for (const w of ['LIVE、おつかれさま', 'お客さんの見え方', '合言葉']) if (!tx.includes(w)) bad.push('見本：「' + w + '」が出ていない');
     await looks(q, '見本');
     await q.fill('#ppIn', 'さくら'); await q.click('#ppGo'); await q.waitForSelector('[data-perk="perk1.pdf"]');
     await q.click('.wz [data-go="3"]'); await q.waitForSelector('#fm');
@@ -193,9 +194,18 @@ const LIST = [
   }
   // 2. 本編（全部ひらいた人）・お祝い・講義・スタッフ
   {
-    const [q, log] = await open('本編', null, { me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生', appNo: null }), progress: { lessons: { '1v': 1, '1s': 1, '1p0': 1 }, vocab: { w: { w1: { b: 3 }, w2: { b: 4 } } } } });
+    const [q, log] = await open('本編', null, { me: Object.assign({}, ME0, { full: true, staff: true, via: 'staff', name: '見本 先生', appNo: null }), guide: true, progress: { lessons: { '1v': 1, '1s': 1, '1p0': 1 }, vocab: { w: { w1: { b: 3 }, w2: { b: 4 } } } } });
+    // はじめて開いた時：使い方の案内が出る（4枚）→ はじめる → 2回目からは出ない。右上の「使い方」でまた見られる
+    await q.waitForSelector('.guide', { timeout: 3000 }).catch(() => bad.push('本編：はじめて開いた時に使い方の案内が出ない'));
+    for (let i = 0; i < 4; i++) {
+      await looksIn(q, '使い方 ' + (i + 1) + '/4', '.guide', '.guide .gd'); if (i < 2) await shot(q, '7a_使い方' + (i + 1), false);
+      await q.click('.guide [data-n]'); await q.waitForTimeout(120);
+    }
+    if (await q.$('.guide')) bad.push('使い方：「はじめる」で閉じない');
+    if (!(await q.evaluate(() => localStorage.getItem('ky_guide')))) bad.push('使い方：見たことが残らない（毎回出てしまう）');
+    await q.click('#howGo'); await q.waitForSelector('.guide'); await q.click('.guide [data-x]');
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['第1問', '第8問', '単語帳をひらく', 'おわった大問', '覚えた語', '今日の復習', '本番', '絶対おさえる']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
+    for (const w of ['第1問', '第8問', '今日はこの3つ', 'を解く', '今日の復習', '大問ごとの講義', '毎日つかう道具', '単語帳をひらく', 'おわった大問', '覚えた語', '本番', '絶対おさえる', '使い方']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
     await looks(q, '本編'); await shot(q, '7_本編');
     await q.click('.lc[data-open="2"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(350);
     await looksIn(q, '講義（第2問）', '.sheet', '.sheet .body'); await shot(q, '8_講義', false);
@@ -399,29 +409,48 @@ const LIST = [
       if (!st2.stage || st2.stage.goal !== 63 || st2.gain.reduce((a, b) => a + b, 0) !== 16) bad.push('戦略：2段の目標がちがう ' + JSON.stringify(st2));
       // 画面から入れる：ハルさん（目標80）
       async function fill(x, name, times) {
-        await fr.click('#add'); await fr.waitForSelector('#grid');
+        await fr.click('#add'); await fr.waitForSelector('#nm');
         await fr.fill('#nm', name);
         if (await fr.$('#gl')) await fr.fill('#gl', String(x.goal));
+        await fr.click('#next');
         const t = testOf(x, name);
         for (let i = 0; i < 8; i++) {
           const s = t.s[i];
-          await fr.fill('.gw[data-i="' + i + '"] [data-k="p"]', String(s.p));
-          if (s.f !== s.p) await fr.fill('.gw[data-i="' + i + '"] [data-k="f"]', String(s.f));
-          if (s.b) await fr.fill('.gw[data-i="' + i + '"] [data-k="b"]', String(s.b));
+          await fr.waitForSelector('[data-dm="' + i + '"]');
+          await fr.fill('#p', String(s.p));
+          if (s.f !== s.p) await fr.fill('#f', String(s.f));
+          if (s.b) await fr.fill('#b', String(s.b));
+          if (times) await fr.fill('#tm', String(times[i]));
+          if (i === 7 && !times) { await lk('入力（第8問）'); await shot(q, '17_戦略_入力', false); }
+          if (await fr.isDisabled('#next')) bad.push('戦略・入力：第' + (i + 1) + '問を入れたのに次へ進めない ' + (await fr.textContent('#out')));
+          await fr.click('#next');
         }
-        if (times) { await fr.click('#tgT'); for (let i = 0; i < 8; i++) await fr.fill('[data-t="' + i + '"]', String(times[i])); }
+        await fr.waitForSelector('#ok');
       }
-      await fr.click('#add'); await fr.waitForSelector('#grid');
-      if (!(await fr.isDisabled('#ok'))) bad.push('戦略・入力：何も入れていないのに入れられる');
-      await fr.fill('.gw[data-i="0"] [data-k="p"]', '9');   // 配点6点の大問に9点
-      if (!(await fr.$('.gw[data-i="0"] .cell.bad'))) bad.push('戦略・入力：配点より大きい点が赤くならない');
+      await fr.click('#add'); await fr.waitForSelector('#nm');
+      await lk('入力（はじめ）'); await shot(q, '16a_戦略_入力はじめ', false);
+      await fr.click('#next'); await fr.waitForSelector('[data-dm="0"]');
+      if (!(await fr.isDisabled('#next'))) bad.push('戦略・入力：何も入れていないのに次へ進める');
+      await fr.fill('#p', '9');   // 配点6点の大問に9点
+      if (!(await fr.$('#box-p.bad'))) bad.push('戦略・入力：配点より大きい点が赤くならない');
+      if (!(await fr.isDisabled('#next'))) bad.push('戦略・入力：まちがった点で次へ進める');
       await lk('入力（まちがい）'); await shot(q, '16_戦略_入力まちがい', false);
-      await fr.evaluate(() => { window.confirm = () => true; }); await fr.click('#back');   // 入れかけの点数を残さずにもどる
+      await fr.evaluate(() => { window.confirm = () => true; }); await fr.click('#back');   // 入れかけの点数を残さずにやめる
       await fr.waitForSelector('#add');
       await fill(P3.ハル, '2026年度 本試験');
       if (await fr.isDisabled('#ok')) bad.push('戦略・入力：全部入れたのに入れられない ' + (await fr.textContent('#why')));
-      await lk('入力（ハルさん）'); await shot(q, '17_戦略_入力', false);
-      await fr.click('#ok'); await fr.waitForSelector('#rows');
+      await lk('確かめる（ハルさん）'); await shot(q, '17b_戦略_確かめる', false);
+      await fr.click('#ok'); await fr.waitForSelector('#done');
+      const td = await fr.evaluate(() => document.body.innerText);
+      for (const w of ['入れました', '第8問', '次にやることは', '講義を見直して', 'くわしい戦略を見る']) if (!td.includes(w)) bad.push('戦略・入れたあと：「' + w + '」が出ていない');
+      await lk('入れたあと（ハルさん）'); await shot(q, '17c_戦略_次にやること', false);
+      await fr.click('[data-nx="0"]');
+      const two = await q.waitForFunction(() => document.querySelectorAll('.sheet').length >= 2, null, { timeout: 3000 }).then(() => true, () => false);
+      if (!two) bad.push('戦略・入れたあと：「第8問をひらく」で講義の画面が開かない');
+      else { await q.waitForTimeout(400); await q.evaluate(() => { const a = document.querySelectorAll('.sheet'); a[a.length - 1].querySelector('[data-close]').click(); }); await q.waitForTimeout(450); }
+      await fr.click('#detail');
+
+      await fr.waitForSelector('#rows');
       const tx = await fr.evaluate(() => document.body.innerText);
       for (const w of ['攻める大問', '第8問', '+13', '+9', '取り返す点', '攻めポイント 14.6', '主な型', '時間がなかった', '0.70', '間に合わせる力から', '守る', '本番の時間割', '打ち切り', '6：2：2', '80分の通し', '目標まで', '22']) if (!tx.includes(w)) bad.push('戦略・結果：「' + w + '」が出ていない');
       if (await fr.$('#stage')) bad.push('戦略・結果：ハルさんで2段の目標が出ている');
@@ -429,8 +458,7 @@ const LIST = [
       // 2回目（時間つき）：ぶれ と 時間の直し
       const H2 = { goal: 80, mk: { 3: { B: 3 }, 4: { B: 3 }, 5: { A: 3, B: 3 }, 6: { B: 6, A: 3 }, 7: { C: 6, B: 4 }, 8: { C: 9, B: 4 } } };
       await fill(H2, '2025年度 本試験', [3, 6, 6, 7, 17, 19, 14, 8]);
-      await lk('入力（時間つき）');
-      await fr.click('#ok'); await fr.waitForSelector('#rows');
+      await fr.click('#ok'); await fr.waitForSelector('#done'); await fr.click('#detail'); await fr.waitForSelector('#rows');
       const tx2 = await fr.evaluate(() => document.body.innerText);
       for (const w of ['直近2回の平均', 'ぶれ', '長くかかっています']) if (!tx2.includes(w)) bad.push('戦略・2回目：「' + w + '」が出ていない');
       // 目標を上げて2段の目標を出す

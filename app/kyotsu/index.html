@@ -444,12 +444,20 @@ function tokenFromLiff() {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
     var d = null; try { d = liff.getDecodedIDToken(); } catch (e) {}
     if (!d || d.exp * 1000 < Date.now() + 60e3) {
-      // 期限切れ：ログインし直してもらう（1回だけ。logout は呼ばない＝塾生ポータルのログインに触らない）
-      var n = +(ss(K.relog) || 0); ss(K.relog, n + 1);
-      if (n < 1) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
-    } else ss(K.relog, null);
+      // 期限切れ：ログインし直してもらう（3分に1回まで＝行ったり来たりしない。logout は呼ばない＝塾生ポータルのログインに触らない）
+      if (relogin()) return new Promise(function () {});
+    }
     return liff.getIDToken();
   });
+}
+/* LINE のログインをやり直す（3分以内に一度やっていたら、やらずに false） */
+function relogin() {
+  if (IN_PORTAL || typeof liff === 'undefined' || (liff.isInClient && liff.isInClient())) return false;
+  var last = +(ls(K.relog) || 0);
+  if (Date.now() - last < 180e3) return false;
+  ls(K.relog, Date.now());
+  liff.login({ redirectUri: location.href });
+  return true;
 }
 function login() {
   var saved = ls(K.s) || ss(K.s);
@@ -471,7 +479,11 @@ function login() {
   function byLine() {
     return (IN_PORTAL ? tokenFromPortal() : tokenFromLiff()).then(function (idToken) {
       return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'login', idToken: idToken }) }).then(function (r) { return r.json(); });
-    }).then(loginWith);
+    }).then(function (r) {
+      // LINE がしるしを断った（古いなど）：ログインをやり直す
+      if (r && (r.error === 'line_rejected' || r.error === 'no_token') && relogin()) return new Promise(function () {});
+      return loginWith(r);
+    });
   }
   if (!IN_PORTAL) return byLine();
   return sessionFromPortal().then(function (pt) {

@@ -119,6 +119,7 @@ export default async (req) => {
     }
     return json({ error: 'unknown_op' }, 400);
   } catch (e) {
+    if (e instanceof AuthError && b && (b.op === 'login' || b.op === 'login_portal')) console.warn('kyotsu login', e.message);
     if (e instanceof AuthError) return json({ error: e.code }, e.code === 'expired' || e.code === 'bad_session' || e.code === 'no_session' ? 401 : 400);
     console.error('kyotsu', b && b.op, e.message);
     return json({ error: 'server' }, 500);

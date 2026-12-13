@@ -1154,7 +1154,7 @@ function bindGift() {
     });
   };
 }
-/* 値段（12/20 までは早い値段、12/21 からは直前の値段）*/
+/* 値段（設定の early の日までは早い値段、次の日からは priceLate）*/
 function offerBox(c) {
   var early = c.early && c.priceLate && !c.late, left = early ? daysTo(c.early) : 0;
   if (!early) return '<div class="offer"><div class="now"><span class="k">受講料（税込・1回だけ）</span><span class="v"><b>' + yen(c.price) + '</b><span>円</span></span></div></div>';

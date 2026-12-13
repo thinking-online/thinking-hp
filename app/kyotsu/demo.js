@@ -38,8 +38,8 @@
     tst('2026年度 本試験', '2026-12-12', [6, 12, 9, 9, 13, 6, 3, 0], [6, 12, 9, 9, 13, 9, 12, 13], [0, 0, 0, 3, 3, 3, 4, 4])
   ], sum: { top: [8, 7], gap: 22, cur: 58 } };
   window.KY_DEMO = function (mode, today) {
-    var early = '2026-12-20', late = today > early;
-    var cfg = { title: '【超直前】共通テスト英語 可視化講座', price: late ? 29800 : 19800, early: early, priceLate: 29800, late: late, dueDays: 3, confirmHours: 24, cardUrl: '',
+    var early = '2026-12-15', late = today > early;
+    var cfg = { title: '【超直前】共通テスト英語 可視化講座', price: late ? 24800 : 19800, early: early, priceLate: 24800, late: late, dueDays: 3, confirmHours: 24, cardUrl: '',
       bank: { bank: '見本銀行', bankCode: '0000', branch: '見本支店', branchCode: '000', type: '普通', number: '0000000', holder: 'ミホン' },
       perkLock: true,
       perks: [{ t: '共通テスト特化の英単語帳', d: '10セット・頻出順。本試験・追試験に出た語を、出た回数の多い順に', f: 'perk1.pdf' }, { t: '可視化リーディング「言い換え」の型', d: '思考・トレーニングBook', f: 'perk2.pdf' }, { t: '可視化シート', d: '大問別の得点分析', f: 'perk3.pdf' }],

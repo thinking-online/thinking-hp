@@ -1178,13 +1178,15 @@ function staff() {
     }; });
   }
   function cfgView(v) {
-    var c = {};
+    var c = {}, wired = null;
     v.innerHTML = '<div class="spin"></div>';
-    api('cfg').then(function (r) { c = r.cfg; st.cfgFull = c; form(); }).catch(function () { v.innerHTML = '<p class="card">読み込めませんでした</p>'; });
+    api('cfg').then(function (r) { c = r.cfg; st.cfgFull = c; wired = r.wired || null; form(); }).catch(function () { v.innerHTML = '<p class="card">読み込めませんでした</p>'; });
     function form() {
       var b = c.bank || {};
       function inp(id, lab, val, ph) { return '<div class="f"><label for="' + id + '">' + lab + '</label><input class="in" id="' + id + '" value="' + esc(val == null ? '' : val) + '" placeholder="' + esc(ph || '') + '"></div>'; }
-      v.innerHTML = '<section class="card"><h2>講座の設定</h2><p class="lead">ここは公開リポジトリに残らず、データベースだけに入ります。</p>' +
+      function wl(on, t) { return '<div class="r"><span class="k">' + t + '</span><span class="v" style="color:' + (on ? 'var(--good)' : 'var(--crit)') + '">' + (on ? 'つながっています' : 'まだです') + '</span><span></span></div>'; }
+      v.innerHTML = (wired ? '<section class="card"><h2>つながり</h2><div class="kv">' + wl(wired.slack, 'Slack の売上通知') + wl(wired.stripe, 'カード払いの自動確認') + '</div></section>' : '') +
+        '<section class="card"><h2>講座の設定</h2><p class="lead">ここは公開リポジトリに残らず、データベースだけに入ります。</p>' +
         inp('c-title', '講座の名前', c.title) + inp('c-price', '金額（税込・円）', c.price) + inp('c-due', '入金の期限（申込から何日）', c.dueDays) + inp('c-hours', '入金確認の目安（時間）', c.confirmHours) +
         inp('c-card', 'カードの支払いリンク（Stripe・上の金額）', c.cardUrl, 'https://buy.stripe.com/...') +
         '<h2 style="margin-top:20px">値段の切りかえ</h2><p class="sm muted" style="margin:0">この日までは上の金額。次の日から下の金額とリンクに変わります（空なら切りかえなし）。</p>' +

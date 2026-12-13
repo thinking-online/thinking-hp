@@ -68,7 +68,7 @@ const LIST = [
       if (body.op === 'asset') return me.full && body.name === 'iikae' ? r.fulfill({ json: IIKAE }) : r.fulfill({ status: 403, json: { error: 'not_allowed' } });
       if (body.op === 'list' || body.op === 'paid') return r.fulfill({ json: { list: LIST } });
       if (body.op === 'codes') return r.fulfill({ json: { codes: [{ code: 'ABCD2345', memo: '振込名義がちがう人', usedAt: null, off: false }, { code: 'WXYZ6789', memo: '', usedAt: '2026-12-13T00:00:00Z', usedBy: '見本 花子', off: false }] } });
-      if (body.op === 'cfg') return r.fulfill({ json: { cfg: CFG } });
+      if (body.op === 'cfg') return r.fulfill({ json: { cfg: CFG, wired: { slack: true, stripe: false } } });
       if (body.op === 'save') return r.fulfill({ json: { ok: true, at: new Date().toISOString() } });
       return r.fulfill({ json: {} });
     });

@@ -113,7 +113,7 @@ export default async (req) => {
       case 'codes': return json(await codes());
       case 'codes_new': return json(await codesNew(m, b));
       case 'code_off': return json(await codeOff(b));
-      case 'cfg': return json({ cfg: await cfg(), perkFiles: PERKS });
+      case 'cfg': return json({ cfg: await cfg(), perkFiles: PERKS, wired: { slack: /^https:\/\/hooks\.slack\.com\/services\//.test(env('SLACK_SALES_WEBHOOK_URL')), stripe: !!env('STRIPE_WEBHOOK_SECRET') } });   // 鍵そのものは返さない。入っているかだけ
       case 'cfg_set': return json(await cfgSet(b));
       case 'pdf_put': return json(await pdfPut(b));
     }
@@ -358,9 +358,9 @@ async function markPaid(staff, { id, on }) {
   if (!t || !t.app_no) throw new AuthError('not_found');
   const patch = on === false
     ? { status: t.reported_at ? 'reported' : 'applied', paid_at: null, paid_by: null }
-    : { status: 'paid', paid_at: nowIso(), paid_by: staff.person_id };
+    : { status: 'paid', paid_at: nowIso(), paid_by: staff.person_id, report: { ...(t.report || {}), yen: (t.report && t.report.yen) || priceNow(await cfg(), (t.report && t.report.day) || (t.applied_at ? new Date(Date.parse(t.applied_at) + 9 * 3600e3).toISOString().slice(0, 10) : today())).price } };   // 売上の金額を残す（累計に使う）。値段は振込日（なければ申込日）のもの
   const r = await db('kyotsu_members?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(patch) });
-  if (on !== false && t.status !== 'paid') await kyotsuOpened(r[0], { yen: priceNow(await cfg()).price });
+  if (on !== false && t.status !== 'paid') await kyotsuOpened(r[0], { yen: patch.report.yen });
   return list();
 }
 async function cancel({ id, on }) {

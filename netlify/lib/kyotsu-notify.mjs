@@ -66,11 +66,21 @@ export async function kyotsuOpened(m, info = {}) {
     return;
   }
   const line = await kyotsuLine(m, `${m.name || ''} さん\n\nお支払いを確認しました。ありがとうございます。\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\n${URL_KYOTSU}\n\n本番まで、いっしょに走りきりましょう。`, 'opened');
-  // 売上の通知は「売上が確定した時」だけ（カードの決済完了・スタッフの振込確認）。何件目かも添える
-  let nth = 0;
-  try { nth = (await db('kyotsu_members?select=id&status=eq.paid&via=in.(apply,code)')).length; } catch { /* 数えられなくても送る */ }
-  await slackSales(`:moneybag: *共通テスト講座｜売れました！　${yen(info.yen)}円*\n`
-    + `${slackEsc(m.name)} さん（${slackEsc(m.grade)}）・申込番号 ${slackEsc(m.app_no)}・${info.card ? 'クレジットカード' : '銀行振込'}` + (nth ? `・${nth}件目` : '') + '\n'
+  // 売上の通知は「売上が確定した時」だけ（カードの決済完了・スタッフの振込確認）。累計と今日の分も添える
+  let sum = null;
+  try {
+    const rows = await db('kyotsu_members?select=report,paid_at&status=eq.paid&via=in.(apply,code)');
+    const day = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10), today = day(new Date().toISOString());
+    sum = { n: 0, yen: 0, tn: 0, tyen: 0 };
+    for (const r of rows) {
+      const y = Number(r.report && r.report.yen) || 0;
+      sum.n++; sum.yen += y;
+      if (r.paid_at && day(r.paid_at) === today) { sum.tn++; sum.tyen += y; }
+    }
+  } catch { /* 数えられなくても送る */ }
+  await slackSales(`:moneybag: *共通テスト講座｜売れました！　+${yen(info.yen)}円*\n`
+    + `${slackEsc(m.name)} さん（${slackEsc(m.grade)}）・申込番号 ${slackEsc(m.app_no)}・${info.card ? 'クレジットカード' : '銀行振込'}\n`
+    + (sum ? `:chart_with_upwards_trend: 累計 *${sum.n}件　${yen(sum.yen)}円*　（今日 ${sum.tn}件　${yen(sum.tyen)}円）\n` : '')
     + (info.card ? '講座は自動で開きました。\n' : '講座を開きました。\n')
     + (line.sent === 'off' ? 'Lステップから「講座が開きました」のLINEを送ってください（LINE名：' + slackEsc(m.line_name) + '）'
       : line.ok ? '本人の LINE に「講座が開きました」を送りました' + (line.sent === 'test' ? '（試し：スタッフにだけ）' : '')

@@ -55,6 +55,15 @@
     .who dd{margin:0 0 10px;font-weight:800;font-size:26px;line-height:1.35;white-space:nowrap}
     .who dd small{font-size:14px;font-weight:700;margin-left:2px}
     .who .lack{display:flex;align-items:center;justify-content:center;min-height:52px;margin:4px 0 0;padding:8px 6px;border-radius:10px;background:var(--ink);font-size:13px;font-weight:700;line-height:1.5;color:#fff}
+    .toc{margin:0 0 1.8em;padding:16px 16px 12px;border:2px solid #222;border-radius:14px;background:#fffaf0}
+    .toc .tl{margin:0 0 6px;font-weight:800;font-size:15px}
+    .toc ol{margin:0;padding-left:1.4em}
+    .toc li{margin:.15em 0;font-size:15px;line-height:1.6}
+    .toc .last{margin:8px 0 0;font-size:13px;font-weight:700;color:#C8372D}
+    .invite{margin:0 0 1.6em;padding:16px 12px;border:2.5px solid #C8372D;border-radius:16px;background:#fff6f4}
+    .invite p{margin:0 0 .9em}.invite p:last-child{margin:0}
+    .kw{display:flex;align-items:center;justify-content:center;margin:12px auto 4px;padding:12px 10px;border:2.5px solid #222;border-radius:12px;background:#fdf3cf;font-weight:800;font-size:18px;text-align:center;white-space:nowrap}
+    .kw b{color:#C8372D;font-size:24px;margin:0 2px}
     .note{margin:-.8em 0 1.6em;font-size:12px;line-height:1.7;color:var(--ink3)}
     .rx{margin:0 0 1.6em;padding:18px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center;font-weight:800;line-height:1.75}
     .rx .cap{display:block;font-size:12px;font-weight:700;color:var(--ink3);margin-bottom:4px}
@@ -89,12 +98,16 @@
     <p>先生に、親に、友だちに。<br />一度は聞いたことがあると思います。</p>
     <p>でも、その言葉を<br /><strong>数字で確かめた人は、<br />ほとんどいません。</strong></p>
     <p>今日は、大学と文部科学省が<br />自分で公表している数字だけで、<br />それを確かめます。</p>
+    <div class="toc"><p class="tl">この記事でわかること</p><ol><li>同い年の何人に1人が入れるか</li><li>一般入試の席は、もっと少ない</li><li>明治に出願した5万4千人</li><li>同じ明治でも、学部で別の試験</li><li>なぜ、誰も教えてくれないのか</li><li>今日やる3つ（15分）</li><li>私大の戦いは、もう始まっている</li></ol><p class="last">最後に、12月16日（水）の<span class="k">少人数の会のお知らせがあります。</span></p></div>
     <h2><span class="k">① 同じ学年の、</span><span class="k">何人に1人か</span></h2>
     <p>まず、2026年度の18歳人口。<br />文部科学省の数字で、<br /><strong>1,103,154人</strong>です。</p>
     <p>次に、早慶上智とMARCHの8大学に、<br />2026年度に入学した人の数。<br />各大学の公表データを足すと、<br /><strong>48,278人</strong>でした。</p>
     <p>割ると、<strong>4.4%</strong>。</p>
     <figure><img src="img/02.jpg?v=1" alt="同じ学年を40人にすると、早慶上智・MARCHの8大学に入学するのは約1.8人で、2人に届かない。8大学の入学者48,278人を18歳人口1,103,154人で割ると4.4%（2026年度）。同い年の約23人に1人。" width="1200" height="675" loading="lazy" /></figure>
     <p>同い年を40人に並べたら、<br />8大学に入学するのは、約1.8人。<br /><strong>2人に届きません。</strong></p>
+    <p>大学ごとに見ると、こうです。</p>
+    <figure><img src="img/11.jpg?v=1" alt="8大学それぞれの2026年度の入学者と、同い年の何人に1人か：早稲田8,688人（約127人に1人）、慶應6,609人（約167人に1人）、上智2,867人（約385人に1人）、明治7,687人（約144人に1人）、青山学院4,611人（約239人に1人）、立教5,058人（約218人に1人）、中央6,622人（約167人に1人）、法政6,136人（約180人に1人）。8大学の合計48,278人で約23人に1人。同い年は1,103,154人。" width="1200" height="675" loading="lazy" /></figure>
+    <p>いちばん入学者の多い早稲田でも、<br />同い年の約127人に1人。<br />明治は、約144人に1人です。</p>
     <h2><span class="k">② ただし、これは</span><span class="k">「あなたのクラス」</span><span class="k">の話ではない</span></h2>
     <p>ここで、大事な前提があります。</p>
     <p>さっきの40人は、<br />日本中の同い年を、そのまま並べた40人です。<br />大学に行かない人も、入っています。</p>
@@ -127,6 +140,10 @@
     <p>もう1つ。<br />「明治」とひとまとめにするのも、危ない。</p>
     <figure><img src="img/06.jpg?v=1" alt="明治大学2026年度の学部別入試：法学部法律学科 競争率5.4倍・合格最低点66.0%、商学部（学部別方式）6.4倍・70.0%、政治経済学部経済学科 4.0倍・69.4%、農学部食料環境政策学科 7.4倍・73.6%。" width="1200" height="675" loading="lazy" /></figure>
     <p>この4つの学科を並べるだけでも、<br />競争率は4.0倍から7.4倍。<br />合格最低点は、満点の66.0%から73.6%。</p>
+    <p>しかも、これは<br />「学部ごとに問題が違うから」<br />だけではありません。</p>
+    <p>明治には、<strong>全学部統一入試</strong>という、<br />同じ日に、同じ問題を解く試験があります。<br />それでも、学部によって<br />合格ラインが違います。</p>
+    <figure><img src="img/12.jpg?v=1" alt="明治の全学部統一入試（文系・3科目方式、2026年度）の合格最低点（満点の何%か）：国際日本80.8%、経営80.0%、情報コミュニケーション79.1%、政治経済学部政治学科77.4%、商77.3%、法学部法律学科76.0%、文学部ドイツ文学専攻73.0%。一番上と一番下で7.8ポイントの差。" width="1200" height="675" loading="lazy" /></figure>
+    <p>同じ問題を解いても、<br />国際日本は満点の80.8%、<br />文学部ドイツ文学専攻は73.0%。<br /><strong>7.8ポイントの差</strong>があります。</p>
     <p>学部によって、<br />求められる点数も、出題も、まったく違います。<br />（ここは明日、もっと深く見ます）</p>
     <p>「明治ならいける」ではなく、<br /><strong>「明治の、どの学部なら、自分の点でいけるか」。</strong><br />本当に考えるべきなのは、ここです。</p>
     <h2><span class="k">⑥ なぜ、</span><span class="k">誰も教えてくれないのか</span></h2>
@@ -151,18 +168,34 @@
     <p>模試と過去問は、問題がちがうので、<br />これはあくまで<strong>最初の目安</strong>です。<br />それでも、<br />「なんとなくいける」よりは、<br />ずっと正確に、<br />危ないところが見えます。</p>
     <p>並べてみて、<br />「思ったより届いていない」学部が<br />1つでもあったら。</p>
     <p>それが、<br />今の併願の組み方の、<br />危ないところです。</p>
-    <h2><span class="k">12月16日（水）、</span><span class="k">私立大学完全攻略</span></h2>
-    <p>12月16日（水）に、<br />私立大学を受ける人のための会をやります。</p>
-    <p>THINKINGでは、生徒一人ひとりの過去問の点数を、<br />受ける学部の合格最低点と並べて、<br /><strong>数字で管理しながら</strong>指導しています。</p>
-    <p>この会では、そのやり方を、そのまま見せます。</p>
-    <ul>
-      <li>プロが見ている<strong>4つの数字</strong>（合格最低点の%・英語の重さ・問題の形・自分との差）</li>
-      <li>1人の受験生の併願を、<strong>目の前で数字で診断して、組み直す</strong></li>
-      <li><strong>あなたの併願を、その場で診断する</strong>（併願診断シートを使います）</li>
-    </ul>
-    <p>詳しいことは、明日LINEでお知らせします。</p>
+    <h2><span class="k">⑧ 私大の戦いは、</span><span class="k">もう始まっている</span></h2>
+    <p>「共通テストまで、あと1ヶ月」。<br />最近、よく聞くと思います。</p>
+    <p>私大が本命の人は、<br />「自分にはまだ関係ない」と<br />思っているかもしれません。</p>
+    <p class="punch">でも、私大の戦いは、<br />もう始まっています。</p>
+    <figure><img src="img/13.jpg?v=1" alt="私大の戦いは、もう始まっている。今日12月14日から明治の全学部統一入試（2月5日）まであと53日。共通テスト（1月16・17日）が終わってから明治までは19日。慶應の文系6学部の一般選抜は2月13日〜18日。共テが終わってからでは間に合わない。" width="1200" height="675" loading="lazy" /></figure>
+    <p>明治の全学部統一入試は、<strong>2月5日</strong>。<br />今日から、あと53日です。</p>
+    <p>共通テストを受ける人は、<br />共テが終わってから明治まで、<br /><strong>たった19日</strong>しかありません。</p>
+    <p>その19日で、<br />受ける学部の過去問を全部解いて、<br />合格最低点と比べて、<br />併願を組み直す。<br />それは、無理です。</p>
+    <p>だから、<br />どの学部を、どの順で受けるか。<br />どの学部の過去問に、<br />何年分かけるか。<br /><strong>これを決めるのは、今です。</strong></p>
+    <h2><span class="k">12月16日（水）、</span><span class="k">私大攻略のプロに</span><span class="k">直接聞ける会</span></h2>
+    <p>ここまで読んでくれた人に、<br />お知らせがあります。</p>
+    <div class="invite">
+      <p>12月16日（水）に、<br /><strong>私大の併願を、</strong><br /><strong>数字で組んできたプロ</strong>が、<br />直接話す会をやります。</p>
+      <p>THINKINGでは、<br />生徒一人ひとりの<br />過去問の点数を、<br />受ける学部の合格最低点と並べて、<br />数字で管理しながら<br />指導しています。</p>
+      <p>この会では、</p>
+      <ul>
+        <li>私大の併願を、<br /><strong>どう組むのがいいのか</strong></li>
+        <li>残りの53日で、<br /><strong>何を、どの順でやるか</strong></li>
+        <li>あなたの併願を、<br /><strong>その場で診断する</strong><br />（併願診断シートを使います）</li>
+      </ul>
+      <p>まで、やります。</p>
+      <p>一人ひとりの併願を見るので、<br /><strong>少人数</strong>でやります。<br />希望する人だけ、<br />参加してください。</p>
+      <p>参加したい人は、<br />このLINEに、<br />こう送ってください。</p>
+      <p class="kw">「<b>私大</b>」と送る</p>
+      <p>時間と参加の方法は、<br />送ってくれた人に、<br />LINEでお知らせします。</p>
+    </div>
     <p>明日の記事は、<br /><strong>「同じ明治でも、別の試験」</strong>。<br />合格最低点・英語の配点・<br />問題の形まで、<br />学部ごとに並べて見せます。</p>
-    <p class="note">数字の出典：18歳人口は文部科学省「文部科学統計要覧」（2023年3月の中学校等の卒業者数）。各大学の入学者数・入試の内訳・入試結果は、各大学が公表している2026年度の資料。早稲田は4月入学、慶應・立教は9月入学を含む。上智は前年度の秋入学を含む。入学者には浪人生も含む。法政の入試の内訳は、入学手続者の数（6,137人）で割った。明治の出願者数は、学部をまたいでも1人と数えた実人数（延べでは115,012人）。明治の競争率は受験者数÷合格者数、合格最低点は満点に対する割合（学部別入学試験結果）。</p>
+    <p class="note">数字の出典：18歳人口は文部科学省「文部科学統計要覧」（2023年3月の中学校等の卒業者数）。各大学の入学者数・入試の内訳・入試結果は、各大学が公表している2026年度の資料。早稲田は4月入学、慶應・立教は9月入学を含む。上智は前年度の秋入学を含む。入学者には浪人生も含む。法政の入試の内訳は、入学手続者の数（6,137人）で割った。明治の出願者数は、学部をまたいでも1人と数えた実人数（延べでは115,012人）。明治の競争率は受験者数÷合格者数、合格最低点は満点に対する割合（学部別入学試験結果・全学部統一入学試験結果）。2027年度の試験日は、各大学が公表している2027年度の入試日程（共通テストは大学入試センター）。</p>
   </main>
 
   <footer><span class="k">© THINKING</span> <span class="k">このページは、</span><span class="k">LINE読者の方だけに</span><span class="k">お送りしています。</span></footer>

@@ -1240,7 +1240,14 @@ function full() {
 function lsJson(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function fresher(a, b) { if (!a || typeof a !== 'object') return b || null; if (!b || typeof b !== 'object') return a; return (b.u || 0) > (a.u || 0) ? b : a; }
 /* 単語帳・言い換えは、閉じた直後だとサーバーに届く前のことがある。同じ端末に残った記録の方が新しければそちらを見る */
-function curVocab() { return fresher(st.progress && st.progress.vocab, lsJson('ky_vocab_v1')); }
+function curVocab() { return migV(fresher(st.progress && st.progress.vocab, lsJson('ky_vocab_v1'))); }
+/* 前の数え方（3回正解するまで数えない）の記録は、見る時も今の数え方に直す（単語帳を開くと本当に直して保存される。vocab.html の load と同じ決まり） */
+function migV(v) {
+  if (!v || !v.w || v.m2) return v;
+  var o = Object.assign({}, v, { w: {} });
+  for (var k in v.w) { var r = v.w[k]; if (r && r.b && r.b < 3) { var td = r.t ? ymd(new Date(r.t + 9 * 3600e3)) : ''; if (r.b === 2 || (r.b === 1 && td && r.d > td)) r = Object.assign({}, r, { b: 3, d: addD(td || todayStr(), 7) }); } o.w[k] = r; }
+  return o;
+}
 function curTool(n) { return fresher(((st.progress && st.progress.tools) || {})[n], lsJson({ iikae: 'ky_iikae_v1', senryaku: 'ky_senryaku_v1' }[n])); }
 var STEPN = { v: '動画', s: 'スライド' };
 function allSteps(L) { var o = []; L.forEach(function (x) { o.push(x.n + 'v', x.n + 's'); x.ps.forEach(function (q, i) { o.push(x.n + 'p' + i); }); }); return o; }

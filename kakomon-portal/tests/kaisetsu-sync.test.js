@@ -19,6 +19,12 @@ assert.strictEqual(kaisetsuPart_("x.pdf"), "");
 assert.strictEqual(kaisetsuPartKey_("2025年度 英語 徹底解説 前半（p.1–81）"), "前半");
 assert.strictEqual(kaisetsuPartKey_("x_その2（p10-20）.pdf"), "その2");
 assert.strictEqual(kaisetsuPartKey_("2025年度 英語 徹底解説"), "");
+// 3つ以上に分けた本の名前「…_1_p1-29.pdf」も「その1」として読む（年度の「_2024_」は分冊の印にしない）
+assert.strictEqual(kaisetsuPart_("早稲田大学_文化構想学部_2024_英語_徹底解説_1_p1-29.pdf"), "その1（p.1–29）");
+assert.strictEqual(kaisetsuPart_("早稲田大学_文化構想学部_2024_英語_徹底解説_3_p73-105.pdf"), "その3（p.73–105）");
+assert.strictEqual(kaisetsuPartKey_("早稲田大学_文化構想学部_2024_英語_徹底解説_2_p30-72.pdf"), "その2");
+assert.strictEqual(kaisetsuPartKey_("早稲田大学_文化構想学部_2024_英語_徹底解説.pdf"), "");
+assert.strictEqual(kaisetsuPartKey_("2024年度 英語 徹底解説 その2（p.30–72）"), "その2");
 
 // --- 自動の形のタイトル ---
 assert.deepStrictEqual(plain(kaisetsuTitleInfo_("2025年度 英語 徹底解説")), { y: 2025, k: "英語", key: "" });
@@ -114,6 +120,11 @@ assert.strictEqual(p.update.length + p.unpublish.length + p.mark.length, 0);
 assert.strictEqual(kaisetsuSyncPlan_({ ...base, srcs: [], items: [], inDest: {} }).skip, "nopdf");
 assert.strictEqual(kaisetsuSyncPlan_({ ...base, srcs: [src("S1", "a.pdf"), src("S2", "b_後半.pdf")], items: [], inDest: {} }).skip, "mixed");
 assert.strictEqual(kaisetsuSyncPlan_({ ...base, srcs: [src("S1", "a_前半（p1-5）.pdf"), src("S2", "b_前半（p1-6）.pdf")], items: [], inDest: {} }).skip, "dupe");
+
+// 8b) 「_1_p…」の形の3冊を、その1〜その3として順に足す
+p = kaisetsuSyncPlan_({ ...base, srcs: [src("S3", "w_徹底解説_3_p73-105.pdf", "c"), src("S1", "w_徹底解説_1_p1-29.pdf", "a"), src("S2", "w_徹底解説_2_p30-72.pdf", "b")], items: [], inDest: {} });
+assert.strictEqual(p.skip, "");
+assert.deepStrictEqual(plain(p.add.map((a) => [a.src.id, a.title])), [["S1", "2025年度 英語 徹底解説 その1（p.1–29）"], ["S2", "2025年度 英語 徹底解説 その2（p.30–72）"], ["S3", "2025年度 英語 徹底解説 その3（p.73–105）"]]);
 
 // 9) 新しく載せる時（その年度の行がまだない）
 p = kaisetsuSyncPlan_({ ...base, srcs: [src("S1", "a.pdf", "n")], items: [], inDest: {} });

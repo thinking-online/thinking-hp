@@ -611,15 +611,21 @@ function kaisetsuRowsForPortal_(values) {
 /** 完成PDFのファイル名から分冊の印を作る（例「…_前半（p1-81）.pdf」→「前半（p.1–81）」）。分冊でなければ空 */
 function kaisetsuPart_(name) {
   var m = String(name).match(/(前半|後半|その\d+|第\d+部)(?:[（(]p\.?\s*(\d+)\s*[-–〜~]\s*(\d+)[）)])?/);
-  if (!m) return '';
-  return m[1] + (m[2] ? '（p.' + m[2] + '–' + m[3] + '）' : '');
+  if (m) return m[1] + (m[2] ? '（p.' + m[2] + '–' + m[3] + '）' : '');
+  var n = String(name).match(KAISETSU_NUM_PART);   // 「…_1_p1-29.pdf」の形（3つ以上に分けた本）→「その1（p.1–29）」
+  return n ? 'その' + Number(n[1]) + '（p.' + n[2] + '–' + n[3] + '）' : '';
 }
 
 /** 分冊の印だけ（ページの範囲なし）。ファイル名にもタイトルにも使える。分冊でなければ空 */
 function kaisetsuPartKey_(s) {
   var m = String(s).match(/(前半|後半|その\d+|第\d+部)/);
-  return m ? m[1] : '';
+  if (m) return m[1];
+  var n = String(s).match(KAISETSU_NUM_PART);
+  return n ? 'その' + Number(n[1]) : '';
 }
+
+/** 分冊の印の別の形：ファイル名の終わりが「_<番号>_p<最初>-<最後>.pdf」（例 …_徹底解説_2_p30-72.pdf）。「その<番号>」として扱う */
+var KAISETSU_NUM_PART = /_(\d{1,2})_p(\d+)[-–〜~](\d+)(?:\.pdf)?$/i;
 
 /** 分冊の並び（前半→後半、その1→その2…） */
 function kaisetsuPartRank_(key) {

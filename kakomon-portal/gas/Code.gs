@@ -996,7 +996,8 @@ function makeImageFolders_() {
     var t = String(h).trim();
     if (t.indexOf('徹底解説タブの学部名') === 0) keyCol = i;
     if (t === '科目') subjCol = i;
-    if (/^20\d\d$/.test(t)) years.push(t);
+    var ym = t.match(/^(20\d\d)(年度)?$/);   // 見出しは「2026年度」
+    if (ym) years.push(ym[1]);
   });
   if (c['大学'] == null || keyCol < 0 || !years.length) return { msg: '「' + IMGDIR.LIST + '」の2行目の見出し（大学・科目・徹底解説タブの学部名・年度）が読めません' };
   for (var r = 2; r < lv.length; r++) {

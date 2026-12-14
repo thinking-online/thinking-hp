@@ -609,6 +609,8 @@ function loginWith(r) {
   apply(r); return r;
 }
 function tokenFromLiff() {
+  // ひらく前に：この端末に残っている LINE のしるしが期限切れなら捨てておく（PC では、古いしるしのままだとログインし直しても同じ古いしるしが出てくる）
+  if (staleLiffToken()) dropLiffToken();
   return load('https://static.line-scdn.net/liff/edge/2/sdk.js').then(function () { return liff.init({ liffId: LIFF_ID }); }).then(function () {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return new Promise(function () {}); }
     var d = null; try { d = liff.getDecodedIDToken(); } catch (e) {}
@@ -629,6 +631,15 @@ function relogin() {
   // LINE の中：しるしを捨ててひらき直すと、LINE が新しいしるしをくれる。ブラウザ：LINE ログインをやり直す
   if (liff.isInClient && liff.isInClient()) location.reload(); else liff.login({ redirectUri: location.href });
   return true;
+}
+/* この端末に残っている LINE のしるし（LIFF が localStorage に置くもの）が、あと1分以内に切れるなら true */
+function staleLiffToken() {
+  try {
+    var raw = localStorage.getItem('LIFF_STORE:' + LIFF_ID + ':decodedIDToken');
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    return !d || !d.exp || d.exp * 1000 < Date.now() + 60e3;
+  } catch (e) { return false; }
 }
 /* 期限が切れた LINE のしるしだけを、この端末から捨てる（liff.logout は呼ばない。古いしるしが残ると、ログインし直しても同じ古いしるしが出てくるため） */
 function dropLiffToken() {

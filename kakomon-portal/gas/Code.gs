@@ -930,6 +930,95 @@ function cleanupInbox_(interactive) {
   return done;
 }
 
+/**
+ * 「作るリスト」タブの全区分 × 年度（2行目の見出しの年）について、note 用の画像フォルダを 04_note原稿 に先に作る。
+ *   - 年度の記事用：「大学_学部名_年度_科目_note画像」　まとめ記事用：「大学_学部名_科目_まとめ記事_note画像」
+ *   - 学部名は作るリストの「徹底解説タブの学部名（照合用）」列（＝徹底解説タブの B 列と同じ名前）。
+ *   - 同じ名前のフォルダが 04 に既にあれば作らない（何度押しても増えない）。徹底解説タブに行があって U 列が空なら、リンクを入れる。
+ * フォルダの持ち主はメニューを押した人になる（スタッフ用アカウントで押すと、そのアカウントの物になる）。
+ * 04 のフォルダは、徹底解説タブ U 列にある既存フォルダの親から探す（ID をコードに書かない：リポジトリが公開のため）。
+ * 6分の制限があるので 4分半で止める。続きはもう一度押す。
+ */
+var IMGDIR = { LIST: '作るリスト', PREFIX: '04', U: 20, BUDGET_MS: 270 * 1000 };
+
+function menuMakeImageFolders() {
+  var r = makeImageFolders_();
+  SpreadsheetApp.getActive().toast(r.msg, '画像フォルダ', 15);
+}
+
+function imgSubject_(s) {
+  s = String(s || '').replace(/[（(].*$/, '').trim();
+  if (s.indexOf('英語') >= 0 && s.indexOf('総合') < 0 && s.indexOf('論述') < 0) return '英語';
+  return s || '英語';
+}
+
+function makeImageFolders_() {
+  var t0 = Date.now(), made = 0, linked = 0;
+  var ss = SpreadsheetApp.getActive();
+  var list = ss.getSheetByName(IMGDIR.LIST), ks = ss.getSheetByName(KAISETSU.SHEET);
+  if (!list || !ks) return { msg: '「' + IMGDIR.LIST + '」か「' + KAISETSU.SHEET + '」のタブが見つかりません' };
+  var kv = ks.getDataRange().getValues();
+  // 04 のフォルダを、U 列の既存フォルダの親から探す
+  var parent = null;
+  for (var i = 1; i < kv.length && !parent; i++) {
+    var m = String(kv[i][IMGDIR.U] || '').match(/folders\/([\w-]+)/);
+    if (!m) continue;
+    try {
+      var ps = Drive.Files.get(m[1], { fields: 'parents', supportsAllDrives: true }).parents || [];
+      for (var k = 0; k < ps.length; k++) {
+        var pf = Drive.Files.get(ps[k], { fields: 'id,name', supportsAllDrives: true });
+        if (String(pf.name).indexOf(IMGDIR.PREFIX) === 0) { parent = pf.id; break; }
+      }
+    } catch (e) { /* 次の行を見る */ }
+  }
+  if (!parent) return { msg: '徹底解説タブの U 列から「04」で始まるフォルダが見つかりません' };
+  // 04 に既にあるフォルダの名前
+  var have = {}, token = null;
+  do {
+    var res = Drive.Files.list({ q: "'" + parent + "' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false", fields: 'nextPageToken,files(id,name)', pageSize: 1000, pageToken: token, supportsAllDrives: true, includeItemsFromAllDrives: true });
+    (res.files || []).forEach(function (f) { have[f.name] = f.id; });
+    token = res.nextPageToken;
+  } while (token);
+  var mk = function (name) {
+    if (have[name]) return have[name];
+    var f = Drive.Files.create({ name: name, mimeType: 'application/vnd.google-apps.folder', parents: [parent] }, null, { supportsAllDrives: true, fields: 'id' });
+    have[name] = f.id; made++;
+    return f.id;
+  };
+  // 徹底解説タブの行（大学|学部|年度 → 行番号）
+  var rowOf = {};
+  for (var j = 1; j < kv.length; j++) rowOf[[kv[j][0], kv[j][1], String(kv[j][2])].join('|')] = j;
+  var lv = list.getDataRange().getValues();
+  var head = lv[1] || [];
+  var c = colIndex_(head);
+  var keyCol = -1, subjCol = -1, years = [];
+  head.forEach(function (h, i) {
+    var t = String(h).trim();
+    if (t.indexOf('徹底解説タブの学部名') === 0) keyCol = i;
+    if (t === '科目') subjCol = i;
+    if (/^20\d\d$/.test(t)) years.push(t);
+  });
+  if (c['大学'] == null || keyCol < 0 || !years.length) return { msg: '「' + IMGDIR.LIST + '」の2行目の見出し（大学・科目・徹底解説タブの学部名・年度）が読めません' };
+  for (var r = 2; r < lv.length; r++) {
+    if (Date.now() - t0 > IMGDIR.BUDGET_MS) return { msg: '時間切れのため途中で止めました（作った ' + made + ' 個・U列に入れた ' + linked + ' 件）。もう一度押すと続きから作ります' };
+    var uni = String(lv[r][c['大学']] || '').trim(), key = String(lv[r][keyCol] || '').trim();
+    if (!uni || !key) continue;
+    var subj = imgSubject_(subjCol >= 0 ? lv[r][subjCol] : '');
+    mk([uni, key, subj, 'まとめ記事', 'note画像'].join('_'));
+    for (var y = 0; y < years.length; y++) {
+      var kr = rowOf[[uni, key, years[y]].join('|')];
+      if (kr != null && String(kv[kr][IMGDIR.U] || '').trim()) continue;   // U 列に既にフォルダがある行は作らない（名前が違う古いフォルダも守る）
+      var sub = kr != null && kv[kr][3] ? imgSubject_(kv[kr][3]) : subj;
+      var id = mk([uni, key, years[y], sub, 'note画像'].join('_'));
+      if (kr != null) {
+        ks.getRange(kr + 1, IMGDIR.U + 1).setValue('https://drive.google.com/drive/folders/' + id);
+        kv[kr][IMGDIR.U] = id; linked++;
+      }
+    }
+  }
+  return { msg: '終わりました。新しく作ったフォルダ ' + made + ' 個・U列にリンクを入れた行 ' + linked + ' 件（既にあるフォルダは作っていません）' };
+}
+
 /** 一覧の形を変えたら1つ上げる（端末に残った古い一覧を取り直させる） */
 var CATALOG_FORMAT = 4;
 
@@ -1439,6 +1528,7 @@ function onOpen() {
     .addItem('問題集リストを最新にする', 'menuSyncBooks')
     .addItem('今すぐ全員に反映', 'menuPublish')
     .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
+    .addItem('作るリストの画像フォルダを作る（徹底解説）', 'menuMakeImageFolders')
     .addItem('完成した徹底解説を今すぐポータルに載せる', 'menuSyncKaisetsu')
     .addItem('利用状況のまとめを今すぐ作る', 'menuReport')
     .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')

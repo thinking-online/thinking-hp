@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-445f411962.css">
+<link rel="stylesheet" href="p-3574f4ed3a.css">
 </head>
 <body>
 
@@ -389,6 +389,7 @@
             <button class="rowi" type="button" data-sub="tori" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="tx"><b>トリセツ</b><small>第3版・2/1更新・<span class="bn">シンク</span>が毎月書き直す</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="buddy"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c4.4 0 8 3.1 8 7s-3.6 7-8 7c-.9 0-1.8-.1-2.6-.4L5 18.5l1.2-3.6C4.8 13.6 4 11.9 4 10c0-3.9 3.6-7 8-7z"/><path d="M9 10h.01M15 10h.01"/></svg></span><span class="tx"><b>相棒の名前</b><small id="bnSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="subj" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="tx"><b>受講科目</b><small id="subjSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="rowi" type="button" id="tutRow" hidden><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.7-.9 1.3v.5M12 16.8h.01"/></svg></span><span class="tx"><b>このポータルの使い方</b><small>どこで何をするか、1分で見直せます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="goal"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span><span class="tx"><b>志望校</b><small id="goalSum"></small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
             <button class="rowi" type="button" data-sub="line" hidden><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg></span><span class="tx"><b>LINE通知</b><small><span class="bn">シンク</span>から自動で届く・保護者への週報</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
@@ -462,6 +463,20 @@
       <div class="mr-body" id="mrBody"></div>
       <div class="mr-nav"><button type="button" class="mr-prev" id="mrPrev">戻る</button><button type="button" class="btn mr-next" id="mrNext">次へ</button></div>
     </section>
+    <section class="mr tut" id="tut" hidden tabindex="-1" aria-label="このポータルの使い方" data-th="l">
+      <div class="mr-top"><div class="mr-seg" id="tutSeg"></div><button class="mr-x" type="button" id="tutX" aria-label="閉じる">×</button></div>
+      <div class="mr-body" id="tutBody"></div>
+      <div class="mr-nav"><button type="button" class="mr-prev" id="tutPrev">戻る</button><button type="button" class="btn mr-next" id="tutNext">次へ</button></div>
+    </section>
+    <div class="tour" id="tour" hidden>
+      <div class="tour-hole" id="tourHole"></div>
+      <div class="tour-fin" id="tourFin" aria-hidden="true"></div>
+      <div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-label="このポータルの使い方" tabindex="-1">
+        <div class="tour-seg" id="tourSeg"></div>
+        <div class="tour-row"><span class="cav" id="tourAv"></span><div class="tour-tx" aria-live="polite"><small id="tourK"></small><b id="tourT"></b><p id="tourD"></p></div></div>
+        <div class="tour-nav"><button type="button" class="tour-ib" id="tourPrev" aria-label="前の画面"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="tour-next" id="tourNext">次へ</button><button type="button" class="tour-ib" id="tourX" aria-label="使い方を閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      </div>
+    </div>
     <section class="prsheet" id="prSheet" hidden aria-label="印刷用のPDF">
       <div class="prhead"><b>印刷用のPDF</b><button class="x" type="button" id="prClose" aria-label="閉じる">×</button></div>
       <div class="prbody">
@@ -527,7 +542,7 @@
   </div>
 </div>
 
-<script src="p-34aee1025d.js" defer></script>
+<script src="p-28e6ad1a61.js" defer></script>
 <script src="p-d28ffbf256.js" defer></script>
 </body>
 </html>

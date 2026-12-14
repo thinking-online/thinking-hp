@@ -276,7 +276,12 @@ h1,h2,h3,p{margin:0}
 .g.on{background:#2d5bd2;color:#fff}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--brand);color:var(--canvas);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap;animation:pop .2s}
 .empty{padding:32px 12px;text-align:center;color:var(--muted);font-size:14px}
-.load{padding:120px 16px;text-align:center;color:var(--muted)}
+.load{padding:96px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;color:var(--ink2);font-size:14px;font-weight:700}
+.load .lbar{width:180px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.load .lbar i{position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:3px;background:var(--brand);animation:lbar 1.1s ease-in-out infinite}
+@keyframes lbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.load .rt{min-height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--brand);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){.load .lbar i{animation:none;width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -580,7 +585,10 @@ function boot(d){D=d;SETS=D.sets;SETS.forEach(function(s){var y=s.slice(0,4);if(
 var lm=document.getElementById("load");
 try{PK=window.parent&&window.parent!==window&&window.parent.KY}catch(e){PK=null}
 if(!PK||!PK.fetchData){lm.innerHTML='この単語帳は <a href="/app/kyotsu/">共通テスト講座のページ</a> から開いてください。'}
-else{lm.textContent="単語データを読み込んでいます…";PK.fetchData().then(function(d){if(d&&d.free){lm.innerHTML='単語帳は、講座が開いてから使えます。';return}boot(d)}).catch(function(){lm.textContent="読み込めませんでした。開き直してください。"})}
+else{var get=function(){lm.innerHTML='<span>単語データを読み込んでいます</span><span class="lbar" aria-hidden="true"><i></i></span><small id="slow"></small>';
+    var slow=setTimeout(function(){var e=document.getElementById("slow");if(e)e.textContent="電波が弱いと、30秒ほどかかることがあります"},6000);
+    PK.fetchData().then(function(d){clearTimeout(slow);if(d&&d.free){lm.innerHTML='単語帳は、講座が開いてから使えます。';return}if(!d||!d.words)throw new Error("no_data");boot(d)}).catch(function(e){clearTimeout(slow);try{console.warn('vocab load',e)}catch(_){}if(!lm.isConnected){var P=document.getElementById("ph");P.innerHTML="";P.appendChild(lm)}lm.innerHTML='<span>読み込めませんでした。電波のよい所で、もう一度押してください。</span><button class="rt" type="button" id="retry">もう一度読み込む</button>';document.getElementById("retry").onclick=get})};
+  get()}
 })();
 </script>
 </body>

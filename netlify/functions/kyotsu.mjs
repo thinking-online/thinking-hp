@@ -33,6 +33,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { verifyLineIdToken, verifySession, whoIs, issueKyotsuSession, verifyKyotsuSession, AuthError } from '../lib/session.mjs';
 import { db, rpc, setting } from '../lib/db.mjs';
+import { kyotsuOpened } from '../lib/kyotsu-notify.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -45,12 +46,18 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const GRADES = ['中3', '高1', '高2', '高3', '既卒', 'その他'];
 
 export const DEFAULT_CFG = {
-  title: '共通テスト英語リーディング講座',
-  price: 19800,
+  title: '【超直前】共通テスト英語 可視化講座',
+  price: 19800,        // early の日まで（申込・支払いとも）の値段
+  early: '',           // 'YYYY-MM-DD'。この日までは price、次の日からは priceLate（空なら price だけ）
+  priceLate: 0,        // early を過ぎてからの値段（0 なら price のまま）
+  cardUrlLate: '',     // priceLate 用の Stripe の支払いリンク
+  trust: [],           // 信頼材料のボタン [{t, url}]
+  perkPass: '',        // 特典の合言葉（セミナー中に伝える）。空なら合言葉なしで、ログインした人はだれでも開ける
+
   bank: null,          // { bank, branch, branchCode, type, number, holder, bankCode, note }
   cardUrl: '',         // Stripe の支払いリンク
   dueDays: 3,          // 申込から何日以内に入金してほしいか（目安。過ぎても入れなくなるわけではない）
-  perks: [],           // 特典（あとから足せる）[{t, d}]
+  perks: [],           // 特典 [{t, d, f}]。f は PERKS のどれか（ログインした人ならだれでも開ける PDF）
   freeWords: 'all10',  // 入金前に試せる単語（10セットすべてに出た語）
   confirmHours: 24,    // 入金確認までの目安
 };
@@ -58,6 +65,12 @@ export const DEFAULT_CFG = {
 /* 講義（大問ごと）。動画・スライド・問題・解説の置き場は塾生用の /lesson/kyotsu-reading と同じ。全部見られる人にだけ渡す */
 const LESSONS = [{"n":1,"video":"https://utage-system.com/video/fbxA9oGymcbx","slides":"/app/pdf/0GW3RemI8bJd1xUXxpkQpYgXX.pdf","ps":[["2026年本試験","ダンス部の衣装","/lesson/pdf/2026-main-q1.pdf","/lesson/thinking_kyotsu_q1_2026_honshi_dance_contest.html"],["2026年追試験","ホブストンの校外学習","/lesson/pdf/2026-supp-q1.pdf","/lesson/thinking_kyotsu_q1_2026_tsuishi_hobston_school_trip.html"],["2025年本試験","熱帯魚の水槽","/lesson/pdf/2025-main-q1.pdf","/lesson/thinking_kyotsu_q1_2025_honshi_aquarium.html"]]},{"n":2,"video":"https://utage-system.com/video/LwKi3astAbqp","slides":"/app/pdf/0ziGAATj53ua7tSXal98pBAXX.pdf","ps":[["2026年本試験","キャンパスの寮","/lesson/pdf/2026-main-q2.pdf","/lesson/thinking_kyotsu_q2_r8_honshiken_campus.html"],["2026年追試験","自転車レンタルの終了","/lesson/pdf/2026-supp-q2.pdf","/lesson/thinking_kyotsu_q2_2026_tsuishi_bicycle_hire.html"],["2025年本試験","空飛ぶ車","/lesson/pdf/2025-main-q2.pdf","/lesson/thinking_kyotsu_q2_r7_honshiken_flying.html"]]},{"n":3,"video":"https://utage-system.com/video/4j8wCdZwtVLR","slides":"/app/pdf/0SDiX86YVSyJX90NIQGiXqwXX.pdf","ps":[["2026年本試験","虫のカップ","/lesson/pdf/2026-main-q3.pdf","/lesson/thinking_kyotsu_q3_2026_honshi_the_bug_cup.html"],["2026年追試験","新しい魚の物語","/lesson/pdf/2026-supp-q3.pdf","/lesson/thinking_kyotsu_q3_2026_tsuishi_a_new_fish_tale.html"],["2025年本試験","コンテスト","/lesson/pdf/2025-main-q3.pdf","/lesson/thinking_kyotsu_q3_2025_honshi_the_contest.html"]]},{"n":4,"video":"https://utage-system.com/video/RJn2OHOSNhKe","slides":"/app/pdf/05Iug5F4I2JWuaN6lUXezYwXX.pdf","ps":[["2026年本試験","エコ週間","/lesson/pdf/2026-main-q4.pdf","/lesson/thinking_kyotsu_q4_2026_honshi_eco_week.html"],["2026年追試験","音楽の良い影響","/lesson/pdf/2026-supp-q4.pdf","/lesson/thinking_kyotsu_q4_2026_tsuishi_positive_impacts_of_music.html"],["2025年本試験","スローライフ","/lesson/pdf/2025-main-q4.pdf","/lesson/thinking_kyotsu_q4_2025_honshi_try_a_slow_life.html"]]},{"n":5,"video":"https://utage-system.com/video/uxpJTqFT2hZO","slides":"/lesson/pdf/kyotsu-q5-slides.pdf","ps":[["2026年本試験","図書館のブックフェア","/lesson/pdf/2026-main-q5.pdf","/lesson/thinking_kyotsu_q5_2026_honshi_book_fair.html"],["2026年追試験","日本の落とし物","/lesson/pdf/2026-supp-q5.pdf","/lesson/thinking_kyotsu_q5_2026_tsuishi_lost_and_found.html"],["2025年本試験","会議の計画メール","/lesson/pdf/2025-main-q5.pdf","/lesson/thinking_kyotsu_q5_2025_honshi_event_plan.html"]]},{"n":6,"video":"https://utage-system.com/video/BoDnEHj3z4LZ","slides":"/lesson/pdf/kyotsu-q6-slides.pdf","ps":[["2026年本試験","おにぎり屋の思い出","/lesson/pdf/2026-main-q6.pdf","/lesson/thinking_kyotsu_q6_2026_honshi_the_onigiri_shop.html"],["2026年追試験","ヨガ教室で変わった Ken","/lesson/pdf/2026-supp-q6.pdf","/lesson/thinking_kyotsu_q6_2026_tsuishi_making_a_fresh_start.html"],["2025年本試験","ヒーロー物語への感想","/lesson/pdf/2025-main-q6.pdf","/lesson/thinking_kyotsu_q6_2025_honshi_bluebird_and_melody.html"]]},{"n":7,"video":"https://utage-system.com/video/TO2K2Ql27VZP","slides":"/lesson/pdf/kyotsu-q7-slides.pdf","ps":[["2026年本試験","マインドワンダリング","/lesson/pdf/2026-main-q7.pdf","/lesson/thinking_kyotsu_q7_2026_honshi_mind_wandering.html"],["2026年追試験","蚊の制御","/lesson/pdf/2026-supp-q7.pdf","/lesson/thinking_kyotsu_q7_2026_tsuishi_controlling_mosquitoes.html"],["2025年本試験","動物の睡眠パターン","/lesson/pdf/2025-main-q7.pdf","/lesson/thinking_kyotsu_q7_2025_honshi_animal_sleep_patterns.html"]]},{"n":8,"video":"https://utage-system.com/video/A7eD1MENV7Mw","slides":"/lesson/pdf/kyotsu-q8-slides.pdf","ps":[["2026年本試験","スポーツとテクノロジー","/lesson/pdf/2026-main-q8.pdf","/lesson/thinking_kyotsu_q8_2026_honshi_sports_and_technology.html"],["2026年追試験","オンライン投票","/lesson/pdf/2026-supp-q8.pdf","/lesson/thinking_kyotsu_q8_2026_tsuishi_online_voting.html"],["2025年本試験","宇宙探査","/lesson/pdf/2025-main-q8.pdf","/lesson/thinking_kyotsu_q8_2025_honshi_space_exploration.html"]]}];
 
+/* 特典PDF（セミナーの参加者など、ログインした人ならだれでも。置き場は教材PDFと同じ入れ物）*/
+const PERKS = [
+  { f: 'perk1.pdf', t: '特典① の PDF' },
+  { f: 'perk2.pdf', t: '特典② の PDF' },
+  { f: 'perk3.pdf', t: '特典③ の PDF' },
+];
 /* 教材PDF（非公開の入れ物 kyotsu に置く。スタッフの画面から入れる）*/
 const MATERIALS = [
   { f: 'core.pdf', t: '絶対おさえる 英単語・熟語', d: '5セット以上に出た単語341・熟語84' },
@@ -88,7 +101,8 @@ export default async (req) => {
       case 'data': return await data(full(m));
       case 'asset': if (!full(m)) return json({ error: 'not_allowed' }, 403); return await asset(b.name);
       case 'save': return json(await save(m, b));
-      case 'pdf': if (!full(m)) return json({ error: 'not_allowed' }, 403); return json(await pdf(b));
+      case 'pdf': if (!full(m) && !(PERKS.some(x => x.f === b.f) && perkOk(m, await cfg()))) return json({ error: 'not_allowed' }, 403); return json(await pdf(b));
+      case 'perk_pass': return json(await perkPass(m, b));
     }
     if (!who.staff || m.via !== 'staff') return json({ error: 'not_allowed' }, 403);
     switch (b.op) {
@@ -99,12 +113,13 @@ export default async (req) => {
       case 'codes': return json(await codes());
       case 'codes_new': return json(await codesNew(m, b));
       case 'code_off': return json(await codeOff(b));
-      case 'cfg': return json({ cfg: await cfg() });
+      case 'cfg': return json({ cfg: await cfg(), perkFiles: PERKS, wired: { slack: /^https:\/\/hooks\.slack\.com\/services\//.test(env('SLACK_SALES_WEBHOOK_URL')), stripe: !!env('STRIPE_WEBHOOK_SECRET') } });   // 鍵そのものは返さない。入っているかだけ
       case 'cfg_set': return json(await cfgSet(b));
       case 'pdf_put': return json(await pdfPut(b));
     }
     return json({ error: 'unknown_op' }, 400);
   } catch (e) {
+    if (e instanceof AuthError && b && (b.op === 'login' || b.op === 'login_portal')) console.warn('kyotsu login', e.message);
     if (e instanceof AuthError) return json({ error: e.code }, e.code === 'expired' || e.code === 'bad_session' || e.code === 'no_session' ? 401 : 400);
     console.error('kyotsu', b && b.op, e.message);
     return json({ error: 'server' }, 500);
@@ -123,19 +138,40 @@ function full(m) {
   return m.via === 'student' || m.via === 'staff' || m.status === 'paid';
 }
 async function cfg() { return { ...DEFAULT_CFG, ...((await setting('kyotsu_pay', null)) || {}) }; }
+/* 今日の値段とカードのリンク（early を過ぎたら priceLate）。画面に渡す時はこれを price / cardUrl に入れる */
+export function priceNow(c, day = today()) {
+  const late = !!(c.early && c.priceLate && day > c.early);
+  return { price: late ? c.priceLate : c.price, cardUrl: late ? (c.cardUrlLate || '') : c.cardUrl, late, early: c.early || '', priceEarly: c.price, priceLate: c.priceLate || 0 };
+}
+const pub = c => ({ title: c.title, perks: c.perks, trust: c.trust });
+/* 特典を開けるか：合言葉がない時・合言葉が合った人・全部見られる人 */
+function perkOk(m, c) { return !c.perkPass || !!m.perk_at || full(m); }
+const normPass = v => String(v || '').normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[ぁ-ゖ]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 96));   // ひらがなはカタカナに（さくら＝サクラ）
+async function perkPass(m, b) {
+  const c = await cfg();
+  if (perkOk(m, c)) return state(m);
+  if ((m.perk_tries || 0) >= 10) throw new AuthError('too_many');   // 10回まちがえたら止める（LIVEに最後まで参加した人だけの特典）
+  if (!normPass(b.pass) || normPass(b.pass) !== normPass(c.perkPass)) {
+    await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', body: JSON.stringify({ perk_tries: (m.perk_tries || 0) + 1 }) });
+    throw new AuthError('wrong_pass');
+  }
+  const r = await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ perk_at: nowIso() }) });
+  return state(r[0]);
+}
 function meOf(m) {
   return {
     full: full(m), staff: m.via === 'staff', via: m.via, lineName: m.line_name, picture: m.picture,
     appNo: m.app_no, name: m.name, kana: m.kana, grade: m.grade, examYear: m.exam_year, target: m.target, payer: m.payer,
     payMethod: m.pay_method, status: m.status, appliedAt: m.applied_at, reportedAt: m.reported_at, report: m.report, paidAt: m.paid_at,
+    perkOpen: !!m.perk_at,
   };
 }
 async function state(m) {
   // 設定と進み具合を同時に読む（サーバーとデータベースの往復を減らす）
   const [c, p] = await Promise.all([cfg(), db('kyotsu_progress?select=*&member_id=eq.' + m.id)]);
   const progress = (p && p[0]) || null;
-  if (full(m)) return { me: meOf(m), cfg: { title: c.title, perks: c.perks }, lessons: LESSONS, materials: MATERIALS.map(x => ({ f: x.f, t: x.t, d: x.d })), progress };
-  return { me: meOf(m), cfg: c, progress };
+  if (full(m)) return { me: meOf(m), cfg: pub(c), lessons: LESSONS, materials: MATERIALS.map(x => ({ f: x.f, t: x.t, d: x.d })), progress };
+  return { me: meOf(m), cfg: { ...c, ...priceNow(c), cardUrlLate: undefined, perkPass: undefined, perkLock: !perkOk(m, c) }, progress };
 }
 
 async function login({ idToken }) {
@@ -233,10 +269,11 @@ async function slack(m, rep) {
   const hook = env('SLACK_SALES_WEBHOOK_URL');
   if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return;
   const c = await cfg();
-  const text = `:moneybag: 共通テスト講座「${rep.method === 'card' ? 'カードで払いました' : '振り込みました'}」の報告\n`
+  // 売上の通知ではない（まだ確定していない）。売上は入金確認・カード決済の完了で kyotsuOpened が知らせる
+  const text = `:hourglass_flowing_sand: 共通テスト講座｜「${rep.method === 'card' ? 'カードで払いました' : '振り込みました'}」の報告（入金の確認待ち・まだ売上ではありません）\n`
     + `申込番号 *${m.app_no}*　${slackEsc(m.name)}（${slackEsc(m.grade)}）\n`
     + (rep.method === 'bank' ? `振込名義：${slackEsc(rep.payer)}　振込日：${rep.day}\n` : '')
-    + `金額：${Number(c.price).toLocaleString('ja-JP')}円\n`
+    + `金額：${Number(priceNow(c).price).toLocaleString('ja-JP')}円\n`
     + `着金を確かめたら、ポータルの「申込者」で入金確認を押してください → https://thinking-online.com/app/kyotsu/#staff`;
   try { await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); }
   catch (e) { console.error('kyotsu slack', e.message); }
@@ -298,14 +335,14 @@ const store = (path, body, extra) => fetch(env('SUPABASE_URL') + '/storage/v1/ob
   method: 'POST', headers: { apikey: env('SUPABASE_SECRET_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SECRET_KEY'), 'Content-Type': 'application/json', ...(extra || {}) }, body: JSON.stringify(body || {}),
 }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error('storage ' + r.status + ' ' + JSON.stringify(d).slice(0, 200)); return d; });
 async function pdf({ f }) {
-  if (!MATERIALS.some(x => x.f === f)) throw new AuthError('bad_name');
+  if (!MATERIALS.some(x => x.f === f) && !PERKS.some(x => x.f === f)) throw new AuthError('bad_name');
   try {
     const d = await store('sign/kyotsu/' + f, { expiresIn: 3600 });
     return { url: env('SUPABASE_URL') + '/storage/v1' + d.signedURL };
   } catch (e) { console.error('kyotsu pdf', e.message); return { error: 'not_ready' }; }
 }
 async function pdfPut({ f }) {
-  if (!MATERIALS.some(x => x.f === f)) throw new AuthError('bad_name');
+  if (!MATERIALS.some(x => x.f === f) && !PERKS.some(x => x.f === f)) throw new AuthError('bad_name');
   const d = await store('upload/sign/kyotsu/' + f, {}, { 'x-upsert': 'true' });   // 同じ名前で入れ直せる
   return { url: env('SUPABASE_URL') + '/storage/v1' + d.url };
 }
@@ -321,8 +358,9 @@ async function markPaid(staff, { id, on }) {
   if (!t || !t.app_no) throw new AuthError('not_found');
   const patch = on === false
     ? { status: t.reported_at ? 'reported' : 'applied', paid_at: null, paid_by: null }
-    : { status: 'paid', paid_at: nowIso(), paid_by: staff.person_id };
-  await db('kyotsu_members?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(patch) });
+    : { status: 'paid', paid_at: nowIso(), paid_by: staff.person_id, report: { ...(t.report || {}), yen: (t.report && t.report.yen) || priceNow(await cfg(), (t.report && t.report.day) || (t.applied_at ? new Date(Date.parse(t.applied_at) + 9 * 3600e3).toISOString().slice(0, 10) : today())).price } };   // 売上の金額を残す（累計に使う）。値段は振込日（なければ申込日）のもの
+  const r = await db('kyotsu_members?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(patch) });
+  if (on !== false && t.status !== 'paid') await kyotsuOpened(r[0], { yen: patch.report.yen });
   return list();
 }
 async function cancel({ id, on }) {
@@ -360,11 +398,17 @@ async function cfgSet({ cfg: c }) {
   if (c && typeof c === 'object') {
     if (c.title != null) v.title = clean(c.title, 80);
     if (c.price != null) v.price = Math.max(0, Math.min(1000000, parseInt(c.price) || 0));
-    if (c.cardUrl != null) v.cardUrl = /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(c.cardUrl) ? c.cardUrl : '';
+    const stripe = u => /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(u || '') ? u : '';
+    if (c.cardUrl != null) v.cardUrl = stripe(c.cardUrl);
+    if (c.cardUrlLate != null) v.cardUrlLate = stripe(c.cardUrlLate);
+    if (c.priceLate != null) v.priceLate = Math.max(0, Math.min(1000000, parseInt(c.priceLate) || 0));
+    if (c.perkPass != null) v.perkPass = clean(c.perkPass, 40);
+    if (c.early != null) v.early = /^\d{4}-\d{2}-\d{2}$/.test(c.early) ? c.early : '';
+    if (Array.isArray(c.trust)) v.trust = c.trust.slice(0, 8).map(p => ({ t: clean(p.t, 40), url: /^https:\/\/[^\s<>"']+$/.test(p.url || '') ? String(p.url).slice(0, 400) : '' })).filter(p => p.t && p.url);
     if (c.dueDays != null) v.dueDays = Math.max(1, Math.min(30, parseInt(c.dueDays) || 3));
     if (c.confirmHours != null) v.confirmHours = Math.max(1, Math.min(168, parseInt(c.confirmHours) || 24));
     if (c.bank && typeof c.bank === 'object') v.bank = Object.fromEntries(['bank', 'branch', 'branchCode', 'type', 'number', 'holder', 'bankCode', 'note'].map(k => [k, clean(c.bank[k], 120)]));
-    if (Array.isArray(c.perks)) v.perks = c.perks.slice(0, 10).map(p => ({ t: clean(p.t, 60), d: clean(p.d, 300) })).filter(p => p.t);
+    if (Array.isArray(c.perks)) v.perks = c.perks.slice(0, 10).map(p => ({ t: clean(p.t, 60), d: clean(p.d, 300), f: PERKS.some(x => x.f === p.f) ? p.f : '' })).filter(p => p.t);
   }
   await db('settings?on_conflict=key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ key: 'kyotsu_pay', value: v }) });
   return { cfg: v };

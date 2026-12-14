@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>大問別 戦略ツール｜共通テスト講座</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+/* 共通テスト講座「大問別 戦略ツール」。講座ポータル（/app/kyotsu/）の中で iframe として開く。
+   計算の決まりは特典③「可視化シート（大問別 得点分析）」と同じ（元は RULES.md：Drive の作業用バックアップ）。冊子と答えがずれないように、
+   確かめ用の3人（ハル・ソラ・ミオ）の答えを scripts/check-kyotsu.js で見ている。
+   使えるのは講座を買った人（KY.me.full）だけ。
+   記録はこの端末（localStorage ky_senryaku_v1）と講座ポータル（KY.saveTool → kyotsu_progress.tools.senryaku）の両方。
+   色・字・余白は言い換えトレーニング（iikae.html）と同じ。 */
+:root{
+  --bg:#e8ebf0; --canvas:#f3f5f8; --surface:#fff; --sunken:#eef1f5; --ink:#111a2b; --ink2:#3d4a5c; --muted:#5f6b7c; --hair:#e3e7ed; --line:#d5dbe3;
+  --brand:#1a2a44; --accent:#2d5bd2; --accent-soft:#e7edfb; --on-accent:#fff; --yellow:#ffe066;
+  --good:#1a7f52; --good-soft:#e3f3ec; --warn:#a4580b; --warn-soft:#fbefe1; --crit:#c2372a; --crit-soft:#fbe7e4;
+  --mA:#b3261e; --mA-soft:#fbe7e4; --mB:#2d5bd2; --mB-soft:#e7edfb; --mC:#8a5d00; --mC-soft:#fbf2d9;
+  --r-lg:12px; --r-md:8px;
+  --f-ja:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  --f-num:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Roboto,"Hiragino Sans",sans-serif;
+  --f-char:"Hiragino Maru Gothic ProN","Zen Maru Gothic",var(--f-ja);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ja);font-size:15px;line-height:1.7;letter-spacing:.04em;line-break:strict;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+.nw{white-space:nowrap}
+.ph{position:relative;max-width:440px;min-height:100%;margin:0 auto;background:var(--canvas)}
+@media (min-width:600px){.ph{box-shadow:0 0 0 1px var(--hair)}}
+.view{padding:20px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:13px;color:var(--muted);line-height:1.5}
+.ttl{font-size:24px;font-weight:800;line-height:1.3;letter-spacing:.02em}
+.sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px;margin:26px 4px 8px;font-size:15px;font-weight:800}
+.sec>span:first-child{white-space:nowrap}
+.sec .rest{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:16px;box-shadow:0 0 0 1px var(--line);min-width:0}
+.talk{display:flex;align-items:flex-end;gap:10px;margin:12px 0 4px}
+.talk img{width:48px;height:48px;flex:0 0 48px;border-radius:50%}
+.bub{flex:1;padding:10px 14px;border-radius:16px;border-bottom-left-radius:6px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);font-family:var(--f-char);font-size:14px;line-height:1.65}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+/* 上の3つの数 */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.trio>div{padding:10px 6px 8px;min-width:0;display:flex;flex-direction:column;align-items:center}
+.trio>div+div{box-shadow:-1px 0 0 var(--line)}
+.trio .k{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.trio .v{font-family:var(--f-num);font-weight:800;font-size:26px;line-height:1.2;display:flex;align-items:baseline;gap:2px;white-space:nowrap}
+.trio .v small{font-size:12px;font-family:var(--f-ja);font-weight:700}
+.trio .s{font-size:11px;color:var(--muted);white-space:nowrap}
+.trio .v.none{font-size:13px;font-family:var(--f-ja);color:var(--muted);min-height:31px;align-items:center}
+/* ボタン */
+.cta{width:100%;min-height:52px;border:0;border-radius:var(--r-md);background:var(--brand);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 16px}
+.cta:disabled{opacity:.45;cursor:default}
+.btn{width:100%;min-height:46px;border:0;border-radius:var(--r-md);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 14px}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.cta:active,.btn:active{transform:scale(.98)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--sunken);border-radius:10px;padding:4px;margin-top:6px}
+.seg button{border:0;background:none;border-radius:8px;min-height:36px;padding:0 4px;font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.link{display:inline-flex;align-items:center;min-height:40px;border:0;background:none;padding:0 4px;color:var(--accent);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* 攻める大問 */
+.list{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.tr{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 14px;min-height:64px;border-top:1px solid var(--hair)}
+.tr:first-child{border-top:0}
+.no{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;font-family:var(--f-num);font-weight:800;font-size:16px;line-height:1}
+.no.k{background:var(--good-soft);color:var(--good);font-family:var(--f-ja);font-size:12px}
+.no.o{background:var(--sunken);color:var(--ink2)}
+.tr .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:800;font-size:15px;line-height:1.4}
+.tr .nm small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.tr .ex{font-size:12px;color:var(--ink2);line-height:1.55;margin-top:2px}
+.tr .side{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tr .pc{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:20px;line-height:1.1;white-space:nowrap;color:var(--accent)}
+.tr .pc small{font-size:11px;font-family:var(--f-ja)}
+.tr .pc.ink{color:var(--ink)}
+.tr .ct{font-size:11px;color:var(--muted);white-space:nowrap}
+.mk{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:800;white-space:nowrap;line-height:1}
+.mk.A{background:var(--mA-soft);color:var(--mA)}.mk.B{background:var(--mB-soft);color:var(--mB)}.mk.C{background:var(--mC-soft);color:var(--mC)}
+.mk.keep{background:var(--good-soft);color:var(--good)}.mk.atk{background:var(--brand);color:#fff}.mk.wob{background:var(--warn-soft);color:var(--warn)}
+.marks{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px var(--hair)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--accent)}
+.bar i.hi{background:var(--good)}.bar i.lo{background:var(--warn)}
+.stage{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--ink);font-size:13px;line-height:1.65}
+.stage b{color:var(--warn)}
+.keeps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--ink2);font-weight:700}
+/* 課題 */
+.iss+.iss{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.iss .h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:.06em}
+.iss .big{font-size:17px;font-weight:800;line-height:1.45;margin-top:4px}
+.iss p{font-size:13px;line-height:1.7;margin-top:4px;color:var(--ink2)}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;font-size:13px;color:var(--ink2)}
+.calc .nv{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:17px;color:var(--ink);white-space:nowrap}
+.calc .nv small{font-family:var(--f-ja);font-size:11px;font-weight:700;color:var(--ink2)}
+.calc .op{font-family:var(--f-num);font-weight:800;color:var(--muted)}
+.mbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:8px;background:var(--sunken)}
+.mbar i{display:block;height:100%}
+.mbar i.A{background:var(--mA)}.mbar i.B{background:var(--mB)}.mbar i.C{background:#c79a2b}
+/* やること（時間の配り方）*/
+.alloc{display:flex;flex-direction:column;gap:8px}
+.al{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sunken)}
+.al .pt{display:flex;flex-direction:column;align-items:center;justify-content:center;height:56px;border-radius:10px;background:var(--brand);color:#fff}
+.al .pt .k{font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;color:#dbe4f3}
+.al .pt .v{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:20px;line-height:1.15;white-space:nowrap}
+.al .pt .v small{font-family:var(--f-ja);font-size:11px}
+.al.b2 .pt{background:var(--accent)}
+.al.b3 .pt{background:var(--yellow);color:var(--brand)}
+.al.b3 .pt .k{color:var(--brand)}
+.al b{display:block;font-size:14px;line-height:1.45}
+.al p{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:2px}
+.fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:14px;font-size:12px;font-weight:700;color:var(--ink2)}
+.fl:first-child{margin-top:0}
+.fl small{font-weight:500;color:var(--muted);white-space:nowrap}
+.inrow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.num{width:96px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--line);font-family:var(--f-num);font-weight:800;font-size:18px;text-align:center}
+.num:focus,.cell:focus,.txt:focus{outline:2px solid var(--accent);outline-offset:1px}
+.unit{font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.days{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--sunken);margin-top:6px;font-size:13px;color:var(--ink2)}
+.days .nv{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:20px;color:var(--ink);white-space:nowrap}
+.days .nv small{font-family:var(--f-ja);font-size:12px;font-weight:700}
+/* 本番の時間割 */
+.tt{width:100%;border-collapse:collapse;font-size:13px}
+.tt th{font-size:11px;font-weight:700;color:var(--ink2);text-align:center;padding:0 2px 6px;white-space:nowrap}
+.tt td{padding:7px 2px;border-top:1px solid var(--hair);text-align:center;white-space:nowrap}
+.tt td:first-child{text-align:left;font-weight:800}
+.tt td .nv{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:15px}
+.tt td .nv small{font-family:var(--f-ja);font-size:11px;font-weight:700;color:var(--ink2)}
+.tt tr.rv td{color:var(--ink2)}
+.tips{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.tips li{position:relative;padding-left:14px;font-size:13px;line-height:1.65;color:var(--ink2)}
+.tips li::before{content:"";position:absolute;left:2px;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+/* 入れた回 */
+.ts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.ts:first-child{border-top:0;padding-top:0}
+.ts b{display:block;font-size:14px;line-height:1.4}
+.ts span.d{display:block;font-size:12px;color:var(--muted)}
+.ts .acts2{display:flex;gap:6px}
+.sm{min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--surface);box-shadow:0 0 0 1px var(--line);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.sm.del{color:var(--crit)}
+/* 入力 */
+.qbar{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:var(--canvas);box-shadow:0 1px 0 var(--hair)}
+.qbar .x{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.qbar .x svg{width:18px;height:18px;stroke:var(--ink2);fill:none;stroke-width:2;stroke-linecap:round}
+.qbar b{font-size:15px;text-align:center;white-space:nowrap}
+.lbl{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin:0 0 4px;letter-spacing:.06em}
+.txt{width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--surface);box-shadow:0 0 0 1px var(--line);font-size:15px}
+.legend{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.legend div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:12px;line-height:1.55;color:var(--ink2)}
+.grid{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--line);padding:4px 10px 8px}
+.gh,.gr{display:grid;grid-template-columns:56px repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+.gh{padding:8px 0 6px}
+.gh span{font-size:11px;font-weight:800;color:var(--ink2);text-align:center;white-space:nowrap;line-height:1.3}
+.gh span:first-child{text-align:left}
+.gw{padding:8px 0;border-top:1px solid var(--hair)}
+.gr .dn{display:flex;flex-direction:column;line-height:1.25}
+.gr .dn b{font-size:14px;white-space:nowrap}
+.gr .dn small{font-size:11px;color:var(--muted);white-space:nowrap}
+.cell{width:100%;min-width:0;min-height:42px;padding:0 4px;border:0;border-radius:8px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-num);font-weight:800;font-size:17px;text-align:center}
+.cell::placeholder{color:#8792a2;font-weight:500}
+.cell.bad{box-shadow:inset 0 0 0 2px var(--crit);background:var(--crit-soft)}
+.gw .res{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:6px;padding-left:62px;font-size:12px;color:var(--ink2)}
+.gw .res.err{color:var(--crit);font-weight:700}
+.tot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--ink2)}
+.tot .nv{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:18px;color:var(--ink);white-space:nowrap}
+.tot .nv small{font-family:var(--f-ja);font-size:11px;font-weight:700}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:8px}
+.tg label{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px;font-weight:800}
+.foot{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.foot .why{font-size:12px;color:var(--crit);text-align:center;margin-bottom:6px;font-weight:700}
+.load{padding:120px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--brand);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;white-space:nowrap}
+@media (max-width:360px){.trio .v{font-size:22px}.gh,.gr{grid-template-columns:50px repeat(3,minmax(0,1fr));gap:4px}.gw .res{padding-left:54px}.grid{padding:4px 8px 8px}.cell{font-size:16px}.al{grid-template-columns:58px minmax(0,1fr);gap:8px}.tg label{grid-template-columns:48px minmax(0,1fr) auto}}
+/* グラフと動き（棒が伸びる・円が満ちる・線を引く・数字が数え上がる）*/
+.hero{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:14px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.donut{position:relative;width:132px;height:132px}
+.donut svg{width:132px;height:132px;transform:rotate(-90deg)}
+.donut .trk{fill:none;stroke:var(--sunken);stroke-width:14}
+.donut .val{fill:none;stroke:var(--accent);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.donut .gl{stroke:var(--brand);stroke-width:3}
+.donut .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.donut .in .k{font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.donut .in .v{display:flex;align-items:baseline;gap:1px;margin-top:4px;font-family:var(--f-num);font-weight:800;font-size:34px;letter-spacing:-.02em}
+.donut .in .v small{font-family:var(--f-ja);font-size:12px}
+.donut .in .s{margin-top:4px;font-size:11px;color:var(--muted);white-space:nowrap}
+.hk{display:flex;flex-direction:column;gap:8px}
+.hk .r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--sunken)}
+.hk .r .k{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.hk .r .v{display:flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:20px;line-height:1;white-space:nowrap}
+.hk .r .v small{font-family:var(--f-ja);font-size:11px}
+.hk .r.up{background:var(--accent);color:#fff}.hk .r.up .k{color:#fff}
+.hk .r.ok{background:var(--good-soft)}.hk .r.ok .v{color:var(--good)}
+.hk .none{font-size:13px;font-weight:700;color:var(--muted);font-family:var(--f-ja)}
+.vb{position:relative;margin-top:8px;padding:12px 10px 8px;border-radius:var(--r-lg);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.vb .plot{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:150px;padding-top:18px}
+.vb .col{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.vb .bar2{width:100%;max-width:30px;height:0;border-radius:6px 6px 2px 2px;background:#cfd6e2;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.vb .col.atk .bar2{background:var(--accent)}
+.vb .col.keep .bar2{background:#7cc4a2}
+.vb .pct{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--f-num);font-size:11px;font-weight:800;color:var(--ink2);white-space:nowrap;opacity:0;transition:opacity .3s .7s, bottom .8s cubic-bezier(.2,.8,.2,1)}
+.vb .col.atk .pct{color:var(--accent);font-size:12px}
+.vb .pct{background:var(--surface);padding:0 2px;border-radius:3px;z-index:1}
+.vb .line90{position:absolute;left:0;right:0;border-top:2px dashed var(--good);pointer-events:none}
+.vb .line90 span{position:absolute;right:0;top:-18px;font-size:10px;font-weight:800;color:var(--good);background:var(--surface);padding:0 2px;white-space:nowrap;line-height:14px}
+.vb .xs2{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.vb .xs2 span{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.vb .xs2 span.atk{color:var(--accent)}
+.vb .lgd{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px;font-size:11px;font-weight:700;color:var(--ink2)}
+.vb .lgd span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.vb .lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#cfd6e2}
+.vb .lgd i.a{background:var(--accent)}.vb .lgd i.k{background:#7cc4a2}
+.lc2 svg{display:block;width:100%;height:auto;overflow:visible}
+.lc2 .ln{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 1.1s ease}
+.lc2 .gd{stroke:var(--line);stroke-width:1}
+.lc2 .goal{stroke:var(--brand);stroke-width:1.5;stroke-dasharray:5 4}
+.lc2 .pt{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+.lc2 .pt.last{fill:var(--accent)}
+.lc2 text{font-family:var(--f-num);font-size:11px;font-weight:800;fill:var(--ink2)}
+.lc2 text.gt{fill:var(--brand)}
+.lc2 text.vl{fill:var(--ink)}
+.mbar i,.r622 i{transform-origin:left;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.r622{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px;background:var(--sunken)}
+.r622 i{display:block;height:100%}
+.r622 i.b1{background:var(--brand)}.r622 i.b2{background:var(--accent)}.r622 i.b3{background:var(--yellow)}
+.anim .bar2{height:0!important}
+.anim .pct{opacity:0!important}
+.anim .mbar i,.anim .r622 i{transform:scaleX(0)}
+.vb .pct{opacity:1}
+@media (max-width:360px){.hero{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:12px}.donut,.donut svg{width:104px;height:104px}.donut .in .v{font-size:26px}.donut .in .s{font-size:10px}.hk .r{flex-direction:column;align-items:flex-start;gap:3px;padding:6px 8px}.hk .r .v{font-size:18px}}
+.pop2{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.view>*{animation:rise .4s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 1画面に1つずつ入れる */
+.prog{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;padding:8px 16px 10px;background:var(--canvas)}
+.prog i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--accent)}.prog i.now{background:var(--brand)}
+.dmh{display:flex;align-items:center;gap:12px}
+.dmh .big{display:flex;align-items:center;justify-content:center;flex:none;width:76px;height:76px;border-radius:18px;background:var(--brand);color:#fff;line-height:1}
+.dmh .big span{display:flex;align-items:baseline;gap:1px}
+.dmh .big b{font-family:var(--f-num);font-size:36px;font-weight:800}
+.dmh .big small{font-size:13px;font-weight:800}
+.dmh h2{font-size:20px;font-weight:800;line-height:1.35}
+.dmh p{font-size:13px;color:var(--ink2);line-height:1.6}
+.q{margin-top:14px;padding:14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.q .qt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;line-height:1.45}
+.q .qt .nw{display:inline-block}
+.q .qn{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-family:var(--f-num);font-size:13px;font-weight:800;line-height:1}
+.q .qh{font-size:12px;color:var(--ink2);line-height:1.6;margin-top:4px;text-wrap:pretty}
+.stp{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-top:10px}
+.stp button{display:flex;align-items:center;justify-content:center;height:52px;border:0;border-radius:12px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-num);font-size:24px;font-weight:800;color:var(--brand);line-height:1}
+.stp .box{display:flex;align-items:center;justify-content:center;gap:4px;height:52px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
+.stp .box input{width:64px;height:48px;border:0;background:none;font-family:var(--f-num);font-weight:800;font-size:26px;text-align:center;-moz-appearance:textfield}
+.stp .box input::-webkit-inner-spin-button,.stp .box input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stp .box input::placeholder{color:#8792a2;font-weight:600}
+.stp .box span{font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.stp .box.bad{box-shadow:inset 0 0 0 2px var(--crit);background:var(--crit-soft)}
+.stp .box input:focus{outline:none}
+.stp .box:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.kind button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:14px;font-weight:800;white-space:nowrap}
+.kind button[aria-pressed="true"]{background:var(--brand);box-shadow:none;color:#fff}
+.kd{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.kd .sub{font-size:13px;font-weight:800;color:var(--ink2);margin-top:10px}.kd .sub:first-child{margin-top:0}
+.kd .qh{margin-top:0}
+.nmrow{margin-top:14px}
+.chips2 button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.chips2 button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:var(--accent-soft);color:var(--brand);font-size:13px;font-weight:800;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.out{margin-top:14px;padding:12px 14px;border-radius:var(--r-lg);background:var(--sunken)}
+.out .h{font-size:13px;font-weight:800;color:var(--ink2)}
+.out .ln{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin-top:6px;font-size:13px;line-height:1.55;color:var(--ink2)}
+.out.err{background:var(--crit-soft)}.out.err .h{color:var(--crit)}
+.opt{margin-top:12px}
+.opt .inrow{margin-top:4px}
+.navb{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--canvas);box-shadow:0 -1px 0 var(--hair)}
+.navb.one{grid-template-columns:minmax(0,1fr)}
+.navb .pv{display:flex;align-items:center;justify-content:center;height:52px;border:0;border-radius:var(--r-md);background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.navb .pv svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:2.2;stroke-linecap:round}
+.navb .why{grid-column:1/-1;font-size:12px;color:var(--crit);text-align:center;font-weight:700}
+.navb .why:empty{display:none}
+.howto{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.howto li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start}
+.howto .n{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-family:var(--f-num);font-weight:800;font-size:15px;line-height:1}
+.howto b{display:block;font-size:15px;line-height:1.45;padding-top:4px}
+.howto small{display:block;font-size:13px;color:var(--ink2);line-height:1.6}
+.pen{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;border-radius:4px;font-size:11px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:1px}
+.pen.p1{background:var(--brand);color:#fff}.pen.p2{background:var(--mC-soft);color:var(--mC)}
+.cf{width:100%;border-collapse:collapse;font-size:13px}
+.cf th{font-size:11px;font-weight:700;color:var(--ink2);padding:0 2px 6px;white-space:nowrap;text-align:center}
+.cf td{padding:8px 2px;border-top:1px solid var(--hair);text-align:center;white-space:nowrap}
+.cf td:first-child{text-align:left;font-weight:800}
+.cf td .nv{display:inline-flex;align-items:baseline;gap:1px;font-family:var(--f-num);font-weight:800;font-size:15px}
+.cf td .nv small{font-family:var(--f-ja);font-size:11px;font-weight:700;color:var(--ink2)}
+.cf .ed{min-height:30px;padding:0 10px;border:0;border-radius:8px;background:var(--accent-soft);color:var(--brand);font-size:12px;font-weight:800;white-space:nowrap}
+/* 入れたあと：次にやること */
+.done{text-align:center}
+.done img{width:112px;height:112px;object-fit:contain}
+.done h2{font-size:22px;font-weight:800;line-height:1.35;margin-top:4px}
+.done p{font-size:14px;color:var(--ink2);line-height:1.7;margin-top:4px}
+.nx{display:flex;flex-direction:column;gap:10px;margin-top:16px;text-align:left}
+.nx .it{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:14px;border:0;border-radius:var(--r-lg);background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:left}
+.nx .it .n{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;font-family:var(--f-num);font-weight:800;font-size:18px;line-height:1}
+.nx .it.b .n{background:var(--accent)}
+.nx .it.c .n{background:var(--yellow);color:var(--brand)}
+.nx .it b{display:block;font-size:15px;line-height:1.45}
+.nx .it small{display:block;font-size:12px;color:var(--ink2);line-height:1.6;margin-top:2px}
+.nx .it .go{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--brand);font-size:13px;font-weight:800;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="ph" id="ph"><div class="load" id="load">読み込んでいます…</div></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="ky_senryaku_v1",PK=null,S=null,ph=document.getElementById("ph");
+var IMG={smile:"/app/img/847a77fff6.webp",calm:"/app/img/bfe5302c08.webp",cheer:"/app/img/ecf627ba2a.webp",worry:"/app/img/3c2cd0a592.webp"};
+
+/* ---------- 前提の数字（RULES.md 0・2・7。共テ英語リーディング、2025年度からの形式）----------
+   pt 配点 / m 目安時間（分）/ tc 時間係数（1分あたりの点 1.8以上→1.2、1.2以上→1.0、それ未満→0.9）/ at 始める時刻（分） */
+var DM=[
+  {n:1,pt:6, m:3, tc:1.2,at:0},
+  {n:2,pt:12,m:6, tc:1.2,at:3},
+  {n:3,pt:9, m:5, tc:1.2,at:9},
+  {n:4,pt:12,m:6, tc:1.2,at:14},
+  {n:5,pt:16,m:13,tc:1.0,at:20},
+  {n:6,pt:12,m:15,tc:0.9,at:33},
+  {n:7,pt:16,m:12,tc:1.0,at:48},
+  {n:8,pt:17,m:15,tc:0.9,at:60}];
+var REVIEW_AT=75, KEEP=90, MW={A:.5,B:.8,C:1};   // 見直しを始める時刻・守る大問の得点率（%）・印の係数（THINKING の目安）
+var MARK={A:"読めなかった",B:"読めたのに間違えた",C:"時間がなかった"};
+var BASE={A:"毎日の土台に、単語と1文の精読（特典①・講座の単語帳）",B:"毎日の土台に、言い換えと根拠の照合（特典②・言い換えトレーニング）",C:"まず、本番の時間割と解く順を作り直す（下の「本番の時間割」）"};
+var DIR={read:["読める力から","時間を測らずに解き、根拠の文に線を引いてから選ぶ"],speed:["間に合わせる力から","目安時間で解き、読む場所を決めてから本文へ"],both:["両方","1回目は時間を測らずに、同じ問題の2回目を目安時間で"]};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function r1(x){return Math.round(x*10+1e-7)/10}   // 小数第1位まで（第2位を四捨五入）
+function f1(x){return (Math.round(x*10)/10).toFixed(1)}
+function nf(x){x=Math.round(x*10)/10;return x%1?x.toFixed(1):String(x)}   // 平均で小数が出た時だけ小数第1位まで
+function pad(n){return String(n).padStart(2,"0")}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function md(s){var p=String(s||"").split("-");return p.length<3?"":(+p[1])+"月"+(+p[2])+"日"}
+function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},1600)}
+
+/* ---------- 計算（RULES.md 2〜5。冊子の第4〜6章と同じ）----------
+   1回分 t.s[i] = {p:80分の点, f:時間を止めて最後まで解いた点（80分の点もふくむ）, b:最後まで解いても落とした点のうち 本文は読めていた点（印B）}
+   印C ＝ f − p（80分のあとで正解できた）、印B ＝ b、印A ＝ 配点 − f − b（それ以外） */
+function marksOf(d,s){var f=s.f==null?s.p:s.f,b=s.b||0;return{C:f-s.p,B:b,A:d.pt-f-b}}
+function analyse(tests,goal){
+  var L=(tests||[]).slice(-3),k=L.length;if(!k)return null;   // 直近3回までを平均
+  var rows=DM.map(function(d,i){
+    var A=0,B=0,C=0,P=0,F=0,rates=[],tm=[];
+    L.forEach(function(t){var s=t.s[i],m=marksOf(d,s);A+=m.A;B+=m.B;C+=m.C;P+=s.p;F+=s.f==null?s.p:s.f;rates.push(s.p/d.pt*100);if(t.t&&t.t[i]>0)tm.push(t.t[i])});
+    A/=k;B/=k;C/=k;P/=k;F/=k;
+    var back=r1(A*MW.A+B*MW.B+C*MW.C);
+    return{n:d.n,d:d,i:i,p:P,f:F,A:A,B:B,C:C,lost:d.pt-P,rate:Math.round(P/d.pt*100),back:back,atk:r1(back*d.tc),
+      wob:k>1?Math.round(Math.max.apply(null,rates)-Math.min.apply(null,rates)):null,
+      time:tm.length?tm.reduce(function(a,b){return a+b},0)/tm.length:null}});
+  rows.forEach(function(r){r.keep=r.rate>=KEEP;r.cand=!r.keep&&r.lost>1e-9});
+  var cur=Math.round(rows.reduce(function(a,r){return a+r.p},0)),unl=Math.round(rows.reduce(function(a,r){return a+r.f},0));
+  /* 攻める順：攻めポイントが大きい順 → 落とした点が大きい順 → 大問の番号が小さい順 */
+  var cands=rows.filter(function(r){return r.cand}).sort(function(a,b){return b.atk-a.atk||b.lost-a.lost||a.n-b.n});
+  cands.forEach(function(r,j){r.rank=j+1});
+  var hasGoal=goal>0,gap=hasGoal?goal-cur:null,pick=cands.slice(0,2);
+  function sumB(a){return r1(a.reduce(function(s,r){return s+r.back},0))}
+  if(hasGoal&&gap>0&&cands.length>2&&sumB(pick)<gap)pick.push(cands[2]);
+  var sb=sumB(pick),stage=null,need=hasGoal&&gap>0?gap:0;
+  if(need>0&&sb<need){stage={goal:cur+Math.floor(sb+1e-9),full:need};need=Math.floor(sb+1e-9)}   // 2段の目標
+  /* 取り返す点：差 × その大問の取り返し目安 ÷ 選んだ大問の合計。四捨五入し、ずれは1位で合わせる。落とした点は超えない */
+  pick.forEach(function(r){r.gain=0});
+  if(need>0&&sb>0){
+    pick.forEach(function(r){r.gain=Math.round(need*r.back/sb)});
+    pick[0].gain+=need-pick.reduce(function(a,r){return a+r.gain},0);
+    var over=0;pick.forEach(function(r){var cap=Math.floor(r.lost+1e-9);if(r.gain>cap){over+=r.gain-cap;r.gain=cap}if(r.gain<0){over+=r.gain;r.gain=0}});
+    pick.forEach(function(r){var cap=Math.floor(r.lost+1e-9),add=Math.min(over,cap-r.gain);if(add>0){r.gain+=add;over-=add}});
+  }
+  /* 確かめ1 主な型・確かめ2 練習の向き */
+  var tA=0,tB=0,tC=0;rows.forEach(function(r){tA+=r.A;tB+=r.B;tC+=r.C});
+  var tot=tA+tB+tC,mt={A:tA,B:tB,C:tC},main=tot>0?["A","B","C"].filter(function(x){return mt[x]>=tot/2-1e-9}):[];
+  var ratio=unl>0?Math.round(cur/unl*100)/100:null,dir=ratio==null?null:ratio>=.9?"read":ratio<.8?"speed":"both";
+  return{rows:rows,cands:cands,pick:pick,keep:rows.filter(function(r){return r.keep}),cur:cur,unl:unl,goal:hasGoal?goal:null,gap:gap,stage:stage,sumBack:sb,
+    marks:mt,lostTot:tot,main:main,ratio:ratio,dir:dir,n:k}}
+
+/* 残り時間の配り方（RULES.md 6）：6：2：2（攻める大問：主な型の土台：80分の通し）。通しは見直し込み1回90分 */
+function allot(R,days,per){
+  if(!(days>0&&per>0))return null;
+  var total=days*per,atk=Math.round(per*.6),base=Math.round(per*.2),run=total*.2,runs=Math.floor(run/90);
+  var gs=R.pick.reduce(function(a,r){return a+(r.gain||0)},0),bs=R.pick.reduce(function(a,r){return a+r.back},0);
+  var each=R.pick.map(function(r){return{n:r.n,min:Math.round(atk*(gs>0?(r.gain||0)/gs:bs>0?r.back/bs:1/R.pick.length))}});
+  if(each.length){var df=atk-each.reduce(function(a,x){return a+x.min},0);each[0].min+=df}
+  return{total:total,atk:atk,base:base,runs:runs,every:runs>0?Math.max(1,Math.floor(days/runs)):null,each:each}}
+
+/* ---------- 記録 ---------- */
+function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+  var sv=PK&&PK.progress&&PK.progress.tools&&PK.progress.tools.senryaku;   // 講座ポータルの記録の方が新しければ、そちら（別の端末で入れた分）
+  if(sv&&typeof sv==="object"&&(!S||(sv.u||0)>(S.u||0)))S=JSON.parse(JSON.stringify(sv));
+  if(!S||typeof S!=="object")S={};
+  S.tests=Array.isArray(S.tests)?S.tests:[];S.goal=+S.goal||0;S.per=[30,60,90,120].indexOf(S.per)>=0?S.per:60}
+var upT=0;
+function save(){S.u=Date.now();var R=analyse(S.tests,S.goal);
+  S.sum=R?{top:R.pick.map(function(r){return r.n}),gap:R.gap==null?null:Math.max(0,R.gap),cur:R.cur}:null;   // 講座ポータルのトップに出す短い要約
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveTool)PK.saveTool("senryaku",S).catch(function(){})},1200)}
+function exam(){try{return PK&&PK.exam?PK.exam():null}catch(e){return null}}
+
+/* ---------- ホーム（結果）---------- */
+function nv(v,u){return '<span class="nv">'+v+'<small>'+u+'</small></span>'}
+/* グラフの部品 */
+function donut(cur,goal,label,sub){
+  var R=54,C=2*Math.PI*R,off=C*(1-Math.min(100,cur)/100),ga=goal?goal/100*2*Math.PI:null;
+  return '<div class="donut" role="img" aria-label="'+label+' '+cur+'点（100点満点）'+(goal?'・目標 '+goal+'点':'')+'"><svg viewBox="0 0 132 132"><circle class="trk" cx="66" cy="66" r="'+R+'"/><circle class="val" cx="66" cy="66" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'" data-off="'+off.toFixed(1)+'"/>'+
+    (goal?'<line class="gl" x1="'+(66+(R-11)*Math.cos(ga)).toFixed(1)+'" y1="'+(66+(R-11)*Math.sin(ga)).toFixed(1)+'" x2="'+(66+(R+11)*Math.cos(ga)).toFixed(1)+'" y2="'+(66+(R+11)*Math.sin(ga)).toFixed(1)+'"/>':'')+
+    '</svg><div class="in"><span class="k">'+label+'</span><span class="v"><b data-count="'+cur+'">'+cur+'</b><small>点</small></span><span class="s">'+sub+'</span></div></div>'}
+function barChart(R){
+  var pick={};R.pick.forEach(function(r){pick[r.n]=1});
+  return '<div class="vb" id="vb" role="img" aria-label="大問ごとの得点率"><div class="plot">'+
+    '<div class="line90" style="bottom:calc((100% - 18px)*.9)"><span>守る 90%</span></div>'+
+    R.rows.map(function(r){var c=pick[r.n]?"atk":r.keep?"keep":"";
+      return '<div class="col '+c+'"><span class="pct" style="bottom:calc('+Math.max(r.rate,2)+'% + 3px)">'+r.rate+'%</span><span class="bar2" style="height:'+Math.max(r.rate,2)+'%"></span></div>'}).join("")+
+    '</div><div class="xs2">'+R.rows.map(function(r){return '<span class="'+(pick[r.n]?"atk":"")+'">第'+r.n+'問</span>'}).join("")+'</div>'+
+    '<div class="lgd"><span><i class="a"></i>攻める</span><span><i class="k"></i>守る（90%以上）</span><span><i></i>そのほか</span></div></div>'}
+function lineChart(tests,goal){
+  var L=tests.slice(-6),W=320,H=150,pl=8,pr=8,pt=22,pb=24;if(L.length<2)return "";
+  var tot=L.map(function(t){return t.s.reduce(function(a,s){return a+s.p},0)});
+  var mx=Math.min(100,Math.max.apply(null,tot.concat([goal||0]))+10),mn=Math.max(0,Math.min.apply(null,tot.concat([goal||100]))-10);
+  function X(i){return pl+18+(W-pl-pr-36)*(L.length===1?0:i/(L.length-1))}function Y(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1))}
+  var d=tot.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' '),len=0;
+  for(var i=1;i<tot.length;i++)len+=Math.hypot(X(i)-X(i-1),Y(tot[i])-Y(tot[i-1]));
+  return '<div class="card lc2" role="img" aria-label="回ごとの80分の点"><svg viewBox="0 0 '+W+' '+H+'">'+
+    [0,.5,1].map(function(f){var y=pt+(H-pt-pb)*f;return '<line class="gd" x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'"/>'}).join("")+
+    (goal&&goal>=mn&&goal<=mx?'<line class="goal" x1="0" x2="'+W+'" y1="'+Y(goal).toFixed(1)+'" y2="'+Y(goal).toFixed(1)+'"/><text class="gt" x="'+(W-2)+'" y="'+(Y(goal)-5).toFixed(1)+'" text-anchor="end">目標 '+goal+'</text>':'')+
+    '<path class="ln" d="'+d+'" stroke-dasharray="'+len.toFixed(1)+'" stroke-dashoffset="'+len.toFixed(1)+'" data-off="0"/>'+
+    tot.map(function(v,i){return '<circle class="pt'+(i===tot.length-1?' last':'')+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(i===tot.length-1?5:4)+'"/><text class="vl" x="'+X(i).toFixed(1)+'" y="'+(Y(v)-9).toFixed(1)+'" text-anchor="middle">'+v+'</text><text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+(tests.length-L.length+i+1)+'回目</text>'}).join("")+
+    '</svg></div>'}
+/* 描いたあと、グラフを動かす（動きを減らす設定の人には動かさない）*/
+function play(){
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ph.classList.add("anim");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    ph.classList.remove("anim");
+    ph.querySelectorAll("[data-off]").forEach(function(e){e.style.strokeDashoffset=e.dataset.off});
+    ph.querySelectorAll("[data-count]").forEach(function(e){var to=+e.dataset.count;if(still||!(to>0))return;var t0=performance.now(),D=700;
+      (function f(t){var k=Math.min(1,(t-t0)/D),v=Math.round(to*(1-Math.pow(1-k,3)));e.textContent=v;if(k<1)requestAnimationFrame(f);else e.textContent=to})(t0)});
+    var bs=ph.querySelectorAll(".vb .bar2");bs.forEach(function(b,i){b.style.transitionDelay=(i*60)+"ms"});
+  })})}
+function markChips(r){return ["A","B","C"].filter(function(x){return r[x]>1e-9}).map(function(x){return '<span class="mk '+x+'">'+x+' '+nf(r[x])+'点</span>'}).join("")}
+function home(){
+  var R=analyse(S.tests,S.goal),h='<div class="view"><p class="eyebrow">共通テスト講座　トレーニング</p><h1 class="ttl">大問別 戦略ツール</h1>';
+  if(!R){
+    h+='<div class="talk"><img src="'+IMG.smile+'" alt=""><div class="bub">過去問を1回解いたら、点数を入れてね。どの大問から攻めるか、毎日なにをやるかを出すよ。</div></div>'+
+      '<div class="card" style="margin-top:12px"><span class="lbl">こうやって使います</span><ol class="howto">'+
+      '<li><span class="n">1</span><span><b>80分で解く</b><small>本番と同じように時間を測って。80分たったら、どこまで解けたかに線を引く。</small></span></li>'+
+      '<li><span class="n">2</span><span><b>時間を止めて、最後まで解く</b><small>時間は気にせず、残りの問題も全部。</small></span></li>'+
+      '<li><span class="n">3</span><span><b>丸つけして、2つの点を入れる</b><small>大問ごとに「80分の点」と「最後まで解いた点」。1回分で3分くらい。</small></span></li></ol></div>'+
+      '<div style="margin-top:14px"><button class="cta" id="add">1回目の点数を入れる</button></div></div>';
+    ph.innerHTML=h;window.scrollTo(0,0);document.getElementById("add").onclick=function(){entry(null)};return}
+  var g=R.gap,img=g!=null&&g<=0?IMG.cheer:R.pick.length?IMG.smile:IMG.cheer;
+  h+='<div class="hero">'+donut(R.cur,R.goal,'今の点',R.n>1?R.n+'回の平均':'80分の点')+'<div class="hk">'+
+    '<div class="r"><span class="k">目標の点</span>'+(R.goal?'<span class="v"><b data-count="'+R.goal+'">'+R.goal+'</b><small>点</small></span>':'<span class="none">下で入れる</span>')+'</div>'+
+    (R.goal?(g>0?'<div class="r up pop2"><span class="k">目標まで</span><span class="v">あと<b data-count="'+g+'">'+g+'</b><small>点</small></span></div>':'<div class="r ok pop2"><span class="k">目標まで</span><span class="v">届いた！</span></div>'):'<div class="r"><span class="k">目標まで</span><span class="none">目標で出る</span></div>')+
+    '<div class="r"><span class="k">最後まで解くと</span><span class="v"><b data-count="'+R.unl+'">'+R.unl+'</b><small>点</small></span></div></div></div>';
+  var msg=!R.pick.length?"どの大問も得点率90%以上。全部「守る」大問だよ。目標を上げて、時間を短くできる大問を探そう。":
+    "攻めるのは "+R.pick.map(function(r){return "第"+r.n+"問"}).join("と")+"。"+(R.goal&&g>0?(R.stage?"まずは "+R.stage.goal+"点を目指そう。":"ここで "+g+"点 取り返す計画だよ。"):R.goal?"目標に届いているから、次の目標を決めよう。":"目標の点を入れると、何点ずつ取り返すかが出るよ。");
+  h+='<div class="talk"><img src="'+img+'" alt=""><div class="bub">'+esc(msg)+'</div></div>';
+
+  h+='<div class="sec"><span>大問ごとの得点率</span><span class="rest">'+(R.n>1?'直近'+R.n+'回の平均':'1回分')+'</span></div>'+barChart(R);
+  if(S.tests.length>1)h+='<div class="sec"><span>回ごとの点</span><span class="rest">80分の合計・新しい6回</span></div>'+lineChart(S.tests,R.goal);
+  /* 攻める大問 */
+  h+='<div class="sec"><span>攻める大問</span><span class="rest">攻めポイントが大きい順</span></div>';
+  if(R.pick.length){
+    h+='<div class="list">'+R.pick.map(function(r){
+      return '<div class="tr" data-pick="'+r.n+'"><span class="no">'+r.rank+'</span><div><div class="nm">第'+r.n+'問<small>得点率 '+r.rate+'%・落とした '+nf(r.lost)+'点</small></div>'+
+        '<div class="marks">'+markChips(r)+'</div>'+
+        '<p class="ex">取り返し目安 '+f1(r.back)+'点 × 時間係数 '+r.d.tc.toFixed(1)+' ＝ 攻めポイント '+f1(r.atk)+'</p></div>'+
+        '<span class="side">'+(R.goal&&g>0?'<span class="pc pop2">+'+r.gain+'<small>点</small></span><span class="ct">取り返す点</span>':'<span class="pc ink">'+f1(r.atk)+'</span><span class="ct">攻めポイント</span>')+'</span></div>'}).join("")+'</div>';
+    if(R.stage)h+='<div class="stage" id="stage">選んだ大問の取り返し目安を足しても <b>'+f1(R.sumBack)+'点</b> で、目標までの '+R.stage.full+'点 に届きません。目標を2段に分けて、<b>まずの目標は '+R.stage.goal+'点</b>。届いたら新しい回を入れて、次に攻める大問を決め直そう。</div>';
+  }else h+='<div class="card"><p style="font-size:14px">攻める大問はありません（全部の大問が得点率90%以上か、落とした点が0）。</p></div>';
+  if(R.keep.length)h+='<div class="keeps"><span class="mk keep">守る</span><span>'+R.keep.map(function(r){return '第'+r.n+'問'}).join("・")+'（得点率90%以上。今の点を落とさない）</span></div>';
+
+  /* 課題 */
+  h+='<div class="sec"><span>課題</span><span class="rest">落とした点の内訳から</span></div><div class="card">';
+  if(R.lostTot>0){
+    var mt=R.marks,tot=R.lostTot;
+    h+='<div class="iss"><div class="h">主な型（落とした点のうち、半分以上をしめる印）</div>'+
+      (R.main.length?R.main.map(function(x){return '<p class="big"><span class="mk '+x+'" style="font-size:13px;height:24px;vertical-align:2px">印'+x+'</span> '+MARK[x]+'</p><p>'+esc(BASE[x])+'</p>'}).join(""):
+        '<p class="big">決まった型なし</p><p>どの印も半分に届きません。いちばん多い印から手をつけよう。</p>')+
+      '<div class="mbar" aria-hidden="true">'+["A","B","C"].map(function(x){return mt[x]>0?'<i class="'+x+'" style="width:'+(mt[x]/tot*100)+'%"></i>':''}).join("")+'</div>'+
+      '<div class="marks" style="margin-top:6px">'+["A","B","C"].map(function(x){return '<span class="mk '+x+'">'+x+' '+MARK[x]+' '+nf(mt[x])+'点</span>'}).join("")+'</div>'+
+      '<p class="note" style="margin-top:6px">落とした点 合計 '+nf(tot)+'点の内訳</p></div>';
+  }else h+='<div class="iss"><p class="big">落とした点はありません</p></div>';
+  if(R.ratio!=null){var dr=DIR[R.dir];
+    h+='<div class="iss"><div class="h">練習の向き（80分の点 ÷ 時間無制限の点）</div>'+
+      '<div class="calc">'+nv(R.cur,'点')+'<span class="op">÷</span>'+nv(R.unl,'点')+'<span class="op">＝</span>'+nv(R.ratio.toFixed(2),'')+'</div>'+
+      '<p class="big">'+dr[0]+'</p><p>'+dr[1]+'。（0.9以上 → 読める力から、0.8未満 → 間に合わせる力から、その間 → 両方）</p></div>'}
+  var wob=R.rows.filter(function(r){return r.wob!=null&&r.wob>=30});
+  if(wob.length)h+='<div class="iss" id="wob"><div class="h"><span class="mk wob">ぶれ</span>解き方が決まっていない大問</div>'+wob.map(function(r){return '<p>第'+r.n+'問：得点率の 最高−最低 が '+r.wob+'%。印Bが隠れていることが多いので、根拠の文を指で押さえてから選ぶ。</p>'}).join("")+'</div>';
+  h+='</div>';
+
+  /* やること（残り時間の配り方） */
+  var ex=exam(),days=ex&&ex.left>0?ex.left:(+S.days||0),A=allot(R,days,S.per);
+  h+='<div class="sec"><span>やること</span><span class="rest">残りの時間を 6：2：2 で</span></div><div class="card">'+
+    '<div class="fl"><span>目標の点</span><small>100点満点</small></div><div class="inrow"><input class="num" id="goal" type="number" inputmode="numeric" min="1" max="100" value="'+(S.goal||"")+'" aria-label="目標の点"><span class="unit">点</span></div>'+
+    '<div class="fl"><span>本番まで</span><small>'+(ex&&ex.left>0?esc(ex.label):'日数を入れる')+'</small></div>'+
+    (ex&&ex.left>0?'<div class="days">あと '+nv(ex.left,'日')+'</div>':'<div class="inrow"><input class="num" id="days" type="number" inputmode="numeric" min="1" max="999" value="'+(S.days||"")+'" aria-label="本番までの日数"><span class="unit">日</span></div>')+
+    '<div class="fl"><span>1日に英語リーディングに使える時間</span></div><div class="seg" role="group" aria-label="1日の時間">'+[30,60,90,120].map(function(n){return '<button data-per="'+n+'" aria-pressed="'+(S.per===n)+'">'+n+'分</button>'}).join("")+'</div>';
+  if(A){
+    var bx=R.main.length?R.main[0]:null;
+    h+='<div class="r622" aria-hidden="true"><i class="b1" style="width:60%"></i><i class="b2" style="width:20%"></i><i class="b3" style="width:20%"></i></div><div class="alloc" style="margin-top:10px" id="alloc">'+
+      '<div class="al b1"><span class="pt"><span class="k">攻める大問</span><span class="v">'+A.atk+'<small>分</small></span></span><div><b>1日 '+A.atk+'分（6割）</b><p>'+(A.each.length?A.each.map(function(x){return '第'+x.n+'問 '+x.min+'分'}).join("・")+'。取り返す点の割合で分けた時間':'攻める大問がないので、守る大問の時間を短くする練習に')+'</p></div></div>'+
+      '<div class="al b2"><span class="pt"><span class="k">土台</span><span class="v">'+A.base+'<small>分</small></span></span><div><b>1日 '+A.base+'分（2割）</b><p>'+(bx?esc(BASE[bx]):'いちばん多い印の土台（単語・言い換え・時間割）')+(bx==="A"?'。主な型が印Aの時は、土台を3割にしてもよい（目安）':'')+'</p></div></div>'+
+      '<div class="al b3"><span class="pt"><span class="k">通し</span><span class="v">'+A.runs+'<small>回</small></span></span><div><b>本番までに '+A.runs+'回（2割）</b><p>'+(A.runs?'見直し込み1回90分。'+(A.every>1?A.every+'日に1回くらい':'毎日1回')+'。終わったら、この画面に新しい回を入れる':'残りの時間の2割では90分に届きません。1日の時間を増やすか、大問ごとの演習で')+'</p></div></div></div>'+
+      '<p class="note">本番まで '+days+'日 × 1日 '+S.per+'分 ＝ 残りの時間 '+A.total+'分 を、攻める大問：土台：80分の通し ＝ 6：2：2 で分けています。</p>';
+  }
+  h+='</div>';
+
+  /* 本番の時間割 */
+  var slow=R.rows.filter(function(r){return r.time!=null&&r.time-r.d.m>=3});
+  var timed=R.rows.filter(function(r){return r.time!=null&&r.time>0});
+  var low=null;if(timed.length>=4){timed.forEach(function(r){r.ppm=r.p/r.time;if(!low||r.ppm<low.ppm)low=r})}
+  h+='<div class="sec"><span>本番の時間割</span><span class="rest">打ち切り ＝ 持ち時間＋2分</span></div><div class="card"><table class="tt" id="tt"><thead><tr><th scope="col">大問</th><th scope="col">始める時刻</th><th scope="col">持ち時間</th><th scope="col">打ち切り</th></tr></thead><tbody>'+
+    DM.map(function(d){return '<tr><td>第'+d.n+'問</td><td>'+nv(d.at,'分')+'</td><td>'+nv(d.m,'分')+'</td><td>'+nv(d.m+2,'分')+'</td></tr>'}).join("")+
+    '<tr class="rv"><td>見直し</td><td>'+nv(REVIEW_AT,'分')+'</td><td>'+nv(80-REVIEW_AT,'分')+'</td><td>−</td></tr></tbody></table>'+
+    '<ul class="tips"><li>打ち切りの時間を過ぎたら、いちばん近い選択肢を塗って印をつけ、次の大問へ。</li>'+
+    (R.keep.length?'<li>守る大問（'+R.keep.map(function(r){return '第'+r.n+'問'}).join("・")+'）は、目安より短くできないか試す。浮いた時間は攻める大問へ。</li>':'')+
+    slow.map(function(r){return '<li>第'+r.n+'問は目安より '+nf(r.time-r.d.m)+'分 長くかかっています。持ち時間を増やす前に、読む場所を決める練習を。</li>'}).join("")+
+    (low&&R.pick.some(function(r){return r.n===low.n})?'<li>1分あたりの点がいちばん低いのは第'+low.n+'問（'+low.ppm.toFixed(1)+'点/分）。そこで時間を使って後ろの大問が終わらない時だけ、解く順を変える。通しで2回以上試してから、変えるのは1か所だけ。</li>':'')+
+    (timed.length?'':'<li>大問ごとにかかった時間を入れると、ここに直す所が出ます（任意）。</li>')+'</ul></div>';
+
+  /* 大問ごとの表 */
+  h+='<div class="sec"><span>大問ごと</span><span class="rest">'+(R.n>1?'直近'+R.n+'回の平均':'1回分')+'</span></div><div class="list" id="rows">'+R.rows.map(function(r){
+    var tag=r.keep?'<span class="mk keep">守る</span>':R.pick.indexOf(r)>=0?'<span class="mk atk">攻める</span>':'',cls=r.rate>=KEEP?"hi":r.rate<60?"lo":"";
+    return '<div class="tr"><span class="no '+(r.keep?"k":R.pick.indexOf(r)>=0?"":"o")+'">'+r.n+'</span><div><div class="nm">第'+r.n+'問<small>'+nf(r.p)+' / '+r.d.pt+'点</small>'+tag+(r.wob!=null&&r.wob>=30?'<span class="mk wob">ぶれ '+r.wob+'%</span>':'')+'</div>'+
+      '<span class="bar" aria-hidden="true"><i class="'+cls+'" style="width:'+r.rate+'%"></i></span>'+
+      (r.lost>1e-9?'<div class="marks">'+markChips(r)+'</div>':'')+'</div>'+
+      '<span class="side"><span class="pc ink">'+r.rate+'<small>%</small></span><span class="ct">'+(r.cand?'攻めポイント '+f1(r.atk):'得点率')+'</span></span></div>'}).join("")+'</div>';
+
+  /* 入れた回 */
+  h+='<div class="sec"><span>入れた回</span><span class="rest">計算は直近3回まで</span></div><div class="card" id="tests">'+S.tests.map(function(t,i){
+    var p=t.s.reduce(function(a,s){return a+s.p},0),f=t.s.reduce(function(a,s){return a+(s.f==null?s.p:s.f)},0),use=i>=S.tests.length-3;
+    return '<div class="ts"><div><b>'+esc(t.name||("第"+(i+1)+"回"))+'</b><span class="d">'+md(t.d)+'・80分 '+p+'点・無制限 '+f+'点'+(use?'':'（計算に入れていない）')+'</span></div><div class="acts2"><button class="sm" data-ed="'+i+'">直す</button><button class="sm del" data-del="'+i+'">消す</button></div></div>'}).slice().reverse().join("")+'</div>'+
+    '<div style="margin-top:12px"><button class="cta" id="add">新しい回を入れる</button></div>'+
+    '<p class="note">印の係数（C 1.0・B 0.8・A 0.5）と時間係数（1.2・1.0・0.9）、守る大問の90%、6：2：2 は THINKING の考え方を数字にした目安で、共通テストが公表している数字ではありません。考え方は特典③「可視化シート」と同じです。</p></div>';
+  ph.innerHTML=h;play();
+  document.getElementById("add").onclick=function(){entry(null)};
+  ph.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){entry(+b.dataset.ed)}});
+  ph.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){var i=+b.dataset.del,t=S.tests[i];if(!confirm("「"+(t.name||"この回")+"」を消しますか？"))return;S.tests.splice(i,1);save();home()}});
+  ph.querySelectorAll("[data-per]").forEach(function(b){b.onclick=function(){S.per=+b.dataset.per;save();keepScroll(home)}});
+  var gi=document.getElementById("goal");gi.onchange=function(){var v=Math.round(+gi.value);S.goal=v>=1&&v<=100?v:0;save();keepScroll(home)};
+  var di=document.getElementById("days");if(di)di.onchange=function(){var v=Math.round(+di.value);S.days=v>0?v:0;save();keepScroll(home)}}
+function keepScroll(fn){var y=window.scrollY;fn();window.scrollTo(0,y)}
+
+/* ---------- 1回分を入れる（1画面に1つずつ：名前 → 第1問〜第8問 → 確かめる）---------- */
+var ICO={prev:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',close:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+var KIND=[["kako","過去問"],["moshi","模試"],["book","問題集"],["etc","その他"]];
+var KAKO=["2026年度 本試験","2026年度 追試験","2025年度 本試験","2025年度 追試験"];
+var ORG=["河合塾","駿台","東進","ベネッセ","代ゼミ","Z会","学校"];
+function kindOf(n){return !n?"kako":/^20\d\d年度/.test(n)?"kako":/模試/.test(n)?"moshi":/問題集|予想|実戦/.test(n)?"book":"etc"}
+function entry(idx,startAt){
+  var t=idx==null?null:S.tests[idx],w=t?JSON.parse(JSON.stringify(t)):{name:"",d:today(),s:DM.map(function(){return{p:null,f:null,b:null}}),t:null};
+  if(!w.t)w.t=DM.map(function(){return 0});
+  w.kind=kindOf(w.name);var pk={org:"",no:0,bk:""};
+  var k=startAt||0,dirty=false,goal0=S.goal,fT={};
+  function fOf(s){return s.f==null?s.p:s.f}
+  function errOf(i){var d=DM[i],s=w.s[i],p=s.p,f=fOf(s),b=s.b||0;
+    if(p==null)return "";
+    if(!(p>=0&&p<=d.pt&&p%1===0))return "p";
+    if(!(f>=p&&f<=d.pt&&f%1===0))return "f";
+    if(!(b>=0&&b<=d.pt-f&&b%1===0))return "b";
+    return ""}
+  function okAll(){return w.s.every(function(s,i){return s.p!=null&&!errOf(i)})}
+  function bar(){return '<div class="prog" aria-hidden="true">'+[0,1,2,3,4,5,6,7,8,9].map(function(j){return '<i class="'+(j===k?"now":j<k?"on":"")+'"></i>'}).join("")+'</div>'}
+  function top(title){return '<div class="qbar"><button class="x" id="back" aria-label="やめる">'+ICO.close+'</button><b>'+title+'</b><span class="unit" style="text-align:right">'+(k+1)+'/10</span></div>'+bar()}
+  function step(id,label,val,ph,max,unit){return '<div class="stp"><button type="button" data-dec="'+id+'" aria-label="'+label+'を1へらす">−</button><label class="box" id="box-'+id+'"><input id="'+id+'" type="number" inputmode="numeric" min="0" max="'+max+'" value="'+(val==null?"":val)+'" placeholder="'+ph+'" aria-label="'+label+'"><span>/ '+max+unit+'</span></label><button type="button" data-inc="'+id+'" aria-label="'+label+'を1ふやす">＋</button></div>'}
+  function draw(){
+    var h;
+    if(k===0){
+      h=top(t?'点数を直す':'点数を入れる')+'<div class="view">'+
+        '<div class="talk" style="margin-top:0"><img src="'+IMG.smile+'" alt=""><div class="bub">丸つけはおわった？ 大問ごとに1画面ずつ入れていくよ。</div></div>'+
+        '<div class="q"><div class="qt"><span class="qn">1</span>どの問題を解いた？</div>'+
+          '<div class="kind" role="group" aria-label="問題の種類">'+KIND.map(function(x){return '<button type="button" data-kind="'+x[0]+'" aria-pressed="'+(w.kind===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
+          '<div class="kd" id="kd"></div>'+
+          '<div class="nmrow"><label class="lbl" for="nm">この名前で残します（自由に直せます）</label><input class="txt" id="nm" type="text" maxlength="30" placeholder="例：学校の模試 第1回" value="'+esc(w.name)+'"></div></div>'+
+        (goal0?'':'<div class="q"><label class="qt" for="gl"><span class="qn">2</span>目標の点は？（あとで変えられる）</label><div class="inrow" style="margin-top:10px"><input class="num" id="gl" type="number" inputmode="numeric" min="1" max="100" placeholder="−" value="'+(S.goal||"")+'"><span class="unit">点 / 100点</span></div><p class="qh">空でも先に進めます。</p></div>')+
+        '</div><div class="navb one"><button class="cta" id="next">次へ：第1問</button></div>';
+    }else if(k<=8){
+      var i=k-1,d=DM[i],s=w.s[i];
+      h=top('第'+d.n+'問')+'<div class="view" data-dm="'+i+'">'+
+        '<div class="dmh"><span class="big"><span><small>第</small><b>'+d.n+'</b><small>問</small></span></span><div><h2>配点 '+d.pt+'点</h2><p>本番の目安 '+d.m+'分。丸つけした点を入れてね。</p></div></div>'+
+        '<div class="q"><div class="qt"><span class="qn">1</span>80分で取れた点は？</div>'+step("p","80分で取れた点",s.p,"−",d.pt,"点")+
+          '<div class="chips2"><button type="button" data-full>満点（'+d.pt+'点）</button><button type="button" data-zero>0点</button></div></div>'+
+        '<div class="q" id="qf"><div class="qt"><span class="qn">2</span><span><span class="nw">時間を止めて、</span><span class="nw">最後まで解いた点は？</span></span></div><p class="qh">①の点もふくめた合計。①と同じなら、そのまま次へ。</p>'+step("f","最後まで解いた点",s.f!=null?s.f:s.p,"−",d.pt,"点")+'</div>'+
+        '<div class="q" id="qb"><div class="qt"><span class="qn">3</span><span><span class="nw">それでも間違えた所のうち、</span><span class="nw">本文は読めていた点は？</span></span></div><p class="qh">本文の意味はわかっていたのに、選択肢で間違えた点。わからなければ 0 のままで大丈夫。</p>'+step("b","本文は読めていた点",s.b||null,"0",d.pt,"点")+'</div>'+
+        '<div class="out" id="out" aria-live="polite"></div>'+
+        '<div class="opt"><label class="lbl" for="tm">かかった時間（任意・80分のうち）</label><div class="inrow"><input class="num" id="tm" type="number" inputmode="numeric" min="0" max="80" placeholder="−" value="'+(w.t[i]>0?w.t[i]:"")+'"><span class="unit">分（目安 '+d.m+'分）</span></div></div>'+
+        '</div><div class="navb"><span class="why" id="why"></span><button class="pv" id="prev" aria-label="前へ">'+ICO.prev+'</button><button class="cta" id="next">'+(k<8?'次へ：第'+(d.n+1)+'問':'次へ：確かめる')+'</button></div>';
+    }else{
+      var P=0,F=0;w.s.forEach(function(s){P+=s.p||0;F+=fOf(s)||0});
+      h=top('確かめる')+'<div class="view">'+
+        '<div class="talk" style="margin-top:0"><img src="'+IMG.cheer+'" alt=""><div class="bub">全部入ったよ！ まちがいがなければ「入れる」を押してね。</div></div>'+
+        '<div class="card" style="margin-top:12px"><span class="lbl">'+esc(w.name||"この回")+'</span><table class="cf"><thead><tr><th>大問</th><th>80分</th><th>最後まで</th><th>落とした点の印</th><th></th></tr></thead><tbody>'+
+        DM.map(function(d,i){var s=w.s[i],m=marksOf(d,{p:s.p,f:fOf(s),b:s.b||0});return '<tr><td>第'+d.n+'問</td><td>'+nv(s.p,'点')+'</td><td>'+nv(fOf(s),'点')+'</td><td>'+(d.pt-s.p?["C","B","A"].filter(function(x){return m[x]}).map(function(x){return '<span class="mk '+x+'">'+x+' '+m[x]+'</span>'}).join(" "):'<span class="mk keep">満点</span>')+'</td><td><button class="ed" type="button" data-go="'+(i+1)+'">直す</button></td></tr>'}).join("")+
+        '</tbody></table><div class="tot"><span>80分 合計 '+nv(P,'点')+'</span><span>最後まで 合計 '+nv(F,'点')+'</span></div></div>'+
+        '</div><div class="navb"><span class="why" id="why"></span><button class="pv" id="prev" aria-label="前へ">'+ICO.prev+'</button><button class="cta" id="ok">この回を入れる</button></div>';
+    }
+    ph.innerHTML=h;window.scrollTo(0,0);bind()}
+  function val(el){var v=el.value.trim();if(v==="")return null;v=+v;return isFinite(v)?v:NaN}
+  function upd(){
+    var i=k-1,d=DM[i],pE=document.getElementById("p"),fE=document.getElementById("f"),bE=document.getElementById("b");
+    var p0=val(pE);if(!fT[i]&&p0!=null&&!isNaN(p0))fE.value=p0;
+    var p=val(pE),f=val(fE),b=val(bE);
+    w.s[i]={p:p,f:f,b:b};
+    var e=errOf(i),fe=f==null?p:f;
+    document.getElementById("qf").hidden=!(p!=null&&p<d.pt&&!(e==="p"));
+    document.getElementById("qb").hidden=!(p!=null&&p<d.pt&&fe!=null&&fe<d.pt&&e!=="p"&&e!=="f");
+    if(document.getElementById("qf").hidden&&!(p!=null&&p<d.pt)){fE.value=p==null?"":p;w.s[i].f=null;fT[i]=false}
+    if(document.getElementById("qb").hidden&&bE.value!==""&&e!=="b"){bE.value="";w.s[i].b=null}
+    e=errOf(i);
+    ["p","f","b"].forEach(function(x){document.getElementById("box-"+x).classList.toggle("bad",e===x)});
+    var o=document.getElementById("out"),why=document.getElementById("why"),nx=document.getElementById("next");
+    if(e){var msg={p:"80分の点は 0〜"+d.pt+"点",f:"②は "+p+"〜"+d.pt+"点（①の80分の点より少なくならない）",b:"③は 0〜"+Math.max(0,d.pt-fe)+"点（最後まで解いても落とした点まで）"}[e];
+      o.className="out err";o.innerHTML='<div class="h">'+msg+'</div>';why.textContent="赤い所を直してください";nx.disabled=true;return}
+    if(p==null){o.className="out";o.innerHTML='<div class="h">まず ① の点を入れてね</div>';why.textContent="";nx.disabled=true;return}
+    var m=marksOf(d,{p:p,f:fe,b:b||0}),lost=d.pt-p;nx.disabled=false;why.textContent="";
+    o.className="out";
+    o.innerHTML=!lost?'<div class="h">満点！ この大問は落とした点がありません</div>':
+      '<div class="h">落とした '+lost+'点 の内訳</div>'+["C","B","A"].filter(function(x){return m[x]}).map(function(x){return '<div class="ln"><span class="mk '+x+'">印'+x+' '+m[x]+'点</span><span>'+MARK[x]+'</span></div>'}).join("")}
+  function bind(){
+    var bk=document.getElementById("back");bk.onclick=function(){if(dirty&&!confirm("入れた点数を残さずにやめますか？"))return;home()};
+    var pv=document.getElementById("prev");if(pv)pv.onclick=function(){k--;draw()};
+    if(k===0){
+      var nm=document.getElementById("nm");nm.oninput=function(){dirty=true;w.name=nm.value.trim().slice(0,30)};
+      var setNm=function(v){nm.value=v;w.name=v;dirty=true};
+      var compose=function(){if(w.kind==="moshi"&&pk.org)setNm((pk.org==="学校"?"学校の共通テスト模試":pk.org+" 共通テスト模試")+(pk.no?" 第"+pk.no+"回":""));
+        if(w.kind==="book")setNm((pk.bk||"問題集")+(pk.no?" 第"+pk.no+"回":""))};
+      var nos=function(n){var a=[];for(var j=1;j<=n;j++)a.push('<button type="button" data-no="'+j+'" aria-pressed="'+(pk.no===j)+'">第'+j+'回</button>');return '<div class="chips2">'+a.join("")+'</div>'};
+      var drawKind=function(){var kd=document.getElementById("kd"),h2="";
+        if(w.kind==="kako")h2='<p class="qh">2025年度から大問が8つになりました。それより前の年（大問6つ）は、形がちがうのでここでは使えません。</p><div class="chips2">'+KAKO.map(function(x){return '<button type="button" data-nm="'+x+'" aria-pressed="'+(w.name===x)+'">'+x+'</button>'}).join("")+'</div>';
+        else if(w.kind==="moshi")h2='<div class="sub">どこの模試？</div><div class="chips2">'+ORG.map(function(x){return '<button type="button" data-org="'+x+'" aria-pressed="'+(pk.org===x)+'">'+x+'</button>'}).join("")+'</div><div class="sub">第何回？</div>'+nos(6);
+        else if(w.kind==="book")h2='<div class="sub">問題集の名前</div><input class="txt" id="bk" type="text" maxlength="20" placeholder="例：実戦問題集" value="'+esc(pk.bk)+'" style="margin-top:6px"><div class="sub">第何回？</div>'+nos(10);
+        else h2='<p class="qh">学校のプリントや、自分で作った回など。下の「名前」の欄に入れてください。</p>';
+        kd.innerHTML=h2;
+        kd.querySelectorAll("[data-nm]").forEach(function(b){b.onclick=function(){setNm(b.dataset.nm);drawKind()}});
+        kd.querySelectorAll("[data-org]").forEach(function(b){b.onclick=function(){pk.org=b.dataset.org;compose();drawKind()}});
+        kd.querySelectorAll("[data-no]").forEach(function(b){b.onclick=function(){pk.no=+b.dataset.no;compose();drawKind()}});
+        var bk=document.getElementById("bk");if(bk)bk.oninput=function(){pk.bk=bk.value.trim();compose()}};
+      ph.querySelectorAll("[data-kind]").forEach(function(b){b.onclick=function(){w.kind=b.dataset.kind;ph.querySelectorAll("[data-kind]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});drawKind();if(w.kind==="etc")nm.focus()}});
+      drawKind();
+      var gl=document.getElementById("gl");
+      document.getElementById("next").onclick=function(){w.name=nm.value.trim().slice(0,30);if(gl){var g=Math.round(+gl.value);S.goal=g>=1&&g<=100?g:0}k=1;draw()};
+    }else if(k<=8){
+      var i=k-1,d=DM[i];
+      ["p","f","b"].forEach(function(x){var el=document.getElementById(x);el.oninput=function(){dirty=true;if(x==="f")fT[i]=true;upd()}});
+      if(w.s[i].f!=null&&w.s[i].f!==w.s[i].p)fT[i]=true;
+      ph.querySelectorAll("[data-inc],[data-dec]").forEach(function(b){b.onclick=function(){
+        var id=b.dataset.inc||b.dataset.dec,el=document.getElementById(id),v=val(el),s=w.s[i];if(id==="f")fT[i]=true;
+        if(v==null||isNaN(v))v=id==="p"?(b.dataset.inc?-1:d.pt+1):id==="f"?(s.p==null?0:s.p):0;
+        v+=b.dataset.inc?1:-1;v=Math.max(0,Math.min(d.pt,v));el.value=v;dirty=true;upd()}});
+      ph.querySelector("[data-full]").onclick=function(){document.getElementById("p").value=d.pt;dirty=true;upd()};
+      ph.querySelector("[data-zero]").onclick=function(){document.getElementById("p").value=0;dirty=true;upd()};
+      document.getElementById("tm").oninput=function(){var v=Math.round(+this.value);w.t[i]=v>0&&v<=80?v:0};
+      document.getElementById("next").onclick=function(){if(errOf(i)||w.s[i].p==null)return;k++;draw()};
+      upd();
+      if(w.s[i].p==null)setTimeout(function(){var a=document.activeElement;if(a&&a!==document.body&&a.id!=="next"&&a.id!=="prev")return;try{document.getElementById("p").focus({preventScroll:true})}catch(e){}},50);   // ほかの欄を触っている時は、カーソルを取らない
+    }else{
+      ph.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){k=+b.dataset.go;draw()}});
+      var ok=document.getElementById("ok");ok.disabled=!okAll();
+      if(!okAll())document.getElementById("why").textContent="空いている大問があります";
+      ok.onclick=function(){if(!okAll())return;
+        var tt=w.t.some(function(x){return x>0})?w.t.slice():null;
+        var rec={name:w.name,d:w.d,s:w.s.map(function(s){var o={p:s.p,f:fOf(s)};if(s.b)o.b=s.b;return o}),t:tt};
+        if(idx==null)S.tests.push(rec);else S.tests[idx]=rec;
+        if(S.tests.length>20)S.tests=S.tests.slice(-20);
+        save();done(idx!=null)}}
+  }
+  draw()}
+
+/* ---------- 入れたあと：次にやること（モフが言う）---------- */
+function done(edited){
+  var R=analyse(S.tests,S.goal);if(!R){home();return}
+  var g=R.gap,top=R.pick[0],bx=R.main.length?R.main[0]:null;
+  var say=!R.pick.length?"全部の大問が得点率90%以上！ 次は時間を短くする練習だよ。":
+    "今いちばん伸ばせるのは 第"+top.n+"問。"+(R.goal&&g>0?"目標まであと "+g+"点、取り返していこう！":"ここから攻めよう！");
+  var items=[];
+  if(top)items.push({c:"",t:"第"+top.n+"問の講義を見直して、もう1回解く",d:"落とした "+nf(top.lost)+"点のうち、取り返しやすいのは "+(top.C>=top.B&&top.C>=top.A?"時間がなかった所（印C）":top.B>=top.A?"読めたのに間違えた所（印B）":"読めなかった所（印A）")+"。",go:"第"+top.n+"問をひらく",act:function(){if(PK.openLesson)PK.openLesson(top.n)}});
+  var bt={A:["毎日の単語帳","読めなかった所が多い時は、まず語彙。毎日の復習から。","単語帳をひらく",function(){if(PK.openVocab)PK.openVocab()}],
+    B:["毎日の言い換えトレーニング","読めたのに間違える時は、本文と選択肢の言い換えに気づく練習を。","言い換えをひらく",function(){if(PK.openTool)PK.openTool("iikae")}],
+    C:["本番の時間割で解く順を決める","時間がなかった所が多い時は、大問ごとの持ち時間を決めて通しで解く。","時間割を見る",function(){home();var e=document.getElementById("tt");if(e)e.scrollIntoView({block:"center"})}]}[bx||"A"];
+  items.push({c:"b",t:bt[0],d:bt[1],go:bt[2],act:bt[3]});
+  items.push({c:"c",t:"次に解いた回も入れる",d:"入れるたびに、攻める大問を決め直します（直近3回の平均）。",go:"くわしい戦略を見る",act:function(){home()}});
+  var h='<div class="view done" id="done"><img src="'+(g!=null&&g<=0||!R.pick.length?IMG.cheer:IMG.smile)+'" alt=""><h2>'+(edited?'直しました！':'入れました！')+'</h2>'+
+    '<div class="hero" style="text-align:left">'+donut(R.cur,R.goal,'今の点',R.n>1?R.n+'回の平均':'80分の点')+'<div class="hk">'+
+      '<div class="r up pop2"><span class="k">攻める大問</span><span class="v">'+(top?'<small>第</small>'+top.n+'<small>問</small>':'<small>なし</small>')+'</span></div>'+
+      '<div class="r"><span class="k">目標まで</span>'+(R.goal?(g>0?'<span class="v">あと<b data-count="'+g+'">'+g+'</b><small>点</small></span>':'<span class="v">届いた！</span>'):'<span class="none">目標で出る</span>')+'</div></div></div>'+
+    '<div class="talk" style="text-align:left"><img src="'+IMG.calm+'" alt=""><div class="bub">'+esc(say)+'<br>次にやることは、この3つだよ。</div></div>'+
+    '<div class="nx">'+items.map(function(x,j){return '<button class="it '+x.c+'" type="button" data-nx="'+j+'"><span class="n">'+(j+1)+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small><span class="go">'+esc(x.go)+' ›</span></span></button>'}).join("")+'</div>'+
+    '<div style="margin-top:16px"><button class="cta" id="detail">くわしい戦略を見る</button></div></div>';
+  ph.innerHTML=h;window.scrollTo(0,0);play();
+  ph.querySelectorAll("[data-nx]").forEach(function(b){b.onclick=function(){items[+b.dataset.nx].act()}});
+  document.getElementById("detail").onclick=function(){home()}}
+
+/* ---------- はじめ ---------- */
+window.SENRYAKU={analyse:analyse,allot:allot,DM:DM};   // 確かめ用（scripts/check-kyotsu.js）
+var lm=document.getElementById("load");
+try{PK=window.parent&&window.parent!==window&&window.parent.KY}catch(e){PK=null}
+if(!PK||!PK.saveTool){lm.innerHTML='このツールは <a href="/app/kyotsu/">共通テスト講座のページ</a> から開いてください。'}
+else if(!(PK.me&&PK.me.full)){lm.textContent="このツールは、講座が開いてから使えます。"}   // 講座を買った人（全部見られる人）だけ
+else{load();home()}
+})();
+</script>
+</body>
+</html>

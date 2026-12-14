@@ -2348,9 +2348,119 @@ function renderFs(){
   }
 }
 function openFs(){fsStep=0;fsBn=store.get('buddy','')||'';fsPen='';fsPenOk=false;fsErr='';if(store.get('pen1',''))fsStep=0;renderFs();const o=$('#fs');o.hidden=false;$('#fsBody').scrollTop=0;requestAnimationFrame(()=>o.classList.add('on'))}
-function closeFs(){setTimeout(()=>{try{rsCheck()}catch(e){}},500);store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
+function closeFs(){setTimeout(()=>{try{rsCheck()}catch(e){}},500);setTimeout(()=>{try{tutAuto()}catch(e){}},700);store.set('setup1',1);const o=$('#fs');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:220);$('#bnSum').textContent=bn();if(typeof renderRk==='function'&&!$('#rkv').hidden)renderRk()}
 $('#fsSkip').onclick=()=>{fsStep=2;renderFs()};
-window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs()});
+window.thinkingDemo=Object.assign(window.thinkingDemo||{},{setup:()=>openFs(),tut:()=>openTut()});
+/* ----- このポータルの使い方：はじめて開いた時に1回（はじめての設定のあと）。マイページの「このポータルの使い方」からいつでも -----
+   本番は features の guide がオンの時だけ（beta なら見本 太郎だけ）。 */
+const tutOn=()=>!(window.TP&&TP.real)||(TP.on&&TP.on('guide'));
+let tutI=0;
+function tutTabs(on){
+  const tb=$('#tabbar');if(!tb)return '';
+  return '<div class="tb">'+[...tb.querySelectorAll('button')].slice(0,5).map(b=>{const sv=b.querySelector('svg'),t=[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();return '<span class="'+(b.dataset.go===on?'on':'')+'"><i>'+(sv?sv.outerHTML:'')+'</i>'+esc(t)+'</span>'}).join('')+'</div>'}
+function tutPages(){
+  const nm=(window.TP&&TP.given)||''+TP.given+'',B=bn();
+  const ph=(on,body,ask)=>'<div class="ph2" aria-hidden="true"><span class="askp'+(ask?' on':'')+'">聞く</span><div class="scr">'+body+'</div>'+tutTabs(on)+'</div>';
+  const say=(t,f)=>'<div class="say"><span class="cav">'+charSVG(f||'happy')+'</span><div class="b">'+t+'</div></div>';
+  return [
+    {cov:1,html:'<div class="cov"><span class="cav">'+charSVG('happy')+'</span><div class="tk2">THINKING ポータル</div><h2>このポータルの使い方</h2><p class="d">本物の画面を動かしながら、毎日どこで何をするか'+esc(B)+'が案内するよ。</p><div class="num"><span>全部で</span><b>7</b>画面</div><p class="note">「次へ」を押して、自分のペースで進めます。見ている間に押しても、何も記録されません</p></div>'}
+  ]}
+function openTut(){if(!$('#tut'))return;tutI=0;const o=$('#tut');o.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));drawTut();o.focus()}
+function closeTut(){store.set('tut1',1);const o=$('#tut');o.classList.remove('on');setTimeout(()=>{o.hidden=true},RM()?0:240)}
+function drawTut(){
+  const P=tutPages();tutI=Math.max(0,Math.min(P.length-1,tutI));const pg=P[tutI],last=tutI===P.length-1;
+  $('#tutSeg').innerHTML=P.map((_,i)=>'<i class="'+(i<tutI?'on':i===tutI?'cur':'')+'"></i>').join('');
+  $('#tutBody').innerHTML='<div class="tp'+(RM()?'':' anim')+'">'+(pg.cov?pg.html:'<div class="tk2">'+pg.k+'</div><h2>'+pg.t+'</h2>'+pg.ph+'<p class="d">'+pg.d+'</p>'+(pg.say?'<div class="say"><span class="cav">'+charSVG(pg.f||'happy')+'</span><div class="b">'+pg.say+'</div></div>':''))+'</div>';
+  $('#tutBody').scrollTop=0;
+  $('#tutPrev').style.visibility=tutI?'visible':'hidden';
+  $('#tutNext').textContent='見てみる'}
+$('#tutX').onclick=closeTut;
+$('#tutPrev').onclick=()=>{tutI--;drawTut()};
+$('#tutNext').onclick=()=>{closeTut();tourStart()};
+$('#tut').addEventListener('keydown',e=>{if(e.key==='Escape')closeTut();if(e.key==='ArrowRight')$('#tutNext').click();if(e.key==='ArrowLeft'&&tutI)$('#tutPrev').click()});
+$('#tutRow').onclick=openTut;
+/* ----- 使い方ツアー：本物の画面へ移って、指の丸が押して見せる。進むのは「次へ」を押した時だけ（戻る・次へ・閉じる）。
+   画面を移る（go）と、見た目だけのチェックの他は何もしない。保存・送信・Zoom などは一切押さない ----- */
+const TR={on:false,i:0,el:0,last:0,fired:0,pause:false,h:null,f:null,hc:null,fc:null,up:null,S:[]};
+const trV=s=>{const e=typeof s==='string'?$(s):s;return e&&e.getClientRects().length&&e.offsetParent!==null?e:null};
+const trPick=(...a)=>{for(const x of a){const e=trV(x);if(e)return e}return null};
+const trTab=k=>trV('#tabbar [data-go="'+k+'"]');
+function trGo(p){if(p==='todo')todoDay=TODAY;go(p);if(p==='ask')navBack='room'}
+function trFakeOff(){$$('.task.tour-fake').forEach(x=>{x.classList.remove('done','tour-fake');const i=x.querySelector('input');if(i)i.checked=done.has(i.dataset.key)})}
+function trShow(e){if(!e)return;const sc=$('#scr');if(!sc.contains(e))return;const r=e.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r.top<q.top+60||r.bottom>q.bottom-230)sc.scrollTo({top:Math.max(0,sc.scrollTop+r.top-q.top-80),behavior:RM()?'auto':'smooth'})}
+function trAim(h,f){TR.h=h||null;TR.f=f===undefined?(h||null):f;trShow(h);$('#tourFin').classList.toggle('on',!!TR.f)}
+function trTap(){const f=$('#tourFin');if(!TR.f||!TR.fc)return;f.classList.add('tap');setTimeout(()=>f.classList.remove('tap'),200);if(RM())return;const rp=document.createElement('i');rp.className='tour-rp';rp.style.left=TR.fc.x+'px';rp.style.top=TR.fc.y+'px';$('#tour').appendChild(rp);setTimeout(()=>rp.remove(),650)}
+function trLeave(p){TR.f=null;$('#tourFin').classList.remove('on');trGo(p)}
+function trTabStep(k){return[[0,()=>trAim(trTab(k))],[1000,trTap],[1250,()=>trLeave(k)]]}
+function tourSteps(){
+  const more=!!trTab('more');
+  const askBtn=()=>trPick('#p-room .askbtn','#tabbar [data-go="ask"]','#p-room [data-go="ask"]');
+  return [
+    {from:'home',k:'ホーム',t:'毎日、まずはホームを開く',d:'今日やることの数と、今週どこまで進んだかがひと目でわかります。迷ったらホームに戻ればOK。',f:'happy',dur:7000,a:[
+      [0,()=>trAim(trPick('.today','#p-home .top'))],
+      [2600,()=>trAim(trPick('.weekline','.today'))],
+      [4600,()=>trAim(trPick('#focus','#nextList','.today'))]]},
+    {from:'home',k:'やること',t:'今日の課題を、上から順に',d:'終わったら右の丸をタップしてチェック。全部チェックできたら、その日はクリアです。',f:'wink',dur:8000,a:[
+      ...trTabStep('todo'),
+      [1800,()=>{const t=$$('#todoList .task:not(.done)').find(x=>trV(x))||$$('#todoList .task').find(x=>trV(x));TR.task=t;trAim(t||trPick('#todoList','#p-todo .top'),t?t.querySelector('.box'):null)}],
+      [3600,()=>{trTap();const t=TR.task;if(t&&!t.classList.contains('done')){t.classList.add('done','tour-fake');const i=t.querySelector('input');if(i)i.checked=true}}]]},
+    {from:'todo',k:more?'テスト':'記録',t:'小テストの点数と、合格までの道のり',d:'小テストの点数はここで入れます。80%に届かなかった範囲は、やることに復習として戻ってきます。',f:'think',dur:7500,a:[
+      ...trTabStep('test'),
+      [1800,()=>trAim(trPick('#qinReal','#segReal','#testEmpty','#road','#p-test .top'))],
+      [4400,()=>trAim(trPick('#road','#qinReal','#p-test .top'))]]},
+    {from:'test',k:'自習室',t:'Zoomの自習室で、いっしょに勉強',d:'「自習室に入る」を押すとZoomの自習室に入れます。入った時間は自動で記録されます。',f:'happy',dur:7500,a:[
+      ...trTabStep('room'),
+      [1800,()=>trAim(trPick('#roomCard','#p-room .top'),trPick('#roomBtn'))],
+      [3800,trTap]]},
+    {from:'room',k:'聞く',t:'わからない所は「聞く」から',d:'写真をとって送ると、先生に質問できます。どの画面でも、右上の「聞く」から。',f:'think',dur:7500,a:[
+      [0,()=>trAim(askBtn())],[1000,trTap],[1250,()=>trLeave('ask')],
+      [1800,()=>trAim(trPick('#askIn .pick','#p-ask .top'),trPick('#askIn .pk.main'))]]},
+    {from:'ask',k:'過去問ポータル',t:'志望校の過去問対策は、ここから',d:'大学・学部ごとの過去問の解説と対策が、ポータルの中でそのまま開きます。ホームの「過去問ポータル」から。',f:'think',dur:6500,a:[
+      [0,()=>trGo('home')],[150,()=>trAim(trPick('#kakoOpen'))],[1500,trTap],
+      [1750,()=>{TR.f=null;$('#tourFin').classList.toggle('on',false);const b=trPick('#kakoOpen');if(b){TR.vw=1;TR.kp=trKpSave();b.click()}}],
+      [2500,()=>trAim(trPick('#vwBody'),null)]]},
+    {from:'home',k:'マイページ',t:'この使い方は、いつでも見直せます',d:'続けた記録・志望校・設定はマイページに。「このポータルの使い方」から、もう一度この案内が見られます。',f:'cheer',dur:6500,a:[
+      ...(more?trTabStep('more'):[[0,()=>trGo('test')],[300,()=>trAim(trPick('#p-test .gear'))],[1000,trTap],[1250,()=>trLeave('more')]]),
+      [1900,()=>trAim(trPick('#tutRow','#p-more .top'))],
+      [3600,()=>{const e=trPick('#tutRow');if(e)trAim(e,null)}]]}
+  ]}
+/* 案内で開いた過去問ポータルが自分で書くメモ（kp.〜）は、閉じたあと元の中身に戻す（見ただけで何も変えない） */
+function trKpSave(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('kp.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function trKpBack(o){if(!o)return;try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('kp.')===0)ks.push(k)}ks.forEach(k=>{if(!(k in o))localStorage.removeItem(k)});Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}catch(e){}}
+function trVwOff(){if(TR.vw){TR.vw=0;const v=$('#vw');if(v&&!v.hidden)closeVw();const o=TR.kp;TR.kp=null;trKpBack(o);setTimeout(()=>trKpBack(o),400)}}
+function trStep(i){
+  trVwOff();TR.i=Math.max(0,Math.min(TR.S.length-1,i));TR.el=0;TR.fired=0;TR.f=null;TR.h=null;trFakeOff();
+  const S=TR.S[TR.i];trGo(S.from);$('#scr').scrollTop=0;$('#tourFin').classList.remove('on');
+  $('#tourAv').innerHTML=charSVG(S.f||'happy');$('#tourK').textContent=(TR.i+1)+' / '+TR.S.length+'　'+S.k;$('#tourT').textContent=S.t;$('#tourD').textContent=S.d;
+  const last=TR.i===TR.S.length-1;$('#tourNext').textContent=last?'はじめる':'次へ';$('#tourPrev').disabled=TR.i===0;
+  const c=$('#tourCard');c.classList.remove('sw');void c.offsetWidth;c.classList.add('sw');
+  $('#tourSeg').innerHTML=TR.S.map(()=>'<i><b></b></i>').join('')}
+function trPlayIc(){if(!$('#tourPlay'))return;$('#tourPlay').innerHTML=TR.pause?'<svg class="fl" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>':'<svg class="fl" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg>';$('#tourPlay').setAttribute('aria-label',TR.pause?'再生':'一時停止')}
+function trRect(e,box){if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height}}
+function trLoop(t){
+  if(!TR.on)return;const dt=Math.min(64,t-(TR.last||t));TR.last=t;const S=TR.S[TR.i];
+  if(!TR.pause){TR.el+=dt;while(TR.on&&TR.fired<S.a.length&&S.a[TR.fired][0]<=TR.el){const fn=S.a[TR.fired][1];TR.fired++;try{fn()}catch(e){}}
+    if(TR.el>=S.dur)TR.el=S.dur}
+  {const n=$('#tourNext'),rd=TR.fired>=S.a.length&&TR.el>=(S.a.length?S.a[S.a.length-1][0]:0)+900;if(n.classList.contains('rdy')!==rd)n.classList.toggle('rdy',rd)}
+  const S2=TR.S[TR.i];$$('#tourSeg b').forEach((b,j)=>b.style.transform='scaleX('+(j<=TR.i?1:0)+')');
+  const tour=$('#tour'),box=tour.getBoundingClientRect(),k=RM()?1:.2,ho=$('#tourHole');
+  const hr=trRect(TR.h,box),P=6,tgt=hr?{x:hr.x-P,y:hr.y-P,w:hr.w+P*2,h:hr.h+P*2}:{x:box.width/2,y:box.height/2,w:0,h:0};
+  if(!TR.hc)TR.hc=Object.assign({},tgt);else['x','y','w','h'].forEach(q=>TR.hc[q]+=(tgt[q]-TR.hc[q])*k);
+  ho.style.transform='translate('+TR.hc.x+'px,'+TR.hc.y+'px)';ho.style.width=TR.hc.w+'px';ho.style.height=TR.hc.h+'px';
+  const fr=trRect(TR.f,box);if(fr){const ft={x:fr.x+fr.w/2,y:fr.y+fr.h/2};if(!TR.fc)TR.fc={x:box.width*.7,y:box.height*.62};const m=RM()?1:.14;TR.fc.x+=(ft.x-TR.fc.x)*m;TR.fc.y+=(ft.y-TR.fc.y)*m;$('#tourFin').style.transform='translate('+TR.fc.x+'px,'+TR.fc.y+'px)'}
+  const up=hr?(hr.y+hr.h/2>box.height*.5):false;if(up!==TR.up){TR.up=up;const c=$('#tourCard');c.classList.toggle('up',up);c.classList.remove('sw');void c.offsetWidth;c.classList.add('sw')}
+  requestAnimationFrame(trLoop)}
+function tourStart(){const o=$('#tour');if(!o)return;store.set('tut1',1);TR.S=tourSteps();TR.on=true;TR.pause=false;TR.hc=null;TR.fc=null;TR.up=null;TR.last=0;o.hidden=false;trPlayIc();trStep(0);$('#tourCard').focus({preventScroll:true});requestAnimationFrame(trLoop)}
+function tourEnd(){if(!TR.on)return;TR.on=false;trFakeOff();trVwOff();$('#tour').hidden=true;$$('#tour .tour-rp').forEach(x=>x.remove());trGo('home');$('#scr').scrollTop=0}
+$('#tourNext').onclick=e=>{e.stopPropagation();if(TR.i>=TR.S.length-1)tourEnd();else trStep(TR.i+1)};
+$('#tourPrev').onclick=e=>{e.stopPropagation();trStep(TR.i-1)};
+$('#tourX').onclick=e=>{e.stopPropagation();tourEnd()};
+$('#tourCard').addEventListener('click',e=>e.stopPropagation());
+$('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&TR.i)$('#tourPrev').click()});
+window.thinkingDemo.tour=()=>tourStart();
+function tutAuto(){if(!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f&&!f.hidden)return;if(!$('#mr').hidden)return;openTut()}
+if(tutOn())$('#tutRow').hidden=false;
+setTimeout(tutAuto,1400);
 applyBuddy();
 if(!store.get('setup1',0)&&TP.on('setup'))setTimeout(openFs,600);
 

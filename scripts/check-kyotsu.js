@@ -234,7 +234,7 @@ const LIST = [
     await q.click('.ktour .x'); await q.waitForTimeout(300);
     if (await q.$('.ktour')) bad.push('使い方：「とばす」で閉じない');
     const tx = await q.evaluate(() => document.body.innerText);
-    for (const w of ['第1問', '第8問', '今日はこの3つ', 'を解く', '今日の復習', '大問ごとの講義', '毎日つかう道具', '単語帳をひらく', 'おわった大問', '覚えた語', '本番', '絶対おさえる', '使い方']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
+    for (const w of ['第1問', '第8問', 'の課題', '上から順に', 'クリア', '今日の復習', '大問ごとの講義', '毎日つかう道具', '単語帳をひらく', 'おわった大問', '覚えた語', '本番', '絶対おさえる', '使い方']) if (!tx.includes(w)) bad.push('本編：「' + w + '」が出ていない');
     await looks(q, '本編'); await shot(q, '7_本編');
     await q.click('.lc[data-open="2"]'); await q.waitForSelector('.sheet.on'); await q.waitForTimeout(350);
     await looksIn(q, '講義（第2問）', '.sheet', '.sheet .body'); await shot(q, '8_講義', false);

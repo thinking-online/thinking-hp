@@ -327,13 +327,15 @@ var upT=0;
 function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   /* 講座ポータルにも残す（少しまとめてから） */
   clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveVocab)PK.saveVocab(S).catch(function(){})},2500)}
+/* 閉じた時に、まだ送っていない記録をすぐ講座ポータルへ（ホームの「今日の課題」にすぐ出るように） */
+addEventListener("pagehide",function(){if(upT){clearTimeout(upT);upT=0;try{if(PK&&PK.saveVocab)PK.saveVocab(S).catch(function(){})}catch(e){}}});
 function key(k,id){return k+id}
 function rec(k,id){return S.w[key(k,id)]||null}
 function status(k,id){var r=rec(k,id);if(!r||!r.b)return "new";return r.b>=3?"ok":"ng"}
 function touch(n){var t=today();if(S.days[S.days.length-1]!==t){S.days.push(t);if(S.days.length>500)S.days=S.days.slice(-500)}S.log[t]=(S.log[t]||0)+(n||0)}
 /* 「覚えた」・正解は、その場で「覚えた語」に数える（箱3から）。そのあとの正解で復習の間をのばす。「まだ」・不正解は苦手（箱1）へ */
 function mark(k,id,ok){var kk=key(k,id),r=S.w[kk]||{b:0};r.b=ok?Math.min(6,Math.max(3,(r.b||0)+1)):1;r.d=addDays(today(),ok?IV[r.b]:0);r.t=Date.now();S.w[kk]=r;touch(1);save()}
-function setState(k,id,s){var kk=key(k,id);if(s==="ok")S.w[kk]={b:3,d:addDays(today(),IV[3]),t:Date.now()};else if(s==="ng")S.w[kk]={b:1,d:today(),t:Date.now()};else delete S.w[kk];touch(0);save()}
+function setState(k,id,s){var kk=key(k,id);if(s==="ok")S.w[kk]={b:3,d:addDays(today(),IV[3]),t:Date.now()};else if(s==="ng")S.w[kk]={b:1,d:today(),t:Date.now()};else delete S.w[kk];touch(s==="new"?0:1);save()}
 function streak(){var set={},n=0,d=today();S.days.forEach(function(x){set[x]=1});if(!set[d])d=addDays(d,-1);while(set[d]){n++;d=addDays(d,-1)}return n}
 function L(k){return k==="i"?D.idioms:D.words}
 function nsets(x){var n=0;x.s.forEach(function(v){if(v)n++});return n}

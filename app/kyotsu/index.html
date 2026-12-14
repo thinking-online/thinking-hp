@@ -440,11 +440,38 @@ body.has-wsbar{padding-bottom:110px}
 .todo small{display:block;font-size:12px;color:var(--ink2);line-height:1.5;margin-top:1px}
 .todo .k{display:inline-flex;align-items:center;justify-content:center;min-height:20px;padding:0 7px;margin-right:6px;border-radius:6px;background:var(--surface);color:var(--navy);font-size:11px;font-weight:800;line-height:1;white-space:nowrap;vertical-align:1px;box-shadow:inset 0 0 0 1px var(--line)}
 .todo .chev{color:var(--muted);font-size:20px;line-height:1}
-.todo li:first-child button{background:var(--navy);color:#fff}
-.todo li:first-child small{color:#dbe4f3}
-.todo li:first-child .n{background:var(--yellow);color:var(--navy)}
-.todo li:first-child .chev{color:#fff}
-.todo li:first-child .k{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.todo li.cur>button:first-child{background:var(--navy);color:#fff}
+.todo li.cur small{color:#dbe4f3}
+.todo li.cur .n{background:var(--yellow);color:var(--navy)}
+.todo li.cur .chev{color:#fff}
+.todo li.cur .k{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.todaycard .dhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin-bottom:10px}
+.todaycard .dhd h2{margin:2px 0 0;font-size:20px;white-space:nowrap}
+.todaycard .dcnt{display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;min-height:40px;padding:0 12px;border-radius:12px;background:var(--accent-soft);color:var(--navy);white-space:nowrap}
+.todaycard .dcnt b{font-family:var(--fn);font-size:22px;font-weight:800;line-height:1}
+.todaycard .dcnt span{font-size:12px;font-weight:700}
+.todaycard.clear .dcnt{background:var(--good);color:#fff}
+.todo li{display:flex;gap:8px;align-items:stretch}
+.todo li>button:first-child{flex:1;min-width:0}
+.todo .dbar{display:block;height:6px;margin-top:7px;border-radius:3px;background:var(--line);overflow:hidden}
+.todo .dbar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.todo .dnum{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.todo .dnum b{display:inline;font-family:var(--fn);font-size:14px;color:var(--navy)}
+.todo li.cur .dbar{background:rgba(255,255,255,.22)}
+.todo li.cur .dbar i{background:var(--yellow)}
+.todo li.cur .dnum,.todo li.cur .dnum b{color:#fff}
+.todo li.ok>button:first-child{background:var(--good-soft);color:var(--ink)}
+.todo li.ok .n{background:var(--good);color:#fff}
+.todo li.ok small{color:var(--ink2)}
+.todo li.ok .k{background:var(--surface);color:var(--good);box-shadow:inset 0 0 0 1px var(--line)}
+.todo li.ok .dbar{background:var(--line)}
+.todo li.ok .dbar i{background:var(--good)}
+.todo li.ok .dnum{color:var(--good)}
+.todo li.ok .chev{color:var(--muted)}
+.todo .dman{display:flex;grid-template-columns:none;flex:none;align-self:center;width:auto;min-height:44px;padding:0 12px 0 10px;border:1.5px solid #c3cad6;border-radius:10px;background:var(--surface);color:var(--ink2)}
+.todo .dman[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.dstreak{margin:10px 2px 0;font-size:13px;font-weight:700;color:var(--ink2)}
+.dstreak b{font-family:var(--fn);font-size:16px;color:var(--good)}
 .sechd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 4px 0}
 .sechd h2{margin:0;font-size:17px;line-height:1.35}
 .sechd span{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -1150,8 +1177,8 @@ function ring(d) {
   var pct = d.all ? d.n / d.all : 0, deg = Math.round(pct * 360), col = pct >= 1 ? 'var(--good)' : 'var(--accent)';
   return '<span class="ring" style="background:radial-gradient(closest-side,var(--surface) 76%,transparent 78%),conic-gradient(' + col + ' ' + deg + 'deg,var(--hair) 0)" aria-label="' + d.all + 'こ中' + d.n + 'こ済み"><b style="color:' + (pct >= 1 ? 'var(--good)' : 'var(--navy)') + '">' + d.n + '</b><small>/' + d.all + ' 済</small></span>';
 }
-function vocabCount() { var v = st.progress && st.progress.vocab, n = 0; if (v && v.w) for (var k in v.w) if (v.w[k] && v.w[k].b >= 3) n++; return n; }
-function vocabDue() { var v = st.progress && st.progress.vocab, n = 0, t = todayStr(); if (v && v.w) for (var k in v.w) { var r = v.w[k]; if (r && r.b && r.b < 6 && r.d && r.d <= t) n++; } return n; }
+function vocabCount() { var v = curVocab(), n = 0; if (v && v.w) for (var k in v.w) if (v.w[k] && v.w[k].b >= 3) n++; return n; }
+function vocabDue() { var v = curVocab(), n = 0, t = todayStr(); if (v && v.w) for (var k in v.w) { var r = v.w[k]; if (r && r.b && r.b < 6 && r.d && r.d <= t) n++; } return n; }
 function stepsOf(L) { var p = lp(); return [p[L.n + 'v'], p[L.n + 's']].concat(L.ps.map(function (x, i) { return p[L.n + 'p' + i]; })).map(function (x) { return !!x; }); }
 function full() {
   setTimeout(prefetchData, 1200);
@@ -1175,7 +1202,7 @@ function full() {
       '<div class="plan"><div class="pl"><span class="k">おわった大問</span><span class="v"><b>' + doneN + '</b><span>/' + L.length + '問</span></span></div>' +
       '<div class="pl"><span class="k">覚えた語</span><span class="v"><b>' + vc + '</b><span>/' + goal + '語</span></span></div>' +
       '<p class="pace">' + paceTxt + '</p></div></div>' + route + '</header>' +
-    todayCard(next, nextStep) +
+    todayCard() +
     '<div class="sechd"><h2>大問ごとの講義</h2><span>動画 → スライド → 3回分</span></div>' +
     '<section class="card" style="margin-top:8px"><p class="lead" style="margin:0">1つの大問を、上から順に。見たら「見た」、解いたら「解いた」にチェックします。</p><div class="lgrid">' +
       L.map(function (x, i) { var sp = stepsOf(x), d = lessonDone(x);
@@ -1196,6 +1223,7 @@ function full() {
     '<section class="card"><div class="thanks"><img src="' + IMG.calm + '" alt=""><p>どこに何があるか迷ったら、いつでも「使い方」を見てね。</p></div><button class="btn block ghost" type="button" id="howGo2" style="margin-top:12px">このポータルの使い方を見る</button></section>' +
     foot() + '</div>';
   $('#howGo').onclick = guide; $('#howGo2').onclick = guide;
+  bindToday();
   $$('[data-todo]').forEach(function (b) { b.onclick = function () { var v = b.dataset.todo; if (v === 'vocab') vocab(); else if (v.indexOf('tool:') === 0) openTool(v.slice(5)); else lesson(+v); }; });
   $$('[data-open]').forEach(function (b) { b.onclick = function () { lesson(+b.dataset.open); }; });
   $('#vocabGo').onclick = vocab;
@@ -1204,28 +1232,113 @@ function full() {
   var sg = $('#staffGo'); if (sg) sg.onclick = staff;
   bindGift();
 }
-/* 今日やること：上から順に3つ。1つ目がいちばん大事 */
-function todayCard(next, nextStep) {
-  var tl = (st.progress && st.progress.tools) || {}, sy = tl.senryaku, due = vocabDue(), vc = vocabCount(), solved = 0;
-  var p = lp(); for (var k in p) if (/p\d$/.test(k)) solved++;
-  var items = [];
-  if (next) items.push({ go: next.n, k: '第' + next.n + '問', t: nextStep, d: next.ps.map(function (q) { return esc(q[1]); }).join('・') });
-  else items.push({ go: 'tool:senryaku', k: '仕上げ', t: '過去問を通しで解いて、点数を入れる', d: '8問ぜんぶおわり！ 本番と同じ80分で解こう' });
-  items.push({ go: 'vocab', k: '単語帳', t: due ? '今日の復習 ' + due + '語' : vc ? '新しい語を覚える' : '最初の10語を覚える', d: '毎日5分。覚えた語 ' + vc + '/' + CONTENT.words + '語' });
-  if (solved && !(sy && sy.tests && sy.tests.length)) items.push({ go: 'tool:senryaku', k: '戦略', t: '解いた回の点数を入れる', d: '攻める大問と、毎日やることが出ます' });
-  else if (sy && sy.sum && sy.sum.top && sy.sum.top.length) items.push({ go: 'tool:iikae', k: '言い換え', t: '言い換えトレーニング 今日のぶん', d: '選択肢で迷わない練習。攻める順 ' + sy.sum.top.map(function (n) { return '第' + n + '問'; }).join('→') });
-  else items.push({ go: 'tool:iikae', k: '言い換え', t: '言い換えトレーニング 今日のぶん', d: '本文と選択肢の言い換えに気づく練習' });
-  return '<section class="card todaycard"><div class="say2" style="grid-template-columns:56px minmax(0,1fr)"><img src="' + IMG.wave + '" alt="" style="width:56px;height:56px"><div class="b">今日はこの3つ。上から順にやろう！</div></div>' +
-    '<ol class="todo" aria-label="今日やること">' + items.map(function (x, i) {
-      return '<li><button type="button" data-todo="' + x.go + '"><span class="n">' + (i + 1) + '</span><span><b><span class="k">' + x.k + '</span>' + x.t + '</b><small>' + x.d + '</small></span><span class="chev" aria-hidden="true">›</span></button></li>';
-    }).join('') + '</ol></section>';
+/* ===== その日の課題（毎朝きまる） =====
+   1日の最初に開いた時に、その日の分量を決めて kyotsu_progress.tools.daily に残す（日付が変わるまで変えない）。
+   決め方：講義は「本番の10日前までに全部」になるよう残りを日割り。単語は「本番の3日前までに全部覚える」ペース＋今日の復習。
+   言い換えは今日の復習＋新しい分。講義が全部おわったら、過去問の通し演習と攻める大問の解き直し。
+   できたかは、各道具の記録（講義のチェック・単語帳の今日答えた数・言い換えの今日解いた数・戦略ツールの点数）から自動で判定する。 */
+function lsJson(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function fresher(a, b) { if (!a || typeof a !== 'object') return b || null; if (!b || typeof b !== 'object') return a; return (b.u || 0) > (a.u || 0) ? b : a; }
+/* 単語帳・言い換えは、閉じた直後だとサーバーに届く前のことがある。同じ端末に残った記録の方が新しければそちらを見る */
+function curVocab() { return fresher(st.progress && st.progress.vocab, lsJson('ky_vocab_v1')); }
+function curTool(n) { return fresher(((st.progress && st.progress.tools) || {})[n], lsJson({ iikae: 'ky_iikae_v1', senryaku: 'ky_senryaku_v1' }[n])); }
+var STEPN = { v: '動画', s: 'スライド' };
+function allSteps(L) { var o = []; L.forEach(function (x) { o.push(x.n + 'v', x.n + 's'); x.ps.forEach(function (q, i) { o.push(x.n + 'p' + i); }); }); return o; }
+function stepName(L, k) { var m = k.match(/^(\d+)(v|s|p(\d+))$/); if (!m) return k; if (STEPN[m[2]]) return STEPN[m[2]]; var x = L.filter(function (y) { return y.n === +m[1]; })[0]; return x && x.ps[+m[3]] ? x.ps[+m[3]][0] : '練習'; }
+function dayStart(t) { return Date.parse(t + 'T00:00:00+09:00'); }
+function addD(t, n) { return ymd(new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5)); }
+function makePlan(L, E, t) {
+  var p = lp(), t0 = dayStart(t);
+  var rem = allSteps(L).filter(function (k) { return !p[k] || p[k] >= t0; });   // 今日より前にやった分は除く（今日やった分は今日の課題に入れる）
+  var lessonDays = E > 12 ? E - 10 : Math.max(1, E - 2);
+  var q = rem.length ? Math.min(rem.length, Math.max(2, Math.ceil(rem.length / lessonDays))) : 0;
+  var plan = { E: E, ls: rem.slice(0, q), lend: rem.length ? addD(t, Math.max(0, Math.ceil(rem.length / Math.max(1, q)) - 1)) : '' };
+  var v = curVocab(), ok = 0, due = 0;
+  if (v && v.w) for (var k in v.w) { var r = v.w[k]; if (!r || !r.b) continue; if (r.b >= 3) ok++; if (r.b < 6 && r.d && r.d <= t) due++; }
+  var restW = Math.max(0, CONTENT.words - ok), vn = restW ? Math.min(restW, Math.min(60, Math.max(10, Math.ceil(restW / Math.max(1, E - 3))))) : 0, vr = Math.min(due, 80);
+  plan.vn = vn; plan.vr = vr; plan.vt = vn + vr || 20;                     // 全部覚えたら、タイムアタックなどで20問
+  var ik = curTool('iikae'), seen = 0, idue = 0, tot = (ik && ik.total) || 300;
+  if (ik && ik.r) for (var j in ik.r) { seen++; var x = ik.r[j]; if (x.b < 2 && x.d && x.d <= t) idue++; }
+  plan.ir = Math.min(idue, 15); plan.in = Math.min((ik && ik.per) || 7, Math.max(0, tot - seen)); plan.it = plan.ir + plan.in;
+  var sy = curTool('senryaku'), tests = (sy && sy.tests) || [], solved = Object.keys(p).some(function (k) { return /p\d+$/.test(k) && p[k] < t0; });
+  var top = (sy && sy.sum && sy.sum.top) || [];
+  if (!rem.length) {
+    var last = tests.length ? tests[tests.length - 1].d || '' : '';
+    plan.fin = last && last >= addD(t, -1) ? 'redo' : 'mock';                // 通し演習と、攻める大問の解き直しを1日おきに
+    plan.top = top[0] || 0;
+  } else if (solved && !tests.length) plan.sc = 1;
+  return plan;
 }
+function dailyState() {
+  var t = todayStr(), tl = (st.progress && st.progress.tools) || {}, dp = tl.daily || {};
+  if (dp.d === t && dp.p) return dp;
+  var L = st.lessons || [], E = daysTo(examDay(examYearOf(st.me)));
+  var h = Object.assign({}, dp.h || {}), ks = Object.keys(h).sort(); if (ks.length > 120) ks.slice(0, ks.length - 120).forEach(function (k) { delete h[k]; });
+  var nd = { d: t, p: makePlan(L, E, t), h: h, m: {}, prev: dp.d && dp.p ? { d: dp.d, ok: !!h[dp.d] } : null };
+  saveDaily(nd);
+  return nd;
+}
+function saveDaily(nd) {
+  st.progress = Object.assign({}, st.progress, { tools: Object.assign({}, st.progress && st.progress.tools, { daily: nd }) }); keepState();
+  if (!DEMO) { clearTimeout(saveDaily.t); saveDaily.t = setTimeout(function go() { if ($('.ktour')) { saveDaily.t = setTimeout(go, 2000); return; } st.saveTool('daily', (st.progress.tools || {}).daily || nd).catch(function () {}); }, 400); }   // 使い方を見ている間は送らない
+}
+function dailyItems(dp) {
+  var L = st.lessons || [], P = dp.p, t = dp.d, p = lp(), items = [];
+  if (P.ls && P.ls.length) {
+    var g = [], done = P.ls.filter(function (k) { return p[k]; }).length;
+    P.ls.forEach(function (k) { var n = +k.match(/^\d+/)[0], last = g[g.length - 1]; if (!last || last.n !== n) g.push(last = { n: n, s: [] }); last.s.push(stepName(L, k)); });
+    var first = P.ls.filter(function (k) { return !p[k]; })[0] || P.ls[0];
+    items.push({ id: 'ls', go: String(+first.match(/^\d+/)[0]), k: '講義', t: g.map(function (x) { return '第' + x.n + '問 ' + x.s.join('・'); }).join(' ／ '), d: 'このペースなら、' + md(P.lend) + 'に8問ぜんぶおわる', a: done, b: P.ls.length, u: 'ステップ' });
+  }
+  if (P.fin === 'mock') {
+    var sy = curTool('senryaku'), did = ((sy && sy.tests) || []).some(function (x) { return x.d === t; });
+    items.push({ id: 'mock', go: 'tool:senryaku', k: '通し演習', t: '過去問1回分を80分で解く', d: '解いたら、戦略ツールに大問ごとの点数を入れる（入れるとクリア）', a: did ? 1 : 0, b: 1, u: '回' });
+  } else if (P.fin === 'redo') {
+    items.push({ id: 'redo', go: P.top ? String(P.top) : 'tool:senryaku', k: '解き直し', t: P.top ? '攻める大問 第' + P.top + '問を、もう一度解く' : '点を落とした大問を、もう一度解く', d: '解説まで見たら、右の○を押してクリア', a: dp.m && dp.m.redo ? 1 : 0, b: 1, u: '回', man: 'redo' });
+  }
+  var v = curVocab(), vd = (v && v.log && v.log[t]) || 0;
+  items.push({ id: 'vocab', go: 'vocab', k: '単語', t: P.vn ? '単語 ' + P.vt + '語' : '単語 ' + P.vt + '問（総復習）', d: P.vn ? '新しく' + P.vn + '語' + (P.vr ? '＋復習' + P.vr + '語' : '') + '。本番の3日前に' + CONTENT.words + '語そろうペース' : '全部覚えた！ 4択やタイムアタックで忘れないように', a: Math.min(vd, P.vt), b: P.vt, u: '語' });
+  if (P.it) {
+    var ik = curTool('iikae'), id = (ik && ik.days && ik.days[t] && ik.days[t].n) || 0;
+    items.push({ id: 'iikae', go: 'tool:iikae', k: '言い換え', t: '言い換え ' + P.it + '問', d: (P.ir ? '復習' + P.ir + '問＋' : '') + '新しい' + P.in + '問。選択肢のワナに気づく練習', a: Math.min(id, P.it), b: P.it, u: '問' });
+  }
+  if (P.sc) {
+    var sy2 = curTool('senryaku'), has = !!((sy2 && sy2.tests) || []).length;
+    items.push({ id: 'sc', go: 'tool:senryaku', k: '戦略', t: '解いた回の点数を入れる', d: '攻める大問と、目標まであと何点かが出ます', a: has ? 1 : 0, b: 1, u: '回' });
+  }
+  return items;
+}
+function streakOf(h, t) { var n = 0, d = h[t] ? t : addD(t, -1); while (h[d]) { n++; d = addD(d, -1); } return n; }
+function todayCard() {
+  var dp = dailyState(), t = dp.d, items = dailyItems(dp), okN = items.filter(function (x) { return x.a >= x.b; }).length, all = okN === items.length;
+  if (all && !dp.h[t]) { dp = Object.assign({}, dp, { h: Object.assign({}, dp.h) }); dp.h[t] = 1; saveDaily(dp); setTimeout(function () { toast('今日の課題クリア！'); }, 300); }
+  var sk = streakOf(dp.h, t);
+  var say = all ? '今日の課題クリア！' + (sk > 1 ? sk + '日連続！' : '') + ' 明日の朝、また新しい課題が出ます。' :
+    okN ? 'あと' + (items.length - okN) + 'つ！ この調子。' : '今日はこの' + items.length + 'つ。上から順にやろう！' + (dp.prev && !dp.prev.ok ? '（昨日の残りも入れてあります）' : '');
+  return '<section class="card todaycard' + (all ? ' clear' : '') + '"><div class="dhd"><div><span class="eyebrow">毎朝きまる 今日の課題</span><h2>' + md(t) + 'の課題</h2></div>' +
+    '<span class="dcnt" aria-label="' + items.length + 'こ中' + okN + 'こクリア"><b>' + okN + '</b><span>/' + items.length + ' クリア</span></span></div>' +
+    '<div class="say2" style="grid-template-columns:56px minmax(0,1fr)"><img src="' + (all ? IMG.cheer : IMG.wave) + '" alt="" style="width:56px;height:56px"><div class="b">' + say + '</div></div>' +
+    '<ol class="todo" aria-label="今日の課題">' + items.map(function (x, i) {
+      var ok = x.a >= x.b, cur = !ok && items.filter(function (y) { return y.a < y.b; })[0] === x, pct = x.b ? Math.round(Math.min(1, x.a / x.b) * 100) : 0;
+      return '<li class="' + (ok ? 'ok' : cur ? 'cur' : '') + '"><button type="button" data-todo="' + esc(x.go) + '"><span class="n">' + (ok ? '✓' : i + 1) + '</span><span><b><span class="k">' + x.k + '</span>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small>' +
+        '<span class="dbar"><i style="width:' + pct + '%"></i></span><span class="dnum">' + (ok ? 'クリア' : '<b>' + x.a + '</b>/' + x.b + x.u) + '</span></span><span class="chev" aria-hidden="true">›</span></button>' +
+        (x.man ? '<button type="button" class="tick dman" data-man="' + x.man + '" aria-pressed="' + ok + '">できた</button>' : '') + '</li>';
+    }).join('') + '</ol>' + (sk ? '<p class="dstreak">課題クリア <b>' + sk + '</b>日連続</p>' : '') + '</section>';
+}
+function bindToday() {
+  $$('[data-man]').forEach(function (b) { b.onclick = function () {
+    var dp = dailyState(), m = Object.assign({}, dp.m || {}); if (m[b.dataset.man]) delete m[b.dataset.man]; else m[b.dataset.man] = 1;
+    saveDaily(Object.assign({}, dp, { m: m })); full();
+  }; });
+}
+/* 開いたまま日付が変わったら、新しい日の課題に（シートを開いている間はそのまま） */
+setInterval(function () { var dp = st.progress && st.progress.tools && st.progress.tools.daily; if (st.me && st.me.full && dp && dp.d !== todayStr() && !$('.sheet') && !$('.pop')) full(); }, 60e3);
 /* このポータルの使い方（はじめて開いた時に1回。いつでも「使い方」から）
    本物の画面を光らせて、「次へ」で1つずつ進む。自分のペースで。チェックや記録は押さない（指で示すだけ）*/
 var TOUR = [
   { q: '.hgrid', img: 'wave', t: 'ようこそ！ここが講座のポータルです', d: '本番まであと何日か、おわった大問、覚えた語。いまの自分が、ここでひと目でわかります。' },
   { q: '.route', img: 'calm', t: '第1問から本番までの道のり', d: 'おわった大問には ✓ がつき、いま進める大問が光ります。左から順に、本番の★まで進みます。' },
-  { q: '.todaycard', img: 'smile', t: '毎日、ここを上から順にやるだけ', d: '今日やることが3つ出ます。押すと、その画面がそのまま開きます。何をやるか考えなくて大丈夫。' },
+  { q: '.todaycard', img: 'smile', t: '毎朝きまる、今日の課題', d: '本番から逆算して、その日にやる量（講義・単語・言い換え）が朝に決まります。やった分は自動でクリアに。押すと、その画面がそのまま開きます。' },
   { q: '.lgrid', fin: '.lc[data-open="1"]', tap: 1, img: 'calm', t: '大問ごとの講義', d: '第1問〜第8問を、1つずつ。押すと、その大問のページが開きます。' },
   { open: 1, q: '.sheet .step', fin: '.sheet .tick', img: 'wow', t: '動画 → スライド → 3回分の練習', d: '見おわったら「見た」、解いたら「解いた」にチェック。チェックすると、ホームの道のりと今日やることが進みます。' },
   { q: '#vocabGo', img: 'cheer', t: '単語帳は、毎日5分', d: '本番に出た語を、出た回が多い順に。今日の復習の数がここに出ます。' },

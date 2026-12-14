@@ -208,6 +208,8 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=n
 var upT=0;
 function save(){S.u=Date.now();S.total=D.items.length;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveTool)PK.saveTool("iikae",S).catch(function(){})},1500)}
+/* 閉じた時に、まだ送っていない記録をすぐ講座ポータルへ（ホームの「今日の課題」にすぐ出るように） */
+addEventListener("pagehide",function(){if(upT){clearTimeout(upT);upT=0;try{if(PK&&PK.saveTool)PK.saveTool("iikae",S).catch(function(){})}catch(e){}}});
 function rec(id){return S.r[id]||null}
 function isDue(id,t){var r=rec(id);return !!(r&&r.b<2&&r.d<=t)}
 function dueList(){var t=today();return D.items.filter(function(x){return isDue(x.id,t)})}

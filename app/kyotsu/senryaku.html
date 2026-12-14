@@ -405,6 +405,8 @@ function save(){S.u=Date.now();var R=analyse(S.tests,S.goal);
   S.sum=R?{top:R.pick.map(function(r){return r.n}),gap:R.gap==null?null:Math.max(0,R.gap),cur:R.cur}:null;   // 講座ポータルのトップに出す短い要約
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveTool)PK.saveTool("senryaku",S).catch(function(){})},1200)}
+/* 閉じた時に、まだ送っていない記録をすぐ講座ポータルへ（ホームの「今日の課題」にすぐ出るように） */
+addEventListener("pagehide",function(){if(upT){clearTimeout(upT);upT=0;try{if(PK&&PK.saveTool)PK.saveTool("senryaku",S).catch(function(){})}catch(e){}}});
 function exam(){try{return PK&&PK.exam?PK.exam():null}catch(e){return null}}
 
 /* ---------- ホーム（結果）---------- */

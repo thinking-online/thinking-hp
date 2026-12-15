@@ -8,10 +8,12 @@
  * 必要な環境変数：STRIPE_WEBHOOK_SECRET（Stripe の Webhook の署名シークレット whsec_...。無ければ何もしない）
  *                 SLACK_SALES_WEBHOOK_URL（あれば、開いたことを知らせる）
  * 同じ知らせが2回来ても、2回目は何もしない（もう paid なら終わり）。
+ * Stripe のカード払いは、共通テスト講座以外（ほかの講座・個別の請求など）もここに届く。
+ * 申込番号がなく、金額も講座の値段（price / priceLate）と違う時は、講座の話にせず「クレジット決済がありました」とだけ知らせる。
  */
 import crypto from 'node:crypto';
-import { db } from '../lib/db.mjs';
-import { kyotsuOpened, slackSales } from '../lib/kyotsu-notify.mjs';
+import { db, setting } from '../lib/db.mjs';
+import { kyotsuOpened, slackSales, cardPaidOther } from '../lib/kyotsu-notify.mjs';
 
 const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -38,6 +40,12 @@ export function appNoOf(s) {
   return '';
 }
 
+/* 共通テスト講座の値段か（設定 kyotsu_pay の price / priceLate）。読めない時は講座の扱いにする（見落とさないため） */
+export function isKyotsuYen(yen, c) {
+  const list = [c && c.price, c && c.priceLate].map(Number).filter(n => n > 0);
+  return list.length ? list.includes(Number(yen)) : true;
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
   const raw = await req.text();
@@ -52,7 +60,13 @@ export default async (req) => {
   try {
     const rows = no ? await db('kyotsu_members?select=*&app_no=eq.' + no) : [];
     const m = rows[0];
-    if (!m) { await kyotsuOpened(null, { card: true, unknown: true, no, yen, who, session: s.id }); return Response.json({ ok: true, unknown: true }); }
+    if (!m) {
+      let c = null;
+      try { c = { price: 19800, ...((await setting('kyotsu_pay', null)) || {}) }; } catch { /* 読めなければ講座の扱い */ }
+      if (!no && c && !isKyotsuYen(yen, c)) { await cardPaidOther({ yen, who }); return Response.json({ ok: true, other: true }); }
+      await kyotsuOpened(null, { card: true, unknown: true, no, yen, who, session: s.id });
+      return Response.json({ ok: true, unknown: true });
+    }
     if (m.status === 'paid') {
       // 同じ支払いの知らせが2回来た時は何もしない。別の支払い（2回払ってしまった）なら、返金のためにスタッフへ知らせる
       if (!(m.report && m.report.stripe === s.id)) await slackSales(':warning: 共通テスト講座：もう開いている人から、もう1回カード払いがありました（2回払いの可能性）\n'

@@ -102,6 +102,14 @@ function hardColors(file) {
     await q.evaluate(() => window.mhGo('home')); await q.click('#s-home [data-sheet]'); await q.waitForTimeout(400);
     for (const m of await q.evaluate(LOOKS, '#sheetEl')) bad.push(qt + '下から出る画面：' + m);
     if (process.env.SHOTS) await q.screenshot({ path: path.join(process.env.SHOTS, 'ippan-sheet-' + width + '-' + theme + '.png') });
+    // 申し込む前の詳細 → 申し込んだ後（一覧の「申し込める」から開く）
+    await q.click('#scrim'); await q.waitForTimeout(300);
+    await q.evaluate(() => { window.mhGo('event'); window.mhApply(0); }); await q.waitForTimeout(400);
+    for (const m of await q.evaluate(LOOKS, '#applyEl')) bad.push(qt + '申し込む画面：' + m);
+    if (process.env.SHOTS) await q.screenshot({ path: path.join(process.env.SHOTS, 'ippan-apply-' + width + '-' + theme + '.png') });
+    await q.click('#apGo'); await q.waitForTimeout(100);
+    for (const m of await q.evaluate(LOOKS, '#applyEl')) bad.push(qt + '申し込んだ後：' + m);
+    if (process.env.SHOTS) await q.screenshot({ path: path.join(process.env.SHOTS, 'ippan-applied-' + width + '-' + theme + '.png') });
     for (const e of qerrs) bad.push(qt + 'エラー ' + e);
     await q.close();
   }

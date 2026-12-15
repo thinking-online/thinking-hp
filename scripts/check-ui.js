@@ -48,6 +48,7 @@ function hardColors(file) {
   for (const f of files) { if (!fs.existsSync(path.join(ROOT, f))) { bad.push(f + '：ファイルがありません'); continue; } bad.push(...hardColors(f)); }
 
   const b = await chromium.launch();
+  const IP = await import(path.join(ROOT, 'netlify/functions/ippan.mjs'));   // はじめのアンケートの保存を本物の計算で確かめる
   for (const width of [390, 320]) for (const theme of ['light', 'dark']) {
     const p = await b.newPage({ viewport: { width, height: 7000 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -176,11 +177,16 @@ function hardColors(file) {
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
       // outside：LINE の外のブラウザでログイン前（入口を出す）。そうでなければ LINE の中（そのまま入る）
       await g.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={_in:' + !outside + ',init:()=>Promise.resolve(),isInClient(){return this._in},isLoggedIn(){return this._in||sessionStorage.getItem("lg")==="1"},login(){sessionStorage.setItem("lg","1");location.reload();},getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),getFriendship:()=>Promise.resolve({friendFlag:false}),logout(){}}' }));
+      let row = {};
       let me = { nickname: '', lineName: 'とても長いLINEの名前のひと', picture: '', grade: '', target: '', onboarded: false, juku: false };
       await g.route('**/.netlify/functions/ippan', r => {
         const body = JSON.parse(r.request().postData() || '{}'); greq.push(body);
         if (body.op === 'login') return r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.now() + 3600e3, me } });
-        if (body.op === 'profile') { me = Object.assign({}, me, { grade: body.grade ?? me.grade, target: body.target ?? me.target, nickname: body.nickname ?? me.nickname }, body.done ? { onboarded: true } : {}); return r.fulfill({ json: { me } }); }
+        if (body.op === 'profile') {   // 本物の受け口と同じ計算（profilePatch・meOf）で返す。学年は今の年度で出る
+          const p = IP.profilePatch(body); row = Object.assign(row, p);
+          me = Object.assign({}, me, IP.meOf(Object.assign({ line_name: me.lineName, nickname: me.nickname, target: me.target, grade: me.grade, onboarded_at: me.onboarded ? 'x' : null }, row)), { lineName: me.lineName });
+          return r.fulfill({ json: { me } });
+        }
         return r.fulfill({ json: { me } });
       });
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
@@ -200,36 +206,38 @@ function hardColors(file) {
       // LINE で入った後も、はじめての人はまず家勉部の入口 → 押すと説明4枚 → 学年だけ → ホーム
       await glook('top-in', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(120);
       for (let i = 1; i <= 4; i++) { await glook('ob' + i, '#s-ob'); await g.click('#obNext'); await g.waitForTimeout(120); }
-      // はじめのアンケート：1つ選ぶ問いは押すとすぐ次へ → 知ったきっかけ（いくつでも）→ 呼び名 → ホーム
-      await glook('q-grade', '#s-q');
-      await g.click('#qOpts .t-choice:nth-child(4)'); await g.waitForTimeout(500);
-      await glook('q-track', '#s-q');
-      if ((await g.textContent('#qNo')) !== '2') bad.push(gt + '学年を押しても次の問いへ進まない');
-      await g.click('#qOpts .t-choice:nth-child(2)'); await g.waitForTimeout(500);
-      await glook('q-focus', '#s-q');
-      await g.click('#qOpts .t-choice:nth-child(2)'); await g.waitForTimeout(500);
-      await glook('q-from', '#s-q');
+      // はじめのアンケート：どんな方か → 高校生の分かれ道（学年・文理・目指す大学・伸ばしたい所）→ 知ったきっかけ（いくつでも）→ 呼び名 → ホーム
+      const tap = async (n, name) => { await g.click('#qOpts .t-choice:nth-child(' + n + ')'); await g.waitForTimeout(500); if (name) await glook(name, '#s-q'); };
+      await glook('q-role', '#s-q');
+      await tap(5, 'q-lv-univ');   // 大学生を選ぶと、大学の学年が出る
+      if ((await g.textContent('#qOpts')).indexOf('大学院') < 0) bad.push(gt + '大学生を選んだのに、大学の学年が出ない');
+      await g.click('#qBack'); await g.waitForTimeout(450);
+      await tap(3, 'q-lv');        // 高校生にえらび直す
+      if ((await g.textContent('#qOpts')).indexOf('高3') < 0 || (await g.textContent('#qAll')) !== '7') bad.push(gt + '高校生にえらび直しても、高校の分かれ道にならない');
+      await tap(3, 'q-track'); await tap(2, 'q-aim'); await tap(2, 'q-focus'); await tap(2, 'q-from');
       if (await g.isEnabled('#qNext')) bad.push(gt + '知ったきっかけを選ぶ前から「次へ」が押せる');
       await g.click('#qOpts .t-choice:nth-child(1)'); await g.click('#qOpts .t-choice:nth-child(5)'); await glook('q-from-on', '#s-q');
       await g.click('#qNext'); await g.waitForTimeout(500);
       await glook('q-name', '#s-q');
       await g.click('#qBack'); await g.waitForTimeout(450);
-      if ((await g.textContent('#qNo')) !== '4' || (await g.$$('#qOpts .t-choice[aria-pressed="true"]')).length !== 2) bad.push(gt + 'もどると、前の答えが消えている');
+      if ((await g.textContent('#qNo')) !== '6' || (await g.$$('#qOpts .t-choice[aria-pressed="true"]')).length !== 2) bad.push(gt + 'もどると、前の答えが消えている');
       await g.click('#qNext'); await g.waitForTimeout(450);
       await g.click('#qNext'); await g.waitForTimeout(250);
       await glook('home', '#s-home');
       const hello = await g.textContent('#hmHello');
       if (!/^(おはようございます|こんにちは|こんばんは)、とても長いLINEの名前のひとさん$/.test(hello)) bad.push(gt + 'ホームのあいさつが「' + hello + '」');
       const saved = greq.find(x => x.op === 'profile' && x.done);
-      if (!saved || saved.grade !== '高3' || saved.nickname !== 'とても長いLINEの名前のひと' || 'target' in saved || JSON.stringify(saved.answers) !== JSON.stringify({ track: '理系', focus: '長文読解', from: ['YouTube', '友だち・先輩'] })) bad.push(gt + 'はじめての答えが受け口に届いていない ' + JSON.stringify(saved));
+      if (!saved || saved.role !== '高校生' || saved.level !== 12 || saved.nickname !== 'とても長いLINEの名前のひと' || 'target' in saved || JSON.stringify(saved.answers) !== JSON.stringify({ track: '理系', aim: '私立大学', focus: '長文読解', from: ['YouTube', '友だち・先輩'] })) bad.push(gt + 'はじめての答えが受け口に届いていない ' + JSON.stringify(saved));
+      if ((await g.textContent('#hmGrade')) !== '高3') bad.push(gt + 'ホームの学年が「' + (await g.textContent('#hmGrade')) + '」');
       // 志望校はホームであとから聞く
       if (await g.isHidden('#hmAsk')) bad.push(gt + '志望校がまだなのに、ホームで聞いていない');
       await g.click('#hmAskBtn'); await glook('q-target', '#s-q');
       await g.fill('#qInput', '早稲田大学 文化構想学部'); await g.click('#qNext'); await g.waitForTimeout(150);
       if ((await g.textContent('#hmSub')) !== '目標：早稲田大学 文化構想学部' || !(await g.isHidden('#hmAsk'))) bad.push(gt + '志望校を入れても、ホームに出ていない');
       await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
-      await g.click('#qOpts .t-choice:nth-child(5)'); await g.click('#qNext'); await g.waitForTimeout(150);
-      if ((await g.textContent('#hmGrade')) !== '既卒') bad.push(gt + '学年を直しても、ホームに出ていない');
+      await g.click('#qOpts .t-choice:nth-child(4)'); await g.waitForTimeout(500); await glook('fix-lv', '#s-q');   // 既卒生 → 浪人何年目
+      await g.click('#qOpts .t-choice:nth-child(1)'); await g.click('#qNext'); await g.waitForTimeout(150);
+      if ((await g.textContent('#hmGrade')) !== '既卒1年目') bad.push(gt + '学年を直しても、ホームに出ていない（' + (await g.textContent('#hmGrade')) + '）');
       // 同じ日にもう一度開く → すぐホーム。次の日に開く → 入口（部室に入る）→ ホーム
       await g.goto('https://thinking-online.com/app/ippan/'); await g.waitForTimeout(300);
       if (!(await g.evaluate(() => document.querySelector('#s-home').classList.contains('on')))) bad.push(gt + '同じ日の2回目なのに、すぐホームにならない');

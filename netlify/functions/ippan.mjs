@@ -10,10 +10,12 @@
  *                                 { status: 'error', error } … LINE がトークンを断った等（画面はログインし直す）
  * ログインした人（通行証）
  *   { op: 'me' }                              → { me }
- *   { op: 'profile', nickname?, grade?, target?, answers?, done? } → { me }   done: true で「はじめの質問を終えた」
- *     answers = { track?, focus?, from?: [] } … はじめのアンケートの答え（選べる言葉は ANSWERS）。来た分だけ前の答えに重ねる
+ *   { op: 'profile', nickname?, grade?, target?, role?, level?, answers?, done? } → { me }   done: true で「はじめの質問を終えた」
+ *     role・level … どんな人か・学年の番号（保護者はお子さまの）。level_year（答えた年度）はサーバーが入れる
+ *     answers … はじめのアンケートの答え（選べる言葉は ANSWERS）。done の時は入れかえ、そうでなければ前の答えに重ねる
  *
- * me = { nickname, lineName, picture, grade, target, onboarded, juku }
+ * me = { nickname, lineName, picture, grade, role, level, target, onboarded, juku }
+ *   grade = 今の学年の言葉（4月1日に自動で1つ上がる。保護者は「保護者（お子さま 高2）」）・role・level も今の年度のもの
  */
 import { AuthError } from '../lib/session.mjs';
 import { verifyIppanLineToken, issueIppanSession, verifyIppanSession } from '../lib/ippan-session.mjs';
@@ -22,18 +24,70 @@ import { db } from '../lib/db.mjs';
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const GRADES = ['中学生', '高1', '高2', '高3', '既卒', 'その他'];
-const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers';
+const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers,role,level,level_year';
+
+/* ---------- どんな人か・学年（毎年4月1日に自動で繰り上がる）。形は supabase/migrations/0052_ippan_level.sql ---------- */
+export const ROLES = ['小学生', '中学生', '高校生', '既卒生', '大学生', '社会人', '保護者', 'その他'];
+const STUDENT = ['小学生', '中学生', '高校生', '既卒生'];
+// role ごとに選べる学年の番号
+export const LEVELS = {
+  小学生: [1, 2, 3, 4, 5, 6], 中学生: [7, 8, 9], 高校生: [10, 11, 12], 既卒生: [13, 14],
+  大学生: [21, 22, 23, 24, 25], 保護者: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], 社会人: [], その他: [],
+};
+export function levelLabel(n) {
+  if (n >= 1 && n <= 6) return '小' + n;
+  if (n >= 7 && n <= 9) return '中' + (n - 6);
+  if (n >= 10 && n <= 12) return '高' + (n - 9);
+  if (n === 13) return '既卒1年目';
+  if (n === 14) return '既卒2年目以上';
+  if (n >= 21 && n <= 24) return '大学' + (n - 20) + '年';
+  if (n === 25) return '大学院';
+  return '';
+}
+// 年度（4月1日に変わる。日本時間）
+export function schoolYear(now = Date.now()) {
+  const d = new Date(now + 9 * 3600e3);
+  return d.getUTCMonth() < 3 ? d.getUTCFullYear() - 1 : d.getUTCFullYear();
+}
+// 今の学年の番号：答えた時の番号 ＋ 年度の差。既卒は 14、大学は 24 で止まる。大学院（25）は動かない
+export function nowLevel(level, year, now = Date.now()) {
+  if (!level) return null;
+  const d = Math.max(0, schoolYear(now) - (year || schoolYear(now)));
+  if (level <= 14) return Math.min(14, level + d);
+  if (level <= 24) return Math.min(24, level + d);
+  return level;
+}
+// 小中高・既卒の人は、学年が上がると role も変わる（小6 → 中1 で中学生に）
+export function nowRole(role, lv) {
+  if (!STUDENT.includes(role) || !lv) return role || '';
+  return lv <= 6 ? '小学生' : lv <= 9 ? '中学生' : lv <= 12 ? '高校生' : '既卒生';
+}
+// 古い grade 列（中学生・高1・高2・高3・既卒・その他）に入れる値
+function legacyGrade(role, lv) {
+  if (!STUDENT.includes(role)) return 'その他';
+  return lv >= 7 && lv <= 9 ? '中学生' : lv === 10 ? '高1' : lv === 11 ? '高2' : lv === 12 ? '高3' : lv >= 13 ? '既卒' : 'その他';
+}
 // はじめのアンケートで選べる言葉（画面 /app/ippan/ の Q と同じにする）。ここに無い言葉は入れない
+// from（知ったきっかけ）だけはいくつでも選べる（配列）。ほかは1つ
 export const ANSWERS = {
-  track: ['文系', '理系', 'まだ決めていない'],
-  focus: ['単語・熟語', '長文読解', '文法', '英作文', 'リスニング', 'まだわからない'],
+  examE: ['受験する', 'まだ迷っている', '受験しない'],                                   // 小学生：中学受験
+  examJ: ['公立が第一志望', '私立が第一志望', '中高一貫で高校受験なし', 'まだ決めていない'],  // 中学生：高校受験
+  track: ['文系', '理系', 'まだ決めていない'],                                          // 高校生・既卒生
+  aim: ['国公立大学', '私立大学', 'まだ決めていない'],                                    // 高校生・既卒生
+  focus: ['単語・熟語', '長文読解', '文法', '英作文', 'リスニング', 'まだわからない'],      // 高校生・既卒生
+  goalU: ['英語の力をのばしたい', 'TOEIC・英検など', '教える側として学びたい', 'その他'],   // 大学生
+  goalA: ['英語の学び直し', 'TOEIC・英検など', '子どもの受験のため', 'その他'],            // 社会人
+  want: ['家での勉強の進め方', '志望校・入試の情報', '塾・講座のこと', '子どもとの関わり方'], // 保護者
   from: ['YouTube', 'X（Twitter）', 'Instagram', 'TikTok', '友だち・先輩', '学校・塾の先生', '検索', 'その他'],
 };
 
-export function meOf(r) {
+export function meOf(r, now = Date.now()) {
+  const lv = nowLevel(r.level, r.level_year, now), role = nowRole(r.role, lv);
+  let grade = r.grade || '';
+  if (role) grade = role === '保護者' ? '保護者' + (lv ? '（お子さま ' + levelLabel(lv) + '）' : '') : (lv ? levelLabel(lv) : role);
   return {
     nickname: r.nickname || '', lineName: r.line_name || '', picture: r.picture || '',
-    grade: r.grade || '', target: r.target || '', onboarded: !!r.onboarded_at, juku: !!r.person_id,
+    grade, role, level: lv, target: r.target || '', onboarded: !!r.onboarded_at, juku: !!r.person_id,
   };
 }
 
@@ -57,19 +111,26 @@ export function profilePatch(b) {
   if ('nickname' in b) p.nickname = clean(b.nickname, 20);
   if ('grade' in b) { const g = clean(b.grade, 10); if (g && !GRADES.includes(g)) throw new AuthError('bad_grade'); p.grade = g; }
   if ('target' in b) p.target = clean(b.target, 60);
+  if ('role' in b) {
+    const role = clean(b.role, 10); if (role && !ROLES.includes(role)) throw new AuthError('bad_role');
+    const lv = b.level == null || b.level === '' ? null : Number(b.level);
+    if (lv != null && !(LEVELS[role] || []).includes(lv)) throw new AuthError('bad_level');
+    p.role = role; p.level = lv; p.level_year = lv == null ? null : schoolYear();
+    p.grade = role ? legacyGrade(role, lv) : '';
+  }
   if (b.done) p.onboarded_at = new Date().toISOString();
   return p;
 }
 
 // アンケートの答え：決まった言葉だけを残す（知らない言葉・知らない問いは黙って捨てる）
-export function answersPatch(a, prev) {
+export function answersPatch(a, prev, replace) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
-  const out = Object.assign({}, prev && typeof prev === 'object' ? prev : {});
+  const out = replace ? {} : Object.assign({}, prev && typeof prev === 'object' ? prev : {});
   let n = 0;
   for (const k of Object.keys(ANSWERS)) {
     if (!(k in a)) continue;
     if (k === 'from') { const v = (Array.isArray(a[k]) ? a[k] : []).map(x => clean(x, 20)).filter(x => ANSWERS.from.includes(x)); out.from = [...new Set(v)]; }
-    else { const v = clean(a[k], 20); if (v && !ANSWERS[k].includes(v)) continue; out[k] = v; }
+    else { const v = clean(a[k], 30); if (v && !ANSWERS[k].includes(v)) continue; out[k] = v; }
     n++;
   }
   return n ? out : null;
@@ -94,7 +155,7 @@ export default async (req) => {
     if (b.op === 'me') return json({ me: meOf(r) });
     if (b.op === 'profile') {
       const p = profilePatch(b);
-      const ans = answersPatch(b.answers, r.answers);
+      const ans = answersPatch(b.answers, r.answers, !!b.done);   // はじめて答えた時は入れかえ（前の分かれ道の答えを残さない）
       if (ans) p.answers = ans;
       if (!Object.keys(p).length) return json({ me: meOf(r) });
       const rows = await db('ippan_members?id=eq.' + encodeURIComponent(r.id) + '&select=' + COLS, {

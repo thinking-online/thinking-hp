@@ -46,6 +46,7 @@
   .ip-qbubble h1 { margin: 0; font: 900 19px/1.5 var(--f-disp); text-wrap: balance; }
   .ip-qeye { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
   .ip-qhint { margin: 14px 2px 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  #qOpts.ip-grid { display: grid; grid-template-columns: 1fr 1fr; }   /* 短い言葉がならぶ問い（どんな方か・学年）は2列で、スクロールせずに押せる */
   .ip-qinput { min-height: 56px; font-size: 18px; font-weight: 700; border-radius: var(--r-lg); }
   .ip-qbody.ip-fwd { animation: ip-fwd .32s cubic-bezier(.2, .8, .2, 1) both; }
   .ip-qbody.ip-back { animation: ip-back .32s cubic-bezier(.2, .8, .2, 1) both; }
@@ -203,7 +204,7 @@
 
   <h2 class="t-sec">あなたの設定</h2>
   <div class="t-list">
-    <button class="t-row" type="button" data-fix="0"><div class="t-main"><div class="t-title">学年</div><div class="t-meta" id="hmV0"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
+    <button class="t-row" type="button" data-fix="0"><div class="t-main"><div class="t-title">学年・立場</div><div class="t-meta" id="hmV0"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
     <button class="t-row" type="button" data-fix="1"><div class="t-main"><div class="t-title">志望校</div><div class="t-meta" id="hmV1"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
     <button class="t-row" type="button" data-fix="2"><div class="t-main"><div class="t-title">呼び名</div><div class="t-meta" id="hmV2"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
     <button class="t-row" type="button" id="logoutBtn"><div class="t-main"><div class="t-title">ログアウト</div><div class="t-meta">この端末から出ます。記録は消えません</div></div></button>
@@ -226,7 +227,6 @@
   var API = '/.netlify/functions/ippan';
   var FRIEND_URL = 'https://line.me/R/ti/p/@499yrupi';   // 公式LINE「受験の王様｜THINKING」の友だち追加
   var K = { s: 'ip_session', relog: 'ip_relog', ev: 'ip_from_ev', day: 'ip_top_day' };
-  var GRADES = ['中学生', '高1', '高2', '高3', '既卒', 'その他'];
   var root = document.documentElement;
   try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
 
@@ -418,46 +418,71 @@
   })();
 
   /* ---------- G02 はじめのアンケート（1画面1問） ----------
-     はじめて：学年 → 文系・理系 → 伸ばしたい所 → 知ったきっかけ → 呼び名（5問。1つ選ぶ問いは押したらすぐ次へ）
-     ホームの「直す」：学年・志望校・呼び名の1つだけ（at = 0・1・2）
-     選べる言葉は受け口 netlify/functions/ippan.mjs の ANSWERS と同じにする */
+     1問目「どれにあてはまりますか？」で分かれる（BR）。そのあとは全員「知ったきっかけ」→「呼び名」。
+     学年は番号（level）で送る。今の学年は受け口が出す（毎年4月1日に自動で1つ上がる。0052 のSQLと ippan.mjs の nowLevel）。
+     ホームの「直す」：学年（＝どんな人か＋学年）・志望校・呼び名の1つだけ（at = 0・1・2）
+     選べる言葉は受け口 netlify/functions/ippan.mjs の ROLES・LEVELS・ANSWERS と同じにする */
   var FACE = { smile: '/app/img/0ec1a7d67f.webp', calm: '/app/img/aad78bcbbc.webp', cheer: '/app/img/8b62c44ecf.webp', wave: '/app/img/94f1eb1a48.webp' };
   Object.keys(FACE).forEach(function (k) { var i = new Image(); i.src = FACE[k]; });
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function lv(a) { return a.map(function (x) { return { l: x[0], v: x[1] }; }); }
   var Q = {
-    grade: { label: '学年', t: 'いまの学年を教えてください', s: '1つ選ぶと、次へ進みます', o: GRADES, face: 'smile' },
-    track: { label: '文系・理系', t: '文系ですか？ 理系ですか？', s: 'おすすめの教材とイベントを合わせます', o: ['文系', '理系', 'まだ決めていない'], face: 'calm', ans: true },
-    focus: { label: '伸ばしたい所', t: '英語で、いちばん伸ばしたいのは？', s: '毎日のメニューの順番に使います', o: ['単語・熟語', '長文読解', '文法', '英作文', 'リスニング', 'まだわからない'], face: 'cheer', ans: true },
+    role: { label: 'どんな方か', t: 'まず、あなたのことを教えてください', s: '答えに合わせて、次の質問が変わります', o: ['小学生', '中学生', '高校生', '既卒生', '大学生', '社会人', '保護者', 'その他'], face: 'smile', grid: true },
+    lvE: { label: '学年', t: 'いま、何年生ですか？', s: '4月になると、自動で1つ上がります', o: lv([['小1', 1], ['小2', 2], ['小3', 3], ['小4', 4], ['小5', 5], ['小6', 6]]), face: 'smile', level: true, grid: true },
+    lvJ: { label: '学年', t: 'いま、何年生ですか？', s: '4月になると、自動で1つ上がります', o: lv([['中1', 7], ['中2', 8], ['中3', 9]]), face: 'smile', level: true },
+    lvH: { label: '学年', t: 'いま、何年生ですか？', s: '4月になると、自動で1つ上がります', o: lv([['高1', 10], ['高2', 11], ['高3', 12]]), face: 'smile', level: true },
+    lvR: { label: '学年', t: '浪人は何年目ですか？', s: '4月になると、自動で1つ上がります', o: lv([['1年目', 13], ['2年目以上', 14]]), face: 'calm', level: true },
+    lvU: { label: '学年', t: 'いま、何年生ですか？', s: '4月になると、自動で1つ上がります', o: lv([['大学1年', 21], ['大学2年', 22], ['大学3年', 23], ['大学4年', 24], ['大学院', 25]]), face: 'smile', level: true },
+    lvP: { label: 'お子さまの学年', t: 'お子さまは、いま何年生ですか？', s: 'ごきょうだいがいる時は、受験が近い方を選んでください', o: lv([['小3以下', 3], ['小4', 4], ['小5', 5], ['小6', 6], ['中1', 7], ['中2', 8], ['中3', 9], ['高1', 10], ['高2', 11], ['高3', 12], ['既卒', 13]]), face: 'calm', level: true, grid: true },
+    examE: { t: '中学受験はしますか？', s: 'お知らせとおすすめを合わせます', o: ['受験する', 'まだ迷っている', '受験しない'], face: 'calm', ans: true },
+    examJ: { t: '高校受験は、どちらが第一志望ですか？', s: 'お知らせとおすすめを合わせます', o: ['公立が第一志望', '私立が第一志望', '中高一貫で高校受験なし', 'まだ決めていない'], face: 'calm', ans: true },
+    track: { t: '文系ですか？ 理系ですか？', s: 'おすすめの教材とイベントを合わせます', o: ['文系', '理系', 'まだ決めていない'], face: 'calm', ans: true },
+    aim: { t: '目指す大学は？', s: 'いちばん近いものを選んでください', o: ['国公立大学', '私立大学', 'まだ決めていない'], face: 'cheer', ans: true },
+    focus: { t: '英語で、いちばん伸ばしたいのは？', s: '毎日のメニューの順番に使います', o: ['単語・熟語', '長文読解', '文法', '英作文', 'リスニング', 'まだわからない'], face: 'cheer', ans: true },
+    goalU: { t: '家勉部で、何をしたいですか？', s: 'いちばん近いものを選んでください', o: ['英語の力をのばしたい', 'TOEIC・英検など', '教える側として学びたい', 'その他'], face: 'cheer', ans: true },
+    goalA: { t: '家勉部で、何をしたいですか？', s: 'いちばん近いものを選んでください', o: ['英語の学び直し', 'TOEIC・英検など', '子どもの受験のため', 'その他'], face: 'cheer', ans: true },
+    want: { t: 'いちばん知りたいことは？', s: 'お知らせとイベントを合わせます', o: ['家での勉強の進め方', '志望校・入試の情報', '塾・講座のこと', '子どもとの関わり方'], face: 'calm', ans: true },
     from: { label: '知ったきっかけ', t: '家勉部を、どこで知りましたか？', s: 'あてはまるものを、すべて選んでください', o: ['YouTube', 'X（Twitter）', 'Instagram', 'TikTok', '友だち・先輩', '学校・塾の先生', '検索', 'その他'], multi: true, face: 'wave', ans: true },
     nickname: { label: '呼び名', t: '部室での、呼び名は？', s: 'LINEの名前を入れておきました。「◯◯さん」とお呼びします', input: { ph: '例：たろう', max: 20, help: '20文字まで。あとで直せます' }, face: 'smile' },
     target: { label: '志望校', t: 'いちばん行きたい大学は？', s: 'まだ決まっていなくても大丈夫です', input: { ph: '例：早稲田大学', max: 60, help: 'あとで直せます' }, skip: true, face: 'calm' }
   };
-  var FIRST = ['grade', 'track', 'focus', 'from', 'nickname'], EDIT = ['grade', 'target', 'nickname'];
-  var steps = FIRST, qi = 0, ans = {}, editing = false, busy = false;
+  // どんな人か → その人に聞くこと
+  var BR = { 小学生: ['lvE', 'examE'], 中学生: ['lvJ', 'examJ'], 高校生: ['lvH', 'track', 'aim', 'focus'], 既卒生: ['lvR', 'track', 'aim', 'focus'], 大学生: ['lvU', 'goalU'], 社会人: ['goalA'], 保護者: ['lvP', 'want'], その他: [] };
+  var LVQ = { 小学生: 'lvE', 中学生: 'lvJ', 高校生: 'lvH', 既卒生: 'lvR', 大学生: 'lvU', 保護者: 'lvP' };
+  var EDIT = ['role', 'target', 'nickname'];
+  var steps = [], qi = 0, ans = {}, editing = false, busy = false;
+  function path(role) {
+    if (editing) return steps[0] === 'role' ? ['role'].concat(LVQ[role] ? [LVQ[role]] : []) : steps;
+    return ['role'].concat(BR[role] || [], ['from', 'nickname']);
+  }
   function startQ(at) {
-    ans = { grade: st.me.grade || '', target: st.me.target || '', nickname: (st.me.nickname || st.me.lineName || '').slice(0, 20), from: [] };
+    var me = st.me || {};
+    ans = { role: me.role || '', level: me.level || null, target: me.target || '', nickname: (me.nickname || me.lineName || '').slice(0, 20), from: [] };
     editing = at != null;
-    steps = editing ? [EDIT[at]] : FIRST; qi = 0;
+    steps = editing ? [EDIT[at]] : []; qi = 0;
+    steps = path(ans.role);
     drawQ(0); go('q');
   }
   function drawQ(dir) {
     var k = steps[qi], q = Q[k], last = qi === steps.length - 1, body = $('qBody');
     busy = false;
     $('qFace').src = FACE[q.face];
-    $('qEyebrow').hidden = !editing; $('qEyebrow').textContent = editing ? '設定を直す：' + q.label : '';
+    $('qEyebrow').hidden = !editing; $('qEyebrow').textContent = editing ? '設定を直す：' + (q.label || '') : '';
     $('qTitle').textContent = q.t; $('qSub').textContent = q.s;
     $('qNo').textContent = qi + 1; $('qAll').textContent = steps.length;
-    $('qCount').hidden = editing;
-    $('qProg').style.width = (editing ? 100 : Math.round((qi + 1) / steps.length * 100)) + '%';
+    $('qCount').hidden = editing || k === 'role';   // 1問目は、答えるまで何問あるか決まらないので数を出さない
+    $('qProg').style.width = (k === 'role' && !editing ? 10 : Math.round((qi + 1) / steps.length * 100)) + '%';
     $('qSkip').hidden = !q.skip;
-    $('qNext').textContent = editing ? '保存する' : last ? '家勉部をはじめる' : '次へ';
+    $('qNext').textContent = editing ? (last ? '保存する' : '次へ') : last ? '家勉部をはじめる' : '次へ';
     $('friendBox').hidden = editing || !last || st.friend !== false;
     $('friendBtn').href = FRIEND_URL;
     if (q.o) {
       $('qField').hidden = true; $('qOpts').hidden = false;
+      $('qOpts').classList.toggle('ip-grid', !!q.grid);
       $('qOpts').innerHTML = q.o.map(function (o) {
-        var on = q.multi ? ans.from.indexOf(o) >= 0 : ans[k] === o;
-        return '<button class="t-choice' + (q.multi ? ' multi' : '') + '" type="button" aria-pressed="' + on + '"><span>' + o + '</span><i class="t-mk">' + CK + '</i></button>';
+        var l = o.l || o, v = o.v != null ? o.v : o;
+        var on = q.multi ? ans.from.indexOf(v) >= 0 : q.level ? ans.level === v : ans[k] === v;
+        return '<button class="t-choice' + (q.multi ? ' multi' : '') + '" type="button" data-v="' + v + '" aria-pressed="' + on + '"><span>' + l + '</span><i class="t-mk">' + CK + '</i></button>';
       }).join('');
       $('qOpts').querySelectorAll('.t-choice').forEach(function (b) { b.onclick = function () { pick(k, b); }; });
     } else {
@@ -467,8 +492,8 @@
       inp.oninput = function () { ans[k] = inp.value; check(); };
       inp.onkeydown = function (e) { if (e.key === 'Enter' && !$('qNext').disabled) { inp.blur(); $('qNext').click(); } };
     }
-    // 1つ選ぶ問いは押したらすぐ次へ進むので、下のボタンを出さない（直す時だけ「保存する」）
-    $('qFoot').hidden = !!(q.o && !q.multi && !editing);
+    // 1つ選ぶ問いは押したらすぐ次へ進むので、下のボタンを出さない（直す時の最後だけ「保存する」）
+    $('qFoot').hidden = !!(q.o && !q.multi && !(editing && last));
     body.classList.remove('ip-fwd', 'ip-back'); void body.offsetWidth;
     if (dir) body.classList.add(dir > 0 ? 'ip-fwd' : 'ip-back');
     window.scrollTo(0, 0);
@@ -476,20 +501,23 @@
   }
   function pick(k, b) {
     if (busy) return;
-    var q = Q[k];
+    var q = Q[k], v = b.dataset.v;
     if (q.multi) {
       var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on));
-      var v = b.textContent; ans.from = ans.from.filter(function (x) { return x !== v; }); if (on) ans.from.push(v);
+      ans.from = ans.from.filter(function (x) { return x !== v; }); if (on) ans.from.push(v);
       return check();
     }
     $('qOpts').querySelectorAll('.t-choice').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    ans[k] = b.textContent; check();
-    if (editing) return;
+    if (q.level) ans.level = +v;
+    else if (k === 'role') { if (ans.role !== v) ans.level = null; ans.role = v; steps = path(v); }   // 分かれ道が変わる
+    else ans[k] = v;
+    check();
+    if (editing && qi === steps.length - 1) return;
     busy = true; setTimeout(function () { next(); }, 260);   // 選んだ印が見えてから次へ
   }
   function check() {
     var k = steps[qi], q = Q[k];
-    var v = q.multi ? ans.from.length : String(ans[k] || '').trim();
+    var v = q.multi ? ans.from.length : q.level ? ans.level : String(ans[k] || '').trim();
     $('qNext').disabled = q.skip ? false : !v;
   }
   function next() {
@@ -497,10 +525,11 @@
     finish();
   }
   function finish() {
-    if (editing) return saveOne(steps[0]);
+    if (editing) return saveOne();
     ans.nickname = String(ans.nickname || '').trim();
+    var mine = {}; BR[ans.role].concat(['from']).forEach(function (k) { if (Q[k].ans) mine[k] = k === 'from' ? ans.from : (ans[k] || ''); });
     var b = $('qNext'); b.disabled = true; b.textContent = 'ひらいています…';
-    save({ grade: ans.grade, nickname: ans.nickname, answers: { track: ans.track || '', focus: ans.focus || '', from: ans.from }, done: true }).then(function () {
+    save({ role: ans.role, level: LVQ[ans.role] ? ans.level : null, nickname: ans.nickname, answers: mine, done: true }).then(function () {
       var ev = fromEv(); ls(K.ev, null); ls(K.day, today());
       drawHome(true);
       toast(ev ? 'イベントのページは、もうすぐ開けるようになります' : 'ようこそ、家勉部へ。今日から部員です');
@@ -509,16 +538,18 @@
   $('qNext').onclick = function () { var k = steps[qi]; if (typeof ans[k] === 'string') ans[k] = ans[k].trim(); next(); };
   $('qSkip').onclick = function () { ans.target = ''; next(); };
   $('qBack').onclick = function () {
-    if (editing) return drawHome();
     if (qi > 0) { qi--; drawQ(-1); return; }
+    if (editing) return drawHome();
     obI = OB.length - 1; drawOb(); go('ob');   // 1問目でもどる：説明の最後の1枚へ
   };
   function save(body) {
-    if (PV) { st.me = Object.assign({}, st.me, body, { onboarded: true }); return Promise.resolve(); }
+    if (PV) { st.me = Object.assign({}, st.me, body, { onboarded: true }); if ('role' in body) st.me.grade = body.role; return Promise.resolve(); }
     return api('profile', body).then(function (r) { st.me = r.me; });
   }
-  function saveOne(k) {
-    var body = {}; body[k] = String(ans[k] || '').trim();
+  function saveOne() {
+    var k = steps[0], body = {};
+    if (k === 'role') { body.role = ans.role; body.level = LVQ[ans.role] ? ans.level : null; }
+    else body[k] = String(ans[k] || '').trim();
     $('qNext').disabled = true;
     save(body).then(function () { drawHome(); toast('直しました'); })
       .catch(function () { check(); toast('保存できませんでした'); });
@@ -530,7 +561,7 @@
     var name = me.nickname || me.lineName || '';
     var hr = new Date().getHours(), hi = hr >= 4 && hr < 10 ? 'おはようございます' : hr >= 10 && hr < 17 ? 'こんにちは' : 'こんばんは';   // 部室の時間に合わせたあいさつ
     $('hmHello').textContent = name ? hi + '、' + name + 'さん' : hi;
-    $('hmGrade').textContent = me.grade || ''; $('hmGrade').hidden = !me.grade;
+    var badge = me.role === '保護者' ? '保護者' : (me.grade || ''); $('hmGrade').textContent = badge; $('hmGrade').hidden = !badge;
     $('hmSub').textContent = me.target ? '目標：' + me.target : '受験の準備を、ここにまとめて';
     $('hmV0').textContent = me.grade || 'まだ';
     $('hmV1').textContent = me.target || 'まだ';
@@ -555,10 +586,10 @@
     st.me = { nickname: '', lineName: 'みほん', grade: '', target: '', onboarded: false, juku: false };
     st.friend = false;
     if (PV === 'login') showLogin();
-    else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: '', onboarded: true, juku: false }; showLogin(); }
+    else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false }; showLogin(); }
     else if (PV === 'ob') startOb();
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
-    else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
+    else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
     window.ipGo = go; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;

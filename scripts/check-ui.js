@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -142,6 +142,27 @@ function hardColors(file) {
     await z.click('#doneHome'); await z.waitForTimeout(60); await zlook('home-after', '#s-home');
     for (const e of zerrs) bad.push(zt + 'エラー ' + e);
     await z.close();
+
+    // 一般生ポータルの設計書（導線の図・画面の一覧。下まで）
+    const d = await b.newPage({ viewport: { width, height: 7000 } });
+    const derrs = []; d.on('pageerror', e => derrs.push(e.message));
+    await d.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await d.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await d.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+    await d.goto('https://thinking-online.com/app/ui/ippan-sekkei.html');
+    await d.waitForTimeout(150);
+    const dt = '一般生ポータル設計書 ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+    const dx = await d.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (dx > 0) bad.push(dt + '画面が横に ' + dx + 'px はみ出している');
+    for (const m of await d.evaluate(LOOKS, '.t-wrap')) bad.push(dt + m);
+    if (await d.evaluate(() => document.querySelectorAll('.mh-scr').length) < 20) bad.push(dt + '画面の一覧が出ていない');
+    if (process.env.SHOTS) await d.screenshot({ path: path.join(process.env.SHOTS, 'sekkei-' + width + '-' + theme + '.png'), fullPage: true });
+    for (const e of derrs) bad.push(dt + 'エラー ' + e);
+    await d.close();
 
   }
   await b.close();

@@ -25,7 +25,7 @@
 | chat_messages | シンクとの会話（本人と先生だけ。保護者は見られない） |
 | audit_log | お金や在籍を変えた記録（消さない） |
 | settings | 設定 |
-| ippan_members | 一般生ポータル（/app/ippan/）の人の台帳。1人1行で、世界ごとの番号を列で持つ（形の正は `docs/SYSTEM_MAP.md` の 3.）。読み書きは `netlify/functions/ippan.mjs` だけ。0050 |
+| ippan_members | 一般生ポータル（/app/ippan/）の人の台帳。1人1行で、世界ごとの番号を列で持つ（形の正は `docs/SYSTEM_MAP.md` の 3.）。読み書きは `netlify/functions/ippan.mjs` だけ。0050・0051（はじめのアンケートの答え `answers`） |
 | tb_people / tb_tasks / tb_events | 社内のタスクボード（/app/tasks/）。塾生ポータルとは別の話。ログインも別（`netlify/functions/taskboard-auth.mjs`）で、この通行証では上の表は読めない。0038 |
 
 ## 見られる範囲（行の守り・RLS）

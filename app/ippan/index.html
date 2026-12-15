@@ -18,7 +18,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / err）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / err。q は &i=0〜4 で何問目か）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -30,15 +30,30 @@
   .ip-ic svg { width: 20px; height: 20px; }
   .ip-ic.good { background: var(--good-soft); color: var(--good); }
   .ip-ic.gold { background: var(--gold-soft); color: var(--gold); }
-  /* はじめの質問（1画面1問。tsuzuke-mihon と同じ形） */
-  .ip-qhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; }
-  .ip-qhead b { font: 800 14px/1 var(--f-num); white-space: nowrap; }
-  .ip-qhead b span { color: var(--muted); }
-  .ip-qt { margin: 20px 0 4px; font: 800 22px/1.4 var(--f-disp); }
-  .ip-qs { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
-  .ip-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .ip-opt { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 12px; border: 2px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-align: center; white-space: nowrap; cursor: pointer; }
-  .ip-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  /* はじめのアンケート（1画面1問）。地に薄い絵（t-deco）、上に戻る・進み具合・何問目か、王様の吹き出しで聞く */
+  .ip-q { position: relative; min-height: 100vh; min-height: 100svh; }
+  .ip-qwrap { position: relative; z-index: 1; padding-bottom: 140px; }
+  .ip-qtop { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 10px; background: linear-gradient(var(--canvas) 70%, rgba(0, 0, 0, 0)); }
+  .ip-qback { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--sh), 0 2px 8px rgba(20, 20, 40, .06); }
+  .ip-qback svg { width: 22px; height: 22px; }
+  .ip-qprog { height: 10px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+  .ip-qprog i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .4s cubic-bezier(.3, .9, .3, 1); }
+  .ip-qcount { display: inline-flex; align-items: baseline; gap: 3px; font: 800 14px/1 var(--f-num); color: var(--muted); white-space: nowrap; }
+  .ip-qcount span:first-child { color: var(--ink); font-size: 17px; }
+  .ip-qsay { display: flex; align-items: flex-end; gap: 6px; margin: 14px 0 0; }
+  .ip-qsay img.t-ou { width: 84px; height: 84px; flex: none; margin-left: -6px; }
+  .ip-qbubble { position: relative; flex: 1; min-width: 0; margin-bottom: 18px; padding: 14px 18px; border-radius: 22px 22px 22px 6px; background: var(--surface); box-shadow: var(--sh), 0 4px 14px rgba(20, 20, 40, .06); }
+  .ip-qbubble h1 { margin: 0; font: 900 19px/1.5 var(--f-disp); text-wrap: balance; }
+  .ip-qeye { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .ip-qhint { margin: 14px 2px 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .ip-qinput { min-height: 56px; font-size: 18px; font-weight: 700; border-radius: var(--r-lg); }
+  .ip-qbody.ip-fwd { animation: ip-fwd .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .ip-qbody.ip-back { animation: ip-back .32s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes ip-fwd { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes ip-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  .ip-qbody.ip-fwd .ip-qbubble, .ip-qbody.ip-back .ip-qbubble { animation: t-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 0 100%; }
+  .ip-qfoot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 28px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 16px); background: linear-gradient(rgba(0, 0, 0, 0), var(--canvas) 34%); }
+  .ip-qfoot[hidden] { display: none; }
   .ip-sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 15px; }
   .ip-sum dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
   .ip-sum dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
@@ -118,25 +133,35 @@
   </div>
 </div>
 
-<!-- ───────── G02 はじめの質問（1画面1問） ───────── -->
-<div class="t-wrap ip-scr" id="s-q">
-  <div class="ip-qhead"><span class="t-eyebrow" id="qEyebrow">さいごに 1つだけ</span></div>
-  <h1 class="ip-qt" id="qTitle">いまの学年は？</h1>
-  <p class="ip-qs" id="qSub">あとで直せます</p>
-  <div class="ip-opts" id="qOpts"></div>
-  <div class="t-field" id="qField" hidden><label class="t-sr" for="qInput" id="qLabel">答え</label><input class="t-input" id="qInput" autocomplete="off" enterkeyhint="next"><small id="qHelp"></small></div>
-  <div class="ip-gap"></div>
-  <div id="friendBox" hidden>
-    <div class="t-note warn"><div><b>お知らせは公式LINEに届きます。</b>「受験の王様」をまだ友だちに追加していない方は、追加してください。</div></div>
-    <div class="ip-gap"></div>
-    <a class="t-btn ghost" id="friendBtn" href="#" target="_blank" rel="noopener">公式LINEを友だちに追加</a>
-    <div class="ip-gap"></div>
+<!-- ───────── G02 はじめのアンケート（1画面1問。押すたびにすぐ次へ） ───────── -->
+<!-- 参考：Speak・健康アプリのはじめの質問（上に戻ると進み具合だけ・キャラの吹き出しで聞く・大きなカードを押すと次へ・いくつも選ぶ時だけ下にボタン・地に薄い絵） -->
+<div class="ip-scr ip-q" id="s-q">
+  <div class="t-deco" aria-hidden="true"></div>
+  <div class="t-wrap ip-qwrap">
+    <div class="ip-qtop">
+      <button class="ip-qback" type="button" id="qBack" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ip-qprog" aria-hidden="true"><i id="qProg"></i></div>
+      <b class="ip-qcount" id="qCount"><span id="qNo">1</span> / <span id="qAll">5</span></b>
+    </div>
+    <div class="ip-qbody" id="qBody">
+      <div class="ip-qsay">
+        <img class="t-ou" id="qFace" src="/app/img/0ec1a7d67f.webp" alt="">
+        <div class="ip-qbubble"><span class="ip-qeye" id="qEyebrow" hidden></span><h1 id="qTitle">いまの学年は？</h1></div>
+      </div>
+      <p class="ip-qhint" id="qSub">1つ選ぶと、次へ進みます</p>
+      <div class="t-choices" id="qOpts" role="group" aria-labelledby="qTitle"></div>
+      <div class="t-field" id="qField" hidden><label class="t-sr" for="qInput" id="qLabel">答え</label><input class="t-input ip-qinput" id="qInput" autocomplete="off" enterkeyhint="done"><small id="qHelp"></small></div>
+      <div id="friendBox" hidden>
+        <div class="ip-gap"></div>
+        <div class="t-note warn"><div><b>お知らせは公式LINEに届きます。</b>「受験の王様」をまだ友だちに追加していない方は、追加してください。</div></div>
+        <div class="ip-gap"></div>
+        <a class="t-btn ghost" id="friendBtn" href="#" target="_blank" rel="noopener">公式LINEを友だちに追加</a>
+      </div>
+    </div>
   </div>
-  <button class="t-btn" type="button" id="qNext" disabled>次へ</button>
-  <div class="ip-gap"></div>
-  <div class="ip-stack">
+  <div class="ip-qfoot" id="qFoot">
+    <button class="t-btn" type="button" id="qNext" disabled>次へ</button>
     <button class="t-btn ghost" type="button" id="qSkip" hidden>まだ決まっていない（あとで）</button>
-    <button class="t-btn ghost" type="button" id="qBack" hidden>やめる</button>
   </div>
 </div>
 
@@ -392,68 +417,108 @@
     });
   })();
 
-  /* ---------- G02 はじめの質問 ---------- */
-  var QS = [
-    { k: 'grade', label: '学年', t: 'いまの学年は？', s: 'あとで直せます', o: GRADES },
-    { k: 'target', label: '志望校', t: 'いちばん行きたい大学は？', s: 'まだ決まっていなくても大丈夫です', input: { ph: '例：早稲田大学', max: 60, help: 'あとで直せます' }, skip: true },
-    { k: 'nickname', label: '呼び名', t: '何とお呼びすればよいですか？', s: 'ポータルとお知らせで「◯◯さん」とお呼びします', input: { ph: '例：たろう', max: 20, help: '20文字まで' } }
-  ];
-  var qi = 0, ans = {}, editOne = -1;
-  /* at なし：はじめて（学年だけ聞いて、はじめる）。at あり：その1つを直す */
+  /* ---------- G02 はじめのアンケート（1画面1問） ----------
+     はじめて：学年 → 文系・理系 → 伸ばしたい所 → 知ったきっかけ → 呼び名（5問。1つ選ぶ問いは押したらすぐ次へ）
+     ホームの「直す」：学年・志望校・呼び名の1つだけ（at = 0・1・2）
+     選べる言葉は受け口 netlify/functions/ippan.mjs の ANSWERS と同じにする */
+  var FACE = { smile: '/app/img/0ec1a7d67f.webp', calm: '/app/img/aad78bcbbc.webp', cheer: '/app/img/8b62c44ecf.webp', wave: '/app/img/94f1eb1a48.webp' };
+  Object.keys(FACE).forEach(function (k) { var i = new Image(); i.src = FACE[k]; });
+  var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var Q = {
+    grade: { label: '学年', t: 'いまの学年を教えてください', s: '1つ選ぶと、次へ進みます', o: GRADES, face: 'smile' },
+    track: { label: '文系・理系', t: '文系ですか？ 理系ですか？', s: 'おすすめの教材とイベントを合わせます', o: ['文系', '理系', 'まだ決めていない'], face: 'calm', ans: true },
+    focus: { label: '伸ばしたい所', t: '英語で、いちばん伸ばしたいのは？', s: '毎日のメニューの順番に使います', o: ['単語・熟語', '長文読解', '文法', '英作文', 'リスニング', 'まだわからない'], face: 'cheer', ans: true },
+    from: { label: '知ったきっかけ', t: '家勉部を、どこで知りましたか？', s: 'あてはまるものを、すべて選んでください', o: ['YouTube', 'X（Twitter）', 'Instagram', 'TikTok', '友だち・先輩', '学校・塾の先生', '検索', 'その他'], multi: true, face: 'wave', ans: true },
+    nickname: { label: '呼び名', t: '部室での、呼び名は？', s: 'LINEの名前を入れておきました。「◯◯さん」とお呼びします', input: { ph: '例：たろう', max: 20, help: '20文字まで。あとで直せます' }, face: 'smile' },
+    target: { label: '志望校', t: 'いちばん行きたい大学は？', s: 'まだ決まっていなくても大丈夫です', input: { ph: '例：早稲田大学', max: 60, help: 'あとで直せます' }, skip: true, face: 'calm' }
+  };
+  var FIRST = ['grade', 'track', 'focus', 'from', 'nickname'], EDIT = ['grade', 'target', 'nickname'];
+  var steps = FIRST, qi = 0, ans = {}, editing = false, busy = false;
   function startQ(at) {
-    ans = { grade: st.me.grade || '', target: st.me.target || '', nickname: (st.me.nickname || st.me.lineName || '').slice(0, 20) };
-    editOne = at == null ? -1 : at;
-    qi = at == null ? 0 : at;
-    drawQ(); go('q');
+    ans = { grade: st.me.grade || '', target: st.me.target || '', nickname: (st.me.nickname || st.me.lineName || '').slice(0, 20), from: [] };
+    editing = at != null;
+    steps = editing ? [EDIT[at]] : FIRST; qi = 0;
+    drawQ(0); go('q');
   }
-  function drawQ() {
-    var q = QS[qi], first = editOne < 0;
-    $('qEyebrow').textContent = first ? 'さいごに 1つだけ' : '設定を直す';
+  function drawQ(dir) {
+    var k = steps[qi], q = Q[k], last = qi === steps.length - 1, body = $('qBody');
+    busy = false;
+    $('qFace').src = FACE[q.face];
+    $('qEyebrow').hidden = !editing; $('qEyebrow').textContent = editing ? '設定を直す：' + q.label : '';
     $('qTitle').textContent = q.t; $('qSub').textContent = q.s;
+    $('qNo').textContent = qi + 1; $('qAll').textContent = steps.length;
+    $('qCount').hidden = editing;
+    $('qProg').style.width = (editing ? 100 : Math.round((qi + 1) / steps.length * 100)) + '%';
     $('qSkip').hidden = !q.skip;
-    $('qBack').hidden = first;
-    $('qNext').textContent = first ? 'はじめる' : '保存する';
-    $('friendBox').hidden = !first || st.friend !== false;
+    $('qNext').textContent = editing ? '保存する' : last ? '家勉部をはじめる' : '次へ';
+    $('friendBox').hidden = editing || !last || st.friend !== false;
     $('friendBtn').href = FRIEND_URL;
     if (q.o) {
       $('qField').hidden = true; $('qOpts').hidden = false;
-      $('qOpts').innerHTML = q.o.map(function (o) { return '<button class="ip-opt" type="button" aria-pressed="' + (ans[q.k] === o) + '">' + o + '</button>'; }).join('');
-      $('qOpts').querySelectorAll('.ip-opt').forEach(function (b) { b.onclick = function () {
-        $('qOpts').querySelectorAll('.ip-opt').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        ans[q.k] = b.textContent; check();
-      }; });
+      $('qOpts').innerHTML = q.o.map(function (o) {
+        var on = q.multi ? ans.from.indexOf(o) >= 0 : ans[k] === o;
+        return '<button class="t-choice' + (q.multi ? ' multi' : '') + '" type="button" aria-pressed="' + on + '"><span>' + o + '</span><i class="t-mk">' + CK + '</i></button>';
+      }).join('');
+      $('qOpts').querySelectorAll('.t-choice').forEach(function (b) { b.onclick = function () { pick(k, b); }; });
     } else {
       $('qOpts').hidden = true; $('qField').hidden = false;
-      var inp = $('qInput'); inp.value = ans[q.k] || ''; inp.placeholder = q.input.ph; inp.maxLength = q.input.max;
+      var inp = $('qInput'); inp.value = ans[k] || ''; inp.placeholder = q.input.ph; inp.maxLength = q.input.max;
       $('qLabel').textContent = q.label; $('qHelp').textContent = q.input.help;
-      inp.oninput = function () { ans[q.k] = inp.value; check(); };
-      inp.onkeydown = function (e) { if (e.key === 'Enter' && !$('qNext').disabled) $('qNext').click(); };
+      inp.oninput = function () { ans[k] = inp.value; check(); };
+      inp.onkeydown = function (e) { if (e.key === 'Enter' && !$('qNext').disabled) { inp.blur(); $('qNext').click(); } };
     }
+    // 1つ選ぶ問いは押したらすぐ次へ進むので、下のボタンを出さない（直す時だけ「保存する」）
+    $('qFoot').hidden = !!(q.o && !q.multi && !editing);
+    body.classList.remove('ip-fwd', 'ip-back'); void body.offsetWidth;
+    if (dir) body.classList.add(dir > 0 ? 'ip-fwd' : 'ip-back');
+    window.scrollTo(0, 0);
     check();
   }
-  function check() {
-    var q = QS[qi], v = String(ans[q.k] || '').trim();
-    $('qNext').disabled = q.k === 'target' ? false : !v;
+  function pick(k, b) {
+    if (busy) return;
+    var q = Q[k];
+    if (q.multi) {
+      var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on));
+      var v = b.textContent; ans.from = ans.from.filter(function (x) { return x !== v; }); if (on) ans.from.push(v);
+      return check();
+    }
+    $('qOpts').querySelectorAll('.t-choice').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    ans[k] = b.textContent; check();
+    if (editing) return;
+    busy = true; setTimeout(function () { next(); }, 260);   // 選んだ印が見えてから次へ
   }
-  $('qNext').onclick = function () {
-    ans[QS[qi].k] = String(ans[QS[qi].k] || '').trim();
-    if (editOne >= 0) return saveOne(QS[qi].k);
-    // はじめて：学年と、呼び名（LINE の名前）を入れて終わり。志望校はホームであとから聞く
-    var b = this; b.disabled = true;
-    save({ grade: ans.grade, nickname: ans.nickname, done: true }).then(function () {
+  function check() {
+    var k = steps[qi], q = Q[k];
+    var v = q.multi ? ans.from.length : String(ans[k] || '').trim();
+    $('qNext').disabled = q.skip ? false : !v;
+  }
+  function next() {
+    if (qi < steps.length - 1) { qi++; drawQ(1); return; }
+    finish();
+  }
+  function finish() {
+    if (editing) return saveOne(steps[0]);
+    ans.nickname = String(ans.nickname || '').trim();
+    var b = $('qNext'); b.disabled = true; b.textContent = 'ひらいています…';
+    save({ grade: ans.grade, nickname: ans.nickname, answers: { track: ans.track || '', focus: ans.focus || '', from: ans.from }, done: true }).then(function () {
       var ev = fromEv(); ls(K.ev, null); ls(K.day, today());
       drawHome(true);
-      if (ev) toast('イベントのページは、もうすぐ開けるようになります');
-    }).catch(function () { b.disabled = false; toast('保存できませんでした。もう一度押してください'); });
+      toast(ev ? 'イベントのページは、もうすぐ開けるようになります' : 'ようこそ、家勉部へ。今日から部員です');
+    }).catch(function () { b.disabled = false; b.textContent = '家勉部をはじめる'; toast('保存できませんでした。もう一度押してください'); });
+  }
+  $('qNext').onclick = function () { var k = steps[qi]; if (typeof ans[k] === 'string') ans[k] = ans[k].trim(); next(); };
+  $('qSkip').onclick = function () { ans.target = ''; next(); };
+  $('qBack').onclick = function () {
+    if (editing) return drawHome();
+    if (qi > 0) { qi--; drawQ(-1); return; }
+    obI = OB.length - 1; drawOb(); go('ob');   // 1問目でもどる：説明の最後の1枚へ
   };
-  $('qSkip').onclick = function () { ans.target = ''; $('qNext').click(); };
-  $('qBack').onclick = function () { drawHome(); };
   function save(body) {
     if (PV) { st.me = Object.assign({}, st.me, body, { onboarded: true }); return Promise.resolve(); }
     return api('profile', body).then(function (r) { st.me = r.me; });
   }
   function saveOne(k) {
-    var body = {}; body[k] = ans[k];
+    var body = {}; body[k] = String(ans[k] || '').trim();
     $('qNext').disabled = true;
     save(body).then(function () { drawHome(); toast('直しました'); })
       .catch(function () { check(); toast('保存できませんでした'); });
@@ -492,10 +557,10 @@
     if (PV === 'login') showLogin();
     else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: '', onboarded: true, juku: false }; showLogin(); }
     else if (PV === 'ob') startOb();
-    else if (PV === 'q') startQ();
+    else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
-    window.ipGo = go; window.ipStartQ = startQ; window.ipOb = function (i) { obI = i; drawOb(); };
+    window.ipGo = go; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;
   }
   start();

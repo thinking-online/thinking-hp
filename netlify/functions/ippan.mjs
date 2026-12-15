@@ -10,7 +10,8 @@
  *                                 { status: 'error', error } … LINE がトークンを断った等（画面はログインし直す）
  * ログインした人（通行証）
  *   { op: 'me' }                              → { me }
- *   { op: 'profile', nickname?, grade?, target?, done? } → { me }   done: true で「はじめの質問を終えた」
+ *   { op: 'profile', nickname?, grade?, target?, answers?, done? } → { me }   done: true で「はじめの質問を終えた」
+ *     answers = { track?, focus?, from?: [] } … はじめのアンケートの答え（選べる言葉は ANSWERS）。来た分だけ前の答えに重ねる
  *
  * me = { nickname, lineName, picture, grade, target, onboarded, juku }
  */
@@ -21,7 +22,13 @@ import { db } from '../lib/db.mjs';
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const GRADES = ['中学生', '高1', '高2', '高3', '既卒', 'その他'];
-const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped';
+const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers';
+// はじめのアンケートで選べる言葉（画面 /app/ippan/ の Q と同じにする）。ここに無い言葉は入れない
+export const ANSWERS = {
+  track: ['文系', '理系', 'まだ決めていない'],
+  focus: ['単語・熟語', '長文読解', '文法', '英作文', 'リスニング', 'まだわからない'],
+  from: ['YouTube', 'X（Twitter）', 'Instagram', 'TikTok', '友だち・先輩', '学校・塾の先生', '検索', 'その他'],
+};
 
 export function meOf(r) {
   return {
@@ -54,6 +61,20 @@ export function profilePatch(b) {
   return p;
 }
 
+// アンケートの答え：決まった言葉だけを残す（知らない言葉・知らない問いは黙って捨てる）
+export function answersPatch(a, prev) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+  const out = Object.assign({}, prev && typeof prev === 'object' ? prev : {});
+  let n = 0;
+  for (const k of Object.keys(ANSWERS)) {
+    if (!(k in a)) continue;
+    if (k === 'from') { const v = (Array.isArray(a[k]) ? a[k] : []).map(x => clean(x, 20)).filter(x => ANSWERS.from.includes(x)); out.from = [...new Set(v)]; }
+    else { const v = clean(a[k], 20); if (v && !ANSWERS[k].includes(v)) continue; out[k] = v; }
+    n++;
+  }
+  return n ? out : null;
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
   let b = {};
@@ -73,6 +94,8 @@ export default async (req) => {
     if (b.op === 'me') return json({ me: meOf(r) });
     if (b.op === 'profile') {
       const p = profilePatch(b);
+      const ans = answersPatch(b.answers, r.answers);
+      if (ans) p.answers = ans;
       if (!Object.keys(p).length) return json({ me: meOf(r) });
       const rows = await db('ippan_members?id=eq.' + encodeURIComponent(r.id) + '&select=' + COLS, {
         method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(p),

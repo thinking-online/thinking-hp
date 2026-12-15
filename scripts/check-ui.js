@@ -200,20 +200,35 @@ function hardColors(file) {
       // LINE で入った後も、はじめての人はまず家勉部の入口 → 押すと説明4枚 → 学年だけ → ホーム
       await glook('top-in', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(120);
       for (let i = 1; i <= 4; i++) { await glook('ob' + i, '#s-ob'); await g.click('#obNext'); await g.waitForTimeout(120); }
+      // はじめのアンケート：1つ選ぶ問いは押すとすぐ次へ → 知ったきっかけ（いくつでも）→ 呼び名 → ホーム
       await glook('q-grade', '#s-q');
-      await g.click('#qOpts .ip-opt:nth-child(4)'); await g.click('#qNext'); await g.waitForTimeout(150);
+      await g.click('#qOpts .t-choice:nth-child(4)'); await g.waitForTimeout(500);
+      await glook('q-track', '#s-q');
+      if ((await g.textContent('#qNo')) !== '2') bad.push(gt + '学年を押しても次の問いへ進まない');
+      await g.click('#qOpts .t-choice:nth-child(2)'); await g.waitForTimeout(500);
+      await glook('q-focus', '#s-q');
+      await g.click('#qOpts .t-choice:nth-child(2)'); await g.waitForTimeout(500);
+      await glook('q-from', '#s-q');
+      if (await g.isEnabled('#qNext')) bad.push(gt + '知ったきっかけを選ぶ前から「次へ」が押せる');
+      await g.click('#qOpts .t-choice:nth-child(1)'); await g.click('#qOpts .t-choice:nth-child(5)'); await glook('q-from-on', '#s-q');
+      await g.click('#qNext'); await g.waitForTimeout(500);
+      await glook('q-name', '#s-q');
+      await g.click('#qBack'); await g.waitForTimeout(450);
+      if ((await g.textContent('#qNo')) !== '4' || (await g.$$('#qOpts .t-choice[aria-pressed="true"]')).length !== 2) bad.push(gt + 'もどると、前の答えが消えている');
+      await g.click('#qNext'); await g.waitForTimeout(450);
+      await g.click('#qNext'); await g.waitForTimeout(250);
       await glook('home', '#s-home');
       const hello = await g.textContent('#hmHello');
-      if (hello !== 'こんにちは、とても長いLINEの名前のひとさん') bad.push(gt + 'ホームのあいさつが「' + hello + '」');
+      if (!/^(おはようございます|こんにちは|こんばんは)、とても長いLINEの名前のひとさん$/.test(hello)) bad.push(gt + 'ホームのあいさつが「' + hello + '」');
       const saved = greq.find(x => x.op === 'profile' && x.done);
-      if (!saved || saved.grade !== '高3' || saved.nickname !== 'とても長いLINEの名前のひと' || 'target' in saved) bad.push(gt + 'はじめての答えが受け口に届いていない ' + JSON.stringify(saved));
+      if (!saved || saved.grade !== '高3' || saved.nickname !== 'とても長いLINEの名前のひと' || 'target' in saved || JSON.stringify(saved.answers) !== JSON.stringify({ track: '理系', focus: '長文読解', from: ['YouTube', '友だち・先輩'] })) bad.push(gt + 'はじめての答えが受け口に届いていない ' + JSON.stringify(saved));
       // 志望校はホームであとから聞く
       if (await g.isHidden('#hmAsk')) bad.push(gt + '志望校がまだなのに、ホームで聞いていない');
       await g.click('#hmAskBtn'); await glook('q-target', '#s-q');
       await g.fill('#qInput', '早稲田大学 文化構想学部'); await g.click('#qNext'); await g.waitForTimeout(150);
       if ((await g.textContent('#hmSub')) !== '目標：早稲田大学 文化構想学部' || !(await g.isHidden('#hmAsk'))) bad.push(gt + '志望校を入れても、ホームに出ていない');
       await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
-      await g.click('#qOpts .ip-opt:nth-child(5)'); await g.click('#qNext'); await g.waitForTimeout(150);
+      await g.click('#qOpts .t-choice:nth-child(5)'); await g.click('#qNext'); await g.waitForTimeout(150);
       if ((await g.textContent('#hmGrade')) !== '既卒') bad.push(gt + '学年を直しても、ホームに出ていない');
       // 同じ日にもう一度開く → すぐホーム。次の日に開く → 入口（部室に入る）→ ホーム
       await g.goto('https://thinking-online.com/app/ippan/'); await g.waitForTimeout(300);

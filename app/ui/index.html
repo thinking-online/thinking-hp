@@ -255,6 +255,19 @@
     <div class="t-bar good"><i style="width:57%"></i></div>
   </div>
 
+  <!-- 選ぶカード・背景の薄い絵 -->
+  <h2 class="ub-h" id="choice">選ぶカード（アンケート）と背景の薄い絵</h2>
+  <p class="ub-why">1画面1問。1つ選ぶ問いは押したらすぐ次へ（t-choice）。いくつも選ぶ問いは右の印が四角（t-choice multi）で、下のボタンで進む。地には薄い絵（t-deco：月・星・王冠・本・輪）を1枚。文字に重ねても読める濃さ。</p>
+  <div data-world="ippan" style="position:relative;overflow:hidden;padding:16px 12px;border-radius:var(--r-lg);background:var(--canvas);color:var(--ink);font-family:var(--f-ja)">
+    <div class="t-deco" aria-hidden="true" style="position:absolute"></div>
+    <div class="t-choices" style="position:relative">
+      <button class="t-choice" type="button" aria-pressed="false"><span>高1</span><i class="t-mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+      <button class="t-choice" type="button" aria-pressed="true"><span>高2</span><i class="t-mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+      <button class="t-choice multi" type="button" aria-pressed="true"><span>YouTube<small>いくつ選んでもよい</small></span><i class="t-mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+      <button class="t-choice multi" type="button" aria-pressed="false"><span>友だち・先輩</span><i class="t-mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
+    </div>
+  </div>
+
   <!-- 下から出る -->
   <h2 class="ub-h" id="sheet">下から出る画面・お知らせ</h2>
   <p class="ub-why">くわしい中身は下から出す。終わった合図は下に2秒だけ。</p>

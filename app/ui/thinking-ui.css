@@ -42,7 +42,7 @@
   --gold: #8a5d00;        /* 1位・特別 */
   --gold-soft: #fbf1d6;
   --yellow: #ffe066;      /* 紺の上の「ここを押す」だけに使う */
-  --ou-bg: #f0ffaa;       /* 受験の王様を乗せる黄緑の丸（一般生ポータルだけ。昼も夜も同じ） */
+  --ou-rim: rgba(214, 224, 240, 0);   /* 受験の王様のふち。明るい地では出さない */
   --on-yellow: #14284b;
   /* 教科の色 */
   --s-en: #2d5bd2; --s-ja: #c2442f; --s-so: #1f7a50; --s-ma: #4f6478; --s-sc: #a8650c;
@@ -66,6 +66,7 @@
     --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52;
     --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0;
     --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3;
+    --ou-rim: rgba(214, 224, 240, .38);
     --accent: #7ea0f0; --accent-soft: #1d2a47; --on-accent: #0b1220;
     --good: #5cc79a; --good-soft: #13291f; --warn: #f0a85a; --warn-soft: #2e2113; --crit: #f08578; --crit-soft: #331a17;
     --gold: #e6c063; --gold-soft: #2c2412;
@@ -78,6 +79,7 @@
   --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52;
   --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0;
   --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3;
+  --ou-rim: rgba(214, 224, 240, .38);
   --accent: #7ea0f0; --accent-soft: #1d2a47; --on-accent: #0b1220;
   --good: #5cc79a; --good-soft: #13291f; --warn: #f0a85a; --warn-soft: #2e2113; --crit: #f08578; --crit-soft: #331a17;
   --gold: #e6c063; --gold-soft: #2c2412;
@@ -209,8 +211,15 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 .t-say .t-bubble { position: relative; background: var(--surface); box-shadow: var(--sh); border-radius: 16px 16px 16px 4px; padding: 10px 14px; font: 500 14px/1.6 var(--f-char); }
 .t-empty { text-align: center; padding: 24px 16px; color: var(--ink2); }
 .t-empty img { width: 96px; height: 96px; object-fit: contain; display: block; margin: 0 auto 8px; }
-/* 受験の王様（一般生ポータルのキャラ）。濃い灰が夜の背景にとけないよう、いつも黄緑の丸に乗せる */
-.t-body img.t-ou { background: var(--ou-bg); border-radius: 50%; padding: 7%; object-fit: contain; box-sizing: border-box; }
+/* 受験の王様（一般生ポータルのキャラ）。丸や枠に入れず、画面の中にそのまま立たせる。
+   濃い灰が暗い地（夜・紺の帯やタイル）にとけないよう、そこでだけふちに細い明るい線（--ou-rim）と、足もとに薄い影 */
+.t-body img.t-ou { object-fit: contain; object-position: bottom; filter: drop-shadow(1.5px 0 0 var(--ou-rim)) drop-shadow(-1.5px 0 0 var(--ou-rim)) drop-shadow(0 -1.5px 0 var(--ou-rim)) drop-shadow(0 1.5px 0 var(--ou-rim)) drop-shadow(0 6px 6px rgba(0, 0, 0, .16)); }
+.t-band img.t-ou, .t-tile img.t-ou { --ou-rim: rgba(214, 224, 240, .38); }
+.t-say img.t-ou { width: 72px; height: 72px; }
+/* 帯の右下に立つ（入口・あいさつ）。帯の下のふちに足をつける */
+.t-band .t-chara { position: absolute; right: calc(var(--gutter) - 6px); bottom: 0; width: 104px; height: 104px; }
+.t-band.has-chara > h1, .t-band.has-chara > .t-sub { padding-right: 96px; }
+@media (max-width: 359px) { .t-band .t-chara { width: 84px; height: 84px; } .t-band.has-chara > h1, .t-band.has-chara > .t-sub { padding-right: 76px; } }
 .t-empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
 
 /* ───────── 15. 下から出る画面・お知らせ ───────── */

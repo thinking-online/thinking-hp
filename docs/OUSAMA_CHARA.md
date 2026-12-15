@@ -56,6 +56,11 @@
 |---|---|---|
 | logo-iebenbu（家勉部のロゴ・白） | `docs/chara/logo-iebenbu-white.png`（ChatGPT の仕上げ版。これが形の正） | `/app/img/854d3e1439.webp`（960px・暗い地と夜の絵の上） |
 | logo-iebenbu（家勉部のロゴ・紺） | 白の版の文字を紺（#1E2433）に塗りかえて作った（形は白と同じ） | `/app/img/fbf4ab7b67.webp`（960px・明るい地） |
+| ob-0-door（入口・うとうと） | `docs/chara/ob-0-door.png` | `/app/img/eb2480a91a.webp`（720px） |
+| ob-1-welcome（扉で迎える・仮：黄色い線と赤い旗を直す） | `docs/chara/ob-1-welcome.png` | `/app/img/72dc6d24bf.webp`（720px） |
+| ob-2-daily（巻物・仮：赤い旗を直す） | `docs/chara/ob-2-daily.png` | `/app/img/00142c4267.webp`（720px） |
+| ob-3-treasure（宝箱・仮：赤い旗を直す） | `docs/chara/ob-3-treasure.png` | `/app/img/bc1636c901.webp`（720px） |
+| ob-4-together（灯りの並ぶ部室・仮：黄色い線と赤い旗を直す） | `docs/chara/ob-4-together.png` | `/app/img/5b66ddb99e.webp`（720px） |
 | ousama-base（全身・手を振る） | `docs/chara/ousama-base.png` | `/app/img/ff1a9e979b.webp`（384px） |
 | ousama-icon（丸・立体） | `docs/chara/ousama-icon.png` | `/app/img/a5ef55144d.webp`（192px） |
 | ousama-app（ホーム画面・平たい絵） | `docs/chara/ousama-app.png`（角の黒を黄緑で埋めた） | `/app/img/ee8fb17e6b.png`（180px）・`/app/img/b80cbb1296.png`（512px） |

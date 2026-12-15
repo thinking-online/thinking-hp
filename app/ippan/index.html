@@ -18,7 +18,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / q / qdone / home / err）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / ob / q / home / err）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -48,6 +48,28 @@
   .ip-err span { font-size: 14px; color: var(--ink2); }
   .ip-skel { height: 64px; border-radius: var(--r-lg); background: var(--sunken); margin-top: 12px; }
   .ip-skel.tall { height: 128px; }
+  /* 入口（ログイン前・LINEの外）：絵を画面いっぱいに。上にロゴ、下にボタン */
+  .ip-top.on, .ip-ob.on { display: flex; flex-direction: column; }
+  .ip-top { position: relative; min-height: 100vh; min-height: 100svh; max-width: 520px; margin: 0 auto; background: var(--brand); color: var(--on-brand); overflow: hidden; justify-content: space-between; }
+  .ip-top-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; }
+  .ip-top-head { position: relative; padding: calc(env(safe-area-inset-top, 0px) + 8vh) 24px 0; text-align: center; }
+  .ip-logo { display: block; width: min(64%, 300px); height: auto; margin: 0 auto; }
+  .ip-top-sub { margin: 12px 0 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; color: var(--on-brand); text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+  .ip-top-foot { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 72px 20px calc(env(safe-area-inset-bottom, 0px) + 20px); background: linear-gradient(to top, rgba(22, 15, 9, .78) 58%, rgba(22, 15, 9, 0)); }
+  .ip-top-legal { margin: 0; font-size: 12px; line-height: 1.7; text-align: center; color: var(--on-brand2); }
+  /* はじめての説明（1枚に絵1つと言葉1行。下の白い面に言葉とボタン） */
+  .ip-ob { min-height: 100vh; min-height: 100svh; max-width: 520px; margin: 0 auto; background: var(--brand); }
+  .ip-ob-pic { position: relative; flex: 1 1 auto; min-height: 50vh; overflow: hidden; background: var(--brand); }
+  .ip-ob-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; animation: ip-fade .4s ease both; }
+  @keyframes ip-fade { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+  .ip-ob-skip { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(10, 8, 6, .55); color: var(--on-brand); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+  .ip-ob-panel { position: relative; margin-top: -28px; padding: 28px 24px calc(env(safe-area-inset-bottom, 0px) + 20px); border-radius: 28px 28px 0 0; background: var(--canvas); color: var(--ink); text-align: center; }
+  .ip-ob-panel h1 { margin: 0; font: 800 24px/1.35 var(--f-disp); text-wrap: balance; }
+  .ip-ob-panel p { margin: 8px 0 20px; font-size: 14px; line-height: 1.7; color: var(--ink2); min-height: 3.4em; text-wrap: balance; }
+  .ip-dots { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+  .ip-dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--line); transition: width .2s; }
+  .ip-dots i.on { width: 22px; background: var(--accent); }
+  @media (max-height: 640px) { .ip-top-head { padding-top: calc(env(safe-area-inset-top, 0px) + 4vh); } .ip-logo { width: min(52%, 240px); } .ip-top-foot { padding-top: 40px; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -65,52 +87,40 @@
   <div class="ip-skel"></div>
 </div>
 
-<!-- ───────── G01 入口（ログイン前） ───────── -->
-<div class="t-wrap ip-scr" id="s-login">
-  <header class="t-band has-chara">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">家勉部</span></div>
-    <h1 id="lgTitle">受験の準備を、ここにまとめて</h1>
-    <p class="t-sub" id="lgSub">イベントの申込と無料教材を、1か所で見られます</p>
-    <img class="t-ou t-chara t-pop" src="/app/img/94f1eb1a48.webp" alt="">
-  </header>
-  <div class="ip-gap"></div>
-  <div class="t-note crit" id="lgFail" hidden><div><b>ログインできませんでした。</b><span id="lgFailWhy">もう一度ボタンを押してください。</span></div></div>
-  <div class="t-note" id="lgOutside" hidden><div><b>LINEの画面に切りかわります。</b>ログインが済むと、ここに戻ります。</div></div>
-  <div class="ip-gap" id="lgNoteGap" hidden></div>
-  <button class="t-btn" type="button" id="loginBtn">LINEでログイン</button>
-  <p class="ip-tail">はじめての方も、同じボタンから入れます。<br>公式LINEと同じアカウントで入ります。パスワードはいりません。<br>ログインすると、利用規約とプライバシーポリシーに同意したことになります。</p>
-  <h2 class="t-sec">ここでできること</h2>
-  <div class="t-list">
-    <div class="t-row"><span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="t-main"><div class="t-title">イベントに申し込む</div><div class="t-meta">勉強会・説明会・ライブ解説</div></div></div>
-    <div class="t-row"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">無料教材を続ける</div><div class="t-meta">1日分は動画1本と問題2つ</div></div></div>
-    <div class="t-row"><span class="ip-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h14v18l-7-4-7 4z"/></svg></span><div class="t-main"><div class="t-title">面談を申し込む</div><div class="t-meta">塾生になるまでの道も、ここで見られます</div></div></div>
+<!-- ───────── G01 入口（ログイン前・LINEの外で開いた時だけ） ───────── -->
+<!-- 参考：おぢポの最初の画面（絵が主役・大きな名前・押すものは1つ・同意は小さく） -->
+<div class="ip-scr ip-top" id="s-login">
+  <img class="ip-top-bg" src="/app/img/eb2480a91a.webp" alt="">
+  <div class="ip-top-head">
+    <img class="ip-logo t-pop" src="/app/img/854d3e1439.webp" alt="家勉部">
+    <p class="ip-top-sub" id="lgSub">家で、全国の仲間と勉強する部活</p>
+  </div>
+  <div class="ip-top-foot">
+    <div class="t-note crit" id="lgFail" hidden><div><b>うまく入れませんでした。</b><span id="lgFailWhy">もう一度ボタンを押してください。</span></div></div>
+    <button class="t-btn go" type="button" id="loginBtn">LINEではじめる</button>
+    <p class="ip-top-legal"><span class="t-nw">はじめての方も、このボタンから。</span><br><span class="t-nw">はじめると、利用規約と</span><span class="t-nw">プライバシーポリシーに</span><span class="t-nw">同意したことになります。</span></p>
+  </div>
+</div>
+
+<!-- ───────── はじめての説明（4枚。ログインの後、はじめての人だけ） ───────── -->
+<!-- 参考：おぢポの説明（1枚に絵1つ・言葉1行・次へ1つ・今何枚目かの点） -->
+<div class="ip-scr ip-ob" id="s-ob">
+  <div class="ip-ob-pic" id="obPic"><img id="obImg" src="/app/img/72dc6d24bf.webp" alt=""><button class="ip-ob-skip" type="button" id="obSkip">とばす</button></div>
+  <div class="ip-ob-panel">
+    <h1 id="obTitle">ようこそ、家勉部へ</h1>
+    <p id="obText"></p>
+    <button class="t-btn" type="button" id="obNext">次へ</button>
+    <div class="ip-dots" id="obDots" aria-hidden="true"></div>
   </div>
 </div>
 
 <!-- ───────── G02 はじめの質問（1画面1問） ───────── -->
 <div class="t-wrap ip-scr" id="s-q">
-  <div class="ip-qhead"><span class="t-eyebrow">はじめに 3つだけ</span><b id="qNo">1<span> / 3</span></b></div>
-  <div class="t-bar"><i id="qBar" style="width:33%"></i></div>
+  <div class="ip-qhead"><span class="t-eyebrow" id="qEyebrow">さいごに 1つだけ</span></div>
   <h1 class="ip-qt" id="qTitle">いまの学年は？</h1>
   <p class="ip-qs" id="qSub">あとで直せます</p>
   <div class="ip-opts" id="qOpts"></div>
   <div class="t-field" id="qField" hidden><label class="t-sr" for="qInput" id="qLabel">答え</label><input class="t-input" id="qInput" autocomplete="off" enterkeyhint="next"><small id="qHelp"></small></div>
-  <div class="ip-gap"></div>
-  <button class="t-btn" type="button" id="qNext" disabled>次へ</button>
-  <div class="ip-gap"></div>
-  <div class="ip-stack">
-    <button class="t-btn ghost" type="button" id="qSkip" hidden>まだ決まっていない（あとで）</button>
-    <button class="t-btn ghost" type="button" id="qBack" hidden>前の質問へ</button>
-  </div>
-</div>
-
-<!-- ───────── G02 確かめ ───────── -->
-<div class="t-wrap ip-scr" id="s-qdone">
-  <div class="ip-qhead"><span class="t-eyebrow">はじめに 3つだけ</span><b>3<span> / 3</span></b></div>
-  <div class="t-bar good"><i style="width:100%"></i></div>
-  <h1 class="ip-qt">ありがとうございます</h1>
-  <p class="ip-qs">この内容で、あなたに合うイベントと教材を出します</p>
-  <div class="t-card"><dl class="ip-sum" id="qSum"></dl></div>
   <div class="ip-gap"></div>
   <div id="friendBox" hidden>
     <div class="t-note warn"><div><b>お知らせは公式LINEに届きます。</b>「受験の王様」をまだ友だちに追加していない方は、追加してください。</div></div>
@@ -118,11 +128,12 @@
     <a class="t-btn ghost" id="friendBtn" href="#" target="_blank" rel="noopener">公式LINEを友だちに追加</a>
     <div class="ip-gap"></div>
   </div>
-  <div class="t-note crit" id="qdFail" hidden><div><b>保存できませんでした。</b>通信を確かめて、もう一度押してください。</div></div>
-  <div class="ip-gap" id="qdFailGap" hidden></div>
-  <button class="t-btn" type="button" id="qdGo">はじめる</button>
+  <button class="t-btn" type="button" id="qNext" disabled>次へ</button>
   <div class="ip-gap"></div>
-  <button class="t-btn ghost" type="button" id="qdFix">答えを直す</button>
+  <div class="ip-stack">
+    <button class="t-btn ghost" type="button" id="qSkip" hidden>まだ決まっていない（あとで）</button>
+    <button class="t-btn ghost" type="button" id="qBack" hidden>やめる</button>
+  </div>
 </div>
 
 <!-- ───────── G10 ホーム（最初の形） ───────── -->
@@ -138,6 +149,15 @@
     <a class="t-tile" href="/app/">
       <div><div class="t-eyebrow">塾生の方へ</div><h2>塾生のページへ</h2><p>授業・課題・自習室はこちらです</p></div>
     </a>
+  </div>
+
+  <div id="hmAsk" hidden>
+    <div class="ip-gap"></div>
+    <div class="t-card">
+      <div class="t-say"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div class="t-bubble">志望校を教えてください。合うイベントと教材を出します</div></div>
+      <div class="ip-gap"></div>
+      <button class="t-btn line" type="button" id="hmAskBtn">志望校を入れる</button>
+    </div>
   </div>
 
   <h2 class="t-sec">次の予定</h2>
@@ -298,12 +318,8 @@
   }
   function showLogin(err) {
     var ev = fromEv();
-    $('lgTitle').textContent = ev ? '申し込みの前に、ログインを' : '受験の準備を、ここにまとめて';
-    $('lgSub').textContent = ev ? 'ログインの後、イベントのページに戻ります' : 'イベントの申込と無料教材を、1か所で見られます';
-    var inLine = typeof liff !== 'undefined' && liff.isInClient && liff.isInClient();
+    $('lgSub').textContent = ev ? 'イベントの申込は、LINEではじめてから' : '家で、全国の仲間と勉強する部活';
     $('lgFail').hidden = !err;
-    $('lgOutside').hidden = !!err || inLine || PV === 'login';
-    $('lgNoteGap').hidden = $('lgFail').hidden && $('lgOutside').hidden;
     go('login');
   }
   $('loginBtn').onclick = function () {
@@ -311,7 +327,7 @@
     var b = this; b.disabled = true; b.textContent = 'ひらいています…';
     ls(K.relog, null);
     byLine().catch(function (e) {
-      b.disabled = false; b.textContent = 'LINEでログイン';
+      b.disabled = false; b.textContent = 'LINEではじめる';
       $('lgFailWhy').textContent = e && e.message === 'server' ? '少し時間をおいて、もう一度押してください。' : 'もう一度ボタンを押してください。';
       showLogin(true);
     });
@@ -321,9 +337,43 @@
   /* ログインの後：はじめてなら質問、済んでいればホーム */
   function route() {
     if (!st.me) return showLogin();
-    if (!st.me.onboarded) { startQ(); return; }
+    if (!st.me.onboarded) { startOb(); return; }
     drawHome();
   }
+
+  /* ---------- はじめての説明（4枚） ---------- */
+  var OB = [
+    { img: '/app/img/72dc6d24bf.webp', t: 'ようこそ、家勉部へ', d: '部長の王様です。家にいても、全国の仲間といっしょに積み上げましょう' },
+    { img: '/app/img/00142c4267.webp', t: '1日1回、数分の練習', d: '単語10問か言い換えを1つ。続けた日が記録に残ります' },
+    { img: '/app/img/bc1636c901.webp', t: '公式LINEの人だけの特典', d: '特典のPDFとイベントの申込が、ここにまとまっています' },
+    { img: '/app/img/5b66ddb99e.webp', t: '全国の部員と、いっしょに', d: '今日もどこかで、だれかが机に向かっています。さあ、はじめましょう' }
+  ];
+  var obI = 0;
+  OB.forEach(function (o) { var i = new Image(); i.src = o.img; });
+  function startOb() { obI = 0; drawOb(); go('ob'); }
+  function drawOb() {
+    var o = OB[obI], img = $('obImg'), n = img.cloneNode();
+    n.src = o.img; img.parentNode.replaceChild(n, img);   // 差しかえて、1回だけふわっと出す
+    $('obTitle').textContent = o.t; $('obText').textContent = o.d;
+    $('obNext').textContent = obI === OB.length - 1 ? 'はじめる' : '次へ';
+    $('obDots').innerHTML = OB.map(function (x, i) { return '<i' + (i === obI ? ' class="on"' : '') + '></i>'; }).join('');
+  }
+  function obGo(d) {
+    var k = obI + d;
+    if (k < 0) return;
+    if (k >= OB.length) { startQ(); return; }
+    obI = k; drawOb();
+  }
+  $('obNext').onclick = function () { obGo(1); };
+  $('obSkip').onclick = function () { startQ(); };
+  (function () {   // 横にすべらせても進む・戻る
+    var x0 = null, pic = $('obPic');
+    pic.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    pic.addEventListener('touchend', function (e) {
+      if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) obGo(dx < 0 ? 1 : -1);
+    });
+  })();
 
   /* ---------- G02 はじめの質問 ---------- */
   var QS = [
@@ -332,6 +382,7 @@
     { k: 'nickname', label: '呼び名', t: '何とお呼びすればよいですか？', s: 'ポータルとお知らせで「◯◯さん」とお呼びします', input: { ph: '例：たろう', max: 20, help: '20文字まで' } }
   ];
   var qi = 0, ans = {}, editOne = -1;
+  /* at なし：はじめて（学年だけ聞いて、はじめる）。at あり：その1つを直す */
   function startQ(at) {
     ans = { grade: st.me.grade || '', target: st.me.target || '', nickname: (st.me.nickname || st.me.lineName || '').slice(0, 20) };
     editOne = at == null ? -1 : at;
@@ -339,13 +390,14 @@
     drawQ(); go('q');
   }
   function drawQ() {
-    var q = QS[qi];
-    $('qNo').innerHTML = (qi + 1) + '<span> / 3</span>';
-    $('qBar').style.width = Math.round((qi + 1) / 3 * 100) + '%';
+    var q = QS[qi], first = editOne < 0;
+    $('qEyebrow').textContent = first ? 'さいごに 1つだけ' : '設定を直す';
     $('qTitle').textContent = q.t; $('qSub').textContent = q.s;
     $('qSkip').hidden = !q.skip;
-    $('qBack').hidden = qi === 0 || editOne >= 0;
-    $('qNext').textContent = editOne >= 0 ? '保存する' : '次へ';
+    $('qBack').hidden = first;
+    $('qNext').textContent = first ? 'はじめる' : '保存する';
+    $('friendBox').hidden = !first || st.friend !== false;
+    $('friendBtn').href = FRIEND_URL;
     if (q.o) {
       $('qField').hidden = true; $('qOpts').hidden = false;
       $('qOpts').innerHTML = q.o.map(function (o) { return '<button class="ip-opt" type="button" aria-pressed="' + (ans[q.k] === o) + '">' + o + '</button>'; }).join('');
@@ -369,28 +421,16 @@
   $('qNext').onclick = function () {
     ans[QS[qi].k] = String(ans[QS[qi].k] || '').trim();
     if (editOne >= 0) return saveOne(QS[qi].k);
-    if (qi < 2) { qi++; drawQ(); return; }
-    drawSum(); go('qdone');
-  };
-  $('qSkip').onclick = function () { ans.target = ''; $('qNext').click(); };
-  $('qBack').onclick = function () { if (qi > 0) { qi--; drawQ(); } };
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function drawSum() {
-    $('qSum').innerHTML = QS.map(function (q) { return '<dt>' + q.label + '</dt><dd>' + esc(ans[q.k] || 'あとで') + '</dd>'; }).join('');
-    $('friendBox').hidden = st.friend !== false;
-    $('friendBtn').href = FRIEND_URL;
-    $('qdFail').hidden = $('qdFailGap').hidden = true;
-  }
-  $('qdFix').onclick = function () { qi = 0; editOne = -1; drawQ(); go('q'); };
-  $('qdGo').onclick = function () {
+    // はじめて：学年と、呼び名（LINE の名前）を入れて終わり。志望校はホームであとから聞く
     var b = this; b.disabled = true;
-    save(Object.assign({ done: true }, ans)).then(function () {
-      b.disabled = false;
+    save({ grade: ans.grade, nickname: ans.nickname, done: true }).then(function () {
       var ev = fromEv(); ls(K.ev, null);
       drawHome();
       if (ev) toast('イベントのページは、もうすぐ開けるようになります');
-    }).catch(function () { b.disabled = false; $('qdFail').hidden = $('qdFailGap').hidden = false; });
+    }).catch(function () { b.disabled = false; toast('保存できませんでした。もう一度押してください'); });
   };
+  $('qSkip').onclick = function () { ans.target = ''; $('qNext').click(); };
+  $('qBack').onclick = function () { drawHome(); };
   function save(body) {
     if (PV) { st.me = Object.assign({}, st.me, body, { onboarded: true }); return Promise.resolve(); }
     return api('profile', body).then(function (r) { st.me = r.me; });
@@ -413,8 +453,10 @@
     $('hmV1').textContent = me.target || 'まだ';
     $('hmV2').textContent = me.nickname || 'まだ';
     $('hmJuku').hidden = !me.juku;
+    $('hmAsk').hidden = !!me.target || !!me.juku;
     go('home');
   }
+  $('hmAskBtn').onclick = function () { startQ(1); };
   document.querySelectorAll('[data-fix]').forEach(function (b) { b.onclick = function () { startQ(+b.dataset.fix); }; });
   $('logoutBtn').onclick = function () {
     ls(K.s, null); st.session = ''; st.me = null;
@@ -428,11 +470,11 @@
     st.me = { nickname: '', lineName: 'みほん', grade: '', target: '', onboarded: false, juku: false };
     st.friend = false;
     if (PV === 'login') showLogin();
+    else if (PV === 'ob') startOb();
     else if (PV === 'q') startQ();
-    else if (PV === 'qdone') { ans = { grade: '高3', target: '早稲田大学', nickname: 'みほん' }; drawSum(); go('qdone'); }
-    else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
+    else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
-    window.ipGo = go; window.ipStartQ = startQ;
+    window.ipGo = go; window.ipStartQ = startQ; window.ipOb = function (i) { obI = i; drawOb(); };
     return;
   }
   start();

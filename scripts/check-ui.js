@@ -196,27 +196,28 @@ function hardColors(file) {
       };
       await g.goto('https://thinking-online.com/app/ippan/' + (outside ? '?ev=test' : ''));
       await g.waitForTimeout(200);
-      if (outside) { await glook('login', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(200); }
-      await glook('q1', '#s-q');
-      await g.click('#qOpts .ip-opt:nth-child(4)'); await g.click('#qNext');
-      await glook('q2', '#s-q');
-      await g.fill('#qInput', '早稲田大学 文化構想学部'); await g.click('#qNext');
-      await glook('q3', '#s-q');
-      await g.fill('#qInput', 'みほん'); await g.click('#qNext');
-      await glook('qdone', '#s-qdone');
-      await g.click('#qdGo'); await g.waitForTimeout(150);
+      if (outside) { await glook('login', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(250); }
+      // はじめての説明4枚 → 学年だけ → ホーム
+      for (let i = 1; i <= 4; i++) { await glook('ob' + i, '#s-ob'); await g.click('#obNext'); await g.waitForTimeout(120); }
+      await glook('q-grade', '#s-q');
+      await g.click('#qOpts .ip-opt:nth-child(4)'); await g.click('#qNext'); await g.waitForTimeout(150);
       await glook('home', '#s-home');
       const hello = await g.textContent('#hmHello');
-      if (hello !== 'こんにちは、みほんさん') bad.push(gt + 'ホームのあいさつが「' + hello + '」');
+      if (hello !== 'こんにちは、とても長いLINEの名前のひとさん') bad.push(gt + 'ホームのあいさつが「' + hello + '」');
       const saved = greq.find(x => x.op === 'profile' && x.done);
-      if (!saved || saved.grade !== '高3' || saved.target !== '早稲田大学 文化構想学部' || saved.nickname !== 'みほん') bad.push(gt + 'はじめの質問の答えが受け口に届いていない ' + JSON.stringify(saved));
+      if (!saved || saved.grade !== '高3' || saved.nickname !== 'とても長いLINEの名前のひと' || 'target' in saved) bad.push(gt + 'はじめての答えが受け口に届いていない ' + JSON.stringify(saved));
+      // 志望校はホームであとから聞く
+      if (await g.isHidden('#hmAsk')) bad.push(gt + '志望校がまだなのに、ホームで聞いていない');
+      await g.click('#hmAskBtn'); await glook('q-target', '#s-q');
+      await g.fill('#qInput', '早稲田大学 文化構想学部'); await g.click('#qNext'); await g.waitForTimeout(150);
+      if ((await g.textContent('#hmSub')) !== '目標：早稲田大学 文化構想学部' || !(await g.isHidden('#hmAsk'))) bad.push(gt + '志望校を入れても、ホームに出ていない');
       await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
       await g.click('#qOpts .ip-opt:nth-child(5)'); await g.click('#qNext'); await g.waitForTimeout(150);
       if ((await g.textContent('#hmGrade')) !== '既卒') bad.push(gt + '学年を直しても、ホームに出ていない');
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1']) {
+    for (const pv of ['err', 'home&juku=1', 'home&t=0']) {
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {

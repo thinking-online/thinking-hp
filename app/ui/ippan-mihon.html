@@ -7,7 +7,7 @@
 <title>一般生ポータルの見本</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
 <link rel="icon" href="/app/img/a5ef55144d.webp">
@@ -15,7 +15,7 @@
 <!--
   一般生ポータルの見本（案）。2026/12/15 作。塾長に見せて、何を出すかを決めるためのもの。
   名前・数字・イベントはすべて仮。本物の生徒の情報は書かない。
-  ポータルの名前とロゴは未定なので「ポータル名（未定）」と書いている（docs/DESIGN.md の 6.）。
+  ポータルの名前とロゴは未定なので「受験の王様」と書いている（docs/DESIGN.md の 6.）。
   部品は thinking-ui.css だけ。この画面だけの飾りは .mh- で始める（見本の切りかえ・画面の出し入れだけ）。
 -->
 <style>
@@ -48,14 +48,14 @@
   .t-tabbar { z-index: 20; max-width: 520px; margin: 0 auto; }
 </style>
 </head>
-<body class="t-body">
+<body class="t-body" data-world="ippan">
 <div class="mh-flag" role="note">見本（案）・名前と数字はすべて仮です</div>
 
 <!-- ───────── 入口（ログイン前） ───────── -->
 <!-- 参考：ログインの画面（ボタンは最初の画面に1つだけ、その下に同意の一文）。はじめての人も同じボタンから入る -->
 <div class="t-wrap mh-scr on" id="s-login">
   <header class="t-band has-chara">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">ポータル名（未定）</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
     <h1>受験の準備を、ここにまとめて</h1>
     <p class="t-sub">イベントの申込・無料教材・購入した講座を、1か所で見られます</p>
     <img class="t-ou t-chara t-pop" src="/app/img/94f1eb1a48.webp" alt="">
@@ -75,7 +75,7 @@
 <!-- 参考：ホーム（いちばん近い予定・やることを上に。カードは大きな数字1つ＋ボタン1つ） -->
 <div class="t-wrap mh-scr" id="s-home">
   <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">ポータル名（未定）</span><span class="t-badge">高3</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span><span class="t-badge">高3</span></div>
     <h1>こんにちは、山田さん</h1>
     <p class="t-sub">共通テストまで あと <b class="t-num">32</b> 日</p>
   </header>
@@ -134,7 +134,7 @@
 <!-- 参考：イベントの一覧と詳細（一覧 → 詳細を見て申し込む → 済み。申込済みは「あと何日」を右に） -->
 <div class="t-wrap mh-scr" id="s-event">
   <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">ポータル名（未定）</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
     <h1>イベント</h1>
     <p class="t-sub">申し込んだものと、これからのもの</p>
   </header>
@@ -165,7 +165,7 @@
 <!-- ───────── 講座・教材 ───────── -->
 <div class="t-wrap mh-scr" id="s-learn">
   <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">ポータル名（未定）</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
     <h1>講座・教材</h1>
     <p class="t-sub">購入した講座と、無料で使える教材</p>
   </header>
@@ -203,7 +203,7 @@
 <!-- ───────── マイページ ───────── -->
 <div class="t-wrap mh-scr" id="s-me">
   <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">ポータル名（未定）</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
     <h1>山田 花子さん</h1>
     <p class="t-sub">高校3年・志望校 早稲田大学</p>
   </header>

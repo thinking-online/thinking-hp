@@ -90,6 +90,20 @@
 }
 
 /* ───────── 2. 土台 ───────── */
+/* ───── 一般の世界（一般生ポータル・受験の王様）。2026/12/15 決定：案A「書斎」＋黄緑を少し ─────
+   <body class="t-body" data-world="ippan"> で使う。部品は同じで、色と文字だけ入れかわる。塾生ポータルには付けない。
+   あたたかい白の紙・濃い灰の文字と押す所・金。黄緑（オリーブ）は「済んだ・できた」の色としてだけ入る。
+   書体は Zen Kaku Gothic New（ページで Google Fonts を読む：400・700・900） */
+[data-world="ippan"] {
+  --bg: #ebe7e0; --canvas: #f6f3ee; --surface: #fffdf9; --sunken: #efebe4; --hair: #e7e1d7; --line: #d8d0c3; --ink: #262321; --ink2: #4a4540; --muted: #6b645c; --brand: #2f2c29; --brand2: #48433e; --on-brand: #ffffff; --on-brand2: #ddd5c9; --accent: #2f2c29; --accent-soft: #f3e9d2; --on-accent: #ffffff; --good: #4d7812; --good-soft: #eaf5cf; --gold: #8a6414; --gold-soft: #f6ecd3; --yellow: #e8c46a; --on-yellow: #2a2210;
+  --f-ja: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --f-disp: "Zen Kaku Gothic New", var(--f-ja);
+  --r-lg: 16px;
+  --sh: 0 1px 2px rgba(60, 45, 20, .06), 0 0 0 1px var(--hair);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-world="ippan"] { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --good: #c6e86a; --good-soft: #26301a; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); } }
+:root[data-theme="dark"] [data-world="ippan"] { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --good: #c6e86a; --good-soft: #26301a; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); }
+
 .t-body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.6 var(--f-ja); -webkit-text-size-adjust: 100%; word-break: auto-phrase; }
 .t-body *, .t-body *::before, .t-body *::after { box-sizing: border-box; }
 .t-body :where(button, input, select, textarea) { font: inherit; color: inherit; }   /* :where で弱くして、部品の色を上書きしない */

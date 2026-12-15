@@ -76,6 +76,9 @@
   .mh-sum dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
   .mh-sum dd { margin: 0; font-weight: 700; }
   .mh-fb[hidden] { display: none; }
+  .mh-next { display: flex; align-items: center; gap: 14px; }
+  .mh-next-t { flex: 1; min-width: 0; }
+  .mh-next h3 { margin: 2px 0 8px; font-size: 15px; }
   .mh-stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mh-stats3 .t-stat { padding: 12px 4px; }
 </style>
@@ -121,6 +124,16 @@
     <div class="t-stat accent"><div class="t-k">続けた日</div><div class="t-v"><span><b class="t-n" data-streak>4</b><span class="t-u">日</span></span></div></div>
     <div class="t-stat"><div class="t-k">今週やった日</div><div class="t-v"><span><b class="t-n" data-week>3</b><span class="t-u">/ 7日</span></span></div></div>
     <div class="t-stat good"><div class="t-k">正解した問題</div><div class="t-v"><span><b class="t-n" data-right>18</b><span class="t-u">問</span></span></div></div>
+  </div>
+
+  <div class="mh-gap"></div>
+  <div class="t-card mh-next">
+    <span class="t-medal" style="--m:64px"><img src="/app/img/0ac7081ea1.webp" alt=""><b>7</b></span>
+    <div class="mh-next-t">
+      <div class="t-eyebrow">次のメダル</div>
+      <h3>続けて<span class="t-nw">7日</span>のメダルまで、<span class="t-nw">あと<b data-left>3</b>日</span></h3>
+      <div class="t-bar good"><i data-medalbar style="width:57%"></i></div>
+    </div>
   </div>
 
   <h2 class="t-sec">今日の1日分</h2>
@@ -259,6 +272,8 @@
     document.querySelector('[data-week]').textContent = state.did ? 4 : 3;
     document.querySelector('[data-right]').textContent = 18 + state.right;
     document.querySelector('[data-camp]').textContent = state.did ? 4 : 3;
+    document.querySelector('[data-left]').textContent = state.did ? 2 : 3;
+    document.querySelector('[data-medalbar]').style.width = state.did ? '71%' : '57%';
     document.querySelector('[data-campbar]').style.width = state.did ? '80%' : '60%';
     var st = $('homeSteps').children;
     for (var i = 0; i < 3; i++) { st[i].className = 'mh-s' + (state.did ? ' done' : (i === 0 ? ' now' : '')); }

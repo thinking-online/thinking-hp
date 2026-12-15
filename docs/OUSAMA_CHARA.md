@@ -57,6 +57,10 @@
 | ousama-base（全身・手を振る） | `docs/chara/ousama-base.png` | `/app/img/ff1a9e979b.webp`（384px） |
 | ousama-icon（丸・立体） | `docs/chara/ousama-icon.png` | `/app/img/a5ef55144d.webp`（192px） |
 | ousama-app（ホーム画面・平たい絵） | `docs/chara/ousama-app.png`（角の黒を黄緑で埋めた） | `/app/img/ee8fb17e6b.png`（180px）・`/app/img/b80cbb1296.png`（512px） |
+| item-medal（メダル） | `docs/chara/item-medal.png` | `/app/img/0ac7081ea1.webp`（256px） |
+| item-ticket（チケット） | `docs/chara/item-ticket.png` | `/app/img/a336321858.webp`（256px） |
+| item-book（本） | `docs/chara/item-book.png` | `/app/img/64f91e37eb.webp`（256px） |
+| item-calendar（カレンダー） | `docs/chara/item-calendar.png` | `/app/img/535b5e0818.webp`（256px） |
 | ousama-smile（ふつう・ようこそ） | `docs/chara/ousama-smile.png` | `/app/img/0ec1a7d67f.webp`（384px） |
 | ousama-calm（落ち着いた説明） | `docs/chara/ousama-calm.png` | `/app/img/aad78bcbbc.webp`（384px） |
 | ousama-wow（できた・新記録） | `docs/chara/ousama-wow.png` | `/app/img/0c0cc18e59.webp`（384px） |
@@ -140,6 +144,9 @@ ousama-app は平たい絵（ほかは立体）。ホーム画面の小さいア
 | `ousama-ogp` | 1200×630（横長）。背景は黄緑一色。王様（`ousama-hello`）を右寄りに大きく、左半分は何も置かない（あとで画面の名前を文字で入れる）。透明にしない。 |
 
 ## 使う時の決まり
+
+- 立体の小物は、大事な瞬間（申し込めた・メダル）と空っぽの時だけに、大きく1つ（`t-item`）。一覧の小さな印は線のアイコンのまま（立体と線を混ぜると散らかる）。
+- 数字・日付は絵に描かず、文字で重ねる。メダルは `t-medal`（面と同じ金の丸を敷いて数字を置く。単位は横の文で言う）。まだのメダルは `t-medal off`（灰色）。
 
 - 1画面に1人。`t-say`（吹き出し）・`t-empty`（空っぽ）・できた画面などで使う。
 - 動きは出てきた時の1回だけ（ぽんと出る・1回まばたき・1回はねる・王冠が乗る）。ずっと動かさない。動きを減らす設定の端末では止める。

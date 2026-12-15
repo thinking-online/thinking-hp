@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -73,6 +73,37 @@ function hardColors(file) {
     for (const m of await p.evaluate(LOOKS, '#toastEl')) bad.push(tag + 'お知らせ：' + m);
     for (const e of errs) bad.push(tag + 'エラー ' + e);
     await p.close();
+
+    // 一般生ポータルの見本（入口・4つのタブ・イベントの切りかえ・下から出る画面）
+    const q = await b.newPage({ viewport: { width, height: 7000 } });
+    const qerrs = []; q.on('pageerror', e => qerrs.push(e.message));
+    await q.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await q.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await q.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+    await q.goto('https://thinking-online.com/app/ui/ippan-mihon.html');
+    await q.waitForTimeout(150);
+    const qt = '一般生ポータル見本 ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+    for (const s of ['login', 'home', 'event', 'learn', 'me']) {
+      await q.evaluate(n => window.mhGo(n), s); await q.waitForTimeout(80);
+      const qx = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (qx > 0) bad.push(qt + s + '：画面が横に ' + qx + 'px はみ出している');
+      for (const m of await q.evaluate(LOOKS, '#s-' + s)) bad.push(qt + s + '：' + m);
+      if (s !== 'login') for (const m of await q.evaluate(LOOKS, '#tabbar')) bad.push(qt + s + '・下のタブ：' + m);
+      if (process.env.SHOTS) await q.screenshot({ path: path.join(process.env.SHOTS, 'ippan-' + s + '-' + width + '-' + theme + '.png'), fullPage: true });
+      if (s === 'event') for (const k of ['next', 'past']) {
+        await q.click('#evTabs [data-ev="' + k + '"]'); await q.waitForTimeout(60);
+        for (const m of await q.evaluate(LOOKS, '#s-event')) bad.push(qt + 'event・' + k + '：' + m);
+      }
+    }
+    await q.evaluate(() => window.mhGo('home')); await q.click('#s-home [data-sheet]'); await q.waitForTimeout(400);
+    for (const m of await q.evaluate(LOOKS, '#sheetEl')) bad.push(qt + '下から出る画面：' + m);
+    if (process.env.SHOTS) await q.screenshot({ path: path.join(process.env.SHOTS, 'ippan-sheet-' + width + '-' + theme + '.png') });
+    for (const e of qerrs) bad.push(qt + 'エラー ' + e);
+    await q.close();
   }
   await b.close();
   if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }

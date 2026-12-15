@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>続ける仕組みのイメージ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
+<!--
+  続ける仕組みのイメージ（案）。2026/12/15 作。塾長にイメージを見てもらうためのもの。
+  参考：UI Pocket の「おぢポ」（上の帯に今の自分・動画を見てその場でクイズ・1画面1問の質問・埋まると受け取れる印）。
+  取らなかった所：スロット・広告を見て倍速など、運と広告で引っぱる仕組み。
+  名前・数字・問題はすべて仮。部品は thinking-ui.css だけ。この画面だけの形は .mh- で始める。
+-->
+<style>
+  .mh-flag { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 var(--gutter); background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .mh-scr { display: none; }
+  .mh-scr.on { display: block; }
+  .mh-gap { height: 12px; }
+  .mh-tail { margin: 12px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+  /* 1画面1問の上の進み具合 */
+  .mh-qhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; }
+  .mh-qhead b { font: 800 14px/1 var(--f-num); white-space: nowrap; }
+  .mh-qhead b span { color: var(--muted); }
+  .mh-qt { margin: 20px 0 4px; font: 800 22px/1.4 var(--f-disp); }
+  .mh-qs { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  /* えらぶ答え */
+  .mh-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px; margin-top: 8px; border: 2px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; }
+  .mh-opt .mh-k { width: 28px; height: 28px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); color: var(--ink2); font: 800 13px/1 var(--f-num); }
+  .mh-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .mh-opt[aria-pressed="true"] .mh-k { background: var(--accent); color: var(--on-accent); }
+  .mh-opt.ok { border-color: var(--good); background: var(--good-soft); }
+  .mh-opt.ok .mh-k { background: var(--good); color: var(--on-accent); }
+  .mh-opt.ng { border-color: var(--crit); background: var(--crit-soft); }
+  .mh-opt.ng .mh-k { background: var(--crit); color: var(--on-accent); }
+  .mh-opt:disabled { opacity: 1; }
+  /* 今週の7日 */
+  .mh-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .mh-d { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .mh-d i { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); color: var(--on-accent); }
+  .mh-d i svg { width: 18px; height: 18px; }
+  .mh-d.done i { background: var(--good); }
+  .mh-d.today { color: var(--accent); }
+  .mh-d.today i { background: var(--surface); box-shadow: inset 0 0 0 3px var(--accent); }
+  .mh-d.today.done i { background: var(--good); box-shadow: inset 0 0 0 3px var(--good); }
+  @media (max-width: 359px) { .mh-d i { width: 28px; height: 28px; } }
+  /* 今日の1日分の3つの印 */
+  .mh-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mh-s { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: var(--r-md); background: var(--sunken); font-size: 12px; font-weight: 700; color: var(--ink2); text-align: center; white-space: nowrap; }
+  .mh-s i { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--surface); color: var(--muted); }
+  .mh-s i svg { width: 18px; height: 18px; }
+  .mh-s.done { background: var(--good-soft); color: var(--good); }
+  .mh-s.done i { background: var(--good); color: var(--on-accent); }
+  .mh-s.now { background: var(--accent-soft); color: var(--accent); }
+  .mh-s.now i { background: var(--accent); color: var(--on-accent); }
+  /* 動画の場所（見本なので四角だけ） */
+  .mh-video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: var(--brand); color: var(--on-brand); display: flex; align-items: center; justify-content: center; }
+  .mh-video .mh-play { width: 56px; height: 56px; border-radius: 50%; background: var(--on-brand); color: var(--brand); display: inline-flex; align-items: center; justify-content: center; }
+  .mh-video .mh-play svg { width: 24px; height: 24px; margin-left: 3px; }
+  .mh-video small { position: absolute; left: 12px; bottom: 10px; font-size: 12px; font-weight: 700; color: var(--on-brand2); }
+  .mh-watched { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  .mh-watched span:first-child { color: var(--good); }
+  .mh-watched span:last-child { color: var(--muted); font-family: var(--f-num); }
+  .mh-qno { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mh-done-face { display: block; width: 160px; height: 160px; margin: 20px auto 4px; }
+  .mh-center { text-align: center; }
+  .mh-big { margin: 4px 0 6px; font: 800 24px/1.4 var(--f-disp); }
+  .mh-plus { color: var(--good); font: 800 13px/1 var(--f-num); margin-left: 4px; }
+  .mh-sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 14px; }
+  .mh-sum dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .mh-sum dd { margin: 0; font-weight: 700; }
+  .mh-fb[hidden] { display: none; }
+  .mh-next { display: flex; align-items: center; gap: 14px; }
+  .mh-next-t { flex: 1; min-width: 0; }
+  .mh-next h3 { margin: 2px 0 8px; font-size: 15px; }
+  .mh-stats3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mh-stats3 .t-stat { padding: 12px 4px; }
+</style>
+</head>
+<body class="t-body" data-world="ippan">
+<div class="mh-flag" role="note">イメージ（案）・名前と数字はすべて仮です</div>
+
+<!-- ───────── ① はじめの質問（1画面1問） ───────── -->
+<div class="t-wrap mh-scr on" id="s-q">
+  <div class="mh-qhead"><span class="t-eyebrow">はじめに 3つだけ</span><b id="qNo">1<span> / 3</span></b></div>
+  <div class="t-bar"><i id="qBar" style="width:33%"></i></div>
+  <h1 class="mh-qt" id="qTitle">いまの学年は？</h1>
+  <p class="mh-qs" id="qSub">あとで直せます</p>
+  <div id="qOpts"></div>
+  <div class="mh-gap"></div>
+  <button class="t-btn" type="button" id="qNext" disabled>次へ</button>
+</div>
+
+<!-- ───────── ② 入力の確かめ ───────── -->
+<div class="t-wrap mh-scr" id="s-qdone">
+  <div class="mh-qhead"><span class="t-eyebrow">はじめに 3つだけ</span><b>3<span> / 3</span></b></div>
+  <div class="t-bar good"><i style="width:100%"></i></div>
+  <h1 class="mh-qt">ありがとうございます</h1>
+  <p class="mh-qs">この内容で、あなたに合う1日分を出します</p>
+  <div class="t-card">
+    <dl class="mh-sum" id="qSum"></dl>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-card"><div class="t-say"><img class="t-ou" src="/app/img/0ec1a7d67f.webp" alt=""><div class="t-bubble">1日分は、動画1本と問題2つ。5分で終わります</div></div></div>
+  <div class="mh-gap"></div>
+  <button class="t-btn" type="button" data-go="home">はじめる</button>
+</div>
+
+<!-- ───────── ③ ホーム（今の自分を上に） ───────── -->
+<div class="t-wrap mh-scr" id="s-home">
+  <header class="t-band">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span><span class="t-badge">高3</span></div>
+    <h1>こんにちは、山田さん</h1>
+    <p class="t-sub">共通テストまで あと <b class="t-num">32</b> 日</p>
+  </header>
+  <div class="mh-gap"></div>
+  <div class="t-stats mh-stats3">
+    <div class="t-stat accent"><div class="t-k">続けた日</div><div class="t-v"><span><b class="t-n" data-streak>4</b><span class="t-u">日</span></span></div></div>
+    <div class="t-stat"><div class="t-k">今週やった日</div><div class="t-v"><span><b class="t-n" data-week>3</b><span class="t-u">/ 7日</span></span></div></div>
+    <div class="t-stat good"><div class="t-k">正解した問題</div><div class="t-v"><span><b class="t-n" data-right>18</b><span class="t-u">問</span></span></div></div>
+  </div>
+
+  <div class="mh-gap"></div>
+  <div class="t-card mh-next">
+    <span class="t-medal" style="--m:64px"><img src="/app/img/0ac7081ea1.webp" alt=""><b>7</b></span>
+    <div class="mh-next-t">
+      <div class="t-eyebrow">次のメダル</div>
+      <h3>続けて<span class="t-nw">7日</span>のメダルまで、<span class="t-nw">あと<b data-left>3</b>日</span></h3>
+      <div class="t-bar good"><i data-medalbar style="width:57%"></i></div>
+    </div>
+  </div>
+
+  <h2 class="t-sec">今日の1日分</h2>
+  <div class="t-card">
+    <div class="t-eyebrow">5日間・英語読解キャンプ</div>
+    <h3>4日目　長い文は「動詞」から探す</h3>
+    <div class="mh-gap"></div>
+    <div class="t-barlabel"><span>キャンプの終わった日</span><span><b data-camp>3</b> / 5日</span></div>
+    <div class="t-bar"><i data-campbar style="width:60%"></i></div>
+    <div class="mh-gap"></div>
+    <div class="mh-steps" id="homeSteps">
+      <div class="mh-s now"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></i>動画 4分</div>
+      <div class="mh-s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>問題 1</div>
+      <div class="mh-s"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></i>問題 2</div>
+    </div>
+    <div class="mh-gap"></div>
+    <button class="t-btn" type="button" data-go="lesson" id="homeGo">始める（5分）</button>
+  </div>
+
+  <h2 class="t-sec">今週</h2>
+  <div class="t-card">
+    <div class="mh-week" id="week"></div>
+    <div class="mh-gap"></div>
+    <p class="mh-tail" style="margin-top:0">1日分を終えると、その日に印がつきます</p>
+  </div>
+
+</div>
+
+<!-- ───────── ④ 1日分（動画 → その場で2問） ───────── -->
+<div class="t-wrap mh-scr" id="s-lesson">
+  <div class="mh-qhead"><span class="t-eyebrow">4日目・長い文は「動詞」から探す</span><b id="lsNo">1<span> / 3</span></b></div>
+  <div class="t-bar"><i id="lsBar" style="width:10%"></i></div>
+  <div class="mh-gap"></div>
+  <div class="mh-video"><span class="mh-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><small>動画（見本）</small></div>
+  <div class="mh-watched"><span>見終わりました</span><span>4:12 / 4:12</span></div>
+
+  <div class="mh-gap"></div>
+  <div class="t-card">
+    <div class="mh-qno"><span class="t-eyebrow" id="qzLabel">問題 1 / 2</span><span class="t-badge good t-nw">正解で1問ぶん</span></div>
+    <h3 id="qzText">次の文の、文全体の動詞はどれですか。</h3>
+    <p id="qzEn"><b>The students who finished the test early left the room.</b></p>
+    <div id="qzOpts"></div>
+    <div class="mh-fb" id="qzFb" hidden>
+      <div class="mh-gap"></div>
+      <div class="t-note" id="qzNote"><span id="qzNoteText"></span></div>
+    </div>
+    <div class="mh-gap"></div>
+    <button class="t-btn" type="button" id="qzGo" disabled>答える</button>
+  </div>
+</div>
+
+<!-- ───────── ⑤ できた ───────── -->
+<div class="t-wrap mh-scr" id="s-done">
+  <img class="mh-done-face t-ou t-pop" src="/app/img/0c0cc18e59.webp" alt="">
+  <div class="mh-center">
+    <div class="t-eyebrow">4日目</div>
+    <p class="mh-big">今日の1日分、できました</p>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-stats">
+    <div class="t-stat accent"><div class="t-k">続けた日</div><div class="t-v"><span><b class="t-n">5</b><span class="t-u">日</span></span><span class="mh-plus">+1</span></div></div>
+    <div class="t-stat good"><div class="t-k">今日の正解</div><div class="t-v"><span><b class="t-n" id="doneRight">2</b><span class="t-u">/ 2問</span></span></div></div>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-card">
+    <div class="mh-week" id="week2"></div>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-card">
+    <div class="t-eyebrow">あしたの1日分</div>
+    <h3>5日目　まとめのテスト</h3>
+    <p>最後の日です。あしたもここから始められます</p>
+  </div>
+  <div class="mh-gap"></div>
+  <button class="t-btn" type="button" data-go="home" id="doneHome">ホームへ</button>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+  var state = { did: false, right: 0 };
+
+  function go(name) {
+    document.querySelectorAll('.mh-scr').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + name); });
+    if (name === 'home') drawHome();
+    if (name === 'lesson') startLesson();
+    window.scrollTo(0, 0);
+  }
+  window.tzGo = go;
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+
+  /* 今週：月〜日。今日は木曜。月・火・水はできた */
+  function drawWeek(el) {
+    var days = ['月', '火', '水', '木', '金', '土', '日'];
+    el.innerHTML = days.map(function (d, i) {
+      var done = i < 3 || (i === 3 && state.did), cls = 'mh-d' + (done ? ' done' : '') + (i === 3 ? ' today' : '');
+      return '<div class="' + cls + '"><span>' + (i === 3 ? '今日' : d) + '</span><i>' + (done ? CHECK : '') + '</i></div>';
+    }).join('');
+  }
+
+  /* ① はじめの質問 */
+  var QS = [
+    { t: 'いまの学年は？', s: 'あとで直せます', o: ['高校1年', '高校2年', '高校3年', '高卒生'] },
+    { t: 'いちばん行きたい大学は？', s: 'まだ決まっていなくても大丈夫です', o: ['国公立大学', '早稲田・慶應', 'MARCH・関関同立', 'まだ決まっていない'] },
+    { t: '1日に使える時間は？', s: 'この時間に合わせて1日分を出します', o: ['5分', '15分', '30分', '1時間以上'] }
+  ];
+  var KEYS = ['学年', '志望', '1日の時間'];
+  var qi = 0, ans = [];
+  function drawQ() {
+    var q = QS[qi];
+    $('qNo').innerHTML = (qi + 1) + '<span> / 3</span>';
+    $('qBar').style.width = Math.round((qi + 1) / 3 * 100) + '%';
+    $('qTitle').textContent = q.t; $('qSub').textContent = q.s;
+    $('qOpts').innerHTML = q.o.map(function (o, i) { return '<button class="mh-opt" type="button" aria-pressed="false" data-i="' + i + '"><span class="mh-k">' + 'ABCD'[i] + '</span>' + o + '</button>'; }).join('');
+    $('qNext').disabled = true;
+    $('qOpts').querySelectorAll('.mh-opt').forEach(function (b) { b.onclick = function () {
+      $('qOpts').querySelectorAll('.mh-opt').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      ans[qi] = q.o[+b.dataset.i]; $('qNext').disabled = false;
+    }; });
+  }
+  $('qNext').onclick = function () {
+    if (qi < 2) { qi++; drawQ(); return; }
+    $('qSum').innerHTML = KEYS.map(function (k, i) { return '<dt>' + k + '</dt><dd>' + ans[i] + '</dd>'; }).join('');
+    go('qdone');
+  };
+  window.tzAnswerAll = function () { for (var i = 0; i < 3; i++) { $('qOpts').querySelectorAll('.mh-opt')[2].click(); $('qNext').click(); } };
+  drawQ();
+
+  /* ③ ホーム */
+  function drawHome() {
+    drawWeek($('week'));
+    document.querySelector('[data-streak]').textContent = state.did ? 5 : 4;
+    document.querySelector('[data-week]').textContent = state.did ? 4 : 3;
+    document.querySelector('[data-right]').textContent = 18 + state.right;
+    document.querySelector('[data-camp]').textContent = state.did ? 4 : 3;
+    document.querySelector('[data-left]').textContent = state.did ? 2 : 3;
+    document.querySelector('[data-medalbar]').style.width = state.did ? '71%' : '57%';
+    document.querySelector('[data-campbar]').style.width = state.did ? '80%' : '60%';
+    var st = $('homeSteps').children;
+    for (var i = 0; i < 3; i++) { st[i].className = 'mh-s' + (state.did ? ' done' : (i === 0 ? ' now' : '')); }
+    $('homeGo').textContent = state.did ? '今日の分は終わりました' : '始める（5分）';
+    $('homeGo').disabled = state.did;
+  }
+
+  /* ④ 1日分：動画のあとに2問 */
+  var QZ = [
+    { q: '次の文の、文全体の動詞はどれですか。', en: 'The students who finished the test early left the room.', o: ['finished', 'left', 'early'], a: 1, why: 'who から early までは students の説明。文全体の動詞は left です。' },
+    { q: '次の文の、主語のかたまりはどこまでですか。', en: 'What he said at the meeting surprised everyone.', o: ['What he said', 'What he said at the meeting', 'What he said at the meeting surprised'], a: 1, why: '動詞 surprised の前まで、What he said at the meeting が主語です。' }
+  ];
+  var zi = 0, pick = -1, answered = false;
+  function startLesson() { zi = 0; state.right = state.did ? state.right : 0; drawQz(); }
+  function drawQz() {
+    var z = QZ[zi]; pick = -1; answered = false;
+    $('lsNo').innerHTML = (zi + 2) + '<span> / 3</span>';
+    $('lsBar').style.width = (zi === 0 ? 34 : 67) + '%';
+    $('qzLabel').textContent = '問題 ' + (zi + 1) + ' / 2';
+    $('qzText').textContent = z.q; $('qzEn').innerHTML = '<b>' + z.en + '</b>';
+    $('qzOpts').innerHTML = z.o.map(function (o, i) { return '<button class="mh-opt" type="button" aria-pressed="false" data-i="' + i + '"><span class="mh-k">' + 'ABC'[i] + '</span>' + o + '</button>'; }).join('');
+    $('qzFb').hidden = true; $('qzGo').textContent = '答える'; $('qzGo').disabled = true;
+    $('qzOpts').querySelectorAll('.mh-opt').forEach(function (b) { b.onclick = function () {
+      if (answered) return;
+      $('qzOpts').querySelectorAll('.mh-opt').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      pick = +b.dataset.i; $('qzGo').disabled = false;
+    }; });
+  }
+  $('qzGo').onclick = function () {
+    var z = QZ[zi];
+    if (!answered) {
+      answered = true;
+      var btns = $('qzOpts').querySelectorAll('.mh-opt');
+      btns.forEach(function (x, i) { x.disabled = true; x.setAttribute('aria-pressed', 'false'); if (i === z.a) x.classList.add('ok'); else if (i === pick) x.classList.add('ng'); });
+      var ok = pick === z.a; if (ok) state.right++;
+      $('qzNote').className = 't-note' + (ok ? ' good' : '');
+      $('qzNoteText').innerHTML = '<b>' + (ok ? '正解です。' : 'おしい。正解は ' + 'ABC'[z.a] + ' です。') + '</b>' + z.why;
+      $('qzFb').hidden = false;
+      $('qzGo').textContent = zi === 0 ? '次の問題へ' : 'できた！を見る';
+      return;
+    }
+    if (zi === 0) { zi = 1; drawQz(); return; }
+    state.did = true; $('doneRight').textContent = state.right; drawWeek($('week2')); go('done');
+  };
+  window.tzAnswer = function (right) { $('qzOpts').querySelectorAll('.mh-opt')[right ? QZ[zi].a : (QZ[zi].a + 1) % 3].click(); $('qzGo').click(); };
+})();
+</script>
+</body>
+</html>

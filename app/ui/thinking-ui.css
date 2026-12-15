@@ -42,6 +42,8 @@
   --gold: #8a5d00;        /* 1位・特別 */
   --gold-soft: #fbf1d6;
   --yellow: #ffe066;      /* 紺の上の「ここを押す」だけに使う */
+  --medal: #eec054; --medal-hi: #f9cb60; --medal-lo: #e7b546;   /* 立体のメダルの面の色（数字の下に敷く。昼も夜も同じ） */
+  --ou-rim: rgba(214, 224, 240, 0);   /* 受験の王様のふち。明るい地では出さない */
   --on-yellow: #14284b;
   /* 教科の色 */
   --s-en: #2d5bd2; --s-ja: #c2442f; --s-so: #1f7a50; --s-ma: #4f6478; --s-sc: #a8650c;
@@ -65,6 +67,7 @@
     --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52;
     --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0;
     --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3;
+    --ou-rim: rgba(214, 224, 240, .38);
     --accent: #7ea0f0; --accent-soft: #1d2a47; --on-accent: #0b1220;
     --good: #5cc79a; --good-soft: #13291f; --warn: #f0a85a; --warn-soft: #2e2113; --crit: #f08578; --crit-soft: #331a17;
     --gold: #e6c063; --gold-soft: #2c2412;
@@ -77,6 +80,7 @@
   --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52;
   --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0;
   --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3;
+  --ou-rim: rgba(214, 224, 240, .38);
   --accent: #7ea0f0; --accent-soft: #1d2a47; --on-accent: #0b1220;
   --good: #5cc79a; --good-soft: #13291f; --warn: #f0a85a; --warn-soft: #2e2113; --crit: #f08578; --crit-soft: #331a17;
   --gold: #e6c063; --gold-soft: #2c2412;
@@ -86,6 +90,20 @@
 }
 
 /* ───────── 2. 土台 ───────── */
+/* ───── 一般の世界（一般生ポータル・受験の王様）。2026/12/15 決定：案A「書斎」＋黄緑を少し ─────
+   <body class="t-body" data-world="ippan"> で使う。部品は同じで、色と文字だけ入れかわる。塾生ポータルには付けない。
+   あたたかい白の紙・濃い灰の文字と押す所・金。黄緑（オリーブ）は「済んだ・できた」の色としてだけ入る。
+   書体は Zen Kaku Gothic New（ページで Google Fonts を読む：400・700・900） */
+[data-world="ippan"] {
+  --bg: #ebe7e0; --canvas: #f6f3ee; --surface: #fffdf9; --sunken: #efebe4; --hair: #e7e1d7; --line: #d8d0c3; --ink: #262321; --ink2: #4a4540; --muted: #6b645c; --brand: #2f2c29; --brand2: #48433e; --on-brand: #ffffff; --on-brand2: #ddd5c9; --accent: #2f2c29; --accent-soft: #f3e9d2; --on-accent: #ffffff; --good: #4d7812; --good-soft: #eaf5cf; --gold: #8a6414; --gold-soft: #f6ecd3; --yellow: #e8c46a; --on-yellow: #2a2210;
+  --f-ja: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --f-disp: "Zen Kaku Gothic New", var(--f-ja);
+  --r-lg: 16px;
+  --sh: 0 1px 2px rgba(60, 45, 20, .06), 0 0 0 1px var(--hair);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-world="ippan"] { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --good: #c6e86a; --good-soft: #26301a; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); } }
+:root[data-theme="dark"] [data-world="ippan"] { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --good: #c6e86a; --good-soft: #26301a; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); }
+
 .t-body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.6 var(--f-ja); -webkit-text-size-adjust: 100%; word-break: auto-phrase; }
 .t-body *, .t-body *::before, .t-body *::after { box-sizing: border-box; }
 .t-body :where(button, input, select, textarea) { font: inherit; color: inherit; }   /* :where で弱くして、部品の色を上書きしない */
@@ -100,6 +118,8 @@
 /* ───────── 3. 上の帯（画面のいちばん上） ───────── */
 .t-band { background: var(--brand); color: var(--on-brand); margin: 0 calc(-1 * var(--gutter)); padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter) 22px; position: relative; overflow: hidden; }
 /* 光る飾り（グロー）は使わない決まり。帯は紺一色。 */
+.t-band .t-brandline .t-mark { display: inline-flex; align-items: center; gap: 8px; }
+.t-band .t-brandline .t-mark img { width: 24px; height: 24px; flex: none; }
 .t-band .t-brandline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--on-brand2); }
 .t-band h1 { margin: 8px 0 0; font: 800 24px/1.3 var(--f-disp); letter-spacing: -.01em; text-wrap: balance; }
 .t-band .t-sub { margin: 4px 0 0; font-size: 13px; color: var(--on-brand2); }
@@ -206,6 +226,22 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 .t-say .t-bubble { position: relative; background: var(--surface); box-shadow: var(--sh); border-radius: 16px 16px 16px 4px; padding: 10px 14px; font: 500 14px/1.6 var(--f-char); }
 .t-empty { text-align: center; padding: 24px 16px; color: var(--ink2); }
 .t-empty img { width: 96px; height: 96px; object-fit: contain; display: block; margin: 0 auto 8px; }
+/* 受験の王様（一般生ポータルのキャラ）。丸や枠に入れず、画面の中にそのまま立たせる。
+   濃い灰が暗い地（夜・紺の帯やタイル）にとけないよう、そこでだけふちに細い明るい線（--ou-rim）と、足もとに薄い影 */
+.t-body img.t-ou { object-fit: contain; object-position: bottom; filter: drop-shadow(1.5px 0 0 var(--ou-rim)) drop-shadow(-1.5px 0 0 var(--ou-rim)) drop-shadow(0 -1.5px 0 var(--ou-rim)) drop-shadow(0 1.5px 0 var(--ou-rim)) drop-shadow(0 6px 6px rgba(0, 0, 0, .16)); }
+.t-band img.t-ou, .t-tile img.t-ou { --ou-rim: rgba(214, 224, 240, .38); }
+.t-say img.t-ou { width: 72px; height: 72px; }
+/* 帯の右下に立つ（入口・あいさつ）。帯の下のふちに足をつける */
+.t-band .t-chara { position: absolute; right: calc(var(--gutter) - 6px); bottom: 0; width: 104px; height: 104px; }
+.t-band.has-chara > h1, .t-band.has-chara > .t-sub, .t-band.has-chara > .t-brandline { padding-right: 96px; }
+/* 立体の小物（メダル・チケット・本・カレンダー）。大事な瞬間と空っぽの時だけに大きく使う（一覧の小さな印は線のアイコン）。
+   数字・日付は絵に描かず、文字で重ねる */
+.t-body img.t-item { object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .14)); }
+.t-medal { position: relative; display: inline-block; flex: none; width: var(--m, 72px); height: var(--m, 72px); }
+.t-medal img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .14)); }
+.t-medal b { position: absolute; left: 50%; top: 39.2%; transform: translate(-50%, -50%); width: 48%; height: 48%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: var(--medal); background-image: linear-gradient(var(--medal-hi), var(--medal-lo)); font: 800 calc(var(--m, 72px) * .28)/1 var(--f-num); color: var(--on-yellow); white-space: nowrap; }
+.t-medal.off { opacity: .45; filter: grayscale(1); }
+@media (max-width: 359px) { .t-band .t-chara { width: 84px; height: 84px; } .t-band.has-chara > h1, .t-band.has-chara > .t-sub, .t-band.has-chara > .t-brandline { padding-right: 76px; } }
 .t-empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
 
 /* ───────── 15. 下から出る画面・お知らせ ───────── */

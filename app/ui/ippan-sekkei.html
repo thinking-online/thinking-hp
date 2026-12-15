@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>一般生ポータルの設計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<!--
+  一般生ポータルの設計書（「2. 設計」）。2026/12/15 作。
+  導線（知る → 塾生ポータル）の図と、全画面・全状態の一覧。各画面の役目は1行で決める。
+  画面の一覧の正はこのファイルの下の SCREENS（ここだけを直す。ほかに写さない）。
+  見た目は thinking-ui.css の部品だけ。この画面だけの形は .mh- で始める。
+-->
+<style>
+  .mh-flag { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 var(--gutter); background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .mh-gap { height: 12px; }
+  .mh-tail { margin: 12px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .mh-lead { margin: 0 2px; font-size: 14px; color: var(--ink2); }
+  .mh-list { margin: 0; padding-left: 1.3em; font-size: 14px; color: var(--ink2); }
+  .mh-list li + li { margin-top: 6px; }
+  .mh-list b { color: var(--ink); }
+  /* 導線の図（縦に並ぶ9つの段） */
+  .mh-flow { list-style: none; margin: 0; padding: 0; }
+  .mh-st { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding-bottom: 16px; }
+  .mh-st:last-child { padding-bottom: 0; }
+  .mh-st::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; background: var(--line); }
+  .mh-st:last-child::before { display: none; }
+  .mh-no { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); font: 800 15px/1 var(--f-num); }
+  .mh-st.out .mh-no { background: var(--sunken); color: var(--ink2); }
+  .mh-st.juku .mh-no { background: var(--gold); color: var(--on-accent); }
+  .mh-sb { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh); padding: 12px 14px; }
+  .mh-sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mh-sh h3 { margin: 0; font-size: 16px; line-height: 1.4; }
+  .mh-sb p { margin: 6px 0 0; font-size: 14px; color: var(--ink2); }
+  .mh-next { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .mh-ids { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mh-ids a { text-decoration: none; }
+  /* 画面の一覧 */
+  .mh-scr { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh); padding: 14px 16px; scroll-margin-top: 44px; }
+  .mh-scr + .mh-scr { margin-top: 10px; }
+  .mh-scr:target { box-shadow: inset 0 0 0 2px var(--accent); }
+  .mh-h { display: flex; align-items: center; gap: 10px; }
+  .mh-id { flex: none; min-width: 40px; height: 26px; padding: 0 6px; border-radius: var(--r-sm, 6px); display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); color: var(--ink); font: 800 13px/1 var(--f-num); }
+  .mh-h h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.4; }
+  .mh-role { margin: 8px 0 0; font-size: 15px; font-weight: 700; line-height: 1.6; }
+  .mh-k { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .mh-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 2px 6px; }
+  .mh-lk { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .mh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mh-rule { margin: 8px 0 0; font-size: 13px; color: var(--ink2); }
+  .mh-to { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body class="t-body" data-world="ippan">
+<div class="mh-flag" role="note">設計（案）・2026/12/15</div>
+
+<div class="t-wrap">
+  <header class="t-band has-chara">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <h1>一般生ポータルの設計</h1>
+    <p class="t-sub">知ってから塾生になるまでの道と、全部の画面</p>
+    <img class="t-ou t-chara" src="/app/img/aad78bcbbc.webp" alt="">
+  </header>
+
+  <div class="mh-gap"></div>
+  <div class="t-stats" id="stats"></div>
+
+  <!-- ───────── 前提 ───────── -->
+  <h2 class="t-sec">この設計の前提（案で組んだもの）</h2>
+  <div class="t-card">
+    <ol class="mh-list">
+      <li><b>使う人は本人だけ。</b>言葉はていねい語。保護者は面談と入塾の手続きから（保護者ページは来年度）。</li>
+      <li><b>ポータルで申し込むのは無料のイベントだけ。</b>有料のものは今の申込ページのまま（最初の版はポータルに出さない）。</li>
+      <li><b>最初の版はイベントと無料教材だけ。</b>講座（共通テスト講座）は本番（1/16・17）のあと、一般の世界へ移す時に「教材」に足す。</li>
+      <li><b>塾生までは4ステップ：</b>① 面談の申込 → ② 面談 → ③ 入塾の手続き → ④ LINEでつなぐ。</li>
+    </ol>
+  </div>
+
+  <!-- ───────── 全画面の決まり ───────── -->
+  <h2 class="t-sec">どの画面にも共通の決まり</h2>
+  <div class="t-card">
+    <ol class="mh-list">
+      <li><b>主ボタンは1画面に1つ。</b>次にやることが迷わずわかる。</li>
+      <li><b>1つ終わったら、次の一歩を1つだけ見せる。</b>イベントの後 → 教材、教材の後 → 面談、面談の後 → 入塾の手続き。</li>
+      <li><b>王様LINEのお知らせが、ポータルに戻る入口。</b>送るのは「申し込みました・前の日・30分前・お礼」の4つだけ。催促はしない。</li>
+      <li><b>外へ出たら戻る道をはっきり。</b>今ある診断・徹底解説・入塾の手続きを開いた時も、ポータルへ戻るボタンを置く。</li>
+      <li><b>受験の王様は1画面に1人。</b>大事な瞬間（申し込めた・できた・送り出し）と空っぽの時だけ大きく。</li>
+    </ol>
+  </div>
+
+  <!-- ───────── 導線の図 ───────── -->
+  <h2 class="t-sec">導線の図（知る → 塾生ポータル）</h2>
+  <div class="mh-legend"><span class="mh-lk">丸の色</span><span class="t-badge t-nw">外・LINE</span><span class="t-badge accent t-nw">一般生ポータル</span><span class="t-badge gold t-nw">塾生の世界</span></div>
+  <p class="mh-lead">画面の番号を押すと、下の一覧に飛びます。</p>
+  <div class="mh-gap"></div>
+  <ol class="mh-flow" id="flow"></ol>
+
+  <!-- ───────── 画面の一覧 ───────── -->
+  <h2 class="t-sec">画面と状態の一覧</h2>
+  <p class="mh-lead">下のタブは4つ：<b>ホーム・イベント・教材・マイページ</b>。</p>
+  <div class="mh-legend"><span class="t-badge accent t-nw">最初の版</span><span class="mh-lk">最初に作る</span><span class="t-badge t-nw">次の版</span><span class="mh-lk">入塾の手続きと一緒に作る</span></div>
+  <div id="screens"></div>
+
+  <!-- ───────── まだ決めていないこと ───────── -->
+  <h2 class="t-sec">作る時に決めること</h2>
+  <div class="t-list">
+    <div class="t-row"><span class="t-dot"></span><div class="t-main"><div class="t-title">お知らせを送る仕組み</div><div class="t-meta">Lステップから送るか、こちらから送るか。人に送るものなので、作る前に塾長に聞く</div></div></div>
+    <div class="t-row"><span class="t-dot"></span><div class="t-main"><div class="t-title">ログインの時に友だち追加も出す</div><div class="t-meta">決めた（塾長）：LIFF の友だち追加は On（Aggressive）。まだの人には、はじめの質問の最後にもボタンを出す</div></div></div>
+    <div class="t-row"><span class="t-dot"></span><div class="t-main"><div class="t-title">1人1行の台帳の形</div><div class="t-meta">決めた：ippan_members に1人1行、世界ごとの番号は列で（SYSTEM_MAP の 3.）</div></div></div>
+    <div class="t-row"><span class="t-dot"></span><div class="t-main"><div class="t-title">ポータルの場所（URL）</div><div class="t-meta">決めた：/app/ippan/。イベントの詳細はログインなしでも開けるアドレスにする</div></div></div>
+    <div class="t-row"><span class="t-dot"></span><div class="t-main"><div class="t-title">有料のイベント・講座</div><div class="t-meta">最初の版の後。共通テスト講座を移す時（SYSTEM_MAP 5. の手順）に一緒に</div></div></div>
+  </div>
+  <p class="mh-tail">見本：/app/ui/ippan-mihon.html（ポータル）・/app/ui/tsuzuke-mihon.html（続ける仕組み）</p>
+</div>
+
+<script>
+/* 導線の9つの段。w：out＝外・LINE／portal＝一般生ポータル／juku＝塾生の世界 */
+var FLOW = [
+  { n: 1, w: 'out', t: '知る', where: 'HP・note・SNS', d: 'イベントの詳細はログインなしで開けるので、そのアドレスをそのまま広める。', next: '次へ：友だち追加 か イベントを見る', ids: ['X1', 'G21'] },
+  { n: 2, w: 'out', t: '友だち追加', where: '王様LINE', d: 'あいさつの文に、ポータルを開くボタンが1つ。下のメニューからいつでもポータルへ。', next: '次へ：ボタンを押す', ids: ['L1', 'L2'] },
+  { n: 3, w: 'portal', t: 'ログイン', where: 'ポータル', d: 'LINEでログインを1回押す。はじめての人だけ3問に答えて、ホームへ。', next: '次へ：ホームの「次の予定」「おすすめ」', ids: ['G01', 'G02', 'G10'] },
+  { n: 4, w: 'portal', t: 'イベントに申し込む', where: 'ポータル', d: '一覧 → 詳細を見る → 申し込む（1回）→ 申込番号。王様LINEに「申し込みました」。', next: '次へ：前の日と30分前のお知らせ', ids: ['G20', 'G21', 'G23', 'L3'] },
+  { n: 5, w: 'portal', t: '参加する', where: 'ポータル＋LINE', d: '30分前のお知らせから「参加する」で Zoom へ。終わったらお礼・録画・感想1問。', next: '次へ：無料教材をすすめる', ids: ['G24', 'G25'] },
+  { n: 6, w: 'portal', t: '無料教材を続ける', where: 'ポータル', d: '1日分は動画1本＋その場で2問。ホームの上に続けた日。全部できたら面談をすすめる。', next: '次へ：面談の申込', ids: ['G30', 'G31', 'G32', 'G33'] },
+  { n: 7, w: 'portal', t: '面談', where: 'ポータル', d: '① 空いている枠を選んで申し込む → ② 当日はイベントと同じ形で参加する。', next: '次へ：入塾が決まったら手続きのリンク', ids: ['G40', 'G50', 'G24'] },
+  { n: 8, w: 'out', t: '入塾', where: '今ある入塾の手続き', d: '③ 面談で決まった人に、先生が王様LINEで手続きのリンクを送る。マイページにも同じリンクが出る。', next: '次へ：先生が「在籍にする」', ids: ['G52', 'L4'] },
+  { n: 9, w: 'juku', t: '塾生ポータル', where: '塾生の世界', d: '④ LINEでつなぐ（塾生チャットを友だち追加 → 塾生ポータルのログイン）。王様が送り出して /app/ へ。', next: 'これからは塾生チャットと塾生ポータル', ids: ['G53', 'G54'] }
+];
+
+/* 画面と状態。正はここだけ。v：1＝最初の版／2＝次の版／0＝ポータルの外（今あるもの・LINE） */
+var SCREENS = [
+  { g: '入口・はじめて' },
+  { id: 'G01', name: '入口（ログイン前）', v: 1, role: 'できることを3つ見せて、LINEでログインへ進める。',
+    st: ['ふつう', 'イベントから来た', 'LINEの外のブラウザ', 'ログイン中', 'ログインできなかった'],
+    rule: 'イベントの詳細から来た人には、そのイベントの名前を上に出し、ログインの後はそのイベントに戻す。', to: 'G02（はじめて）・G10' },
+  { id: 'G02', name: 'はじめの質問', v: 1, role: '学年・志望校・呼び名の3問だけ聞いて、中身とお知らせを合わせる。',
+    st: ['1問目 学年', '2問目 志望校', '3問目 呼び名', '確かめ', '友だち追加がまだ'],
+    rule: '1画面1問。志望校は「あとで」でもよい。友だち追加がまだの人には、お知らせが届かないことを一言とボタン。', to: 'G10（イベントから来た人は G21）' },
+
+  { g: 'ホーム' },
+  { id: 'G10', name: 'ホーム', v: 1, role: '今日やることを1つ、いちばん上に出す。',
+    st: ['はじめて', '次の予定がある', 'イベントの当日', '教材の途中', '何日か休んだ', '塾生になった'],
+    rule: '上に出す順：当日のイベント → 教材の今日の1日分 → 次の予定 → おすすめのイベント。休んだ後は責めずに「おかえり」。', to: 'G24・G32・G21・G54' },
+
+  { g: 'イベント' },
+  { id: 'G20', name: 'イベントの一覧', v: 1, role: '申込済み・受付中・終わったを分けて、開くものを選ぶ。',
+    st: ['申込済み', '受付中', '終わった', 'どれも空っぽ', '受付前', '満席', '締切'],
+    rule: '一覧から直接は申し込まない（詳細を見てから）。', to: 'G21・G24・G25' },
+  { id: 'G21', name: 'イベントの詳細', v: 1, role: '日時・中身・席を見て、申し込むか決める。',
+    st: ['受付中', '残りわずか', '満席', '受付前', '締切', 'ログイン前', '申込済み'],
+    rule: 'ログインなしでも見られる。ログイン前は「申し込む」でログインへ。申込済みなら G24 を出す。', to: 'G23・G01' },
+  { id: 'G23', name: '申し込めた', v: 1, role: '申込番号とお知らせの時を伝え、カレンダーに入れてもらう。',
+    st: ['できた', 'もう申し込んでいた', '間に合わず満席', '送れなかった'],
+    rule: '王様（チケット）を大きく1人。申込番号は問い合わせの時に伝えるもの。', to: 'G24・G20' },
+  { id: 'G24', name: '申し込んだイベント', v: 1, role: '当日まで、いつ・どこで・何を持つかと、参加の入口を出す。',
+    st: ['前の日まで', '当日・始まる前', '30分前から', '開催中', '取り消しの確かめ', '取り消した'],
+    rule: '参加のURLは30分前から「参加する」ボタンで出す。面談の当日もこの形。', to: 'Zoom・G25' },
+  { id: 'G25', name: '参加のあと', v: 1, role: 'お礼と録画、感想1問、次の一歩を1つだけ出す。',
+    st: ['参加した', '参加できなかった', '録画の準備中', '感想を送った'],
+    rule: '次の一歩は、まだ始めていなければ無料教材、教材が済んでいれば面談。', to: 'G30・G50' },
+
+  { g: '教材（続ける仕組み）' },
+  { id: 'G30', name: '教材の一覧', v: 1, role: '無料教材を並べて、始めるか続きを選ぶ。',
+    st: ['何も始めていない', '途中', '終わった', '今あるページへ'],
+    rule: '英語設計診断・過去問の徹底解説は今あるページを開く（戻るボタンつき）。', to: 'G31・G32' },
+  { id: 'G31', name: '教材の始め方', v: 1, role: '何日・1日何分かを見せて、「始める」を押してもらう。',
+    st: ['はじめて', 'もう始めている'], to: 'G32' },
+  { id: 'G32', name: '1日分', v: 1, role: '動画1本を見て、その場で2問に答える。',
+    st: ['動画の前', '見た', '1問目', '正解', '不正解と解説', '2問目'],
+    rule: '1画面1問。まちがえても先へ進める。', to: 'G33' },
+  { id: 'G33', name: 'できた', v: 1, role: '今日の印と続けた日を見せて、明日につなげて終える。',
+    st: ['ふつう', '節目（3日・7日）', '全部できた', '今日はもうやった'],
+    rule: '節目はメダルを大きく1つ。全部できたら王様が面談をすすめる。', to: 'G10・G50' },
+
+  { g: 'マイページ' },
+  { id: 'G40', name: 'マイページ', v: 1, role: '塾生になるまでの道・申込の記録・設定を1か所にまとめる。',
+    st: ['面談の前', '①〜④の途中', '記録が空っぽ', '塾生になった'],
+    rule: '道は「次にやること」を上に1つ。記録は日付・申込番号を左、支払い（0円）を右。', to: 'G50・G52・G53・G41' },
+  { id: 'G41', name: '設定', v: 1, role: '学年・志望校・お知らせを直し、ログアウトする。',
+    st: ['ふつう', '直した'],
+    rule: '記録を消す案内は出さない（塾長）。', to: 'G40' },
+
+  { g: '面談・入塾（塾生までの4ステップ）' },
+  { id: 'G50', name: '面談の申込', v: 1, role: '空いている枠から1つ選んで申し込む（ステップ①）。',
+    st: ['枠がある', '枠がない', 'ご家庭も出るか', '申込済み', '日時を変える'],
+    rule: '枠がない時は王様LINEで相談。申し込んだら G23 → 当日は G24（ステップ②）。', to: 'G23・G24' },
+  { id: 'G52', name: '入塾の手続き（今あるもの）', v: 0, role: '面談で決まった人にだけ、手続きのリンクを出す（ステップ③）。',
+    st: ['まだ出ない', 'リンクが出た', '先生の確認待ち', '在籍になった'],
+    rule: '手続きそのものは今の入塾の手続き。ポータルはマイページにリンクと進み具合を出すだけ。', to: 'G53' },
+  { id: 'G53', name: 'LINEでつなぐ', v: 2, role: '塾生チャットの友だち追加と塾生ポータルのログインを続けて通し、同じ人につなぐ（ステップ④）。',
+    st: ['まだ', 'つないでいる途中', 'つないだ', '押せなかった', '別の人のLINE'],
+    rule: '押せなかった人は、先生が管理画面でつなぐ（SYSTEM_MAP の 3.）。', to: 'G54' },
+  { id: 'G54', name: '塾生になった', v: 2, role: '王様が送り出して、塾生ポータルを開くボタン1つだけ出す。',
+    st: ['はじめて', 'もう一度開いた時'],
+    rule: 'この後に一般生ポータルを開いても、上に「塾生のページへ」を出す。', to: '/app/（塾生ポータル）' },
+
+  { g: 'どの画面にも出るもの' },
+  { id: 'G90', name: '読みこみ中', v: 1, role: '形だけ先に出して、待たせている感じを出さない。',
+    st: ['ふつう', '遅い（5秒）'] },
+  { id: 'G91', name: 'うまく開けない', v: 1, role: '何が起きたかと、次に押すものを1つ出す。',
+    st: ['つながらない', '見つからない', 'ログインが切れた'],
+    rule: 'ログインが切れた時は、LINEの中なら自動で入り直す。王様は困った顔。' },
+  { id: 'G92', name: 'お知らせ（下に出る短い一言）', v: 1, role: '押した結果を短く伝える。',
+    st: ['できた', '直した', 'できなかった'] },
+
+  { g: 'ポータルの外（王様LINE・外のページ）' },
+  { id: 'X1', name: 'HP・note・SNS', v: 0, role: '友だち追加か、イベントの詳細（G21）へ案内する。', st: ['友だち追加へ', 'イベントの詳細へ'] },
+  { id: 'L1', name: '友だち追加のあいさつ', v: 0, role: 'ひとことと、ポータルを開くボタン1つ。', st: ['はじめて', 'もう一度追加した'] },
+  { id: 'L2', name: '下のメニュー', v: 0, role: 'ホーム・イベント・教材・マイページへ直接開く。', st: ['ふつう'] },
+  { id: 'L3', name: 'イベントのお知らせ', v: 0, role: 'ポータルに戻る入口。この4つだけ送る。',
+    st: ['申し込みました', '前の日', '30分前', 'お礼と録画'] },
+  { id: 'L4', name: '入塾済みの印', v: 0, role: '塾生に宣伝の配信が届かないようにする（今の入塾の手続きの3.）。', st: ['印をつけた'] }
+];
+
+(function () {
+  var root = document.documentElement;
+  try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var byId = {};
+  SCREENS.forEach(function (s) { if (s.id) byId[s.id] = s; });
+
+  // 数字（何の数か）
+  var scr = SCREENS.filter(function (s) { return s.id && s.id[0] === 'G'; });
+  var nSt = scr.reduce(function (a, s) { return a + s.st.length; }, 0);
+  var nFirst = scr.filter(function (s) { return s.v === 1; }).length;
+  function stat(k, n, u) { return '<div class="t-stat"><div class="t-k">' + k + '</div><div class="t-v"><span><b class="t-n">' + n + '</b><span class="t-u">' + u + '</span></span></div></div>'; }
+  document.getElementById('stats').innerHTML = stat('導線の段', FLOW.length, '段') + stat('ポータルの画面', scr.length, '画面') + stat('画面の状態', nSt, 'こ') + stat('最初の版', nFirst, '画面');
+
+  // 導線の図
+  document.getElementById('flow').innerHTML = FLOW.map(function (f) {
+    var badge = f.w === 'portal' ? 'accent' : f.w === 'juku' ? 'gold' : '';
+    return '<li class="mh-st ' + f.w + '"><span class="mh-no">' + f.n + '</span><div class="mh-sb">' +
+      '<div class="mh-sh"><h3>' + esc(f.t) + '</h3><span class="t-badge ' + badge + ' t-nw">' + esc(f.where) + '</span></div>' +
+      '<p>' + esc(f.d) + '</p>' +
+      '<div class="mh-ids">' + f.ids.map(function (id) { return '<a class="t-badge t-nw" href="#' + id + '">' + id + '・' + esc(byId[id] ? byId[id].name.replace(/（.*）/, '') : '') + '</a>'; }).join('') + '</div>' +
+      '<div class="mh-next">' + esc(f.next) + '</div></div></li>';
+  }).join('');
+
+  // 画面の一覧
+  var vb = { 1: '<span class="t-badge accent t-nw">最初の版</span>', 2: '<span class="t-badge t-nw">次の版</span>', 0: '<span class="t-badge t-nw">ポータルの外</span>' };
+  document.getElementById('screens').innerHTML = SCREENS.map(function (s) {
+    if (s.g) return '<h3 class="t-sec">' + esc(s.g) + '</h3>';
+    return '<section class="mh-scr" id="' + s.id + '">' +
+      '<div class="mh-h"><span class="mh-id">' + s.id + '</span><h3>' + esc(s.name) + '</h3></div>' +
+      '<p class="mh-role">' + esc(s.role) + '</p>' +
+      '<div class="mh-k"><span>状態 ' + s.st.length + 'こ</span>' + vb[s.v] + '</div>' +
+      '<div class="mh-chips">' + s.st.map(function (x) { return '<span class="t-badge t-nw">' + esc(x) + '</span>'; }).join('') + '</div>' +
+      (s.rule ? '<p class="mh-rule">' + esc(s.rule) + '</p>' : '') +
+      (s.to ? '<p class="mh-to">次の画面：' + esc(s.to) + '</p>' : '') +
+      '</section>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

@@ -36,7 +36,7 @@
   <p class="pp-foot">ご不明な点は、お子さまから THINKING の LINE にお知らせください。<br><a href="/app/kyotsu/tokushoho.html">特定商取引法にもとづく表記</a></p>
 </div>
 <div class="t-scrim" id="scrim"></div>
-<section class="t-sheet" id="sheet" aria-label="振り込みのお知らせ" role="dialog" aria-modal="true"></section>
+<section class="t-sheet" id="sheet" aria-label="振り込みのお知らせ" role="dialog" aria-modal="true" hidden></section>
 <div class="t-toast" id="toast" role="status"></div>
 <script>
 (function () {
@@ -97,14 +97,14 @@
     var rg = $('#repGo'); if (rg) rg.onclick = function () { reportSheet(name); };
   }
 
-  function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+  function closeSheet() { var s = $('#sheet'); s.classList.remove('on'); $('#scrim').classList.remove('on'); setTimeout(function () { if (!s.classList.contains('on')) s.hidden = true; }, 300); }
   function reportSheet(name) {
     var s = $('#sheet');
     s.innerHTML = '<div class="t-grab"></div><h3>振り込みのお知らせ</h3>' +
       '<div class="t-field"><label for="r-day">振り込んだ日</label><input class="t-input" id="r-day" type="date" max="' + today() + '" value="' + today() + '"></div>' +
       '<div class="t-field"><label for="r-payer">振込名義</label><input class="t-input" id="r-payer" value="' + esc(name) + '"><small>実際に使った名義に直してください。</small></div>' +
       '<div class="t-btns" style="margin-top:16px"><button class="t-btn ghost" type="button" id="r-no">やめる</button><button class="t-btn good" type="button" id="r-send">送る</button></div>';
-    s.classList.add('on'); $('#scrim').classList.add('on');
+    s.hidden = false; requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('on'); }); }); $('#scrim').classList.add('on');
     $('#r-no').onclick = closeSheet; $('#scrim').onclick = closeSheet;
     $('#r-send').onclick = function () {
       var bt = $('#r-send'); bt.disabled = true;

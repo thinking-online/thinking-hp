@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>一般生ポータルの見本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
+<!--
+  一般生ポータルの見本（案）。2026/12/15 作。塾長に見せて、何を出すかを決めるためのもの。
+  名前・数字・イベントはすべて仮。本物の生徒の情報は書かない。
+  ポータルの名前とロゴは未定なので「受験の王様」と書いている（docs/DESIGN.md の 6.）。
+  部品は thinking-ui.css だけ。この画面だけの飾りは .mh- で始める（見本の切りかえ・画面の出し入れだけ）。
+-->
+<style>
+  .mh-flag { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 32px; padding: 0 var(--gutter); background: var(--warn-soft); color: var(--warn); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .mh-scr { display: none; }
+  .mh-scr.on { display: block; }
+  .mh-row-btn { flex: none; }
+  .mh-ic { width: 36px; height: 36px; flex: none; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+  .mh-ic svg { width: 20px; height: 20px; }
+  .mh-ic.good { background: var(--good-soft); color: var(--good); }
+  .mh-ic.gold { background: var(--gold-soft); color: var(--gold); }
+  .mh-step { width: 28px; height: 28px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); color: var(--ink2); font: 800 14px/1 var(--f-num); }
+  .mh-step.done { background: var(--good); color: var(--on-accent); }
+  .mh-step.now { background: var(--accent); color: var(--on-accent); }
+  .mh-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 12px 0 16px; font-size: 14px; }
+  .mh-dl dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .mh-dl dd { margin: 0; }
+  .mh-gap { height: 12px; }
+  .mh-tail { margin: 12px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .mh-ok { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 4px 0 8px; }
+  .mh-ok img { width: 112px; height: 112px; }
+  .mh-ok b { font: 800 19px/1.4 var(--f-disp); }
+  .mh-ok span { font-size: 13px; color: var(--muted); }
+  .mh-amt { flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; white-space: nowrap; }
+  .mh-amt small { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .mh-amt b { font: 800 16px/1.3 var(--f-num); }
+  .mh-amt b span { font: 700 12px/1 inherit; margin-left: 1px; }
+  .mh-done[hidden], .mh-pre[hidden] { display: none; }
+  .t-tabbar[hidden] { display: none; }
+  .t-tabbar { z-index: 20; max-width: 520px; margin: 0 auto; }
+</style>
+</head>
+<body class="t-body" data-world="ippan">
+<div class="mh-flag" role="note">見本（案）・名前と数字はすべて仮です</div>
+
+<!-- ───────── 入口（ログイン前） ───────── -->
+<!-- 参考：ログインの画面（ボタンは最初の画面に1つだけ、その下に同意の一文）。はじめての人も同じボタンから入る -->
+<div class="t-wrap mh-scr on" id="s-login">
+  <header class="t-band has-chara">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <h1>受験の準備を、ここにまとめて</h1>
+    <p class="t-sub">イベントの申込・無料教材・購入した講座を、1か所で見られます</p>
+    <img class="t-ou t-chara t-pop" src="/app/img/94f1eb1a48.webp" alt="">
+  </header>
+  <div class="mh-gap"></div>
+  <button class="t-btn" type="button" id="loginBtn">LINEでログイン</button>
+  <p class="mh-tail">はじめての方も、同じボタンから入れます。<br>公式LINEと同じアカウントで入ります。パスワードはいりません。<br>ログインすると、利用規約とプライバシーポリシーに同意したことになります。</p>
+  <h2 class="t-sec">ここでできること</h2>
+  <div class="t-list">
+    <div class="t-row"><span class="mh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="t-main"><div class="t-title">イベントに申し込む</div><div class="t-meta">勉強会・説明会・ライブ解説</div></div></div>
+    <div class="t-row"><span class="mh-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">無料教材で力をはかる</div><div class="t-meta">診断・5日間キャンプなど</div></div></div>
+    <div class="t-row"><span class="mh-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18l-7-4-7 4z"/></svg></span><div class="t-main"><div class="t-title">購入した講座を開く</div><div class="t-meta">見た授業の数も残ります</div></div></div>
+  </div>
+</div>
+
+<!-- ───────── ホーム ───────── -->
+<!-- 参考：ホーム（いちばん近い予定・やることを上に。カードは大きな数字1つ＋ボタン1つ） -->
+<div class="t-wrap mh-scr" id="s-home">
+  <header class="t-band">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span><span class="t-badge">高3</span></div>
+    <h1>こんにちは、山田さん</h1>
+    <p class="t-sub">共通テストまで あと <b class="t-num">32</b> 日</p>
+  </header>
+
+  <h2 class="t-sec">次の予定</h2>
+  <div class="t-card">
+    <div class="t-eyebrow">申込済み・オンライン</div>
+    <h3>無料の面談（入塾の相談）</h3>
+    <div class="mh-gap"></div>
+    <div class="t-stats">
+      <div class="t-stat accent"><div class="t-k">始まるまで</div><div class="t-v"><span><b class="t-n">4</b><span class="t-u">日</span></span></div></div>
+      <div class="t-stat"><div class="t-k">12/19（土）</div><div class="t-v"><span><b class="t-n">15:00</b></span></div></div>
+    </div>
+    <div class="mh-gap"></div>
+    <button class="t-btn" type="button" data-sheet="ev2">くわしく見る</button>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-list">
+    <button class="t-row" type="button" data-sheet="ev1"><span class="t-dot"></span><div class="t-main"><div class="t-title">冬休みの勉強計画をつくる会</div><div class="t-meta">12/23（水）20:00・オンライン</div></div><div class="t-end"><span class="t-badge good t-nw">あと8日</span></div></button>
+  </div>
+
+  <h2 class="t-sec">続きから</h2>
+  <div class="t-card">
+    <div class="t-eyebrow">無料教材</div>
+    <h3>5日間・英語読解キャンプ</h3>
+    <div class="mh-gap"></div>
+    <div class="t-barlabel"><span>終わった日</span><span><b>3</b> / 5日</span></div>
+    <div class="t-bar"><i style="width:60%"></i></div>
+    <div class="mh-gap"></div>
+    <button class="t-btn line" type="button">4日目を始める</button>
+  </div>
+
+  <h2 class="t-sec">購入した講座</h2>
+  <div class="t-list">
+    <button class="t-row" type="button" data-go="learn"><span class="mh-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18l-7-4-7 4z"/></svg></span><div class="t-main"><div class="t-title">共通テスト英語 直前講座</div><div class="t-meta">見た授業 8 / 12本</div></div><div class="t-end"><span class="t-badge accent">開く</span></div></button>
+  </div>
+
+  <h2 class="t-sec">申し込めるイベント<button class="t-more" type="button" data-go="event" data-evtab="next">すべて見る</button></h2>
+  <div class="t-list">
+    <button class="t-row" type="button" data-apply data-title="共通テスト英語 ライブ解説" data-day="12/27（日）" data-time="20:00〜21:00" data-seat="12"><div class="t-main"><div class="t-title">共通テスト英語 ライブ解説</div><div class="t-meta">12/27（日）20:00・無料</div></div><div class="t-end"><span class="t-badge warn t-nw">残り12席</span></div></button>
+    <button class="t-row" type="button" data-apply data-title="早稲田の英語 説明会" data-day="1/10（日）" data-time="19:00〜20:00" data-seat="40"><div class="t-main"><div class="t-title">早稲田の英語 説明会</div><div class="t-meta">1/10（日）19:00・無料</div></div><div class="t-end"><span class="t-badge accent t-nw">受付中</span></div></button>
+  </div>
+
+  <div class="mh-gap"></div>
+  <button class="t-tile" type="button" data-go="me">
+    <div>
+      <div class="t-eyebrow">入塾を考えている方へ</div>
+      <h2>塾生になるまでの道</h2>
+      <p>次は面談です。<span class="t-nw">いま 1 / 4 ステップ</span></p>
+    </div>
+    <img class="t-ou" src="/app/img/8b62c44ecf.webp" alt="">
+  </button>
+</div>
+
+<!-- ───────── イベント ───────── -->
+<!-- 参考：イベントの一覧と詳細（一覧 → 詳細を見て申し込む → 済み。申込済みは「あと何日」を右に） -->
+<div class="t-wrap mh-scr" id="s-event">
+  <header class="t-band">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <h1>イベント</h1>
+    <p class="t-sub">申し込んだものと、これからのもの</p>
+  </header>
+  <div class="mh-gap"></div>
+  <div class="t-tabs" role="tablist" id="evTabs">
+    <button type="button" role="tab" aria-selected="true" data-ev="mine">申込済み<span class="t-c">2</span></button>
+    <button type="button" role="tab" aria-selected="false" data-ev="next">受付中<span class="t-c">3</span></button>
+    <button type="button" role="tab" aria-selected="false" data-ev="past">終わった<span class="t-c">2</span></button>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-list" data-evlist="mine">
+    <button class="t-row" type="button" data-sheet="ev2"><span class="t-dot"></span><div class="t-main"><div class="t-title">無料の面談（入塾の相談）</div><div class="t-meta">12/19（土）15:00・オンライン</div></div><div class="t-end"><span class="t-badge accent t-nw">あと4日</span></div></button>
+    <button class="t-row" type="button" data-sheet="ev1"><span class="t-dot"></span><div class="t-main"><div class="t-title">冬休みの勉強計画をつくる会</div><div class="t-meta">12/23（水）20:00・オンライン</div></div><div class="t-end"><span class="t-badge good t-nw">あと8日</span></div></button>
+  </div>
+  <div class="t-list" data-evlist="next" hidden>
+    <button class="t-row" type="button" data-apply data-title="共通テスト英語 ライブ解説" data-day="12/27（日）" data-time="20:00〜21:00" data-seat="12"><span class="t-dot"></span><div class="t-main"><div class="t-title">共通テスト英語 ライブ解説</div><div class="t-meta">12/27（日）20:00・無料</div></div><div class="t-end"><span class="t-badge warn t-nw">残り12席</span></div></button>
+    <button class="t-row" type="button" data-apply data-title="早稲田の英語 説明会" data-day="1/10（日）" data-time="19:00〜20:00" data-seat="40"><span class="t-dot"></span><div class="t-main"><div class="t-title">早稲田の英語 説明会</div><div class="t-meta">1/10（日）19:00・無料</div></div><div class="t-end"><span class="t-badge accent t-nw">受付中</span></div></button>
+    <div class="t-row"><span class="t-dot"></span><div class="t-main"><div class="t-title">新高3 春の計画会</div><div class="t-meta">2/7（日）20:00・無料・1/10 から受付</div></div><div class="t-end"><span class="t-badge t-nw">受付前</span></div></div>
+  </div>
+  <div class="t-list" data-evlist="past" hidden>
+    <div class="t-row done"><span class="t-dot done"></span><div class="t-main"><div class="t-title">英語設計診断の解説会</div><div class="t-meta">11/29（日）・参加しました</div></div><div class="t-end"><span class="t-badge accent t-nw">録画を見る</span></div></div>
+    <div class="t-row done"><span class="t-dot done"></span><div class="t-main"><div class="t-title">共通テスト 英語の時間配分</div><div class="t-meta">11/15（日）・参加しました</div></div><div class="t-end"><span class="t-badge accent t-nw">録画を見る</span></div></div>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-note"><span>申し込むと、公式LINEに前の日と30分前のお知らせが届きます</span></div>
+</div>
+
+<!-- ───────── 講座・教材 ───────── -->
+<div class="t-wrap mh-scr" id="s-learn">
+  <header class="t-band">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <h1>講座・教材</h1>
+    <p class="t-sub">購入した講座と、無料で使える教材</p>
+  </header>
+
+  <h2 class="t-sec">購入した講座</h2>
+  <div class="t-card">
+    <div class="t-eyebrow">共通テスト</div>
+    <h3>共通テスト英語 直前講座</h3>
+    <div class="mh-gap"></div>
+    <div class="t-barlabel"><span>見た授業</span><span><b>8</b> / 12本</span></div>
+    <div class="t-bar"><i style="width:67%"></i></div>
+    <div class="mh-gap"></div>
+    <div class="t-stats">
+      <div class="t-stat"><div class="t-k">見られる期限</div><div class="t-v"><span><b class="t-n">1/16</b></span></div></div>
+      <div class="t-stat accent"><div class="t-k">残りの授業</div><div class="t-v"><span><b class="t-n">4</b><span class="t-u">本</span></span></div></div>
+    </div>
+    <div class="mh-gap"></div>
+    <button class="t-btn" type="button">講座のページを開く</button>
+  </div>
+
+  <h2 class="t-sec">無料教材</h2>
+  <div class="t-list">
+    <div class="t-row"><span class="mh-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><div class="t-main"><div class="t-title">英語設計診断</div><div class="t-meta">11/28 に受けました</div></div><div class="t-end"><span class="t-badge good">結果を見る</span></div></div>
+    <div class="t-row"><span class="mh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">5日間・英語読解キャンプ</div><div class="t-meta">終わった日 3 / 5日</div></div><div class="t-end"><span class="t-badge accent">続き</span></div></div>
+    <div class="t-row"><span class="mh-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><div class="t-main"><div class="t-title">過去問の徹底解説（見本）</div><div class="t-meta">大学・学部を選んで読めます</div></div><div class="t-end"><span class="t-badge accent">開く</span></div></div>
+  </div>
+
+  <h2 class="t-sec">ほかの講座</h2>
+  <div class="t-list">
+    <div class="t-row"><div class="t-main"><div class="t-title">45日間・英文解釈プログラム</div><div class="t-meta">英文の読み方を、毎日少しずつ</div></div><div class="t-end"><span class="t-badge">くわしく</span></div></div>
+    <div class="t-row"><div class="t-main"><div class="t-title">家勉部（オンライン部活）</div><div class="t-meta">家で勉強できる人になる 90日</div></div><div class="t-end"><span class="t-badge">くわしく</span></div></div>
+  </div>
+</div>
+
+<!-- ───────── マイページ ───────── -->
+<div class="t-wrap mh-scr" id="s-me">
+  <header class="t-band">
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <h1>山田 花子さん</h1>
+    <p class="t-sub">高校3年・志望校 早稲田大学</p>
+  </header>
+
+  <!-- 参考：ステップの案内（次にやることを上に要約。今のステップに日時） -->
+  <h2 class="t-sec">塾生になるまでの道</h2>
+  <div class="t-card">
+    <div class="t-eyebrow">次にやること</div>
+    <h3>② 面談で話す</h3>
+    <p>12/19（土）15:00・オンライン</p>
+    <div class="mh-gap"></div>
+    <div class="t-barlabel"><span>進んだステップ</span><span><b>1</b> / 4</span></div>
+    <div class="t-bar good"><i style="width:25%"></i></div>
+    <div class="mh-gap"></div>
+    <button class="t-btn" type="button" data-sheet="ev2">面談のくわしい中身</button>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-list">
+    <div class="t-row done"><span class="mh-step done">1</span><div class="t-main"><div class="t-title">無料の面談を申し込む</div><div class="t-meta">12/12 に申し込みました</div></div><div class="t-end"><span class="t-badge good">済み</span></div></div>
+    <div class="t-row"><span class="mh-step now">2</span><div class="t-main"><div class="t-title">面談で話す</div><div class="t-meta">勉強の今と、志望校までの道を一緒に</div></div><div class="t-end"><span class="t-badge accent t-nw">あと4日</span></div></div>
+    <div class="t-row"><span class="mh-step">3</span><div class="t-main"><div class="t-title">入塾の手続き</div><div class="t-meta">ご家庭と一緒に申し込みます</div></div></div>
+    <div class="t-row"><span class="mh-step">4</span><div class="t-main"><div class="t-title">LINEでつなぐ</div><div class="t-meta">1回押すと、塾生のページが開きます</div></div></div>
+  </div>
+  <div class="mh-gap"></div>
+  <div class="t-note good"><span>「LINEでつなぐ」を押すと、<b>ここでの記録はそのまま</b>塾生のページに引きつがれます</span></div>
+
+  <!-- 参考：購入の記録（日付と番号は左、金額は右にそろえる） -->
+  <h2 class="t-sec">申込・購入の記録</h2>
+  <div class="t-list">
+    <div class="t-row"><div class="t-main"><div class="t-title">無料の面談（入塾の相談）</div><div class="t-meta">12/12 申込・申込番号 E7Q2K</div></div><div class="t-end mh-amt"><small>支払い</small><b>0<span>円</span></b></div></div>
+    <div class="t-row"><div class="t-main"><div class="t-title">冬休みの勉強計画をつくる会</div><div class="t-meta">12/10 申込・申込番号 E3M8T</div></div><div class="t-end mh-amt"><small>支払い</small><b>0<span>円</span></b></div></div>
+    <div class="t-row"><div class="t-main"><div class="t-title">共通テスト英語 直前講座</div><div class="t-meta">11/02 購入・申込番号 K9F4A</div></div><div class="t-end mh-amt"><small>支払い</small><b>9,800<span>円</span></b></div></div>
+  </div>
+  <p class="mh-tail">申込番号は、問い合わせの時に伝えてください</p>
+
+  <h2 class="t-sec">設定</h2>
+  <div class="t-list">
+    <label class="t-row"><div class="t-main"><div class="t-title">イベントのお知らせ</div><div class="t-meta">公式LINEに届きます</div></div><span class="t-switch"><input type="checkbox" checked aria-label="イベントのお知らせ"><span></span></span></label>
+    <div class="t-row"><div class="t-main"><div class="t-title">学年・志望校を直す</div></div><div class="t-end"><span class="t-badge">直す</span></div></div>
+    <button class="t-row" type="button" id="logoutBtn"><div class="t-main"><div class="t-title">ログアウト</div></div></button>
+  </div>
+</div>
+
+<nav class="t-tabbar" id="tabbar" aria-label="ポータルの切りかえ" hidden>
+  <button type="button" data-go="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button type="button" data-go="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>イベント</button>
+  <button type="button" data-go="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg>講座・教材</button>
+  <button type="button" data-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>マイページ</button>
+</nav>
+
+<div class="t-scrim" id="scrim"></div>
+<section class="t-sheet" id="sheetEl" aria-label="申し込んだイベントのくわしい中身">
+  <div class="t-grab"></div>
+  <span class="t-badge good">申込済み</span>
+  <div class="mh-gap"></div>
+  <h3 id="shTitle">冬休みの勉強計画をつくる会</h3>
+  <div class="mh-gap"></div>
+  <div class="t-stats">
+    <div class="t-stat accent"><div class="t-k">始まるまで</div><div class="t-v"><span><b class="t-n" id="shLeft">8</b><span class="t-u">日</span></span></div></div>
+    <div class="t-stat"><div class="t-k" id="shDay">12/23（水）</div><div class="t-v"><span><b class="t-n" id="shTime">20:00</b></span></div></div>
+  </div>
+  <dl class="mh-dl">
+    <dt>時間</dt><dd id="shSpan">20:00〜21:00（60分）</dd>
+    <dt>場所</dt><dd>オンライン（Zoom）</dd>
+    <dt>持ち物</dt><dd id="shBring">手帳かノート、筆記用具</dd>
+    <dt>参加費</dt><dd>0円</dd>
+  </dl>
+  <div class="t-note"><span>参加のURLは、<b class="t-nw" id="shUrl">12/23 19:30</b> にここと公式LINEに出ます</span></div>
+  <div class="mh-gap"></div>
+  <div class="t-btns"><button class="t-btn ghost" type="button">カレンダーに入れる</button><button class="t-btn ghost" type="button">取り消す</button></div>
+  <div class="mh-gap"></div>
+  <button class="t-btn" type="button" id="closeSheet">閉じる</button>
+</section>
+
+<!-- 申し込む前の詳細 → 申し込む → 済み（参考：イベントの詳細と申込の画面） -->
+<section class="t-sheet" id="applyEl" aria-label="イベントに申し込む">
+  <div class="t-grab"></div>
+  <span class="t-badge accent" id="apBadge">受付中・無料</span>
+  <div class="mh-gap"></div>
+  <h3 id="apTitle">共通テスト英語 ライブ解説</h3>
+  <div class="mh-gap"></div>
+  <div class="t-stats">
+    <div class="t-stat"><div class="t-k">開く日</div><div class="t-v"><span><b class="t-n t-nw" id="apDay">12/27</b></span></div></div>
+    <div class="t-stat accent"><div class="t-k">残りの席</div><div class="t-v"><span><b class="t-n" id="apSeat">12</b><span class="t-u">席</span></span></div></div>
+  </div>
+  <dl class="mh-dl">
+    <dt>時間</dt><dd id="apTime">20:00〜21:00</dd>
+    <dt>場所</dt><dd>オンライン（Zoom）</dd>
+    <dt>参加費</dt><dd>0円</dd>
+    <dt>内容</dt><dd>本番の前に、解き方の順番と時間配分を一緒に確かめます</dd>
+  </dl>
+  <div class="mh-pre" id="apPre">
+    <button class="t-btn" type="button" id="apGo">申し込む（無料）</button>
+    <p class="mh-tail">公式LINEに、前の日と30分前のお知らせが届きます</p>
+    <div class="mh-gap"></div>
+    <button class="t-btn ghost" type="button" data-close>閉じる</button>
+  </div>
+  <div class="mh-done" id="apDone" hidden>
+    <div class="mh-ok"><img class="t-item t-pop" src="/app/img/a336321858.webp" alt=""><b>申し込みました</b><span>「イベント」の申込済みに入りました。<br>前の日と30分前に、公式LINEでお知らせします</span></div>
+    <div class="mh-gap"></div>
+    <div class="t-btns"><button class="t-btn ghost" type="button">カレンダーに入れる</button><button class="t-btn ghost" type="button" data-close>閉じる</button></div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
+  var bar = document.getElementById('tabbar');
+  function go(name) {
+    document.querySelectorAll('.mh-scr').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + name); });
+    bar.hidden = name === 'login';
+    bar.querySelectorAll('button').forEach(function (b) { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    window.scrollTo(0, 0);
+  }
+  window.mhGo = go;
+  document.getElementById('loginBtn').onclick = function () { go('home'); };
+  document.getElementById('logoutBtn').onclick = function () { go('login'); };
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(b.dataset.go); }); });
+  var tabs = document.querySelectorAll('#evTabs button');
+  tabs.forEach(function (b) { b.onclick = function () {
+    tabs.forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    document.querySelectorAll('[data-evlist]').forEach(function (l) { l.hidden = l.dataset.evlist !== b.dataset.ev; });
+  }; });
+  var EV = {
+    ev1: { t: '冬休みの勉強計画をつくる会', left: 8, day: '12/23（水）', time: '20:00', span: '20:00〜21:00（60分）', bring: '手帳かノート、筆記用具', url: '12/23 19:30' },
+    ev2: { t: '無料の面談（入塾の相談）', left: 4, day: '12/19（土）', time: '15:00', span: '15:00〜15:45（45分）', bring: 'いま使っている問題集、模試の結果', url: '12/19 14:30' }
+  };
+  var sheet = document.getElementById('sheetEl'), apply = document.getElementById('applyEl'), scrim = document.getElementById('scrim');
+  function set(id, v) { document.getElementById(id).textContent = v; }
+  function close() { [sheet, apply, scrim].forEach(function (x) { x.classList.remove('on'); }); }
+  function openEv(k) {
+    var e = EV[k] || EV.ev1;
+    set('shTitle', e.t); set('shLeft', e.left); set('shDay', e.day); set('shTime', e.time); set('shSpan', e.span); set('shBring', e.bring); set('shUrl', e.url);
+    sheet.classList.add('on'); scrim.classList.add('on');
+  }
+  function openApply(b) {
+    set('apTitle', b.dataset.title); set('apDay', b.dataset.day.replace(/（.*/, '')); set('apTime', b.dataset.day + ' ' + b.dataset.time); set('apSeat', b.dataset.seat);
+    document.getElementById('apPre').hidden = false; document.getElementById('apDone').hidden = true;
+    apply.classList.add('on'); scrim.classList.add('on');
+  }
+  window.mhSheet = openEv;
+  window.mhApply = function (i) { openApply(document.querySelectorAll('#s-event [data-apply]')[i || 0]); };
+  document.querySelectorAll('[data-sheet]').forEach(function (b) { b.addEventListener('click', function () { openEv(b.dataset.sheet); }); });
+  document.querySelectorAll('[data-apply]').forEach(function (b) { b.addEventListener('click', function () { openApply(b); }); });
+  document.getElementById('apGo').onclick = function () { document.getElementById('apPre').hidden = true; document.getElementById('apDone').hidden = false; };
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = close; });
+  document.getElementById('closeSheet').onclick = scrim.onclick = close;
+  document.querySelectorAll('[data-evtab]').forEach(function (b) { b.addEventListener('click', function () { var t = document.querySelector('#evTabs [data-ev="' + b.dataset.evtab + '"]'); if (t) t.click(); }); });
+})();
+</script>
+</body>
+</html>

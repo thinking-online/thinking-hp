@@ -215,10 +215,18 @@ function hardColors(file) {
       await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
       await g.click('#qOpts .ip-opt:nth-child(5)'); await g.click('#qNext'); await g.waitForTimeout(150);
       if ((await g.textContent('#hmGrade')) !== '既卒') bad.push(gt + '学年を直しても、ホームに出ていない');
+      // 同じ日にもう一度開く → すぐホーム。次の日に開く → 入口（部室に入る）→ ホーム
+      await g.goto('https://thinking-online.com/app/ippan/'); await g.waitForTimeout(300);
+      if (!(await g.evaluate(() => document.querySelector('#s-home').classList.contains('on')))) bad.push(gt + '同じ日の2回目なのに、すぐホームにならない');
+      await g.evaluate(() => localStorage.setItem('ip_top_day', JSON.stringify('2000-01-01'))); await g.goto('https://thinking-online.com/app/ippan/'); await g.waitForTimeout(300);
+      await glook('top-back', '#s-login');
+      if ((await g.textContent('#loginBtn')) !== '部室に入る') bad.push(gt + '2回目の入口のボタンが「部室に入る」になっていない');
+      await g.click('#loginBtn'); await g.waitForTimeout(900);
+      await glook('home-enter', '#s-home');
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0']) {
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back']) {
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {

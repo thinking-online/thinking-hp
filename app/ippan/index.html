@@ -18,7 +18,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / ob / q / home / err）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / err）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -70,6 +70,12 @@
   .ip-dots i { width: 8px; height: 8px; border-radius: 999px; background: var(--line); transition: width .2s; }
   .ip-dots i.on { width: 22px; background: var(--accent); }
   @media (max-height: 640px) { .ip-top-head { padding-top: calc(env(safe-area-inset-top, 0px) + 4vh); } .ip-logo { width: min(52%, 240px); } .ip-top-foot { padding-top: 40px; } }
+  /* 部室に入る：入口の絵が手前にふわっと広がって消え、ホームが下から出る（1回だけ） */
+  .ip-top.ip-going .ip-top-bg { transition: transform .5s ease, opacity .5s ease; transform: scale(1.25); opacity: 0; }
+  .ip-top.ip-going .ip-top-head, .ip-top.ip-going .ip-top-foot { transition: opacity .3s ease; opacity: 0; }
+  .ip-scr.ip-in { animation: ip-in .45s ease both; }
+  @keyframes ip-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .ip-top.ip-going .ip-top-bg, .ip-top.ip-going .ip-top-head, .ip-top.ip-going .ip-top-foot { transition: none; } .ip-scr.ip-in { animation: none; } }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -96,7 +102,7 @@
   <div class="ip-top-foot">
     <div class="t-note crit" id="lgFail" hidden><div><b>うまく入れませんでした。</b><span id="lgFailWhy">もう一度ボタンを押してください。</span></div></div>
     <button class="t-btn go" type="button" id="loginBtn">部室をのぞいてみる</button>
-    <p class="ip-top-legal"><span class="t-nw">公式LINEのアカウントで入ります。</span><span class="t-nw">パスワードはいりません。</span><br><span class="t-nw">入ると、利用規約と</span><span class="t-nw">プライバシーポリシーに</span><span class="t-nw">同意したことになります。</span></p>
+    <p class="ip-top-legal" id="lgNote">部長と仲間が、部室で待っています</p>
   </div>
 </div>
 
@@ -193,7 +199,7 @@
   var LIFF_ID = '2013201392-QDD1RK9n';           // 受験の王様ポータル（docs/SYSTEM_MAP.md の 1.）
   var API = '/.netlify/functions/ippan';
   var FRIEND_URL = 'https://line.me/R/ti/p/@499yrupi';   // 公式LINE「受験の王様｜THINKING」の友だち追加
-  var K = { s: 'ip_session', relog: 'ip_relog', ev: 'ip_from_ev' };
+  var K = { s: 'ip_session', relog: 'ip_relog', ev: 'ip_from_ev', day: 'ip_top_day' };
   var GRADES = ['中学生', '高1', '高2', '高3', '既卒', 'その他'];
   var root = document.documentElement;
   try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
@@ -313,14 +319,25 @@
       showLogin();
     }).catch(function () { showLogin(); });
   }
+  /* 入口の出し方は3つ：まだ入っていない人／はじめての人（のぞいてみる → 説明4枚）／2回目からの人（その日の最初だけ。部室に入る → ホーム） */
   function showLogin(err) {
-    var ev = fromEv();
+    var ev = fromEv(), me = st.session && st.me, back = me && me.onboarded;
     $('lgSub').textContent = ev ? 'イベントの申込は、部室に入ってから' : '家で、全国の仲間と勉強する部活';
+    $('loginBtn').textContent = back ? '部室に入る' : '部室をのぞいてみる';
+    var name = back ? (me.nickname || me.lineName || '') : '';
+    $('lgNote').textContent = back ? (name ? 'おかえりなさい、' + name + 'さん' : 'おかえりなさい') : '部長と仲間が、部室で待っています';
     $('lgFail').hidden = !err;
+    $('s-login').classList.remove('ip-going');
     go('login');
   }
+  function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+  function enterRoom() {   // 入口の絵が広がって、ホームがふわっと出る
+    ls(K.day, today());
+    var top = $('s-login'); top.classList.add('ip-going');
+    setTimeout(function () { drawHome(true); }, 380);
+  }
   $('loginBtn').onclick = function () {
-    if (st.session && st.me) { startOb(); return; }   // LINE で入り済み（はじめての人）：説明へ
+    if (st.session && st.me) { if (st.me.onboarded) enterRoom(); else startOb(); return; }   // LINE で入り済み
     if (PV) return;
     var b = this; b.disabled = true; b.textContent = 'ひらいています…';
     ls(K.relog, null);
@@ -336,6 +353,7 @@
   function route() {
     if (!st.me) return showLogin();
     if (!st.me.onboarded) { showLogin(); return; }   // はじめての人は、まず家勉部の入口から
+    if (ls(K.day) !== today() && !fromEv()) { showLogin(); return; }   // その日の最初だけ入口から（同じ日の2回目からはすぐホーム）
     drawHome();
   }
 
@@ -422,8 +440,8 @@
     // はじめて：学年と、呼び名（LINE の名前）を入れて終わり。志望校はホームであとから聞く
     var b = this; b.disabled = true;
     save({ grade: ans.grade, nickname: ans.nickname, done: true }).then(function () {
-      var ev = fromEv(); ls(K.ev, null);
-      drawHome();
+      var ev = fromEv(); ls(K.ev, null); ls(K.day, today());
+      drawHome(true);
       if (ev) toast('イベントのページは、もうすぐ開けるようになります');
     }).catch(function () { b.disabled = false; toast('保存できませんでした。もう一度押してください'); });
   };
@@ -441,7 +459,7 @@
   }
 
   /* ---------- G10 ホーム ---------- */
-  function drawHome() {
+  function drawHome(enter) {
     var me = st.me || {};
     var name = me.nickname || me.lineName || '';
     $('hmHello').textContent = name ? 'こんにちは、' + name + 'さん' : 'こんにちは';
@@ -453,6 +471,8 @@
     $('hmJuku').hidden = !me.juku;
     $('hmAsk').hidden = !!me.target || !!me.juku;
     go('home');
+    var h = $('s-home'); h.classList.remove('ip-in');
+    if (enter) { void h.offsetWidth; h.classList.add('ip-in'); }
   }
   $('hmAskBtn').onclick = function () { startQ(1); };
   document.querySelectorAll('[data-fix]').forEach(function (b) { b.onclick = function () { startQ(+b.dataset.fix); }; });
@@ -468,6 +488,7 @@
     st.me = { nickname: '', lineName: 'みほん', grade: '', target: '', onboarded: false, juku: false };
     st.friend = false;
     if (PV === 'login') showLogin();
+    else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: '', onboarded: true, juku: false }; showLogin(); }
     else if (PV === 'ob') startOb();
     else if (PV === 'q') startQ();
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }

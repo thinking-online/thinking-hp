@@ -97,8 +97,8 @@
   </div>
   <div class="ip-top-foot">
     <div class="t-note crit" id="lgFail" hidden><div><b>うまく入れませんでした。</b><span id="lgFailWhy">もう一度ボタンを押してください。</span></div></div>
-    <button class="t-btn go" type="button" id="loginBtn">LINEではじめる</button>
-    <p class="ip-top-legal"><span class="t-nw">はじめての方も、このボタンから。</span><br><span class="t-nw">はじめると、利用規約と</span><span class="t-nw">プライバシーポリシーに</span><span class="t-nw">同意したことになります。</span></p>
+    <button class="t-btn go" type="button" id="loginBtn">部室をのぞいてみる</button>
+    <p class="ip-top-legal"><span class="t-nw">公式LINEのアカウントで入ります。</span><span class="t-nw">パスワードはいりません。</span><br><span class="t-nw">入ると、利用規約と</span><span class="t-nw">プライバシーポリシーに</span><span class="t-nw">同意したことになります。</span></p>
   </div>
 </div>
 
@@ -318,7 +318,7 @@
   }
   function showLogin(err) {
     var ev = fromEv();
-    $('lgSub').textContent = ev ? 'イベントの申込は、LINEではじめてから' : '家で、全国の仲間と勉強する部活';
+    $('lgSub').textContent = ev ? 'イベントの申込は、部室に入ってから' : '家で、全国の仲間と勉強する部活';
     $('lgFail').hidden = !err;
     go('login');
   }
@@ -327,7 +327,7 @@
     var b = this; b.disabled = true; b.textContent = 'ひらいています…';
     ls(K.relog, null);
     byLine().catch(function (e) {
-      b.disabled = false; b.textContent = 'LINEではじめる';
+      b.disabled = false; b.textContent = '部室をのぞいてみる';
       $('lgFailWhy').textContent = e && e.message === 'server' ? '少し時間をおいて、もう一度押してください。' : 'もう一度ボタンを押してください。';
       showLogin(true);
     });

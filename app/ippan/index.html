@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>受験の王様</title>
+<title>家勉部</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 <link rel="icon" href="/app/img/a5ef55144d.webp">
 <link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
 <!--
-  一般生ポータル（受験の王様）。2026/12/15 作。最初の形：G01 入口 → G02 はじめの質問 → G10 ホーム。
+  一般生ポータル（見せる名前は「家勉部」・部長は受験の王様）。2026/12/15 作。最初の形：G01 入口 → G02 はじめの質問 → G10 ホーム。
   画面と状態の正は設計書 /app/ui/ippan-sekkei.html の SCREENS。見た目は見本 /app/ui/ippan-mihon.html・/app/ui/tsuzuke-mihon.html に合わせる。
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
@@ -56,7 +56,7 @@
 <!-- ───────── G90 読みこみ中 ───────── -->
 <div class="t-wrap ip-scr on" id="s-load" aria-busy="true">
   <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">家勉部</span></div>
     <h1>ひらいています</h1>
     <p class="t-sub" id="loadSub">少しお待ちください</p>
   </header>
@@ -68,7 +68,7 @@
 <!-- ───────── G01 入口（ログイン前） ───────── -->
 <div class="t-wrap ip-scr" id="s-login">
   <header class="t-band has-chara">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">家勉部</span></div>
     <h1 id="lgTitle">受験の準備を、ここにまとめて</h1>
     <p class="t-sub" id="lgSub">イベントの申込と無料教材を、1か所で見られます</p>
     <img class="t-ou t-chara t-pop" src="/app/img/94f1eb1a48.webp" alt="">
@@ -128,7 +128,7 @@
 <!-- ───────── G10 ホーム（最初の形） ───────── -->
 <div class="t-wrap ip-scr" id="s-home">
   <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">受験の王様</span><span class="t-badge" id="hmGrade" hidden></span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">家勉部</span><span class="t-badge" id="hmGrade" hidden></span></div>
     <h1 id="hmHello">こんにちは</h1>
     <p class="t-sub" id="hmSub">受験の準備を、ここにまとめて</p>
   </header>

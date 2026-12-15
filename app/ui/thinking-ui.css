@@ -90,19 +90,36 @@
 }
 
 /* ───────── 2. 土台 ───────── */
-/* ───── 一般の世界（一般生ポータル・受験の王様）。2026/12/15 決定：案A「書斎」＋黄緑を少し ─────
+/* ───── 一般の世界（家勉部・一般生ポータル）。2026/12/15 決定：「夜の部室」（前は案A「書斎」） ─────
    <body class="t-body" data-world="ippan"> で使う。部品は同じで、色と文字だけ入れかわる。塾生ポータルには付けない。
-   あたたかい白の紙・濃い灰の文字と押す所・金。黄緑（オリーブ）は「済んだ・できた」の色としてだけ入る。
-   書体は Zen Kaku Gothic New（ページで Google Fonts を読む：400・700・900） */
+   色は入口の絵（夜の部室でうとうとする王様）から取った4色：
+     夜空の紺（--brand：帯・大事なカード。夜は地も紺）  ランプの金（--yellow：紺の上の押す所・メダル。夜の --accent）
+     生成りの紙（昼の地・カード）                        木の茶（--wood：帯の下のふち＝机・本棚の板。少しだけ）
+   黄緑（オリーブ）は「済んだ・できた」（--good）だけ。面を黄緑で塗らない。
+   主ボタン（.t-btn）：紙の上は紺（昼）、紺の上は金（夜・.t-btn.go）。
+   書体：本文は Zen Kaku Gothic New、大きな見出し（--f-disp）はロゴに寄せた丸い太字 Zen Maru Gothic 900。
+   ページで Google Fonts を読む：Zen Kaku Gothic New 400・700・900、Zen Maru Gothic 700・900 */
 [data-world="ippan"] {
-  --bg: #ebe7e0; --canvas: #f6f3ee; --surface: #fffdf9; --sunken: #efebe4; --hair: #e7e1d7; --line: #d8d0c3; --ink: #262321; --ink2: #4a4540; --muted: #6b645c; --brand: #2f2c29; --brand2: #48433e; --on-brand: #ffffff; --on-brand2: #ddd5c9; --accent: #2f2c29; --accent-soft: #f3e9d2; --on-accent: #ffffff; --good: #4d7812; --good-soft: #eaf5cf; --gold: #8a6414; --gold-soft: #f6ecd3; --yellow: #e8c46a; --on-yellow: #2a2210;
+  --bg: #e8e0d0; --canvas: #f4eee2; --surface: #fffbf3; --sunken: #ede5d6; --hair: #e4d9c6; --line: #d3c5ad;
+  --ink: #1e2433; --ink2: #434858; --muted: #686256;
+  --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf;
+  --accent: #1e2346; --accent-soft: #e8e5ef; --on-accent: #fffaf0;
+  --good: #4d7812; --good-soft: #e8f3cc;
+  --gold: #85600f; --gold-soft: #f5e9cc;
+  --yellow: #e6bc5f; --on-yellow: #1c1f3d;
+  --wood: #6b3f2a; --wood-soft: #8a5a3e; --on-wood: #fbeee0;
   --f-ja: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  --f-disp: "Zen Kaku Gothic New", var(--f-ja);
+  --f-disp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", var(--f-ja);
   --r-lg: 16px;
-  --sh: 0 1px 2px rgba(60, 45, 20, .06), 0 0 0 1px var(--hair);
+  --sh: 0 1px 2px rgba(40, 30, 20, .06), 0 0 0 1px var(--hair);
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-world="ippan"] { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --good: #c6e86a; --good-soft: #26301a; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); } }
-:root[data-theme="dark"] [data-world="ippan"] { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --good: #c6e86a; --good-soft: #26301a; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-world="ippan"] { --bg: #0c0d1f; --canvas: #13152b; --surface: #1d2040; --sunken: #262a4c; --hair: #2b2f55; --line: #3a3e68; --ink: #f4eee2; --ink2: #d2cbbc; --muted: #a9a294; --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf; --accent: #e6bc5f; --accent-soft: #35301f; --on-accent: #1c1f3d; --good: #c6e86a; --good-soft: #252d22; --gold: #e6bc5f; --gold-soft: #35301f; --yellow: #e6bc5f; --on-yellow: #1c1f3d; --wood: #5e3726; --wood-soft: #7a4d35; --on-wood: #fbeee0; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); } }
+:root[data-theme="dark"] [data-world="ippan"] { --bg: #0c0d1f; --canvas: #13152b; --surface: #1d2040; --sunken: #262a4c; --hair: #2b2f55; --line: #3a3e68; --ink: #f4eee2; --ink2: #d2cbbc; --muted: #a9a294; --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf; --accent: #e6bc5f; --accent-soft: #35301f; --on-accent: #1c1f3d; --good: #c6e86a; --good-soft: #252d22; --gold: #e6bc5f; --gold-soft: #35301f; --yellow: #e6bc5f; --on-yellow: #1c1f3d; --wood: #5e3726; --wood-soft: #7a4d35; --on-wood: #fbeee0; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); }
+/* 家勉部の帯：入口の小さな版。紺・白いロゴ（.t-logo）・下のふちに机の木。見出しは丸い太字 */
+[data-world="ippan"] .t-band { border-bottom: 6px solid var(--wood); }
+[data-world="ippan"] :is(.t-band h1, .t-tile h2) { font-weight: 900; }
+/* まだ押せないボタンは、金や紺を薄めた濁った色にせず、線だけの枠と薄い文字にする（ghost ボタンと見分ける） */
+[data-world="ippan"] .t-btn:not(.ghost):is(:disabled, [aria-disabled="true"]) { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); opacity: 1; }
 
 .t-body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.6 var(--f-ja); -webkit-text-size-adjust: 100%; word-break: auto-phrase; }
 .t-body *, .t-body *::before, .t-body *::after { box-sizing: border-box; }
@@ -120,6 +137,7 @@
 /* 光る飾り（グロー）は使わない決まり。帯は紺一色。 */
 .t-band .t-brandline .t-mark { display: inline-flex; align-items: center; gap: 8px; }
 .t-band .t-brandline .t-mark img { width: 24px; height: 24px; flex: none; }
+.t-band .t-brandline .t-logo { display: block; width: 104px; height: auto; flex: none; }   /* 家勉部のロゴ（白の版）。帯の名前の所に置く */
 .t-band .t-brandline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--on-brand2); }
 .t-band h1 { margin: 8px 0 0; font: 800 24px/1.3 var(--f-disp); letter-spacing: -.01em; text-wrap: balance; }
 .t-band .t-sub { margin: 4px 0 0; font-size: 13px; color: var(--on-brand2); }

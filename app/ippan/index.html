@@ -7,7 +7,7 @@
 <title>家勉部</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
 <link rel="icon" href="/app/img/a5ef55144d.webp">
@@ -142,10 +142,11 @@
 
 <!-- ───────── G10 ホーム（最初の形） ───────── -->
 <div class="t-wrap ip-scr" id="s-home">
-  <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">家勉部</span><span class="t-badge" id="hmGrade" hidden></span></div>
+  <header class="t-band has-chara">
+    <div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"><span class="t-badge" id="hmGrade" hidden></span></div>
     <h1 id="hmHello">こんにちは</h1>
     <p class="t-sub" id="hmSub">受験の準備を、ここにまとめて</p>
+    <img class="t-ou t-chara" src="/app/img/0ec1a7d67f.webp" alt="">
   </header>
 
   <div id="hmJuku" hidden>
@@ -462,7 +463,8 @@
   function drawHome(enter) {
     var me = st.me || {};
     var name = me.nickname || me.lineName || '';
-    $('hmHello').textContent = name ? 'こんにちは、' + name + 'さん' : 'こんにちは';
+    var hr = new Date().getHours(), hi = hr >= 4 && hr < 10 ? 'おはようございます' : hr >= 10 && hr < 17 ? 'こんにちは' : 'こんばんは';   // 部室の時間に合わせたあいさつ
+    $('hmHello').textContent = name ? hi + '、' + name + 'さん' : hi;
     $('hmGrade').textContent = me.grade || ''; $('hmGrade').hidden = !me.grade;
     $('hmSub').textContent = me.target ? '目標：' + me.target : '受験の準備を、ここにまとめて';
     $('hmV0').textContent = me.grade || 'まだ';

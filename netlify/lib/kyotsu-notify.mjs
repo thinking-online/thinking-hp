@@ -62,6 +62,13 @@ export function openedText(m) {
   return `${m.name || ''} さん\n\nお支払いを確認しました。ありがとうございます！\n「【超直前】共通テスト英語 可視化講座」が、今から全部見られます。\n\n▼ 講座はこちら（いつでも開けます）\n${URL_KYOTSU}\n\nいつものLINEでログインすると、そのまま講座が開きます。\n本番まで、いっしょに走りきりましょう。`;
 }
 
+/** 共通テスト講座ではないカード払い（申込番号がなく、金額も講座の値段と違う）。講座の話にせず、決済があったことだけ知らせる */
+export async function cardPaidOther(info = {}) {
+  await slackSales(`:credit_card: *クレジット決済がありました　+${yen(info.yen)}円*\n`
+    + `名前・メール：${slackEsc(info.who || 'なし')}\n`
+    + 'Stripe の入金一覧で、何の支払いかを確かめてください。');
+}
+
 /** 入金確認（カードの自動確認・スタッフの「入金確認」）のあとに呼ぶ。m が null なら「だれのかわからないカード払い」 */
 export async function kyotsuOpened(m, info = {}) {
   if (!m) {

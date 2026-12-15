@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
 <!--
   続ける仕組みのイメージ（案）。2026/12/15 作。塾長にイメージを見てもらうためのもの。
   参考：UI Pocket の「おぢポ」（上の帯に今の自分・動画を見てその場でクイズ・1画面1問の質問・埋まると受け取れる印）。
@@ -101,7 +104,7 @@
     <dl class="mh-sum" id="qSum"></dl>
   </div>
   <div class="mh-gap"></div>
-  <div class="t-card"><div class="t-say"><img src="/app/img/ecf627ba2a.webp" alt=""><div class="t-bubble">1日分は、動画1本と問題2つ。5分で終わります</div></div></div>
+  <div class="t-card"><div class="t-say"><img src="/app/img/a5ef55144d.webp" alt=""><div class="t-bubble">1日分は、動画1本と問題2つ。5分で終わります</div></div></div>
   <div class="mh-gap"></div>
   <button class="t-btn" type="button" data-go="home">はじめる</button>
 </div>
@@ -109,7 +112,7 @@
 <!-- ───────── ③ ホーム（今の自分を上に） ───────── -->
 <div class="t-wrap mh-scr" id="s-home">
   <header class="t-band">
-    <div class="t-brandline"><span>ポータル名（未定）</span><span class="t-badge">高3</span></div>
+    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">ポータル名（未定）</span><span class="t-badge">高3</span></div>
     <h1>こんにちは、山田さん</h1>
     <p class="t-sub">共通テストまで あと <b class="t-num">32</b> 日</p>
   </header>
@@ -171,7 +174,7 @@
 
 <!-- ───────── ⑤ できた ───────── -->
 <div class="t-wrap mh-scr" id="s-done">
-  <img class="mh-done-face t-pop" src="/app/img/a0ec83335d.webp" alt="">
+  <img class="mh-done-face t-ou t-pop" src="/app/img/ff1a9e979b.webp" alt="">
   <div class="mh-center">
     <div class="t-eyebrow">4日目</div>
     <p class="mh-big">今日の1日分、できました</p>

@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/*
+ * 見た目の正（app/ui/thinking-ui.css と見本帳 /app/ui/）が崩れていないかを確かめる。
+ *
+ *   node scripts/check-ui.js                 見本帳を 390px・320px、昼・夜で開いて LOOKS で調べる
+ *   node scripts/check-ui.js app/ippan/x.html …  そのファイルに色を直接書いていないかも調べる
+ *
+ * 1. 見本帳の見た目：check-app.js の LOOKS（文字の重なり・はみ出し・真ん中・色の差 3 以上・ずっと動く物）をそのまま使う。
+ *    下から出る画面を開いた状態も調べる。
+ * 2. 色の直書き：thinking-ui.css を使う画面（下の SCREENS と、引数で渡したファイル）の <style> と style="" に
+ *    #色 や rgb() を書いていたら止める。色は var(--名前) で書く（docs/DESIGN.md）。
+ *    影や暗い幕に使う rgba(…, 0.x) の半透明だけは許す。
+ *
+ * 新しい画面を thinking-ui.css で作ったら、SCREENS に足す（同じコミットで）。
+ */
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+
+// thinking-ui.css で作っている画面（色の直書きを調べる）
+const SCREENS = ['app/ui/index.html'];
+
+const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
+const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
+
+function hardColors(file) {
+  const s = fs.readFileSync(path.join(ROOT, file), 'utf8'), out = [];
+  const parts = [];
+  if (file.endsWith('.css')) parts.push(s);
+  else {
+    for (const m of s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) parts.push(m[1]);
+    for (const m of s.matchAll(/\sstyle="([^"]*)"/g)) parts.push(m[1]);
+  }
+  for (const p of parts) {
+    const css = p.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)) {
+      const v = m[0];
+      if (/^rgba\(/.test(v)) { const a = parseFloat(v.split(',')[3]); if (a < 1) continue; }   // 半透明の影・幕は許す
+      out.push(file + '：色を直接書いている ' + v + '（var(--名前) にする）');
+    }
+  }
+  return [...new Set(out)];
+}
+
+(async () => {
+  const bad = [];
+  const files = [...SCREENS, ...process.argv.slice(2)];
+  for (const f of files) { if (!fs.existsSync(path.join(ROOT, f))) { bad.push(f + '：ファイルがありません'); continue; } bad.push(...hardColors(f)); }
+
+  const b = await chromium.launch();
+  for (const width of [390, 320]) for (const theme of ['light', 'dark']) {
+    const p = await b.newPage({ viewport: { width, height: 7000 } });
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await p.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+    await p.goto('https://thinking-online.com/app/ui/');
+    await p.waitForTimeout(150);
+    const tag = '見本帳 ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+    // 横にはみ出して、画面ごと横に動いてしまわないか
+    const sx = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (sx > 0) bad.push(tag + '画面が横に ' + sx + 'px はみ出している');
+    for (const m of await p.evaluate(LOOKS, '.t-wrap')) bad.push(tag + m);
+    if (process.env.SHOTS) { await p.screenshot({ path: path.join(process.env.SHOTS, 'ui-' + width + '-' + theme + '.png'), fullPage: true }); }
+    await p.click('#openSheet'); await p.waitForTimeout(400);
+    for (const m of await p.evaluate(LOOKS, '#sheetEl')) bad.push(tag + '下から出る画面：' + m);
+    await p.click('#closeSheet'); await p.waitForTimeout(350);
+    await p.click('#openToast'); await p.waitForTimeout(300);
+    for (const m of await p.evaluate(LOOKS, '#toastEl')) bad.push(tag + 'お知らせ：' + m);
+    for (const e of errs) bad.push(tag + 'エラー ' + e);
+    await p.close();
+  }
+  await b.close();
+  if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }
+  console.log('見た目の正：OK（見本帳 390px・320px・昼・夜、色の直書き ' + files.length + 'ファイル）');
+})();

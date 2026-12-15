@@ -1,0 +1,230 @@
+/*
+ * THINKING の見た目の正（共通の部品）  —  thinking-ui.css
+ *
+ *   見本帳（全部の部品の見え方）: /app/ui/        決まりの文章: docs/DESIGN.md
+ *   新しい画面（一般生ポータル・保護者ページなど）は、このファイルを読みこんで t- の部品で作る。
+ *   色は直接書かない（#2d5bd2 などを画面に書かない）。必ず var(--…) を使う。
+ *   ここに無い部品が要る時は、画面の中で作らずに、このファイルと見本帳に足してから使う。
+ *
+ * 今ある画面（/app/ 塾生ポータル・/app/kyotsu/ 共通テスト講座）は、まだ自分の CSS のまま。
+ * 色の名前と値はこのファイルと同じにしてある（塾生ポータル p-*.css の :root が元）。少しずつこちらへ寄せる。
+ *
+ * 部品の名前はすべて t- で始める（今ある画面の .btn / .card とぶつからないように）。
+ */
+
+/* ───────── 1. 色・文字・角の丸み（トークン） ───────── */
+:root {
+  /* 地と面 */
+  --bg: #e8ebf0;          /* いちばん外の地 */
+  --canvas: #f3f5f8;      /* 画面の地 */
+  --surface: #ffffff;     /* カード */
+  --sunken: #eef1f5;      /* へこんだ所（入力欄・ghost ボタン） */
+  --hair: #e3e7ed;        /* うすい区切り線 */
+  --line: #d5dbe3;        /* ふつうの線 */
+  /* 文字 */
+  --ink: #111a2b;         /* 本文 */
+  --ink2: #3d4a5c;        /* 補足 */
+  --muted: #5f6b7c;       /* 目立たせない説明（白地で 5:1 以上） */
+  /* 色の意味（意味の無い所に使わない） */
+  --brand: #1a2a44;       /* THINKING の紺：帯・見出しの面 */
+  --brand2: #1f3a6b;      /* 紺のグラデーションの明るい側 */
+  --on-brand: #ffffff;
+  --on-brand2: #c9d6ef;   /* 紺の上の小さい説明 */
+  --accent: #2d5bd2;      /* 押せる所・今いる所 */
+  --accent-soft: #e7edfb;
+  --on-accent: #ffffff;
+  --good: #1f7a50;        /* 済んだ・できた */
+  --good-soft: #e3f3ec;
+  --warn: #9a5209;        /* そろそろ・気をつけて */
+  --warn-soft: #fbefe1;
+  --crit: #b8322a;        /* 今すぐ・期限切れ・お金 */
+  --crit-soft: #fbe7e4;
+  --gold: #8a5d00;        /* 1位・特別 */
+  --gold-soft: #fbf1d6;
+  --yellow: #ffe066;      /* 紺の上の「ここを押す」だけに使う */
+  --on-yellow: #14284b;
+  /* 教科の色 */
+  --s-en: #2d5bd2; --s-ja: #c2442f; --s-so: #1f7a50; --s-ma: #4f6478; --s-sc: #a8650c;
+  /* 文字の種類 */
+  --f-ja: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  --f-disp: "M PLUS 1", var(--f-ja);           /* 大きい見出し（太く） */
+  --f-num: "Inter", "SF Pro Display", var(--f-ja); /* 数字 */
+  --f-char: "Zen Maru Gothic", var(--f-ja);    /* キャラのせりふ */
+  /* 角の丸み・影 */
+  --r-lg: 14px; --r-md: 12px; --r-sm: 8px; --r-pill: 999px;
+  --sh: 0 0 0 1px var(--hair);
+  --sh-up: 0 8px 30px rgba(17, 26, 43, .18);
+  /* すきま（4 の倍数だけ使う） */
+  --g1: 4px; --g2: 8px; --g3: 12px; --g4: 16px; --g5: 20px; --g6: 24px; --g8: 32px;
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  color-scheme: light;
+}
+/* 夜（端末が暗い設定の時。data-theme="light" で明るいままにできる） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52;
+    --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0;
+    --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3;
+    --accent: #7ea0f0; --accent-soft: #1d2a47; --on-accent: #0b1220;
+    --good: #5cc79a; --good-soft: #13291f; --warn: #f0a85a; --warn-soft: #2e2113; --crit: #f08578; --crit-soft: #331a17;
+    --gold: #e6c063; --gold-soft: #2c2412;
+    --s-en: #7ea0f0; --s-ja: #f08a78; --s-so: #5cc79a; --s-ma: #9fb0c4; --s-sc: #e7a95a;
+    --sh: 0 0 0 1px var(--hair); --sh-up: 0 8px 30px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52;
+  --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0;
+  --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3;
+  --accent: #7ea0f0; --accent-soft: #1d2a47; --on-accent: #0b1220;
+  --good: #5cc79a; --good-soft: #13291f; --warn: #f0a85a; --warn-soft: #2e2113; --crit: #f08578; --crit-soft: #331a17;
+  --gold: #e6c063; --gold-soft: #2c2412;
+  --s-en: #7ea0f0; --s-ja: #f08a78; --s-so: #5cc79a; --s-ma: #9fb0c4; --s-sc: #e7a95a;
+  --sh: 0 0 0 1px var(--hair); --sh-up: 0 8px 30px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+/* ───────── 2. 土台 ───────── */
+.t-body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.6 var(--f-ja); -webkit-text-size-adjust: 100%; word-break: auto-phrase; }
+.t-body *, .t-body *::before, .t-body *::after { box-sizing: border-box; }
+.t-body :where(button, input, select, textarea) { font: inherit; color: inherit; }   /* :where で弱くして、部品の色を上書きしない */
+.t-body :where(button) { cursor: pointer; }
+.t-wrap { max-width: 520px; margin: 0 auto; padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px)); }
+.t-num { font-family: var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.t-nw { white-space: nowrap; }               /* 短い言葉を途中で折らない */
+.t-muted { color: var(--muted); }
+.t-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.t-stack > * + * { margin-top: var(--g3); }
+
+/* ───────── 3. 上の帯（画面のいちばん上） ───────── */
+.t-band { background: var(--brand); color: var(--on-brand); margin: 0 calc(-1 * var(--gutter)); padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter) 22px; position: relative; overflow: hidden; }
+/* 光る飾り（グロー）は使わない決まり。帯は紺一色。 */
+.t-band .t-brandline { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--on-brand2); }
+.t-band h1 { margin: 8px 0 0; font: 800 24px/1.3 var(--f-disp); letter-spacing: -.01em; text-wrap: balance; }
+.t-band .t-sub { margin: 4px 0 0; font-size: 13px; color: var(--on-brand2); }
+
+/* ───────── 4. 見出し・カード ───────── */
+.t-sec { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 24px 2px 8px; font-size: 14px; font-weight: 700; letter-spacing: .04em; }
+.t-sec .t-more { border: 0; background: none; padding: 0 2px; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.t-card { background: var(--surface); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--sh); }
+.t-card + .t-card { margin-top: 12px; }
+.t-card h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
+.t-card p { margin: 0; color: var(--ink2); font-size: 14px; }
+.t-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+
+/* ───────── 5. ボタン ───────── */
+.t-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 0 18px; border: 0; border-radius: var(--r-md); background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap; }
+.t-btn.ghost { background: var(--sunken); color: var(--ink); }
+.t-btn.line { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.t-btn.brand { background: var(--brand); color: var(--on-brand); }
+.t-btn.good { background: var(--good); color: #fff; }
+.t-btn.crit { background: var(--crit); color: #fff; }
+.t-btn.go { background: var(--yellow); color: var(--on-yellow); font-weight: 800; }   /* 紺の帯・タイルの上だけ */
+.t-btn.sm { width: auto; display: inline-flex; min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: var(--r-sm); }
+.t-btn:disabled, .t-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.t-btn:focus-visible, .t-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:root[data-theme="dark"] .t-btn.good, :root[data-theme="dark"] .t-btn.crit { color: #0b1220; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .t-btn.good, :root:not([data-theme="light"]) .t-btn.crit { color: #0b1220; } }
+.t-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ───────── 6. 小さな札（状態） ───────── */
+.t-badge { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 24px; padding: 0 9px; border-radius: var(--r-pill); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; background: var(--sunken); color: var(--ink2); }
+.t-badge.accent { background: var(--accent-soft); color: var(--accent); }
+.t-badge.good { background: var(--good-soft); color: var(--good); }
+.t-badge.warn { background: var(--warn-soft); color: var(--warn); }
+.t-badge.crit { background: var(--crit-soft); color: var(--crit); }
+.t-badge.gold { background: var(--gold-soft); color: var(--gold); }
+
+/* ───────── 7. 数字（必ず「何の数字か」と単位をつける） ───────── */
+.t-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.t-stat { background: var(--surface); border-radius: var(--r-md); box-shadow: var(--sh); padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; text-align: center; }
+.t-stat .t-k { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.t-stat .t-v { display: flex; align-items: center; justify-content: center; }
+.t-stat .t-v > span { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }  /* 数字と単位は内側で baseline */
+.t-stat .t-n { font: 800 26px/1.1 var(--f-num); font-variant-numeric: tabular-nums; }
+.t-stat .t-u { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.t-stat.good .t-n { color: var(--good); } .t-stat.warn .t-n { color: var(--warn); } .t-stat.crit .t-n { color: var(--crit); } .t-stat.accent .t-n { color: var(--accent); }
+
+/* ───────── 8. 切りかえ（タブ） ───────── */
+.t-tabs { display: flex; gap: 4px; padding: 4px; background: var(--sunken); border-radius: var(--r-md); }
+.t-tabs button { flex: 1 1 auto; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink2); font-size: 14px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.t-tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(17, 26, 43, .12); }
+.t-tabs .t-c { font-family: var(--f-num); font-weight: 700; color: var(--muted); }
+
+/* ───────── 9. 一覧（行） ───────── */
+.t-list { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--sh); overflow: hidden; }
+.t-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 56px; border-top: 1px solid var(--hair); width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; color: inherit; text-decoration: none; }
+.t-row:first-child { border-top: 0; }
+.t-row .t-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--line); }
+.t-row .t-dot.done { background: var(--good); }
+.t-row .t-main { flex: 1; min-width: 0; }
+.t-row .t-title { font-weight: 700; font-size: 15px; line-height: 1.4; }
+.t-row .t-meta { font-size: 12px; color: var(--muted); }
+.t-row .t-end { flex: none; display: flex; align-items: center; gap: 6px; }
+.t-row.done .t-title { color: var(--muted); }
+
+/* ───────── 10. 進み具合（棒） ───────── */
+.t-bar { height: 8px; border-radius: var(--r-pill); background: var(--sunken); overflow: hidden; }
+.t-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.t-bar.good > i { background: var(--good); }
+.t-barlabel { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; margin-bottom: 6px; }
+.t-barlabel b { font-family: var(--f-num); }
+
+/* ───────── 11. お知らせの箱 ───────── */
+.t-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--ink); font-size: 14px; line-height: 1.6; }
+.t-note.good { background: var(--good-soft); } .t-note.warn { background: var(--warn-soft); } .t-note.crit { background: var(--crit-soft); }
+.t-note b { color: var(--accent); } .t-note.good b { color: var(--good); } .t-note.warn b { color: var(--warn); } .t-note.crit b { color: var(--crit); }
+
+/* ───────── 12. 入力 ───────── */
+.t-field { display: flex; flex-direction: column; gap: 6px; }
+.t-field + .t-field { margin-top: 14px; }
+.t-field label { font-size: 13px; font-weight: 700; }
+.t-field small { font-size: 12px; color: var(--muted); }
+.t-input { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-size: 16px; }  /* 16px 未満だと iPhone が拡大する */
+.t-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resize: vertical; }
+.t-switch { position: relative; width: 46px; height: 28px; flex: none; display: inline-block; }
+.t-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.t-switch span { position: absolute; inset: 0; border-radius: 14px; background: var(--line); transition: background-color .2s; pointer-events: none; }
+.t-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
+.t-switch input:checked + span { background: var(--good); }
+.t-switch input:checked + span::after { transform: translateX(18px); }
+
+/* ───────── 13. 大きな入口（紺のタイル＋キャラ） ───────── */
+.t-tile { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 12px; align-items: center; width: 100%; padding: 16px; border: 0; border-radius: var(--r-lg); background: linear-gradient(135deg, var(--brand2), var(--brand)); color: var(--on-brand); text-align: left; }
+.t-tile img { width: 84px; height: 84px; object-fit: contain; }
+.t-tile .t-eyebrow { color: var(--on-brand2); }
+.t-tile h2 { margin: 4px 0 2px; font: 800 19px/1.35 var(--f-disp); }
+.t-tile p { margin: 0; font-size: 13px; color: var(--on-brand2); }
+.t-tile .t-btn.go { margin-top: 10px; }
+@media (max-width: 359px) { .t-tile { grid-template-columns: minmax(0, 1fr) 64px; } .t-tile img { width: 64px; height: 64px; } }
+
+/* ───────── 14. キャラ（ふきだし・空っぽの時） ───────── */
+.t-say { display: flex; align-items: flex-end; gap: 10px; }
+.t-say img { width: 56px; height: 56px; flex: none; object-fit: contain; }
+.t-say .t-bubble { position: relative; background: var(--surface); box-shadow: var(--sh); border-radius: 16px 16px 16px 4px; padding: 10px 14px; font: 500 14px/1.6 var(--f-char); }
+.t-empty { text-align: center; padding: 24px 16px; color: var(--ink2); }
+.t-empty img { width: 96px; height: 96px; object-fit: contain; display: block; margin: 0 auto 8px; }
+.t-empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+
+/* ───────── 15. 下から出る画面・お知らせ ───────── */
+.t-scrim { position: fixed; inset: 0; background: rgba(8, 12, 19, .45); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.t-scrim.on { opacity: 1; pointer-events: auto; }
+.t-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-width: 520px; margin: 0 auto; max-height: 92vh; overflow: auto; background: var(--surface); border-radius: 18px 18px 0 0; padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateY(102%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.t-sheet.on { transform: none; }
+.t-sheet .t-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+.t-sheet h3 { margin: 0 0 8px; font-size: 18px; }
+.t-toast { position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 488px; margin: 0 auto; z-index: 70; background: var(--brand); color: var(--on-brand); border-radius: var(--r-md); padding: 12px 16px; font-size: 14px; display: flex; gap: 10px; align-items: center; box-shadow: var(--sh-up); transform: translateY(20px); opacity: 0; transition: .25s; pointer-events: none; }
+.t-toast.on { transform: none; opacity: 1; }
+
+/* ───────── 16. 下のタブ（アプリの切りかえ） ───────── */
+.t-tabbar { position: sticky; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-top: 1px solid var(--hair); padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.t-tabbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.t-tabbar button svg { width: 22px; height: 22px; }
+.t-tabbar button[aria-current="page"] { color: var(--accent); }
+
+/* ───────── 17. 動き（止まるものだけ・動きを減らす設定に従う） ───────── */
+@keyframes t-pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } 100% { transform: none } }
+.t-pop { animation: t-pop .45s cubic-bezier(.3, 1.5, .5, 1) both; }
+@media (prefers-reduced-motion: reduce) { .t-body *, .t-body *::before, .t-body *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

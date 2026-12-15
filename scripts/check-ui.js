@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/dodai-mihon.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -142,6 +142,29 @@ function hardColors(file) {
     await z.click('#doneHome'); await z.waitForTimeout(60); await zlook('home-after', '#s-home');
     for (const e of zerrs) bad.push(zt + 'エラー ' + e);
     await z.close();
+
+    // 土台の3案（同じホーム画面を3つの着せかえで）
+    const d = await b.newPage({ viewport: { width, height: 7000 } });
+    const derrs = []; d.on('pageerror', e => derrs.push(e.message));
+    await d.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await d.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await d.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+    await d.goto('https://thinking-online.com/app/ui/dodai-mihon.html');
+    await d.waitForTimeout(150);
+    const dt = '土台の3案 ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+    for (const k of ['a', 'b', 'c']) {
+      await d.evaluate(k => window.ddPick(k), k); await d.waitForTimeout(60);
+      const x = await d.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (x > 0) bad.push(dt + k + '：画面が横に ' + x + 'px はみ出している');
+      for (const m of await d.evaluate(LOOKS, '#plan-' + k)) bad.push(dt + '案' + k.toUpperCase() + '：' + m);
+      if (process.env.SHOTS) await d.screenshot({ path: path.join(process.env.SHOTS, 'dodai-' + k + '-' + width + '-' + theme + '.png'), fullPage: true });
+    }
+    for (const e of derrs) bad.push(dt + 'エラー ' + e);
+    await d.close();
   }
   await b.close();
   if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }

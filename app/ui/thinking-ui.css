@@ -219,7 +219,7 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 .t-say img.t-ou { width: 72px; height: 72px; }
 /* 帯の右下に立つ（入口・あいさつ）。帯の下のふちに足をつける */
 .t-band .t-chara { position: absolute; right: calc(var(--gutter) - 6px); bottom: 0; width: 104px; height: 104px; }
-.t-band.has-chara > h1, .t-band.has-chara > .t-sub { padding-right: 96px; }
+.t-band.has-chara > h1, .t-band.has-chara > .t-sub, .t-band.has-chara > .t-brandline { padding-right: 96px; }
 /* 立体の小物（メダル・チケット・本・カレンダー）。大事な瞬間と空っぽの時だけに大きく使う（一覧の小さな印は線のアイコン）。
    数字・日付は絵に描かず、文字で重ねる */
 .t-body img.t-item { object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .14)); }
@@ -227,7 +227,7 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 .t-medal img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .14)); }
 .t-medal b { position: absolute; left: 50%; top: 39.2%; transform: translate(-50%, -50%); width: 48%; height: 48%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background-color: var(--medal); background-image: linear-gradient(var(--medal-hi), var(--medal-lo)); font: 800 calc(var(--m, 72px) * .28)/1 var(--f-num); color: var(--on-yellow); white-space: nowrap; }
 .t-medal.off { opacity: .45; filter: grayscale(1); }
-@media (max-width: 359px) { .t-band .t-chara { width: 84px; height: 84px; } .t-band.has-chara > h1, .t-band.has-chara > .t-sub { padding-right: 76px; } }
+@media (max-width: 359px) { .t-band .t-chara { width: 84px; height: 84px; } .t-band.has-chara > h1, .t-band.has-chara > .t-sub, .t-band.has-chara > .t-brandline { padding-right: 76px; } }
 .t-empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
 
 /* ───────── 15. 下から出る画面・お知らせ ───────── */

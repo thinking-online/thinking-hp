@@ -1,0 +1,60 @@
+/*
+  一般生ポータルの「土台」3案（色と文字）。2026/12/15 作。塾長に選んでもらうための案。
+  部品は thinking-ui.css のまま、色と文字の名前（--accent など）だけを案ごとに入れかえる。
+  選ばれた1つを thinking-ui.css の「一般の世界」（[data-world="ippan"]）に移し、このファイルは消す。
+  塾生ポータル（/app/）・共通テスト講座には使わない。
+*/
+
+.th { background: var(--canvas); color: var(--ink); font-family: var(--f-ja); }
+
+/* ───── 案A 書斎：あたたかい白・濃い灰・金。落ち着き・上質・頼れる ───── */
+.th-a {
+  --bg: #ebe7e0; --canvas: #f6f3ee; --surface: #fffdf9; --sunken: #efebe4; --hair: #e7e1d7; --line: #d8d0c3;
+  --ink: #262321; --ink2: #4a4540; --muted: #6b645c;
+  --brand: #2f2c29; --brand2: #48433e; --on-brand: #ffffff; --on-brand2: #ddd5c9;
+  --accent: #2f2c29; --accent-soft: #f3e9d2; --on-accent: #ffffff;
+  --gold: #8a6414; --gold-soft: #f6ecd3; --yellow: #e8c46a; --on-yellow: #2a2210;
+  --f-ja: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", sans-serif;
+  --f-disp: "Zen Kaku Gothic New", var(--f-ja);
+  --r-lg: 16px; --r-md: 12px;
+  --sh: 0 1px 2px rgba(60, 45, 20, .06), 0 0 0 1px var(--hair);
+}
+/* ───── 案B 明るい王国：白・黄緑・オリーブ。明るい・親しみ・前向き ───── */
+.th-b {
+  --bg: #eef2e2; --canvas: #f7f9ef; --surface: #ffffff; --sunken: #eef2e2; --hair: #e4e9d6; --line: #d3dac0;
+  --ink: #1f2420; --ink2: #414a40; --muted: #5d685a;
+  --brand: #e4f39a; --brand2: #f0f9c4; --on-brand: #22280f; --on-brand2: #4b5626;
+  --accent: #4d7812; --accent-soft: #eaf5cf; --on-accent: #ffffff;
+  --gold: #8a6414; --gold-soft: #f6ecd3; --yellow: #2b2b2b; --on-yellow: #ffffff;
+  --f-ja: "M PLUS Rounded 1c", system-ui, -apple-system, "Hiragino Sans", sans-serif;
+  --f-disp: "M PLUS Rounded 1c", var(--f-ja);
+  --r-lg: 20px; --r-md: 14px;
+  --sh: 0 2px 0 var(--hair), 0 0 0 1px var(--hair);
+}
+/* ───── 案C 紺と金：今の紺に、王様の金。信頼・まじめ・特別感 ───── */
+.th-c {
+  --bg: #e8ebf0; --canvas: #f4f5f8; --surface: #ffffff; --sunken: #eef1f5; --hair: #e3e7ed; --line: #d5dbe3;
+  --ink: #141b2b; --ink2: #3d4a5c; --muted: #5f6b7c;
+  --brand: #1a2a44; --brand2: #26406b; --on-brand: #ffffff; --on-brand2: #c9d6ef;
+  --accent: #1f3a6b; --accent-soft: #e8edf6; --on-accent: #ffffff;
+  --gold: #8a6414; --gold-soft: #f6ecd3; --yellow: #e8c46a; --on-yellow: #1a2a44;
+  --f-ja: "Noto Sans JP", system-ui, -apple-system, "Hiragino Sans", sans-serif;
+  --f-disp: "M PLUS 1", var(--f-ja);
+  --r-lg: 14px; --r-md: 10px;
+  --sh: 0 0 0 1px var(--hair);
+}
+
+/* 案B は昼の帯が明るいので、帯の上の王様にふちの線を付けない（夜は付ける） */
+.th-b .t-band img.t-ou, .th-b .t-tile img.t-ou { --ou-rim: rgba(214, 224, 240, 0); }
+
+/* 夜 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .th-a { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); }
+  :root:not([data-theme="light"]) .th-b { --bg: #0d100a; --canvas: #12150e; --surface: #1b2016; --sunken: #242b1d; --hair: #2a3222; --line: #39432d; --ink: #eef3e4; --ink2: #c6cfb7; --muted: #98a388; --brand: #2a3318; --brand2: #36421f; --on-brand: #f2f8dd; --on-brand2: #c7d39f; --accent: #c6e86a; --accent-soft: #26301a; --on-accent: #1a2008; --gold: #e7c46a; --gold-soft: #2e2717; --yellow: #c6e86a; --on-yellow: #1a2008; --sh: 0 0 0 1px var(--hair); }
+  :root:not([data-theme="light"]) .th-c { --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52; --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0; --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3; --accent: #e7c46a; --accent-soft: #2c2412; --on-accent: #101a2c; --gold: #e7c46a; --gold-soft: #2c2412; }
+  :root:not([data-theme="light"]) .th-b .t-band img.t-ou, :root:not([data-theme="light"]) .th-b .t-tile img.t-ou { --ou-rim: rgba(214, 224, 240, .38); }
+}
+:root[data-theme="dark"] .th-a { --bg: #0e0d0c; --canvas: #151311; --surface: #1f1c19; --sunken: #29251f; --hair: #312b25; --line: #3f3830; --ink: #f1ece4; --ink2: #cfc7bb; --muted: #a39a8d; --brand: #1b1917; --brand2: #2c2824; --on-brand: #ffffff; --on-brand2: #cfc6b8; --accent: #e7c46a; --accent-soft: #2e2717; --on-accent: #1b1917; --gold: #e7c46a; --gold-soft: #2e2717; --sh: 0 0 0 1px var(--hair); }
+:root[data-theme="dark"] .th-b { --bg: #0d100a; --canvas: #12150e; --surface: #1b2016; --sunken: #242b1d; --hair: #2a3222; --line: #39432d; --ink: #eef3e4; --ink2: #c6cfb7; --muted: #98a388; --brand: #2a3318; --brand2: #36421f; --on-brand: #f2f8dd; --on-brand2: #c7d39f; --accent: #c6e86a; --accent-soft: #26301a; --on-accent: #1a2008; --gold: #e7c46a; --gold-soft: #2e2717; --yellow: #c6e86a; --on-yellow: #1a2008; --sh: 0 0 0 1px var(--hair); }
+:root[data-theme="dark"] .th-c { --bg: #080c13; --canvas: #0f1520; --surface: #171f2d; --sunken: #1f2939; --hair: #243044; --line: #2f3c52; --ink: #e8edf5; --ink2: #b9c4d4; --muted: #8e9bb0; --brand: #101a2c; --brand2: #1b2c4c; --on-brand: #ffffff; --on-brand2: #b8c7e3; --accent: #e7c46a; --accent-soft: #2c2412; --on-accent: #101a2c; --gold: #e7c46a; --gold-soft: #2c2412; }
+:root[data-theme="dark"] .th-b .t-band img.t-ou, :root[data-theme="dark"] .th-b .t-tile img.t-ou { --ou-rim: rgba(214, 224, 240, .38); }

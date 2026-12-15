@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>共通テスト講座のお支払い｜THINKING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<!--
+  共通テスト講座：保護者の方のお支払いページ（ログインなし）
+  生徒が講座の画面の「保護者の方に送る」で作ったリンク（?n=申込番号&k=鍵）で開く。鍵が合わない時は何も出さない。
+  金額は開いた時点のもの（サーバーの priceNow）。カードは Stripe（client_reference_id＝申込番号で自動で講座が開く）、振込は申込番号で照合。
+  サーバーは netlify/functions/kyotsu.mjs の op 'pay' / 'pay_report'。見た目は /app/ui/thinking-ui.css の部品だけ。
+-->
+<style>
+  .pp-steps { margin: 8px 0 12px; padding-left: 1.4em; font-size: 14px; color: var(--ink2); }
+  .pp-steps li + li { margin-top: 4px; }
+  .pp-val { font-family: var(--f-num); font-weight: 800; font-size: 16px; overflow-wrap: anywhere; }
+  .pp-foot { margin: 28px 2px 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .pp-foot a { color: var(--accent); }
+  #panels > [hidden] { display: none; }
+</style>
+</head>
+<body class="t-body">
+<div class="t-wrap">
+  <header class="t-band">
+    <div class="t-brandline"><span>THINKING オンライン塾</span></div>
+    <h1>共通テスト講座のお支払い</h1>
+    <p class="t-sub" id="sub">読み込んでいます…</p>
+  </header>
+  <main id="app" class="t-stack" style="margin-top:16px"></main>
+  <p class="pp-foot">ご不明な点は、お子さまから THINKING の LINE にお知らせください。<br><a href="/app/kyotsu/tokushoho.html">特定商取引法にもとづく表記</a></p>
+</div>
+<div class="t-scrim" id="scrim"></div>
+<section class="t-sheet" id="sheet" aria-label="振り込みのお知らせ" role="dialog" aria-modal="true"></section>
+<div class="t-toast" id="toast" role="status"></div>
+<script>
+(function () {
+  'use strict';
+  var API = '/.netlify/functions/kyotsu';
+  var q = new URLSearchParams(location.search), N = q.get('n') || '', K = q.get('k') || '';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var yen = function (n) { return Number(n || 0).toLocaleString('ja-JP'); };
+  var today = function () { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); };
+  var D = null, method = 'bank';
+
+  function toast(t) { var e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove('on'); }, 1800); }
+  function copy(text) {
+    function fb() { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('コピーしました'); } catch (e) { toast('長押しでコピーしてください'); } t.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('コピーしました'); }, fb); else fb();
+  }
+  function call(body) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ n: N, k: K }, body)) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'server'); return j; }); });
+  }
+  function sorry(title, text) {
+    $('#sub').textContent = '';
+    $('#app').innerHTML = '<div class="t-card t-empty"><b>' + esc(title) + '</b>' + esc(text) + '</div>';
+  }
+
+  function render() {
+    var d = D, b = d.bank, payer = String(d.payer || '').replace(/\s+/g, '');
+    var name = d.appNo + ' ' + payer;
+    $('#sub').innerHTML = '<span class="t-nw">' + esc(d.name) + ' さん</span>（<span class="t-nw">申込番号 ' + esc(d.appNo) + '</span>）';
+    if (d.status === 'paid') {
+      $('#app').innerHTML = '<div class="t-note good"><div><b>お支払いを確認しました。</b>ありがとうございます。講座はもう開いています。</div></div>';
+      return;
+    }
+    var html = '';
+    if (d.status === 'reported') html += '<div class="t-note"><div><b>お支払いのご連絡をいただいています。</b>着金を確かめ次第、講座が開きます（ふつうは' + esc(d.confirmHours || 24) + '時間以内）。まだお支払いでない時は、下からお支払いください。</div></div>';
+    html += '<div class="t-card"><div class="t-eyebrow">お申し込みの内容</div><h3 style="margin-top:4px">' + esc(d.title) + '</h3>' +
+      '<div class="t-stats" style="margin-top:12px">' +
+        '<div class="t-stat accent"><div class="t-k">お支払い金額（税込）</div><div class="t-v"><span><b class="t-n" id="price">' + yen(d.price) + '</b><i class="t-u">円</i></span></div></div>' +
+        '<div class="t-stat"><div class="t-k">申込番号</div><div class="t-v"><span><b class="t-n">' + esc(d.appNo) + '</b></span></div></div>' +
+      '</div><p style="margin-top:10px;font-size:13px">金額は、このページを開いた時点のものです。</p></div>';
+    html += '<div class="t-tabs" role="tablist" id="tabs"><button type="button" role="tab" data-m="bank" aria-selected="' + (method === 'bank') + '">銀行振込</button><button type="button" role="tab" data-m="card" aria-selected="' + (method === 'card') + '">クレジットカード</button></div>';
+    var bank = b ? '<div class="t-list">' +
+        [['金融機関', b.bank + (b.bankCode ? '（' + b.bankCode + '）' : ''), b.bank], ['支店', b.branch + (b.branchCode ? '（' + b.branchCode + '）' : ''), b.branchCode || b.branch], ['口座', (b.type || '普通') + '　' + b.number, b.number], ['口座名義', b.holder, b.holder], ['振込名義', name, name]].map(function (x) {
+          return '<div class="t-row"><div class="t-main"><div class="t-meta">' + x[0] + '</div><div class="pp-val">' + esc(x[1]) + '</div></div><div class="t-end"><button class="t-btn ghost sm" type="button" data-copy="' + esc(x[2]) + '">コピー</button></div></div>';
+        }).join('') + '</div>' +
+        '<div class="t-note warn" style="margin-top:12px"><div><b>振込名義の頭に申込番号「' + esc(d.appNo) + '」</b>を入れてください。どなたのお振込みかがすぐわかり、早く講座が開きます。' + (b.note ? '<br>' + esc(b.note) : '') + '</div></div>' +
+        '<button class="t-btn good" id="repGo" type="button" style="margin-top:12px">振り込みました（お知らせ）</button>' +
+        '<p style="margin:6px 2px 0;font-size:12px;color:var(--muted)">振り込んだあとに押してください。払う前には押さないでください。</p>'
+      : '<div class="t-note"><div><b>振込先は準備中です。</b>クレジットカードをお使いください。</div></div>';
+    var card = d.cardUrl ? '<div class="t-card"><ol class="pp-steps"><li>下のボタンから、カードでお支払いください（Stripe の安全な画面が開きます）。</li><li>払い終わると、自動で講座が開きます（ふつうは数分以内）。お知らせは要りません。</li><li>申込番号は自動で伝わります。入れる所があれば「' + esc(d.appNo) + '」です。</li></ol>' +
+        '<a class="t-btn brand" id="cardGo" href="' + esc(d.cardUrl + (d.cardUrl.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(d.appNo)) + '" rel="noopener">カードで支払う（' + yen(d.price) + '円）</a></div>'
+      : '<div class="t-note"><div><b>カードでのお支払いは準備中です。</b>銀行振込をお使いください。</div></div>';
+    html += '<div id="panels"><div id="pm-bank"' + (method === 'bank' ? '' : ' hidden') + '>' + bank + '</div><div id="pm-card"' + (method === 'card' ? '' : ' hidden') + '>' + card + '</div></div>';
+    $('#app').innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (t) { t.onclick = function () { method = t.dataset.m; render(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (x) { x.onclick = function () { copy(x.dataset.copy); }; });
+    var rg = $('#repGo'); if (rg) rg.onclick = function () { reportSheet(name); };
+  }
+
+  function closeSheet() { $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); }
+  function reportSheet(name) {
+    var s = $('#sheet');
+    s.innerHTML = '<div class="t-grab"></div><h3>振り込みのお知らせ</h3>' +
+      '<div class="t-field"><label for="r-day">振り込んだ日</label><input class="t-input" id="r-day" type="date" max="' + today() + '" value="' + today() + '"></div>' +
+      '<div class="t-field"><label for="r-payer">振込名義</label><input class="t-input" id="r-payer" value="' + esc(name) + '"><small>実際に使った名義に直してください。</small></div>' +
+      '<div class="t-btns" style="margin-top:16px"><button class="t-btn ghost" type="button" id="r-no">やめる</button><button class="t-btn good" type="button" id="r-send">送る</button></div>';
+    s.classList.add('on'); $('#scrim').classList.add('on');
+    $('#r-no').onclick = closeSheet; $('#scrim').onclick = closeSheet;
+    $('#r-send').onclick = function () {
+      var bt = $('#r-send'); bt.disabled = true;
+      call({ op: 'pay_report', method: 'bank', day: $('#r-day').value, payer: $('#r-payer').value })
+        .then(function (d) { D = d; closeSheet(); render(); toast('お知らせしました'); window.scrollTo(0, 0); })
+        .catch(function () { bt.disabled = false; toast('送れませんでした。もう一度お試しください'); });
+    };
+  }
+
+  if (!/^\d{5}$/.test(N) || !K) return sorry('このリンクは使えません', 'お子さまに、もう一度リンクを送ってもらってください。');
+  call({ op: 'pay' }).then(function (d) { D = d; render(); }).catch(function (e) {
+    if (e.message === 'bad_link') sorry('このリンクは使えません', 'お子さまに、もう一度リンクを送ってもらってください。');
+    else sorry('読み込めませんでした', '少し待ってから、もう一度開いてください。');
+  });
+})();
+</script>
+</body>
+</html>

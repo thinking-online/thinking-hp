@@ -1045,6 +1045,8 @@ function payCard(c, me, payer, due, dueLeft) {
     offerBox(c) +
     '<div class="due">' + ICON.clock + '<span><span class="nw">お支払いの期限 ' + md(due) + '</span>' + (dueLeft >= 0 ? ' <span class="nw">（' + (dueLeft ? 'あと' + dueLeft + '日' : '今日まで') + '）</span>' : '') + '</span></div>' +
     '<p class="xs muted" style="margin:6px 2px 0">期限までのお支払いがむずかしい時は、このページを案内したLINEに「申込番号」と一緒にご相談ください。</p>' +
+    '<div class="lnote" style="margin-top:12px"><p>お支払いを<b>保護者の方</b>にお願いする時は、専用のページを送れます。開いた時点の金額で、カードでも振込でも払えます。</p></div>' +
+    '<button class="btn ghost block" id="parentGo" type="button" style="margin-top:8px">保護者の方に送る</button>' +
     '<div class="seg" id="payTab"><button type="button" data-m="bank" aria-pressed="' + (method === 'bank') + '">銀行振込</button><button type="button" data-m="card" aria-pressed="' + (method === 'card') + '">クレジットカード</button></div>' +
     '<div id="pm-bank"' + (method === 'bank' ? '' : ' hidden') + '>' + bankHtml + '</div>' +
     '<div id="pm-card"' + (method === 'card' ? '' : ' hidden') + '>' + cardHtml + '</div>' +
@@ -1062,9 +1064,27 @@ function bindPay(c, me, payer) {
     $('#repGo').textContent = b.dataset.m === 'card' ? 'カードで払いました' : '振り込みました'; $('#repGo').dataset.m = b.dataset.m;
   }; });
   var cg = $('#cardGo'); if (cg) cg.onclick = function () { openUrl(c.cardUrl + (c.cardUrl.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(me.appNo)); };
+  var pg = $('#parentGo'); if (pg) pg.onclick = function () { parentSheet(me); };
   var rg = $('#repGo'); if (rg) rg.onclick = function () { reportSheet(rg.dataset.m || (me.payMethod === 'card' ? 'card' : 'bank'), payer); };
   var rc = $('#recheck'); if (rc) rc.onclick = function () { rc.disabled = true; recheck(true).then(function () { rc.disabled = false; }); };
   var ur = $('#unrep'); if (ur) ur.onclick = function () { confirmPop('報告をとり消しますか？', 'まだ払っていなかった時だけ。払ったあとに、もう一度報告できます。', 'とり消す', function () { return api('unreport').then(function (r) { apply(r); payPage(); toast('とり消しました'); }); }); };
+}
+/* 保護者の方に送る：リンク（申込番号＋鍵）を作って、LINE で送るかコピー。値段はリンクを開いた時点のもの */
+function parentSheet(me) {
+  var pg = $('#parentGo'); if (pg) pg.disabled = true;
+  api('pay_link').then(function (r) {
+    if (pg) pg.disabled = false;
+    var url = location.origin + '/app/kyotsu/pay.html?n=' + encodeURIComponent(r.n || me.appNo) + '&k=' + encodeURIComponent(r.k || 'demo');
+    if (!/^https:/.test(url)) url = 'https://thinking-online.com/app/kyotsu/pay.html?n=' + encodeURIComponent(r.n || me.appNo) + '&k=' + encodeURIComponent(r.k || 'demo');
+    var text = '共通テスト講座（英語）のお支払いをお願いします。\n申込番号 ' + me.appNo + '（' + me.name + '）\n下のページから、カードか銀行振込でお支払いいただけます。\n' + url;
+    var s = sheet('保護者の方に送る',
+      '<div class="wrap" style="padding-top:12px"><p class="sm" style="margin:0 0 10px">下の文を、保護者の方に LINE などで送ってください。ページを開くと、その時点の金額とお支払いの方法が出ます。払っていただくと、この講座が開きます。</p>' +
+      '<div id="psText" style="padding:12px;border:1px solid var(--hair);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px">' + esc(text) + '</div>' +
+      '<div style="display:grid;gap:8px;margin-top:12px"><button class="btn big block navy" id="psLine" type="button">LINE で送る</button><button class="btn ghost block" id="psCopy" type="button">文をコピーする</button></div>' +
+      '<p class="xs muted" style="margin:10px 2px 0">このページは、申込番号 ' + esc(me.appNo) + ' のお支払い専用です。ほかの方には送らないでください。</p></div>');
+    $('#psLine', s).onclick = function () { openUrl('https://line.me/R/share?text=' + encodeURIComponent(text)); };
+    $('#psCopy', s).onclick = function () { copy(text); };
+  }).catch(function () { if (pg) pg.disabled = false; toast('作れませんでした。もう一度お試しください'); });
 }
 function recheck(manual) {
   return api('me').then(function (r) {

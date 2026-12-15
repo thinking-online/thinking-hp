@@ -71,6 +71,12 @@ const LIST = [
       if (body.op === 'report') { me = Object.assign({}, me, { status: 'reported', reportedAt: '2026-12-13T23:40:00Z', report: { method: body.method, day: body.day, payer: body.payer } }); return r.fulfill({ json: st() }); }
       if (body.op === 'unreport') { me = Object.assign({}, me, { status: 'applied' }); return r.fulfill({ json: st() }); }
       if (body.op === 'me') return r.fulfill({ json: st() });
+      if (body.op === 'pay_link') return r.fulfill({ json: { n: me.appNo, k: 'AbCdEfGhIjKlMnOpQrStUv' } });
+      if (body.op === 'pay' || body.op === 'pay_report') {
+        if (body.k !== 'AbCdEfGhIjKlMnOpQrStUv') return r.fulfill({ status: 400, json: { error: 'bad_link' } });
+        if (body.op === 'pay_report') log.pay = Object.assign({}, log.pay || opts.pay, { status: 'reported', report: { method: body.method, day: body.day, payer: body.payer } });
+        return r.fulfill({ json: log.pay || opts.pay });
+      }
       if (body.op === 'data') return r.fulfill({ json: FREE });
       if (body.op === 'perk_pass') { if (body.pass !== 'かしか') return r.fulfill({ status: 400, json: { error: 'wrong_pass' } }); C = Object.assign({}, C, { perkLock: false }); return r.fulfill({ json: st() }); }
       if (body.op === 'pdf') return r.fulfill({ json: { url: '/lesson/pdf/kyotsu-q5-slides.pdf' } });
@@ -191,6 +197,12 @@ const LIST = [
     const tx = await q.evaluate(() => document.body.innerText);
     for (const w of ['48213', '19,800', '12月17日', 'コピー', '振り込みました', '2028年 共通テスト']) if (!tx.includes(w)) bad.push('入金案内：「' + w + '」が出ていない');
     await looks(q, '入金案内'); await shot(q, '2_入金案内');
+    // 保護者の方に送る：リンク（申込番号＋鍵）を作って、文を見せる。LINE で送る・コピー
+    if (!tx.includes('保護者の方に送る')) bad.push('入金案内：「保護者の方に送る」が出ていない');
+    await q.click('#parentGo'); await q.waitForSelector('.sheet.on #psText'); await q.waitForTimeout(350);
+    { const pt = await q.textContent('#psText'); if (!pt.includes('/app/kyotsu/pay.html?n=48213&k=AbCdEfGhIjKlMnOpQrStUv') || !pt.includes('申込番号 48213')) bad.push('保護者の方に送る：文にリンクがない ' + pt); }
+    await looksIn(q, '保護者の方に送る', '.sheet.on', '.sheet.on .body'); await shot(q, '2b_保護者に送る', false);
+    await q.click('.sheet.on [data-close]'); await q.waitForTimeout(400);
     // 振り込みました：1段目は印をつけるまで進めない → 2段目で送る
     await q.click('#repGo'); await q.waitForSelector('.pop.on'); await q.waitForTimeout(300);
     await looksIn(q, '報告1/2', '.pop', '.pop'); await q.check('#r-ok'); await shot(q, '3_報告1', false); await q.uncheck('#r-ok');
@@ -586,6 +598,40 @@ const LIST = [
     }
     if (log.ops.length || log.portal) bad.push('見本ログインなし ' + mode + '：サーバーに送っている ' + JSON.stringify(log.ops.map(o => o.op)));
     await q.close();
+  }
+  // 保護者の方のお支払いページ（ログインなし・鍵つきリンク）：入金前・報告ずみ・入金済み・鍵ちがい、昼と夜
+  {
+    const P = { title: '【超直前】共通テスト英語 可視化講座', appNo: '48213', name: '見本 花子', grade: '高3', payer: 'ミホン イチロウ', status: 'applied', report: null, price: 24800, late: true, cardUrl: 'https://buy.stripe.com/test_x', bank: BANK, confirmHours: 24 };
+    const U = 'https://thinking-online.com/app/kyotsu/pay.html?n=48213&k=AbCdEfGhIjKlMnOpQrStUv';
+    for (const scheme of ['light', 'dark']) {
+      const [q, log] = await open('保護者ページ ' + scheme, U, { wait: '#price', pay: P });
+      await q.emulateMedia({ colorScheme: scheme }); await q.waitForTimeout(100);
+      const tx = await q.evaluate(() => document.body.innerText);
+      for (const w of ['見本 花子 さん', '申込番号', '48213', '24,800', 'お支払い金額', '振込名義', '48213 ミホンイチロウ', '振り込みました']) if (!tx.includes(w)) bad.push('保護者ページ：「' + w + '」が出ていない');
+      await looks(q, '保護者ページ 振込 ' + scheme, '.t-wrap'); await shot(q, 'P_保護者_振込_' + scheme);
+      await q.click('#tabs [data-m="card"]'); await q.waitForSelector('#cardGo');
+      if ((await q.getAttribute('#cardGo', 'href')) !== 'https://buy.stripe.com/test_x?client_reference_id=48213') bad.push('保護者ページ：カードのリンクに申込番号が入っていない');
+      await looks(q, '保護者ページ カード ' + scheme, '.t-wrap'); await shot(q, 'P_保護者_カード_' + scheme);
+      if (scheme === 'light') {
+        await q.click('#tabs [data-m="bank"]'); await q.click('#repGo'); await q.waitForSelector('#sheet.on #r-send'); await q.waitForTimeout(400);
+        await looksIn(q, '保護者ページ お知らせ', '#sheet', '#sheet'); await shot(q, 'P_保護者_お知らせ', false);
+        if (log.ops.some(o => o.op === 'pay_report')) bad.push('保護者ページ：「送る」の前に送っている');
+        await q.click('#r-send'); await q.waitForSelector('.t-note b'); await q.waitForTimeout(300);
+        const rp = log.ops.filter(o => o.op === 'pay_report');
+        if (rp.length !== 1 || rp[0].payer !== '48213 ミホンイチロウ' || rp[0].n !== '48213') bad.push('保護者ページ：お知らせの中身がちがう ' + JSON.stringify(rp));
+        if (!(await q.evaluate(() => document.body.innerText)).includes('ご連絡をいただいています')) bad.push('保護者ページ：お知らせのあとに「ご連絡をいただいています」が出ない');
+        await looks(q, '保護者ページ 報告ずみ', '.t-wrap'); await shot(q, 'P_保護者_報告ずみ');
+      }
+      if (log.logout || log.portal) bad.push('保護者ページ：ログインにさわっている');
+      await q.close();
+    }
+    { const [q] = await open('保護者ページ 入金済み', U, { wait: '.t-note.good', pay: Object.assign({}, P, { status: 'paid' }) });
+      if (await q.$('#cardGo, #repGo')) bad.push('保護者ページ：入金済みなのに支払いボタンが出ている');
+      await looks(q, '保護者ページ 入金済み', '.t-wrap'); await shot(q, 'P_保護者_入金済み'); await q.close(); }
+    { const [q] = await open('保護者ページ 鍵ちがい', U.replace('AbCd', 'XXXX'), { wait: '.t-empty', pay: P });
+      const tx = await q.evaluate(() => document.body.innerText);
+      if (!tx.includes('このリンクは使えません') || tx.includes('見本 花子')) bad.push('保護者ページ：鍵がちがうのに中身が出る／案内が出ない');
+      await q.close(); }
   }
   await b.close();
   if (errs.length) bad.push('エラー：' + errs.join(' / '));

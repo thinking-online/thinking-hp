@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html'];
+const SCREENS = ['app/ui/index.html', 'app/kyotsu/pay.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');

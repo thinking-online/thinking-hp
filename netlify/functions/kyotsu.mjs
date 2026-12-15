@@ -17,6 +17,10 @@
  *   { op: 'save', vocab?, lessons?, tools? } … 進み具合（tools は { iikae: {...} } のように名前ごと。来た名前だけ上書き）
  *   { op: 'me' }                          … 今の状態を読み直す（入金確認を待っている画面が使う）
  *   { op: 'pdf', f }                      … 教材PDFの期限つきリンク（全部見られる人だけ）
+ *   { op: 'pay_link' }                    … 保護者の方に送るリンクの鍵 { n: 申込番号, k }（申込済みで未入金の人だけ）
+ * 保護者ページ（/app/kyotsu/pay.html。ログインなし。申込番号と鍵 k が合う時だけ）
+ *   { op: 'pay', n, k }                   … 名前・今の値段・カードのリンク・振込先・入金済みか（ほかの個人情報は返さない）
+ *   { op: 'pay_report', n, k, method, day, payer } … 保護者の方の「払いました」（中身は report と同じ）
  * スタッフだけ
  *   { op: 'list' }                         … 申込者の一覧
  *   { op: 'paid', id, on }                 … 入金確認（on=false で取り消し）
@@ -91,6 +95,7 @@ export default async (req) => {
   try {
     if (b.op === 'login') return await login(b);
     if (b.op === 'login_portal') return await loginPortal(req.headers.get('authorization'));
+    if (b.op === 'pay' || b.op === 'pay_report') return json(await parentPay(b));
     const who = verifyKyotsuSession(req.headers.get('authorization'));
     const m = await member(who.id);
     if (!m || m.stopped) return json({ error: 'not_allowed' }, 403);
@@ -104,6 +109,7 @@ export default async (req) => {
       case 'asset': if (!full(m)) return json({ error: 'not_allowed' }, 403); return await asset(b.name);
       case 'save': return json(await save(m, b));
       case 'pdf': if (!full(m) && !(PERKS.some(x => x.f === b.f) && perkOk(m, await cfg()))) return json({ error: 'not_allowed' }, 403); return json(await pdf(b));
+      case 'pay_link': return json(payLink(m));
       case 'perk_pass': return json(await perkPass(m, b));
     }
     if (!who.staff || m.via !== 'staff') return json({ error: 'not_allowed' }, 403);
@@ -242,6 +248,35 @@ async function apply(m, b) {
   if (m.status === 'none' || m.status === 'canceled') row.status = 'applied';
   const r = await db('kyotsu_members?id=eq.' + m.id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) });
   return state(r[0]);
+}
+
+/* ---------- 保護者の方に送るリンク ----------
+   リンクは「申込番号＋鍵」だけ。鍵は申込番号にサーバーの秘密で印を押したもの（推測できない・保存しない）。
+   値段はリンクを開いた時点のもの（priceNow）。払うのは Stripe（client_reference_id＝申込番号）か振込で、照合は申込番号 */
+function payKey(no) {
+  const secret = env('KYOTSU_PAY_SECRET') || (JSON.parse(env('SUPABASE_JWT_PRIVATE_KEY') || '{}').d || '');
+  if (!secret) throw new Error('no secret');
+  return crypto.createHmac('sha256', 'kyotsu-pay|' + secret).update(String(no)).digest('base64url').slice(0, 22);
+}
+function payLink(m) {
+  if (!m.app_no || !['applied', 'reported'].includes(m.status)) throw new AuthError('not_applied');
+  return { n: m.app_no, k: payKey(m.app_no) };
+}
+async function parentPay(b) {
+  const n = String(b.n || ''), k = String(b.k || '');
+  if (!/^\d{5}$/.test(n) || !/^[\w-]{22}$/.test(k)) throw new AuthError('bad_link');
+  const want = Buffer.from(payKey(n)), got = Buffer.from(k);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) throw new AuthError('bad_link');
+  const r = await db('kyotsu_members?select=*&app_no=eq.' + n);
+  let m = r && r[0];
+  if (!m || m.stopped || m.status === 'canceled') throw new AuthError('bad_link');
+  if (b.op === 'pay_report' && m.status !== 'paid') { await report(m, b); m = await member(m.id); }
+  const c = await cfg(), p = priceNow(c);
+  return {
+    title: c.title, appNo: m.app_no, name: m.name, grade: m.grade, payer: m.payer || m.kana || '',
+    status: m.status, report: m.status === 'reported' ? m.report : null,
+    price: p.price, late: p.late, cardUrl: p.cardUrl, bank: c.bank, confirmHours: c.confirmHours,
+  };
 }
 
 /* 「振り込みました」— 2段階（画面で確かめてから送る）。Slack は最初の1回だけ。取り消して出し直しても、もう知らせない */

@@ -197,7 +197,8 @@ function hardColors(file) {
       await g.goto('https://thinking-online.com/app/ippan/' + (outside ? '?ev=test' : ''));
       await g.waitForTimeout(200);
       if (outside) { await glook('login', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(250); }
-      // はじめての説明4枚 → 学年だけ → ホーム
+      // LINE で入った後も、はじめての人はまず家勉部の入口 → 押すと説明4枚 → 学年だけ → ホーム
+      await glook('top-in', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(120);
       for (let i = 1; i <= 4; i++) { await glook('ob' + i, '#s-ob'); await g.click('#obNext'); await g.waitForTimeout(120); }
       await glook('q-grade', '#s-q');
       await g.click('#qOpts .ip-opt:nth-child(4)'); await g.click('#qNext'); await g.waitForTimeout(150);

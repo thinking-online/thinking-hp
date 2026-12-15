@@ -75,16 +75,14 @@
 </head>
 <body class="t-body" data-world="ippan">
 
-<!-- ───────── G90 読みこみ中 ───────── -->
-<div class="t-wrap ip-scr on" id="s-load" aria-busy="true">
-  <header class="t-band">
-    <div class="t-brandline"><span class="t-mark"><img src="/app/img/a5ef55144d.webp" alt="">家勉部</span></div>
-    <h1>ひらいています</h1>
-    <p class="t-sub" id="loadSub">少しお待ちください</p>
-  </header>
-  <div class="ip-skel tall"></div>
-  <div class="ip-skel"></div>
-  <div class="ip-skel"></div>
+<!-- ───────── G90 読みこみ中：入口と同じ絵とロゴを先に出す（LINE で開いた瞬間から家勉部に見えるように） ───────── -->
+<div class="ip-scr ip-top on" id="s-load" aria-busy="true">
+  <img class="ip-top-bg" src="/app/img/eb2480a91a.webp" alt="">
+  <div class="ip-top-head">
+    <img class="ip-logo" src="/app/img/854d3e1439.webp" alt="家勉部">
+    <p class="ip-top-sub">家で、全国の仲間と勉強する部活</p>
+  </div>
+  <div class="ip-top-foot"><p class="ip-top-legal" id="loadSub">ひらいています</p></div>
 </div>
 
 <!-- ───────── G01 入口（ログイン前・LINEの外で開いた時だけ） ───────── -->
@@ -178,7 +176,6 @@
     <button class="t-row" type="button" data-fix="2"><div class="t-main"><div class="t-title">呼び名</div><div class="t-meta" id="hmV2"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
     <button class="t-row" type="button" id="logoutBtn"><div class="t-main"><div class="t-title">ログアウト</div><div class="t-meta">この端末から出ます。記録は消えません</div></div></button>
   </div>
-  <p class="ip-tail">記録を消したい方は、公式LINEでお知らせください</p>
 </div>
 
 <!-- ───────── G91 うまく開けない ───────── -->
@@ -310,7 +307,7 @@
         .catch(function (e) { if (e.message === 'relogin') return start(); fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); });
     }
     // LINE の中・LINE のログインから戻ってきた時は、そのまま入る。ほかは入口を出す
-    $('loadSub').textContent = '少しお待ちください';
+    $('loadSub').textContent = 'ひらいています';
     return liffReady().then(function () {
       if (liff.isLoggedIn()) return byLine();
       showLogin();
@@ -323,6 +320,7 @@
     go('login');
   }
   $('loginBtn').onclick = function () {
+    if (st.session && st.me) { startOb(); return; }   // LINE で入り済み（はじめての人）：説明へ
     if (PV) return;
     var b = this; b.disabled = true; b.textContent = 'ひらいています…';
     ls(K.relog, null);
@@ -337,7 +335,7 @@
   /* ログインの後：はじめてなら質問、済んでいればホーム */
   function route() {
     if (!st.me) return showLogin();
-    if (!st.me.onboarded) { startOb(); return; }
+    if (!st.me.onboarded) { showLogin(); return; }   // はじめての人は、まず家勉部の入口から
     drawHome();
   }
 

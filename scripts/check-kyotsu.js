@@ -248,7 +248,7 @@ const LIST = [
     await q.waitForTimeout(400);
     if (await q.$('.ktour')) bad.push('使い方：「はじめる」で閉じない');
     if (await q.$('.sheet')) bad.push('使い方：終わっても第1問のページが残っている');
-    if (log.ops.filter(o => o.op === 'save').length !== saves0) bad.push('使い方：見せただけなのに記録をサーバーに送った');
+    if (log.ops.filter(o => o.op === 'save').length !== saves0) bad.push('使い方：見せただけなのに記録をサーバーに送った ' + JSON.stringify(log.ops.filter(o => o.op === 'save').slice(saves0)).slice(0,300));
     if (!(await q.evaluate(() => localStorage.getItem('ky_guide')))) bad.push('使い方：見たことが残らない（毎回出てしまう）');
     await q.click('#howGo'); await q.waitForSelector('.ktour'); await q.waitForTimeout(300);
     await q.click('.ktour .knx'); await q.waitForTimeout(200); await q.click('.ktour .kpv'); await q.waitForTimeout(200);

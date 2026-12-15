@@ -10,6 +10,7 @@ description: THINKING の画面（塾生ポータル・共通テスト講座・�
 2. `app/ui/index.html`（見本帳。使える部品と、その書き方の見本）
 3. `app/ui/thinking-ui.css`（色の名前と部品）
 4. ログイン・人のつなぎ方に関わるなら `docs/SYSTEM_MAP.md`
+5. UI Pocket（MCP）で、同じ種類の画面を3〜5個探して見比べる。取るのは置き方・流れ・情報の量だけ。見た目は `t-` の部品で作り、よそのロゴ・絵・文言は写さない。UI Pocket の道具がそのチャットに無い時は、その旨を塾長に一言伝えてから進める。
 
 ## 2. 作り方
 - 新しい画面は `<link rel="stylesheet" href="/app/ui/thinking-ui.css">` と `<body class="t-body">`、中身は `t-wrap` に入れて `t-` の部品で組む。

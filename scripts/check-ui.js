@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -112,6 +112,36 @@ function hardColors(file) {
     if (process.env.SHOTS) await q.screenshot({ path: path.join(process.env.SHOTS, 'ippan-applied-' + width + '-' + theme + '.png') });
     for (const e of qerrs) bad.push(qt + 'エラー ' + e);
     await q.close();
+
+    // 続ける仕組みのイメージ（はじめの質問 → 確かめ → ホーム → 1日分の2問 → できた → ホーム）
+    const z = await b.newPage({ viewport: { width, height: 7000 } });
+    const zerrs = []; z.on('pageerror', e => zerrs.push(e.message));
+    await z.route('https://thinking-online.com/**', r => {
+      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+    });
+    await z.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await z.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+    await z.goto('https://thinking-online.com/app/ui/tsuzuke-mihon.html');
+    await z.waitForTimeout(150);
+    const zt = '続けるイメージ ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+    const zlook = async (name, sel) => {
+      const x = await z.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (x > 0) bad.push(zt + name + '：画面が横に ' + x + 'px はみ出している');
+      for (const m of await z.evaluate(LOOKS, sel)) bad.push(zt + name + '：' + m);
+      if (process.env.SHOTS) await z.screenshot({ path: path.join(process.env.SHOTS, 'tsuzuke-' + name + '-' + width + '-' + theme + '.png'), fullPage: true });
+    };
+    await z.click('#qOpts .mh-opt:nth-child(3)'); await zlook('q', '#s-q');
+    await z.evaluate(() => window.tzAnswerAll()); await z.waitForTimeout(60); await zlook('qdone', '#s-qdone');
+    await z.evaluate(() => window.tzGo('home')); await z.waitForTimeout(60); await zlook('home', '#s-home');
+    await z.evaluate(() => window.tzGo('lesson')); await z.waitForTimeout(60); await zlook('lesson', '#s-lesson');
+    await z.evaluate(() => window.tzAnswer(false)); await z.waitForTimeout(60); await zlook('lesson-ng', '#s-lesson');
+    await z.click('#qzGo'); await z.evaluate(() => window.tzAnswer(true)); await z.waitForTimeout(60); await zlook('lesson-ok', '#s-lesson');
+    await z.click('#qzGo'); await z.waitForTimeout(500); await zlook('done', '#s-done');
+    await z.click('#doneHome'); await z.waitForTimeout(60); await zlook('home-after', '#s-home');
+    for (const e of zerrs) bad.push(zt + 'エラー ' + e);
+    await z.close();
   }
   await b.close();
   if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }

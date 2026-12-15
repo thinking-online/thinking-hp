@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -163,6 +163,76 @@ function hardColors(file) {
     if (process.env.SHOTS) await d.screenshot({ path: path.join(process.env.SHOTS, 'sekkei-' + width + '-' + theme + '.png'), fullPage: true });
     for (const e of derrs) bad.push(dt + 'エラー ' + e);
     await d.close();
+
+    // 一般生ポータル（本物 /app/ippan/）：入口 → LINE で入る → はじめの質問3つ → 確かめ → ホーム → 1つ直す。受け口と LINE はにせ物
+    for (const outside of [false, true]) {
+      const g = await b.newPage({ viewport: { width, height: 1400 } });
+      const gerrs = [], greq = []; g.on('pageerror', e => gerrs.push(e.message));
+      await g.route('https://thinking-online.com/**', r => {
+        const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+        if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
+      });
+      await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+      // outside：LINE の外のブラウザでログイン前（入口を出す）。そうでなければ LINE の中（そのまま入る）
+      await g.route('https://static.line-scdn.net/**', r => r.fulfill({ contentType: 'text/javascript', body: 'window.liff={_in:' + !outside + ',init:()=>Promise.resolve(),isInClient(){return this._in},isLoggedIn(){return this._in||sessionStorage.getItem("lg")==="1"},login(){sessionStorage.setItem("lg","1");location.reload();},getIDToken:()=>"x",getDecodedIDToken:()=>({exp:Date.now()/1000+3600}),getFriendship:()=>Promise.resolve({friendFlag:false}),logout(){}}' }));
+      let me = { nickname: '', lineName: 'とても長いLINEの名前のひと', picture: '', grade: '', target: '', onboarded: false, juku: false };
+      await g.route('**/.netlify/functions/ippan', r => {
+        const body = JSON.parse(r.request().postData() || '{}'); greq.push(body);
+        if (body.op === 'login') return r.fulfill({ json: { status: 'ok', session: 'h.b.s', expiresAt: Date.now() + 3600e3, me } });
+        if (body.op === 'profile') { me = Object.assign({}, me, { grade: body.grade ?? me.grade, target: body.target ?? me.target, nickname: body.nickname ?? me.nickname }, body.done ? { onboarded: true } : {}); return r.fulfill({ json: { me } }); }
+        return r.fulfill({ json: { me } });
+      });
+      await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+      const gt = '一般生ポータル ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + (outside ? '・LINEの外' : '・LINEの中') + '：';
+      const glook = async (name, sel) => {
+        await g.waitForTimeout(80);
+        const on = await g.evaluate(s => document.querySelector(s).classList.contains('on'), sel);
+        if (!on) bad.push(gt + name + '：この画面が出ていない');
+        const x = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (x > 0) bad.push(gt + name + '：画面が横に ' + x + 'px はみ出している');
+        for (const m of await g.evaluate(LOOKS, sel)) bad.push(gt + name + '：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-real-' + name + (outside ? '-out' : '') + '-' + width + '-' + theme + '.png'), fullPage: true });
+      };
+      await g.goto('https://thinking-online.com/app/ippan/' + (outside ? '?ev=test' : ''));
+      await g.waitForTimeout(200);
+      if (outside) { await glook('login', '#s-login'); await g.click('#loginBtn'); await g.waitForTimeout(200); }
+      await glook('q1', '#s-q');
+      await g.click('#qOpts .ip-opt:nth-child(4)'); await g.click('#qNext');
+      await glook('q2', '#s-q');
+      await g.fill('#qInput', '早稲田大学 文化構想学部'); await g.click('#qNext');
+      await glook('q3', '#s-q');
+      await g.fill('#qInput', 'みほん'); await g.click('#qNext');
+      await glook('qdone', '#s-qdone');
+      await g.click('#qdGo'); await g.waitForTimeout(150);
+      await glook('home', '#s-home');
+      const hello = await g.textContent('#hmHello');
+      if (hello !== 'こんにちは、みほんさん') bad.push(gt + 'ホームのあいさつが「' + hello + '」');
+      const saved = greq.find(x => x.op === 'profile' && x.done);
+      if (!saved || saved.grade !== '高3' || saved.target !== '早稲田大学 文化構想学部' || saved.nickname !== 'みほん') bad.push(gt + 'はじめの質問の答えが受け口に届いていない ' + JSON.stringify(saved));
+      await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
+      await g.click('#qOpts .ip-opt:nth-child(5)'); await g.click('#qNext'); await g.waitForTimeout(150);
+      if ((await g.textContent('#hmGrade')) !== '既卒') bad.push(gt + '学年を直しても、ホームに出ていない');
+      for (const e of gerrs) bad.push(gt + 'エラー ' + e);
+      await g.close();
+    }
+    for (const pv of ['err', 'home&juku=1']) {
+      const g = await b.newPage({ viewport: { width, height: 1400 } });
+      const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
+      await g.route('https://thinking-online.com/**', r => {
+        const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+        if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      });
+      await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+      await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+      await g.goto('https://thinking-online.com/app/ippan/?pv=' + pv); await g.waitForTimeout(150);
+      const gt = '一般生ポータル（' + pv + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+      for (const m of await g.evaluate(LOOKS, '.ip-scr.on')) bad.push(gt + m);
+      if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-real-pv-' + pv.replace(/\W/g, '') + '-' + width + '-' + theme + '.png'), fullPage: true });
+      for (const e of gerrs) bad.push(gt + 'エラー ' + e);
+      await g.close();
+    }
 
   }
   await b.close();

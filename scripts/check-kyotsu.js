@@ -280,6 +280,12 @@ const LIST = [
     const ltx = await q.evaluate(() => document.querySelector('.sheet').innerText);
     for (const w of ['3人', '使える人', '今日課題クリア', '見本 花子', '講座のみ', '塾生', 'おわった大問', '覚えた語', '課題の連続', 'なまえ未登録', '最後に学習 今日']) if (!ltx.replace(/\s/g, '').includes(w.replace(/\s/g, ''))) bad.push('生徒の進み具合：「' + w + '」が出ていない');
     await looksIn(q, '生徒の進み具合', '.sheet', '.sheet .body'); await shot(q, '9b_生徒の進み具合', false);
+    for (const [g, n] of [['buy', 2], ['student', 1], ['all', 3], ['buy', 2]]) {
+      await q.click('.sheet [data-g="' + g + '"]'); await q.waitForTimeout(200);
+      const c = await q.evaluate(() => document.querySelectorAll('.lr').length);
+      if (c !== n) bad.push('生徒の進み具合：「' + g + '」でしぼると ' + c + '人（' + n + '人のはず）');
+      if (g === 'student') await looksIn(q, '生徒の進み具合（塾生だけ）', '.sheet', '.sheet .body');
+    }
     await q.fill('#lq', '花子'); await q.waitForTimeout(200);
     if (await q.evaluate(() => document.querySelectorAll('.lr').length) !== 1) bad.push('生徒の進み具合：名前でさがせない');
     const before = log.ops.length;
@@ -300,6 +306,7 @@ const LIST = [
     if (!mine.w || Object.keys(mine.w).length !== 300) bad.push('生徒の画面：先生の端末の単語の記録が書きかわった');
     await q.click('.sheet [data-close]').catch(() => {}); await q.waitForTimeout(400);
     await q.click('#pvbar button'); await q.waitForSelector('.lr', { timeout: 10000 }).catch(() => bad.push('生徒の画面：「一覧にもどる」で一覧にもどらない'));
+    if (await q.evaluate(() => (document.querySelector('.sheet [aria-pressed="true"][data-g]') || {}).dataset?.g) !== 'buy') bad.push('生徒の進み具合：もどった時に、しぼり方（講座のみ）が消えている');
     await q.close();
   }
   // 3. 入金が確かめられた時：お祝いが1回だけ出る

@@ -551,6 +551,7 @@ body.has-wsbar{padding-bottom:110px}
 .ap .rep{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--navy)}
 .ap .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 /* 生徒の進み具合（先生だけ） */
+.tabs.lf{padding-top:4px}.tabs.lf button{flex:1 1 auto;padding:0 10px;gap:4px}.tabs.lf .xs{font-size:11px;font-weight:700}
 .lsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
 .lsum .c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;padding:8px 4px;border-radius:12px;background:var(--navy);color:#fff;text-align:center}
 .lsum .c .v{display:flex;align-items:baseline;justify-content:center;gap:1px;line-height:1;white-space:nowrap}.lsum .c .v b{font-family:var(--fn);font-size:22px;font-weight:800}.lsum .c .v span{font-size:12px;font-weight:700}
@@ -1651,10 +1652,12 @@ function agoTxt(iso) { if (!iso) return 'まだ'; var d = dayNum(todayStr()) - d
 function learnersSheet() {
   if (!st.me || !st.me.staff) return;
   sheet('生徒ごとの進み具合', '<div class="wrap" id="lw"><div class="spin"></div></div>', { onClose: function () { if (location.hash === '#learners') history.replaceState(null, '', location.pathname + location.search); } });
-  var all = [], q = '';
+  var all = [], q = '', G = ls('ky_lf') || 'all';   // しぼり方（すべて・塾生・講座のみ）は、一覧にもどった時も同じに
+  var GS = [['all', 'すべて'], ['student', '塾生'], ['buy', '講座のみ']];
+  function inG(x, g) { return g === 'all' || (g === 'student' ? x.via === 'student' : x.via !== 'student' && x.via !== 'staff'); }
   api('learners').then(function (r) { all = r.list || []; draw(); }).catch(function () { $('#lw').innerHTML = '<p class="card">読み込めませんでした</p>'; });
   function cell(k, v, u, ok) { return '<span' + (ok ? ' class="ok"' : '') + '><small>' + k + '</small><i>' + (u == null ? v : '<b>' + v + '</b><em>' + u + '</em>') + '</i></span>'; }
-  function hit(x) { return !q || ((x.name || '') + ' ' + (x.lineName || '')).toLowerCase().indexOf(q) >= 0; }
+  function hit(x) { return inG(x, G) && (!q || ((x.name || '') + ' ' + (x.lineName || '')).toLowerCase().indexOf(q) >= 0); }
   function row(x) {
     var tag = x.via === 'student' ? ['塾生', ''] : x.via === 'staff' ? ['先生', ''] : ['講座のみ', ' buy'];
     var td = x.todayClear ? 'クリア' : x.todayPlan ? 'とちゅう' : 'まだ';
@@ -1665,10 +1668,13 @@ function learnersSheet() {
   }
   function rows() { var l = all.filter(hit); return l.length ? l.map(row).join('') : '<p class="card sm muted">見つかりません。</p>'; }
   function draw() {
-    var act = all.filter(function (x) { return agoTxt(x.at) === '今日'; }).length, clr = all.filter(function (x) { return x.todayClear; }).length;
-    $('#lw').innerHTML = '<section class="card" style="margin-top:4px"><p class="lead" style="margin:0">講座を使える人（塾生・入金を確かめた人）の進み具合です。名前を押すと、その人の画面を<b>見るだけ</b>で開けます。</p>' +
-      '<div class="lsum"><div class="c"><span class="v"><b>' + all.length + '</b><span>人</span></span><span class="k">使える人</span></div><div class="c"><span class="v"><b>' + act + '</b><span>人</span></span><span class="k">今日 学習</span></div><div class="c"><span class="v"><b>' + clr + '</b><span>人</span></span><span class="k">今日 課題クリア</span></div></div>' +
-      '<input class="in" id="lq" type="search" placeholder="名前でさがす" aria-label="名前でさがす" style="margin-top:12px"></section><div id="ll">' + rows() + '</div>';
+    var grp = all.filter(function (x) { return inG(x, G); });
+    var act = grp.filter(function (x) { return agoTxt(x.at) === '今日'; }).length, clr = grp.filter(function (x) { return x.todayClear; }).length;
+    $('#lw').innerHTML = '<div class="tabs lf" role="tablist" aria-label="だれを見るか">' + GS.map(function (g) { return '<button type="button" data-g="' + g[0] + '" aria-pressed="' + (G === g[0]) + '">' + g[1] + '<span class="xs">' + all.filter(function (x) { return inG(x, g[0]); }).length + '人</span></button>'; }).join('') + '</div>' +
+      '<section class="card" style="margin-top:8px"><p class="lead" style="margin:0">' + { all: '講座を使える人（塾生・講座だけの人・先生）', student: '塾生', buy: '講座だけを買った人（入金を確かめた人）' }[G] + 'の進み具合です。名前を押すと、その人の画面を<b>見るだけ</b>で開けます。</p>' +
+      '<div class="lsum"><div class="c"><span class="v"><b>' + grp.length + '</b><span>人</span></span><span class="k">' + { all: '使える人', student: '塾生', buy: '講座のみ' }[G] + '</span></div><div class="c"><span class="v"><b>' + act + '</b><span>人</span></span><span class="k">今日 学習</span></div><div class="c"><span class="v"><b>' + clr + '</b><span>人</span></span><span class="k">今日 課題クリア</span></div></div>' +
+      '<input class="in" id="lq" type="search" placeholder="名前でさがす" aria-label="名前でさがす" style="margin-top:12px" value="' + esc(q) + '"></section><div id="ll">' + rows() + '</div>';
+    $$('#lw [data-g]').forEach(function (b) { b.onclick = function () { G = b.dataset.g; ls('ky_lf', G); draw(); }; });
     var qi = $('#lq'); qi.oninput = function () { q = qi.value.trim().toLowerCase(); $('#ll').innerHTML = rows(); bind(); };
     bind();
   }

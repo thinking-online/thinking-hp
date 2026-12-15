@@ -313,7 +313,8 @@ function pad(n){return String(n).padStart(2,"0")}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 function today(){return ymd(new Date())}
 function addDays(ds,n){var p=ds.split("-");return ymd(new Date(+p[0],+p[1]-1,+p[2]+n))}
-function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+function load(){try{S=PK&&PK.viewOnly?null:JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}   /* 先生が生徒の画面を見ている時は、この端末の記録を使わない */
+
   /* 講座ポータルに残っている記録の方が新しければ、そちらを使う（別の端末で覚えた分） */
   var sv=PK&&PK.progress&&PK.progress.vocab;if(sv&&typeof sv==="object"&&(!S||(sv.u||0)>(S.u||0)))S=JSON.parse(JSON.stringify(sv));
   if(!S||typeof S!=="object")S={};S.w=S.w||{};S.days=S.days||[];S.log=S.log||{};S.best=S.best||0;
@@ -324,7 +325,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=n
   if(!S.m2){Object.keys(S.w).forEach(function(kk){var r=S.w[kk];if(!r||!r.b||r.b>=3)return;var td=r.t?ymd(new Date(r.t)):"";
     if(r.b===2||(r.b===1&&td&&r.d>td)){r.b=3;r.d=addDays(td||today(),IV[3])}});S.m2=1}}
 var upT=0;
-function save(){S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function save(){S.u=Date.now();try{if(!(PK&&PK.viewOnly))localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   /* 講座ポータルにも残す（少しまとめてから） */
   clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveVocab)PK.saveVocab(S).catch(function(){})},2500)}
 /* 閉じた時に、まだ送っていない記録をすぐ講座ポータルへ（ホームの「今日の課題」にすぐ出るように） */

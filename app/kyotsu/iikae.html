@@ -200,13 +200,14 @@ function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i
 function toast(t){var e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},1600)}
 
 /* ---------- 記録 ---------- */
-function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+function load(){try{S=PK&&PK.viewOnly?null:JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}   /* 先生が生徒の画面を見ている時は、この端末の記録を使わない */
+
   /* 講座ポータルに残っている記録の方が新しければ、そちらを使う（別の端末で解いた分） */
   var sv=PK&&PK.progress&&PK.progress.tools&&PK.progress.tools.iikae;
   if(sv&&typeof sv==="object"&&(!S||(sv.u||0)>(S.u||0)))S=JSON.parse(JSON.stringify(sv));
   if(!S||typeof S!=="object")S={};S.r=S.r||{};S.days=S.days||{};S.trap=S.trap||{};S.per=[5,7,10].indexOf(S.per)>=0?S.per:7}
 var upT=0;
-function save(){S.u=Date.now();S.total=D.items.length;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function save(){S.u=Date.now();S.total=D.items.length;try{if(!(PK&&PK.viewOnly))localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveTool)PK.saveTool("iikae",S).catch(function(){})},1500)}
 /* 閉じた時に、まだ送っていない記録をすぐ講座ポータルへ（ホームの「今日の課題」にすぐ出るように） */
 addEventListener("pagehide",function(){if(upT){clearTimeout(upT);upT=0;try{if(PK&&PK.saveTool)PK.saveTool("iikae",S).catch(function(){})}catch(e){}}});

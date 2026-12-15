@@ -32,6 +32,14 @@ const IIKAE = process.env.IIKAE_BANK ? JSON.parse(fs.readFileSync(process.env.II
   ],
 };
 const ME0 = { full: false, staff: false, via: 'apply', lineName: 'みほん', picture: '', appNo: null, name: '', kana: '', grade: '', examYear: null, target: '', payer: '', payMethod: null, status: 'none' };
+// 先生が見る「生徒ごとの進み具合」と、その生徒の画面（見るだけ）
+const LEARNERS = [
+  { id: '00000000-0000-0000-0000-0000000000a1', name: '見本 花子', lineName: 'はなこ', via: 'apply', status: 'paid', grade: '高3', at: '2026-12-14T00:10:00Z', seenAt: '2026-12-14T00:10:00Z', steps: 12, stepsAll: 40, lessonsDone: 2, lessonsAll: 8, words: 152, wordsToday: 24, iikae: 30, iikaeToday: 10, tests: 1, todayClear: true, todayPlan: true, streak: 4 },
+  { id: '00000000-0000-0000-0000-0000000000a2', name: 'とても長い名前の見本 生徒さんです', lineName: 'ながい', via: 'student', status: 'none', grade: '既卒', at: '2026-12-10T00:10:00Z', seenAt: null, steps: 40, stepsAll: 40, lessonsDone: 8, lessonsAll: 8, words: 425, wordsToday: 0, iikae: 0, iikaeToday: 0, tests: 0, todayClear: false, todayPlan: false, streak: 0 },
+  { id: '00000000-0000-0000-0000-0000000000a3', name: '', lineName: 'さぶ', via: 'apply', status: 'paid', grade: '', at: null, seenAt: null, steps: 0, stepsAll: 40, lessonsDone: 0, lessonsAll: 8, words: 0, wordsToday: 0, iikae: 0, iikaeToday: 0, tests: 0, todayClear: false, todayPlan: true, streak: 0 }
+];
+const VIEW_ME = { full: true, staff: false, via: 'apply', lineName: 'はなこ', picture: '', appNo: '48213', name: '見本 花子', examYear: 2027, status: 'paid' };
+const VIEW_PROGRESS = { lessons: { '1v': 1, '1s': 1, '1p0': 1, '1p1': 1, '1p2': 1, '2v': 1, '2s': 1, '2p0': 1, '2p1': 1, '2p2': 1, '3v': 1 }, vocab: { u: 5, w: { w1: { b: 3 }, w2: { b: 4 }, w3: { b: 5 } } }, tools: {} };
 const LIST = [
   { id: '00000000-0000-0000-0000-000000000001', app_no: '48213', name: '見本 花子', kana: 'ミホン ハナコ', grade: '高3', exam_year: 2027, target: '早稲田大学 商学部', payer: '', pay_method: 'bank', status: 'reported', applied_at: '2026-12-13T10:00:00Z', reported_at: '2026-12-14T01:00:00Z', report: { method: 'bank', day: '2026-12-14', payer: '48213 ミホンハナコ' }, staff_memo: '', line_name: 'はなこ', progressAt: null },
   { id: '00000000-0000-0000-0000-000000000002', app_no: '90377', name: '見本 次郎', kana: 'ミホン ジロウ', grade: '高2', exam_year: 2028, target: '', payer: 'ミホン イチロウ', pay_method: 'bank', status: 'applied', applied_at: '2026-12-13T11:00:00Z', reported_at: null, report: {}, staff_memo: '', line_name: 'じろう', progressAt: null },
@@ -71,6 +79,8 @@ const LIST = [
       if (body.op === 'codes') return r.fulfill({ json: { codes: [{ code: 'ABCD2345', memo: '振込名義がちがう人', usedAt: null, off: false }, { code: 'WXYZ6789', memo: '', usedAt: '2026-12-13T00:00:00Z', usedBy: '見本 花子', off: false }] } });
       if (body.op === 'cfg') return r.fulfill({ json: { cfg: opts.staffCfg || CFG, wired: { slack: true, stripe: false } } });
       if (body.op === 'save') return r.fulfill({ json: { ok: true, at: new Date().toISOString() } });
+      if (body.op === 'learners') return r.fulfill({ json: { list: LEARNERS, today: '2026-12-14' } });
+      if (body.op === 'view') return r.fulfill({ json: { me: VIEW_ME, cfg: { title: CFG.title, perks: [], trust: [] }, lessons: LESSONS, materials: MATERIALS, progress: VIEW_PROGRESS, view: { id: body.id } } });
       return r.fulfill({ json: {} });
     });
     // PDF を描く部品（pdf.js）：PDFJS に置き場（pdfjs-dist の build）があればそこから。なければネットから
@@ -263,6 +273,33 @@ const LIST = [
       await looksIn(q, 'スタッフ（' + t + '）', '.sheet', '.sheet .body');
     }
     if (log.logout) bad.push('本編：liff.logout を呼んでいる');
+    // 生徒ごとの進み具合 → 生徒の画面（見るだけ）。先生の端末の記録（ky_vocab_v1）とまざらず、記録をサーバーに送らない
+    await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
+    await q.evaluate(() => localStorage.setItem('ky_vocab_v1', JSON.stringify({ u: 9e12, w: Object.fromEntries([...Array(300)].map((_, i) => ['x' + i, { b: 4 }])) })));
+    await q.click('#learnGo'); await q.waitForSelector('.lr'); await q.waitForTimeout(350);
+    const ltx = await q.evaluate(() => document.querySelector('.sheet').innerText);
+    for (const w of ['3人', '使える人', '今日課題クリア', '見本 花子', '講座のみ', '塾生', 'おわった大問', '覚えた語', '課題の連続', 'なまえ未登録', '最後に学習 今日']) if (!ltx.replace(/\s/g, '').includes(w.replace(/\s/g, ''))) bad.push('生徒の進み具合：「' + w + '」が出ていない');
+    await looksIn(q, '生徒の進み具合', '.sheet', '.sheet .body'); await shot(q, '9b_生徒の進み具合', false);
+    await q.fill('#lq', '花子'); await q.waitForTimeout(200);
+    if (await q.evaluate(() => document.querySelectorAll('.lr').length) !== 1) bad.push('生徒の進み具合：名前でさがせない');
+    const before = log.ops.length;
+    await q.click('.lr'); await q.waitForSelector('#pvbar', { timeout: 10000 }); await q.waitForTimeout(600);
+    const vtx = await q.evaluate(() => document.body.innerText);
+    for (const w of ['見本 花子 さんの画面（見るだけ）', '見本 花子 さんの', '一覧にもどる']) if (!vtx.includes(w)) bad.push('生徒の画面：「' + w + '」が出ていない');
+    const vc = await q.evaluate(() => { const e = [...document.querySelectorAll('.pl')].find(x => x.textContent.includes('覚えた語')); return e ? e.textContent : ''; });
+    if (!/3\/425語/.test(vc)) bad.push('生徒の画面：覚えた語が生徒の数になっていない（先生の端末の記録がまざった？）' + vc);
+    if (!/2\/8問/.test(vtx.replace(/\s/g, ''))) bad.push('生徒の画面：おわった大問が生徒の数になっていない');
+    if (await q.evaluate(() => !!document.querySelector('#staffGo'))) bad.push('生徒の画面：スタッフのボタンが出ている');
+    await looks(q, '生徒の画面（見るだけ）'); await shot(q, '9c_生徒の画面');
+    await q.click('.lsn, .lc'); await q.waitForSelector('.sheet .tick'); await q.click('.sheet .tick'); await q.waitForTimeout(800);
+    await q.click('.sheet [data-close]'); await q.waitForTimeout(400);
+    await q.click('#vocabGo'); await q.waitForTimeout(2500);
+    const sent = log.ops.slice(before).filter(o => !['view', 'data', 'asset', 'pdf', 'login', 'login_portal', 'me'].includes(o.op));
+    if (sent.length) bad.push('生徒の画面：見るだけなのにサーバーに送った ' + JSON.stringify(sent.map(o => o.op)));
+    const mine = await q.evaluate(() => JSON.parse(localStorage.getItem('ky_vocab_v1') || '{}'));
+    if (!mine.w || Object.keys(mine.w).length !== 300) bad.push('生徒の画面：先生の端末の単語の記録が書きかわった');
+    await q.click('.sheet [data-close]').catch(() => {}); await q.waitForTimeout(400);
+    await q.click('#pvbar button'); await q.waitForSelector('.lr', { timeout: 10000 }).catch(() => bad.push('生徒の画面：「一覧にもどる」で一覧にもどらない'));
     await q.close();
   }
   // 3. 入金が確かめられた時：お祝いが1回だけ出る

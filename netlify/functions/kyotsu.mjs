@@ -26,6 +26,8 @@
  *   { op: 'cfg' }                          … 設定を読む
  *   { op: 'cfg_set', cfg }                 … 金額・振込先・カードのリンク・期限・特典など
  *   { op: 'pdf_put', f }                   … 教材PDFを入れるための期限つきリンク
+ *   { op: 'learners' }                     … 講座を使える人（塾生・入金確認済み）の一覧と進み具合のまとめ
+ *   { op: 'view', id }                     … その人の画面の中身（見るだけ。画面は記録を送らない）
  *
  * 必要な環境変数：ログインと同じもの＋ SLACK_SALES_WEBHOOK_URL（arc_売上通知 の Incoming Webhook。無ければ知らせないだけ）
  */
@@ -116,6 +118,8 @@ export default async (req) => {
       case 'cfg': return json({ cfg: await cfg(), perkFiles: PERKS, wired: { slack: /^https:\/\/hooks\.slack\.com\/services\//.test(env('SLACK_SALES_WEBHOOK_URL')), stripe: !!env('STRIPE_WEBHOOK_SECRET') } });   // 鍵そのものは返さない。入っているかだけ
       case 'cfg_set': return json(await cfgSet(b));
       case 'pdf_put': return json(await pdfPut(b));
+      case 'learners': return json(await learners());
+      case 'view': return json(await viewAs(b));
     }
     return json({ error: 'unknown_op' }, 400);
   } catch (e) {
@@ -351,6 +355,37 @@ async function pdfPut({ f }) {
 async function list() {
   const r = await db('kyotsu_members?select=id,app_no,name,kana,grade,exam_year,target,payer,pay_method,status,applied_at,reported_at,report,paid_at,staff_memo,line_name,via,last_seen_at,kyotsu_progress(updated_at)&app_no=not.is.null&order=applied_at.desc&limit=1000');
   return { list: r.map(x => ({ ...x, progressAt: x.kyotsu_progress ? x.kyotsu_progress.updated_at : null, kyotsu_progress: undefined })) };
+}
+/* 先生が生徒ごとの進み具合を見る（読むだけ）。記録の中身はそのまま返さず、数だけにまとめる */
+async function learners() {
+  const r = await db('kyotsu_members?select=id,name,line_name,picture,via,status,grade,exam_year,last_seen_at,stopped,kyotsu_progress(lessons,vocab,tools,updated_at)&or=(via.in.(student,staff),status.eq.paid)&limit=1000');
+  const t = today(), steps = LESSONS.reduce((n, L) => n + 2 + L.ps.length, 0);
+  const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const list = (r || []).filter(x => !x.stopped).map(x => {
+    const p = x.kyotsu_progress || {}, ls = p.lessons || {}, v = p.vocab || {}, tl = p.tools || {};
+    const done = L => [L.n + 'v', L.n + 's'].concat(L.ps.map((q, i) => L.n + 'p' + i)).filter(k => ls[k]).length;
+    const dl = tl.daily || {}, h = dl.h || {};
+    let sk = 0, d = h[t] ? t : addD(t, -1); while (h[d] && sk < 400) { sk++; d = addD(d, -1); }
+    const ik = tl.iikae || {}, sy = tl.senryaku || {};
+    return {
+      id: x.id, name: x.name || x.line_name || '', lineName: x.line_name || '', via: x.via, status: x.status, grade: x.grade || '', examYear: x.exam_year || null,
+      seenAt: x.last_seen_at, at: p.updated_at || null,
+      steps: LESSONS.reduce((n, L) => n + done(L), 0), stepsAll: steps, lessonsDone: LESSONS.filter(L => done(L) >= 2 + L.ps.length).length, lessonsAll: LESSONS.length,
+      words: Object.values(v.w || {}).filter(w => w && w.b >= 3).length, wordsToday: (v.log && v.log[t]) || 0,
+      iikae: Object.keys(ik.r || {}).length, iikaeToday: (ik.days && ik.days[t] && ik.days[t].n) || 0,
+      tests: (sy.tests || []).length,
+      todayClear: !!h[t], todayPlan: dl.d === t, streak: sk,
+    };
+  });
+  list.sort((a, b) => (b.at || '').localeCompare(a.at || '') || (b.seenAt || '').localeCompare(a.seenAt || ''));
+  return { list, today: t };
+}
+async function viewAs({ id }) {
+  if (!UUID.test(id || '')) throw new AuthError('bad_id');
+  const t = await member(id);
+  if (!t) throw new AuthError('not_found');
+  const s = await state(t);
+  return { ...s, me: { ...s.me, staff: false }, view: { id: t.id } };
 }
 async function markPaid(staff, { id, on }) {
   if (!UUID.test(id || '')) throw new AuthError('bad_id');

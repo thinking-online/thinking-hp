@@ -395,7 +395,8 @@ function allot(R,days,per){
   return{total:total,atk:atk,base:base,runs:runs,every:runs>0?Math.max(1,Math.floor(days/runs)):null,each:each}}
 
 /* ---------- 記録 ---------- */
-function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+function load(){try{S=PK&&PK.viewOnly?null:JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}   /* 先生が生徒の画面を見ている時は、この端末の記録を使わない */
+
   var sv=PK&&PK.progress&&PK.progress.tools&&PK.progress.tools.senryaku;   // 講座ポータルの記録の方が新しければ、そちら（別の端末で入れた分）
   if(sv&&typeof sv==="object"&&(!S||(sv.u||0)>(S.u||0)))S=JSON.parse(JSON.stringify(sv));
   if(!S||typeof S!=="object")S={};
@@ -403,7 +404,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=n
 var upT=0;
 function save(){S.u=Date.now();var R=analyse(S.tests,S.goal);
   S.sum=R?{top:R.pick.map(function(r){return r.n}),gap:R.gap==null?null:Math.max(0,R.gap),cur:R.cur}:null;   // 講座ポータルのトップに出す短い要約
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  try{if(!(PK&&PK.viewOnly))localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(upT);upT=setTimeout(function(){if(PK&&PK.saveTool)PK.saveTool("senryaku",S).catch(function(){})},1200)}
 /* 閉じた時に、まだ送っていない記録をすぐ講座ポータルへ（ホームの「今日の課題」にすぐ出るように） */
 addEventListener("pagehide",function(){if(upT){clearTimeout(upT);upT=0;try{if(PK&&PK.saveTool)PK.saveTool("senryaku",S).catch(function(){})}catch(e){}}});

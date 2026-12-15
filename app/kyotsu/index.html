@@ -550,6 +550,25 @@ body.has-wsbar{padding-bottom:110px}
 .ap .meta{font-size:12px;color:var(--muted);margin-top:2px}
 .ap .rep{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:13px;color:var(--navy)}
 .ap .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* 生徒の進み具合（先生だけ） */
+.lsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.lsum .c{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;padding:8px 4px;border-radius:12px;background:var(--navy);color:#fff;text-align:center}
+.lsum .c .v{display:flex;align-items:baseline;justify-content:center;gap:1px;line-height:1;white-space:nowrap}.lsum .c .v b{font-family:var(--fn);font-size:22px;font-weight:800}.lsum .c .v span{font-size:12px;font-weight:700}
+.lsum .c .k{margin-top:6px;font-size:11px;letter-spacing:-.02em;font-weight:700;color:#d6e0f2;line-height:1.2;white-space:nowrap}
+.lr{display:block;width:100%;margin-top:8px;padding:12px 12px 10px;border:0;border-radius:12px;background:var(--surface);box-shadow:0 0 0 1px var(--hair);text-align:left;color:var(--ink)}
+.lr .lt{display:flex;align-items:center;gap:8px;min-width:0}
+.lr .lt b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.lr .lt .chev{margin-left:auto;color:var(--muted);font-size:18px;line-height:1}
+.lr .tag{flex:none;display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:999px;background:var(--sunken);color:var(--ink2);font-size:11px;font-weight:700;white-space:nowrap;line-height:1}
+.lr .tag.buy{background:var(--accent-soft);color:var(--navy)}
+.lr .lm{display:block;margin-top:3px;font-size:12px;color:var(--ink2)}
+.lr .lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.lr .lg>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;padding:4px 2px;border-radius:10px;background:var(--sunken);text-align:center}
+.lr .lg small{font-size:10.5px;font-weight:700;color:var(--ink2);line-height:1.2;white-space:nowrap}
+.lr .lg i{display:flex;align-items:baseline;justify-content:center;gap:1px;margin-top:3px;font-style:normal;font-size:13px;font-weight:800;line-height:1;white-space:nowrap;color:var(--ink)}
+.lr .lg i b{font-family:var(--fn);font-size:16px;font-weight:800}.lr .lg i em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink2)}
+.lr .lg>span.ok{background:#e3f4ea}.lr .lg>span.ok i,.lr .lg>span.ok i em{color:#17663a}
+@media (max-width:379px){.lr .lg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.08em}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:90;transform:translateX(-50%) translateY(20px);opacity:0;transition:.2s;padding:10px 16px;border-radius:999px;background:var(--navy);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
@@ -766,18 +785,19 @@ function render() {
     document.body.appendChild(pb);
     $$('[data-d]', pb).forEach(function (b) { b.onclick = function () { try { sessionStorage.removeItem(K.wstep); } catch (e) {} location.href = location.pathname + '?demo=' + b.dataset.d; }; });
   }
-  if (PV && !pb) { pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar'; pb.innerHTML = '<span>お客さんの見え方（見本）。送っても記録されません</span><button type="button">やめる</button>'; document.body.appendChild(pb); $('button', pb).onclick = function () { location.replace(location.pathname + '#staff'); location.reload(); }; }
+  if (PV && !pb) { pb = document.createElement('div'); pb.id = 'pvbar'; pb.className = 'pvbar'; pb.innerHTML = PV.view ? '<span>' + esc(PV.name) + ' さんの画面（見るだけ）<br><small>押しても、この人の記録は変わりません</small></span><button type="button">一覧にもどる</button>' : '<span>お客さんの見え方（見本）。送っても記録されません</span><button type="button">やめる</button>'; document.body.appendChild(pb); $('button', pb).onclick = function () { location.replace(location.pathname + location.search + (PV.view ? '#learners' : '#staff')); location.reload(); }; }
   if (me.full) {
-    var wasLocked = ls(K.was);
+    var wasLocked = !PV && ls(K.was);
     full();
     if (wasLocked) { ls(K.was, null); setTimeout(party, 400); }
     else if (!ls(K.guide) && (!PV || PV.demo) && location.hash !== '#staff') setTimeout(guide, 300);
   } else {
-    ls(K.was, 1);
+    if (!PV) ls(K.was, 1);   // 見本・生徒の画面を見ている時は、先生の端末に残さない
     if (!me.appNo || me.status === 'none' || me.status === 'canceled') applyForm();
     else payPage();
   }
   if (me.staff && location.hash === '#staff') setTimeout(staff, 50);
+  if (me.staff && location.hash === '#learners') setTimeout(learnersSheet, 50);
 }
 
 /* 共通：上の帯 */
@@ -1219,7 +1239,7 @@ function full() {
     '<section class="card" style="margin-top:8px"><div class="eyebrow">教材PDF</div><h2>印刷して使う単語帳</h2>' +
       ((st.materials || []).map(function (m) { return '<button class="row" type="button" data-pdf="' + esc(m.f) + '"><span class="ic">PDF</span><span><b>' + esc(m.t) + '</b><small>' + esc(m.d) + '</small></span><span class="chev">›</span></button>'; }).join('') || '<p class="sm muted">準備中です。</p>') + '</section>' +
     perksCard() +
-    (me.staff ? '<section class="card"><div class="eyebrow">スタッフ</div><h2>申込者と入金確認</h2><p class="lead">報告が来た人の入金を確かめて、講座を開きます。</p><button class="btn block navy" type="button" id="staffGo" style="margin-top:12px">スタッフの画面をひらく</button></section>' : '') +
+    (me.staff ? '<section class="card"><div class="eyebrow">スタッフ</div><h2>申込者と入金確認</h2><p class="lead">報告が来た人の入金を確かめて、講座を開きます。</p><button class="btn block navy" type="button" id="staffGo" style="margin-top:12px">スタッフの画面をひらく</button><button class="btn block ghost" type="button" id="learnGo" style="margin-top:8px">生徒ごとの進み具合を見る</button></section>' : '') +
     '<section class="card"><div class="thanks"><img src="' + IMG.calm + '" alt=""><p>どこに何があるか迷ったら、いつでも「使い方」を見てね。</p></div><button class="btn block ghost" type="button" id="howGo2" style="margin-top:12px">このポータルの使い方を見る</button></section>' +
     foot() + '</div>';
   $('#howGo').onclick = guide; $('#howGo2').onclick = guide;
@@ -1230,6 +1250,7 @@ function full() {
   $$('[data-tool]').forEach(function (b) { b.onclick = function () { openTool(b.dataset.tool); }; });
   $$('[data-pdf]').forEach(function (b) { b.onclick = function () { openPdf(b.dataset.pdf, $('b', b).textContent); }; });
   var sg = $('#staffGo'); if (sg) sg.onclick = staff;
+  var lg = $('#learnGo'); if (lg) lg.onclick = learnersSheet;
   bindGift();
 }
 /* ===== その日の課題（毎朝きまる） =====
@@ -1237,7 +1258,7 @@ function full() {
    決め方：講義は「本番の10日前までに全部」になるよう残りを日割り。単語は「本番の3日前までに全部覚える」ペース＋今日の復習。
    言い換えは今日の復習＋新しい分。講義が全部おわったら、過去問の通し演習と攻める大問の解き直し。
    できたかは、各道具の記録（講義のチェック・単語帳の今日答えた数・言い換えの今日解いた数・戦略ツールの点数）から自動で判定する。 */
-function lsJson(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function lsJson(k) { if (st.viewOnly) return null; try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }   // 生徒の画面を見ている時は、この端末（先生自身）の記録をまぜない
 function fresher(a, b) { if (!a || typeof a !== 'object') return b || null; if (!b || typeof b !== 'object') return a; return (b.u || 0) > (a.u || 0) ? b : a; }
 /* 単語帳・言い換えは、閉じた直後だとサーバーに届く前のことがある。同じ端末に残った記録の方が新しければそちらを見る */
 function curVocab() { return migV(fresher(st.progress && st.progress.vocab, lsJson('ky_vocab_v1'))); }
@@ -1611,6 +1632,48 @@ function openedText(x) {
 /* ---------- お客さんの見え方（スタッフだけ。#preview）----------
    セミナーの参加者がはじめて開いた時と同じ画面を出す。申込・報告・合言葉は、この端末の中だけで動かす（サーバーには送らない） */
 var PV = null;
+/* 先生が、生徒ひとりの画面をそのまま見る（#view=<id>）。中身はサーバーから読むだけで、記録は送らない（save などはここで止める） */
+function startView(id) {
+  return api('view', { id: id }).then(function (r) {
+    var who = r.me || {};
+    var same = function () { toast('見るだけの画面です'); return { me: st.me, cfg: st.cfg }; };
+    PV = { view: true, name: who.name || who.lineName || '', ops: {
+      save: function () { return { ok: true, at: new Date().toISOString() }; },
+      me: function () { return { me: st.me, cfg: st.cfg }; },
+      apply: same, report: same, unreport: same, perk_pass: same, redeem: same
+    } };
+    st.viewOnly = true;
+    st.me = r.me; st.cfg = r.cfg; st.lessons = r.lessons || []; st.materials = r.materials || []; st.progress = r.progress || null;
+  });
+}
+function agoTxt(iso) { if (!iso) return 'まだ'; var d = dayNum(todayStr()) - dayNum(ymd(new Date(Date.parse(iso) + 9 * 3600e3))); return d <= 0 ? '今日' : d === 1 ? '昨日' : d + '日前'; }
+/* 生徒ごとの進み具合（先生だけ）。押すと、その生徒の画面を見るだけで開く */
+function learnersSheet() {
+  if (!st.me || !st.me.staff) return;
+  sheet('生徒ごとの進み具合', '<div class="wrap" id="lw"><div class="spin"></div></div>', { onClose: function () { if (location.hash === '#learners') history.replaceState(null, '', location.pathname + location.search); } });
+  var all = [], q = '';
+  api('learners').then(function (r) { all = r.list || []; draw(); }).catch(function () { $('#lw').innerHTML = '<p class="card">読み込めませんでした</p>'; });
+  function cell(k, v, u, ok) { return '<span' + (ok ? ' class="ok"' : '') + '><small>' + k + '</small><i>' + (u == null ? v : '<b>' + v + '</b><em>' + u + '</em>') + '</i></span>'; }
+  function hit(x) { return !q || ((x.name || '') + ' ' + (x.lineName || '')).toLowerCase().indexOf(q) >= 0; }
+  function row(x) {
+    var tag = x.via === 'student' ? ['塾生', ''] : x.via === 'staff' ? ['先生', ''] : ['講座のみ', ' buy'];
+    var td = x.todayClear ? 'クリア' : x.todayPlan ? 'とちゅう' : 'まだ';
+    return '<button class="lr" type="button" data-view="' + esc(x.id) + '"><span class="lt"><b>' + esc(x.name || 'なまえ未登録') + '</b><span class="tag' + tag[1] + '">' + tag[0] + '</span><span class="chev" aria-hidden="true">›</span></span>' +
+      '<span class="lm">最後に学習 ' + agoTxt(x.at) + (x.grade ? '・' + esc(x.grade) : '') + (x.wordsToday ? '・今日の単語 ' + x.wordsToday + '語' : '') + (x.iikaeToday ? '・今日の言い換え ' + x.iikaeToday + '問' : '') + '</span>' +
+      '<span class="lg">' + cell('おわった大問', x.lessonsDone, '/' + x.lessonsAll + '問', x.lessonsDone >= x.lessonsAll) + cell('覚えた語', x.words, '/' + CONTENT.words + '語', x.words >= CONTENT.words) +
+        cell('今日の課題', td, null, x.todayClear) + cell('課題の連続', x.streak, '日', x.streak >= 3) + '</span></button>';
+  }
+  function rows() { var l = all.filter(hit); return l.length ? l.map(row).join('') : '<p class="card sm muted">見つかりません。</p>'; }
+  function draw() {
+    var act = all.filter(function (x) { return agoTxt(x.at) === '今日'; }).length, clr = all.filter(function (x) { return x.todayClear; }).length;
+    $('#lw').innerHTML = '<section class="card" style="margin-top:4px"><p class="lead" style="margin:0">講座を使える人（塾生・入金を確かめた人）の進み具合です。名前を押すと、その人の画面を<b>見るだけ</b>で開けます。</p>' +
+      '<div class="lsum"><div class="c"><span class="v"><b>' + all.length + '</b><span>人</span></span><span class="k">使える人</span></div><div class="c"><span class="v"><b>' + act + '</b><span>人</span></span><span class="k">今日 学習</span></div><div class="c"><span class="v"><b>' + clr + '</b><span>人</span></span><span class="k">今日 課題クリア</span></div></div>' +
+      '<input class="in" id="lq" type="search" placeholder="名前でさがす" aria-label="名前でさがす" style="margin-top:12px"></section><div id="ll">' + rows() + '</div>';
+    var qi = $('#lq'); qi.oninput = function () { q = qi.value.trim().toLowerCase(); $('#ll').innerHTML = rows(); bind(); };
+    bind();
+  }
+  function bind() { $$('[data-view]').forEach(function (b) { b.onclick = function () { location.replace(location.pathname + location.search + '#view=' + b.dataset.view); location.reload(); }; }); }
+}
 function startPreview() {
   return api('cfg').then(function (r) {
     var c = r.cfg || {}, t = todayStr(), late = !!(c.early && c.priceLate && t > c.early);
@@ -1791,6 +1854,8 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
   PV = { ops: d.ops, demo: true }; st.me = d.me; st.cfg = d.cfg; st.lessons = d.lessons; st.materials = d.materials; st.progress = d.progress;
 }) : login().then(function () {
   if (st.me && st.me.staff && location.hash === '#preview') return startPreview();
+  var vm = location.hash.match(/^#view=([0-9a-f-]{36})$/i);
+  if (st.me && st.me.staff && vm) return startView(vm[1]);
 })).then(function () {
   try { render(); } catch (e) { fail('login', '画面 ' + (e && e.message)); }
 }).catch(function (e) { fail(e && e.message === 'stopped' ? 'stopped' : e && /fetch|network/i.test(e.message) ? 'net' : 'login', (IN_PORTAL ? 'portal ' : 'line ') + (e && e.message)); });

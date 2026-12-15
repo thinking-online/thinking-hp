@@ -1,0 +1,48 @@
+/*
+ * 家勉部の色「夜の部室」の案（2026/12/15）。見本 /app/ui/yoru-mihon.html だけが読む。
+ * 塾長が選んだら、この中身を thinking-ui.css の「一般の世界」（[data-world="ippan"]）へ移して、このファイルは消す。
+ *
+ * 色は入口の絵（ob-0-door）から取った4色：
+ *   夜空の紺（帯・大事なカード・夜の地）  ランプの金（紺の上の押す所・メダル）
+ *   生成りの紙（昼の地・カード）          木の茶（帯の下のふち・本棚の板。少しだけ）
+ *   黄緑は「できた」（--good）だけ。
+ * 主ボタン：紙の上なら紺（昼の --accent）、紺の上なら金（.t-btn.go と夜の --accent）。
+ * 大きな見出しはロゴに寄せた丸い太字（Zen Maru Gothic 900）。本文は今のまま Zen Kaku Gothic New。
+ */
+[data-world="ippan"][data-plan="yoru"] {
+  --bg: #e8e0d0; --canvas: #f4eee2; --surface: #fffbf3; --sunken: #ede5d6; --hair: #e4d9c6; --line: #d3c5ad;
+  --ink: #1e2433; --ink2: #434858; --muted: #686256;
+  --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf;
+  --accent: #1e2346; --accent-soft: #e8e5ef; --on-accent: #fffaf0;
+  --good: #4d7812; --good-soft: #e8f3cc;
+  --gold: #85600f; --gold-soft: #f5e9cc;
+  --yellow: #e6bc5f; --on-yellow: #1c1f3d;
+  --wood: #6b3f2a; --wood-soft: #8a5a3e; --on-wood: #fbeee0;
+  --c-sky: #1c1f3d; --c-lamp: #e6bc5f; --c-paper: #f4eee2; --c-wood: #6b3f2a;   /* 4色そのもの（見本の色見本だけ。昼夜で変わらない） */
+  --f-disp: "Zen Maru Gothic", "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  --sh: 0 1px 2px rgba(40, 30, 20, .06), 0 0 0 1px var(--hair);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) [data-world="ippan"][data-plan="yoru"] {
+    --bg: #0c0d1f; --canvas: #13152b; --surface: #1d2040; --sunken: #262a4c; --hair: #2b2f55; --line: #3a3e68;
+    --ink: #f4eee2; --ink2: #d2cbbc; --muted: #a9a294;
+    --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf;
+    --accent: #e6bc5f; --accent-soft: #35301f; --on-accent: #1c1f3d;
+    --good: #c6e86a; --good-soft: #252d22;
+    --gold: #e6bc5f; --gold-soft: #35301f;
+    --yellow: #e6bc5f; --on-yellow: #1c1f3d;
+    --wood: #5e3726; --wood-soft: #7a4d35; --on-wood: #fbeee0;
+    --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38);
+  }
+}
+:root[data-theme="dark"] [data-world="ippan"][data-plan="yoru"] {
+  --bg: #0c0d1f; --canvas: #13152b; --surface: #1d2040; --sunken: #262a4c; --hair: #2b2f55; --line: #3a3e68;
+  --ink: #f4eee2; --ink2: #d2cbbc; --muted: #a9a294;
+  --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf;
+  --accent: #e6bc5f; --accent-soft: #35301f; --on-accent: #1c1f3d;
+  --good: #c6e86a; --good-soft: #252d22;
+  --gold: #e6bc5f; --gold-soft: #35301f;
+  --yellow: #e6bc5f; --on-yellow: #1c1f3d;
+  --wood: #5e3726; --wood-soft: #7a4d35; --on-wood: #fbeee0;
+  --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38);
+}

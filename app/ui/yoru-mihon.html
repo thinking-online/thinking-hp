@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>家勉部の色の見比べ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="stylesheet" href="/app/ui/yoru-mihon.css">
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<!--
+  家勉部（一般の世界）の色の見比べ。2026/12/15 作。左が今の「書斎」、右が案の「夜の部室」（色は yoru-mihon.css）。
+  3画面：ホーム・本棚（特典PDF）・練習が終わった時。中身・数字・名前はすべて見本。
+  部品は thinking-ui.css だけ。この画面だけの形は .yr- で始める。色は var(--名前) だけ。
+  ?v=pair / now / plan … 並べる / 今だけ / 案だけ（確かめ用）
+-->
+<style>
+  .yr-head { padding: 20px 0 4px; }
+  .yr-head h1 { margin: 0; font: 900 22px/1.4 var(--f-disp); }
+  .yr-head p { margin: 6px 0 0; font-size: 14px; color: var(--ink2); }
+  .yr-ctl { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0; background: var(--canvas); }
+  .yr-ctl .t-tabs { flex: 1 1 200px; }
+  .yr-sec { margin: 28px 0 10px; font: 900 18px/1.4 var(--f-disp); }
+  .yr-sec small { display: block; font: 400 13px/1.6 var(--f-ja); color: var(--muted); }
+  .yr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .yr-col { margin: 0; min-width: 0; }
+  .yr-col figcaption { display: flex; align-items: center; justify-content: center; min-height: 32px; margin-bottom: 6px; border-radius: var(--r-pill); background: var(--sunken); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .yr-col.plan figcaption { background: var(--good-soft); color: var(--good); }
+  [data-v="now"] .yr-col.plan, [data-v="plan"] .yr-col.now { display: none; }
+  [data-v="now"] .yr-pair, [data-v="plan"] .yr-pair { grid-template-columns: 1fr; }
+  /* 1台のスマホの画面（幅 360px で作り、並べる時は縮める） */
+  .yr-phone { width: 360px; margin: 0 auto; border-radius: 22px; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--f-ja); box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(20, 20, 40, .12); }
+  [data-v="now"] .yr-phone, [data-v="plan"] .yr-phone { width: auto; max-width: 400px; zoom: 1 !important; }
+  .yr-phone .t-wrap { padding-bottom: 20px; }
+  [data-plan="now"] { --wood: initial; --wood-soft: initial; --on-wood: initial; }   /* 今の色には木の茶が無い（ページの地の案の色を受け継がない） */
+  .yr-gap { height: 12px; }
+  /* 案の帯：入口の小さな版（紺・白いロゴ・立体の王様・下のふちに机の木） */
+  .yr-band { padding-bottom: 26px; }
+  .yr-band .yr-logo { display: block; width: 104px; height: auto; }
+  [data-plan="yoru"] .yr-band { border-bottom: 6px solid var(--wood); }
+  [data-plan="yoru"] .t-band h1, [data-plan="yoru"] .t-tile h2, [data-plan="yoru"] .yr-big { font-weight: 900; }
+  .yr-band .t-chara { width: 112px; height: 112px; }
+  /* 連続の記録 */
+  .yr-streak { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+  .yr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 12px; }
+  .yr-d { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .yr-d i { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--sunken); color: var(--on-accent); }
+  .yr-d i svg { width: 16px; height: 16px; }
+  .yr-d.done i { background: var(--good); color: var(--surface); }
+  .yr-d.today { color: var(--ink); }
+  .yr-d.today i { background: var(--surface); box-shadow: inset 0 0 0 3px var(--accent); }
+  /* 今日のメニュー（紺の大事なカード）。中の選ぶ所 */
+  .yr-today { display: block; padding: 16px; border-radius: var(--r-lg); background: linear-gradient(160deg, var(--brand2), var(--brand)); color: var(--on-brand); box-shadow: 0 0 0 1px var(--hair); }
+  .yr-today .t-eyebrow { color: var(--on-brand2); }
+  .yr-today h2 { margin: 4px 0 12px; font: 800 20px/1.35 var(--f-disp); }
+  .yr-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .yr-pick span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 8px; border-radius: var(--r-md); background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22); color: var(--on-brand); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .yr-pick span small { font-size: 12px; font-weight: 400; color: var(--on-brand2); }
+  .yr-pick span.on { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--yellow); }
+  .yr-pick span.on small { color: var(--muted); }
+  .yr-ic { width: 36px; height: 36px; flex: none; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+  .yr-ic svg { width: 20px; height: 20px; }
+  .yr-ic.gold { background: var(--gold-soft); color: var(--gold); }
+  .yr-ic.good { background: var(--good-soft); color: var(--good); }
+  /* 本棚：表紙を2列に並べ、段ごとに木の板 */
+  .yr-shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; padding: 0 6px; }
+  .yr-board { grid-column: 1 / -1; height: 8px; margin: -6px -6px 6px; border-radius: 3px; background: var(--wood, var(--line)); box-shadow: 0 3px 4px rgba(0, 0, 0, .12); }
+  .yr-book { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 3 / 4; padding: 12px 12px 10px 16px; border-radius: 4px 10px 10px 4px; background: var(--surface); color: var(--ink); box-shadow: inset 5px 0 0 var(--line), 0 0 0 1px var(--hair), 0 4px 8px rgba(0, 0, 0, .08); }
+  .yr-book b { font: 800 15px/1.4 var(--f-disp); }
+  .yr-book small { font-size: 12px; color: var(--muted); }
+  .yr-book.navy { background: var(--brand); color: var(--on-brand); box-shadow: inset 5px 0 0 var(--brand2), 0 4px 8px rgba(0, 0, 0, .12); }
+  .yr-book.navy small { color: var(--on-brand2); }
+  .yr-book.wood { background: var(--wood, var(--brand2)); color: var(--on-wood, var(--on-brand)); box-shadow: inset 5px 0 0 var(--wood-soft, var(--brand)), 0 4px 8px rgba(0, 0, 0, .12); }
+  .yr-book.wood small { color: var(--on-wood, var(--on-brand2)); }
+  .yr-book.gold { background: var(--gold-soft); color: var(--ink); box-shadow: inset 5px 0 0 var(--yellow), 0 0 0 1px var(--hair), 0 4px 8px rgba(0, 0, 0, .08); }
+  .yr-book .t-badge { align-self: flex-end; margin: -4px -4px 4px 0; }
+  .yr-book.navy .t-badge, .yr-book.wood .t-badge { background: var(--yellow); color: var(--on-yellow); }
+  /* 練習が終わった時 */
+  .yr-done { position: relative; padding: 24px 16px 20px; margin: 0 calc(-1 * var(--gutter)); background: linear-gradient(180deg, var(--brand2), var(--brand)); color: var(--on-brand); text-align: center; }
+  [data-plan="yoru"] .yr-done { border-bottom: 6px solid var(--wood); }
+  .yr-done img.t-ou { display: block; width: 150px; height: 150px; margin: 4px auto 6px; }
+  .yr-done .t-eyebrow { color: var(--on-brand2); }
+  .yr-big { margin: 4px 0 0; font: 800 23px/1.35 var(--f-disp); }
+  .yr-done p { margin: 6px 0 0; font-size: 14px; color: var(--on-brand2); }
+  .yr-plus { font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 7px; margin-left: 4px; border-radius: var(--r-pill); background: var(--good-soft); color: var(--good); font: 800 12px/1 var(--f-num); }
+  .yr-medalrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+  /* 4色 */
+  .yr-sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .yr-sw > div { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh); font-size: 13px; }
+  .yr-sw i { width: 32px; height: 32px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+  .yr-sw b { display: block; font-size: 14px; }
+  .yr-sw p { margin: 0; color: var(--muted); font-size: 12px; }
+  .yr-entry { display: block; width: 100%; max-width: 360px; margin: 0 auto; border-radius: 18px; }
+  .yr-ask { margin-top: 28px; }
+  .yr-ask ol { margin: 8px 0 0; padding-left: 1.4em; font-size: 14px; color: var(--ink2); }
+  .yr-ask li + li { margin-top: 6px; }
+</style>
+</head>
+<body class="t-body" data-world="ippan" data-plan="yoru">
+<div class="t-wrap" id="page" data-v="pair">
+  <div class="yr-head">
+    <h1>家勉部の色：今と案</h1>
+    <p>入口（夜の部室でうとうとしている王様）から入った後も、同じ部室にいるように見せる案です。左が今の「書斎」、右が案の「夜の部室」。数字や名前は見本です。</p>
+  </div>
+
+  <div class="yr-ctl">
+    <div class="t-tabs" role="tablist" id="vTabs">
+      <button type="button" role="tab" data-v="pair" aria-selected="true">並べる</button>
+      <button type="button" role="tab" data-v="now" aria-selected="false">今だけ</button>
+      <button type="button" role="tab" data-v="plan" aria-selected="false">案だけ</button>
+    </div>
+    <div class="t-tabs" role="tablist" id="thTabs">
+      <button type="button" role="tab" data-th="light" aria-selected="false">昼</button>
+      <button type="button" role="tab" data-th="dark" aria-selected="false">夜</button>
+    </div>
+  </div>
+
+  <h2 class="yr-sec">入口から取った4色<small>黄緑は「できた」の印だけに使います</small></h2>
+  <div class="yr-sw">
+    <div><i style="background: var(--c-sky)"></i><div><b>夜空の紺</b><p>帯・大事なカード・夜の地</p></div></div>
+    <div><i style="background: var(--c-lamp)"></i><div><b>ランプの金</b><p>紺の上の押す所・メダル</p></div></div>
+    <div><i style="background: var(--c-paper)"></i><div><b>生成りの紙</b><p>昼の地・カード</p></div></div>
+    <div><i style="background: var(--c-wood)"></i><div><b>木の茶</b><p>帯の下のふち・本棚</p></div></div>
+  </div>
+
+  <h2 class="yr-sec">1. ホーム<small>連続の記録 → 今日のメニュー → 次のイベント → 本棚</small></h2>
+  <div class="yr-pair" data-screen="home"></div>
+
+  <h2 class="yr-sec">2. 本棚（特典PDF）<small>公式LINEの部員だけの特典</small></h2>
+  <div class="yr-pair" data-screen="shelf"></div>
+
+  <h2 class="yr-sec">3. 練習が終わった時<small>単語10問が終わった所</small></h2>
+  <div class="yr-pair" data-screen="done"></div>
+
+  <h2 class="yr-sec">入口（今のまま）<small>ここから入ると、案ではホームが同じ部屋の色で続きます</small></h2>
+  <img class="yr-entry" src="/app/img/eb2480a91a.webp" alt="入口の絵：夜の部室で王様がうとうとしている">
+
+  <div class="t-card yr-ask">
+    <h3>決めてほしいこと</h3>
+    <ol>
+      <li>右の「夜の部室」に変えてよいか（よければ、家勉部のすべての画面がこの色になります。塾生ポータルは変わりません）</li>
+      <li>直したい所があれば、その画面と場所（例：本棚の表紙の色、見出しの丸い文字）</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.documentElement, page = document.getElementById('page');
+  try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  var IMG = { logo: '/app/img/854d3e1439.webp', icon: '/app/img/a5ef55144d.webp', smile: '/app/img/0ec1a7d67f.webp', wow: '/app/img/0c0cc18e59.webp', calm: '/app/img/aad78bcbbc.webp', medal: '/app/img/0ac7081ea1.webp' };
+
+  function week(today) {
+    var d = ['月', '火', '水', '木', '金', '土', '日'], h = '';
+    for (var i = 0; i < 7; i++) {
+      var cls = i < today ? 'done' : '', mark = i < today ? CHECK : '';
+      if (i === today) { cls = 'today'; }
+      h += '<div class="yr-d ' + cls + '"><i>' + mark + '</i>' + d[i] + '</div>';
+    }
+    return '<div class="yr-week">' + h + '</div>';
+  }
+  // 帯：今は「丸アイコン＋家勉部の文字」、案は入口の小さな版（白いロゴ＋立体の王様＋木のふち）
+  function band(plan, title, sub, face) {
+    if (!plan) return '<header class="t-band"><div class="t-brandline"><span class="t-mark"><img src="' + IMG.icon + '" alt="">家勉部</span><span class="t-badge">高3</span></div><h1>' + title + '</h1><p class="t-sub">' + sub + '</p></header>';
+    return '<header class="t-band has-chara yr-band"><div class="t-brandline"><img class="yr-logo" src="' + IMG.logo + '" alt="家勉部"></div><h1>' + title + '</h1><p class="t-sub">' + sub + '</p><img class="t-ou t-chara" src="' + IMG[face] + '" alt=""></header>';
+  }
+  var SCREENS = {
+    home: function (plan) {
+      return band(plan, 'こんばんは、みほんさん', '今日も部室の灯りがついています', 'smile') +
+        '<h2 class="t-sec">連続の記録</h2>' +
+        '<div class="t-card"><div class="yr-streak"><div class="t-stat accent" style="box-shadow:none;padding:0"><div class="t-k">続けた日</div><div class="t-v"><span><b class="t-n">12</b><span class="t-u">日</span></span></div></div>' +
+        '<div><div class="t-barlabel"><span>今週やった日</span><b>3 / 7日</b></div><div class="t-bar good"><i style="width:43%"></i></div></div></div>' + week(3) + '</div>' +
+        '<div class="yr-gap"></div>' +
+        '<div class="yr-today"><div class="t-eyebrow">今日のメニュー（どちらか1つ）</div><h2>今日は、どっちにしますか</h2>' +
+        '<div class="yr-pick"><span class="on">単語10問<small>3分くらい</small></span><span>言い換え<small>5分くらい</small></span></div>' +
+        '<button class="t-btn go" type="button">単語10問を始める</button></div>' +
+        '<h2 class="t-sec">次のイベント</h2>' +
+        '<div class="t-list"><div class="t-row"><span class="yr-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="t-main"><div class="t-title">冬休み 東西対決の開会式</div><div class="t-meta">12/26（土）20:00〜 オンライン</div></div><div class="t-end"><span class="t-badge accent">申込済み</span></div></div></div>' +
+        '<h2 class="t-sec">本棚<span class="t-badge gold">新しい本 1冊</span></h2>' +
+        '<div class="t-list"><div class="t-row"><span class="yr-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">冬休み 12日間の予定表</div><div class="t-meta">公式LINEの部員だけの特典</div></div><div class="t-end"><span class="t-badge">PDF</span></div></div></div>' +
+        '<div class="yr-gap"></div><button class="t-btn" type="button">本棚を見る</button>';
+    },
+    shelf: function (plan) {
+      return band(plan, '本棚', '公式LINEの部員だけの特典です', 'calm') +
+        '<h2 class="t-sec">特典のPDF<span class="t-muted t-nw" style="font-size:12px">4冊</span></h2>' +
+        '<div class="yr-shelf">' +
+        '<div class="yr-book navy"><span class="t-badge">新しい</span><b>冬休み<br>12日間の<br>予定表</b><small>A4・2ページ</small></div>' +
+        '<div class="yr-book"><b>英単語<br>頻出300<br>チェック表</b><small>A4・6ページ</small></div>' +
+        '<div class="yr-board"></div>' +
+        '<div class="yr-book gold"><b>長文の<br>読み方<br>1枚まとめ</b><small>A4・1ページ</small></div>' +
+        '<div class="yr-book wood"><b>共通テスト<br>英語の<br>時間配分</b><small>A4・2ページ</small></div>' +
+        '<div class="yr-board"></div>' +
+        '</div>' +
+        '<div class="yr-gap"></div>' +
+        '<div class="t-note"><div><b>本は月に1冊ずつ増えます。</b>増えた日は公式LINEでお知らせします</div></div>' +
+        '<div class="yr-gap"></div><button class="t-btn" type="button">予定表をひらく</button>';
+    },
+    done: function (plan) {
+      return '<div class="yr-done"><img class="t-ou t-pop" src="' + IMG.wow + '" alt=""><div class="t-eyebrow">12月15日（火）の単語10問</div><p class="yr-big">今日の1日分、できました</p><p>部長も見ています。あしたも部室で</p></div>' +
+        '<div class="yr-gap"></div>' +
+        '<div class="t-stats">' +
+        '<div class="t-stat good"><div class="t-k">今日の正解</div><div class="t-v"><span><b class="t-n">9</b><span class="t-u">/ 10問</span></span></div></div>' +
+        '<div class="t-stat accent"><div class="t-k">続けた日</div><div class="t-v"><span><b class="t-n">13</b><span class="t-u">日</span></span><em class="yr-plus">+1</em></div></div></div>' +
+        '<div class="yr-gap"></div>' +
+        '<div class="t-card"><div class="yr-medalrow"><span class="t-medal" style="--m:64px"><img src="' + IMG.medal + '" alt=""><b>14</b></span><div><h3>あと1日で14日のメダル</h3><p>あしたも1日分やると、もらえます</p></div></div>' + week(4) + '</div>' +
+        '<div class="yr-gap"></div>' +
+        '<button class="t-btn" type="button">ホームへ</button>' +
+        '<div class="yr-gap"></div><button class="t-btn ghost" type="button">まちがえた1問を見なおす</button>';
+    }
+  };
+  document.querySelectorAll('.yr-pair').forEach(function (p) {
+    var s = SCREENS[p.dataset.screen];
+    p.innerHTML =
+      '<figure class="yr-col now"><figcaption>今（書斎）</figcaption><div class="yr-phone" data-world="ippan" data-plan="now"><div class="t-wrap">' + s(false) + '</div></div></figure>' +
+      '<figure class="yr-col plan"><figcaption>案（夜の部室）</figcaption><div class="yr-phone" data-world="ippan" data-plan="yoru"><div class="t-wrap">' + s(true) + '</div></div></figure>';
+  });
+
+  // 並べる時は、幅 360px の画面を列の幅に縮める
+  function fit() {
+    var pair = page.dataset.v === 'pair';
+    document.querySelectorAll('.yr-col').forEach(function (c) {
+      var ph = c.querySelector('.yr-phone');
+      ph.style.zoom = pair ? String(Math.min(1, c.clientWidth / 360)) : '1';
+    });
+  }
+  function setV(v) {
+    page.dataset.v = v;
+    document.querySelectorAll('#vTabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.v === v)); });
+    fit();
+  }
+  function setTh(t) {
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('tui_theme', t); } catch (e) {}
+    document.querySelectorAll('#thTabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.th === t)); });
+  }
+  document.querySelectorAll('#vTabs button').forEach(function (b) { b.onclick = function () { setV(b.dataset.v); }; });
+  document.querySelectorAll('#thTabs button').forEach(function (b) { b.onclick = function () { setTh(b.dataset.th); }; });
+  var cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.querySelectorAll('#thTabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.th === cur)); });
+  addEventListener('resize', fit);
+  var v = new URLSearchParams(location.search).get('v');
+  setV(v === 'now' || v === 'plan' ? v : 'pair');
+  window.yrV = setV;
+})();
+</script>
+</body>
+</html>

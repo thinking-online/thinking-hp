@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ui/yoru-mihon.html', 'app/ippan/index.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -163,6 +163,28 @@ function hardColors(file) {
     if (process.env.SHOTS) await d.screenshot({ path: path.join(process.env.SHOTS, 'sekkei-' + width + '-' + theme + '.png'), fullPage: true });
     for (const e of derrs) bad.push(dt + 'エラー ' + e);
     await d.close();
+
+    // 家勉部の色の見比べ（今の「書斎」と案の「夜の部室」。並べる・案だけ）
+    for (const v of ['pair', 'plan']) {
+      const y = await b.newPage({ viewport: { width, height: 7000 } });
+      const yerrs = []; y.on('pageerror', e => yerrs.push(e.message));
+      await y.route('https://thinking-online.com/**', r => {
+        const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+        if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      });
+      await y.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+      await y.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+      await y.goto('https://thinking-online.com/app/ui/yoru-mihon.html?v=' + v);
+      await y.waitForTimeout(200);
+      const yt = '家勉部の色の見比べ（' + v + '） ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+      const yx = await y.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (yx > 0) bad.push(yt + '画面が横に ' + yx + 'px はみ出している');
+      for (const m of await y.evaluate(LOOKS, '#page')) bad.push(yt + m);
+      if (process.env.SHOTS) await y.screenshot({ path: path.join(process.env.SHOTS, 'yoru-' + v + '-' + width + '-' + theme + '.png'), fullPage: true });
+      for (const e of yerrs) bad.push(yt + 'エラー ' + e);
+      await y.close();
+    }
 
     // 一般生ポータル（本物 /app/ippan/）：入口 → LINE で入る → はじめの質問3つ → 確かめ → ホーム → 1つ直す。受け口と LINE はにせ物
     for (const outside of [false, true]) {

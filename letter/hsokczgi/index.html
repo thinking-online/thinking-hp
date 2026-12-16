@@ -123,6 +123,13 @@
     .big2 .num span{font-size:16px}
     figure.book{max-width:220px;margin:0 auto 1.2em}
     figure.book img{border-radius:4px 10px 10px 4px;box-shadow:0 8px 20px rgba(10,10,30,.22)}
+    .sold{display:flex;align-items:center;gap:12px;margin:0 0 1.2em;padding:14px 14px;border:2px solid #C8372D;border-radius:16px;background:#fff5f3}
+    .sold p{margin:0;font-weight:700;line-height:1.65}
+    .st{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border:2.5px solid #C8372D;border-radius:50%;color:#C8372D;font-weight:900;font-size:16px;line-height:1;transform:rotate(-12deg);background:#fff}
+    .days .full .d{color:var(--ink3);text-decoration:line-through}
+    .days .lb.full{background:#fff;color:#C8372D;border:2px solid #C8372D;padding:2px 10px}
+    figure.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#1f3a5f}
+    figure.vid figcaption{margin-top:6px;font-size:12px;color:var(--ink3);text-align:center}
     .club{margin:0 0 1.6em;padding:18px 16px;border:2px solid #1f3a5f;border-radius:16px;background:#f3f6fa}
     .club p{margin:0 0 .8em}
     .club .club-h{font-weight:800;font-size:17px}
@@ -140,6 +147,7 @@
     <h1><span class="k">冬休みは、</span><span class="k">サボる理由が</span><span class="k">いちばん多い。</span><span class="k"><span class="m">だから、</span></span><span class="k"><span class="m">いちばん差がつく。</span></span></h1>
     <p>冬休みに失敗しないためにやること。<br />英単語1000語を、冬休みで覚え切る方法。<br />勉強時間を、過去最高にする方法。</p>
     <p><span class="k">ぜんぶ、</span><span class="k">60分で話します。</span></p>
+    <div class="sold"><span class="st">満員</span><p><span class="k">12/16（水）の</span><span class="k">先行会は、</span><span class="k">すぐに満員に</span><span class="k">なりました。</span><br /><span class="k">一般募集は、</span><span class="k">12/22・23・25</span><span class="k">の3回です。</span></p></div>
     <a class="cta go" data-go href="#"><span>無料で</span><span>参加を予約する</span></a>
     <p class="sub"><span class="k">12月22日（火）・23日（水）・25日（金）</span><span class="k">どの回も夜20時から。</span><span class="k">参加は無料です。</span></p>
 
@@ -179,21 +187,24 @@
     <p>当日LIVEで参加してくれた人に、<br /><span class="k">冬休み特典</span><span class="k">「冬休みテキスト2026」を</span><span class="k">お渡しします。</span></p>
     <p><span class="k">中身と受け取り方は、</span><span class="k">当日の勉強会で紹介します。</span><span class="k">録画はないので、</span><span class="k">LIVEで受け取ってください。</span></p>
 
-    <h2><span class="k">同じ内容を、</span><span class="k">3回やります</span></h2>
-    <figure><img src="img/days.jpg?v=1" alt="同じ内容を3回やります。12月22日（火）と23日（水）がメインの回、25日（金）は来られなかった人の回。どの回も夜20時から21時の60分。" width="1200" height="640" loading="lazy" /></figure>
+    <h2><span class="k">一般募集の枠を、</span><span class="k">3回やります</span></h2>
     <div class="days">
-      <div><span class="d">12月22日（火）20:00〜</span><span class="lb">メインの回</span></div>
-      <div><span class="d">12月23日（水）20:00〜</span><span class="lb">メインの回</span></div>
-      <div><span class="d">12月25日（金）20:00〜</span><span class="lb sub2">来られなかった人の回</span></div>
+      <div class="full"><span class="d">12月16日（水）先行会</span><span class="lb full">満員</span></div>
+      <div><span class="d">12月22日（火）20:00〜</span><span class="lb">一般募集</span></div>
+      <div><span class="d">12月23日（水）20:00〜</span><span class="lb">一般募集</span></div>
+      <div><span class="d">12月25日（金）20:00〜</span><span class="lb sub2">一般募集・最終回</span></div>
     </div>
+    <p><span class="k">先行会は、</span><span class="k">募集してすぐに</span><span class="k">満員になりました。</span><br /><span class="k">一般募集も、</span><span class="k">早めの予約がおすすめです。</span></p>
     <p>話す内容は、3回とも同じです。<br /><span class="k">都合のいい1回を</span><span class="k">選んでください。</span></p>
     <p>おすすめは、22日か23日です。<br /><span class="k">冬休みイベントのスタート（23日）に、</span><span class="k">そのまま間に合います。</span></p>
     <a class="cta go" data-go href="#"><span>無料で</span><span>参加を予約する</span></a>
     <p class="sub"><span class="k">予約の時に、</span><span class="k">参加する回を選べます。</span></p>
 
     <h2><span class="k">勉強会の最後に、</span><span class="k">発表すること</span></h2>
+    <figure class="vid"><video src="/app/img/27c3c33415.mp4" poster="/app/img/4ab80af7b4.webp" autoplay muted loop playsinline controls preload="metadata" aria-label="全国対抗！冬休み追い込み合宿 の予告動画"></video><figcaption>予告動画（音は、動画の下のボタンから出せます）</figcaption></figure>
     <figure><img src="img/event.jpg?v=1" alt="冬休みイベント2026。12月23日（水）から1月6日（水）の15日間。1、勉強時間対決（個人戦、東日本対西日本、都道府県対抗）。2、学年別の英単語1000語（中1から高3・既卒、学年ごとの単語帳、時間内テストで完成）。3、冬休みの特別イベント（英文法を丸暗記しない回、おすすめ勉強法の回）。" width="1200" height="960" loading="lazy" /></figure>
-    <p>勉強会の最後に、<br /><span class="k">12月23日から1月6日までの15日間、</span><span class="k">全国のみんなで追い込む</span><span class="k">「冬休みイベント2026」の</span><span class="k">参加方法を発表します。</span></p>
+    <p>勉強会の最後に、<br /><span class="k">12月23日から1月6日までの15日間、</span><span class="k">全国のみんなで追い込む</span><span class="k">「全国対抗！冬休み追い込み合宿」の</span><span class="k">参加資格と参加方法を発表します。</span></p>
+    <p>参加は無料。<br /><span class="k">中学生も高校生も、</span><span class="k">学年は関係ありません。</span><span class="k">24時間ひらいている自習室で、</span><span class="k">全国のライバルと追い込みます。</span><span class="k">全日参加しなくて大丈夫。</span><span class="k">行ける日に、行ける時間だけでOKです。</span></p>
     <figure><img src="img/medal.jpg?v=1" alt="Zoom自習室の勉強時間で、メダル。15時間、30時間、50時間、100時間、150時間、200時間。記録はポータルに残る。" width="1200" height="560" loading="lazy" /></figure>
     <p>Zoomの自習室で勉強した時間は、<br /><span class="k">一人ひとりの専用ページに</span><span class="k">記録されていきます。</span><span class="k">15時間、30時間、50時間…と</span><span class="k">メダルが増えていきます。</span></p>
     <p class="punch"><span class="k">みんなで切磋琢磨していたら、</span><span class="k">いつの間にか、</span><span class="k">勉強時間が増えていた。</span><span class="k">そんな冬にしましょう。</span></p>

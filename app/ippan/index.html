@@ -18,7 +18,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / err。q は &i=0〜4 で何問目か）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err。q は &i=0〜4 で何問目か）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -66,6 +66,42 @@
   .ip-ev-dl dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
   .ip-ev-dl dd { margin: 0; font-weight: 700; }
   .ip-ev .ip-tail { margin-top: 10px; }
+  /* 下のタブのある画面（ホーム・イベント・本棚・解説・マイページ） */
+  .ip-main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .ip-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: 520px; margin: 0 auto; box-shadow: 0 -4px 16px rgba(20, 20, 40, .06); }
+  .ip-tabbar[hidden] { display: none; }
+  .ip-chev { display: inline-flex; color: var(--muted); }
+  .ip-chev svg { width: 18px; height: 18px; }
+  .ip-ic.crit { background: var(--crit-soft); color: var(--crit); }
+  a.t-row:active, a.ip-link:active { background: var(--sunken); }
+  /* 1つの大きな行のカード（解説など） */
+  .ip-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; color: inherit; text-decoration: none; }
+  .ip-link b, .ip-soon b { display: block; font-size: 16px; line-height: 1.4; }
+  .ip-link span:not(.ip-ic):not(.ip-chev), .ip-soon span:not(.ip-ic) { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+  .ip-soon { box-shadow: inset 0 0 0 1.5px var(--line); background: transparent; }
+  .ip-soon-in { display: flex; gap: 12px; align-items: center; }
+  /* 本（特典）のカード：表紙を左に立て、右に名前・受け取り方 */
+  .ip-book { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .ip-book img { display: block; width: 96px; aspect-ratio: 512 / 800; height: auto; border-radius: 4px 8px 8px 4px; box-shadow: 0 6px 16px rgba(10, 10, 30, .22), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .ip-book .ip-ev-tags { margin-bottom: 6px; }
+  .ip-book h3 { margin: 0 0 6px; font: 900 18px/1.35 var(--f-disp); }
+  .ip-book p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+  .ip-book.big { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .ip-book.big img { width: 168px; }
+  .ip-book.big .ip-ev-tags { justify-content: center; }
+  /* イベントのカードの下の「特典」の帯 */
+  .ip-perk { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 10px; border-radius: var(--r-md); background: var(--gold-soft); color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+  .ip-perk img { width: 30px; height: auto; flex: none; border-radius: 2px 4px 4px 2px; box-shadow: 0 2px 6px rgba(0, 0, 0, .2); }
+  .ip-perk > span:not(.ip-chev) { flex: 1; min-width: 0; }
+  .ip-perk .ip-chev { flex: none; }
+  .ip-perk small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
+  /* 冬休みイベント2026 の3つの柱 */
+  .ip-pillars { display: grid; gap: 8px; margin: 12px 0 14px; padding: 0; list-style: none; }
+  .ip-pillars li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14px; line-height: 1.55; }
+  .ip-pillars li b { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); font: 800 13px/1 var(--f-num); }
+  .t-tile .ip-pillars li { color: var(--on-brand); }
+  .t-tile .ip-pillars small { display: block; color: var(--on-brand2); font-size: 12px; }
+  .ip-winter { display: block; grid-template-columns: none; }
   .ip-sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 15px; }
   .ip-sum dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
   .ip-sum dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
@@ -177,8 +213,9 @@
   </div>
 </div>
 
-<!-- ───────── G10 ホーム（最初の形） ───────── -->
-<div class="t-wrap ip-scr" id="s-home">
+<!-- ───────── G10 ホーム（下のタブ：ホーム・イベント・本棚・解説・マイページ） ───────── -->
+<!-- いちばん上に「次の予定」、その下に本棚（特典）・冬休みイベント・解説・受験の王様の SNS。設定はマイページへ -->
+<div class="t-wrap ip-scr ip-main" id="s-home">
   <header class="t-band has-chara">
     <div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"><span class="t-badge" id="hmGrade" hidden></span></div>
     <h1 id="hmHello">こんにちは</h1>
@@ -202,25 +239,82 @@
     </div>
   </div>
 
-  <h2 class="t-sec">次の予定</h2>
+  <h2 class="t-sec">次の予定<button class="t-more" type="button" data-tab="ev">すべて見る</button></h2>
   <div id="hmNext">
     <div class="t-card"><div class="t-empty"><img class="t-item" src="/app/img/535b5e0818.webp" alt=""><b>まだ予定はありません</b>イベントの受付は、もうすぐここで始まります。始まったら公式LINEでお知らせします</div></div>
   </div>
 
-  <h2 class="t-sec">これからここでできること</h2>
-  <div class="t-list">
-    <div class="t-row"><span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="t-main"><div class="t-title">イベントに申し込む</div><div class="t-meta">勉強会・説明会・ライブ解説</div></div><div class="t-end"><span class="t-badge t-nw">準備中</span></div></div>
-    <div class="t-row"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">無料教材を続ける</div><div class="t-meta">1日分は動画1本と問題2つ</div></div><div class="t-end"><span class="t-badge t-nw">準備中</span></div></div>
-  </div>
+  <h2 class="t-sec">本棚の新着<button class="t-more" type="button" data-tab="shelf">本棚へ</button></h2>
+  <div id="hmBook"></div>
 
+  <div id="hmWinter"></div>
+
+  <h2 class="t-sec">過去問の解説</h2>
+  <div class="t-list"><a class="t-row" href="/kaisetsu/"><span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span><div class="t-main"><div class="t-title">過去問 徹底解説シリーズ</div><div class="t-meta">大学・学部・年度別の解答解説</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div></a></div>
+
+  <h2 class="t-sec">受験の王様をフォロー</h2>
+  <div class="t-list"><a class="t-row" href="https://www.youtube.com/@eigo-king" target="_blank" rel="noopener"><span class="ip-ic crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><div class="t-main"><div class="t-title">YouTube</div><div class="t-meta">@eigo-king</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a><a class="t-row" href="https://www.youtube.com/@tetta-waseda-channel" target="_blank" rel="noopener"><span class="ip-ic crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><div class="t-main"><div class="t-title">YouTube</div><div class="t-meta">@tetta-waseda-channel</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a><a class="t-row" href="https://www.instagram.com/king_of_juken/" target="_blank" rel="noopener"><span class="ip-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><div class="t-main"><div class="t-title">Instagram</div><div class="t-meta">@king_of_juken</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a><a class="t-row" href="https://note.com/king_of_juken" target="_blank" rel="noopener"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg></span><div class="t-main"><div class="t-title">note</div><div class="t-meta">king_of_juken</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a></div>
+</div>
+
+<!-- ───────── G20 イベント ───────── -->
+<div class="t-wrap ip-scr ip-main" id="s-ev">
+  <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>イベント</h1><p class="t-sub">勉強会・LIVE・冬休みイベント</p></header>
+  <h2 class="t-sec">受付中</h2>
+  <div id="evNow"></div>
+  <h2 class="t-sec">これから</h2>
+  <div id="evNext"></div>
+</div>
+
+<!-- ───────── G30 本棚（特典） ───────── -->
+<div class="t-wrap ip-scr ip-main" id="s-shelf">
+  <header class="t-band has-chara"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>本棚</h1><p class="t-sub">公式LINEの部員だけの特典</p><img class="t-ou t-chara" src="/app/img/aad78bcbbc.webp" alt=""></header>
+  <h2 class="t-sec">特典</h2>
+  <div id="shelfList"></div>
+  <div class="ip-gap"></div>
+  <div class="t-card ip-soon"><div class="ip-soon-in"><span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div><b>特典は、これから増えていきます</b><span>増えた時は、公式LINEでお知らせします</span></div></div></div>
+</div>
+
+<!-- ───────── G40 解説 ───────── -->
+<div class="t-wrap ip-scr ip-main" id="s-kai">
+  <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>解説</h1><p class="t-sub">過去問の徹底解説と、家勉部の使い方</p></header>
+  <h2 class="t-sec">過去問の解説</h2>
+  <a class="t-card ip-link" href="/kaisetsu/">
+    <span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span>
+    <div><b>過去問 徹底解説シリーズ</b><span>大学・学部・年度別の解答解説。根拠の英文から、正解までの筋道を解説します</span></div>
+    <span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+  </a>
+  <h2 class="t-sec">家勉部のこと</h2>
+  <div class="t-list">
+    <div class="t-row"><span class="ip-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">家勉部の紹介</div><div class="t-meta">部長の王様と、部室でできること</div></div><div class="t-end"><span class="t-badge t-nw">準備中</span></div></div>
+    <div class="t-row"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="t-main"><div class="t-title">毎日の1問</div><div class="t-meta">単語10問か言い換えを1つ。続けた日が記録に残ります</div></div><div class="t-end"><span class="t-badge t-nw">準備中</span></div></div>
+  </div>
+</div>
+
+<!-- ───────── G50 マイページ ───────── -->
+<div class="t-wrap ip-scr ip-main" id="s-me">
+  <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>マイページ</h1><p class="t-sub">あなたの設定</p></header>
   <h2 class="t-sec">あなたの設定</h2>
   <div class="t-list">
     <button class="t-row" type="button" data-fix="0"><div class="t-main"><div class="t-title">学年・立場</div><div class="t-meta" id="hmV0"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
     <button class="t-row" type="button" data-fix="1"><div class="t-main"><div class="t-title">志望校</div><div class="t-meta" id="hmV1"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
     <button class="t-row" type="button" data-fix="2"><div class="t-main"><div class="t-title">呼び名</div><div class="t-meta" id="hmV2"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
-    <button class="t-row" type="button" id="logoutBtn"><div class="t-main"><div class="t-title">ログアウト</div><div class="t-meta">この端末から出ます。記録は消えません</div></div></button>
   </div>
+  <h2 class="t-sec">公式LINE</h2>
+  <div class="t-list"><a class="t-row" href="https://line.me/R/ti/p/@499yrupi" target="_blank" rel="noopener"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg></span><div class="t-main"><div class="t-title">受験の王様｜THINKING</div><div class="t-meta">お知らせ・予約の確認はこちらに届きます</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a></div>
+  <h2 class="t-sec">受験の王様をフォロー</h2>
+  <div class="t-list"><a class="t-row" href="https://www.youtube.com/@eigo-king" target="_blank" rel="noopener"><span class="ip-ic crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><div class="t-main"><div class="t-title">YouTube</div><div class="t-meta">@eigo-king</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a><a class="t-row" href="https://www.youtube.com/@tetta-waseda-channel" target="_blank" rel="noopener"><span class="ip-ic crit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></span><div class="t-main"><div class="t-title">YouTube</div><div class="t-meta">@tetta-waseda-channel</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a><a class="t-row" href="https://www.instagram.com/king_of_juken/" target="_blank" rel="noopener"><span class="ip-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><div class="t-main"><div class="t-title">Instagram</div><div class="t-meta">@king_of_juken</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a><a class="t-row" href="https://note.com/king_of_juken" target="_blank" rel="noopener"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg></span><div class="t-main"><div class="t-title">note</div><div class="t-meta">king_of_juken</div></div><div class="t-end"><span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v5M19 4l-8 8"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></div></a></div>
+  <div class="ip-gap"></div>
+  <div class="t-list"><button class="t-row" type="button" id="logoutBtn"><div class="t-main"><div class="t-title">ログアウト</div><div class="t-meta">この端末から出ます。記録は消えません</div></div></button></div>
 </div>
+
+<!-- 下のタブ（ホーム・イベント・本棚・解説・マイページの時だけ出す） -->
+<nav class="t-tabbar ip-tabbar" id="tabbar" aria-label="家勉部のタブ" hidden>
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button type="button" data-tab="ev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>イベント</button>
+  <button type="button" data-tab="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg>本棚</button>
+  <button type="button" data-tab="kai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>解説</button>
+  <button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>マイページ</button>
+</nav>
 
 <!-- ───────── G91 うまく開けない ───────── -->
 <div class="t-wrap ip-scr" id="s-err">
@@ -252,8 +346,15 @@
   var params = new URLSearchParams(location.search);
   var PV = params.get('pv');
 
+  var TABS = ['home', 'ev', 'shelf', 'kai', 'me'];
   function go(name) {
     document.querySelectorAll('.ip-scr').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + name); });
+    var tab = TABS.indexOf(name) >= 0;
+    $('tabbar').hidden = !tab;
+    if (tab) {
+      st.tab = name;
+      $('tabbar').querySelectorAll('button').forEach(function (b) { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    }
     window.scrollTo(0, 0);
   }
   var toastT = 0;
@@ -550,7 +651,7 @@
   $('qSkip').onclick = function () { ans.target = ''; next(); };
   $('qBack').onclick = function () {
     if (qi > 0) { qi--; drawQ(-1); return; }
-    if (editing) return drawHome();
+    if (editing) { var back = st.tab; drawHome(); if (back === 'me') go('me'); return; }
     obI = OB.length - 1; drawOb(); go('ob');   // 1問目でもどる：説明の最後の1枚へ
   };
   function save(body) {
@@ -562,42 +663,84 @@
     if (k === 'role') { body.role = ans.role; body.level = LVQ[ans.role] ? ans.level : null; }
     else body[k] = String(ans[k] || '').trim();
     $('qNext').disabled = true;
-    save(body).then(function () { drawHome(); toast('直しました'); })
+    save(body).then(function () { var back = st.tab; drawHome(); if (back === 'me') go('me'); toast('直しました'); })
       .catch(function () { check(); toast('保存できませんでした'); });
   }
 
-  /* ---------- 次の予定（イベント） ----------
-     いまは決まったイベントをここに書く（あとでイベントのページと「予定に入れる」を作る時に、データベースへ移す。docs/SYSTEM_MAP.md の 5. 2026/12/16）。
-     yoyaku：Lステップのイベント予約のリンク（空の間は、予約ページ page へ案内する）。end を過ぎたら出さない */
+  /* ---------- イベント・本棚（特典）・冬休みイベント ----------
+     いまは決まった中身をここに書く（あとでイベントのページと「予定に入れる」を作る時に、データベースへ移す。docs/SYSTEM_MAP.md の 5. 2026/12/16）。
+     直し方は docs/IEBENBU.md の「イベントを出す・変える」 */
+  var BOOKS = [
+    { id: 'fuyu-text-2026', title: '冬休みテキスト2026', img: '/app/img/338998812d.webp', by: '受験の王様',
+      tag: 'LIVE参加の特典', how: '冬休みの勉強会（12/22・23・25 夜20時）に、LIVEで参加した方にお渡しします。中身は勉強会でご紹介します',
+      ev: 'fuyu-benkyokai' }
+  ];
   var EVENTS = [
-    { title: '冬専用の勉強会', full: '【冬休み特典付き】15日間で爆伸びする冬専用の勉強会', img: '/app/img/43630e93dc.webp',
-      when: '<span class="t-nw">12/22（火）</span>・<span class="t-nw">23（水）</span>・<span class="t-nw">25（金）</span>',   // 日にちの途中で折らない time: '夜20:00から 60分ほど', where: 'オンライン（Zoom）',
+    { id: 'fuyu-benkyokai', title: '冬専用の勉強会', full: '【冬休み特典付き】15日間で爆伸びする冬専用の勉強会', img: '/app/img/43630e93dc.webp',
+      when: '<span class="t-nw">12/22（火）</span>・<span class="t-nw">23（水）</span>・<span class="t-nw">25（金）</span>',   // 日にちの途中で折らない
+      time: '夜20:00から 60分ほど', where: 'オンライン（Zoom）',
       slots: ['2026-12-22T20:00:00+09:00', '2026-12-23T20:00:00+09:00', '2026-12-25T20:00:00+09:00'],
-      end: '2026-12-25T21:00:00+09:00', page: '/letter/hsokczgi/', yoyaku: '',
+      end: '2026-12-25T21:00:00+09:00', page: '/letter/hsokczgi/', yoyaku: '', perk: 'fuyu-text-2026',
       note: '3回とも同じ内容です。予約するとLINEに確認が届き、当日19:00に参加用のURLが届きます' }
   ];
-  function drawNext() {
-    var now = Date.now(), DOW = ['日', '月', '火', '水', '木', '金', '土'];
-    var ev = EVENTS.filter(function (e) { return Date.parse(e.end) > now; })[0];
-    if (!ev) return;   // 予定が無い時は、はじめから入っている「まだ予定はありません」のまま
-    var next = ev.slots.map(Date.parse).filter(function (t) { return t + 3600e3 > now; })[0];
-    var nd = new Date(next + 9 * 3600e3), live = next <= now;
-    var nextLabel = live ? 'いま LIVE 中' : '次は ' + (nd.getUTCMonth() + 1) + '/' + nd.getUTCDate() + '（' + DOW[nd.getUTCDay()] + '）';
-    var go = ev.yoyaku || ev.page;
-    $('hmNext').innerHTML =
-      '<div class="t-card ip-ev">' +
-        '<a class="ip-ev-pic" href="' + ev.page + '"><img src="' + ev.img + '" alt="' + ev.full + '" loading="lazy"></a>' +
-        '<div class="ip-ev-body">' +
-          '<div class="ip-ev-tags"><span class="t-badge gold">参加無料</span><span class="t-badge accent">' + nextLabel + '</span></div>' +
-          '<h3>' + ev.title + '</h3>' +
-          '<dl class="ip-ev-dl"><dt>日にち</dt><dd>' + ev.when + '</dd><dt>時間</dt><dd>' + ev.time + '</dd><dt>場所</dt><dd>' + ev.where + '</dd></dl>' +
-          (ev.yoyaku
-            ? '<div class="t-btns"><a class="t-btn" href="' + go + '">無料で予約する</a><a class="t-btn ghost" href="' + ev.page + '">くわしく見る</a></div>'
-            : '<a class="t-btn" href="' + go + '">くわしく見て予約する</a>') +
-          '<p class="ip-tail">' + ev.note + '</p>' +
-        '</div>' +
-      '</div>';
+  // 冬休みイベント2026（12/23〜1/6）。参加方法は 12/22 の勉強会で発表（docs/SYSTEM_MAP.md の 5. 2026/12/16）
+  var WINTER = { start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', open: '2026-12-22T21:00:00+09:00' };
+  var DOW = ['日', '月', '火', '水', '木', '金', '土'];
+  function md(t) { var d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + DOW[d.getUTCDay()] + '）'; }
+  function book(id) { return BOOKS.filter(function (b) { return b.id === id; })[0]; }
+  function evCard(ev) {
+    var now = Date.now(), next = ev.slots.map(Date.parse).filter(function (t) { return t + 3600e3 > now; })[0], live = next <= now;
+    var go = ev.yoyaku || ev.page, pk = ev.perk && book(ev.perk);
+    return '<div class="t-card ip-ev">' +
+      '<a class="ip-ev-pic" href="' + ev.page + '"><img src="' + ev.img + '" alt="' + ev.full + '" loading="lazy"></a>' +
+      '<div class="ip-ev-body">' +
+        '<div class="ip-ev-tags"><span class="t-badge gold">参加無料</span><span class="t-badge accent">' + (live ? 'いま LIVE 中' : '次は ' + md(next)) + '</span></div>' +
+        '<h3>' + ev.title + '</h3>' +
+        '<dl class="ip-ev-dl"><dt>日にち</dt><dd>' + ev.when + '</dd><dt>時間</dt><dd>' + ev.time + '</dd><dt>場所</dt><dd>' + ev.where + '</dd></dl>' +
+        (pk ? '<button class="ip-perk" type="button" data-tab="shelf"><img src="' + pk.img + '" alt=""><span><b class="t-nw">LIVE参加の特典</b><small>' + pk.title + '</small></span><span class="ip-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>' : '') +
+        (ev.yoyaku
+          ? '<div class="t-btns"><a class="t-btn" href="' + go + '">無料で予約する</a><a class="t-btn ghost" href="' + ev.page + '">くわしく見る</a></div>'
+          : '<a class="t-btn" href="' + go + '">くわしく見て予約する</a>') +
+        '<p class="ip-tail">' + ev.note + '</p>' +
+      '</div>' +
+    '</div>';
   }
+  function bookCard(b, big) {
+    return '<div class="t-card"><div class="ip-book' + (big ? ' big' : '') + '"><img src="' + b.img + '" alt="' + b.title + 'の表紙" loading="lazy">' +
+      '<div><div class="ip-ev-tags"><span class="t-badge gold">' + b.tag + '</span></div><h3>' + b.title + '</h3><p>' + b.how + '</p></div></div></div>';
+  }
+  function winterCard() {
+    var now = Date.now(), on = now >= Date.parse(WINTER.start), done = now >= Date.parse(WINTER.end);
+    if (done) return '';
+    return '<div class="t-tile ip-winter">' +
+      '<div class="t-eyebrow">' + (on ? '開催中' : '12/23（水）から15日間') + '</div>' +
+      '<h2>冬休みイベント2026</h2>' +
+      '<p>全国の部員と、冬休みを走りきる15日間です（12/23〜1/6）</p>' +
+      '<ul class="ip-pillars">' +
+        '<li><b>1</b><span>Zoom自習室の勉強時間<small>ポータルに記録。15時間からメダル</small></span></li>' +
+        '<li><b>2</b><span>学年別 英単語1000語<small>時間内のテストで仕上げる</small></span></li>' +
+        '<li><b>3</b><span>特別イベント<small>ミッションはポータルに届きます</small></span></li>' +
+      '</ul>' +
+      (now < Date.parse(WINTER.open)
+        ? '<button class="t-btn go" type="button" data-tab="ev">参加方法は 12/22 の勉強会で発表</button>'
+        : '<button class="t-btn go" type="button" data-tab="ev">イベントを見る</button>') +
+    '</div>';
+  }
+  function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }
+  function drawNext() {
+    var evs = liveEvents();
+    if (evs.length) $('hmNext').innerHTML = evCard(evs[0]);   // 無い時は、はじめから入っている「まだ予定はありません」のまま
+    $('hmBook').innerHTML = BOOKS.length ? bookCard(BOOKS[0]) : '';
+    var w = winterCard(); $('hmWinter').innerHTML = w ? '<h2 class="t-sec">冬休みイベント</h2>' + w : '';
+    $('evNow').innerHTML = evs.length ? evs.map(evCard).join('<div class="ip-gap"></div>') : '<div class="t-card"><div class="t-empty"><img class="t-item" src="/app/img/535b5e0818.webp" alt=""><b>いま受付中のイベントはありません</b>始まったら公式LINEでお知らせします</div></div>';
+    $('evNext').innerHTML = w || '<div class="t-card"><div class="t-empty"><b>これからのイベントは、準備中です</b></div></div>';
+    $('shelfList').innerHTML = BOOKS.map(function (b) { return bookCard(b, true); }).join('<div class="ip-gap"></div>');
+  }
+  document.addEventListener('click', function (e) {   // タブ・「すべて見る」・特典の帯・冬休みイベントのボタン
+    var b = e.target.closest && e.target.closest('[data-tab]'); if (!b) return;
+    showTab(b.dataset.tab);
+  });
+  function showTab(name) { if (name === 'home') return drawHome(); drawNext(); go(name); }
 
   /* ---------- G10 ホーム ---------- */
   function drawHome(enter) {
@@ -635,8 +778,9 @@
     else if (PV === 'ob') startOb();
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
+    else if (['ev', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
-    window.ipGo = go; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
+    window.ipGo = go; window.ipTab = showTab; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;
   }
   start();

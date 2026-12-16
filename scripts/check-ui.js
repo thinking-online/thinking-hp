@@ -253,12 +253,13 @@ function hardColors(file) {
       if ((await g.textContent('#hmGrade')) !== '既卒1年目') bad.push(gt + '学年を直しても、ホームに出ていない（' + (await g.textContent('#hmGrade')) + '）');
       // 同じ日にもう一度開く → すぐホーム。次の日に開く → 入口（部室に入る）→ ホーム
       await g.goto('https://thinking-online.com/app/ippan/'); await g.waitForTimeout(300);
-      if (!(await g.evaluate(() => document.querySelector('#s-home').classList.contains('on')))) bad.push(gt + '同じ日の2回目なのに、すぐホームにならない');
+      const LAND = Date.now() < Date.parse('2027-01-07T00:00:00+09:00') ? '#s-win' : '#s-home';   // 冬休みの間は、開くと冬イベ
+      if (!(await g.evaluate(sel => document.querySelector(sel).classList.contains('on'), LAND))) bad.push(gt + '同じ日の2回目なのに、すぐ' + (LAND === '#s-win' ? '冬イベ' : 'ホーム') + 'にならない');
       await g.evaluate(() => localStorage.setItem('ip_top_day', JSON.stringify('2000-01-01'))); await g.goto('https://thinking-online.com/app/ippan/'); await g.waitForTimeout(300);
       await glook('top-back', '#s-login');
       if ((await g.textContent('#loginBtn')) !== '部室に入る') bad.push(gt + '2回目の入口のボタンが「部室に入る」になっていない');
       await g.click('#loginBtn'); await g.waitForTimeout(900);
-      await glook('home-enter', '#s-home');
+      await glook('home-enter', LAND);
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }

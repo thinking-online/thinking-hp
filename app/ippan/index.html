@@ -71,6 +71,8 @@
   .ip-days li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 2px 10px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); text-align: center; }
   .ip-days li.next { border-color: var(--brand); background: var(--accent-soft); }
   .ip-days li.done { opacity: .5; }
+  .ip-sold { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .ip-sold .t-badge { flex: 0 0 auto; }
   .ip-days-top { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; color: var(--muted); white-space: nowrap; }
   .ip-days li.next .ip-days-top { background: var(--brand); color: var(--on-brand); }
   .ip-days-md { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
@@ -129,6 +131,8 @@
   .w-join .d b { font: 800 18px/1.1 var(--f-num); white-space: nowrap; }
   .w-join .d span { font-size: 11px; font-weight: 700; white-space: nowrap; }
   .w-join .t-btn { width: 100%; background: var(--brand); color: var(--on-brand); }
+  .w-join .s { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; font-size: 12px; font-weight: 700; color: var(--brand2); }
+  .w-join .s span { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--crit-soft); color: var(--crit); font-size: 11px; font-weight: 800; }
   .w-join small { display: block; margin-top: 10px; font-size: 12px; color: var(--brand2); }
   .w-ch { margin: 44px 0 0; }
   .w-ch > header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -692,8 +696,10 @@
   function enterRoom() {   // 入口の絵が広がって、ホームがふわっと出る
     ls(K.day, today());
     var top = $('s-login'); top.classList.add('ip-going');
-    setTimeout(function () { drawHome(true); }, 380);
+    setTimeout(function () { land(true); }, 380);
   }
+  // 開いた時の最初の画面：冬休みの間（〜1/6）は冬イベ、それ以外はホーム（塾長 2026/12/17）
+  function land(enter) { drawHome(enter); if (Date.now() < Date.parse('2027-01-07T00:00:00+09:00')) showTab('win'); }   // WINTER.end と同じ日
   $('loginBtn').onclick = function () {
     if (st.session && st.me) { if (st.me.onboarded) enterRoom(); else startOb(); return; }   // LINE で入り済み
     if (PV) return;
@@ -711,8 +717,8 @@
   function route() {
     if (!st.me) return showLogin();
     if (!st.me.onboarded) { showLogin(); return; }   // はじめての人は、まず家勉部の入口から
-    if (ls(K.day) !== today() && !fromEv()) { showLogin(); return; }   // その日の最初だけ入口から（同じ日の2回目からはすぐホーム）
-    drawHome();
+    if (ls(K.day) !== today() && !fromEv()) { showLogin(); return; }   // その日の最初だけ入口から（同じ日の2回目からはすぐホーム。冬休みの間は冬イベ）
+    land();
   }
 
   /* ---------- はじめての説明（4枚） ---------- */
@@ -903,7 +909,8 @@
       when: '<span class="t-nw">12/22（火）</span>・<span class="t-nw">23（水）</span>・<span class="t-nw">25（金）</span>',   // 日にちの途中で折らない
       time: '夜20:00〜21:00（60分）', where: 'オンライン（Zoom）',
       slots: ['2026-12-22T20:00:00+09:00', '2026-12-23T20:00:00+09:00', '2026-12-25T20:00:00+09:00'],
-      slotTag: ['メイン', 'メイン', '予備の回'],   // 日にちの札の上の言葉（次の回・終了の時はそちらが出る）
+      slotTag: ['一般募集', '一般募集', '一般募集'],   // 日にちの札の上の言葉（次の回・終了の時はそちらが出る）
+      sold: '12/16（水）の先行会は、すぐに満員になりました',   // 満員の印つきで札の上に出す（塾長 2026/12/17）
       end: '2026-12-25T21:00:00+09:00', page: '/letter/hsokczgi/', yoyaku: 'https://liff.line.me/1656043253-ZwrGLgrQ?liff_id=1656043253-ZwrGLgrQ&group_id=215510', perk: 'fuyu-text-2026',   // yoyaku は Lステップのイベント予約（塾長 2026/12/16）
       note: '3回とも同じ内容です。予約するとLINEに確認が届き、当日19:00に参加用のURLが届きます' }
   ];
@@ -922,6 +929,7 @@
       '<div class="ip-ev-body">' +
         '<div class="ip-ev-tags"><span class="t-badge gold">参加無料</span><span class="t-badge accent">' + (live ? 'いま LIVE 中' : '次は ' + md(next)) + '</span></div>' +
         '<h3>' + ev.title + '</h3>' +
+        (ev.sold ? '<p class="ip-sold"><span class="t-badge crit">満員</span><span>' + ev.sold + '</span></p>' : '') +
         dayTiles(ev, next) +
         '<dl class="ip-ev-dl"><dt>時間</dt><dd>' + ev.time + '</dd><dt>場所</dt><dd>' + ev.where + '</dd></dl>' +
         (pk ? '<button class="ip-perk" type="button" data-tab="shelf"><img src="' + pk.img + '" alt=""><span><b class="t-nw">LIVE参加の特典</b><small>' + pk.title + '</small></span><span class="ip-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>' : '') +
@@ -954,7 +962,7 @@
     if (done) return '';
     return '<div class="t-tile ip-winter">' +
       '<div class="t-eyebrow">' + (on ? '開催中' : '12/23（水）から15日間') + '</div>' +
-      '<h2>全国対抗！冬休み追い込み合宿</h2>' +
+      '<h2><span class="t-nw">全国対抗！</span><span class="t-nw">冬休み追い込み合宿</span></h2>' +
       '<p>全国の部員と、冬休みを走りきる15日間です（12/23〜1/6）</p>' +
       '<ul class="ip-pillars">' +
         '<li><b>1</b><span>Zoom自習室の勉強時間<small>ポータルに記録。15時間からメダル</small></span></li>' +
@@ -1011,6 +1019,7 @@
   function winJoin(yoyaku) {
     if (!yoyaku) return '';
     return '<div class="w-join"><p class="k">参加資格と、くわしい説明は</p><p class="h">冬休みの勉強会で発表</p>' +
+      '<p class="s"><span>満員</span>12/16の先行会は、すぐに満員に。一般募集はこの3回</p>' +
       '<ul class="d"><li><b>12/22</b><span>火 20:00</span></li><li><b>12/23</b><span>水 20:00</span></li><li><b>12/25</b><span>金 20:00</span></li></ul>' +
       '<a class="t-btn" href="' + yoyaku + '">勉強会を無料で予約する</a><small>3回とも同じ内容です。どれか1回でOK</small></div>';
   }

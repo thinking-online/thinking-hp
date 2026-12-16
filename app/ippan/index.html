@@ -78,6 +78,97 @@
   .ip-days-w { font-size: 13px; font-weight: 800; color: var(--ink2); }
   .ip-days-t { font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
   .ip-book-go { margin-top: 10px; }
+  /* ホームの本棚：表紙を横に並べ、木の棚板にのせる。4冊からはゆっくり横に流れる（指で止まる・動きを減らす設定なら止める） */
+  .ip-sec-badge { margin-left: 8px; vertical-align: 1px; }
+  .ip-shelf { position: relative; overflow: hidden; margin: 0 -4px; padding: 6px 4px 4px; background: linear-gradient(var(--wood-soft), var(--wood)) 0 146px / 100% 14px no-repeat; }
+  .ip-shelf::after { content: ""; position: absolute; left: 0; right: 0; top: 160px; height: 10px; background: linear-gradient(rgba(10, 10, 30, .22), transparent); pointer-events: none; }
+  .ip-shelf-track { display: flex; gap: 14px; width: max-content; padding: 0 6px; }
+  .ip-shelf-track.move { animation: ip-shelf 38s linear infinite; }
+  .ip-shelf:hover .ip-shelf-track.move, .ip-shelf:active .ip-shelf-track.move { animation-play-state: paused; }
+  @keyframes ip-shelf { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ip-shelf-track.move { animation: none; } .ip-shelf { overflow-x: auto; } }
+  .ip-shelf:not(.moving) { overflow-x: auto; scrollbar-width: none; }
+  .ip-sb { flex: 0 0 auto; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--ink); text-align: center; cursor: pointer; }
+  .ip-sb-cv { display: flex; align-items: center; justify-content: center; width: 96px; height: 140px; margin-bottom: 14px; border-radius: 3px 8px 8px 3px; overflow: hidden; background: var(--sunken); box-shadow: 0 8px 14px rgba(10, 10, 30, .28), inset 3px 0 0 rgba(255, 255, 255, .18); transform-origin: 50% 100%; transition: transform .2s; }
+  .ip-sb:active .ip-sb-cv { transform: translateY(-4px) rotate(-1.5deg); }
+  .ip-sb-cv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ip-sb.soon .ip-sb-cv { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.5; }
+  .ip-sb-t { display: block; width: 100%; font-size: 12px; font-weight: 800; line-height: 1.35; }
+  .ip-sb-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+  /* 冬イベ（冬休みイベント2026 の紹介）。始まる前は、中身を薄く見せて鍵をかける */
+  .ip-tabbar button.ip-tab-win { color: var(--ink); }
+  .ip-tabbar button.ip-tab-win svg { width: 30px; height: 30px; padding: 5px; margin-top: -8px; border-radius: 50%; background: var(--brand); color: var(--on-brand); box-shadow: 0 4px 10px rgba(10, 10, 30, .25); }
+  .ip-tabbar button.ip-tab-win[aria-current="page"] svg { background: var(--accent); color: var(--on-accent); }
+  .ip-vid { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--brand); }
+  .ip-vid img, .ip-vid iframe, .ip-vid video { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+  .ip-vid-tag { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .ip-vid-tag svg { width: 14px; height: 14px; }
+  .ip-wcd { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 0; padding: 12px; border-radius: var(--r-lg); background: var(--gold-soft); text-align: center; }
+  .ip-wcd small { font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+  .ip-wcd .g { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+  .ip-wcd b { font: 900 28px/1 var(--f-num); color: var(--ink); }
+  .ip-wcd .g span { font-size: 13px; font-weight: 800; color: var(--ink2); }
+  .ip-wlead { margin: 14px 2px 0; font-size: 15px; line-height: 1.8; }
+  .ip-wlead strong { background: linear-gradient(transparent 60%, var(--gold-soft) 60%); }
+  .ip-lock { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--brand2), var(--brand)); color: var(--on-brand);
+    --line: color-mix(in srgb, var(--on-brand) 24%, transparent); --hair: color-mix(in srgb, var(--on-brand) 12%, transparent); --sunken: color-mix(in srgb, var(--on-brand) 9%, transparent);
+    --ink: var(--on-brand); --ink2: var(--on-brand2); --muted: var(--on-brand2); --gold-soft: color-mix(in srgb, var(--yellow) 30%, transparent); }
+  .ip-lock-in { filter: blur(.7px); opacity: .72; pointer-events: none; user-select: none; }
+  .ip-lock::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--on-brand) 14%, transparent) 50%, transparent 60%) no-repeat; background-size: 250% 100%; animation: ip-shine 4.5s ease-in-out infinite; pointer-events: none; }
+  @keyframes ip-shine { from { background-position: 130% 0; } 60%, to { background-position: -30% 0; } }
+  @media (prefers-reduced-motion: reduce) { .ip-lock::after { animation: none; } }
+  .ip-lock-tag { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 85%, transparent), transparent); text-align: center; }
+  .ip-lock-tag.tl { align-items: flex-start; justify-content: flex-start; padding: 22px 18px; background: radial-gradient(circle at 25% 18%, color-mix(in srgb, var(--brand) 85%, transparent), transparent 55%); text-align: left; }
+  .ip-lock-tag b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: 999px; background: var(--yellow); color: var(--on-yellow); font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 14px rgba(10, 10, 30, .25); }
+  .ip-lock-tag b svg { width: 15px; height: 15px; }
+  .ip-lock-tag small { font-size: 12px; font-weight: 700; color: var(--on-brand); }
+  .ip-wsec { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 26px 2px 8px; }
+  .ip-wsec h2 { margin: 0; font: 900 17px/1.4 var(--f-disp); }
+  .ip-wsec small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .ip-wsub { margin: -2px 2px 10px; font-size: 13px; line-height: 1.7; color: var(--ink2); }
+  .ip-map { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
+  .ip-map rect { rx: 4px; }
+  .ip-map .e { fill: var(--yellow); } .ip-map .w { fill: var(--crit); }
+  .ip-map text { font-size: 7.6px; font-weight: 800; text-anchor: middle; }
+  .ip-map text.e { fill: var(--on-yellow); } .ip-map text.w { fill: var(--on-brand); }
+  .ip-map-key { display: flex; justify-content: center; gap: 14px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  .ip-map-key span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .ip-map-key i { width: 12px; height: 12px; border-radius: 3px; }
+  .ip-map-key .ip-key-e { background: var(--yellow); } .ip-map-key .ip-key-w { background: var(--crit); }
+  .ip-vs-bar { display: flex; height: 34px; border-radius: 999px; overflow: hidden; font-size: 13px; font-weight: 800; }
+  .ip-vs-bar span { display: flex; align-items: center; padding: 0 12px; white-space: nowrap; }
+  .ip-vs-bar .e { flex: 52; background: var(--yellow); color: var(--on-yellow); }
+  .ip-vs-bar .w { flex: 48; justify-content: flex-end; background: var(--crit); color: var(--on-brand); }
+  .ip-vs-n { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; font-weight: 700; }
+  .ip-vs-n b { font: 900 20px/1 var(--f-num); }
+  .ip-rank { margin: 0; padding: 0; list-style: none; }
+  .ip-rank li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--hair); }
+  .ip-rank li:last-child { border-bottom: 0; }
+  .ip-rank i { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold-soft); font: 800 13px/1 var(--f-num); font-style: normal; }
+  .ip-rank em { display: block; height: 10px; border-radius: 5px; background: var(--line); }
+  .ip-rank b { font: 900 16px/1 var(--f-num); white-space: nowrap; }
+  .ip-chart { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; align-items: end; height: 120px; padding: 0 2px; border-bottom: 2px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 29px, var(--hair) 29px 30px); }
+  .ip-chart i { display: block; height: 3px; border-radius: 3px 3px 0 0; background: var(--line); }
+  .ip-chart-x { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+  .ip-mrow { display: flex; justify-content: space-between; gap: 4px; margin-top: 14px; }
+  .ip-mrow span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .ip-mrow b { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 2px dashed var(--line); font: 800 13px/1 var(--f-num); color: var(--ink2); }
+  .ip-tot { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .ip-tot .g { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+  .ip-tot b { font: 900 30px/1 var(--f-num); color: var(--ink); }
+  .ip-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ip-app { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 16px; background: var(--sunken); text-align: center; }
+  .ip-app-ic { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, var(--brand2), var(--brand)); color: var(--on-brand); font: 900 17px/1 var(--f-disp); box-shadow: 0 6px 12px rgba(10, 10, 30, .2); white-space: nowrap; }
+  .ip-app:nth-child(n+4) .ip-app-ic { background: linear-gradient(135deg, var(--crit), var(--brand2)); }
+  .ip-app small { font-size: 11px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+  .ip-app u { display: block; width: 80%; height: 6px; border-radius: 3px; background: var(--line); text-decoration: none; }
+  .ip-sp { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .ip-sp li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--sunken); font-size: 14px; font-weight: 700; line-height: 1.5; }
+  .ip-sp li span { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: var(--gold-soft); font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .ip-wgo { margin-top: 12px; }
+  /* 解説のタブ：過去問の徹底解説の一覧（/kaisetsu/）をそのまま開く */
+  #s-kai.on { padding: 0; }
+  #s-kai iframe { display: block; width: 100%; height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)); border: 0; background: var(--brand); }
   @media (max-width: 359px) { .ip-ev .t-btns { grid-template-columns: 1fr; } }   /* 狭い画面ではボタンを縦に（横に並べるとカードからはみ出す） */
   /* 下のタブのある画面（ホーム・イベント・本棚・解説・マイページ） */
   .ip-main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
@@ -257,8 +348,8 @@
     <div class="t-card"><div class="t-empty"><img class="t-item" src="/app/img/535b5e0818.webp" alt=""><b>まだ予定はありません</b>イベントの受付は、もうすぐここで始まります。始まったら公式LINEでお知らせします</div></div>
   </div>
 
-  <h2 class="t-sec">本棚の新着<button class="t-more" type="button" data-tab="shelf">本棚へ</button></h2>
-  <div id="hmBook"></div>
+  <h2 class="t-sec"><span>本棚<span class="t-badge gold ip-sec-badge">LINE限定特典</span></span><button class="t-more" type="button" data-tab="shelf">教材一覧を見る</button></h2>
+  <div class="ip-shelf" id="hmShelf"></div>
 
   <div id="hmWinter"></div>
 
@@ -287,20 +378,15 @@
   <div class="t-card ip-soon"><div class="ip-soon-in"><span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div><b>特典は、これから増えていきます</b><span>増えた時は、公式LINEでお知らせします</span></div></div></div>
 </div>
 
-<!-- ───────── G40 解説 ───────── -->
-<div class="t-wrap ip-scr ip-main" id="s-kai">
-  <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>解説</h1><p class="t-sub">過去問の徹底解説と、家勉部の使い方</p></header>
-  <h2 class="t-sec">過去問の解説</h2>
-  <a class="t-card ip-link" href="/kaisetsu/">
-    <span class="ip-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span>
-    <div><b>過去問 徹底解説シリーズ</b><span>大学・学部・年度別の解答解説。根拠の英文から、正解までの筋道を解説します</span></div>
-    <span class="ip-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-  </a>
-  <h2 class="t-sec">家勉部のこと</h2>
-  <div class="t-list">
-    <div class="t-row"><span class="ip-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg></span><div class="t-main"><div class="t-title">家勉部の紹介</div><div class="t-meta">部長の王様と、部室でできること</div></div><div class="t-end"><span class="t-badge t-nw">準備中</span></div></div>
-    <div class="t-row"><span class="ip-ic good"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="t-main"><div class="t-title">毎日の1問</div><div class="t-meta">単語10問か言い換えを1つ。続けた日が記録に残ります</div></div><div class="t-end"><span class="t-badge t-nw">準備中</span></div></div>
-  </div>
+<!-- ───────── G35 冬イベ（冬休みイベント2026 の紹介） ───────── -->
+<div class="t-wrap ip-scr ip-main" id="s-win">
+  <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>冬イベ</h1><p class="t-sub">冬休みイベント2026｜12/23〜1/6（参加無料）</p></header>
+  <div id="winBody"></div>
+</div>
+
+<!-- ───────── G40 解説（過去問の徹底解説の一覧を、そのまま開く） ───────── -->
+<div class="ip-scr ip-main" id="s-kai">
+  <iframe id="kaiFrame" title="過去問 徹底解説シリーズ"></iframe>
 </div>
 
 <!-- ───────── G50 マイページ ───────── -->
@@ -320,11 +406,11 @@
   <div class="t-list"><button class="t-row" type="button" id="logoutBtn"><div class="t-main"><div class="t-title">ログアウト</div><div class="t-meta">この端末から出ます。記録は消えません</div></div></button></div>
 </div>
 
-<!-- 下のタブ（ホーム・イベント・本棚・解説・マイページの時だけ出す） -->
+<!-- 下のタブ（ホーム・イベント・冬イベ・解説・マイページ。本棚はホームの「教材一覧を見る」から） -->
 <nav class="t-tabbar ip-tabbar" id="tabbar" aria-label="家勉部のタブ" hidden>
   <button type="button" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ホーム</button>
   <button type="button" data-tab="ev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>イベント</button>
-  <button type="button" data-tab="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6"/></svg>本棚</button>
+  <button type="button" data-tab="win" class="ip-tab-win"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg>冬イベ</button>
   <button type="button" data-tab="kai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>解説</button>
   <button type="button" data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>マイページ</button>
 </nav>
@@ -359,7 +445,7 @@
   var params = new URLSearchParams(location.search);
   var PV = params.get('pv');
 
-  var TABS = ['home', 'ev', 'shelf', 'kai', 'me'];
+  var TABS = ['home', 'ev', 'win', 'kai', 'me', 'shelf'];   // shelf（本棚）は下のタブに出さないが、タブの画面として開く
   function go(name) {
     document.querySelectorAll('.ip-scr').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + name); });
     var tab = TABS.indexOf(name) >= 0;
@@ -701,7 +787,9 @@
       note: '3回とも同じ内容です。予約するとLINEに確認が届き、当日19:00に参加用のURLが届きます' }
   ];
   // 冬休みイベント2026（12/23〜1/6）。参加方法は 12/22 の勉強会で発表（docs/SYSTEM_MAP.md の 5. 2026/12/16）
-  var WINTER = { start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', open: '2026-12-22T21:00:00+09:00' };
+  // video：YouTube の動画ID か mp4 のURL（空の間は poster の絵と「紹介動画は近日公開」）
+  var WINTER = { start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', open: '2026-12-22T21:00:00+09:00',
+    video: '', poster: '/app/img/d19510270a.webp' };
   var DOW = ['日', '月', '火', '水', '木', '金', '土'];
   function md(t) { var d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + DOW[d.getUTCDay()] + '）'; }
   function book(id) { return BOOKS.filter(function (b) { return b.id === id; })[0]; }
@@ -753,15 +841,83 @@
         '<li><b>3</b><span>特別イベント<small>ミッションはポータルに届きます</small></span></li>' +
       '</ul>' +
       (now < Date.parse(WINTER.open)
-        ? '<button class="t-btn go" type="button" data-tab="ev">参加方法は 12/22 の勉強会で発表</button>'
-        : '<button class="t-btn go" type="button" data-tab="ev">イベントを見る</button>') +
+        ? '<button class="t-btn go" type="button" data-tab="win">冬イベを見る</button>'
+        : '<button class="t-btn go" type="button" data-tab="win">冬イベを見る</button>') +
     '</div>';
+  }
+  // ホームの本棚：表紙を横に並べる。4冊からはゆっくり流す（同じ並びを2回つなげて、半分動いたら最初に戻る）
+  function drawShelf() {
+    var one = BOOKS.map(function (b) {
+      return '<button class="ip-sb" type="button" data-bk="' + b.id + '"><span class="ip-sb-cv"><img src="' + b.img + '" alt="' + b.title + 'の表紙" loading="lazy"></span>' +
+        '<span class="ip-sb-t">' + b.title + '</span><span class="ip-sb-tag">' + b.tag + '</span></button>';
+    }).join('') + '<button class="ip-sb soon" type="button" data-tab="shelf"><span class="ip-sb-cv">これから<br>増えます</span><span class="ip-sb-t">教材一覧</span></button>';
+    var move = BOOKS.length >= 4;
+    $('hmShelf').className = 'ip-shelf' + (move ? ' moving' : '');
+    $('hmShelf').innerHTML = '<div class="ip-shelf-track' + (move ? ' move' : '') + '">' + one + (move ? one : '') + '</div>';
+  }
+  document.addEventListener('click', function (e) {   // 本棚の表紙：読めるものは開く、それ以外は本棚（教材一覧）へ
+    var b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return;
+    var bk = book(b.dataset.bk);
+    if (bk && bk.url) window.open(bk.url, '_blank', 'noopener'); else showTab('shelf');
+  });
+
+  /* ---------- 冬イベ：冬休みイベント2026 の紹介。始まる前は、中身を薄く見せて鍵をかける（画面はイメージ。数字は入れない） ---------- */
+  var PREF = [   // 都道府県のタイル地図 [名前, 列, 行, 東(1)・西(0)]
+    ['北海', 12, 0, 1], ['青森', 12, 2, 1], ['秋田', 11, 3, 1], ['岩手', 12, 3, 1], ['山形', 11, 4, 1], ['宮城', 12, 4, 1],
+    ['石川', 8, 5, 0], ['富山', 9, 5, 0], ['新潟', 10, 5, 1], ['福島', 11, 5, 1],
+    ['福井', 7, 6, 0], ['岐阜', 8, 6, 0], ['長野', 9, 6, 1], ['群馬', 10, 6, 1], ['栃木', 11, 6, 1], ['茨城', 12, 6, 1],
+    ['島根', 3, 7, 0], ['鳥取', 4, 7, 0], ['兵庫', 5, 7, 0], ['京都', 6, 7, 0], ['滋賀', 7, 7, 0], ['愛知', 8, 7, 0], ['山梨', 9, 7, 1], ['埼玉', 10, 7, 1], ['東京', 11, 7, 1], ['千葉', 12, 7, 1],
+    ['山口', 2, 8, 0], ['広島', 3, 8, 0], ['岡山', 4, 8, 0], ['大阪', 5, 8, 0], ['奈良', 6, 8, 0], ['三重', 7, 8, 0], ['静岡', 9, 8, 1], ['神奈', 10, 8, 1],
+    ['佐賀', 0, 9, 0], ['福岡', 1, 9, 0], ['愛媛', 3, 9, 0], ['香川', 4, 9, 0], ['和歌', 6, 9, 0],
+    ['長崎', 0, 10, 0], ['熊本', 1, 10, 0], ['大分', 2, 10, 0], ['高知', 3, 10, 0], ['徳島', 4, 10, 0],
+    ['鹿児', 1, 11, 0], ['宮崎', 2, 11, 0], ['沖縄', 0, 13, 0]
+  ];
+  var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  function locked(inner, note, at) {   // at：'tl' で札を左上へ（地図のように、まん中に文字がある物）
+    return '<div class="t-card ip-lock"><div class="ip-lock-in" aria-hidden="true">' + inner + '</div><div class="ip-lock-tag' + (at ? ' ' + at : '') + '"><b>' + LOCK + '12/23 に解放</b>' + (note ? '<small>' + note + '</small>' : '') + '</div></div>';
+  }
+  function wsec(title, sub) { return '<div class="ip-wsec"><h2>' + title + '</h2><small>画面はイメージです</small></div>' + (sub ? '<p class="ip-wsub">' + sub + '</p>' : ''); }
+  function drawWin() {
+    var ev = EVENTS[0], yoyaku = ev && Date.parse(ev.end) > Date.now() ? (ev.yoyaku || ev.page) : '';
+    var now = Date.now(), st0 = Date.parse(WINTER.start), on = now >= st0;
+    var vid = WINTER.video
+      ? (/^https?:/.test(WINTER.video) ? '<video src="' + WINTER.video + '" controls playsinline poster="' + WINTER.poster + '"></video>'
+        : '<iframe src="https://www.youtube-nocookie.com/embed/' + WINTER.video + '?rel=0&playsinline=1" title="冬休みイベント2026 の紹介動画" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>')
+      : '<img src="' + WINTER.poster + '" alt="冬休みイベント2026。12月23日（水）から1月6日（水）。参加無料"><span class="ip-vid-tag">' + LOCK + '紹介動画は近日公開</span>';
+    var r = Math.max(0, Math.floor((st0 - now) / 1000)), d = Math.floor(r / 86400), h = Math.floor(r % 86400 / 3600);
+    var cd = on ? '<div class="ip-wcd"><small>いま開催中</small></div>'
+      : '<div class="ip-wcd"><small>スタートまで</small><span class="g"><b>' + d + '</b><span>日</span></span><span class="g"><b>' + h + '</b><span>時間</span></span></div>';
+    var map = '<svg class="ip-map" viewBox="0 0 312 340" role="img" aria-label="都道府県のタイル地図（イメージ）">' + PREF.map(function (p, i) {
+      var x = p[1] * 24, y = p[2] * 24, o = (0.45 + ((i * 37) % 55) / 100).toFixed(2);
+      return '<rect class="' + (p[3] ? 'e' : 'w') + '" x="' + x + '" y="' + y + '" width="22" height="22" opacity="' + o + '"/><text class="' + (p[3] ? 'e' : 'w') + '" x="' + (x + 11) + '" y="' + (y + 14) + '">' + p[0] + '</text>';
+    }).join('') + '</svg><div class="ip-map-key"><span><i class="ip-key-e"></i>東日本</span><span><i class="ip-key-w"></i>西日本</span></div>';
+    var vs = '<div class="ip-vs-bar"><span class="e">東日本</span><span class="w">西日本</span></div><div class="ip-vs-n"><span><b>----</b> 時間</span><span><b>----</b> 時間</span></div>';
+    var rank = '<ol class="ip-rank">' + [1, 2, 3, 4, 5].map(function (n) { return '<li><i>' + n + '</i><span><em style="width:' + (78 - n * 8) + '%"></em></span><b>--- 時間</b></li>'; }).join('') + '</ol>';
+    var bars = ''; for (var k = 0; k < 15; k++) bars += '<i></i>';
+    var me = '<div class="ip-tot"><span>あなたの勉強時間（合計）</span><span class="g"><b>0</b>時間</span></div><div class="ip-chart">' + bars + '</div>' +
+      '<div class="ip-chart-x"><span>12/23</span><span>12/30</span><span>1/6</span></div>' +
+      '<div class="ip-mrow">' + [15, 30, 50, 100, 150, 200].map(function (n) { return '<span><b>' + n + '</b>時間</span>'; }).join('') + '</div>';
+    var apps = '<div class="ip-apps">' + ['中1', '中2', '中3', '高1', '高2', '高3・既卒'].map(function (g) {
+      return '<div class="ip-app"><span class="ip-app-ic">' + (g.length > 2 ? '高3' : g) + '</span><small>' + g + '</small><small>0 / 1000語</small><u></u></div>';
+    }).join('') + '</div>';
+    var sp = '<ul class="ip-sp"><li><span>LIVE</span>英文法を、丸暗記しないで理解する回</li><li><span>LIVE</span>おすすめ勉強法の会</li><li><span>毎日</span>家勉部に届くミッションと課題（12/23から）</li></ul>';
+    $('winBody').innerHTML =
+      '<div class="ip-vid">' + vid + '</div>' + cd +
+      '<p class="ip-wlead">年末年始は、サボる理由がいちばん多い。<br>だから、<strong>いちばん差がつく15日間</strong>です。<br>全国のライバルと、勉強時間で本気で競います。</p>' +
+      (yoyaku && !on ? '<a class="t-btn go ip-wgo" href="' + yoyaku + '">勉強会を無料で予約する</a><p class="ip-tail">参加方法は、12/22 夜20時の勉強会の最後に発表します</p>' : '') +
+      wsec('都道府県対抗', 'Zoom自習室で勉強した時間が、あなたの都道府県の得点に。日本地図が、リアルタイムで塗り変わります。') + locked(map, '都道府県の順位が<br>ここに出ます', 'tl') +
+      wsec('東日本 vs 西日本', '東と西、どっちが勉強したか。合計の時間で決まります。') + locked(vs, '') +
+      wsec('個人戦ランキング', '') + locked(rank, '全国の順位がここに出ます') +
+      wsec('あなたの勉強時間', '毎日の記録がグラフに残り、15時間からメダルがもらえます。') + locked(me, 'あなたの記録は、12/23 から') +
+      wsec('学年別 英単語1000語', '学年ごとの単語帳を、時間内のテストで仕上げます。') + locked(apps, '単語帳アプリが開きます') +
+      '<div class="ip-wsec"><h2>冬休みの特別イベント</h2></div><div class="t-card">' + sp + '</div>' +
+      (yoyaku && !on ? '<a class="t-btn go ip-wgo" href="' + yoyaku + '">勉強会を無料で予約する</a><p class="ip-tail">参加方法は、12/22・23・25 夜20時の勉強会の最後に発表します</p>' : '');
   }
   function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }
   function drawNext() {
     var evs = liveEvents();
     if (evs.length) $('hmNext').innerHTML = evCard(evs[0]);   // 無い時は、はじめから入っている「まだ予定はありません」のまま
-    $('hmBook').innerHTML = BOOKS.length ? bookCard(BOOKS[0]) : '';
+    drawShelf();
     var w = winterCard(); $('hmWinter').innerHTML = w ? '<h2 class="t-sec">冬休みイベント</h2>' + w : '';
     $('evNow').innerHTML = evs.length ? evs.map(evCard).join('<div class="ip-gap"></div>') : '<div class="t-card"><div class="t-empty"><img class="t-item" src="/app/img/535b5e0818.webp" alt=""><b>いま受付中のイベントはありません</b>始まったら公式LINEでお知らせします</div></div>';
     $('evNext').innerHTML = w || '<div class="t-card"><div class="t-empty"><b>これからのイベントは、準備中です</b></div></div>';
@@ -771,7 +927,13 @@
     var b = e.target.closest && e.target.closest('[data-tab]'); if (!b) return;
     showTab(b.dataset.tab);
   });
-  function showTab(name) { if (name === 'home') return drawHome(); drawNext(); go(name); }
+  function showTab(name) {
+    if (name === 'home') return drawHome();
+    drawNext();
+    if (name === 'win') drawWin();
+    if (name === 'kai' && !$('kaiFrame').src) $('kaiFrame').src = '/kaisetsu/';   // 開いた時に初めて読む
+    go(name);
+  }
 
   /* ---------- G10 ホーム ---------- */
   function drawHome(enter) {
@@ -809,7 +971,7 @@
     else if (PV === 'ob') startOb();
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
-    else if (['ev', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
+    else if (['ev', 'win', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
     window.ipGo = go; window.ipTab = showTab; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;

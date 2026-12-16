@@ -235,13 +235,18 @@ function hardColors(file) {
       await g.click('#hmAskBtn'); await glook('q-target', '#s-q');
       await g.fill('#qInput', '早稲田大学 文化構想学部'); await g.click('#qNext'); await g.waitForTimeout(150);
       if ((await g.textContent('#hmSub')) !== '目標：早稲田大学 文化構想学部' || !(await g.isHidden('#hmAsk'))) bad.push(gt + '志望校を入れても、ホームに出ていない');
-      // 下のタブ：イベント・本棚・解説・マイページ（設定はマイページ）
-      for (const t of ['ev', 'shelf', 'kai', 'me']) {
+      // 下のタブ：イベント・冬イベ・解説・マイページ（設定はマイページ）。本棚はホームの「教材一覧を見る」から
+      if (!(await g.$('#hmShelf .ip-sb img'))) bad.push(gt + 'ホームの本棚に表紙が出ていない');
+      await g.click('#s-home [data-tab="shelf"]'); await glook('shelf', '#s-shelf');
+      await g.click('#tabbar [data-tab="home"]');
+      for (const t of ['ev', 'win', 'kai', 'me']) {
         await g.click('#tabbar [data-tab="' + t + '"]'); await glook('tab-' + t, '#s-' + t);
         for (const m of await g.evaluate(LOOKS, '#tabbar')) bad.push(gt + '下のタブ：' + m);
         if ((await g.getAttribute('#tabbar [data-tab="' + t + '"]', 'aria-current')) !== 'page') bad.push(gt + 'タブ「' + t + '」を押しても、今いる所の印が付かない');
       }
       if (Date.now() < Date.parse('2026-12-25T21:00:00+09:00') && !(await g.$('#shelfList .ip-book img'))) bad.push(gt + '本棚に冬休みテキスト2026 が出ていない');
+      if (!(await g.$('#winBody .ip-lock'))) bad.push(gt + '冬イベに中身（鍵のかかった見本）が出ていない');
+      if ((await g.getAttribute('#kaiFrame', 'src')) !== '/kaisetsu/') bad.push(gt + '解説のタブで、過去問の徹底解説の一覧が開かない');
       await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
       await g.click('#qOpts .t-choice:nth-child(4)'); await g.waitForTimeout(500); await glook('fix-lv', '#s-q');   // 既卒生 → 浪人何年目
       await g.click('#qOpts .t-choice:nth-child(1)'); await g.click('#qNext'); await g.waitForTimeout(150);

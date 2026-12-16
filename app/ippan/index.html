@@ -66,6 +66,7 @@
   .ip-ev-dl dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
   .ip-ev-dl dd { margin: 0; font-weight: 700; }
   .ip-ev .ip-tail { margin-top: 10px; }
+  @media (max-width: 359px) { .ip-ev .t-btns { grid-template-columns: 1fr; } }   /* 狭い画面ではボタンを縦に（横に並べるとカードからはみ出す） */
   /* 下のタブのある画面（ホーム・イベント・本棚・解説・マイページ） */
   .ip-main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .ip-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: 520px; margin: 0 auto; box-shadow: 0 -4px 16px rgba(20, 20, 40, .06); }
@@ -680,7 +681,7 @@
       when: '<span class="t-nw">12/22（火）</span>・<span class="t-nw">23（水）</span>・<span class="t-nw">25（金）</span>',   // 日にちの途中で折らない
       time: '夜20:00から 60分ほど', where: 'オンライン（Zoom）',
       slots: ['2026-12-22T20:00:00+09:00', '2026-12-23T20:00:00+09:00', '2026-12-25T20:00:00+09:00'],
-      end: '2026-12-25T21:00:00+09:00', page: '/letter/hsokczgi/', yoyaku: '', perk: 'fuyu-text-2026',
+      end: '2026-12-25T21:00:00+09:00', page: '/letter/hsokczgi/', yoyaku: 'https://liff.line.me/1656043253-ZwrGLgrQ?liff_id=1656043253-ZwrGLgrQ&group_id=215510', perk: 'fuyu-text-2026',   // yoyaku は Lステップのイベント予約（塾長 2026/12/16）
       note: '3回とも同じ内容です。予約するとLINEに確認が届き、当日19:00に参加用のURLが届きます' }
   ];
   // 冬休みイベント2026（12/23〜1/6）。参加方法は 12/22 の勉強会で発表（docs/SYSTEM_MAP.md の 5. 2026/12/16）

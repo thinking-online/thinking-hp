@@ -20,6 +20,15 @@
   for = "/letter/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+# 文学史 講義ノート — /bungakushi/（検索に出さない）
+[[headers]]
+  for = "/bungakushi/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+[[headers]]
+  for = "/bungakushi"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 [[headers]]
   for = "/english-reading/staff-preview"
   [headers.values]

@@ -108,6 +108,7 @@
   --gold: #85600f; --gold-soft: #f5e9cc;
   --yellow: #e6bc5f; --on-yellow: #1c1f3d;
   --wood: #6b3f2a; --wood-soft: #8a5a3e; --on-wood: #fbeee0;
+  --east: #e5484d; --west: #3e7bfa;   /* 冬イベの東日本（赤）・西日本（青）。紹介動画の色に合わせる。昼も夜も同じ */
   --deco: var(--brand); --deco-o: .06;
   --f-ja: "Zen Kaku Gothic New", system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
   --f-disp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", var(--f-ja);

@@ -245,7 +245,7 @@ function hardColors(file) {
         if ((await g.getAttribute('#tabbar [data-tab="' + t + '"]', 'aria-current')) !== 'page') bad.push(gt + 'タブ「' + t + '」を押しても、今いる所の印が付かない');
       }
       if (Date.now() < Date.parse('2026-12-25T21:00:00+09:00') && !(await g.$('#shelfList .ip-book img'))) bad.push(gt + '本棚に冬休みテキスト2026 が出ていない');
-      if (!(await g.$('#winBody .ip-lock'))) bad.push(gt + '冬イベに中身（鍵のかかった見本）が出ていない');
+      if (!(await g.$('#winBody .w-ch')) || !(await g.$('#winBody video'))) bad.push(gt + '冬イベに中身（動画・章）が出ていない');
       if ((await g.getAttribute('#kaiFrame', 'src')) !== '/kaisetsu/') bad.push(gt + '解説のタブで、過去問の徹底解説の一覧が開かない');
       await g.click('[data-fix="0"]'); await glook('fix', '#s-q');
       await g.click('#qOpts .t-choice:nth-child(4)'); await g.waitForTimeout(500); await glook('fix-lv', '#s-q');   // 既卒生 → 浪人何年目

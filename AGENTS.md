@@ -10,6 +10,7 @@
 3. `docs/SYSTEM_MAP.md`（しくみの正：3つの世界・ログイン・決めたこと・本番の出し方）。
 4. 触る所の文書：
    - 画面を作る・直す → `docs/DESIGN.md`・`docs/UI_TEBIKI.md`（画面づくりの手順）・`app/ui/thinking-ui.css`・見本帳 `/app/ui/`
+   - 家勉部（一般生ポータル `/app/ippan/`）→ `docs/IEBENBU.md`（どこに何があり、どう直し、どう確かめるか）
    - 塾生ポータルのデモ → `preview/frgm5syfp9/_src/README.md`
    - データベース → `supabase/README.md`・`supabase/migrations/`
    - 過去問の徹底解説 → `tettei-kaisetsu/tools/briefs/INTAKE_BRIEF.md`・`KEEP_CONSISTENT.md`

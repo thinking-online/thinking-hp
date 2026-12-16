@@ -55,6 +55,17 @@
   .ip-qbody.ip-fwd .ip-qbubble, .ip-qbody.ip-back .ip-qbubble { animation: t-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; transform-origin: 0 100%; }
   .ip-qfoot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 28px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 16px); background: linear-gradient(rgba(0, 0, 0, 0), var(--canvas) 34%); }
   .ip-qfoot[hidden] { display: none; }
+  /* イベントのカード（ホームの「次の予定」）。絵は 16:9、下に名前・日時・予約のボタン */
+  .ip-ev { overflow: hidden; padding: 0; }
+  .ip-ev-pic { display: block; aspect-ratio: 16 / 9; background: var(--sunken); }
+  .ip-ev-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ip-ev-body { padding: 14px 16px 16px; }
+  .ip-ev-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .ip-ev-body h3 { margin: 0 0 8px; font: 900 18px/1.4 var(--f-disp); }
+  .ip-ev-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0 0 14px; font-size: 14px; }
+  .ip-ev-dl dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .ip-ev-dl dd { margin: 0; font-weight: 700; }
+  .ip-ev .ip-tail { margin-top: 10px; }
   .ip-sum { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; margin: 0; font-size: 15px; }
   .ip-sum dt { color: var(--muted); font-weight: 700; white-space: nowrap; }
   .ip-sum dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
@@ -192,8 +203,8 @@
   </div>
 
   <h2 class="t-sec">次の予定</h2>
-  <div class="t-card">
-    <div class="t-empty"><img class="t-item" src="/app/img/535b5e0818.webp" alt=""><b>まだ予定はありません</b>イベントの受付は、もうすぐここで始まります。始まったら公式LINEでお知らせします</div>
+  <div id="hmNext">
+    <div class="t-card"><div class="t-empty"><img class="t-item" src="/app/img/535b5e0818.webp" alt=""><b>まだ予定はありません</b>イベントの受付は、もうすぐここで始まります。始まったら公式LINEでお知らせします</div></div>
   </div>
 
   <h2 class="t-sec">これからここでできること</h2>
@@ -555,8 +566,42 @@
       .catch(function () { check(); toast('保存できませんでした'); });
   }
 
+  /* ---------- 次の予定（イベント） ----------
+     いまは決まったイベントをここに書く（あとでイベントのページと「予定に入れる」を作る時に、データベースへ移す。docs/SYSTEM_MAP.md の 5. 2026/12/16）。
+     yoyaku：Lステップのイベント予約のリンク（空の間は、予約ページ page へ案内する）。end を過ぎたら出さない */
+  var EVENTS = [
+    { title: '冬専用の勉強会', full: '【冬休み特典付き】15日間で爆伸びする冬専用の勉強会', img: '/app/img/43630e93dc.webp',
+      when: '<span class="t-nw">12/22（火）</span>・<span class="t-nw">23（水）</span>・<span class="t-nw">25（金）</span>',   // 日にちの途中で折らない time: '夜20:00から 60分ほど', where: 'オンライン（Zoom）',
+      slots: ['2026-12-22T20:00:00+09:00', '2026-12-23T20:00:00+09:00', '2026-12-25T20:00:00+09:00'],
+      end: '2026-12-25T21:00:00+09:00', page: '/letter/hsokczgi/', yoyaku: '',
+      note: '3回とも同じ内容です。予約するとLINEに確認が届き、当日19:00に参加用のURLが届きます' }
+  ];
+  function drawNext() {
+    var now = Date.now(), DOW = ['日', '月', '火', '水', '木', '金', '土'];
+    var ev = EVENTS.filter(function (e) { return Date.parse(e.end) > now; })[0];
+    if (!ev) return;   // 予定が無い時は、はじめから入っている「まだ予定はありません」のまま
+    var next = ev.slots.map(Date.parse).filter(function (t) { return t + 3600e3 > now; })[0];
+    var nd = new Date(next + 9 * 3600e3), live = next <= now;
+    var nextLabel = live ? 'いま LIVE 中' : '次は ' + (nd.getUTCMonth() + 1) + '/' + nd.getUTCDate() + '（' + DOW[nd.getUTCDay()] + '）';
+    var go = ev.yoyaku || ev.page;
+    $('hmNext').innerHTML =
+      '<div class="t-card ip-ev">' +
+        '<a class="ip-ev-pic" href="' + ev.page + '"><img src="' + ev.img + '" alt="' + ev.full + '" loading="lazy"></a>' +
+        '<div class="ip-ev-body">' +
+          '<div class="ip-ev-tags"><span class="t-badge gold">参加無料</span><span class="t-badge accent">' + nextLabel + '</span></div>' +
+          '<h3>' + ev.title + '</h3>' +
+          '<dl class="ip-ev-dl"><dt>日にち</dt><dd>' + ev.when + '</dd><dt>時間</dt><dd>' + ev.time + '</dd><dt>場所</dt><dd>' + ev.where + '</dd></dl>' +
+          (ev.yoyaku
+            ? '<div class="t-btns"><a class="t-btn" href="' + go + '">無料で予約する</a><a class="t-btn ghost" href="' + ev.page + '">くわしく見る</a></div>'
+            : '<a class="t-btn" href="' + go + '">くわしく見て予約する</a>') +
+          '<p class="ip-tail">' + ev.note + '</p>' +
+        '</div>' +
+      '</div>';
+  }
+
   /* ---------- G10 ホーム ---------- */
   function drawHome(enter) {
+    drawNext();
     var me = st.me || {};
     var name = me.nickname || me.lineName || '';
     var hr = new Date().getHours(), hi = hr >= 4 && hr < 10 ? 'おはようございます' : hr >= 10 && hr < 17 ? 'こんにちは' : 'こんばんは';   // 部室の時間に合わせたあいさつ

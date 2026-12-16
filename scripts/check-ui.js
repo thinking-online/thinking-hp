@@ -228,6 +228,7 @@ function hardColors(file) {
       if (!/^(おはようございます|こんにちは|こんばんは)、とても長いLINEの名前のひとさん$/.test(hello)) bad.push(gt + 'ホームのあいさつが「' + hello + '」');
       const saved = greq.find(x => x.op === 'profile' && x.done);
       if (!saved || saved.role !== '高校生' || saved.level !== 12 || saved.nickname !== 'とても長いLINEの名前のひと' || 'target' in saved || JSON.stringify(saved.answers) !== JSON.stringify({ track: '理系', aim: '私立大学', focus: '長文読解', from: ['YouTube', '友だち・先輩'] })) bad.push(gt + 'はじめての答えが受け口に届いていない ' + JSON.stringify(saved));
+      if (Date.now() < Date.parse('2026-12-25T21:00:00+09:00') && !(await g.$('#hmNext .ip-ev .t-btn'))) bad.push(gt + 'ホームに冬休みの勉強会のカード（予約のボタン）が出ていない');
       if ((await g.textContent('#hmGrade')) !== '高3') bad.push(gt + 'ホームの学年が「' + (await g.textContent('#hmGrade')) + '」');
       // 志望校はホームであとから聞く
       if (await g.isHidden('#hmAsk')) bad.push(gt + '志望校がまだなのに、ホームで聞いていない');

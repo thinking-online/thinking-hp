@@ -493,6 +493,11 @@
   to = "/"
   status = 404
   force = true
+[[redirects]]
+  from = "/app/ippan/AGENTS.md"
+  to = "/"
+  status = 404
+  force = true
 # しくみの正（docs/SYSTEM_MAP.md など）も Web に出さない
 [[redirects]]
   from = "/docs/*"

@@ -8,8 +8,8 @@
 | 色・文字・部品（CSS） | `app/ui/thinking-ui.css` |
 | 部品の見え方（見本帳） | `/app/ui/`（元は `app/ui/index.html`。検索には出さない） |
 | 見た目の自動チェック | `scripts/check-app.js` の LOOKS（どの画面も）、`scripts/check-ui.js`（見本帳と色の直書き） |
-| 短い決まり（毎回守る） | `CLAUDE.md` の「画面の見た目の決まり」 |
-| 画面づくりの手順 | `.claude/skills/thinking-ui/SKILL.md` |
+| 短い決まり（毎回守る） | `AGENTS.md` の「5. 見た目」（2026/12/16 に `CLAUDE.md` から移した） |
+| 画面づくりの手順 | `docs/UI_TEBIKI.md`（どのAIでも読める。Claude のスキル `thinking-ui` はこれを読ませるだけ） |
 | 受験の王様（一般生ポータルのキャラ）の作り方 | `docs/OUSAMA_CHARA.md` |
 | よその良い画面（参考） | UI Pocket（ui-pocket.com・有料会員。MCP でつないで探す） |
 

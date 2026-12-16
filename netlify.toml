@@ -477,6 +477,22 @@
   to = "/"
   status = 404
   force = true
+# AIへの指示（AGENTS.md・CLAUDE.md・GEMINI.md）も Web に出さない（リポジトリは公開だが、サイトの一部に見せない）
+[[redirects]]
+  from = "/AGENTS.md"
+  to = "/"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/GEMINI.md"
+  to = "/"
+  status = 404
+  force = true
 # しくみの正（docs/SYSTEM_MAP.md など）も Web に出さない
 [[redirects]]
   from = "/docs/*"

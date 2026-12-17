@@ -94,7 +94,10 @@
   .ip-sb-cv { display: flex; align-items: center; justify-content: center; width: 96px; height: 140px; margin-bottom: 14px; border-radius: 3px 8px 8px 3px; overflow: hidden; background: var(--sunken); box-shadow: 0 8px 14px rgba(10, 10, 30, .28), inset 3px 0 0 rgba(255, 255, 255, .18); transform-origin: 50% 100%; transition: transform .2s; }
   .ip-sb:active .ip-sb-cv { transform: translateY(-4px) rotate(-1.5deg); }
   .ip-sb-cv img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .ip-sb.soon .ip-sb-cv { background: transparent; box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); font-size: 12px; font-weight: 700; line-height: 1.5; }
+  .ip-sb.soon .ip-sb-cv { flex-direction: column; gap: 8px; padding: 0 6px; background: repeating-linear-gradient(-45deg, transparent 0 7px, color-mix(in srgb, var(--ink) 4%, transparent) 7px 14px); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink2); text-align: center; }
+  .ip-cs { font: 800 13px/1.15 var(--f-num); letter-spacing: .14em; color: var(--ink); }
+  .ip-cs-l { width: 22px; height: 2px; border-radius: 1px; background: var(--accent); }
+  .ip-cs-t { font-size: 10.5px; font-weight: 700; line-height: 1.55; white-space: nowrap; }
   .ip-sb-t { display: block; width: 100%; font-size: 12px; font-weight: 800; line-height: 1.35; }
   .ip-sb-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink); font-size: 10.5px; font-weight: 800; white-space: nowrap; }
   /* 冬イベ（全国対抗！冬休み追い込み合宿 の紹介）。夜の紺の1枚の紙面：箱を重ねず、細い線と大きな文字と余白で組む。始まる前の中身は「動く見本」に鍵をかけて見せる（押しても開かない） */
@@ -191,6 +194,16 @@
   .w-sp li { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--hair); font-size: 15px; font-weight: 700; line-height: 1.55; }
   .w-sp li span { font: 700 11px/1 var(--f-num); letter-spacing: .1em; color: var(--yellow); white-space: nowrap; }
   .w-end { margin: 48px 0 8px; }
+  /* 下にすすむと右下に出る予約ボタン（上と下の予約カードが見えている間はかくれる） */
+  .w-fab { position: fixed; z-index: 19; right: max(14px, calc(50vw - 246px)); bottom: calc(80px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 16px 12px 14px; border-radius: 20px; background: var(--yellow); color: var(--on-yellow); text-decoration: none; box-shadow: 0 14px 34px rgba(0, 0, 0, .38), 0 0 0 1px color-mix(in srgb, var(--on-yellow) 12%, transparent);
+    visibility: hidden; opacity: 0; transform: translateY(18px) scale(.86); transform-origin: 100% 100%; transition: opacity .22s, transform .38s cubic-bezier(.3, 1.5, .5, 1), visibility 0s .38s; }
+  .w-fab.show { visibility: visible; opacity: 1; transform: none; transition: opacity .22s, transform .38s cubic-bezier(.3, 1.5, .5, 1), visibility 0s; }
+  .w-fab:active { transform: scale(.96); }
+  .w-fab-t { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; color: color-mix(in srgb, var(--crit) 70%, var(--on-yellow)); }
+  .w-fab-t i { width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--crit) 70%, var(--on-yellow)); transition: box-shadow .7s; }
+  .w-fab-t i.on { box-shadow: 0 0 0 5px color-mix(in srgb, var(--crit) 22%, transparent); }
+  .w-fab-b { display: inline-flex; align-items: center; gap: 6px; font: 900 15px/1.2 var(--f-disp); white-space: nowrap; }
+  .w-fab-b svg { width: 17px; height: 17px; }
   #s-win .t-band { border-bottom: 0; padding-bottom: 20px; }
   #s-win .t-band .w-eye { margin: 16px 0 0; font: 700 11px/1 var(--f-num); letter-spacing: .28em; color: var(--yellow); }
   #s-win .t-band h1 { margin: 10px 0 0; font: 900 clamp(26px, 8vw, 32px)/1.25 var(--f-disp); letter-spacing: .01em; }
@@ -511,6 +524,7 @@
 <div class="t-wrap ip-scr ip-main" id="s-win">
   <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><p class="w-eye">WINTER EVENT 2026</p><h1><span>全国対抗！</span><span>冬休み追い込み合宿</span></h1><p class="t-sub">12/23（水）〜1/6（水）・参加無料・行ける日だけでOK</p></header>
   <div id="winBody"></div>
+  <a class="w-fab" id="wFab" href="#" aria-hidden="true" tabindex="-1"><span class="w-fab-t"><i id="wFabDot"></i>先行会は即満員</span><span class="w-fab-b">勉強会を予約する<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 </div>
 
 <!-- ───────── G40 解説（過去問の徹底解説の一覧を、そのまま開く） ───────── -->
@@ -983,7 +997,7 @@
     var one = BOOKS.map(function (b) {
       return '<button class="ip-sb" type="button" data-bk="' + b.id + '"><span class="ip-sb-cv"><img src="' + b.img + '" alt="' + b.title + 'の表紙" loading="lazy"></span>' +
         '<span class="ip-sb-t">' + b.title + '</span><span class="ip-sb-tag">' + b.tag + '</span></button>';
-    }).join('') + '<button class="ip-sb soon" type="button" data-tab="shelf"><span class="ip-sb-cv">これから<br>増えます</span><span class="ip-sb-t">教材一覧</span></button>';
+    }).join('') + '<button class="ip-sb soon" type="button" data-tab="shelf"><span class="ip-sb-cv"><b class="ip-cs">COMING<br>SOON</b><span class="ip-cs-l"></span><span class="ip-cs-t">イベント参加で<br>どんどん増える</span></span><span class="ip-sb-t">教材一覧</span></button>';
     var move = BOOKS.length >= 4;
     $('hmShelf').className = 'ip-shelf' + (move ? ' moving' : '');
     $('hmShelf').innerHTML = '<div class="ip-shelf-track' + (move ? ' move' : '') + '">' + one + (move ? one : '') + '</div>';
@@ -1106,6 +1120,13 @@
     if (f % 2 === 0) { if (W.k < 5) { W.k++; W.L++; W.td++; if (Math.random() < .5) W.V++; } else { W.k = 0; W.set = (W.set + 1) % 3; re = true; } }
     wAppPaint(re);
   }
+  function winFab() {   // 上の予約カードを過ぎたら出し、下の予約カードが見えたらかくす
+    var f = $('wFab'); if (!f) return;
+    var js = document.querySelectorAll('#winBody .w-join'), on = $('s-win').classList.contains('on') && js.length && f.getAttribute('href') !== '#';
+    if (on) { var a = js[0].getBoundingClientRect(), z = js[js.length - 1].getBoundingClientRect(); on = a.bottom < 0 && z.top > innerHeight - 40; }
+    f.classList.toggle('show', !!on); f.setAttribute('aria-hidden', on ? 'false' : 'true'); f.tabIndex = on ? 0 : -1;
+  }
+  window.addEventListener('scroll', winFab, { passive: true });
   function winTick() {
     if (!$('s-win').classList.contains('on')) { clearInterval(winT); winT = 0; return; }
     var el = $('wCd');
@@ -1114,6 +1135,7 @@
       var v = [Math.floor(r / 86400), Math.floor(r % 86400 / 3600), Math.floor(r % 3600 / 60), r % 60];
       el.querySelectorAll('b').forEach(function (b, i) { b.textContent = i ? n2(v[i]) : v[i]; });
     }
+    if ($('wFab').classList.contains('show') && !RM) $('wFabDot').classList.toggle('on');
     if (W && !RM && !document.hidden) winAnim();
   }
   function drawWin() {
@@ -1188,6 +1210,7 @@
       rk: [['そうま', '東京', 66431, 0], ['ひなた', '大阪', 66402, 1], ['ゆい', '福岡', 66378, 2], ['れん', '北海道', 66351, 3], ['あおい', '愛知', 66320, 4]],
       today: 6128, past: [3.2, 4.5, 2.8, 5.1, 4.0, 3.6], L: 230, V: 140, td: 24, k: 1, set: 0, tt: 30 };
     wMapPaint(); wRkPaint(-1); wRecPaint(true); wAppPaint(true);
+    $('wFab').setAttribute('href', yoyaku && !on ? yoyaku : '#'); winFab();
     clearInterval(winT); winT = setInterval(winTick, 1000); setTimeout(winTick, 0);
   }
   function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }

@@ -1035,6 +1035,7 @@
   var WORDS = [['abandon', '捨てる'], ['acquire', '手に入れる'], ['adapt', '適応する'], ['afford', '余裕がある'], ['annual', '毎年の'],
     ['approach', '近づく'], ['assume', '思い込む'], ['attempt', '試みる'], ['available', '手に入る'], ['aware', '気づいている'],
     ['benefit', '利益'], ['budget', '予算'], ['candidate', '候補者'], ['capable', '能力がある'], ['contrast', '対照']];
+  var sndAsked = false;   // 最初のタッチで音を出すのは、1回だけ
   var MEDAL = [15, 30, 50, 100, 150, 200], C1 = 2 * Math.PI * 30, C2 = 2 * Math.PI * 54, winT = 0, W = null;
   function n2(x) { return ('0' + x).slice(-2); }
   function hms(s) { s = Math.floor(s); return Math.floor(s / 3600) + ':' + n2(Math.floor(s % 3600 / 60)) + ':' + n2(s % 60); }
@@ -1171,6 +1172,18 @@
       (on ? '' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
     var v = $('wVid'), b = $('wSnd');
     if (v && b) b.onclick = function () { v.muted = !v.muted; if (!v.muted) v.play(); b.innerHTML = SND[v.muted ? 0 : 1]; };
+    // 最初に画面に触れたら、音を出す（ブラウザは、触れる前の音つき自動再生を止めるため。塾長 2026/12/17）
+    if (v && b && !sndAsked) {
+      var first = function (e) {
+        ['pointerup', 'touchend', 'keydown'].forEach(function (t) { document.removeEventListener(t, first, true); });
+        sndAsked = true;
+        if (e.target.closest && e.target.closest('#wSnd')) return;   // 音のボタンそのものは、ボタンに任せる
+        if (!$('s-win').classList.contains('on') || !$('wVid') || !$('wVid').muted) return;
+        var vv = $('wVid'); vv.muted = false; vv.play().catch(function () { vv.muted = true; });
+        if ($('wSnd')) $('wSnd').innerHTML = SND[vv.muted ? 0 : 1];
+      };
+      ['pointerup', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, first, true); });
+    }
     W = { f: 0, up: null, ps: PREF.map(function (p) { return Math.round(rnd(140, 520) + (BIG.indexOf(p[0]) >= 0 ? 700 : 0)); }),
       rk: [['そうま', '東京', 66431, 0], ['ひなた', '大阪', 66402, 1], ['ゆい', '福岡', 66378, 2], ['れん', '北海道', 66351, 3], ['あおい', '愛知', 66320, 4]],
       today: 6128, past: [3.2, 4.5, 2.8, 5.1, 4.0, 3.6], L: 230, V: 140, td: 24, k: 1, set: 0, tt: 30 };

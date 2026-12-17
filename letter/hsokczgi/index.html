@@ -201,7 +201,7 @@
     <p class="sub"><span class="k">予約の時に、</span><span class="k">参加する回を選べます。</span></p>
 
     <h2><span class="k">勉強会の最後に、</span><span class="k">発表すること</span></h2>
-    <figure class="vid"><video src="/app/img/27c3c33415.mp4" poster="/app/img/4ab80af7b4.webp" autoplay muted loop playsinline controls preload="metadata" aria-label="全国対抗！冬休み追い込み合宿 の予告動画"></video><figcaption>予告動画（音は、動画の下のボタンから出せます）</figcaption></figure>
+    <figure class="vid"><video src="/app/img/27c3c33415.mp4" poster="/app/img/4ab80af7b4.webp" autoplay muted loop playsinline controls preload="metadata" aria-label="全国対抗！冬休み追い込み合宿 の予告動画"></video><figcaption>予告動画（画面に触れると音が出ます）</figcaption></figure>
     <figure><img src="img/event.jpg?v=1" alt="冬休みイベント2026。12月23日（水）から1月6日（水）の15日間。1、勉強時間対決（個人戦、東日本対西日本、都道府県対抗）。2、学年別の英単語1000語（中1から高3・既卒、学年ごとの単語帳、時間内テストで完成）。3、冬休みの特別イベント（英文法を丸暗記しない回、おすすめ勉強法の回）。" width="1200" height="960" loading="lazy" /></figure>
     <p>勉強会の最後に、<br /><span class="k">12月23日から1月6日までの15日間、</span><span class="k">全国のみんなで追い込む</span><span class="k">「全国対抗！冬休み追い込み合宿」の</span><span class="k">参加資格と参加方法を発表します。</span></p>
     <p>参加は無料。<br /><span class="k">中学生も高校生も、</span><span class="k">学年は関係ありません。</span><span class="k">24時間ひらいている自習室で、</span><span class="k">全国のライバルと追い込みます。</span><span class="k">全日参加しなくて大丈夫。</span><span class="k">行ける日に、行ける時間だけでOKです。</span></p>
@@ -282,6 +282,9 @@
       e.querySelector('[data-m]').textContent=p(m);e.querySelector('[data-s]').textContent=p(s);});
   }
   var iv=setInterval(tick,1000);tick();
+  /* 予告動画：最初に画面に触れたら音を出す（触れる前の音つき自動再生は、ブラウザが止めるため） */
+  var vd=document.querySelector('figure.vid video');
+  if(vd){var ev=['pointerup','touchend','keydown'],one=function(e){ev.forEach(function(t){document.removeEventListener(t,one,true)});if(e.target===vd||!vd.muted)return;vd.muted=false;vd.play().catch(function(){vd.muted=true;});};ev.forEach(function(t){document.addEventListener(t,one,true)});}
   var fx=document.querySelector('.fix');
   if(fx&&'IntersectionObserver' in window){var vis=new Set();var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vis.add(e.target):vis.delete(e.target)});fx.style.display=vis.size?'none':'';});document.querySelectorAll('main .cta').forEach(function(a){io.observe(a)});}
 })();

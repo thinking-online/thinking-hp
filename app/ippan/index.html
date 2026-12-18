@@ -774,7 +774,7 @@
   })();
 
   /* ---------- G02 はじめのアンケート（1画面1問） ----------
-     1問目「どれにあてはまりますか？」で分かれる（BR）。そのあとは全員「知ったきっかけ」→「呼び名」。
+     1問目「どれにあてはまりますか？」で分かれる（BR）。そのあとは全員「呼び名」。（「知ったきっかけ」は 2026/12/18 に外した。前の答えは台帳の answers.from に残っている）
      学年は番号（level）で送る。今の学年は受け口が出す（毎年4月1日に自動で1つ上がる。0052 のSQLと ippan.mjs の nowLevel）。
      ホームの「直す」：学年（＝どんな人か＋学年）・志望校・呼び名の1つだけ（at = 0・1・2）
      選べる言葉は受け口 netlify/functions/ippan.mjs の ROLES・LEVELS・ANSWERS と同じにする */
@@ -798,7 +798,6 @@
     goalU: { t: '家勉部で、何をしたいですか？', s: 'いちばん近いものを選んでください', o: ['英語の力をのばしたい', 'TOEIC・英検など', '教える側として学びたい', 'その他'], face: 'cheer', ans: true },
     goalA: { t: '家勉部で、何をしたいですか？', s: 'いちばん近いものを選んでください', o: ['英語の学び直し', 'TOEIC・英検など', '子どもの受験のため', 'その他'], face: 'cheer', ans: true },
     want: { t: 'いちばん知りたいことは？', s: 'お知らせとイベントを合わせます', o: ['家での勉強の進め方', '志望校・入試の情報', '塾・講座のこと', '子どもとの関わり方'], face: 'calm', ans: true },
-    from: { label: '知ったきっかけ', t: '家勉部を、どこで知りましたか？', s: 'あてはまるものを、すべて選んでください', o: ['YouTube', 'X（Twitter）', 'Instagram', 'TikTok', '友だち・先輩', '学校・塾の先生', '検索', 'その他'], multi: true, face: 'wave', ans: true },
     nickname: { label: '呼び名', t: '部室での、呼び名は？', s: 'LINEの名前を入れておきました。「◯◯さん」とお呼びします', input: { ph: '例：たろう', max: 20, help: '20文字まで。あとで直せます' }, face: 'smile' },
     target: { label: '志望校', t: 'いちばん行きたい大学は？', s: 'まだ決まっていなくても大丈夫です', input: { ph: '例：早稲田大学', max: 60, help: 'あとで直せます' }, skip: true, face: 'calm' }
   };
@@ -809,7 +808,7 @@
   var steps = [], qi = 0, ans = {}, editing = false, busy = false;
   function path(role) {
     if (editing) return steps[0] === 'role' ? ['role'].concat(LVQ[role] ? [LVQ[role]] : []) : steps;
-    return ['role'].concat(BR[role] || [], ['from', 'nickname']);
+    return ['role'].concat(BR[role] || [], ['nickname']);
   }
   function startQ(at) {
     var me = st.me || {};
@@ -883,7 +882,7 @@
   function finish() {
     if (editing) return saveOne();
     ans.nickname = String(ans.nickname || '').trim();
-    var mine = {}; BR[ans.role].concat(['from']).forEach(function (k) { if (Q[k].ans) mine[k] = k === 'from' ? ans.from : (ans[k] || ''); });
+    var mine = {}; BR[ans.role].forEach(function (k) { if (Q[k].ans) mine[k] = ans[k] || ''; });
     var b = $('qNext'); b.disabled = true; b.textContent = 'ひらいています…';
     save({ role: ans.role, level: LVQ[ans.role] ? ans.level : null, nickname: ans.nickname, answers: mine, done: true }).then(function () {
       var ev = fromEv(); ls(K.ev, null); ls(K.day, today());

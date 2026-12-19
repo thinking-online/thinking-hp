@@ -25,6 +25,7 @@ THINKING（学部別・逆算個別戦略塾。運営：受験の王様）の「
 - ファイルは消さない（古い物は「旧_」を付けて 99_作業用バックアップへ）。
 - note の「公開」「更新する」、main への反映、外に出る操作は、塾長が決める。
 - 何かが進んだら、その日のうちに DB の行（状態・メモ）を直す（CLAUDE.md）。
+- 使用量（トークン）をむだにしない。読む量を減らし、数える仕事はスクリプトに、子チャットは1本ずつ。仕事の終わりに「もっといいやり方」を1つ考えて残す（EFFICIENCY_BRIEF.md）。
 
 ## 3. データの置き場（【過去問ポータル】DB のタブ）
 
@@ -53,6 +54,7 @@ THINKING（学部別・逆算個別戦略塾。運営：受験の王様）の「
 | 悩み記事を作る | NAYAMI_BRIEF.md（→ NOTE_TEMPLATE.md・MATOME_BRIEF.md の該当の所） |
 | 公開中の記事を直す（Chrome） | NOTE_UPDATE_CHROME.md・NOTE_CHROME_SCRIPTS.md |
 | 決まり・道具を新しく作る、数字・状態を変える | KEEP_CONSISTENT.md（先に） |
+| 子チャットを動かす・大きい仕事を始める・やり方を良くする | EFFICIENCY_BRIEF.md（先に） |
 
 （`Chrome` が付く手順書は、Claude in Chrome に貼って使う指示書。Claude Code はそれを作って渡す。）
 

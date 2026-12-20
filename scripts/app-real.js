@@ -307,6 +307,14 @@
     try { localStorage.setItem('tp.askHist2.who', S.profile.pid); } catch (e) {}
     if (srv) srv.forEach(function (h) { sent[h.id] = JSON.stringify(h); });
     if (!srv) { TP.notes = local; TP.saveNotes = function () {}; return; }   // 読めなかった時は今までどおりスマホの分だけ（送らない）
+    // あとからサーバーの答えの記録で足した分（job 印つき）は、同じ質問がスマホにあればスマホの分をその番号にそろえる（2つに分かれないように）
+    srv.forEach(function (h) {
+      if (!h.job) return;
+      for (var i = 0; i < local.length; i++) {
+        var l = local[i];
+        if (!l.job && l.type === h.type && l.unit === h.unit && Math.abs(l.id - h.id) < 36e5) { l.id = h.id; l.job = h.job; break; }
+      }
+    });
     var by = {};
     srv.forEach(function (h) { by[h.id] = h; });
     local.forEach(function (h) { by[h.id] = h; });

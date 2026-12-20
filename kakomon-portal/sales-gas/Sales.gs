@@ -18,7 +18,7 @@
  *                       新しいメールがない回は、シートを開かずにすぐ終わる（1日に使える実行時間を食わないため）。
  *                       前の版で入れた「1時間ごと」のトリガーは、新しいコードが最初に動いた時に自分で5分ごとに入れ替える（TRIGGER_VER）。
  *   salesRecoverRecentMagazines() 最近3日間のマガジンだけ再取り込み・通知する（注文IDで重複防止）。
- *   salesBackfill()     過去の全部のメール。1回4分半まで動いて、続きは1分後に自分で再開する（6分の制限のため）。もう一度最初からやり直す時は salesBackfillRestart()。
+ *   salesBackfill()     過去の全部のメール。1回20通まで、続きは1分後。APIの一時障害は2分後に同じページを再試行する。最初からやり直す時は salesBackfillRestart()。停止後の同じページからの再開は salesBackfillResume()。
  *
  * 決まり
  *   - 買った人の名前は読まない・書かない（個人情報。売上の記録に要らない）。メール本文もログに出さない。
@@ -73,7 +73,10 @@ var SALES = {
   TRIGGER_VER: '5min',   // トリガーの入れ方を変えたら上げる（古いトリガーを消して入れ直す印）
   MAINT_MS: 3600000,     // 新しいメールがなくても、1時間に1回はつなぎ直し・行の空きの確かめをする
   BUDGET_MS: 270000,   // 4分半（6分の制限の前に止めて、続きは次に回す）
-  PAGE: 100
+  PAGE: 100,
+  READ_BATCH: 20,       // Gmail APIの1分あたりの上限を避けるため小分けに読む
+  BACKFILL_RETRY_MS: 120000,
+  BACKFILL_MAX_FAILURES: 5
 };
 
 /* ====================================================================
@@ -424,13 +427,17 @@ function salesImportRecent() {
     all = all.concat((res && res.messages) || []);
     token = res && res.nextPageToken;
   } while (token && Date.now() - start < SALES.BUDGET_MS);
-  var fresh = salesUnseen_(all, salesSeenGet_());
+  var seen = salesSeenGet_();
+  var fresh = salesUnseen_(all, seen).slice(0, SALES.READ_BATCH);
   var maintDue = Date.now() - Number(props.getProperty('SALES_MAINT_AT') || 0) > SALES.MAINT_MS;
   if (!fresh.length && !maintDue) return;   // 新しいメールなし：何もせず終わる
   var ok = salesRun_(function (ctx) { ctx.notify = true; return salesTake_(ctx, fresh); });
   if (!ok) return;   // ほかの取り込みと重なった：見た印を付けず、次の回にやり直す
   // 書き終わってから「見た」にする（途中で止まった時は、次の回にもう一度開く）。3日より古いメールは一覧から外れるので、印も増え続けない
-  salesSeenSet_(all.map(function (m) { return m.id; }));
+  var processed = Object.create(null);
+  seen.forEach(function (id) { processed[id] = true; });
+  fresh.forEach(function (m) { processed[m.id] = true; });
+  salesSeenSet_(all.filter(function (m) { return processed[m.id]; }).map(function (m) { return m.id; }));
   props.setProperty('SALES_MAINT_AT', String(Date.now()));
 }
 
@@ -481,33 +488,62 @@ function salesResetTrigger_() {
 
 /** 過去分を最初から取り込み直す（同じ注文IDは足さないので、何度やっても二重にならない） */
 function salesBackfillRestart() {
-  PropertiesService.getScriptProperties().deleteProperty('SALES_BACKFILL_TOKEN');
-  PropertiesService.getScriptProperties().setProperty('SALES_BACKFILL_STATE', 'running');
+  var props = PropertiesService.getScriptProperties();
+  props.deleteProperty('SALES_BACKFILL_TOKEN');
+  props.deleteProperty('SALES_BACKFILL_FAILURES');
+  props.setProperty('SALES_BACKFILL_STATE', 'running');
   salesBackfill();
 }
 
-/** 過去分の取り込み。時間が足りなければ、どこまで見たかを覚えて1分後に続きから */
+/** 過去分の取り込み。1回20通まで。書き込み成功後のみ次ページに進む。 */
 function salesBackfill() {
   var props = PropertiesService.getScriptProperties();
   salesClearContinue_();
-  if (props.getProperty('SALES_BACKFILL_STATE') !== 'running') props.setProperty('SALES_BACKFILL_STATE', 'running');
-  var more = false;
-  var ran = salesRun_(function (ctx) {
-    var q = salesQuery_(), token = props.getProperty('SALES_BACKFILL_TOKEN') || null, added = 0, pages = 0;
-    while (true) {
-      var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.PAGE, pageToken: token || undefined });
-      added += salesTake_(ctx, (res && res.messages) || []);
-      pages++;
-      token = res && res.nextPageToken;
-      if (!token) { props.deleteProperty('SALES_BACKFILL_TOKEN'); props.setProperty('SALES_BACKFILL_STATE', 'done'); break; }
-      props.setProperty('SALES_BACKFILL_TOKEN', token);
-      if (Date.now() - ctx.start > SALES.BUDGET_MS) { more = true; break; }
+  if (props.getProperty('SALES_BACKFILL_STATE') !== 'running') return;
+  var next = null, added = 0, ran = false;
+  try {
+    ran = salesRun_(function (ctx) {
+      var q = salesQuery_(), token = props.getProperty('SALES_BACKFILL_TOKEN') || null;
+      var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.READ_BATCH, pageToken: token || undefined });
+      added = salesTake_(ctx, (res && res.messages) || []);
+      next = res && res.nextPageToken;
+      return added;
+    });
+  } catch (e) {
+    // Gmailの上限や一時障害ではページを進めない。本文・メールIDはログに出さない。
+    var failures = Number(props.getProperty('SALES_BACKFILL_FAILURES') || 0) + 1;
+    props.setProperty('SALES_BACKFILL_FAILURES', String(failures));
+    if (failures >= SALES.BACKFILL_MAX_FAILURES) {
+      props.setProperty('SALES_BACKFILL_STATE', 'error');
+      console.error('過去分：連続失敗のため停止。取込済みは保存済み。再開は salesBackfillResume');
+      return;
     }
-    console.log('過去分：' + pages + 'ページ見て ' + added + ' 件足しました' + (more ? '（続きは1分後）' : '（全部終わりました）'));
-    return added;
-  });
-  if (!ran) more = true;   // 5分ごとの取り込みと重なった時も、1分後にやり直す
-  if (more) ScriptApp.newTrigger('salesBackfill').timeBased().after(60 * 1000).create();
+    console.warn('過去分：一時失敗のため同じページを2分後に再試行（' + failures + '回目）');
+    salesScheduleBackfill_(SALES.BACKFILL_RETRY_MS);
+    return;
+  }
+  if (!ran) { salesScheduleBackfill_(60000); return; }
+  props.deleteProperty('SALES_BACKFILL_FAILURES');
+  if (next) {
+    props.setProperty('SALES_BACKFILL_TOKEN', next);
+    console.log('過去分：1ページ見て ' + added + ' 件足しました（続きは1分後）');
+    salesScheduleBackfill_(60000);
+  } else {
+    props.deleteProperty('SALES_BACKFILL_TOKEN');
+    props.setProperty('SALES_BACKFILL_STATE', 'done');
+    console.log('過去分：1ページ見て ' + added + ' 件足しました（全部終わりました）');
+  }
+}
+
+function salesBackfillResume() {
+  var props = PropertiesService.getScriptProperties();
+  props.deleteProperty('SALES_BACKFILL_FAILURES');
+  props.setProperty('SALES_BACKFILL_STATE', 'running');
+  salesBackfill();
+}
+
+function salesScheduleBackfill_(delay) {
+  ScriptApp.newTrigger('salesBackfill').timeBased().after(delay).create();
 }
 
 function salesClearContinue_() {
@@ -547,7 +583,11 @@ function salesTake_(ctx, msgs) {
   var n = 0;
   for (var i = 0; i < msgs.length; i++) {
     var msg;
-    try { msg = Gmail.Users.Messages.get('me', msgs[i].id, { format: 'full' }); } catch (e) { console.error('メールを開けませんでした'); continue; }
+    try { msg = Gmail.Users.Messages.get('me', msgs[i].id, { format: 'full' }); } catch (e) {
+      // 削除済みなどの404だけは回復できない。他のエラーでは既読印・ページを進めず再試行する。
+      if (/\b404\b|Requested entity was not found|notFound/i.test(String(e && e.message || ''))) { console.warn('取得できないメール（404）をスキップ'); continue; }
+      throw new Error('Gmail メール取得に一時失敗しました。次の実行で再試行します。');
+    }
     var from = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'from'; }).map(function (h) { return h.value; })[0] || '';
     if (!salesFromNote_(from)) continue;   // note 以外から来た物は読まない
     var subject = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'subject'; }).map(function (h) { return h.value; })[0] || '';

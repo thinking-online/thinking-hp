@@ -260,5 +260,16 @@ assert.strictEqual(salesWebhook_({ SALES_SHEET_ID: "abc" }), "");
 // 取り込む条件にマガジンの形も入っている
 assert.ok(SALES.QUERY.includes("さんが購入しました"));
 
+// 正式販売履歴とメールの別IDによる重複を防ぐ。改名の照合は過去分限定。
+const csv = [[new Date(2026,11,19,20,20), MAG, "マガジン", "", "", "", "", 3480, "csv1", "note販売履歴"]];
+const m = {y:2026,m:12,d:19,hh:20,mm:21,title:MAG,amount:3480};
+assert.ok(ctx.salesCsvMatch_(m,"マガジン",csv,false));
+assert.strictEqual(ctx.salesCsvMatch_({...m,title:"無関係"}, "マガジン",csv,true),null);
+assert.strictEqual(ctx.salesCsvMatch_({...m,mm:25},"マガジン",csv,true),null);
+const article={...m,mm:20,title:"改名後",amount:3480};
+assert.strictEqual(ctx.salesCsvMatch_(article,"徹底解説",csv,false),null);
+assert.strictEqual(ctx.salesCsvMatch_(article,"徹底解説",csv,true),null);
+const articleCsv=csv.map(r=>r.map((v,i)=>i===2?"徹底解説":v));
+assert.ok(ctx.salesCsvMatch_(article,"徹底解説",articleCsv,true));
 console.log("sales.test.js: すべて合格");
 

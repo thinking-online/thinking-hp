@@ -11,6 +11,8 @@
  * { op: 'add', day, subject, title, student? } … 自分でやることを足す（今日から2週間先まで・1日20個まで）
  * { op: 'remove', id } … 自分で足したやることを消す（塾が出したやることは消せない）
  *   student は先生が生徒の画面を見ている時だけ（生徒は自分の分だけ）
+ * { op: 'notes', items: [...] } … 間違いノート（写真の質問・添削・問題集）をサーバーに残す。本人だけ（先生が生徒の画面を見ている時は送らない）
+ *   1回30件まで・1件600KBまで（大きすぎる時は写真を外して残す）。同じ番号（id）は上書き
  */
 import { verifySession, mustWrite, AuthError } from '../lib/session.mjs';
 import { db } from '../lib/db.mjs';
@@ -30,6 +32,7 @@ export default async (req) => {
     if (b.op === 'targets') return Response.json(await targets(who, b));
     if (b.op === 'add') return Response.json(await addMine(who, b));
     if (b.op === 'remove') return Response.json(await removeMine(who, b));
+    if (b.op === 'notes') return Response.json(await notes(who, b));
     return Response.json({ error: 'unknown_op' }, { status: 400 });
   } catch (e) {
     if (e instanceof AuthError) return Response.json({ error: e.code }, { status: 403 });
@@ -91,4 +94,22 @@ async function removeMine(who, { id }) {
   const rows = await db('tasks?id=eq.' + id + '&mine=is.true' + own, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
   if (!rows.length) throw new AuthError('not_found');
   return { id };
+}
+
+/* 間違いノート：画面の履歴をそのまま（item）残す。並べ替え・先生の一覧用に、種類・科目・単元・状態も列に出す */
+async function notes(who, b) {
+  if (who.role !== 'student') throw new AuthError('not_allowed');
+  const now = new Date().toISOString();
+  const rows = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map(h => {
+    if (!h || typeof h !== 'object') return null;
+    const cid = Number(h.id);
+    if (!Number.isSafeInteger(cid) || cid < 1.6e12 || cid > Date.now() + 864e5) return null;
+    if (!['q', 'ten', 'drill'].includes(h.type)) return null;
+    let item = h;
+    if (JSON.stringify(item).length > 600e3) item = { ...h, img: '' };
+    if (JSON.stringify(item).length > 600e3) return null;
+    return { student_id: who.pid, cid, type: h.type, subject: clean(h.subject, 40), unit: clean(h.unit, 120), status: clean(h.status, 10), res: clean(h.res, 60), item, updated_at: now };
+  }).filter(Boolean);
+  if (rows.length) await db('ask_notes?on_conflict=student_id,cid', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify(rows) });
+  return { saved: rows.length };
 }

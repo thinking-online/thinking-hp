@@ -291,6 +291,45 @@
   var RO_MSG = '見るだけのアカウントなので、変更は保存されません';
   function writeFail(e) { if (e && e.portal) { keep(null); return showRetry(); } note(e && e.code === 'read_only' ? RO_MSG : '保存できませんでした。通信を確かめて、もう一度お試しください'); }
 
+  /* ---------- 間違いノート（写真の質問・添削・問題集の履歴）：サーバー（ask_notes）にも残す ----------
+     前はスマホの中（localStorage の tp.askHist2）だけだった。開いた時にサーバーの分とスマホの分を合わせ（同じ番号はスマホの方を使う）、
+     サーバーに無い・中身が変わった物だけ送る。先生が生徒の画面を見ている時はサーバーの分だけを見せ、送らない（スマホにも書かない）。 */
+  function notesSetup(server, mine) {
+    var TP = window.TP, sent = {};
+    var srv = server ? server.map(function (x) { return x.item; }).filter(function (h) { return h && h.id; }) : null;
+    TP.notesRO = !mine;
+    if (!mine) { TP.notes = srv || []; return; }
+    // スマホの分：別の人がこの端末で使った分・見本の分（番号が小さい）は混ぜない。持ち主の印がまだ無ければ（この直しの前から使っていた端末）、今の人の分とみなす
+    var local = null, owner = null;
+    try { local = JSON.parse(localStorage.getItem('tp.askHist2') || 'null'); owner = localStorage.getItem('tp.askHist2.who'); } catch (e) {}
+    if (owner && owner !== S.profile.pid) local = null;
+    local = (local || []).filter(function (h) { return h && h.id >= 1.6e12 && ['q', 'ten', 'drill'].indexOf(h.type) >= 0; });
+    try { localStorage.setItem('tp.askHist2.who', S.profile.pid); } catch (e) {}
+    if (srv) srv.forEach(function (h) { sent[h.id] = JSON.stringify(h); });
+    if (!srv) { TP.notes = local; TP.saveNotes = function () {}; return; }   // 読めなかった時は今までどおりスマホの分だけ（送らない）
+    var by = {};
+    srv.forEach(function (h) { by[h.id] = h; });
+    local.forEach(function (h) { by[h.id] = h; });
+    TP.notes = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.id - a.id; }).slice(0, 40);
+    try { localStorage.setItem('tp.askHist2', JSON.stringify(TP.notes)); } catch (e) {}
+    var t = null, busy = false;
+    function flush() {
+      if (busy) { t = setTimeout(flush, 1500); return; }
+      var list = (TP.notesNow || []).filter(function (h) { return h && h.id && sent[h.id] !== JSON.stringify(h); });
+      if (!list.length) return;
+      var batch = [], size = 0;   // 1回 3MB くらいまで（写真が入るので）
+      for (var i = 0; i < list.length && batch.length < 30; i++) { var n = JSON.stringify(list[i]).length; if (batch.length && size + n > 3e6) break; batch.push(list[i]); size += n; }
+      var snap = batch.map(function (h) { return JSON.stringify(h); });
+      busy = true;
+      api({ op: 'notes', items: batch }).then(function () {
+        busy = false; batch.forEach(function (h, k) { sent[h.id] = snap[k]; });
+        if (list.length > batch.length) t = setTimeout(flush, 300);
+      }).catch(function () { busy = false; t = setTimeout(flush, 30000); });   // 通信が切れていたら30秒後にもう一度
+    }
+    TP.saveNotes = function (list) { TP.notesNow = list; clearTimeout(t); t = setTimeout(flush, 1200); };
+    TP.saveNotes(TP.notes);   // スマホにだけあった分を、ここでサーバーに写す
+  }
+
   /* ---------- シンク（AI）：見本の sample(…) / sample.json(…) を、サーバーの /.netlify/functions/ai につなぐ ---------- */
   function aiErr(code) { var e = new Error(code); e.code = code; return e; }
   function toB64(img) {
@@ -543,7 +582,8 @@
         sb('targets?select=rank,university,faculty,exam_date&student_id=eq.' + view + '&order=rank').catch(function () { return []; }),
         sb('students?select=grade,track,start_date,enrolled_at,pen_name,sheet_url,beta,subjects,membership,room_until&person_id=eq.' + view).catch(function () { return []; }),
         sb('buddy_lines?select=lines&student_id=eq.' + view + '&day=eq.' + today).catch(function () { return []; }),
-        sb('features?select=key,stage').catch(function () { return []; })
+        sb('features?select=key,stage').catch(function () { return []; }),
+        sb('ask_notes?select=item&student_id=eq.' + view + '&order=cid.desc&limit=40').catch(function () { return null; })
       ]).then(function (r) {
         // 期限は本当の日付で見る（見本 太郎は画面の日付を2/3にずらしているが、リンクは今の会議のものを使う）
         var realToday = jst(REAL_NOW());
@@ -562,6 +602,7 @@
         window.TP.on = function (k) { var st = window.TP.ft[k]; return st === 'all' || (st === 'beta' && window.TP.beta); };
         // シンクのひとこと（毎晩、記録を分析して作っておいたもの）
         window.TP.buddy = r[7] && r[7][0] ? r[7][0].lines : null;
+        notesSetup(r[9], p.role === 'student' && view === p.pid);
         // 志望校と試験日（記録の「合格までの道のり」・設定の「志望校」）
         window.TP.targets = (r[5] || []).map(function (t) { return { university: t.university, faculty: t.faculty || '', exam_date: t.exam_date || '' }; });
         window.TP.addMine = function (t) {

@@ -1327,9 +1327,9 @@ if(window.claude&&claude.use)claude.use('sample').then(s0=>{const s=s0&&wrapSamp
 
 /* ===== シンクに聞く：写真 → 囲む → ヒント → 解説・図解 → 確認の1問 ===== */
 let askImgOK=false,askBlob=null,askURL='',askRect=null,askMode='hint',askCtl=null,askData=null,askHintI=0,askCropURL='';
-var askHistory=store.get('askHist2',null),curHist=null,histF={kind:'all',subj:''};
+var askHistory=TP.notesRO||TP.notes?TP.notes:store.get('askHist2',null),curHist=null,histF={kind:'all',subj:''};
 function stage(k){['In','Crop','Wait','Out'].forEach(x=>$('#ask'+x).hidden=x!==k);$('#scr').scrollTop=0}
-function saveHist(){askHistory=(askHistory||[]).slice(0,40);store.set('askHist2',askHistory)}
+function saveHist(){askHistory=(askHistory||[]).slice(0,40);if(TP.notesRO)return;store.set('askHist2',askHistory);if(TP.saveNotes)TP.saveNotes(askHistory)}
 function shrink(src,max){return new Promise(res=>{if(!src)return res('');const im=new Image();im.onload=()=>{const k=Math.min(1,(max||640)/im.naturalWidth),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',.75))}catch(e){res('')}};im.onerror=()=>res('');im.src=src})}
 const subjOf=n=>SUBJ.find(x=>x.n===n);
 function histRow(h){

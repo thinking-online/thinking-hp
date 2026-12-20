@@ -118,6 +118,11 @@ rep("if(window.TP&&TP.real){$('#habitGo').hidden=true}", "if(!TP.on('habit')){$(
 rep("if(window.TP&&TP.real){$('#teamSec').hidden=true;$('#teamCard').hidden=true;", "if(!TP.on('team')){$('#teamSec').hidden=true;$('#teamCard').hidden=true}if(window.TP&&TP.real){");
 rep("if(!store.get('setup1',0)&&!(window.TP&&TP.real))setTimeout(openFs,600)", "if(!store.get('setup1',0)&&TP.on('setup'))setTimeout(openFs,600)");
 
+/* ---------- 間違いノート：サーバー（ask_notes）にも残す（app-real.js の notesSetup）。先生が生徒の画面を見ている時はサーバーの分を見るだけ ---------- */
+rep("var askHistory=store.get('askHist2',null),", "var askHistory=TP.notesRO||TP.notes?TP.notes:store.get('askHist2',null),");
+rep("function saveHist(){askHistory=(askHistory||[]).slice(0,40);store.set('askHist2',askHistory)}",
+  "function saveHist(){askHistory=(askHistory||[]).slice(0,40);if(TP.notesRO)return;store.set('askHist2',askHistory);if(TP.saveNotes)TP.saveNotes(askHistory)}");
+
 /* ---------- 入口（ログインの確認）と本物のデータ ---------- */
 const gate = fs.readFileSync(path.join(__dirname, 'app-gate.html'), 'utf8');
 rep('<div class="stage" id="tpStage" hidden>', gate + '\n<div class="stage" id="tpStage" hidden>');
@@ -143,7 +148,7 @@ const APP = path.dirname(OUT);
 const hash = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 10);
 for (const f of fs.readdirSync(APP)) if (/^p-[0-9a-f]{10}\.(css|js)$/.test(f)) fs.unlinkSync(path.join(APP, f));
 const IMG = path.join(APP, 'img');
-fs.rmSync(IMG, { recursive: true, force: true }); fs.mkdirSync(IMG);
+fs.mkdirSync(IMG, { recursive: true });   // 消さない（app/img には共通テスト講座・家勉部などほかの画面の絵もある）
 let html = out.replace(/data:image\/webp;base64,([A-Za-z0-9+/=]+)/g, (m, b64) => {
   const buf = Buffer.from(b64, 'base64'), name = hash(buf) + '.webp';
   fs.writeFileSync(path.join(IMG, name), buf);

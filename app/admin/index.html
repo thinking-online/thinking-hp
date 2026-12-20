@@ -267,6 +267,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     <button type="button" data-v="quiz"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>小テスト</button>
     <button type="button" data-v="room"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 6h4v15M3 21h18"/><path d="M12 12h.01"/></svg>自習室</button>
     <button type="button" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>やること</button>
+    <button type="button" data-v="ask"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9M12 14h.01"/></svg>質問</button>
     <button type="button" data-v="money"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>契約・入金</button>
     <div class="me" id="me"></div>
   </nav>
@@ -282,6 +283,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     <section id="v-quiz" hidden></section>
     <section id="v-room" hidden></section>
     <section id="v-tasks" hidden></section>
+    <section id="v-ask" hidden></section>
     <section id="v-money" hidden></section>
   </main>
 </div>
@@ -459,7 +461,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   }
 
   /* ---------- 画面 ---------- */
-  var TITLE = { today: '今日', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', money: '契約・入金' };
+  var TITLE = { today: '今日', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', ask: '質問', money: '契約・入金' };
   function render() {
     // 見るだけのスタッフには、契約・入金の画面を出さない（データも届かない）
     var mb = $('.side [data-v="money"]'); if (mb) mb.hidden = !D || !D.money;
@@ -470,10 +472,10 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     $('#syncT').textContent = hm(new Date(loadedAt).toISOString()) + ' 時点';
     var c = care(); $('#cntCare').hidden = !c.length; $('#cntCare').textContent = c.length;
     $('#vt').textContent = TITLE[VIEW];
-    $('#wkNav').hidden = VIEW === 'students' || VIEW === 'money';
+    $('#wkNav').hidden = VIEW === 'students' || VIEW === 'money' || VIEW === 'ask';
     Object.keys(TITLE).forEach(function (k) { $('#v-' + k).hidden = k !== VIEW; });
     $$('.side [data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VIEW); b.setAttribute('aria-current', b.dataset.v === VIEW ? 'page' : 'false'); });
-    ({ today: vToday, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, money: vMoney })[VIEW](c);
+    ({ today: vToday, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, ask: vAsk, money: vMoney })[VIEW](c);
     bindRows();
   }
   function who(s) { return '<span class="who"><b>' + esc(s.name) + '</b><small>' + esc(s.code + '・' + (s.room ? '自習室のみ' : (s.grade || ''))) + '</small></span>'; }
@@ -786,6 +788,66 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       }).join('') + '</tbody></table></div></div>';
     $('#v-tasks').innerHTML = h;
     $$('#v-tasks [data-f]').forEach(function (b) { b.onclick = function () { TK.f = b.dataset.f; vTasks(); bindRows(); }; });
+  }
+
+  /* ---------- 質問（ポータルの写真の質問・添削。表 ask_notes。本人と先生だけが読める） ----------
+     この30日の分。生徒がポータルで聞くと、ここにたまる。「まだ」は確認の1問をまちがえた・「分かった」を押していない物 */
+  var AQ = { list: null, busy: false, f: 'all', err: '' };
+  function sbGet(path) {
+    if (!S || S.exp < Date.now() + 30e3) { var e = new Error('expired'); e.expired = 1; return Promise.reject(e); }
+    return fetch(SB_URL + '/rest/v1/' + path, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token } })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { if (r.status === 401) { var e = new Error('expired'); e.expired = 1; throw e; } if (!r.ok) throw new Error((d && d.message) || r.status); return d; }); });
+  }
+  function askLoad() {
+    AQ.busy = true; AQ.err = '';
+    var since = Date.parse(add(TODAY, -29) + 'T00:00:00+09:00');
+    return sbGet('ask_notes?select=student_id,cid,type,subject,unit,status,res&cid=gte.' + since + '&order=cid.desc&limit=500')
+      .then(function (r) { AQ.list = Array.isArray(r) ? r : []; }).catch(function (e) { if (e.expired) return again(); AQ.err = '読み込めませんでした。「更新」を押してください'; })
+      .then(function () { AQ.busy = false; if (VIEW === 'ask') { vAsk(); bindRows(); } });
+  }
+  var ASKT = { q: ['質問', 'a'], ten: ['添削', 'n'], drill: ['問題集', 'n'] };
+  function vAsk() {
+    if (!AQ.list && !AQ.busy && !AQ.err) askLoad();
+    if (!AQ.list) { $('#v-ask').innerHTML = '<div class="card"><div class="empty">' + esc(AQ.err || '読み込んでいます…') + '</div></div>'; return; }
+    var L = AQ.list.filter(function (x) { return D.by[x.student_id]; });
+    var qs = L.filter(function (x) { return x.type === 'q'; }), wk = Date.parse(add(TODAY, -6) + 'T00:00:00+09:00');
+    var who7 = {}; qs.forEach(function (x) { if (x.cid >= wk) who7[x.student_id] = 1; });
+    var who30 = {}; qs.forEach(function (x) { who30[x.student_id] = 1; });
+    var yet = L.filter(function (x) { return x.type !== 'drill' && x.status !== 'done'; });
+    var h = '<div class="kpis">' + kpi('この7日の質問', qs.filter(function (x) { return x.cid >= wk; }).length, '件', '写真で聞いた問題の数') +
+      kpi('この7日に聞いた生徒', Object.keys(who7).length, '人', '塾生 ' + D.st.length + '人のうち') +
+      kpi('この30日に聞いた生徒', Object.keys(who30).length, '人', '1回でも写真で聞いた人') +
+      kpi('まだ分かっていない', yet.length, '件', '確認の1問をまちがえた・「分かった」を押していない') + '</div>';
+    var F = AQ.f, show = L.filter(function (x) { return F === 'all' ? true : F === 'yet' ? x.type !== 'drill' && x.status !== 'done' : x.type === F; });
+    h += '<div class="card"><div class="ch"><h2>この30日の質問・添削</h2><span class="note">新しい順。行を押すとその生徒の詳細、「写真」で聞いた問題を見る</span><span class="sp"></span><div class="chips">' +
+      [['all', 'すべて'], ['q', '質問'], ['ten', '添削'], ['yet', 'まだ分かっていない']].map(function (f) { return '<button type="button" class="chip' + (F === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div></div>';
+    h += show.length ? '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th>聞いた日時</th><th>種類</th><th>科目</th><th>単元・問題</th><th>結果</th><th>状態</th><th></th></tr></thead><tbody>' +
+      show.map(function (x) {
+        var s = D.by[x.student_id], t = ASKT[x.type] || ['', 'n'], iso = new Date(x.cid).toISOString();
+        var st = x.type === 'drill' ? '' : x.status === 'done' ? '<span class="tag g">分かった</span>' : '<span class="tag w">まだ</span>';
+        return '<tr class="rw" data-sid="' + s.id + '"><td>' + who(s) + '</td><td class="num" style="white-space:nowrap">' + mdw(jst(iso)) + ' ' + hm(iso) + '</td><td><span class="tag ' + t[1] + '">' + t[0] + '</span></td><td style="white-space:nowrap">' + esc(x.subject || '—') + '</td><td>' + esc(x.unit || '') + '</td><td>' + esc(x.res || '') + '</td><td>' + st + '</td>' +
+          '<td>' + (x.type === 'drill' ? '' : '<button type="button" class="btn ghost" data-note="' + x.student_id + '|' + x.cid + '" style="min-height:32px;padding:0 12px">写真</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>'
+      : '<div class="empty">' + (L.length ? 'この条件に合うものはありません' : 'この30日はまだありません。生徒がポータルで写真の質問・添削を使うと、ここに出ます') + '</div>';
+    h += '</div>';
+    $('#v-ask').innerHTML = h;
+    $$('#v-ask [data-f]').forEach(function (b) { b.onclick = function () { AQ.f = b.dataset.f; vAsk(); bindRows(); }; });
+    $$('#v-ask [data-note]').forEach(function (b) { b.onclick = function () { var k = b.dataset.note.split('|'); openNote(k[0], +k[1]); }; });
+  }
+  // 1件の中身（小さくした写真と、聞いた単元・結果）。重いので押した時だけ読む
+  var IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+  function openNote(sid, cid) {
+    var s = D.by[sid]; if (!s) return;
+    var at = new Date(cid).toISOString();
+    var head = '<div class="dwh"><span class="who"><b>' + esc(s.name) + ' の質問</b><small>' + esc(s.code) + '・' + mdw(jst(at)) + ' ' + hm(at) + '</small></span><button type="button" class="x" id="dwX" aria-label="閉じる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dwb">';
+    function put(body) { $('#dwp').innerHTML = head + body + '</div>'; $('#dw').hidden = false; $('#dwX').onclick = closeStudent; }
+    put('<div class="card"><div class="empty">読み込んでいます…</div></div>');
+    sbGet('ask_notes?select=item&student_id=eq.' + sid + '&cid=eq.' + cid).then(function (r) {
+      var it = r && r[0] && r[0].item; if (!it) throw new Error('none');
+      var img = IMG_OK.test(it.img || '') ? it.img : '';
+      put('<div class="card"><p style="margin:0;font-weight:700;font-size:16px;line-height:1.5;overflow-wrap:anywhere">' + esc(it.unit || '質問') + '</p><p style="margin:4px 0 12px;font-size:13px;color:var(--ink2)">' + esc([it.subject, it.res].filter(Boolean).join('・')) + '</p>' +
+        (img ? '<img src="' + img + '" alt="生徒が撮った問題の写真" style="display:block;max-width:100%;border-radius:10px;border:1px solid var(--hair)">' : '<div class="empty">写真は残っていません</div>') + '</div>');
+    }).catch(function (e) { if (e.expired) return again(); put('<div class="card"><div class="empty">読み込めませんでした</div></div>'); });
   }
 
   /* ---------- 契約・入金（塾長・先生だけ） ----------
@@ -1245,7 +1307,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   $$('.side [data-v]').forEach(function (b) { b.onclick = function () { go(b.dataset.v); }; });
   $('#wkP').onclick = function () { MON = add(MON, -7); fetchData(); };
   $('#wkN').onclick = function () { if (add(MON, 7) <= TODAY) { MON = add(MON, 7); fetchData(); } };
-  $('#reload').onclick = function () { TODAY = jst(); MN.d = null; fetchData(); };
+  $('#reload').onclick = function () { TODAY = jst(); MN.d = null; AQ.list = null; AQ.err = ''; fetchData(); };
   // 開いたままでも、5分ごとに新しくする（画面が見えている時だけ）
   setInterval(function () { if (!document.hidden && D && Date.now() - loadedAt > 5 * 60e3) { TODAY = jst(); fetchData(); } }, 30e3);
   var h0 = (location.hash || '').slice(1); if (TITLE[h0]) VIEW = h0;

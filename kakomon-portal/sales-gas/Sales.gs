@@ -36,9 +36,11 @@
  *
  * Slack への知らせ（2026-12-20 追加）
  *   - 5分ごとの取り込みで新しく足した行を、1行ずつ Slack に送る（過去分の取り込み salesBackfill では送らない）。
- *   - 送り先はスクリプト プロパティ SLACK_WEBHOOK_URL（Slack の Incoming Webhook の URL。秘密なのでリポジトリ・チャットに書かない）。空なら送らない。
+ *   - 送り先はスクリプト プロパティ SLACK_WEBHOOK_URL（Slack の Incoming Webhook の URL。秘密なのでリポジトリ・チャットに書かない）。
+ *     なければ、ほかの名前のプロパティで値が https://hooks.slack.com/services/ で始まる物を使う。どれもなければ送らない。
  *   - SLACK_SKIP_KINDS（例「徹底解説,シリーズ外」）に書いた区分は送らない（ほかの仕組みが同じ物を知らせている間の二重を防ぐ）。
- *   - 知らせに買った人の名前は入れない。
+ *   - 見た目はこれまでの「note売上」の知らせと同じ（題・金額・買った人の表示名・日時、その月の累計と題ごとの一覧）。マガジンは大きい見出しで目立たせる。
+ *     買った人の表示名は Slack の知らせにだけ出す（シート・ログには書かない）。
  *
  * シートにも Gmail にも触らない部分（salesParse_ ほか）は node kakomon-portal/tests/sales.test.js で確かめる。
  */
@@ -203,15 +205,86 @@ function salesMagazineParts_(title) {
   return { u: '', f: '', k: '' };
 }
 
-/** Slack に送る文（買った人の名前は入れない） */
-function salesSlackText_(row) {
-  var p = row.p, amt = p.amount === '' || p.amount == null ? '（金額はメールにありません）' : Number(p.amount).toLocaleString('ja-JP') + '円';
-  return [
-    ':moneybag: note で購入がありました（' + row.kind + '）',
-    '題：' + p.title,
-    '金額：' + amt,
-    '日時：' + p.at.replace(/-/g, '/')
-  ].join('\n');
+/** 本文の頭の「◯◯さんが」から、買った人の表示名を取る（Slack の知らせだけに使う。シートには書かない）。なければ '' */
+function salesBuyer_(body) {
+  var text = String(body || '');
+  if (/<\/?(html|body|br|p|div|table|tr|td|a|span)\b/i.test(text)) text = salesHtmlToText_(text);
+  var lines = salesLines_(text);
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i].match(/^(.{1,40}?)さんが(「|購入しました)/);
+    if (m) return m[1].trim();
+  }
+  return '';
+}
+
+/** 長い題を、全角を2・半角を1と数えて width までに切る（はみ出したら …） */
+function salesCut_(s, width) {
+  s = String(s || '');
+  var w = 0, out = '';
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charAt(i), cw = /[ -~｡-ﾟ]/.test(c) ? 1 : 2;
+    if (w + cw > width - 1 && i < s.length - 1) return out + '…';
+    out += c; w += cw;
+  }
+  return out;
+}
+
+/**
+ * その月の売上の一覧（題ごと・金額の多い順）を作る。rows＝[[注文日時(Date), 題, 区分, …, 金額]]、y・m＝その月。
+ * 返す物：{count, total, avg, lines:[「  5,940円   3件   題…」]}
+ */
+function salesMonthTable_(rows, y, m) {
+  var by = {}, count = 0, total = 0;
+  (rows || []).forEach(function (r) {
+    var at = r[0];
+    if (!at || typeof at.getFullYear !== 'function' || at.getFullYear() !== y || at.getMonth() + 1 !== m) return;
+    var amt = Number(String(r[7] == null ? '' : r[7]).replace(/[^0-9.-]/g, '')) || 0, t = String(r[1] || '');
+    if (!by[t]) by[t] = { t: t, sum: 0, n: 0 };
+    by[t].sum += amt; by[t].n++; count++; total += amt;
+  });
+  var list = Object.keys(by).map(function (k) { return by[k]; });
+  list.sort(function (a, b) { return b.sum - a.sum || b.n - a.n; });
+  var yen = function (n) { return Number(n).toLocaleString('ja-JP') + '円'; };
+  var wid = Math.max.apply(null, [5].concat(list.map(function (o) { return yen(o.sum).length; })));
+  var lines = list.map(function (o) {
+    var a = yen(o.sum); while (a.length < wid) a = ' ' + a;
+    var n = o.n + '件'; while (n.length < 3) n = ' ' + n;
+    return a + '   ' + n + '   ' + salesCut_(o.t, 44);
+  });
+  return { count: count, total: total, avg: count ? Math.round(total / count) : 0, lines: lines };
+}
+
+/**
+ * Slack に送る中身（Block Kit）。row＝足した1行、buyer＝表示名、month＝salesMonthTable_ の結果。
+ * 記事はこれまでの「note売上」と同じ見た目。マガジンは単価が高いので、大きい見出しで目立たせる。
+ */
+function salesSlackPayload_(row, buyer, month) {
+  var p = row.p, yen = function (n) { return Number(n).toLocaleString('ja-JP') + '円'; };
+  var amt = p.amount === '' || p.amount == null ? '金額不明' : yen(p.amount);
+  var md = String(p.m) + '/' + p.d + ' ' + (p.hh < 10 ? '0' : '') + p.hh + ':' + (p.mm < 10 ? '0' : '') + p.mm;
+  var who = buyer ? buyer + ' さん' : '';
+  var line = '*' + amt + '*' + (who ? '　·　' + who : '') + '　·　' + md;
+  var mag = row.kind === SALES.MAGAZINE, other = row.kind === SALES.OTHER;
+  var head = mag ? ':gem: マガジンが売れました！　' + amt : other ? ':sparkles: noteで課金がありました（' + row.kind + '）' : ':tada: noteの記事が売れました';
+  var blocks = [];
+  if (mag) {
+    blocks.push({ type: 'header', text: { type: 'plain_text', text: head, emoji: true } });
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: ':books: *' + p.title + '*\n' + line } });
+  } else {
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*' + head + '*\n>' + p.title + '\n' + line } });
+  }
+  if (month && month.count) {
+    blocks.push({ type: 'divider' });
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: ':bar_chart: *' + p.m + '月の累計*　' + month.count + '件 / ' + yen(month.total) + '　（平均 ' + yen(month.avg) + '）' } });
+    var body = '', kept = 0;
+    for (var i = 0; i < month.lines.length; i++) {
+      if ((body + month.lines[i] + '\n').length > 2800) break;
+      body += month.lines[i] + '\n'; kept++;
+    }
+    if (kept < month.lines.length) body += '…ほか ' + (month.lines.length - kept) + ' 件\n';
+    if (body) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '```\n' + body.replace(/\n$/, '') + '\n```' } });
+  }
+  return { text: (mag ? 'マガジンが売れました' : other ? 'noteで課金がありました' : 'noteの記事が売れました') + '：' + p.title + '（' + amt + '）', blocks: blocks };
 }
 
 /** 比べるための形：全角英数を半角に、空白を消す */
@@ -407,7 +480,7 @@ function salesRun_(fn) {
     var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, out: [], slack: [], notify: false };
     fn(ctx);
     salesFlush_(ctx);
-    if (ctx.notify) salesSlackSend_(ctx.slack);
+    if (ctx.notify) salesSlackSend_(ctx.slack, sh);
     salesRematch_(sh, krows);
     salesKeepRoom_(sh);
     salesKeepRoom_(ss.getSheetByName(SALES.SUMMARY_SHEET));
@@ -437,7 +510,7 @@ function salesTake_(ctx, msgs) {
     ctx.ids[row.p.orderId] = 1;
     var p = row.p;
     ctx.out.push([new Date(p.y, p.m - 1, p.d, p.hh, p.mm), p.title, row.kind, row.u, row.f, row.k, row.y, p.amount, p.orderId, new Date()]);
-    if (ctx.notify) ctx.slack.push({ kind: row.kind, text: salesSlackText_(row) });
+    if (ctx.notify) ctx.slack.push({ kind: row.kind, row: row, buyer: salesBuyer_(text) });
     n++;
     if (ctx.out.length >= 50) salesFlush_(ctx);   // 途中で止まっても、足した分は残す
   }
@@ -480,19 +553,43 @@ function salesKeepRoom_(sh) {
 }
 
 /** たまった知らせを Slack に送る（SLACK_WEBHOOK_URL が空なら何もしない）。失敗しても取り込みは止めない */
-function salesSlackSend_(items) {
+function salesSlackSend_(items, sh) {
   if (!items || !items.length) return;
   var props = PropertiesService.getScriptProperties();
-  var url = String(props.getProperty('SLACK_WEBHOOK_URL') || '').trim();
+  var url = salesWebhook_(props.getProperties());
   if (!url) return;
   var skip = String(props.getProperty('SLACK_SKIP_KINDS') || '').split(/[,、\s]+/).filter(String);
+  var rows = null;
   items.forEach(function (it) {
     if (it.kind && skip.indexOf(it.kind) >= 0) return;
+    var payload;
+    if (it.row) {
+      if (!rows && sh && sh.getLastRow() > 1) rows = sh.getRange(2, 1, sh.getLastRow() - 1, SALES.HEAD.length).getValues();
+      payload = salesSlackPayload_(it.row, it.buyer, salesMonthTable_(rows || [], it.row.p.y, it.row.p.m));
+    } else {
+      payload = { text: it.text };
+    }
     try {
-      var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ text: it.text }), muteHttpExceptions: true });
+      var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true });
       if (r.getResponseCode() !== 200) console.error('Slack に送れませんでした（' + r.getResponseCode() + '）');
     } catch (e) { console.error('Slack に送れませんでした'); }
   });
+}
+
+/**
+ * 送り先の Webhook URL。SLACK_WEBHOOK_URL があればそれ。なければ、ほかの名前のプロパティのうち値が Slack の Webhook の物を使う
+ * （前に別の名前で入れた URL を、入れ直さずに使えるように）。なければ ''。
+ */
+function salesWebhook_(all) {
+  all = all || {};
+  var main = String(all.SLACK_WEBHOOK_URL || '').trim();
+  if (main) return main;
+  var keys = Object.keys(all).sort();
+  for (var i = 0; i < keys.length; i++) {
+    var v = String(all[keys[i]] || '').trim();
+    if (/^https:\/\/hooks\.slack\.com\/services\//.test(v)) return v;
+  }
+  return '';
 }
 
 /** マガジンの今の値段（note の公開API）。名前で探す。見つからなければ null。1回の実行の中では覚えておく */
@@ -548,4 +645,4 @@ function salesSheet_(ss) {
 }
 
 // node のテストから読めるように（Apps Script では module がないので何もしない）
-if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesParseOther_: salesParseOther_, salesMagazineParts_: salesMagazineParts_, salesSlackText_: salesSlackText_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };
+if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesParseOther_: salesParseOther_, salesMagazineParts_: salesMagazineParts_, salesSlackPayload_: salesSlackPayload_, salesMonthTable_: salesMonthTable_, salesBuyer_: salesBuyer_, salesCut_: salesCut_, salesWebhook_: salesWebhook_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };

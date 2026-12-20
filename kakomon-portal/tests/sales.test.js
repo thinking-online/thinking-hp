@@ -8,7 +8,7 @@ const vm = require("vm");
 
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../sales-gas/Sales.gs"), "utf8"), ctx);
-const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, salesUnseen_, salesParseOther_, salesMagazineParts_, salesSlackText_, SALES } = ctx;
+const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, salesUnseen_, salesParseOther_, salesMagazineParts_, salesSlackPayload_, salesMonthTable_, salesBuyer_, salesCut_, salesWebhook_, SALES } = ctx;
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 const TITLE = "【明治大学 経営学部 英語 2023】過去問 全50問の解答・解説と傾向【受験の王様・THINKING】";
@@ -167,10 +167,32 @@ const mr = plain(salesRowFor_(magBody, [], { subject: `${MAG}マガジンが購�
 assert.deepStrictEqual([mr.kind, mr.u, mr.f, mr.k, mr.y], ["マガジン", "明治大学", "商学部", "英語", ""]);
 assert.deepStrictEqual(plain(salesMagazineParts_("明治大学｜商学部・経営学部 併願対策パック")), { u: "明治大学", f: "商学部・経営学部", k: "" });
 assert.deepStrictEqual(plain(salesMagazineParts_("慶應義塾大学｜SFC（総合政策・環境情報）併願対策パック")), { u: "慶應義塾大学", f: "SFC（総合政策・環境情報）", k: "" });
-// Slack の文：名前なし・金額・日時
-const st = salesSlackText_(mr);
-assert.ok(st.includes("マガジン") && st.includes(MAG) && st.includes("3,480円") && st.includes("2026/12/19 20:21"));
-assert.ok(!st.includes(NAME));
+// 買った人の表示名は Slack だけに使う（記事の形・マガジンの形）
+assert.strictEqual(salesBuyer_(body()), NAME);
+assert.strictEqual(salesBuyer_(magBody), NAME);
+assert.strictEqual(salesBuyer_("ただのお知らせ"), "");
+// その月の累計（題ごと・金額の多い順）
+const D = (d) => new Date(2026, 11, d, 10, 0);
+const mrows = [[D(1), "A", "", "", "", "", "", 780], [D(2), "A", "", "", "", "", "", 780], [D(3), "B", "", "", "", "", "", 3480], [new Date(2026, 10, 30), "C", "", "", "", "", "", 999], [D(4), "D", "", "", "", "", "", ""]];
+const mt = plain(salesMonthTable_(mrows, 2026, 12));
+assert.deepStrictEqual([mt.count, mt.total, mt.avg], [4, 5040, 1260]);
+assert.ok(mt.lines[0].includes("3,480円") && mt.lines[0].includes("1件") && mt.lines[0].endsWith("B"));
+assert.ok(mt.lines[1].includes("1,560円") && mt.lines[1].includes("2件"));
+assert.ok(salesCut_("あ".repeat(40), 44).endsWith("…"));
+// 記事の知らせ：これまでと同じ形（題・金額・名前・日時・累計）
+const ap = plain(salesSlackPayload_(ar, "あ", mt));
+const aj = JSON.stringify(ap);
+assert.ok(aj.includes("noteの記事が売れました") && aj.includes("あ さん") && aj.includes("12月の累計") && aj.includes("4件 / 5,040円"));
+// マガジンの知らせ：大きい見出し（header）に金額
+const mp = plain(salesSlackPayload_(mr, NAME, mt));
+assert.strictEqual(mp.blocks[0].type, "header");
+assert.ok(mp.blocks[0].text.text.includes("マガジンが売れました") && mp.blocks[0].text.text.includes("3,480円"));
+assert.ok(JSON.stringify(mp).includes("12/19 20:21"));
+// 送り先：SLACK_WEBHOOK_URL を先に、なければほかの名前の Slack の URL
+const H = "https://hooks.slack.com/services/T0/B0/x";
+assert.strictEqual(salesWebhook_({ SLACK_WEBHOOK_URL: H + "1", OTHER: H + "2" }), H + "1");
+assert.strictEqual(salesWebhook_({ SALES_SHEET_ID: "abc", NOTE_SLACK: H + "2" }), H + "2");
+assert.strictEqual(salesWebhook_({ SALES_SHEET_ID: "abc" }), "");
 // 取り込む条件にマガジンの形も入っている
 assert.ok(SALES.QUERY.includes("さんが購入しました"));
 

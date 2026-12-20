@@ -1147,7 +1147,7 @@ var SALES_ACCESS_HEADERS=['期間開始','期間終了','note集計日時','種�
 function salesAccessPrepare() {
   var ss=salesBook_(), stage=ss.getSheetByName('noteアクセス取込');
   if(!stage) stage=ss.insertSheet('noteアクセス取込');
-  if(stage.getLastRow()>1) throw new Error('未取込のデータが残っています。先に確認してください。');
+  if(stage.getRange('A2').getDisplayValue()!=='') throw new Error('未取込のデータが残っています。先に確認してください。');
   stage.showSheet();
   if(stage.getMaxRows()<2500)stage.insertRowsAfter(stage.getMaxRows(),2500-stage.getMaxRows());
   stage.getRange(1,1,1,16).setValues([SALES_ACCESS_HEADERS]).setBackground('#1f2d45').setFontColor('#ffffff').setFontWeight('bold');
@@ -1157,6 +1157,8 @@ function salesAccessPrepare() {
   stage.getRange('N:N').setNumberFormat('0.0%');
   stage.getRange('O:P').setNumberFormat('0');
   stage.setColumnWidth(6,400);
+  stage.setColumnWidth(18,420);
+  stage.getRange('R1').setValue('取得ツールのデータをA1に貼り付けると自動更新します。').setFontColor('#1f2d45').setFontWeight('bold').setWrap(true);
   var hist=ss.getSheetByName('noteアクセス履歴');
   if(!hist){
     hist=ss.insertSheet('noteアクセス履歴');
@@ -1205,15 +1207,31 @@ function salesAccessImport() {
     var ss=salesBook_(), stage=ss.getSheetByName('noteアクセス取込'), hist=ss.getSheetByName('noteアクセス履歴');
     if(!stage||!hist||stage.getLastRow()<2)throw new Error('取込タブにデータを貼り付けてください');
     if(stage.getRange(1,1,1,16).getDisplayValues()[0].join('|')!==SALES_ACCESS_HEADERS.join('|'))throw new Error('取込見出しが不正です');
+    if(stage.getRange(2,1,stage.getLastRow()-1,16).getFormulas().some(function(r){return r.some(Boolean);}))throw new Error('数式を含むデータは受け付けません');
     var rows=stage.getRange(2,1,stage.getLastRow()-1,16).getValues().map(function(r){return r.map(function(v,i){
-      if(i<8){if(v instanceof Date)return Utilities.formatDate(v,ss.getSpreadsheetTimeZone(),i===2?'yyyy-MM-dd HH:mm':'yyyy-MM-dd');return String(v||'').trim();}
+      if(i<8){if(typeof v==='string'&&/^\s*=/.test(v))throw new Error('数式を含むデータは受け付けません');if(v instanceof Date)return Utilities.formatDate(v,ss.getSpreadsheetTimeZone(),i===2?'yyyy-MM-dd HH:mm':'yyyy-MM-dd');return String(v||'').trim();}
       return v===''?'':Number(v);
     });}).filter(function(r){return r[0]!=='';});
+    var result=salesAccessStore_(ss,hist,rows);
+    stage.getRange(2,1,stage.getLastRow()-1,16).clearContent();
+    stage.showSheet();hist.hideSheet();
+    stage.getRange('R1').setValue('更新完了：'+result.period+'｜'+result.articles+'記事・'+result.pv+'PV').setFontColor('#0f766e');
+    ss.toast('noteアクセス更新完了','売上ダッシュボード',8);
+    console.log(result.message);
+  } finally{lock.releaseLock();}
+}
+function salesAccessStore_(ss,hist,rows){
     var validated=salesAccessValidate_(rows);
+    var latest=hist.getLastRow()>1?hist.getRange(2,1,hist.getLastRow()-1,17).getValues().filter(function(r){return r[4]==='全体';}).sort(function(a,b){return String(b[2]).localeCompare(String(a[2]))||String(b[3]).localeCompare(String(a[3]));})[0]:null;
+    if(latest&&(String(latest[2])>validated.total[1]||(String(latest[2])===validated.total[1]&&String(latest[3])>validated.total[2])))throw new Error('保存済みより古いデータです');
     var old=hist.getLastRow()>1?hist.getRange(2,1,hist.getLastRow()-1,17).getValues():[];
     var prior=old.filter(function(r){return r[4]==='全体'&&String(r[2])<validated.total[1]&&Math.round((Date.parse(r[2])-Date.parse(r[1]))/86400000)===Math.round((Date.parse(validated.total[1])-Date.parse(validated.total[0]))/86400000);}).sort(function(a,b){return String(b[2]).localeCompare(String(a[2]))||String(b[3]).localeCompare(String(a[3]));})[0];
     var exact=old.filter(function(r){return r[0]===validated.batch;});
-    if(exact.length&&exact.length!==rows.length)throw new Error('同一バッチの件数が異なるため確認が必要です');
+    if(exact.length){
+      if(exact.length!==rows.length)throw new Error('同一バッチの件数が異なるため確認が必要です');
+      var byKey={};exact.forEach(function(r){byKey[r[4]+'|'+r[5]]=r.slice(1);});
+      if(rows.some(function(r){var e=byKey[r[3]+'|'+r[4]];return !e||JSON.stringify(e)!==JSON.stringify(r);}))throw new Error('同一バッチの内容が異なります。noteの次回集計後に再取得してください');
+    }
     if(!exact.length){
       var row=hist.getLastRow()+1, need=row+rows.length-1-hist.getMaxRows();
       if(need>0)hist.insertRowsAfter(hist.getMaxRows(),need+50);
@@ -1221,10 +1239,7 @@ function salesAccessImport() {
     }
     salesAccessDashboard_(ss,validated,prior);
     SpreadsheetApp.flush();
-    stage.getRange(2,1,stage.getLastRow()-1,16).clearContent();
-    stage.hideSheet();hist.hideSheet();
-    console.log('noteアクセス '+rows.length+'行を検証・保管。記事 '+validated.articles.length+'件、全体 '+validated.total[9]+'PV、'+validated.total[12]+'円。ダッシュボード更新完了。');
-  } finally{lock.releaseLock();}
+    return {message:'noteアクセス '+rows.length+'行を検証・保管。記事 '+validated.articles.length+'件、全体 '+validated.total[9]+'PV、'+validated.total[12]+'円。ダッシュボード更新完了。',period:validated.total[0]+'〜'+validated.total[1],pv:validated.total[9],revenue:validated.total[12],articles:validated.articles.length};
 }
 function salesAccessId_(url) {
   var m=String(url||'').match(/\/n\/(n[0-9a-z]+)(?:[/?#]|$)/i);
@@ -1250,11 +1265,10 @@ function salesAccessSegments_(flow) {
 function salesAccessDashboard_(ss,v,prior) {
   var sh=ss.getSheetByName(SALES.SUMMARY_SHEET), cat=ss.getSheetByName(SALES.KAISETSU_SHEET);
   if(!sh||!cat||!String(sh.getRange('B34').getDisplayValue()).includes('売上の推移'))throw new Error('ダッシュボードの構成が想定と異なります');
-  // 既存の列・数式を保持したまま、独立した16pxのガターを一度だけ挿入。
-  if(sh.getColumnWidth(7)!==16){
+  // ガター列は旧ランキングのスピル範囲を分断するため、元の列構成に戻す。
+  if(sh.getColumnWidth(7)===16){
     if(sh.getRange('H20').getDisplayValue()!=='記事の流入元｜PV構成')throw new Error('アクセス分析の列構成が想定と異なります');
-    sh.insertColumnsBefore(7,1);
-    sh.setColumnWidth(7,16);
+    sh.deleteColumn(7);
   }
   var navy='#1f2d45', bg='#eef1f5', blue='#2563eb', gold='#b45309', gray='#64748b', teal='#0f766e';
   var A="'売上'!A2:A", C="'売上'!C2:C", H="'売上'!H2:H", start='EOMONTH(TODAY(),-1)+1', end='EOMONTH(TODAY(),0)+1';
@@ -1266,9 +1280,9 @@ function salesAccessDashboard_(ss,v,prior) {
   var prevMonth=amt('EOMONTH(TODAY(),-2)+1','EDATE(TODAY(),-1)+1');
   var single=amt(start,end,'徹底解説'), mag=amt(start,end,'マガジン');
   var singleN=cnt(start,end,'徹底解説'), magN=cnt(start,end,'マガジン');
-  sh.getRange('B4:L33').breakApart().clearContent().clearFormat().setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy).setVerticalAlignment('middle');
+  sh.getRange('B4:K33').breakApart().clearContent().clearFormat().setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy).setVerticalAlignment('middle');
   sh.showRows(4,30);
-  function heading(r,tx){sh.getRange(r,2,1,11).merge().setValue(tx).setFontSize(12).setFontWeight('bold').setHorizontalAlignment('left');sh.setRowHeight(r,28);}
+  function heading(r,tx){sh.getRange(r,2,1,10).merge().setValue(tx).setFontSize(12).setFontWeight('bold').setHorizontalAlignment('left');sh.setRowHeight(r,28);}
   function card(r,col,w,label,value,detail,color,format,hero) {
     sh.getRange(r,col,3,w).setBackground(hero?color:'#ffffff').setHorizontalAlignment('center').setVerticalAlignment('middle');
     var f=hero?'#ffffff':color;
@@ -1281,17 +1295,16 @@ function salesAccessDashboard_(ss,v,prior) {
     d.setFontSize(9).setFontColor(hero?'#e2e8f0':gray);
   }
   heading(4,'売上｜今日と今月');
-  card(5,2,3,'今月の売上','='+month,delta(month,prevMonth)+'&" 先月同日比"',navy,'#,##0"円"',true);
-  card(5,5,2,'今日の売上','='+today,'='+cnt('TODAY()','TODAY()+1')+'&"件"',navy,'#,##0"円"',false);
-  card(5,8,2,'今月の購入','='+count,'="過去問 "&('+singleN+'+'+magN+')&"件"',navy,'#,##0"件"',false);
-  card(5,10,3,'過去問・直近7日','='+week,delta(week,priorWeek)+'&" 前週比"',navy,'#,##0"円"',false);
+  card(5,2,3,'今月の売上','='+month,delta(month,prevMonth)+'&" 先月同日比｜"&'+count+'&"件"',navy,'#,##0"円"',true);
+  card(5,5,3,'今日の売上','='+today,'='+cnt('TODAY()','TODAY()+1')+'&"件"',navy,'#,##0"円"',false);
+  card(5,8,4,'過去問・直近7日','='+week,delta(week,priorWeek)+'&" 前週比｜今月 "&('+singleN+'+'+magN+')&"件"',navy,'#,##0"円"',false);
   sh.setRowHeight(5,25);sh.setRowHeight(6,42);sh.setRowHeight(7,25);sh.setRowHeight(8,10);
 
   heading(9,'今月の売上内訳');
   sh.getRange('B9').setFormula('="今月の売上内訳｜過去問 "&TEXT('+pq+',"#,##0")&"円"');
   card(10,2,3,'単品','='+single,'='+singleN+'&"件"',blue,'#,##0"円"',false);
-  card(10,5,4,'マガジン','='+mag,'='+magN+'&"件｜過去問売上の "&IFERROR(TEXT('+mag+'/'+pq+',"0.0%"),"—")',gold,'#,##0"円"',false);
-  card(10,9,4,'その他','='+month+'-'+single+'-'+mag,'=('+count+'-'+singleN+'-'+magN+')&"件"',gray,'#,##0"円"',false);
+  card(10,5,3,'マガジン','='+mag,'='+magN+'&"件｜過去問売上の "&IFERROR(TEXT('+mag+'/'+pq+',"0.0%"),"—")',gold,'#,##0"円"',false);
+  card(10,8,4,'その他','='+month+'-'+single+'-'+mag,'=('+count+'-'+singleN+'-'+magN+')&"件"',gray,'#,##0"円"',false);
   sh.setRowHeight(10,24);sh.setRowHeight(11,38);sh.setRowHeight(12,24);sh.setRowHeight(13,10);
 
   var t=v.total, pv=Number(t[9]), rev=Number(t[12]), seg=salesAccessSegments_(v.flow);
@@ -1300,10 +1313,16 @@ function salesAccessDashboard_(ss,v,prior) {
   heading(14,'集客｜noteアクセス '+t[0].slice(5).replace('-','/')+'〜'+t[1].slice(5).replace('-','/'));
   var previous=prior?(' ｜前回 '+(pv-Number(prior[10])>=0?'+':'')+(pv-Number(prior[10])).toLocaleString()+'PV'):'';
   card(15,2,3,'記事の閲覧数',pv,'表示 '+Number(t[8]).toLocaleString()+'回'+previous,blue,'#,##0"PV"',false);
-  card(15,5,4,'検索からの流入',totalFlow?search/totalFlow:'—',search.toLocaleString()+'PV（Google・Yahoo!等）',teal,'0.0%',false);
-  card(15,9,4,'1,000PVあたり売上',pv?rev/pv*1000:'—','note全体 '+rev.toLocaleString()+'円',navy,'#,##0"円"',false);
+  card(15,5,3,'検索からの流入',totalFlow?search/totalFlow:'—',search.toLocaleString()+'PV（Google・Yahoo!等）',teal,'0.0%',false);
+  card(15,8,4,'1,000PVあたり売上',pv?rev/pv*1000:'—','note全体 '+rev.toLocaleString()+'円',navy,'#,##0"円"',false);
   sh.setRowHeight(15,24);sh.setRowHeight(16,38);sh.setRowHeight(17,24);
-  sh.getRange('B18:L18').merge().setValue('アクセス集計：'+t[2]+'（確定期間を手動更新）｜購入率ではなく参考指標。売上は手数料控除前・マガジンは公開価格推定を含む。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(18,27);sh.setRowHeight(19,10);
+  sh.getRange('B18:K18').merge().setValue('アクセス集計：'+t[2]+'（確定期間を手動更新）｜購入率ではなく参考指標。売上は手数料控除前・マガジンは公開価格推定を含む。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(18,27);sh.setRowHeight(19,10);
+  var stage=ss.getSheetByName('noteアクセス取込');
+  var updateUrl=stage?ss.getUrl()+'#gid='+stage.getSheetId()+'&range=A1':'';
+  if(updateUrl){
+    var note=sh.getRange('B18').getDisplayValue(), linkText='　｜ noteアクセスを更新';
+    sh.getRange('B18').setRichTextValue(SpreadsheetApp.newRichTextValue().setText(note+linkText).setLinkUrl(note.length+3,note.length+linkText.length,updateUrl).build());
+  }
   sh.getRange('B2').setFormula('="累計 "&TEXT(SUM('+H+'),"#,##0")&"円  ｜  販売 "&COUNT('+A+')&"件  ｜  売上は自動更新・アクセスは取得時点"');
 
   // 有料の徹底解説台帳に載る記事のみを対象とする（無料まとめ記事を誤って販売改善候補にしない）。
@@ -1316,15 +1335,15 @@ function salesAccessDashboard_(ss,v,prior) {
   var exposure=matched.filter(function(r){return Number(r[9])>=15&&Number(r[12])>0;}).sort(function(a,b){return Number(a[8])-Number(b[8])||Number(b[12])-Number(a[12]);}).slice(0,3);
   var candidates=low.map(function(r){return [r,'導線改善'];}).concat(exposure.map(function(r){return [r,'露出強化'];}));
   sh.getRange('B20:F20').merge().setValue('次の改善候補｜有料過去問').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
-  sh.getRange('H20:L20').merge().setValue('記事の流入元｜PV構成').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
+  sh.getRange('G20:K20').merge().setValue('記事の流入元｜PV構成').setBackground('#31546a').setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
   sh.setRowHeight(20,29);
   sh.getRange('B21:F21').setValues([['','商品','PV','売上','打ち手']]);
-  sh.getRange('H21:I21').merge().setValue('流入元');sh.getRange('J21:L21').setValues([['PV','割合','']]);
-  ['B21:F21','H21:L21'].forEach(function(a1){sh.getRange(a1).setBackground('#dfe5ef').setFontWeight('bold').setFontSize(9).setHorizontalAlignment('center');});sh.setRowHeight(21,26);
+  sh.getRange('G21:H21').merge().setValue('流入元');sh.getRange('I21:K21').setValues([['PV','割合','']]);
+  ['B21:F21','G21:K21'].forEach(function(a1){sh.getRange(a1).setBackground('#dfe5ef').setFontWeight('bold').setFontSize(9).setHorizontalAlignment('center');});sh.setRowHeight(21,26);
   for(var i=0;i<8;i++){
     var r=22+i;
     sh.getRange(r,2,1,5).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
-    sh.getRange(r,8,1,5).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
+    sh.getRange(r,7,1,5).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
     sh.setRowHeight(r,33);
     if(i<candidates.length){
       var a=candidates[i][0], act=candidates[i][1], label=catalog[salesAccessId_(a[6])];
@@ -1335,17 +1354,18 @@ function salesAccessDashboard_(ss,v,prior) {
       sh.getRange(r,6).setValue(act).setFontColor(act==='導線改善'?gold:teal).setFontWeight('bold').setHorizontalAlignment('center');
     }
     if(i<seg.length){
-      sh.getRange(r,8,1,2).merge().setValue(seg[i][0]).setWrap(true).setHorizontalAlignment('left');
-      sh.getRange(r,10).setValue(seg[i][1]).setNumberFormat('#,##0').setHorizontalAlignment('right');
-      sh.getRange(r,11).setValue(totalFlow?seg[i][1]/totalFlow:0).setNumberFormat('0.0%').setHorizontalAlignment('right').setFontWeight('bold');
-      sh.getRange(r,12).setFormula('=SPARKLINE(K'+r+',{"charttype","bar";"max",1;"color1","#2563eb"})');
+      sh.getRange(r,7,1,2).merge().setValue(seg[i][0]).setWrap(true).setHorizontalAlignment('left');
+      sh.getRange(r,9).setValue(seg[i][1]).setNumberFormat('#,##0').setHorizontalAlignment('right');
+      sh.getRange(r,10).setValue(totalFlow?seg[i][1]/totalFlow:0).setNumberFormat('0.0%').setHorizontalAlignment('right').setFontWeight('bold');
+      sh.getRange(r,11).setFormula('=SPARKLINE(J'+r+',{"charttype","bar";"max",1;"color1","#2563eb"})');
     }
   }
   sh.getRange('B28:F29').merge().setValue('導線改善：閲覧が多いのに売上表示なし。露出強化：販売実績あり・表示回数が少ない候補。改善効果は次回比較で確認。').setFontSize(9).setFontColor(gray).setWrap(true);
   sh.getRange('B28:F29').setBackground('#ffffff');
   sh.getRange('B30:F30').merge().setValue('記事・マガジン・日別・流入元の元データは履歴に保管。').setFontSize(9).setFontColor(gray).setWrap(true);
-  sh.getRange('H30:L30').merge().setValue('流入元はPVの内訳。購入経路や売上貢献を表すものではない。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(30,32);
-  sh.getRange('G20:G30').setBackground(bg).setBorder(false,false,false,false,false,false);
+  sh.getRange('G30:K30').merge().setValue('流入元はPVの内訳。購入経路や売上貢献を表すものではない。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(30,32);
+  sh.getRange('B20:F30').setBorder(null,null,null,true,null,null,bg,SpreadsheetApp.BorderStyle.SOLID_THICK);
+  sh.getRange('G20:K30').setBorder(null,true,null,null,null,null,bg,SpreadsheetApp.BorderStyle.SOLID_THICK);
   sh.hideRows(31,3);
   console.log('徹底解説台帳と照合した記事 '+matched.length+'件。改善候補 '+candidates.length+'件。');
 }
@@ -1365,5 +1385,65 @@ function salesAccessRefreshDashboard() {
     salesAccessDashboard_(ss,v,prior);
     SpreadsheetApp.flush();
     console.log('保存済みのアクセスデータから表示更新完了。');
+  }finally{lock.releaseLock();}
+}
+
+
+/** 手動貼り付けのときだけ実行。通常の売上・Gmail・Slack処理には触れない。 */
+function salesAccessOnEdit(e){
+  if(!e||!e.range)return;
+  var range=e.range,stage=range.getSheet();
+  if(stage.getName()!=='noteアクセス取込'||range.getRow()!==1||range.getColumn()!==1||range.getNumRows()<2||range.getNumColumns()!==16)return;
+  try{
+    if(e.source.getId()!==salesBook_().getId())return;
+    stage.getRange('R1').setValue('検証・更新中…').setFontColor('#1f2d45');
+    e.source.toast('合計・期間を検証しています','noteアクセス',5);
+    salesAccessImport();
+  }catch(err){
+    stage.getRange('R1').setValue('更新できませんでした：'+String(err.message||err)).setFontColor('#b45309');
+    e.source.toast('更新中止：'+String(err.message||err),'noteアクセス',10);
+    console.log('noteアクセス取込中止：'+String(err.message||err));
+  }
+}
+/** 一度だけ実行。シートへの貼り付けで取り込む専用トリガーを作成。 */
+function salesAccessInstallOnEdit(){
+  var ss=salesBook_();
+  salesAccessPrepare();
+  var triggers=ScriptApp.getProjectTriggers().filter(function(t){return t.getHandlerFunction()==='salesAccessOnEdit';});
+  if(!triggers.length)ScriptApp.newTrigger('salesAccessOnEdit').forSpreadsheet(ss).onEdit().create();
+  if(triggers.length>1)throw new Error('取込トリガーが複数存在します。設定を確認してください');
+  salesAccessRefreshDashboard();
+  console.log('noteアクセス取込専用の編集トリガー準備完了。取込タブID: '+ss.getSheetByName('noteアクセス取込').getSheetId());
+}
+
+/** 既存集計範囲・位置をそのまま使い、横棒3図のみを新規の正常なグラフ設定へ戻す。 */
+function salesAccessRepairCharts(){
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000))throw new Error('取り込み中です');
+  try{
+    var sh=salesBook_().getSheetByName(SALES.SUMMARY_SHEET), replacements=[];
+    sh.getCharts().forEach(function(ch){
+      var title=String(ch.getOptions().get('title')||'');
+      if(!/本ごとの売上金額|大学別売上｜|年度別の売上金額/.test(title))return;
+      var ci=ch.getContainerInfo(), ranges=ch.getRanges(), uni=/大学別/.test(title), book=/本ごと/.test(title), max=0;
+      if(!ranges.length)throw new Error('グラフの元データがありません：'+title);
+      ranges.forEach(function(r){r.getValues().forEach(function(a){var n=a.filter(function(x){return typeof x==='number'&&isFinite(x)&&x>=0;}).reduce(function(v,x){return v+x;},0);max=Math.max(max,n);});});
+      var b=sh.newChart().setChartType(Charts.ChartType.BAR).setPosition(ci.getAnchorRow(),ci.getAnchorColumn(),ci.getOffsetX(),ci.getOffsetY())
+        .setNumHeaders(ch.getNumHeaders()).setTransposeRowsAndColumns(ch.getTransposeRowsAndColumns())
+        .setMergeStrategy(ch.getMergeStrategy()).setHiddenDimensionStrategy(ch.getHiddenDimensionStrategy());
+      ranges.forEach(function(r){b.addRange(r);});
+      b.setOption('title',title).setOption('width',530).setOption('height',book?400:205)
+        .setOption('colors',uni?['#2563eb','#d97706']:['#2563eb'])
+        .setOption('isStacked',uni)
+        .setOption('legend',uni?{position:'top',textStyle:{fontSize:10}}:{position:'none'})
+        .setOption('hAxis',{format:'#,##0',minValue:0,maxValue:Math.ceil(max*1.18/100)*100,textStyle:{fontSize:10}})
+        .setOption('vAxis',{textStyle:{fontSize:10}})
+        .setOption('titleTextStyle',{fontSize:12,bold:true,color:'#1f2d45'})
+        .setOption('backgroundColor','#ffffff');
+      replacements.push({old:ch,newChart:b.build(),title:title,max:max});
+    });
+    if(replacements.length!==3)throw new Error('横棒グラフ3件が見つかりません');
+    replacements.forEach(function(x){sh.insertChart(x.newChart);sh.removeChart(x.old);console.log('再構築：'+x.title+'｜最大値 '+x.max);});
+    SpreadsheetApp.flush();
   }finally{lock.releaseLock();}
 }

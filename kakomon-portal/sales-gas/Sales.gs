@@ -1002,7 +1002,7 @@ function salesDashboardPolish() {
     if(allRank.includes('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))')) {
       sh.getRange(salesDecisionShift_(sh,'B88')).setFormulaR1C1(allRank.replace('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))','IF(XLOOKUP(x,t,k)="徹底解説","単品",IF(XLOOKUP(x,t,k)="マガジン","マガジン","その他"))'));
     }
-    sh.getRange('F17').setFormula('="合計 "&(COUNTIFS(\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"徹底解説",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"マガジン",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1)))&"件"');
+    if(sh.getRange('B4').getDisplayValue()!=='売上｜今日と今月') sh.getRange('F17').setFormula('="合計 "&(COUNTIFS(\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"徹底解説",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"マガジン",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1)))&"件"');
     SpreadsheetApp.flush();
     console.log('凡例、ランキングの書式、区分表記の仕上げ完了');
   } finally {lock.releaseLock();}
@@ -1015,7 +1015,7 @@ function salesDashboardColors() {
   try {
     var sh=salesBook_().getSheetByName(SALES.SUMMARY_SHEET);
     if(!sh || !String(sh.getRange('B1').getValue()).includes('note 売上ダッシュボード') ||
-       sh.getRange('D15').getDisplayValue()!=='マガジン') throw new Error('ダッシュボードの構成が異なります');
+       (sh.getRange('D15').getDisplayValue()!=='マガジン' && sh.getRange('B4').getDisplayValue()!=='売上｜今日と今月')) throw new Error('ダッシュボードの構成が異なります');
     var blue='#2563eb', gold='#d97706', goldText='#b45309', gray='#94a3b8', grayText='#64748b';
     var changed=0;
     sh.getCharts().forEach(function(ch){
@@ -1025,10 +1025,12 @@ function salesDashboardColors() {
       else if(/本ごとの売上金額|年度別の売上金額/.test(t)) colors=[blue];
       if(colors){sh.updateChart(ch.modify().setOption('colors',colors).build());changed++;}
     });
+    if(sh.getRange('B4').getDisplayValue()!=='売上｜今日と今月'){
     sh.getRange('B15:C16').setFontColor(blue);
     sh.getRange('D15:E16').setFontColor(goldText);
     sh.getRange('F15:G16').setFontColor(grayText);
     sh.getRange('H15:I16').setFontColor(goldText);
+    }
     sh.getRange(salesDecisionShift_(sh,'B111:F111')).setBackground(goldText).setFontColor('#ffffff');
     sh.getRange(salesDecisionShift_(sh,'B113:B127')).setFontColor(goldText);
     sh.getRange(salesDecisionShift_(sh,'E113:E127')).setFontColor(goldText);
@@ -1040,7 +1042,7 @@ function salesDashboardColors() {
 
 /** 意思決定欄の挿入後も旧仕上げ関数が同じセルを編集するための補助。 */
 function salesDecisionShift_(sh,a1) {
-  if(sh.getRange('B20').getDisplayValue()!=='経営判断｜直近7日と次の一手') return a1;
+  if(!String(sh.getRange('B34').getDisplayValue()).includes('売上の推移')) return a1;
   return a1.replace(/\d+/g,function(n){return Number(n)>=20?String(Number(n)+14):n;});
 }
 
@@ -1051,7 +1053,7 @@ function salesDashboardDecisionUpgrade() {
   try {
     var ss=salesBook_(), sh=ss.getSheetByName(SALES.SUMMARY_SHEET), k=ss.getSheetByName(SALES.KAISETSU_SHEET);
     var title='経営判断｜直近7日と次の一手';
-    if(sh.getRange('B20').getDisplayValue()===title){console.log('すでに導入済み');return;}
+    if(sh.getRange('B20').getDisplayValue()===title || sh.getRange('B4').getDisplayValue()==='売上｜今日と今月'){console.log('すでに導入済み');return;}
     if(!String(sh.getRange('B1').getDisplayValue()).includes('note 売上ダッシュボード') ||
        !String(sh.getRange('B20').getDisplayValue()).includes('売上の推移') ||
        !k || k.getRange('A1').getDisplayValue()!=='大学' || k.getRange('M1').getDisplayValue()!=='note記事URL') {
@@ -1136,4 +1138,220 @@ function salesDashboardDecisionUpgrade() {
     SpreadsheetApp.flush();
     console.log('経営判断欄の追加完了。週次KPI・需要上位5組・制作候補。既存グラフ '+sh.getCharts().length+'個。');
   } finally {lock.releaseLock();}
+}
+
+/** noteアクセス状況の手動・オンデマンド取込。認証情報やCookieは不要。 */
+var SALES_ACCESS_HEADERS=['期間開始','期間終了','note集計日時','種別','キー','タイトル・流入元','URL','状態・公開日・日付','インプレッション','PV','スキ','コメント','売上円','流入割合','記事数','フォロー'];
+function salesAccessPrepare() {
+  var ss=salesBook_(), stage=ss.getSheetByName('noteアクセス取込');
+  if(!stage) stage=ss.insertSheet('noteアクセス取込');
+  if(stage.getLastRow()>1) throw new Error('未取込のデータが残っています。先に確認してください。');
+  stage.showSheet();
+  if(stage.getMaxRows()<2500)stage.insertRowsAfter(stage.getMaxRows(),2500-stage.getMaxRows());
+  stage.getRange(1,1,1,16).setValues([SALES_ACCESS_HEADERS]).setBackground('#1f2d45').setFontColor('#ffffff').setFontWeight('bold');
+  stage.setFrozenRows(1);
+  stage.getRange('A:H').setNumberFormat('@');
+  stage.getRange('I:M').setNumberFormat('#,##0');
+  stage.getRange('N:N').setNumberFormat('0.0%');
+  stage.getRange('O:P').setNumberFormat('0');
+  stage.setColumnWidth(6,400);
+  var hist=ss.getSheetByName('noteアクセス履歴');
+  if(!hist){
+    hist=ss.insertSheet('noteアクセス履歴');
+    hist.getRange(1,1,1,17).setValues([['取得バッチ'].concat(SALES_ACCESS_HEADERS)]).setBackground('#1f2d45').setFontColor('#ffffff').setFontWeight('bold');
+    hist.setFrozenRows(1);hist.setColumnWidth(7,400);
+    hist.getRange('A:I').setNumberFormat('@');hist.getRange('O:O').setNumberFormat('0.0%');
+    hist.hideSheet();
+  }
+  console.log('noteアクセス取込の準備完了。A1から見出し付きTSVを貼り付け、salesAccessImportを実行。');
+}
+/** 期間・キー・合計を検証。重複した期間/集計日時の再取込で履歴を水増ししない。 */
+function salesAccessValidate_(rows) {
+  if(!rows.length) throw new Error('取り込みデータがありません');
+  var types={'全体':1,'記事':1,'マガジン':1,'メンバーシップ':1,'日別':1,'流入元':1,'流入元日別':1}, seen={};
+  var totals=rows.filter(function(r){return r[3]==='全体';});
+  if(totals.length!==1) throw new Error('全体データが1行必要です');
+  var total=totals[0], start=total[0], end=total[1];
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end||!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(total[2])) throw new Error('期間・集計日時が不正');
+  rows.forEach(function(r){
+    if(r.length!==16||r[0]!==start||r[1]!==end||!types[r[3]]||!r[4])throw new Error('列・期間・種別・キーの不一致');
+    var key=r[3]+'|'+r[4];
+    if(seen[key])throw new Error('同一期間のキー重複');
+    seen[key]=true;
+    for(var i=8;i<16;i++)if(r[i]!==''&&(!isFinite(Number(r[i]))||Number(r[i])<0))throw new Error('数値列の形式不正');
+    if(r[3]==='記事'&&!/^https:\/\/note\.com\//.test(r[6]))throw new Error('記事URLが不正');
+  });
+  function sum(rs,col){return rs.reduce(function(a,x){return a+Number(x[col]||0);},0);}
+  var articles=rows.filter(function(r){return r[3]==='記事';});
+  var sales=rows.filter(function(r){return ['記事','マガジン','メンバーシップ'].indexOf(r[3])>=0;});
+  var daily=rows.filter(function(r){return r[3]==='日別';});
+  var days=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
+  if(daily.length!==days)throw new Error('日別の取得日数が一致しません');
+  for(var c=8;c<=12;c++)if(sum(daily,c)!==Number(total[c]||0))throw new Error('日別と全体の集計不一致（列 '+c+'）');
+  for(var c=8;c<=11;c++)if(sum(articles,c)!==Number(total[c]||0))throw new Error('記事と全体の集計不一致（列 '+c+'）');
+  if(sum(sales,12)!==Number(total[12]||0))throw new Error('商品別の売上と全体売上が不一致');
+  var flow=rows.filter(function(r){return r[3]==='流入元';});
+  var flowDaily=rows.filter(function(r){return r[3]==='流入元日別';});
+  if(!flow.length)throw new Error('流入元がありません');
+  flow.forEach(function(f){var detail=flowDaily.filter(function(r){return r[5]===f[5];});if(detail.length!==days||sum(detail,9)!==Number(f[9]||0))throw new Error('流入元の期間合計と日別が一致しません');});
+  return {total:total,articles:articles,flow:flow,batch:start+'|'+end+'|'+total[2]};
+}
+function salesAccessImport() {
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000))throw new Error('取り込み中。再実行してください。');
+  try{
+    var ss=salesBook_(), stage=ss.getSheetByName('noteアクセス取込'), hist=ss.getSheetByName('noteアクセス履歴');
+    if(!stage||!hist||stage.getLastRow()<2)throw new Error('取込タブにデータを貼り付けてください');
+    if(stage.getRange(1,1,1,16).getDisplayValues()[0].join('|')!==SALES_ACCESS_HEADERS.join('|'))throw new Error('取込見出しが不正です');
+    var rows=stage.getRange(2,1,stage.getLastRow()-1,16).getValues().map(function(r){return r.map(function(v,i){
+      if(i<8){if(v instanceof Date)return Utilities.formatDate(v,ss.getSpreadsheetTimeZone(),i===2?'yyyy-MM-dd HH:mm':'yyyy-MM-dd');return String(v||'').trim();}
+      return v===''?'':Number(v);
+    });}).filter(function(r){return r[0]!=='';});
+    var validated=salesAccessValidate_(rows);
+    var old=hist.getLastRow()>1?hist.getRange(2,1,hist.getLastRow()-1,17).getValues():[];
+    var prior=old.filter(function(r){return r[4]==='全体'&&String(r[2])<validated.total[1]&&Math.round((Date.parse(r[2])-Date.parse(r[1]))/86400000)===Math.round((Date.parse(validated.total[1])-Date.parse(validated.total[0]))/86400000);}).sort(function(a,b){return String(b[2]).localeCompare(String(a[2]))||String(b[3]).localeCompare(String(a[3]));})[0];
+    var exact=old.filter(function(r){return r[0]===validated.batch;});
+    if(exact.length&&exact.length!==rows.length)throw new Error('同一バッチの件数が異なるため確認が必要です');
+    if(!exact.length){
+      var row=hist.getLastRow()+1, need=row+rows.length-1-hist.getMaxRows();
+      if(need>0)hist.insertRowsAfter(hist.getMaxRows(),need+50);
+      hist.getRange(row,1,rows.length,17).setValues(rows.map(function(r){return [validated.batch].concat(r);}));
+    }
+    salesAccessDashboard_(ss,validated,prior);
+    SpreadsheetApp.flush();
+    stage.getRange(2,1,stage.getLastRow()-1,16).clearContent();
+    stage.hideSheet();hist.hideSheet();
+    console.log('noteアクセス '+rows.length+'行を検証・保管。記事 '+validated.articles.length+'件、全体 '+validated.total[9]+'PV、'+validated.total[12]+'円。ダッシュボード更新完了。');
+  } finally{lock.releaseLock();}
+}
+function salesAccessId_(url) {
+  var m=String(url||'').match(/\/n\/(n[0-9a-z]+)(?:[/?#]|$)/i);
+  return m?m[1].toLowerCase():'';
+}
+function salesAccessSegments_(flow) {
+  var groups={};
+  flow.forEach(function(r){
+    var n=r[5],g;
+    if(n==='Google')g='Google検索';
+    else if(/search\.yahoo|bing\.com/i.test(n))g='Yahoo!・Bing';
+    else if(n==='no referrer')g='直接・不明';
+    else if(n==='note.com')g='note内';
+    else if(n==='thinking-online.com')g='自社サイト';
+    else if(n==='lstep.app')g='Lステップ';
+    else if(/youtube\.com/i.test(n))g='YouTube';
+    else g='その他';
+    groups[g]=(groups[g]||0)+Number(r[9]||0);
+  });
+  var rows=Object.keys(groups).map(function(g){return [g,groups[g]];}).sort(function(a,b){return b[1]-a[1];});
+  return rows;
+}
+function salesAccessDashboard_(ss,v,prior) {
+  var sh=ss.getSheetByName(SALES.SUMMARY_SHEET), cat=ss.getSheetByName(SALES.KAISETSU_SHEET);
+  if(!sh||!cat||!String(sh.getRange('B34').getDisplayValue()).includes('売上の推移'))throw new Error('ダッシュボードの構成が想定と異なります');
+  var navy='#1f2d45', bg='#eef1f5', blue='#2563eb', gold='#b45309', gray='#64748b', teal='#0f766e';
+  var A="'売上'!A2:A", C="'売上'!C2:C", H="'売上'!H2:H", start='EOMONTH(TODAY(),-1)+1', end='EOMONTH(TODAY(),0)+1';
+  function amt(s,e,k){return 'SUMIFS('+H+','+A+',">="&('+s+'),'+A+',"<"&('+e+')'+(k?','+C+',"'+k+'"':'')+')';}
+  function cnt(s,e,k){return 'COUNTIFS('+A+',">="&('+s+'),'+A+',"<"&('+e+')'+(k?','+C+',"'+k+'"':'')+')';}
+  function past(s,e){return '('+amt(s,e,'徹底解説')+'+'+amt(s,e,'マガジン')+')';}
+  function delta(cur,old){return '=IF('+cur+'>'+old+',"▲ +",IF('+cur+'<'+old+',"▼ −","→ "))&TEXT(ABS('+cur+'-'+old+'),"#,##0")&"円"';}
+  var month=amt(start,end), today=amt('TODAY()','TODAY()+1'), pq=past(start,end), count=cnt(start,end), week=past('TODAY()-7','TODAY()'), priorWeek=past('TODAY()-14','TODAY()-7');
+  var prevMonth=amt('EOMONTH(TODAY(),-2)+1','EDATE(TODAY(),-1)+1');
+  var single=amt(start,end,'徹底解説'), mag=amt(start,end,'マガジン');
+  var singleN=cnt(start,end,'徹底解説'), magN=cnt(start,end,'マガジン');
+  sh.getRange('B4:K33').breakApart().clearContent().clearFormat().setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy).setVerticalAlignment('middle');
+  sh.showRows(4,30);
+  function heading(r,tx){sh.getRange(r,2,1,10).merge().setValue(tx).setFontSize(12).setFontWeight('bold').setHorizontalAlignment('left');sh.setRowHeight(r,28);}
+  function card(r,col,w,label,value,detail,color,format,hero) {
+    sh.getRange(r,col,3,w).setBackground(hero?color:'#ffffff').setHorizontalAlignment('center').setVerticalAlignment('middle');
+    var f=hero?'#ffffff':color;
+    sh.getRange(r,col,1,w).merge().setValue(label).setFontSize(10).setFontWeight('bold').setFontColor(f);
+    var c=sh.getRange(r+1,col,1,w).merge();
+    if(typeof value==='string'&&value[0]==='=')c.setFormula(value);else c.setValue(value);
+    c.setNumberFormat(format).setFontSize(hero?24:21).setFontWeight('bold').setFontColor(f);
+    var d=sh.getRange(r+2,col,1,w).merge();
+    if(typeof detail==='string'&&detail[0]==='=')d.setFormula(detail);else d.setValue(detail);
+    d.setFontSize(9).setFontColor(hero?'#e2e8f0':gray);
+  }
+  heading(4,'売上｜今日と今月');
+  card(5,2,3,'今月の売上','='+month,delta(month,prevMonth)+'&" 先月同日比"',navy,'#,##0"円"',true);
+  card(5,5,2,'今日の売上','='+today,'='+cnt('TODAY()','TODAY()+1')+'&"件"',navy,'#,##0"円"',false);
+  card(5,7,2,'今月の購入','='+count,'="過去問 "&('+singleN+'+'+magN+')&"件"',navy,'#,##0"件"',false);
+  card(5,9,3,'過去問・直近7日','='+week,delta(week,priorWeek)+'&" 前週比"',navy,'#,##0"円"',false);
+  sh.setRowHeight(5,25);sh.setRowHeight(6,42);sh.setRowHeight(7,25);sh.setRowHeight(8,10);
+
+  heading(9,'今月の売上内訳');
+  sh.getRange('B9').setFormula('="今月の売上内訳｜過去問 "&TEXT('+pq+',"#,##0")&"円"');
+  card(10,2,3,'単品','='+single,'='+singleN+'&"件"',blue,'#,##0"円"',false);
+  card(10,5,3,'マガジン','='+mag,'='+magN+'&"件｜過去問売上の "&IFERROR(TEXT('+mag+'/'+pq+',"0.0%"),"—")',gold,'#,##0"円"',false);
+  card(10,8,4,'その他','='+month+'-'+single+'-'+mag,'=('+count+'-'+singleN+'-'+magN+')&"件"',gray,'#,##0"円"',false);
+  sh.setRowHeight(10,24);sh.setRowHeight(11,38);sh.setRowHeight(12,24);sh.setRowHeight(13,10);
+
+  var t=v.total, pv=Number(t[9]), rev=Number(t[12]), seg=salesAccessSegments_(v.flow);
+  var totalFlow=seg.reduce(function(a,x){return a+x[1];},0);
+  var search=seg.filter(function(r){return r[0]==='Google検索'||r[0]==='Yahoo!・Bing';}).reduce(function(a,r){return a+r[1];},0);
+  heading(14,'集客｜noteアクセス '+t[0].slice(5).replace('-','/')+'〜'+t[1].slice(5).replace('-','/'));
+  var previous=prior?(' ｜前回 '+(pv-Number(prior[10])>=0?'+':'')+(pv-Number(prior[10])).toLocaleString()+'PV'):'';
+  card(15,2,3,'記事の閲覧数',pv,'表示 '+Number(t[8]).toLocaleString()+'回'+previous,blue,'#,##0"PV"',false);
+  card(15,5,3,'検索からの流入',totalFlow?search/totalFlow:'—',search.toLocaleString()+'PV（Google・Yahoo!等）',teal,'0.0%',false);
+  card(15,8,4,'1,000PVあたり売上',pv?rev/pv*1000:'—','note全体 '+rev.toLocaleString()+'円',navy,'#,##0"円"',false);
+  sh.setRowHeight(15,24);sh.setRowHeight(16,38);sh.setRowHeight(17,24);
+  sh.getRange('B18:K18').merge().setValue('アクセス集計：'+t[2]+'（確定期間を手動更新）｜購入率ではなく参考指標。売上は手数料控除前・マガジンは公開価格推定を含む。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(18,27);sh.setRowHeight(19,10);
+  sh.getRange('B2').setFormula('="累計 "&TEXT(SUM('+H+'),"#,##0")&"円  ｜  販売 "&COUNT('+A+')&"件  ｜  売上は自動更新・アクセスは取得時点"');
+
+  // 有料の徹底解説台帳に載る記事のみを対象とする（無料まとめ記事を誤って販売改善候補にしない）。
+  var catalog={};
+  cat.getRange(2,1,Math.max(1,cat.getLastRow()-1),13).getDisplayValues().forEach(function(r){
+    var id=salesAccessId_(r[12]);if(id&&r[0]&&r[1]&&r[2]) catalog[id]=[r[0].replace('大学',''),r[1],r[2],r[3]].join(' ');
+  });
+  var matched=v.articles.filter(function(r){return catalog[salesAccessId_(r[6])]&&String(r[7]).includes('公開中');});
+  var low=matched.filter(function(r){return Number(r[9])>0&&Number(r[12]||0)===0;}).sort(function(a,b){return Number(b[9])-Number(a[9]);}).slice(0,3);
+  var exposure=matched.filter(function(r){return Number(r[9])>=15&&Number(r[12])>0;}).sort(function(a,b){return Number(a[8])-Number(b[8])||Number(b[12])-Number(a[12]);}).slice(0,3);
+  var candidates=low.map(function(r){return [r,'導線改善'];}).concat(exposure.map(function(r){return [r,'露出強化'];}));
+  sh.getRange('B20:F20').merge().setValue('次の改善候補｜有料過去問').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
+  sh.getRange('G20:K20').merge().setValue('記事の流入元｜PV構成').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
+  sh.setRowHeight(20,29);
+  sh.getRange('B21:F21').setValues([['','商品','PV','売上','打ち手']]);
+  sh.getRange('G21:H21').merge().setValue('流入元');sh.getRange('I21:K21').setValues([['PV','割合','']]);
+  sh.getRange('B21:K21').setBackground('#dfe5ef').setFontWeight('bold').setFontSize(9).setHorizontalAlignment('center');sh.setRowHeight(21,26);
+  for(var i=0;i<8;i++){
+    var r=22+i;
+    sh.getRange(r,2,1,10).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
+    sh.setRowHeight(r,33);
+    if(i<candidates.length){
+      var a=candidates[i][0], act=candidates[i][1], label=catalog[salesAccessId_(a[6])];
+      sh.getRange(r,2).setValue(i+1).setNumberFormat('0').setHorizontalAlignment('center').setFontColor(gray);
+      sh.getRange(r,3).setRichTextValue(SpreadsheetApp.newRichTextValue().setText(label).setLinkUrl(a[6]).build()).setWrap(true);
+      sh.getRange(r,4).setValue(Number(a[9])).setNumberFormat('#,##0').setHorizontalAlignment('right').setFontColor(blue).setFontWeight('bold');
+      sh.getRange(r,5).setValue(Number(a[12]||0)).setNumberFormat('#,##0"円"').setHorizontalAlignment('right');
+      sh.getRange(r,6).setValue(act).setFontColor(act==='導線改善'?gold:teal).setFontWeight('bold').setHorizontalAlignment('center');
+    }
+    if(i<seg.length){
+      sh.getRange(r,7,1,2).merge().setValue(seg[i][0]);
+      sh.getRange(r,9).setValue(seg[i][1]).setNumberFormat('#,##0').setHorizontalAlignment('right');
+      sh.getRange(r,10).setValue(totalFlow?seg[i][1]/totalFlow:0).setNumberFormat('0.0%').setHorizontalAlignment('right').setFontWeight('bold');
+      sh.getRange(r,11).setFormula('=SPARKLINE(J'+r+',{"charttype","bar";"max",1;"color1","#2563eb"})');
+    }
+  }
+  sh.getRange('B28:F29').merge().setValue('導線改善：閲覧が多いのに売上表示なし。露出強化：販売実績あり・表示回数が少ない候補。改善効果は次回比較で確認。').setFontSize(9).setFontColor(gray).setWrap(true);
+  sh.getRange('B30:K30').merge().setValue('流入元はPVの内訳であり、購入経路や売上貢献を表すものではない。記事・マガジン・日別・流入元の元データは履歴に保管。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(30,25);
+  sh.hideRows(31,3);
+  console.log('徹底解説台帳と照合した記事 '+matched.length+'件。改善候補 '+candidates.length+'件。');
+}
+
+/** 保存済みの最新スナップショットで表示だけを再構築する。売上・アクセス履歴は変更しない。 */
+function salesAccessRefreshDashboard() {
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000))throw new Error('取り込み中。再実行してください。');
+  try {
+    var ss=salesBook_(),hist=ss.getSheetByName('noteアクセス履歴');
+    if(!hist||hist.getLastRow()<2)throw new Error('保存済みのアクセスデータがありません');
+    var old=hist.getRange(2,1,hist.getLastRow()-1,17).getValues();
+    var totals=old.filter(function(r){return r[4]==='全体';}).sort(function(a,b){return String(b[2]).localeCompare(String(a[2]))||String(b[3]).localeCompare(String(a[3]));});
+    var latest=totals[0];
+    var v=salesAccessValidate_(old.filter(function(r){return r[0]===latest[0];}).map(function(r){return r.slice(1);}));
+    var prior=totals.filter(function(r){return String(r[2])<v.total[1]&&Math.round((Date.parse(r[2])-Date.parse(r[1]))/86400000)===Math.round((Date.parse(v.total[1])-Date.parse(v.total[0]))/86400000);})[0];
+    salesAccessDashboard_(ss,v,prior);
+    SpreadsheetApp.flush();
+    console.log('保存済みのアクセスデータから表示更新完了。');
+  }finally{lock.releaseLock();}
 }

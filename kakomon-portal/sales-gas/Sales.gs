@@ -17,6 +17,7 @@
  *   salesImportRecent() 5分ごと（トリガー）。ここ3日のメールを見て、まだ見ていないメールがあれば開き、まだない注文IDだけ足す。
  *                       新しいメールがない回は、シートを開かずにすぐ終わる（1日に使える実行時間を食わないため）。
  *                       前の版で入れた「1時間ごと」のトリガーは、新しいコードが最初に動いた時に自分で5分ごとに入れ替える（TRIGGER_VER）。
+ *   salesRecoverRecentMagazines() 最近3日間のマガジンだけ再取り込み・通知する（注文IDで重複防止）。
  *   salesBackfill()     過去の全部のメール。1回4分半まで動いて、続きは1分後に自分で再開する（6分の制限のため）。もう一度最初からやり直す時は salesBackfillRestart()。
  *
  * 決まり
@@ -31,6 +32,8 @@
  *   - マガジンの購入メールは形が違う：件名「<マガジン名>マガジンが購入されました！」、本文「◯◯さんが購入しました。」とマガジン名だけ。
  *     注文ID・金額・注文日時がない。そこで 注文ID＝「mail-」＋Gmail のメールID、日時＝メールを受け取った時刻、
  *     金額＝note の公開APIにあるそのマガジンの今の値段（見つからなければ空）で1行にする。区分は「マガジン」。
+ *   - マガジンは note の差出人と専用の購入件名で判定する。本文の整形に依存しない（2026-12-20 修正）。
+ *     金額は取り込み時の公開価格であり、購入時の実額ではない。取得できない場合は空欄にして後続の実行で再取得する。
  *   - 件名が「…が購入されました」で、マガジンでもない物（メンバーシップなど、形がまだわからない物）は区分「そのほかの課金」で入れる。
  *   - 課金らしいのに読めないメール（件名に 購入・サポート・メンバーシップ など）は、行にはせず Slack にだけ「読めない形」と知らせる。
  *
@@ -64,7 +67,7 @@ var SALES = {
   NOTE_CREATOR: 'king_of_juken',   // マガジンの値段を見る note のアカウント（公開の名前）
   // 課金らしい件名（読めない時に Slack で知らせる目印）
   CHARGE_RE: /購入|サポート|メンバーシップ|定期購読|課金|支払/,
-  FROM_RE: /note\.(jp|com)/i,
+  FROM_RE: /^[^\s<>@]+@(?:[a-z0-9-]+\.)*note\.(?:jp|com)$/i,
   RECENT: 'newer_than:3d',
   EVERY_MIN: 5,          // 取り込みの間隔（分）。メールが来てから、遅くともこの分数でシートに入る
   TRIGGER_VER: '5min',   // トリガーの入れ方を変えたら上げる（古いトリガーを消して入れ直す印）
@@ -164,27 +167,48 @@ function salesParse_(body) {
  * subject＝件名、body＝本文の文字、ms＝受け取った時刻（ミリ秒）、mailId＝Gmail のメールID、priceOf＝名前→値段（なければ null を返す関数）
  * 返す物：salesParse_ と同じ形に kind（SALES.MAGAZINE か SALES.OTHER）を足した物。買った人の名前は返さない。
  */
+function salesFromNote_(from) {
+  var value = String(from || '').trim();
+  var match = value.match(/<([^<>]+)>\s*$/);
+  return SALES.FROM_RE.test(match ? match[1].trim() : value);
+}
+
+function salesMagazineSubject_(subject) {
+  var sub = String(subject || '').replace(/\s+/g, ' ').trim();
+  return sub.match(/^(.+?)\s*マガジン\s*が\s*購入\s*されました[！!]?$/);
+}
+
+function salesAmount_(value) {
+  if (value == null || String(value).trim() === '') return null;
+  var str = String(value).replace(/[,，]/g, '').trim();
+  if (!/^\d+$/.test(str)) return null;
+  var n = Number(str);
+  return Number.isSafeInteger(n) && n >= 0 ? n : null;
+}
+
 function salesParseOther_(subject, body, ms, mailId, priceOf) {
   var sub = String(subject || '').replace(/\s+/g, ' ').trim();
-  var m = sub.match(/^(.+?)が購入されました[！!]?$/);
-  if (!m || !mailId || !isFinite(Number(ms))) return null;
+  var mag = salesMagazineSubject_(sub);
+  var m = mag || sub.match(/^(.+?)が購入されました[！!]?$/);
+  if (!m || !mailId || ms == null || String(ms).trim() === '' || !isFinite(Number(ms))) return null;
   var text = String(body || '');
   if (/<\/?(html|body|br|p|div|table|tr|td|a|span)\b/i.test(text)) text = salesHtmlToText_(text);
-  if (!/さんが購入しました/.test(text)) return null;
-  var name = m[1].trim(), kind = SALES.OTHER;
-  if (/マガジン$/.test(name)) { kind = SALES.MAGAZINE; name = name.replace(/\s*マガジン$/, '').trim(); }
+  // 呼出側で note の差出人を確認済み。マガジンは専用の購入件名が確定条件。
+  // それ以外は従来どおり本文の購入確認も必要。
+  if (!mag && !/さん\s*が\s*購入\s*しました/.test(text)) return null;
+  var name = m[1].trim(), kind = mag ? SALES.MAGAZINE : SALES.OTHER;
   if (!name) return null;
   // 日本の時刻にする（Apps Script のタイムゾーンに頼らない）
   var j = new Date(Number(ms) + 9 * 3600000);
   var y = j.getUTCFullYear(), mo = j.getUTCMonth() + 1, d = j.getUTCDate(), hh = j.getUTCHours(), mm = j.getUTCMinutes();
   var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-  var price = priceOf ? priceOf(name) : null;
+  var price = kind === SALES.MAGAZINE && priceOf ? salesAmount_(priceOf(name)) : null;
   return {
     title: name.slice(0, 300),
     orderId: ('mail-' + mailId).toLowerCase(),
     at: y + '-' + p2(mo) + '-' + p2(d) + ' ' + p2(hh) + ':' + p2(mm),
     y: y, m: mo, d: d, hh: hh, mm: mm,
-    amount: (price != null && isFinite(Number(price))) ? Number(price) : '',
+    amount: price != null && price > 0 ? price : '',
     kind: kind
   };
 }
@@ -234,24 +258,27 @@ function salesCut_(s, width) {
  * 返す物：{count, total, avg, lines:[「  5,940円   3件   題…」]}
  */
 function salesMonthTable_(rows, y, m) {
-  var by = {}, count = 0, total = 0;
+  var by = Object.create(null), count = 0, total = 0, unknown = 0, estimated = 0;
   (rows || []).forEach(function (r) {
     var at = r[0];
     if (!at || typeof at.getFullYear !== 'function' || at.getFullYear() !== y || at.getMonth() + 1 !== m) return;
-    var amt = Number(String(r[7] == null ? '' : r[7]).replace(/[^0-9.-]/g, '')) || 0, t = String(r[1] || '');
-    if (!by[t]) by[t] = { t: t, sum: 0, n: 0 };
-    by[t].sum += amt; by[t].n++; count++; total += amt;
+    var amt = salesAmount_(r[7]), t = String(r[1] || '');
+    if (!by[t]) by[t] = { t: t, sum: 0, n: 0, unknown: 0 };
+    by[t].n++; count++;
+    if (amt == null) { by[t].unknown++; unknown++; }
+    else { by[t].sum += amt; total += amt; if (r[2] === SALES.MAGAZINE) estimated++; }
   });
   var list = Object.keys(by).map(function (k) { return by[k]; });
   list.sort(function (a, b) { return b.sum - a.sum || b.n - a.n; });
   var yen = function (n) { return Number(n).toLocaleString('ja-JP') + '円'; };
   var wid = Math.max.apply(null, [5].concat(list.map(function (o) { return yen(o.sum).length; })));
   var lines = list.map(function (o) {
-    var a = yen(o.sum); while (a.length < wid) a = ' ' + a;
+    var a = o.unknown === o.n ? '金額不明' : yen(o.sum); while (a.length < wid) a = ' ' + a;
     var n = o.n + '件'; while (n.length < 3) n = ' ' + n;
-    return a + '   ' + n + '   ' + salesCut_(o.t, 44);
+    return a + '   ' + n + (o.unknown && o.unknown < o.n ? '（金額不明' + o.unknown + '件）' : '') + '   ' + salesCut_(o.t, 44);
   });
-  return { count: count, total: total, avg: count ? Math.round(total / count) : 0, lines: lines };
+  var known = count - unknown;
+  return { count: count, total: total, avg: known ? Math.round(total / known) : null, unknown: unknown, estimated: estimated, lines: lines };
 }
 
 /**
@@ -269,13 +296,17 @@ function salesSlackPayload_(row, buyer, month) {
   var blocks = [];
   if (mag) {
     blocks.push({ type: 'header', text: { type: 'plain_text', text: head, emoji: true } });
-    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: ':books: *' + p.title + '*\n' + line } });
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: ':books: *' + p.title + '*\n' + line + (p.amount === '' || p.amount == null ? '\n金額は取得でき次第、売上へ反映します。' : '\n金額はnoteの取得時の公開価格（推定）です。') } });
   } else {
     blocks.push({ type: 'section', text: { type: 'mrkdwn', text: '*' + head + '*\n>' + p.title + '\n' + line } });
   }
   if (month && month.count) {
     blocks.push({ type: 'divider' });
-    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: ':bar_chart: *' + p.m + '月の累計*　' + month.count + '件 / ' + yen(month.total) + '　（平均 ' + yen(month.avg) + '）' } });
+    var cumulative = ':bar_chart: *' + p.m + '月の累計*　' + month.count + '件 / ' + yen(month.total);
+    if (month.avg != null) cumulative += '　（' + (month.unknown ? '金額判明分の' : '') + '平均 ' + yen(month.avg) + '）';
+    if (month.unknown) cumulative += '\n※金額不明 ' + month.unknown + '件は累計金額から除外';
+    if (month.estimated) cumulative += '\n※マガジン ' + month.estimated + '件は取得時の公開価格（推定）';
+    blocks.push({ type: 'section', text: { type: 'mrkdwn', text: cumulative } });
     var body = '', kept = 0;
     for (var i = 0; i < month.lines.length; i++) {
       if ((body + month.lines[i] + '\n').length > 2800) break;
@@ -352,6 +383,7 @@ function salesPayloadText_(payload, decode) {
 /** 1通のメールを「売上」タブの1行の中身にする（シートには書かない）。合わない時は null */
 function salesRowFor_(text, kaisetsuRows, mail) {
   var p = salesParse_(text);
+  if (mail && salesMagazineSubject_(mail.subject)) p = null;   // 専用件名を優先し、必ず mail- ID で扱う
   if (!p && mail) {
     var o = salesParseOther_(mail.subject, text, mail.ms, mail.id, mail.priceOf);
     if (!o) return null;
@@ -400,6 +432,25 @@ function salesImportRecent() {
   // 書き終わってから「見た」にする（途中で止まった時は、次の回にもう一度開く）。3日より古いメールは一覧から外れるので、印も増え続けない
   salesSeenSet_(all.map(function (m) { return m.id; }));
   props.setProperty('SALES_MAINT_AT', String(Date.now()));
+}
+
+/**
+ * 直近の専用件名だけを再取得する。見た印は変更せず、注文IDで重複を防止。
+ * 既存記事の再通知はしない。過去3日外は salesBackfillRestart で取り込む。
+ */
+function salesRecoverRecentMagazines() {
+  var q = salesQuery_() + ' ' + SALES.RECENT + ' subject:マガジン', token = null, all = [], start = Date.now();
+  do {
+    var res = Gmail.Users.Messages.list('me', { q: q, maxResults: SALES.PAGE, pageToken: token || undefined });
+    all = all.concat((res && res.messages) || []);
+    token = res && res.nextPageToken;
+  } while (token && Date.now() - start < 60000);
+  salesRun_(function (ctx) {
+    ctx.notify = true;
+    ctx.magazinesOnly = true;
+    var added = salesTake_(ctx, all);
+    console.log('直近マガジン再取り込み：' + added + '件');
+  });
 }
 
 /** まだ見ていないメールだけ残す（node で試せる） */
@@ -480,6 +531,7 @@ function salesRun_(fn) {
     var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, out: [], slack: [], notify: false };
     fn(ctx);
     salesFlush_(ctx);
+    salesRepairMagazinePrices_(sh);
     if (ctx.notify) salesSlackSend_(ctx.slack, sh);
     salesRematch_(sh, krows);
     salesKeepRoom_(sh);
@@ -497,8 +549,9 @@ function salesTake_(ctx, msgs) {
     var msg;
     try { msg = Gmail.Users.Messages.get('me', msgs[i].id, { format: 'full' }); } catch (e) { console.error('メールを開けませんでした'); continue; }
     var from = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'from'; }).map(function (h) { return h.value; })[0] || '';
-    if (!SALES.FROM_RE.test(from)) continue;   // note 以外から来た物は読まない
+    if (!salesFromNote_(from)) continue;   // note 以外から来た物は読まない
     var subject = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'subject'; }).map(function (h) { return h.value; })[0] || '';
+    if (ctx.magazinesOnly && !salesMagazineSubject_(subject)) continue;
     var text = salesPayloadText_(msg.payload, salesDecode_);
     var row = salesRowFor_(text, ctx.krows, { subject: subject, ms: Number(msg.internalDate), id: msg.id, priceOf: salesPriceOf_ });
     if (!row) {
@@ -596,19 +649,39 @@ function salesWebhook_(all) {
 var SALES_PRICES_ = null;
 function salesPriceOf_(name) {
   if (!SALES_PRICES_) {
-    SALES_PRICES_ = {};
+    SALES_PRICES_ = Object.create(null);
     try {
       for (var pg = 1; pg <= 10; pg++) {
         var r = UrlFetchApp.fetch('https://note.com/api/v2/creators/' + SALES.NOTE_CREATOR + '/contents?kind=magazine&page=' + pg, { muteHttpExceptions: true });
-        if (r.getResponseCode() !== 200) break;
+        if (r.getResponseCode() !== 200) { console.error('マガジン価格API HTTP ' + r.getResponseCode()); break; }
         var d = (JSON.parse(r.getContentText()) || {}).data || {};
-        (d.contents || []).forEach(function (c) { if (c && c.name && c.price != null) SALES_PRICES_[salesNorm_(c.name)] = Number(c.price); });
+        (d.contents || []).forEach(function (c) {
+          if (!c || !c.name) return;
+          var n = salesAmount_(c.price), key = salesNorm_(c.name);
+          if (n == null || n <= 0 || !key) return;
+          // 同名の別商品に異なる価格がある場合は誤計上しない。
+          if (Object.prototype.hasOwnProperty.call(SALES_PRICES_, key) && SALES_PRICES_[key] !== n) SALES_PRICES_[key] = null;
+          else SALES_PRICES_[key] = n;
+        });
         if (d.isLastPage || !(d.contents || []).length) break;
       }
     } catch (e) { console.error('マガジンの値段を読めませんでした'); }
   }
   var v = SALES_PRICES_[salesNorm_(name)];
   return v == null ? null : v;
+}
+
+/** 取得できなかったマガジン価格だけを自動補完する。既知の価格は変更しない。 */
+function salesRepairMagazinePrices_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return;
+  var rows = sh.getRange(2, 2, last - 1, 7).getValues(), filled = 0;
+  rows.forEach(function (r, i) {
+    if (r[1] !== SALES.MAGAZINE || salesAmount_(r[6]) != null) return;
+    var price = salesPriceOf_(r[0]);
+    if (price != null && price > 0) { sh.getRange(i + 2, 8).setValue(price); filled++; }
+  });
+  if (filled) console.log('マガジン金額の補完：' + filled + '件');
 }
 
 function salesDecode_(data) {
@@ -645,4 +718,4 @@ function salesSheet_(ss) {
 }
 
 // node のテストから読めるように（Apps Script では module がないので何もしない）
-if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesParseOther_: salesParseOther_, salesMagazineParts_: salesMagazineParts_, salesSlackPayload_: salesSlackPayload_, salesMonthTable_: salesMonthTable_, salesBuyer_: salesBuyer_, salesCut_: salesCut_, salesWebhook_: salesWebhook_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };
+if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesFromNote_: salesFromNote_, salesMagazineSubject_: salesMagazineSubject_, salesAmount_: salesAmount_, salesParseOther_: salesParseOther_, salesMagazineParts_: salesMagazineParts_, salesSlackPayload_: salesSlackPayload_, salesMonthTable_: salesMonthTable_, salesBuyer_: salesBuyer_, salesCut_: salesCut_, salesWebhook_: salesWebhook_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };

@@ -563,9 +563,14 @@ function salesRun_(fn) {
     var krows = ks && ks.getLastRow() > 1 ? ks.getRange(2, 1, ks.getLastRow() - 1, 4).getDisplayValues() : [];
     var last = sh.getLastRow();
     var ids = {};
-    if (last > 1) sh.getRange(2, 9, last - 1, 1).getDisplayValues().forEach(function (r) { if (r[0]) ids[String(r[0]).toLowerCase()] = 1; });
-    var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, out: [], slack: [], notify: false };
+    var existing = last > 1 ? sh.getRange(2, 1, last - 1, SALES.HEAD.length).getValues() : [];
+    existing.forEach(function(r) { if (r[8]) ids[String(r[8]).toLowerCase()] = 1; });
+    var props = PropertiesService.getScriptProperties();
+    var aliases = JSON.parse(props.getProperty('SALES_CSV_ALIASES') || '{}');
+    Object.keys(aliases).forEach(function(id) { ids[id] = 1; });
+    var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, aliases: aliases, csv: existing.filter(salesIsCsv_), out: [], slack: [], notify: false };
     fn(ctx);
+    props.setProperty('SALES_CSV_ALIASES', JSON.stringify(ctx.aliases));
     salesFlush_(ctx);
     salesRepairMagazinePrices_(sh);
     if (ctx.notify) salesSlackSend_(ctx.slack, sh);
@@ -602,6 +607,12 @@ function salesTake_(ctx, msgs) {
     if (ctx.ids[row.p.orderId]) continue;
     ctx.ids[row.p.orderId] = 1;
     var p = row.p;
+    var match = salesCsvMatch_(p, row.kind, ctx.csv || [], !ctx.notify);
+    if (match) {
+      // 正式販売履歴にすでにある注文。メールのIDを別名として記録。
+      ctx.aliases[p.orderId] = String(match[8] || '') || 'csv';
+      continue;
+    }
     ctx.out.push([new Date(p.y, p.m - 1, p.d, p.hh, p.mm), p.title, row.kind, row.u, row.f, row.k, row.y, p.amount, p.orderId, new Date()]);
     if (ctx.notify) ctx.slack.push({ kind: row.kind, row: row, buyer: salesBuyer_(text) });
     n++;
@@ -759,3 +770,240 @@ function salesSheet_(ss) {
 
 // node のテストから読めるように（Apps Script では module がないので何もしない）
 if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesFromNote_: salesFromNote_, salesMagazineSubject_: salesMagazineSubject_, salesAmount_: salesAmount_, salesParseOther_: salesParseOther_, salesMagazineParts_: salesMagazineParts_, salesSlackPayload_: salesSlackPayload_, salesMonthTable_: salesMonthTable_, salesBuyer_: salesBuyer_, salesCut_: salesCut_, salesWebhook_: salesWebhook_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };
+
+/** note の正式販売履歴を正とし、別IDのメールによる再計上を防ぐ。 */
+function salesIsCsv_(r) { return /^note販売履歴/.test(String(r[9] || '')); }
+function salesCsvMatch_(p, kind, csv, allowRetitled) {
+  var dt = new Date(p.y, p.m-1, p.d, p.hh, p.mm).getTime();
+  var amount = salesAmount_(p.amount);
+  var same = csv.filter(function(r) {
+    var rt = new Date(r[0]).getTime();
+    return isFinite(rt) && Math.abs(Math.floor(rt/60000)-Math.floor(dt/60000)) <= (kind === SALES.MAGAZINE ? 2 : 0)
+      && salesNorm_(r[1]) === salesNorm_(p.title)
+      && (amount === null ? kind === SALES.MAGAZINE : salesAmount_(r[7]) === amount);
+  });
+  if (same.length === 1) return same[0];
+  // 記事の題が改名されていても、同じ分・金額の正式履歴が唯一なら重複。
+  if (allowRetitled && kind !== SALES.MAGAZINE && amount !== null) {
+    var candidates = csv.filter(function(r) {
+      return r[2] !== SALES.MAGAZINE && Math.floor(new Date(r[0]).getTime()/60000) === Math.floor(dt/60000) && salesAmount_(r[7]) === amount;
+    });
+    if (candidates.length === 1) return candidates[0];
+  }
+  return null;
+}
+
+/** 照合済みの重複だけを除外。全件を再検証し、削除前に復元用コピーを保管する。 */
+function salesReconcileVerifiedDuplicates_(plan) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Error('取り込み中。少し待って再実行してください。');
+  try {
+    var sh = salesBook_().getSheetByName(SALES.SHEET), n = sh.getLastRow()-1;
+    var rg = sh.getRange(2,1,n,10), rows = rg.getValues(), disp = rg.getDisplayValues();
+    var approved = [], ids = {};
+    plan.forEach(function(p) {
+      if (!p.id || ids[p.id]) throw new Error('照合計画のIDが不正');
+      ids[p.id] = true;
+      var ix = disp.map(function(r,i){return r[8]===p.id && r[0]===p.date && r[7]===p.amount && r[9]===p.imported ? i : -1;}).filter(function(i){return i>=0;});
+      if(ix.length!==1 || salesIsCsv_(rows[ix[0]])) throw new Error('照合対象が変化。削除を中止');
+      var matches = disp.filter(function(r){return salesIsCsv_(r) && r[0]===p.date && r[7]===p.amount;});
+      if(matches.length!==1) throw new Error('正式履歴との対応が一意ではありません。削除を中止');
+      approved.push({i:ix[0], id:p.id, official:matches[0][8], row:rows[ix[0]]});
+    });
+    var props = PropertiesService.getScriptProperties(), aliases=JSON.parse(props.getProperty('SALES_CSV_ALIASES')||'{}'), backup={};
+    var stamp=String(Date.now());
+    approved.forEach(function(x,i){backup['SALES_RECONCILE_BACKUP_'+stamp+'_'+i]=JSON.stringify(x.row); aliases[String(x.id).toLowerCase()]=String(x.official||'csv');});
+    backup.SALES_CSV_ALIASES=JSON.stringify(aliases);
+    props.setProperties(backup);
+    approved.sort(function(a,b){return b.i-a.i;}).forEach(function(x){sh.deleteRow(x.i+2);});
+    SpreadsheetApp.flush();
+    console.log('照合済み重複 '+approved.length+'件 / '+approved.reduce(function(t,x){return t+Number(x.row[7]);},0)+'円を保管後に除外しました');
+  } finally {lock.releaseLock();}
+}
+
+/**
+ * 売上まとめ v2：既存の単品・公開日分析を維持し、セット商品を独立集計。
+ * 一回だけ実行。元のダッシュボードは非表示のバックアップとして保持。
+ */
+function salesDashboardUpgrade() {
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000)) throw new Error('取り込み中。再実行してください。');
+  try {
+    var ss=salesBook_(), sh=ss.getSheetByName(SALES.SUMMARY_SHEET);
+    if(!sh) throw new Error('売上まとめが見つかりません');
+    var title='note 売上ダッシュボード｜過去問・マガジン・その他';
+    if(sh.getRange('B1').getValue()===title) {console.log('すでに更新済みです');return;}
+    if(!String(sh.getRange('B1').getValue()).includes('売上まとめ') ||
+       !String(sh.getRange('B104').getValue()).includes('売れていない')) throw new Error('想定と異なる構成。編集を中止');
+    var backupName='売上まとめ_変更前_20261220';
+    if(!ss.getSheetByName(backupName)) sh.copyTo(ss).setName(backupName).hideSheet();
+
+    var A="'売上'!A2:A", H="'売上'!H2:H", C="'売上'!C2:C", D="'売上'!D2:D", E="'売上'!E2:E";
+    var m0='EOMONTH(TODAY(),-1)+1', m1='EOMONTH(TODAY(),0)+1', prev='EOMONTH(TODAY(),-2)+1';
+    function amount(kind,start,end){
+      return 'SUMIFS('+H+','+C+',"'+kind+'"'+(start?','+A+',">="&('+start+')':'')+(end?','+A+',"<"&('+end+')':'')+')';
+    }
+    function count(kind,start,end){
+      return 'COUNTIFS('+C+',"'+kind+'"'+(start?','+A+',">="&('+start+')':'')+(end?','+A+',"<"&('+end+')':'')+')';
+    }
+    function past(start,end,fn){return fn('徹底解説',start,end)+'+'+fn('マガジン',start,end);}
+    function diff(exp,suffix,unit){return '=LET(d,'+exp+',IF(d>0,"▲ "&TEXT(d,"#,##0")&"'+unit+'",IF(d<0,"▼ "&TEXT(-d,"#,##0")&"'+unit+'","→ 同じ"))&"'+suffix+'")';}
+    function set(cell,v){sh.getRange(cell).setValue(v);}
+    function f(cell,v){sh.getRange(cell).setFormula(v);}
+    set('B4','note 全体｜すべての販売');
+    set('B5','累計売上（全商品）');
+    f('B2','="販売 "&COUNT('+A+')&"件  ｜  単品 "&COUNTIF('+C+',"徹底解説")&"件  ・  マガジン "&COUNTIF('+C+',"マガジン")&"件  ・  その他 "&(COUNT('+A+')-COUNTIF('+C+',"徹底解説")-COUNTIF('+C+',"マガジン"))&"件  ｜  手数料控除前"');
+    f('B7','="累計 "&COUNT('+A+')&"件・平均 "&IFERROR(TEXT(SUM('+H+')/COUNT('+H+'),"#,##0")&"円","—")');
+    set('B9','過去問事業｜単品＋マガジン');
+    set('B10','累計売上（過去問）');
+    f('B11','='+past(null,null,amount));
+    f('D11','='+past(m0,m1,amount));
+    f('F11','='+past(prev,m0,amount));
+    f('H11','='+past('TODAY()-29','TODAY()+1',count));
+    f('B12','="累計 "&('+past(null,null,count)+')&"件（単品＋セット）"');
+    f('D12',diff('('+past(m0,m1,amount)+')-('+past(prev,'EDATE(TODAY(),-1)+1',amount)+')','（先月同日まで）','円'));
+    f('F12','="先月の件数 "&('+past(prev,m0,count)+')&"件"');
+    f('H12',diff('('+past('TODAY()-29','TODAY()+1',count)+')-('+past('TODAY()-59','TODAY()-29',count)+')','（前30日比）','件'));
+    set('J10','単品で売れた本の数');
+    set('B14','売上の推移｜単品・マガジン・その他');
+    set('B31','過去問分析｜本・年度は単品、大学は単品＋マガジン');
+    set('B54','過去問ランキング｜本・年度は単品のみ、大学はセットを含む');
+    set('I55','大学別（単品＋マガジン）');
+    set('I66','年度別（単品のみ・新しい9年度）');
+    // 大学別：出版済み大学も維持し、両カテゴリの金額・件数を合算。
+    // 明示的な QUERY で金額・件数を集計、円を大学間で重複させない。
+    f('I57','=IFNA(QUERY(\'売上\'!A2:H,"select D,count(A),sum(H) where D is not null and (C=\'徹底解説\' or C=\'マガジン\') group by D order by sum(H) desc limit 8 label D \'\',count(A) \'\',sum(H) \'\'",0),"")');
+    set('B79','全商品ランキングと月別売上');
+    set('B80','商品別売上（単品・マガジン・その他｜上位20）');
+    set('C81','商品名');
+    var allRank=sh.getRange('B82').getFormulaR1C1();
+    if(!allRank.includes('IF(XLOOKUP(x,t,k)="徹底解説","シリーズ","シリーズ外")')) throw new Error('商品別数式が想定と異なります');
+    sh.getRange('B82').setFormulaR1C1(allRank.replace('IF(XLOOKUP(x,t,k)="徹底解説","シリーズ","シリーズ外")','IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))'));
+    set('J81','うち単品＋セット');
+    var mon=sh.getRange('H82').getFormulaR1C1();
+    var sm=mon.match(/SUMIFS\([^()]*"徹底解説"[^()]*EDATE\(m,1\)\)/);
+    if(sm) sh.getRange('H82').setFormulaR1C1(mon.replace(sm[0],'('+sm[0]+'+'+sm[0].replace('"徹底解説"','"マガジン"')+')'));
+    else set('J81','うち単品');
+    set('B104','単品でまだ売れていない本｜セット購入は単品販売に換算しない');
+
+    // 既存チャートの位置を保持して、上部に商品ミックス、下部に専用順位表を追加。
+    var pos={};
+    sh.getCharts().forEach(function(ch){var ci=ch.getContainerInfo();pos[ch.getChartId()]={r:ci.getAnchorRow(),c:ci.getAnchorColumn(),x:ci.getOffsetX(),y:ci.getOffsetY(),title:String(ch.getOptions().get('title')||'')};});
+    sh.insertRowsBefore(104,22);
+    sh.insertRowsBefore(14,6);
+    var navy='#1f2d45', bg='#eef1f5', blue='#4169be', purple='#7853c2', orange='#d98a3c', gray='#64748b';
+    sh.getRange('B14:K19').setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy);
+    sh.getRange('B14:K14').merge().setValue('今月の商品別売上｜'+Utilities.formatDate(new Date(),ss.getSpreadsheetTimeZone(),'M月')).setFontWeight('bold').setFontSize(12);
+    sh.getRange('B14').setFormula('="今月の商品別売上｜"&MONTH(TODAY())&"月"');
+    sh.setRowHeight(14,30);sh.setRowHeight(15,25);sh.setRowHeight(16,40);sh.setRowHeight(17,25);sh.setRowHeight(18,27);sh.setRowHeight(19,12);
+    var cards=[
+      ['単品', '='+amount('徹底解説',m0,m1),'='+count('徹底解説',m0,m1)+'&"件"',blue,'#,##0"円"'],
+      ['マガジン', '='+amount('マガジン',m0,m1),'='+count('マガジン',m0,m1)+'&"件"',purple,'#,##0"円"'],
+      ['その他','=D6-B16-D16','="全体の "&(COUNTIFS('+A+',">="&('+m0+'),'+A+',"<"&('+m1+'))-'+count('徹底解説',m0,m1)+'-'+count('マガジン',m0,m1)+')&"件"',orange,'#,##0"円"'],
+      ['過去問のセット比率','=IFERROR(D16/(B16+D16),0)','="過去問売上のうち"',purple,'0.0%'],
+      ['平均購入額','=IFERROR(D6/COUNTIFS('+A+',">="&('+m0+'),'+A+',"<"&('+m1+'),'+H+',"<>"),0)','="金額判明分のみ"',navy,'#,##0"円"']
+    ];
+    cards.forEach(function(c,i){
+      var col=2+i*2;
+      var box=sh.getRange(15,col,3,2);box.setBackground('#ffffff');
+      sh.getRange(15,col,1,2).merge().setValue(c[0]).setFontSize(10).setFontWeight('bold').setFontColor(c[3]);
+      sh.getRange(16,col,1,2).merge().setFormula(c[1]).setFontSize(21).setFontWeight('bold').setFontColor(c[3]).setNumberFormat(c[4]);
+      sh.getRange(17,col,1,2).merge().setFormula(c[2]).setFontSize(9).setFontColor(gray);
+      box.setVerticalAlignment('middle').setHorizontalAlignment('center');
+    });
+    sh.getRange('B18:K18').merge().setFormula('="価格について：マガジンは取得時の公開価格（推定）。金額不明 "&COUNTIFS('+A+',">0",'+H+',"")&"件は金額合計から除外。"&"　セットは1購入として計上。"').setFontSize(9).setFontColor(gray).setVerticalAlignment('middle');
+
+    var start=110, row=start+3, end=row+14;
+    sh.getRange(start,2,22,10).setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy).setVerticalAlignment('middle');
+    sh.getRange(start,2,1,10).merge().setValue('マガジン・学部別ランキング｜累計売上').setFontSize(12).setFontWeight('bold');
+    sh.setRowHeight(start,32);
+    sh.getRange(start+1,2,1,5).merge().setValue('マガジン別（上位15）').setBackground(purple).setFontColor('#ffffff').setFontWeight('bold');
+    sh.getRange(start+1,7,1,5).merge().setValue('大学 × 学部別（単品＋マガジン｜上位15）').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold');
+    sh.getRange(start+2,2,1,10).setValues([['順位','商品名','件数','金額','最終購入','大学','学部','件数','合計金額','うちセット']]).setBackground('#dfe5ef').setFontWeight('bold').setFontSize(9).setWrap(true);
+    sh.setRowHeight(start+1,28);sh.setRowHeight(start+2,28);
+    for(var i=row;i<=end;i++){
+      sh.getRange(i,2,1,10).setBackground(i%2?'#ffffff':'#f8fafc').setFontSize(10).setFontWeight('normal');
+      sh.getRange(i,2).setFormula('=IF(C'+i+'="","",ROW()-'+(row-1)+')').setNumberFormat('0"位"').setFontColor(purple);
+      sh.getRange(i,11).setFormula('=IF(G'+i+'="","",SUMIFS('+H+','+D+',G'+i+','+E+',H'+i+','+C+',"マガジン"))').setFontColor(purple);
+      sh.setRowHeight(i,42);
+    }
+    sh.getRange(row,3,15,1).setWrap(true);
+    sh.getRange(row,7,15,2).setWrap(true);
+    sh.getRange(row,4,15,1).setNumberFormat('#,##0"件"');
+    sh.getRange(row,5,15,1).setNumberFormat('#,##0"円"');
+    sh.getRange(row,6,15,1).setNumberFormat('m/d');
+    sh.getRange(row,9,15,1).setNumberFormat('#,##0"件"');
+    sh.getRange(row,10,15,2).setNumberFormat('#,##0"円"');
+    sh.getRange(row,5,15,1).setFontWeight('bold').setFontColor(purple);
+    sh.getRange(row,10,15,1).setFontWeight('bold');
+    sh.getRange(row,3).setFormula('=IFNA(QUERY(\'売上\'!A2:H,"select B,count(A),sum(H),max(A) where C = \'マガジン\' group by B order by sum(H) desc limit 15 label B \'\',count(A) \'\',sum(H) \'\',max(A) \'\'",0),"")');
+    sh.getRange(row,7).setFormula('=IFNA(QUERY(\'売上\'!A2:H,"select D,E,count(A),sum(H) where (C=\'徹底解説\' or C=\'マガジン\') and D is not null and E is not null group by D,E order by sum(H) desc limit 15 label D \'\',E \'\',count(A) \'\',sum(H) \'\'",0),"")');
+    sh.getRange(end+1,2,1,10).merge().setValue('※ 複数学部セットはセット名のまま集計。大学・学部不明の商品は当該ランキングから除外し、全体売上には含める。').setFontSize(9).setFontColor(gray);
+    sh.setRowHeight(end+1,28);
+    // 各月・日を3分類で表示するネイティブチャート用の数式。
+    if(sh.getMaxColumns()<34) sh.insertColumnsAfter(sh.getMaxColumns(),34-sh.getMaxColumns());
+    var month=[['月','単品','マガジン','その他']], daily=[['日','単品','マガジン','その他']];
+    for(var j=0;j<12;j++){
+      var date='EDATE(EOMONTH(TODAY(),-12)+1,'+j+')', next='EDATE('+date+',1)';
+      month.push(['=TEXT('+date+',"m月")','='+amount('徹底解説',date,next),'='+amount('マガジン',date,next),'=SUMIFS('+H+','+A+',">="&('+date+'),'+A+',"<"&('+next+'))-V'+(j+2)+'-W'+(j+2)]);
+    }
+    for(var j=0;j<30;j++){
+      var date='TODAY()-'+(29-j), next='('+date+')+1';
+      daily.push(['=TEXT('+date+',"m/d")','='+amount('徹底解説',date,next),'='+amount('マガジン',date,next),'=SUMIFS('+H+','+A+',">="&('+date+'),'+A+',"<"&('+next+'))-AB'+(j+2)+'-AC'+(j+2)]);
+    }
+    sh.getRange('U1:X13').setValues(month);
+    sh.getRange('AA1:AD31').setValues(daily);
+    var uni=[['大学','単品','マガジン']];
+    for(var j=0;j<8;j++){var n=63+j;uni.push(['=IF(I'+n+'="","",I'+n+')','=IF(AF'+(j+2)+'="","",SUMIFS('+H+','+C+',"徹底解説",'+D+',AF'+(j+2)+'))','=IF(AF'+(j+2)+'="","",SUMIFS('+H+','+C+',"マガジン",'+D+',AF'+(j+2)+'))']);}
+    sh.getRange('AF1:AH9').setValues(uni);
+    sh.hideColumns(21,14);
+    SpreadsheetApp.flush();
+    sh.getCharts().forEach(function(ch){
+      var p=pos[ch.getChartId()];if(!p)return;
+      var b=ch.modify().setPosition(p.r+(p.r>=104?22:0)+(p.r>=14?6:0),p.c,p.x,p.y);
+      // 既存チャートの寸法・デザインは維持し、系列のみ変更。
+      if(/月ごと|月別|月次/.test(p.title)||(/月/.test(p.title)&&p.r<31)) {
+        b.clearRanges().addRange(sh.getRange('U1:X13')).setNumHeaders(1).setOption('title','月別売上｜直近12か月').setOption('colors',[blue,purple,orange]).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
+      } else if(/日ごと|日別|日次/.test(p.title)||(/日/.test(p.title)&&p.r<31)) {
+        b.clearRanges().addRange(sh.getRange('AA1:AD31')).setNumHeaders(1).setOption('title','日別売上｜直近30日').setOption('colors',[blue,purple,orange]).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
+      } else if(/大学別/.test(p.title)) {
+        b.clearRanges().addRange(sh.getRange('AF1:AH9')).setNumHeaders(1).setOption('title','大学別売上｜単品＋マガジン').setOption('colors',[blue,purple]).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
+      }
+      sh.updateChart(b.build());
+    });
+    set('B1',title);
+    SpreadsheetApp.flush();
+    console.log('ダッシュボードの更新完了。既存チャート '+sh.getCharts().length+'個。');
+  } finally {lock.releaseLock();}
+}
+
+/** 既存レイアウトの仕上げ。複数回実行しても同じ結果になる。 */
+function salesDashboardPolish() {
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000)) throw new Error('取り込み中。再実行してください。');
+  try {
+    var sh=salesBook_().getSheetByName(SALES.SUMMARY_SHEET);
+    if(!String(sh.getRange('B1').getValue()).includes('note 売上ダッシュボード')) throw new Error('更新後のダッシュボードが見つかりません');
+    sh.getCharts().forEach(function(ch){
+      var t=String(ch.getOptions().get('title')||'');
+      if(/月別売上｜|日別売上｜|大学別売上｜/.test(t)) sh.updateChart(ch.modify().setOption('legend',{position:'top',textStyle:{fontSize:10}}).build());
+    });
+    sh.getRange('B113:K127').setFontWeight('normal');
+    sh.getRange('E113:E127').setFontWeight('bold');
+    sh.getRange('J113:J127').setFontWeight('bold');
+    sh.getRange('K113:K127').setFontWeight('bold');
+    sh.getRange('G113:H127').setHorizontalAlignment('left');
+    sh.getRange('C113:C127').setHorizontalAlignment('left');
+    sh.getRange('B113:B127').setHorizontalAlignment('center');
+    sh.getRange('D113:F127').setHorizontalAlignment('right');
+    sh.getRange('I113:K127').setHorizontalAlignment('right');
+    sh.getRange('B113:K127').setVerticalAlignment('middle');
+    var allRank=sh.getRange('B88').getFormulaR1C1();
+    if(allRank.includes('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))')) {
+      sh.getRange('B88').setFormulaR1C1(allRank.replace('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))','IF(XLOOKUP(x,t,k)="徹底解説","単品",IF(XLOOKUP(x,t,k)="マガジン","マガジン","その他"))'));
+    }
+    sh.getRange('F17').setFormula('="合計 "&(COUNTIFS(\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"徹底解説",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"マガジン",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1)))&"件"');
+    SpreadsheetApp.flush();
+    console.log('凡例、ランキングの書式、区分表記の仕上げ完了');
+  } finally {lock.releaseLock();}
+}

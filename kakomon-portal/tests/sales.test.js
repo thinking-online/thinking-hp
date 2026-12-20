@@ -229,6 +229,29 @@ ctx.salesRun_=fn=>fn({});
 ctx.salesTake_=(c,m)=>{assert.ok(c.notify&&c.magazinesOnly);assert.strictEqual(m[0].id,"only-mag");recoveryRan=true;return 1};
 ctx.salesRecoverRecentMagazines();
 assert.ok(recoveryRan);
+// Gmail APIの一時失敗時にカーソルを進めず、書き込み成功後のみ次ページへ。
+const state = {SALES_BACKFILL_STATE:"running", SALES_BACKFILL_TOKEN:"same"};
+ctx.PropertiesService = {getScriptProperties:()=>({getProperty:k=>state[k]||null,setProperty:(k,v)=>state[k]=v,deleteProperty:k=>delete state[k]})};
+ctx.salesClearContinue_=()=>{};
+const delays=[];
+ctx.salesScheduleBackfill_=ms=>delays.push(ms);
+ctx.console={log:()=>{},warn:()=>{},error:()=>{}};
+ctx.salesRun_=()=>{throw new Error("quota")};
+ctx.salesBackfill();
+assert.strictEqual(state.SALES_BACKFILL_TOKEN,"same");
+assert.strictEqual(state.SALES_BACKFILL_FAILURES,"1");
+assert.strictEqual(delays.pop(),120000);
+ctx.salesRun_=fn=>{fn({});return true};
+ctx.Gmail={Users:{Messages:{list:(_who,opts)=>{
+  assert.strictEqual(opts.maxResults,20);assert.strictEqual(opts.pageToken,"same");
+  return {messages:[],nextPageToken:"next"};
+}}}};
+ctx.salesTake_=()=>0;
+ctx.salesBackfill();
+assert.strictEqual(state.SALES_BACKFILL_TOKEN,"next");
+assert.strictEqual(state.SALES_BACKFILL_FAILURES,undefined);
+assert.strictEqual(delays.pop(),60000);
+
 // 送り先：SLACK_WEBHOOK_URL を先に、なければほかの名前の Slack の URL
 const H = "https://hooks.slack.com/services/T0/B0/x";
 assert.strictEqual(salesWebhook_({ SLACK_WEBHOOK_URL: H + "1", OTHER: H + "2" }), H + "1");

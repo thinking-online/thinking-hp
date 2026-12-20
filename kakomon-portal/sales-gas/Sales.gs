@@ -1308,14 +1308,15 @@ function salesAccessDashboard_(ss,v,prior) {
   var exposure=matched.filter(function(r){return Number(r[9])>=15&&Number(r[12])>0;}).sort(function(a,b){return Number(a[8])-Number(b[8])||Number(b[12])-Number(a[12]);}).slice(0,3);
   var candidates=low.map(function(r){return [r,'導線改善'];}).concat(exposure.map(function(r){return [r,'露出強化'];}));
   sh.getRange('B20:F20').merge().setValue('次の改善候補｜有料過去問').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
-  sh.getRange('G20:K20').merge().setValue('記事の流入元｜PV構成').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
+  sh.getRange('H20:K20').merge().setValue('記事の流入元｜PV構成').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
   sh.setRowHeight(20,29);
   sh.getRange('B21:F21').setValues([['','商品','PV','売上','打ち手']]);
-  sh.getRange('G21:H21').merge().setValue('流入元');sh.getRange('I21:K21').setValues([['PV','割合','']]);
-  sh.getRange('B21:K21').setBackground('#dfe5ef').setFontWeight('bold').setFontSize(9).setHorizontalAlignment('center');sh.setRowHeight(21,26);
+  sh.getRange('H21').setValue('流入元');sh.getRange('I21:K21').setValues([['PV','割合','']]);
+  ['B21:F21','H21:K21'].forEach(function(a1){sh.getRange(a1).setBackground('#dfe5ef').setFontWeight('bold').setFontSize(9).setHorizontalAlignment('center');});sh.setRowHeight(21,26);
   for(var i=0;i<8;i++){
     var r=22+i;
-    sh.getRange(r,2,1,10).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
+    sh.getRange(r,2,1,5).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
+    sh.getRange(r,8,1,4).setBackground(i%2?'#f8fafc':'#ffffff').setFontSize(10);
     sh.setRowHeight(r,33);
     if(i<candidates.length){
       var a=candidates[i][0], act=candidates[i][1], label=catalog[salesAccessId_(a[6])];
@@ -1326,14 +1327,17 @@ function salesAccessDashboard_(ss,v,prior) {
       sh.getRange(r,6).setValue(act).setFontColor(act==='導線改善'?gold:teal).setFontWeight('bold').setHorizontalAlignment('center');
     }
     if(i<seg.length){
-      sh.getRange(r,7,1,2).merge().setValue(seg[i][0]);
+      sh.getRange(r,8).setValue(seg[i][0]).setWrap(true).setHorizontalAlignment('left');
       sh.getRange(r,9).setValue(seg[i][1]).setNumberFormat('#,##0').setHorizontalAlignment('right');
       sh.getRange(r,10).setValue(totalFlow?seg[i][1]/totalFlow:0).setNumberFormat('0.0%').setHorizontalAlignment('right').setFontWeight('bold');
       sh.getRange(r,11).setFormula('=SPARKLINE(J'+r+',{"charttype","bar";"max",1;"color1","#2563eb"})');
     }
   }
   sh.getRange('B28:F29').merge().setValue('導線改善：閲覧が多いのに売上表示なし。露出強化：販売実績あり・表示回数が少ない候補。改善効果は次回比較で確認。').setFontSize(9).setFontColor(gray).setWrap(true);
-  sh.getRange('B30:K30').merge().setValue('流入元はPVの内訳であり、購入経路や売上貢献を表すものではない。記事・マガジン・日別・流入元の元データは履歴に保管。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(30,25);
+  sh.getRange('B28:F29').setBackground('#ffffff');
+  sh.getRange('B30:F30').merge().setValue('記事・マガジン・日別・流入元の元データは履歴に保管。').setFontSize(9).setFontColor(gray).setWrap(true);
+  sh.getRange('H30:K30').merge().setValue('流入元はPVの内訳。購入経路や売上貢献を表すものではない。').setFontSize(9).setFontColor(gray).setWrap(true);sh.setRowHeight(30,32);
+  sh.getRange('G20:G30').setBackground(bg).setBorder(false,false,false,false,false,false);
   sh.hideRows(31,3);
   console.log('徹底解説台帳と照合した記事 '+matched.length+'件。改善候補 '+candidates.length+'件。');
 }

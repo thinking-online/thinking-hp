@@ -8,7 +8,7 @@ const vm = require("vm");
 
 const ctx = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../sales-gas/Sales.gs"), "utf8"), ctx);
-const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, salesUnseen_, SALES } = ctx;
+const { salesParse_, salesMatch_, salesPayloadText_, salesRowFor_, salesRoomNeed_, salesUnseen_, salesParseOther_, salesMagazineParts_, salesSlackText_, SALES } = ctx;
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 const TITLE = "【明治大学 経営学部 英語 2023】過去問 全50問の解答・解説と傾向【受験の王様・THINKING】";
@@ -141,5 +141,37 @@ assert.deepStrictEqual(plain(salesUnseen_([], ["a"])), []);
 assert.deepStrictEqual(plain(salesUnseen_(null, null)), []);
 assert.strictEqual(SALES.EVERY_MIN, 5);   // Apps Script の分ごとのトリガーは 1・5・10・15・30 だけ
 assert.ok([1, 5, 10, 15, 30].indexOf(SALES.EVERY_MIN) >= 0);
+
+// --- マガジン（2026-12-20）：件名「…マガジンが購入されました！」、本文「◯◯さんが購入しました。」。注文ID・金額・日時はメールにない ---
+const MAG = "【明治 商学部 英語｜2022-2026】過去問解説5年分";
+const magBody = `${NAME}さんが購入しました。\n\n${NAME}\n\n${MAG}\nてった｜難関私立文系の勝ち方\n\n配信停止\n`;
+const ms = Date.UTC(2026, 11, 19, 11, 21);   // 日本の 2026/12/19 20:21
+const price = (n) => (n === MAG ? 3480 : null);
+const mg = plain(salesParseOther_(`${MAG}マガジンが購入されました！`, magBody, ms, "18F2AbC", price));
+assert.deepStrictEqual(mg, { title: MAG, orderId: "mail-18f2abc", at: "2026-12-19 20:21", y: 2026, m: 12, d: 19, hh: 20, mm: 21, amount: 3480, kind: "マガジン" });
+assert.ok(!JSON.stringify(mg).includes(NAME));
+// 値段が見つからない時は金額を空にして、行は作る
+assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, magBody, ms, "x", () => null).amount, "");
+// マガジンでない「…が購入されました」は「そのほかの課金」
+assert.strictEqual(salesParseOther_("見本のメンバーシップが購入されました！", magBody, ms, "x", null).kind, "そのほかの課金");
+// 本文に「さんが購入しました」がない・件名が違う・IDがない時は読まない
+assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, "ただのお知らせ", ms, "x", price), null);
+assert.strictEqual(salesParseOther_("記事にスキがつきました", magBody, ms, "x", price), null);
+assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, magBody, ms, "", price), null);
+// 記事のメールは今までどおり記事として読む（件名を渡しても変わらない）
+const ar = plain(salesRowFor_(body(), [["明治大学", "経営学部", "2023", "英語"]], { subject: `${TITLE}が購入されました！`, ms, id: "y", priceOf: price }));
+assert.strictEqual(ar.kind, "徹底解説");
+assert.strictEqual(ar.p.orderId, ID);
+// マガジンの行は 区分＝マガジン、大学・学部・科目を題から
+const mr = plain(salesRowFor_(magBody, [], { subject: `${MAG}マガジンが購入されました！`, ms, id: "z", priceOf: price }));
+assert.deepStrictEqual([mr.kind, mr.u, mr.f, mr.k, mr.y], ["マガジン", "明治大学", "商学部", "英語", ""]);
+assert.deepStrictEqual(plain(salesMagazineParts_("明治大学｜商学部・経営学部 併願対策パック")), { u: "明治大学", f: "商学部・経営学部", k: "" });
+assert.deepStrictEqual(plain(salesMagazineParts_("慶應義塾大学｜SFC（総合政策・環境情報）併願対策パック")), { u: "慶應義塾大学", f: "SFC（総合政策・環境情報）", k: "" });
+// Slack の文：名前なし・金額・日時
+const st = salesSlackText_(mr);
+assert.ok(st.includes("マガジン") && st.includes(MAG) && st.includes("3,480円") && st.includes("2026/12/19 20:21"));
+assert.ok(!st.includes(NAME));
+// 取り込む条件にマガジンの形も入っている
+assert.ok(SALES.QUERY.includes("さんが購入しました"));
 
 console.log("sales.test.js: すべて合格");

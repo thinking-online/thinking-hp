@@ -27,6 +27,19 @@
  *
  *   - 「売上」「売上まとめ」タブの下の空きが少なくなったら、1時間に1回ほど見て行を足す（「まだ売れていない本」の一覧が本の数だけ伸びるため）。
  *
+ * マガジン・そのほかの課金（2026-12-20 追加）
+ *   - マガジンの購入メールは形が違う：件名「<マガジン名>マガジンが購入されました！」、本文「◯◯さんが購入しました。」とマガジン名だけ。
+ *     注文ID・金額・注文日時がない。そこで 注文ID＝「mail-」＋Gmail のメールID、日時＝メールを受け取った時刻、
+ *     金額＝note の公開APIにあるそのマガジンの今の値段（見つからなければ空）で1行にする。区分は「マガジン」。
+ *   - 件名が「…が購入されました」で、マガジンでもない物（メンバーシップなど、形がまだわからない物）は区分「そのほかの課金」で入れる。
+ *   - 課金らしいのに読めないメール（件名に 購入・サポート・メンバーシップ など）は、行にはせず Slack にだけ「読めない形」と知らせる。
+ *
+ * Slack への知らせ（2026-12-20 追加）
+ *   - 5分ごとの取り込みで新しく足した行を、1行ずつ Slack に送る（過去分の取り込み salesBackfill では送らない）。
+ *   - 送り先はスクリプト プロパティ SLACK_WEBHOOK_URL（Slack の Incoming Webhook の URL。秘密なのでリポジトリ・チャットに書かない）。空なら送らない。
+ *   - SLACK_SKIP_KINDS（例「徹底解説,シリーズ外」）に書いた区分は送らない（ほかの仕組みが同じ物を知らせている間の二重を防ぐ）。
+ *   - 知らせに買った人の名前は入れない。
+ *
  * シートにも Gmail にも触らない部分（salesParse_ ほか）は node kakomon-portal/tests/sales.test.js で確かめる。
  */
 
@@ -42,7 +55,13 @@ var SALES = {
   SERIES: '徹底解説',
   OUTSIDE: 'シリーズ外',
   // 差出人は note のドメイン、本文に「を購入しました」「注文ID」。件名には頼らない。スクリプト プロパティ SALES_QUERY で上書きできる
-  QUERY: 'from:(note.jp OR note.com) "を購入しました" "注文ID"',
+  // 記事（本文に「を購入しました」「注文ID」）・マガジン（本文に「さんが購入しました」）・件名「…が購入されました」・サポートなど
+  QUERY: 'from:(note.jp OR note.com) {("を購入しました" "注文ID") "さんが購入しました" "が購入されました" "サポートしました" "メンバーシップ"}',
+  MAGAZINE: 'マガジン',
+  OTHER: 'そのほかの課金',
+  NOTE_CREATOR: 'king_of_juken',   // マガジンの値段を見る note のアカウント（公開の名前）
+  // 課金らしい件名（読めない時に Slack で知らせる目印）
+  CHARGE_RE: /購入|サポート|メンバーシップ|定期購読|課金|支払/,
   FROM_RE: /note\.(jp|com)/i,
   RECENT: 'newer_than:3d',
   EVERY_MIN: 5,          // 取り込みの間隔（分）。メールが来てから、遅くともこの分数でシートに入る
@@ -138,6 +157,63 @@ function salesParse_(body) {
   };
 }
 
+/**
+ * 記事の形で読めない note のメールを、件名と本文から読む（マガジンなど）。読めなければ null。
+ * subject＝件名、body＝本文の文字、ms＝受け取った時刻（ミリ秒）、mailId＝Gmail のメールID、priceOf＝名前→値段（なければ null を返す関数）
+ * 返す物：salesParse_ と同じ形に kind（SALES.MAGAZINE か SALES.OTHER）を足した物。買った人の名前は返さない。
+ */
+function salesParseOther_(subject, body, ms, mailId, priceOf) {
+  var sub = String(subject || '').replace(/\s+/g, ' ').trim();
+  var m = sub.match(/^(.+?)が購入されました[！!]?$/);
+  if (!m || !mailId || !isFinite(Number(ms))) return null;
+  var text = String(body || '');
+  if (/<\/?(html|body|br|p|div|table|tr|td|a|span)\b/i.test(text)) text = salesHtmlToText_(text);
+  if (!/さんが購入しました/.test(text)) return null;
+  var name = m[1].trim(), kind = SALES.OTHER;
+  if (/マガジン$/.test(name)) { kind = SALES.MAGAZINE; name = name.replace(/\s*マガジン$/, '').trim(); }
+  if (!name) return null;
+  // 日本の時刻にする（Apps Script のタイムゾーンに頼らない）
+  var j = new Date(Number(ms) + 9 * 3600000);
+  var y = j.getUTCFullYear(), mo = j.getUTCMonth() + 1, d = j.getUTCDate(), hh = j.getUTCHours(), mm = j.getUTCMinutes();
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var price = priceOf ? priceOf(name) : null;
+  return {
+    title: name.slice(0, 300),
+    orderId: ('mail-' + mailId).toLowerCase(),
+    at: y + '-' + p2(mo) + '-' + p2(d) + ' ' + p2(hh) + ':' + p2(mm),
+    y: y, m: mo, d: d, hh: hh, mm: mm,
+    amount: (price != null && isFinite(Number(price))) ? Number(price) : '',
+    kind: kind
+  };
+}
+
+/**
+ * マガジンの題から大学・学部・科目を読む（売上タブの D〜F 列用）。読めない所は空。
+ * 例：「【明治 商学部 英語｜2022-2026】過去問解説5年分」「明治大学｜商学部・経営学部 併願対策パック」
+ */
+function salesMagazineParts_(title) {
+  var full = { '早稲田': '早稲田大学', '慶應': '慶應義塾大学', '慶応': '慶應義塾大学', '明治': '明治大学', '立教': '立教大学',
+    '青学': '青山学院大学', '青山学院': '青山学院大学', '中央': '中央大学', '法政': '法政大学', '上智': '上智大学' };
+  var uni = function (u) { u = String(u || '').trim(); return full[u] || u; };
+  var t = String(title || '');
+  var a = t.match(/^【\s*(\S+)\s+(\S+)\s+(\S+?)\s*[｜|]/);
+  if (a) return { u: uni(a[1]), f: a[2], k: a[3] };
+  var b = t.match(/^([^｜|【】]+?)\s*[｜|]\s*(.+?)\s*(併願対策パック|パック)?$/);
+  if (b) return { u: uni(b[1]), f: b[2].trim(), k: '' };
+  return { u: '', f: '', k: '' };
+}
+
+/** Slack に送る文（買った人の名前は入れない） */
+function salesSlackText_(row) {
+  var p = row.p, amt = p.amount === '' || p.amount == null ? '（金額はメールにありません）' : Number(p.amount).toLocaleString('ja-JP') + '円';
+  return [
+    ':moneybag: note で購入がありました（' + row.kind + '）',
+    '題：' + p.title,
+    '金額：' + amt,
+    '日時：' + p.at.replace(/-/g, '/')
+  ].join('\n');
+}
+
 /** 比べるための形：全角英数を半角に、空白を消す */
 function salesNorm_(s) {
   return String(s == null ? '' : s)
@@ -201,8 +277,14 @@ function salesPayloadText_(payload, decode) {
 }
 
 /** 1通のメールを「売上」タブの1行の中身にする（シートには書かない）。合わない時は null */
-function salesRowFor_(text, kaisetsuRows) {
+function salesRowFor_(text, kaisetsuRows, mail) {
   var p = salesParse_(text);
+  if (!p && mail) {
+    var o = salesParseOther_(mail.subject, text, mail.ms, mail.id, mail.priceOf);
+    if (!o) return null;
+    var parts = o.kind === SALES.MAGAZINE ? salesMagazineParts_(o.title) : { u: '', f: '', k: '' };
+    return { p: o, kind: o.kind, u: parts.u, f: parts.f, k: parts.k, y: '' };
+  }
   if (!p) return null;
   var hit = salesMatch_(p.title, kaisetsuRows);
   return {
@@ -240,7 +322,7 @@ function salesImportRecent() {
   var fresh = salesUnseen_(all, salesSeenGet_());
   var maintDue = Date.now() - Number(props.getProperty('SALES_MAINT_AT') || 0) > SALES.MAINT_MS;
   if (!fresh.length && !maintDue) return;   // 新しいメールなし：何もせず終わる
-  var ok = salesRun_(function (ctx) { return salesTake_(ctx, fresh); });
+  var ok = salesRun_(function (ctx) { ctx.notify = true; return salesTake_(ctx, fresh); });
   if (!ok) return;   // ほかの取り込みと重なった：見た印を付けず、次の回にやり直す
   // 書き終わってから「見た」にする（途中で止まった時は、次の回にもう一度開く）。3日より古いメールは一覧から外れるので、印も増え続けない
   salesSeenSet_(all.map(function (m) { return m.id; }));
@@ -322,9 +404,10 @@ function salesRun_(fn) {
     var last = sh.getLastRow();
     var ids = {};
     if (last > 1) sh.getRange(2, 9, last - 1, 1).getDisplayValues().forEach(function (r) { if (r[0]) ids[String(r[0]).toLowerCase()] = 1; });
-    var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, out: [] };
+    var ctx = { start: Date.now(), sh: sh, krows: krows, ids: ids, out: [], slack: [], notify: false };
     fn(ctx);
     salesFlush_(ctx);
+    if (ctx.notify) salesSlackSend_(ctx.slack);
     salesRematch_(sh, krows);
     salesKeepRoom_(sh);
     salesKeepRoom_(ss.getSheetByName(SALES.SUMMARY_SHEET));
@@ -342,11 +425,19 @@ function salesTake_(ctx, msgs) {
     try { msg = Gmail.Users.Messages.get('me', msgs[i].id, { format: 'full' }); } catch (e) { console.error('メールを開けませんでした'); continue; }
     var from = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'from'; }).map(function (h) { return h.value; })[0] || '';
     if (!SALES.FROM_RE.test(from)) continue;   // note 以外から来た物は読まない
-    var row = salesRowFor_(salesPayloadText_(msg.payload, salesDecode_), ctx.krows);
-    if (!row || ctx.ids[row.p.orderId]) continue;
+    var subject = ((msg.payload && msg.payload.headers) || []).filter(function (h) { return String(h.name).toLowerCase() === 'subject'; }).map(function (h) { return h.value; })[0] || '';
+    var text = salesPayloadText_(msg.payload, salesDecode_);
+    var row = salesRowFor_(text, ctx.krows, { subject: subject, ms: Number(msg.internalDate), id: msg.id, priceOf: salesPriceOf_ });
+    if (!row) {
+      // 課金らしいのに読めない：行にはせず、Slack にだけ知らせる（件名だけ。本文は出さない）
+      if (ctx.notify && SALES.CHARGE_RE.test(subject)) ctx.slack.push({ kind: '', text: ':warning: note から課金らしいメールが来ましたが、形が読めませんでした（売上タブには入れていません）\n件名：' + subject });
+      continue;
+    }
+    if (ctx.ids[row.p.orderId]) continue;
     ctx.ids[row.p.orderId] = 1;
     var p = row.p;
     ctx.out.push([new Date(p.y, p.m - 1, p.d, p.hh, p.mm), p.title, row.kind, row.u, row.f, row.k, row.y, p.amount, p.orderId, new Date()]);
+    if (ctx.notify) ctx.slack.push({ kind: row.kind, text: salesSlackText_(row) });
     n++;
     if (ctx.out.length >= 50) salesFlush_(ctx);   // 途中で止まっても、足した分は残す
   }
@@ -388,6 +479,41 @@ function salesKeepRoom_(sh) {
   console.log('「' + sh.getName() + '」タブに ' + add + ' 行足しました（下の空きが ' + SALES.SPARE + ' 行より少なくなったため）');
 }
 
+/** たまった知らせを Slack に送る（SLACK_WEBHOOK_URL が空なら何もしない）。失敗しても取り込みは止めない */
+function salesSlackSend_(items) {
+  if (!items || !items.length) return;
+  var props = PropertiesService.getScriptProperties();
+  var url = String(props.getProperty('SLACK_WEBHOOK_URL') || '').trim();
+  if (!url) return;
+  var skip = String(props.getProperty('SLACK_SKIP_KINDS') || '').split(/[,、\s]+/).filter(String);
+  items.forEach(function (it) {
+    if (it.kind && skip.indexOf(it.kind) >= 0) return;
+    try {
+      var r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ text: it.text }), muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) console.error('Slack に送れませんでした（' + r.getResponseCode() + '）');
+    } catch (e) { console.error('Slack に送れませんでした'); }
+  });
+}
+
+/** マガジンの今の値段（note の公開API）。名前で探す。見つからなければ null。1回の実行の中では覚えておく */
+var SALES_PRICES_ = null;
+function salesPriceOf_(name) {
+  if (!SALES_PRICES_) {
+    SALES_PRICES_ = {};
+    try {
+      for (var pg = 1; pg <= 10; pg++) {
+        var r = UrlFetchApp.fetch('https://note.com/api/v2/creators/' + SALES.NOTE_CREATOR + '/contents?kind=magazine&page=' + pg, { muteHttpExceptions: true });
+        if (r.getResponseCode() !== 200) break;
+        var d = (JSON.parse(r.getContentText()) || {}).data || {};
+        (d.contents || []).forEach(function (c) { if (c && c.name && c.price != null) SALES_PRICES_[salesNorm_(c.name)] = Number(c.price); });
+        if (d.isLastPage || !(d.contents || []).length) break;
+      }
+    } catch (e) { console.error('マガジンの値段を読めませんでした'); }
+  }
+  var v = SALES_PRICES_[salesNorm_(name)];
+  return v == null ? null : v;
+}
+
 function salesDecode_(data) {
   var bytes = typeof data === 'string' ? Utilities.base64DecodeWebSafe(data) : data;
   return Utilities.newBlob(bytes).getDataAsString('UTF-8');
@@ -422,4 +548,4 @@ function salesSheet_(ss) {
 }
 
 // node のテストから読めるように（Apps Script では module がないので何もしない）
-if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };
+if (typeof module !== 'undefined') module.exports = { SALES: SALES, salesParse_: salesParse_, salesParseOther_: salesParseOther_, salesMagazineParts_: salesMagazineParts_, salesSlackText_: salesSlackText_, salesMatch_: salesMatch_, salesHtmlToText_: salesHtmlToText_, salesPayloadText_: salesPayloadText_, salesRowFor_: salesRowFor_, salesNorm_: salesNorm_, salesRoomNeed_: salesRoomNeed_, salesUnseen_: salesUnseen_ };

@@ -988,19 +988,19 @@ function salesDashboardPolish() {
       var t=String(ch.getOptions().get('title')||'');
       if(/月別売上｜|日別売上｜|大学別売上｜/.test(t)) sh.updateChart(ch.modify().setOption('legend',{position:'top',textStyle:{fontSize:10}}).build());
     });
-    sh.getRange('B113:K127').setFontWeight('normal');
-    sh.getRange('E113:E127').setFontWeight('bold');
-    sh.getRange('J113:J127').setFontWeight('bold');
-    sh.getRange('K113:K127').setFontWeight('bold');
-    sh.getRange('G113:H127').setHorizontalAlignment('left');
-    sh.getRange('C113:C127').setHorizontalAlignment('left');
-    sh.getRange('B113:B127').setHorizontalAlignment('center');
-    sh.getRange('D113:F127').setHorizontalAlignment('right');
-    sh.getRange('I113:K127').setHorizontalAlignment('right');
-    sh.getRange('B113:K127').setVerticalAlignment('middle');
-    var allRank=sh.getRange('B88').getFormulaR1C1();
+    sh.getRange(salesDecisionShift_(sh,'B113:K127')).setFontWeight('normal');
+    sh.getRange(salesDecisionShift_(sh,'E113:E127')).setFontWeight('bold');
+    sh.getRange(salesDecisionShift_(sh,'J113:J127')).setFontWeight('bold');
+    sh.getRange(salesDecisionShift_(sh,'K113:K127')).setFontWeight('bold');
+    sh.getRange(salesDecisionShift_(sh,'G113:H127')).setHorizontalAlignment('left');
+    sh.getRange(salesDecisionShift_(sh,'C113:C127')).setHorizontalAlignment('left');
+    sh.getRange(salesDecisionShift_(sh,'B113:B127')).setHorizontalAlignment('center');
+    sh.getRange(salesDecisionShift_(sh,'D113:F127')).setHorizontalAlignment('right');
+    sh.getRange(salesDecisionShift_(sh,'I113:K127')).setHorizontalAlignment('right');
+    sh.getRange(salesDecisionShift_(sh,'B113:K127')).setVerticalAlignment('middle');
+    var allRank=sh.getRange(salesDecisionShift_(sh,'B88')).getFormulaR1C1();
     if(allRank.includes('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))')) {
-      sh.getRange('B88').setFormulaR1C1(allRank.replace('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))','IF(XLOOKUP(x,t,k)="徹底解説","単品",IF(XLOOKUP(x,t,k)="マガジン","マガジン","その他"))'));
+      sh.getRange(salesDecisionShift_(sh,'B88')).setFormulaR1C1(allRank.replace('IF(XLOOKUP(x,t,k)="徹底解説","単品",XLOOKUP(x,t,k))','IF(XLOOKUP(x,t,k)="徹底解説","単品",IF(XLOOKUP(x,t,k)="マガジン","マガジン","その他"))'));
     }
     sh.getRange('F17').setFormula('="合計 "&(COUNTIFS(\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"徹底解説",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"マガジン",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1)))&"件"');
     SpreadsheetApp.flush();
@@ -1029,11 +1029,111 @@ function salesDashboardColors() {
     sh.getRange('D15:E16').setFontColor(goldText);
     sh.getRange('F15:G16').setFontColor(grayText);
     sh.getRange('H15:I16').setFontColor(goldText);
-    sh.getRange('B111:F111').setBackground(goldText).setFontColor('#ffffff');
-    sh.getRange('B113:B127').setFontColor(goldText);
-    sh.getRange('E113:E127').setFontColor(goldText);
-    sh.getRange('K113:K127').setFontColor(goldText);
+    sh.getRange(salesDecisionShift_(sh,'B111:F111')).setBackground(goldText).setFontColor('#ffffff');
+    sh.getRange(salesDecisionShift_(sh,'B113:B127')).setFontColor(goldText);
+    sh.getRange(salesDecisionShift_(sh,'E113:E127')).setFontColor(goldText);
+    sh.getRange(salesDecisionShift_(sh,'K113:K127')).setFontColor(goldText);
     SpreadsheetApp.flush();
     console.log('色の更新完了：グラフ '+changed+' 個。売上・数式は変更していません。');
+  } finally {lock.releaseLock();}
+}
+
+/** 意思決定欄の挿入後も旧仕上げ関数が同じセルを編集するための補助。 */
+function salesDecisionShift_(sh,a1) {
+  if(sh.getRange('B20').getDisplayValue()!=='経営判断｜直近7日と次の一手') return a1;
+  return a1.replace(/\d+/g,function(n){return Number(n)>=20?String(Number(n)+14):n;});
+}
+
+/** 売上を「今週どう動くか」に変換する。既存の売上集計・元データは変更しない。 */
+function salesDashboardDecisionUpgrade() {
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000)) throw new Error('取り込み中。再実行してください。');
+  try {
+    var ss=salesBook_(), sh=ss.getSheetByName(SALES.SUMMARY_SHEET), k=ss.getSheetByName(SALES.KAISETSU_SHEET);
+    var title='経営判断｜直近7日と次の一手';
+    if(sh.getRange('B20').getDisplayValue()===title){console.log('すでに導入済み');return;}
+    if(!String(sh.getRange('B1').getDisplayValue()).includes('note 売上ダッシュボード') ||
+       !String(sh.getRange('B20').getDisplayValue()).includes('売上の推移') ||
+       !k || k.getRange('A1').getDisplayValue()!=='大学' || k.getRange('M1').getDisplayValue()!=='note記事URL') {
+      throw new Error('シートの構成が想定と異なります。変更していません。');
+    }
+    var pos={};
+    sh.getCharts().forEach(function(ch){var x=ch.getContainerInfo();pos[ch.getChartId()]={r:x.getAnchorRow(),c:x.getAnchorColumn(),x:x.getOffsetX(),y:x.getOffsetY()};});
+    sh.insertRowsBefore(20,14);
+    var navy='#1f2d45', bg='#eef1f5', blue='#2563eb', gold='#b45309', teal='#0f766e', gray='#64748b';
+    var A="'売上'!A2:A", C="'売上'!C2:C", H="'売上'!H2:H", D="'売上'!D2:D", E="'売上'!E2:E", F="'売上'!F2:F";
+    var KA="'徹底解説'!A2:A", KB="'徹底解説'!B2:B", KC="'徹底解説'!C2:C", KD="'徹底解説'!D2:D", KM="'徹底解説'!M2:M";
+    function metric(kind,start,end,mode) {
+      var crit=C+',"'+kind+'",'+A+',">="&('+start+'),'+A+',"<"&('+end+')';
+      if(mode==='amount') return 'SUMIFS('+H+','+crit+')';
+      if(mode==='known') return 'COUNTIFS('+crit+','+H+',"<>")';
+      return 'COUNTIFS('+crit+')';
+    }
+    function pq(start,end,mode) {return '('+metric('徹底解説',start,end,mode)+'+'+metric('マガジン',start,end,mode)+')';}
+    function delta(cur,prior,unit){return '=IF('+prior+'=0,"前週 0'+unit+'",IF('+cur+'>'+prior+',"▲ +",IF('+cur+'<'+prior+',"▼ −","→ "))&TEXT(ABS('+cur+'-'+prior+'),"#,##0")&"'+unit+' 前週比")';}
+    var last='TODAY()-7', now='TODAY()', prev='TODAY()-14';
+    var rev=pq(last,now,'amount'), rev0=pq(prev,last,'amount'), cnt=pq(last,now,'count'), cnt0=pq(prev,last,'count'), known=pq(last,now,'known');
+    var mag=metric('マガジン',last,now,'amount'), magN=metric('マガジン',last,now,'count');
+    var range=sh.getRange('B20:K33');
+    range.setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy).setVerticalAlignment('middle').setFontWeight('normal');
+    sh.getRange('B20:K20').merge().setValue(title).setFontWeight('bold').setFontSize(12);
+    sh.setRowHeight(20,32);
+    sh.getRange('B21:K23').setBackground('#ffffff');
+    var cards=[
+      ['過去問売上','= '+rev,delta(rev,rev0,'円'),navy,'#,##0"円"'],
+      ['購入件数','= '+cnt,delta(cnt,cnt0,'件'),blue,'#,##0"件"'],
+      ['平均購入額','=IFERROR('+rev+'/'+known+',"—")','="金額判明分のみ"',navy,'#,##0"円"'],
+      ['セット売上比率','=IFERROR('+mag+'/'+rev+',"—")','='+magN+'&"件・"&TEXT('+mag+',"#,##0")&"円"',gold,'0.0%'],
+      ['追加公開の候補','=SUM(H27:H31)','="需要上位5組のURL未登録"',teal,'#,##0"本"']
+    ];
+    cards.forEach(function(c,i){
+      var col=2+i*2;
+      for(var r=21;r<=23;r++) sh.getRange(r,col,1,2).merge().setHorizontalAlignment('center');
+      sh.getRange(21,col).setValue(c[0]).setFontSize(10).setFontColor(c[3]).setFontWeight('bold');
+      sh.getRange(22,col).setFormula(c[1].replace(/^= /,'=')).setNumberFormat(c[4]).setFontSize(21).setFontColor(c[3]).setFontWeight('bold');
+      sh.getRange(23,col).setFormula(c[2]).setFontSize(9).setFontColor(gray);
+    });
+    sh.setRowHeight(21,24);sh.setRowHeight(22,37);sh.setRowHeight(23,24);
+    sh.getRange('B24:K24').merge().setFormula('="集計期間："&TEXT(TODAY()-7,"m/d")&"〜"&TEXT(TODAY()-1,"m/d")&"（完了した7日間）｜前週："&TEXT(TODAY()-14,"m/d")&"〜"&TEXT(TODAY()-8,"m/d")&"。本日分は上段の月集計へ。"').setFontSize(9).setFontColor(gray);
+    sh.setRowHeight(24,24);
+
+    sh.getRange('B25:K25').merge().setValue('次に注力する学部・科目｜直近30日間の単品購入件数 TOP 5').setBackground(navy).setFontColor('#ffffff').setFontWeight('bold').setFontSize(11);
+    sh.setRowHeight(25,29);
+    sh.getRange('B26:I26').setValues([['順位','大学・学部','科目','単品件数','単品売上','URLあり','URLなし','セット件数']]);
+    sh.getRange('J26:K26').merge().setValue('次の打ち手（候補）');
+    sh.getRange('B26:K26').setBackground('#dfe5ef').setFontColor(navy).setFontWeight('bold').setFontSize(9).setHorizontalAlignment('center').setWrap(true);
+    sh.setRowHeight(26,27);
+    // 既存の徹底解説データから大学・学部・科目の売れ筋を最大5組取り出す。
+    if(sh.getMaxColumns()<39) sh.insertColumnsAfter(sh.getMaxColumns(),39-sh.getMaxColumns());
+    sh.getRange('AI1:AM1').setValues([['大学','学部','科目','単品件数','単品売上']]);
+    sh.getRange('AI2').setFormula('=IFNA(QUERY(FILTER(\'売上\'!D2:H,'+C+'="徹底解説",'+A+'>=TODAY()-29,'+A+'<TODAY()+1,'+D+'<>"",'+E+'<>"",'+F+'<>""),"select Col1, Col2, Col3, count(Col1), sum(Col5) group by Col1, Col2, Col3 order by count(Col1) desc, sum(Col5) desc limit 5 label Col1 \'\', Col2 \'\', Col3 \'\', count(Col1) \'\', sum(Col5) \'\'",0),"")');
+    sh.hideColumns(35,5);
+    for(var i=0;i<5;i++){
+      var r=27+i,h=2+i, u='AI'+h,fac='AJ'+h,sub='AK'+h;
+      function wrap(x){return '=IF('+u+'="","",'+x+')';}
+      var crit=KA+','+u+','+KB+','+fac+','+KD+','+sub+','+KC+',"<>",'+KM+',';
+      var mgCrit=C+',"マガジン",'+D+','+u+','+E+','+fac+','+F+','+sub+','+A+',">="&(TODAY()-29),'+A+',"<"&(TODAY()+1)';
+      sh.getRange(r,2,1,10).setBackground(i%2===0?'#ffffff':'#f8fafc').setFontSize(10);
+      sh.getRange(r,2,1,8).setFormulas([[
+        wrap(String(i+1)),wrap(u+'&" / "&'+fac),wrap(sub),wrap('AL'+h),wrap('AM'+h),
+        wrap('COUNTIFS('+crit+'"https://note.com/*")'),wrap('COUNTIFS('+crit+'"")'),wrap('COUNTIFS('+mgCrit+')')
+      ]]);
+      sh.getRange(r,10,1,2).merge().setFormula(wrap('IF(H'+r+'>0,"追加制作・公開を確認",IF(I'+r+'>0,"セット販売導線を強化",IF(G'+r+'>=2,"セット企画・導線を検討","単品の導線を確認")))')).setFontWeight('bold').setFontColor(teal).setWrap(true);
+      sh.getRange(r,2).setNumberFormat('0"位"').setHorizontalAlignment('center');
+      sh.getRange(r,3,1,2).setWrap(true).setHorizontalAlignment('left');
+      sh.getRange(r,5,1,5).setHorizontalAlignment('right');
+      sh.getRange(r,5).setNumberFormat('#,##0"件"').setFontColor(blue).setFontWeight('bold');
+      sh.getRange(r,6).setNumberFormat('#,##0"円"');
+      sh.getRange(r,7,1,2).setNumberFormat('#,##0"本"');
+      sh.getRange(r,8).setFontWeight('bold').setFontColor(teal);
+      sh.getRange(r,9).setNumberFormat('#,##0"件"').setFontColor(gold);
+      sh.setRowHeight(r,34);
+    }
+    sh.getRange('B32:K32').merge().setValue('URLなし＝徹底解説台帳でnote URL未登録（制作済みも含む）。セット企画は既存マガジン確認後。売上件数は需要の目安で、閲覧数・購入率は未計測。').setFontSize(9).setFontColor(gray).setWrap(true);
+    sh.setRowHeight(32,27);sh.setRowHeight(33,12);
+    // 元のグラフを移動するだけ。範囲・式・系列は保存。
+    sh.getCharts().forEach(function(ch){var p=pos[ch.getChartId()];if(p)sh.updateChart(ch.modify().setPosition(p.r+(p.r>=20?14:0),p.c,p.x,p.y).build());});
+    SpreadsheetApp.flush();
+    console.log('経営判断欄の追加完了。週次KPI・需要上位5組・制作候補。既存グラフ '+sh.getCharts().length+'個。');
   } finally {lock.releaseLock();}
 }

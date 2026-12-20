@@ -891,7 +891,7 @@ function salesDashboardUpgrade() {
     sh.getCharts().forEach(function(ch){var ci=ch.getContainerInfo();pos[ch.getChartId()]={r:ci.getAnchorRow(),c:ci.getAnchorColumn(),x:ci.getOffsetX(),y:ci.getOffsetY(),title:String(ch.getOptions().get('title')||'')};});
     sh.insertRowsBefore(104,22);
     sh.insertRowsBefore(14,6);
-    var navy='#1f2d45', bg='#eef1f5', blue='#4169be', purple='#7853c2', orange='#d98a3c', gray='#64748b';
+    var navy='#1f2d45', bg='#eef1f5', blue='#2563eb', purple='#b45309', orange='#64748b', gray='#64748b';
     sh.getRange('B14:K19').setBackground(bg).setFontFamily('Noto Sans JP').setFontColor(navy);
     sh.getRange('B14:K14').merge().setValue('今月の商品別売上｜'+Utilities.formatDate(new Date(),ss.getSpreadsheetTimeZone(),'M月')).setFontWeight('bold').setFontSize(12);
     sh.getRange('B14').setFormula('="今月の商品別売上｜"&MONTH(TODAY())&"月"');
@@ -963,11 +963,11 @@ function salesDashboardUpgrade() {
       var b=ch.modify().setPosition(p.r+(p.r>=104?22:0)+(p.r>=14?6:0),p.c,p.x,p.y);
       // 既存チャートの寸法・デザインは維持し、系列のみ変更。
       if(/月ごと|月別|月次/.test(p.title)||(/月/.test(p.title)&&p.r<31)) {
-        b.clearRanges().addRange(sh.getRange('U1:X13')).setNumHeaders(1).setOption('title','月別売上｜直近12か月').setOption('colors',[blue,purple,orange]).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
+        b.clearRanges().addRange(sh.getRange('U1:X13')).setNumHeaders(1).setOption('title','月別売上｜直近12か月').setOption('colors',[blue,'#d97706','#94a3b8']).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
       } else if(/日ごと|日別|日次/.test(p.title)||(/日/.test(p.title)&&p.r<31)) {
-        b.clearRanges().addRange(sh.getRange('AA1:AD31')).setNumHeaders(1).setOption('title','日別売上｜直近30日').setOption('colors',[blue,purple,orange]).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
+        b.clearRanges().addRange(sh.getRange('AA1:AD31')).setNumHeaders(1).setOption('title','日別売上｜直近30日').setOption('colors',[blue,'#d97706','#94a3b8']).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
       } else if(/大学別/.test(p.title)) {
-        b.clearRanges().addRange(sh.getRange('AF1:AH9')).setNumHeaders(1).setOption('title','大学別売上｜単品＋マガジン').setOption('colors',[blue,purple]).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
+        b.clearRanges().addRange(sh.getRange('AF1:AH9')).setNumHeaders(1).setOption('title','大学別売上｜単品＋マガジン').setOption('colors',[blue,'#d97706']).setOption('isStacked',true).setOption('legend',{position:'top',textStyle:{fontSize:10}}).setHiddenDimensionStrategy(Charts.ChartHiddenDimensionStrategy.SHOW_BOTH);
       }
       sh.updateChart(b.build());
     });
@@ -1005,5 +1005,35 @@ function salesDashboardPolish() {
     sh.getRange('F17').setFormula('="合計 "&(COUNTIFS(\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"徹底解説",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1))-COUNTIFS(\'売上\'!C2:C,"マガジン",\'売上\'!A2:A,">="&(EOMONTH(TODAY(),-1)+1),\'売上\'!A2:A,"<"&(EOMONTH(TODAY(),0)+1)))&"件"');
     SpreadsheetApp.flush();
     console.log('凡例、ランキングの書式、区分表記の仕上げ完了');
+  } finally {lock.releaseLock();}
+}
+
+/** 色だけを変更する。値・数式・配置・グラフ範囲には触れない。 */
+function salesDashboardColors() {
+  var lock=LockService.getScriptLock();
+  if(!lock.tryLock(30000)) throw new Error('取り込み中。再実行してください。');
+  try {
+    var sh=salesBook_().getSheetByName(SALES.SUMMARY_SHEET);
+    if(!sh || !String(sh.getRange('B1').getValue()).includes('note 売上ダッシュボード') ||
+       sh.getRange('D15').getDisplayValue()!=='マガジン') throw new Error('ダッシュボードの構成が異なります');
+    var blue='#2563eb', gold='#d97706', goldText='#b45309', gray='#94a3b8', grayText='#64748b';
+    var changed=0;
+    sh.getCharts().forEach(function(ch){
+      var t=String(ch.getOptions().get('title')||''), colors=null;
+      if(/月別売上｜|日別売上｜/.test(t)) colors=[blue,gold,gray];
+      else if(/大学別売上｜/.test(t)) colors=[blue,gold];
+      else if(/本ごとの売上金額|年度別の売上金額/.test(t)) colors=[blue];
+      if(colors){sh.updateChart(ch.modify().setOption('colors',colors).build());changed++;}
+    });
+    sh.getRange('B15:C16').setFontColor(blue);
+    sh.getRange('D15:E16').setFontColor(goldText);
+    sh.getRange('F15:G16').setFontColor(grayText);
+    sh.getRange('H15:I16').setFontColor(goldText);
+    sh.getRange('B111:F111').setBackground(goldText).setFontColor('#ffffff');
+    sh.getRange('B113:B127').setFontColor(goldText);
+    sh.getRange('E113:E127').setFontColor(goldText);
+    sh.getRange('K113:K127').setFontColor(goldText);
+    SpreadsheetApp.flush();
+    console.log('色の更新完了：グラフ '+changed+' 個。売上・数式は変更していません。');
   } finally {lock.releaseLock();}
 }

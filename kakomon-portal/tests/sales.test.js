@@ -154,8 +154,15 @@ assert.ok(!JSON.stringify(mg).includes(NAME));
 assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, magBody, ms, "x", () => null).amount, "");
 // マガジンでない「…が購入されました」は「そのほかの課金」
 assert.strictEqual(salesParseOther_("見本のメンバーシップが購入されました！", magBody, ms, "x", null).kind, "そのほかの課金");
-// 本文に「さんが購入しました」がない・件名が違う・IDがない時は読まない
-assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, "ただのお知らせ", ms, "x", price), null);
+// マガジン専用の件名は、noteの差出人を確認したうえで本文の形式に依存せず読む。
+assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, "", ms, "x", price).amount, 3480);
+assert.strictEqual(salesParseOther_(`${MAG} マガジン が購入 されました！`, "見本さんが\n購入しました", ms, "x", price).kind, "マガジン");
+assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, "", ms, "x", () => 0).amount, "");
+assert.strictEqual(salesParseOther_("別の課金が購入されました！", "ただのお知らせ", ms, "x", price), null);
+assert.strictEqual(ctx.salesFromNote_("note <notice@note.com>"), true);
+assert.strictEqual(ctx.salesFromNote_("note <notice@sub.note.jp>"), true);
+assert.strictEqual(ctx.salesFromNote_("note.com <notice@evil.example>"), false);
+assert.strictEqual(ctx.salesFromNote_("notice@note.com.evil.example"), false);
 assert.strictEqual(salesParseOther_("記事にスキがつきました", magBody, ms, "x", price), null);
 assert.strictEqual(salesParseOther_(`${MAG}マガジンが購入されました！`, magBody, ms, "", price), null);
 // 記事のメールは今までどおり記事として読む（件名を渡しても変わらない）
@@ -175,7 +182,9 @@ assert.strictEqual(salesBuyer_("ただのお知らせ"), "");
 const D = (d) => new Date(2026, 11, d, 10, 0);
 const mrows = [[D(1), "A", "", "", "", "", "", 780], [D(2), "A", "", "", "", "", "", 780], [D(3), "B", "", "", "", "", "", 3480], [new Date(2026, 10, 30), "C", "", "", "", "", "", 999], [D(4), "D", "", "", "", "", "", ""]];
 const mt = plain(salesMonthTable_(mrows, 2026, 12));
-assert.deepStrictEqual([mt.count, mt.total, mt.avg], [4, 5040, 1260]);
+assert.deepStrictEqual([mt.count, mt.total, mt.avg], [4, 5040, 1680]);
+assert.strictEqual(mt.unknown, 1);
+assert.ok(mt.lines.some(l => l.includes("金額不明") && l.endsWith("D")));
 assert.ok(mt.lines[0].includes("3,480円") && mt.lines[0].includes("1件") && mt.lines[0].endsWith("B"));
 assert.ok(mt.lines[1].includes("1,560円") && mt.lines[1].includes("2件"));
 assert.ok(salesCut_("あ".repeat(40), 44).endsWith("…"));
@@ -188,6 +197,38 @@ const mp = plain(salesSlackPayload_(mr, NAME, mt));
 assert.strictEqual(mp.blocks[0].type, "header");
 assert.ok(mp.blocks[0].text.text.includes("マガジンが売れました") && mp.blocks[0].text.text.includes("3,480円"));
 assert.ok(JSON.stringify(mp).includes("12/19 20:21"));
+assert.ok(JSON.stringify(mp).includes("公開価格（推定）"));
+assert.ok(JSON.stringify(ap).includes("金額不明 1件は累計金額から除外"));
+const magMonth = plain(salesMonthTable_([[D(1), MAG, "マガジン", "", "", "", "", 3480]], 2026, 12));
+assert.strictEqual(magMonth.estimated, 1);
+assert.strictEqual(magMonth.total, 3480);
+// noteの公開APIの複数ページ、価格正規化、欠損価格の補完を合成データで検証
+let requests = 0;
+ctx.UrlFetchApp = { fetch(url) {
+  requests++;
+  assert.ok(url.startsWith("https://note.com/api/v2/creators/king_of_juken/contents?kind=magazine&page="));
+  const items = requests === 1 ? [{name:"別商品", price:5480}] : [{name:MAG, price:"3,480"}, {name:"価格不明",price:0}];
+  return {getResponseCode:()=>200, getContentText:()=>JSON.stringify({data:{contents:items,isLastPage:requests===2}})};
+}};
+assert.strictEqual(ctx.salesPriceOf_(MAG), 3480);
+assert.strictEqual(ctx.salesPriceOf_("価格不明"), null);
+assert.strictEqual(requests, 2);
+ctx.console = {log:()=>{},error:()=>{}};
+const changes = [];
+const fakeSheet = {getLastRow:()=>4, getRange(row,col,n,width) {
+  if (row===2 && col===2 && n===3 && width===7) return {getValues:()=>[[MAG,"マガジン","","","","",""],[MAG,"マガジン","","","","",2980],[MAG,"徹底解説","","","","",""]]};
+  return {setValue:value=>changes.push([row,col,value])};
+}};
+ctx.salesRepairMagazinePrices_(fakeSheet);
+assert.deepStrictEqual(changes,[[2,8,3480]]);
+// 直近のマガジンだけ再取り込み。既処理の印は触れない。
+ctx.PropertiesService={getScriptProperties:()=>({getProperty:()=>null})};
+ctx.Gmail={Users:{Messages:{list:(_who,opts)=>{assert.ok(opts.q.includes("subject:マガジン"));return {messages:[{id:"only-mag"}]}}}}};
+let recoveryRan=false;
+ctx.salesRun_=fn=>fn({});
+ctx.salesTake_=(c,m)=>{assert.ok(c.notify&&c.magazinesOnly);assert.strictEqual(m[0].id,"only-mag");recoveryRan=true;return 1};
+ctx.salesRecoverRecentMagazines();
+assert.ok(recoveryRan);
 // 送り先：SLACK_WEBHOOK_URL を先に、なければほかの名前の Slack の URL
 const H = "https://hooks.slack.com/services/T0/B0/x";
 assert.strictEqual(salesWebhook_({ SLACK_WEBHOOK_URL: H + "1", OTHER: H + "2" }), H + "1");
@@ -197,3 +238,4 @@ assert.strictEqual(salesWebhook_({ SALES_SHEET_ID: "abc" }), "");
 assert.ok(SALES.QUERY.includes("さんが購入しました"));
 
 console.log("sales.test.js: すべて合格");
+

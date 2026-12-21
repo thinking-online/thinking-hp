@@ -74,7 +74,7 @@
 - 形は `app/ippan/kouza.css`（`.kz-`）。ページは `app/ippan/kouza/index.html`（`?c=講座の名前`）と `tokushoho.html`（値段を変えたら、ここもそろえる）。
 - 家勉部の index.html には、読みこみ・ホームの入口（`#hmKouza`）・`?kouza=` の受け取りだけ。申込の画面は `Kouza.open(講座の名前)`。
 - 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=daigaku`・`?pv=home&kz=1`。
-- お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。
+- お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。`kouza_pay.pre` は本番のリンクを確かめる人だけに出す段階、`test` はテスト環境のリンク（確かめる人だけ）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。
 - 申込の画面の見本：`?pv=kouza&c=講座&st=none/open/applied/paid`（`&test=1` でテスト環境の札）。
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。index.html の `paintCamp` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 

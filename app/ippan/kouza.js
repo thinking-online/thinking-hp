@@ -306,6 +306,7 @@
       '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : 'お申込み') + '</span></h1><p class="kz-lead">' + esc(c.name) + '</p></section>';
     h += '<div class="kz-close">';
     if (v && v.test) h += '<p class="kz-test">テスト環境（確かめる人だけ・本物のお金は動きません）</p>';
+    else if (v && v.pre) h += '<p class="kz-test">確かめる人だけに出しています（本番の支払い・本物のお金が動きます）</p>';
     if (paid) {
       h += '<span class="kz-done">' + ic('check') + '</span><p class="h">お支払いを確かめました</p>' +
         (v.appNo ? '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>' : '') +

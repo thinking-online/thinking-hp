@@ -210,6 +210,7 @@ LINE は、プロバイダーが違うと同じ人でも別の番号（userId）
   - 確かめ：`node scripts/check-kouza.mjs`（にせのデータベースと本物の署名で、申込・Webhook・Slack を確かめる。何も外に送らない）。
   - 本入部の毎月払い（合宿のチャットの `docs/STRIPE_LINKS_CHROME.md` で「毎月」と決まった）：最初の支払いで開き、継続の番号を `kouza_orders.stripe_sub`（`0060_kouza_sub.sql`。足しただけ・データベースに入れた）に残す。Stripe の `customer.subscription.deleted` が来たら、その申込を「取り消し」にして `me.kouza.honnyubu` が外れる（記録は消さない・Slack に知らせる）。**このイベントを今ある Webhook に足すのは、塾長の OK の後**（`docs/STRIPE_KOUZA_CHROME.md` の 5.）。お客さんが自分でやめる所は Stripe のカスタマーポータル（家勉部からの入口はまだ）。
   - 本番のリンクは `docs/STRIPE_LINKS_CHROME.md`（7本まとめて）で作り、講座の5本はこのチャットが settings の `kouza_pay.live` に入れる。戻り先は `…/app/ippan/?kouza=講座&paid=1`（`&paid=1` が無くても、Stripe の画面から戻ったと分かれば「確かめています」を出す）。
+  - 2026/12/21 夜：本番の支払いリンク5本（合宿のチャットの `docs/STRIPE_LINKS_CHROME.md` で塾長が作成）を受け取り、settings の `kouza_pay.pre` に入れた。**`pre` は本番のリンクを確かめる人（塾長の LINE）だけに出す段階**（本物のお金が動く。ふつうの人・講座のページは「受付準備中」のまま）。**全員に開くのは塾長の OK の後**：`pre` の分を `live` に移す（SQL 1行：`update settings set value = jsonb_set(value, '{live}', value->'pre') where key = 'kouza_pay';`）。リンクはリポジトリに書かない。家勉部が `pre` を読むのは、この変更が本番（release）に出てから。
   - まだのこと（塾長）：本入部のやめ方の入口（カスタマーポータル）・講座の名前と中身・講師と開講日・期間・返金の決まり。Stripe の商品とリンクは `docs/STRIPE_KOUZA_CHROME.md` で作る（まずテスト環境）。
 
 - 2026/12/21：家勉部の有料の物の支払いリンク（Stripe）は、まとめて1回で作る（塾長）。作るのは7本（合宿の計画の印刷 300円・英単語帳1冊 500円・本入部 980円／月・大学・学部別 39,800円・古典／数学／理科 各4,980円）。作り方は Claude in Chrome 用の指示書 `docs/STRIPE_LINKS_CHROME.md`。できたリンクは合宿のチャットに貼り、そこから設定と各チャットへ配る。支払いの知らせは今ある `stripe-kyotsu.mjs` に届き、`client_reference_id` の頭の言葉で見分ける。

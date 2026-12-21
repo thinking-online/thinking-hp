@@ -33,13 +33,14 @@ let cfgCache = null;
 export async function payCfg() {
   if (!cfgCache || Date.now() - cfgCache.at > 60e3) {
     const v = await setting('kouza_pay', {}).catch(() => ({}));
-    cfgCache = { at: Date.now(), v: { live: (v && v.live) || {}, test: (v && v.test) || {} } };
+    cfgCache = { at: Date.now(), v: { live: (v && v.live) || {}, pre: (v && v.pre) || {}, test: (v && v.test) || {} } };
   }
   return cfgCache.v;
 }
 /* その人に出す支払いリンク：確かめる人はテストのリンクがあればそちら、ほかの人は本番のリンクだけ */
 function linkFor(c, id, tester) {
   if (tester && STRIPE(c.test[id])) return { url: c.test[id], test: true };
+  if (tester && STRIPE(c.pre[id])) return { url: c.pre[id], test: false, pre: true };   // 本番のリンクを、全員に開く前に確かめる人だけに
   if (STRIPE(c.live[id])) return { url: c.live[id], test: false };
   return null;
 }
@@ -70,7 +71,7 @@ export async function view(member, id) {
   const l = linkFor(c, id, !!member.tester);
   return {
     id, name: COURSES[id].name, price: COURSES[id].price,
-    open: !!l, test: !!(l && l.test),
+    open: !!l, test: !!(l && l.test), pre: !!(l && l.pre),
     status: o ? o.status : 'none', appNo: o ? o.app_no : '', paidAt: o && o.status === 'paid' ? o.paid_at : null,
     cardUrl: l && o && o.status === 'applied' ? l.url + (l.url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent('kz-' + id + '-' + o.app_no) : '',
   };

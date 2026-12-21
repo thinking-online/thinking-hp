@@ -67,3 +67,9 @@ ok((await K.paidMap('m2')).honnyubu === true, 'me.kouza.honnyubu が true');
 r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_1' } } }); ok(orders[2].status === 'canceled', '本入部：やめた知らせで取り消し');
 ok(!(await K.paidMap('m2')).honnyubu, 'me.kouza.honnyubu が外れる');
 r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_other' } } }); ok(r[1].skip === 'not_kouza', 'ほかの継続は何もしない');
+// pre：本番のリンクを、全員に開く前に確かめる人だけに（設定を読み直すため、別に読みこむ）
+pay = { live: {}, pre: { sugaku: 'https://buy.stripe.com/live_pre' }, test: {} };
+const KP = await import(new URL('../netlify/lib/kouza.mjs?pre', import.meta.url).href);
+ok(!(await KP.view(t2, 'sugaku')).open, 'pre：ふつうの人には受付準備中');
+const vp = await KP.view(t1, 'sugaku'); ok(vp.open && vp.pre && !vp.test, 'pre：確かめる人には本番のリンク');
+ok(!(await KP.openMap()).sugaku, 'pre：講座のページは受付準備中のまま');

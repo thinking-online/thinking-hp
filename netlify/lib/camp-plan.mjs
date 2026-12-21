@@ -4,12 +4,13 @@
  * 決めたことは docs/SYSTEM_MAP.md の 5.（2026/12/21 計画ツール）。表は supabase/migrations/0055_camp_plan.sql。
  * 画面は app/ippan/plan.js（作る・直すのは画面。サーバーは形を確かめて残すだけ）。
  *
- * plan = {
- *   v: 1, goal: 目標の時間（5〜180）, off: [休む日の番号 0〜14],
- *   subj: [{ k: 'en'|'ma'|'ja'|'sc'|'so'|'ot', w: 重み 1〜5, book: 教材（30文字まで・なくてよい） }],
- *   days: 15日分の [{ k: 教科, m: 分（15分きざみ） }]（1日 24時間まで。12時間をこえる計画も作れる・画面が声かけ）
+ * plan（v2。2026/12/21 に教材ごとの形にした。塾長：途中で足せる・教材とページまで書けるように）= {
+ *   v: 2, goal: 目標の時間（5〜180）, off: [休む日の番号 0〜14],
+ *   mats: [{ id, k: 教科, name: 教材の名前, how: 'range'（範囲を終わらせる）|'daily'（毎日つづける）|'once'（1回だけ）,
+ *            unit: 'p'|'q'|'w'|'u'|'c'|'t'|''（ページ・問・語・講・章・回）, from, to: 範囲, min: 1日の時間（分）, a, b: 期間（日の番号）, note: メモ }]（30こまで）,
+ *   days: 15日分の [{ id: 教材, min: 分（15分きざみ）, from?, to?: その日の範囲 }]（1日 24時間まで。12時間をこえる計画も作れる・画面が声かけ）
  * }
- * done = { "日の番号": ['en', …] }  今日やることの「やった」の印。今日と前の日だけ付けられる。
+ * done = { "日の番号": [教材の id, …] }  今日やることの「やった」の印。今日と前の日だけ付けられる。
  * 1/7 からは鍵（locked）：見えるが直せない。本入部の印ができたら、本入部した人だけ外す（本入部を作るチャットで）。
  */
 import { db } from './db.mjs';
@@ -24,6 +25,10 @@ const bad = f => { const e = new Error('bad_input'); e.code = 'bad_input'; e.fie
 /** 1/7 から（本入部していない人は）直せない。honbu … 本入部している（受け口が me.kouza.honnyubu から渡す） */
 export const locked = (now = Date.now(), honbu = false) => now >= Date.parse(CAMP.end) && !honbu;
 
+const HOW = ['range', 'daily', 'once'], UNITS = ['p', 'q', 'w', 'u', 'c', 't', ''];
+const ID = /^[a-z0-9]{1,8}$/;
+const int = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
+
 /** 画面から来た計画を確かめて、決まった形だけにする（知らない物は捨てる・形が違えば断る） */
 export function cleanPlan(p) {
   if (!p || typeof p !== 'object') throw bad('plan');
@@ -31,34 +36,42 @@ export function cleanPlan(p) {
   if (!Number.isInteger(goal) || goal < 5 || goal > 180) throw bad('goal');
   const off = [...new Set((Array.isArray(p.off) ? p.off : []).map(Number))].filter(i => Number.isInteger(i) && i >= 0 && i < CAMP.days).sort((a, b) => a - b);
   if (off.length >= CAMP.days) throw bad('off');
-  const subj = [], seen = new Set();
-  for (const s of Array.isArray(p.subj) ? p.subj : []) {
-    const k = String(s && s.k), w = Number(s && s.w);
-    if (!SUBJ.includes(k) || seen.has(k) || !Number.isInteger(w) || w < 1 || w > 5) continue;
-    seen.add(k); subj.push({ k, w, book: clean(s.book, 30) });
+  const mats = [], ids = new Set();
+  for (const m of (Array.isArray(p.mats) ? p.mats : []).slice(0, 30)) {
+    const id = String(m && m.id), k = String(m && m.k), how = String(m && m.how);
+    if (!ID.test(id) || ids.has(id) || !SUBJ.includes(k) || !HOW.includes(how)) continue;
+    const min = int(m.min, 15, DAYMAX), a = int(m.a, 0, CAMP.days - 1), b = int(m.b, 0, CAMP.days - 1);
+    if (min == null || min % 15 || a == null || b == null || a > b) continue;
+    const o = { id, k, name: clean(m.name, 30), how, unit: UNITS.includes(m.unit) ? m.unit : '', min, a, b, note: clean(m.note, 40) };
+    const f = int(m.from, 0, 99999), t = int(m.to, 0, 99999);
+    if (f != null && t != null && f <= t) { o.from = f; o.to = t; } else if (how === 'range') continue;
+    ids.add(id); mats.push(o);
   }
-  if (!subj.length) throw bad('subj');
+  if (!mats.length) throw bad('mats');
   const days = [];
   for (let i = 0; i < CAMP.days; i++) {
     const d = Array.isArray(p.days) && Array.isArray(p.days[i]) ? p.days[i] : [];
-    const out = [], ks = new Set();
-    for (const x of d) {
-      const k = String(x && x.k), m = Number(x && x.m);
-      if (!SUBJ.includes(k) || ks.has(k) || !Number.isInteger(m) || m <= 0 || m > DAYMAX || m % 15) continue;
-      ks.add(k); out.push({ k, m });
+    const out = [], seen = new Set();
+    for (const x of d.slice(0, 20)) {
+      const id = String(x && x.id), min = int(x && x.min, 15, DAYMAX);
+      if (!ids.has(id) || seen.has(id) || min == null || min % 15) continue;
+      const o = { id, min }, f = int(x.from, 0, 99999), t = int(x.to, 0, 99999);
+      if (f != null && t != null && f <= t) { o.from = f; o.to = t; }
+      seen.add(id); out.push(o);
     }
-    if (out.reduce((a, x) => a + x.m, 0) > DAYMAX) throw bad('day');
-    days.push(off.includes(i) ? [] : out);
+    if (out.reduce((a, x) => a + x.min, 0) > DAYMAX) throw bad('day');
+    days.push(out);
   }
-  return { v: 1, goal, off, subj, days };
+  return { v: 2, goal, off, mats, days };
 }
 
+const inDay = (day, k) => (day || []).some(x => (x.id || x.k) === k);
 function cleanDone(done, plan) {
   const out = {};
   for (const [i, ks] of Object.entries(done && typeof done === 'object' ? done : {})) {
     const day = plan.days[Number(i)];
     if (!day || !Array.isArray(ks)) continue;
-    const v = ks.filter(k => day.some(x => x.k === k));
+    const v = ks.filter(k => inDay(day, k));
     if (v.length) out[i] = [...new Set(v)];
   }
   return out;
@@ -92,7 +105,7 @@ export async function setDone(memberId, body, now = Date.now(), honbu = false) {
   if (!have) throw bad('plan');
   const i = Number(body && body.day), k = String(body && body.k);
   if (!Number.isInteger(i) || i < 0 || i >= CAMP.days || i > dayIndex(now)) throw bad('day');
-  if (!have.plan.days[i].some(x => x.k === k)) throw bad('k');
+  if (!inDay(have.plan.days[i], k)) throw bad('k');
   const cur = new Set(have.done[i] || []);
   if (body.on) cur.add(k); else cur.delete(k);
   const done = { ...have.done, [i]: [...cur] };

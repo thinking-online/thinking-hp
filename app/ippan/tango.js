@@ -18,7 +18,6 @@
   var NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   var DOTC = ['tg-dot-c', 'tg-dot-b', 'tg-dot-a'];
   var STN = ['まだ', 'うろ覚え', '定着'];
 
@@ -228,9 +227,7 @@
   }
 
   /* カード */
-  function say(en) {
-    try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(en); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
-  }
+
   function hi(ex, en) {   // 例文の中の見出し語（活用形も）を太く
     var stem = en.length > 4 ? en.replace(/(e|y)$/, '') : en;
     var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*)', 'i');
@@ -246,18 +243,16 @@
       return;
     }
     var w = ws[T.ci], s = st(T.book, w.i), long = w.en.length > 11 ? ' long' : '';
-    var canSay = !!window.speechSynthesis;
     pane.innerHTML = '<button class="tg-flash' + (T.flip ? ' flip' : '') + '" type="button" id="tgFlash" aria-label="カードをめくる">' +
       '<span class="n">' + (T.ci + 1) + ' / ' + ws.length + '</span><span class="st"><i class="' + DOTC[s] + '"></i>' + STN[s] + '</span>' +
       '<span class="tg-en' + long + '">' + esc(w.en) + '</span><span class="tg-pos">' + esc(posName(w.pos)) + '</span>' +
       (T.flip ? '<span class="tg-ja">' + esc(w.ja) + '</span>' + (w.ex ? '<span class="tg-ex">' + hi(w.ex, w.en) + '</span><span class="tg-exj">' + esc(w.exj) + '</span>' : '')
         : '<span class="tg-tap">押すと、意味が出ます</span>') + '</button>' +
       (T.flip ? '<div class="tg-two"><button class="t-btn ghost" type="button" id="tgNo">まだ</button><button class="t-btn" type="button" id="tgYes">わかる</button></div>'
-        : '<div class="tg-two">' + (canSay ? '<button class="t-btn ghost" type="button" id="tgSay">' + SPK + '発音</button>' : '<span></span>') + '<button class="t-btn" type="button" id="tgShow">意味を見る</button></div>');
+        : '<div class="tg-go"><button class="t-btn" type="button" id="tgShow">意味を見る</button></div>');
     var flipIt = function () { T.flip = true; paintCard(); };
-    $('tgFlash').onclick = function () { if (!T.flip) flipIt(); else say(w.en); };
+    $('tgFlash').onclick = function () { if (!T.flip) flipIt(); };
     if ($('tgShow')) $('tgShow').onclick = flipIt;
-    if ($('tgSay')) $('tgSay').onclick = function () { say(w.en); };
     var mark = function (ok) {
       var cur = st(T.book, w.i), v = ok ? Math.max(cur, 1) : Math.max(cur - 1, 0);
       pendFor(T.book).cards++;
@@ -361,7 +356,6 @@
     var fb = $('tgFb'); fb.className = 'tg-q-fb ' + (ok ? 'ok' : 'ng'); fb.textContent = ok ? '正解！' : k < 0 ? '時間切れ　' + w.en + ' ＝ ' + w.ja : w.en + ' ＝ ' + w.ja;
     Q.res[Q.k] = ok;
     var cur = st(Q.book, w.i); if (ok && cur !== 2) Q.newly++; setMark(Q.book, w.i, ok ? 2 : Math.max(cur - 1, 0));
-    if (!ok) say(w.en);
     setTimeout(function () { if (!Q) return; Q.k++; if (Q.k < Q.ws.length) askQ(); else result(); }, ok ? 650 : 1500);
   }
   function result() {

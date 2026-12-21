@@ -252,6 +252,7 @@
         : '<span class="tg-tap">押すと、意味が出ます</span>') + '</button>' +
       (T.flip ? '<div class="tg-two"><button class="t-btn ghost" type="button" id="tgNo">まだ</button><button class="t-btn" type="button" id="tgYes">わかる</button></div>'
         : '<div class="tg-go"><button class="t-btn" type="button" id="tgShow">意味を見る</button></div>');
+    fitEn(document.querySelector('#tgFlash .tg-en'), 34);
     var flipIt = function () { T.flip = true; paintCard(); };
     $('tgFlash').onclick = function () { if (!T.flip) flipIt(); };
     if ($('tgShow')) $('tgShow').onclick = flipIt;
@@ -265,6 +266,13 @@
     if ($('tgYes')) { $('tgYes').onclick = function () { mark(true); }; $('tgNo').onclick = function () { mark(false); }; }
   }
   function studyDots() { var d = document.querySelector('#tgStudy .tg-dots'); if (d) d.innerHTML = words().map(function (w) { return '<i class="' + DOTC[st(T.book, w.i)] + '"></i>'; }).join(''); }
+  /* 英語を1行に収める（長い語・狭い画面でも途中で折り返さない） */
+  function fitEn(el, max) {
+    if (!el) return;
+    el.style.fontSize = max + 'px';
+    var w = el.parentNode.clientWidth - 8, n = max;
+    while (el.scrollWidth > w && n > 18) { n -= 2; el.style.fontSize = n + 'px'; }
+  }
   function posName(p) { return String(p || '').split('・').map(function (x) { return POS[x] || x; }).join('・'); }
 
   /* 赤シート */
@@ -344,6 +352,7 @@
       '<p class="tg-q-ask">意味を選んでください</p>' +
       '<div class="tg-opts" id="tgOpts">' + ch.map(function (c, k) { return '<button type="button" data-k="' + k + '"><span class="k">' + (k + 1) + '</span><span class="t">' + esc(c) + '</span></button>'; }).join('') + '</div>' +
       '<p class="tg-q-fb" id="tgFb" aria-live="polite"></p></div>';
+    fitEn(document.querySelector('#tgStage .tg-en'), 44);
     $('tgQx').onclick = function () { closeQuiz(); };
     $('tgOpts').querySelectorAll('button').forEach(function (b) { b.onclick = function () { answer(+b.dataset.k); }; });
     var tm = $('tgTm'), t0 = Date.now();
@@ -370,7 +379,15 @@
     var fb = $('tgFb'); fb.className = 'tg-q-fb ' + (ok ? 'ok' : 'ng'); fb.innerHTML = ok ? '正解！' : esc((k < 0 ? '時間切れ　' : '') + w.en + ' ＝ ' + w.ja) + (w.tip ? '<small>' + esc(w.tip) + '</small>' : '');
     Q.res[Q.k] = ok;
     var cur = st(Q.book, w.i); if (ok && cur !== 2) Q.newly++; setMark(Q.book, w.i, ok ? 2 : Math.max(cur - 1, 0));
-    setTimeout(function () { if (!Q) return; Q.k++; if (Q.k < Q.ws.length) askQ(); else result(); }, ok ? 650 : w.tip ? 3200 : 1500);
+    var next = function () { if (!Q) return; document.removeEventListener('keydown', key); Q.k++; if (Q.k < Q.ws.length) askQ(); else result(); };
+    var key = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } };
+    if (ok) return setTimeout(next, 650);
+    // まちがえた時は自動で進まない。解説を読んで、自分で「次へ」（塾長 2026/12/21：待たされるのはストレス）
+    var last = Q.k + 1 >= Q.ws.length;
+    fb.insertAdjacentHTML('afterend', '<button class="t-btn go tg-q-next" type="button" id="tgQNext">' + (last ? '結果を見る' : '次へ') + NEXT + '</button>');
+    $('tgQNext').onclick = next; $('tgQNext').focus({ preventScroll: true });
+    var qz = $('tgQuiz'); qz.scrollTo({ top: qz.scrollHeight, behavior: 'smooth' });   // 解説と「次へ」が見えるように
+    document.addEventListener('keydown', key);
   }
   function result() {
     var n = Q.ws.length, okN = Q.res.filter(Boolean).length, before = T.sum.today.learned;

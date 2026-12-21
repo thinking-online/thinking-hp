@@ -314,6 +314,9 @@ function hardColors(file) {
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-checks-' + width + '-' + theme + '.png') });
       }
       if (pv === 'tango&free=c1') {   // 単語帳：カード → 赤シート → テスト10問 → 結果 → ほかの学年（鍵）
+        if (!(await g.$('#tgRev'))) bad.push(gt + '今日の復習のボタンが出ていない');
+        else { await g.click('#tgRev'); await g.waitForTimeout(300); if (await g.isHidden('#tgQuiz')) bad.push(gt + '復習テストが開かない'); for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + '復習テスト：' + m); await g.click('#tgQx'); await g.waitForTimeout(150); }
+        if (!(await g.$('#tgWeak .tg-weak'))) bad.push(gt + '苦手な語が出ていない');
         await g.click('#tgShow'); await g.waitForTimeout(350);
         for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + 'カードの裏：' + m);
         await g.click('#tgYes'); await g.waitForTimeout(100);

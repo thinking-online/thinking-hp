@@ -20,7 +20,8 @@
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
  *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
  *   { op: 'words' }                           → { words }  学年別 英単語1000語の印と今日の数（netlify/lib/words.mjs の summary）
- *   { op: 'words_save', book, changes, tested, correct, cards, secs } → { words }  印を直して今日の数を足す
+ *   { op: 'words_save', book, changes, tested, correct, cards, secs, answers } → { words }  印を直して今日の数を足す（answers はテストの1語ずつの正誤。復習の日を決める）
+ *   { op: 'words', book, list: 'due'|'weak' } → { words: { …, list } }  今日 復習する語・苦手な語の番号
  *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana, ref? } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）。ref は友だち紹介のコード
  *   { op: 'camp_mission', id, ... }           → { camp }  ミッションを自分で報告する（宣言・Instagram・課題・感想。netlify/lib/camp-mission.mjs の submit）
  *   { op: 'camp_person', k }                 → { person } ランキングの人の詳細（camp.mjs の personView。合宿の画面が見られる人だけ）
@@ -244,7 +245,9 @@ export default async (req) => {
         if (!(await Words.canUse(r, lv, b.book))) return json({ error: 'locked' }, 403);
         await Words.save(r, b);
       }
-      return json({ words: await Words.summary(r, lv, cm ? cm.code : '') });
+      const words = await Words.summary(r, lv, cm ? cm.code : '');
+      if (b.list && Words.BOOKS.includes(b.book)) words.list = { book: b.book, kind: b.list === 'weak' ? 'weak' : 'due', items: await Words.list(r.id, b.book, b.list) };
+      return json({ words });
     }
     if (b.op === 'camp_mission') {
       const cm = await Camp.memberOf(r.id);

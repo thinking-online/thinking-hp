@@ -36,18 +36,53 @@ export async function today(memberId, day = jstDay()) {
 
 /** 画面に返す形：無料の冊・各冊の印・買った冊・今日の数・鍵 */
 export async function summary(member, freeLevel, code = '') {
-  const [rows, t] = await Promise.all([
+  const [rows, t, due, st] = await Promise.all([
     db('word_books?select=book,marks,mastered,unsure,paid_at&member_id=eq.' + member.id),
     today(member.id),
+    rpc('word_due', { p_member: member.id }).catch(() => []),
+    stats(member.id),
   ]);
   const books = {};
   for (const r of rows || []) books[r.book] = { marks: r.marks, mastered: r.mastered, unsure: r.unsure, paid: !!r.paid_at };
+  // 復習：冊ごとの「今日 復習する語」「明日」「テストで1回でも答えた語」
+  for (const d of due || []) books[d.book] = Object.assign(books[d.book] || { marks: '' }, { due: d.today, dueNext: d.tomorrow, studied: d.studied });
   const free = bookOf(freeLevel), lk = locked(member);
   // ほかの学年を買うリンク（合宿の番号がある人だけ。鍵の間は出さない）
   const base = code && !lk ? await buyBase() : '';
   const buy = {};
   if (base) for (const b of BOOKS) if (b !== free && !(books[b] && books[b].paid)) buy[b] = base + (base.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=wordbook_' + code + '_' + b;
-  return { free, books, today: t, locked: lk, size: SIZE, yen: WORD_YEN, buy };
+  return { free, books, today: t, stats: st, locked: lk, honbu: honbu(member), end: CAMP.end, size: SIZE, yen: WORD_YEN, buy };
+}
+
+/** 積み上げの記録：勉強した日数・続けた日数・覚えた語・正解・時間と、この14日の毎日の数（冊を合わせて） */
+export async function stats(memberId, now = Date.now()) {
+  const rows = await db('word_days?select=day,learned,tested,correct,cards,secs&member_id=eq.' + memberId + '&order=day').catch(() => []);
+  const by = new Map();
+  for (const r of rows || []) {
+    const x = by.get(r.day) || { learned: 0, tested: 0, correct: 0, cards: 0, secs: 0 };
+    for (const k in x) x[k] += r[k] || 0;
+    by.set(r.day, x);
+  }
+  const days = [...by.keys()].filter(d => { const x = by.get(d); return x.tested || x.cards; });
+  const tot = { learned: 0, tested: 0, correct: 0, secs: 0 };
+  for (const x of by.values()) for (const k in tot) tot[k] += x[k];
+  const set = new Set(days), dayMs = 86400e3;
+  let streak = 0, d = jstDay(now);
+  if (!set.has(d)) d = jstDay(now - dayMs);   // 今日まだでも、昨日まで続いていれば数える
+  while (set.has(d)) { streak++; d = jstDay(Date.parse(d + 'T12:00:00+09:00') - dayMs); }
+  const series = [];
+  for (let i = 13; i >= 0; i--) { const k = jstDay(now - i * dayMs), x = by.get(k); series.push({ d: k, learned: x ? x.learned : 0, correct: x ? x.correct : 0 }); }
+  return { days: days.length, streak, first: days[0] || '', ...tot, series };
+}
+
+/** 復習する語（due）か苦手な語（weak）の番号。テストに使う */
+export async function list(memberId, book, kind) {
+  if (!BOOKS.includes(book)) return [];
+  const q = kind === 'weak'
+    ? 'word_reviews?select=idx,ok,ng,step&member_id=eq.' + memberId + '&book=eq.' + book + '&ng=gt.0&order=ng.desc,step.asc&limit=30'
+    : 'word_reviews?select=idx,ok,ng,step,due&member_id=eq.' + memberId + '&book=eq.' + book + '&due=lte.' + jstDay() + '&order=due.asc,step.asc&limit=200';
+  const rows = await db(q).catch(() => []);
+  return (rows || []).map(r => ({ i: r.idx, ok: r.ok, ng: r.ng, step: r.step }));
 }
 
 /** 使ってよい冊か（無料の冊か、買った冊）。鍵の間は書けない */
@@ -70,6 +105,10 @@ export async function save(member, b) {
     p_tested: tested, p_correct: correct, p_tests: tested ? 1 : 0, p_cards: int(b.cards, 200), p_secs: int(b.secs, 7200),
   });
   const row = Array.isArray(r) ? r[0] : r;
+  // テストの答え（1語ずつ）：忘れる前にもう一度出す日を決める（0062 の word_review）
+  const answers = (Array.isArray(b.answers) ? b.answers : []).slice(0, 50)
+    .map(a => [int(a && a[0], SIZE - 1), !!(a && a[1])]);
+  if (answers.length) await rpc('word_review', { p_member: member.id, p_book: b.book, p_answers: answers });
   return { marks: row ? row.marks : '', learned: row ? row.learned : 0 };
 }
 

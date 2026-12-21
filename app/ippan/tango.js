@@ -36,6 +36,7 @@
   function marks(b) { var x = T.sum && T.sum.books[b]; var m = (x && x.marks) || ''; while (m.length < SIZE) m += '0'; return m; }
   function st(b, i) { return +marks(b).charAt(i); }
   function counts(b) { var m = marks(b), a = 0, u = 0; for (var i = 0; i < SIZE; i++) { var c = m.charAt(i); if (c === '2') a++; else if (c === '1') u++; } return { a: a, b: u, c: SIZE - a - u }; }
+  function dueOf(b) { var x = T.sum && T.sum.books[b]; return (x && x.due) || 0; }
   function canUse(b) { var s = T.sum; if (!s || s.locked) return false; return b === s.free || !!(s.books[b] && s.books[b].paid); }
   function setMark(b, i, v) {
     var m = marks(b), old = +m.charAt(i); if (old === v) return;
@@ -52,9 +53,9 @@
     if (!p && !test) return Promise.resolve();
     p = p || { book: T.book, ch: {}, cards: 0, t0: Date.now() };
     var body = { book: p.book, changes: Object.keys(p.ch).map(function (k) { return [+k, p.ch[k]]; }), cards: p.cards, secs: Math.round((Date.now() - p.t0) / 1000) };
-    if (test) { body.tested = test.n; body.correct = test.ok; }
+    if (test) { body.tested = test.n; body.correct = test.ok; body.answers = test.answers; }
     if (!body.changes.length && !body.cards && !test) return Promise.resolve();
-    if (P().PV) return Promise.resolve();
+    if (P().PV) { if (test && test.answers) pvReview(p.book, test.answers); return Promise.resolve(); }
     return P().api('words_save', body).then(function (d) { if (d.words) { T.sum = d.words; T.at = Date.now(); } }).catch(function () {
       P().toast('記録を保存できませんでした。通信を確かめてください');
     });
@@ -77,7 +78,20 @@
     var q = P().params, zero = q.get('zero'), m = '';
     for (var i = 0; i < SIZE; i++) m += zero ? '0' : i < 236 ? (i % 23 === 7 ? '1' : '2') : i < 300 ? (i % 3 ? '1' : '0') : i < 330 && i % 4 === 0 ? '1' : '0';
     var free = q.get('free') || 'h2', books = {}; books[free] = { marks: m.replace(/0+$/, ''), paid: false };
-    return { free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE, yen: 500, buy: q.get('lock') ? {} : { c1: '#', c2: '#', c3: '#', h1: '#', h2: '#', h3: '#' } };
+    var st = zero ? { days: 0, streak: 0, first: '', learned: 0, tested: 0, correct: 0, secs: 0, series: [] } : { days: 9, streak: 5, first: '2026-12-23', learned: 236, tested: 410, correct: 338, secs: 18600, series: [] };
+    for (var k = 13; k >= 0; k--) { var dd = new Date(Date.now() - k * 864e5 + 9 * 36e5).toISOString().slice(0, 10); st.series.push({ d: dd, learned: zero || k > 8 ? 0 : [12, 30, 0, 18, 26, 41, 22, 35, 18][8 - k] || 0, correct: 0 }); }
+    if (!zero) { books[free].due = 23; books[free].dueNext = 12; books[free].studied = 320; }
+    return { stats: st, honbu: false, end: '2027-01-07T00:00:00+09:00', free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE, yen: 500, buy: q.get('lock') ? {} : { c1: '#', c2: '#', c3: '#', h1: '#', h2: '#', h3: '#' } };
+  }
+
+  function pvReview(b, answers) {   // 見本：復習の数をそれらしく減らす
+    var x = T.sum.books[b]; if (!x) return;
+    x.due = Math.max(0, (x.due || 0) - answers.filter(function (a) { return a[1]; }).length);
+  }
+  function pvList(kind) {
+    var m = marks(T.book), out = [];
+    for (var i = 0; i < SIZE && out.length < (kind === 'weak' ? 8 : (T.sum.books[T.book] || {}).due || 0); i++) if (m.charAt(i) === (kind === 'weak' ? '1' : '2') && (kind === 'weak' || i % 7 === 3)) out.push({ i: i, ok: 2, ng: kind === 'weak' ? 3 - (out.length % 3) : 0, step: 1 });
+    return out;
   }
 
   /* ---------- 合宿の画面の入口（index.html の paintCamp から） ---------- */
@@ -87,7 +101,7 @@
       '<p>あなたの学年（' + esc(nameOf(b)) + '）の1冊は無料。カード・赤シート・時間内テストで、定着マップを緑にしていきます。</p>' +
       '<div class="c-card tg-cc"><div class="tg-cc-h"><b>' + esc(nameOf(b)) + ' 英単語1000語</b><span>定着<em id="tgCcN">' + comma(c.a) + '</em>/ 1,000語</span></div>' +
       '<div class="tg-bar"><i class="a" id="tgCcA" style="width:' + (c.a / 10) + '%"></i><i class="b" id="tgCcB" style="width:' + (c.b / 10) + '%"></i></div>' +
-      '<div class="tg-cc-f"><span>今日 覚えた <b id="tgCcL">+' + t.learned + '</b>語</span><span>今日のテスト 正解 <b id="tgCcC">' + t.correct + '</b>語</span></div>' +
+      '<div class="tg-cc-f"><span>今日の復習 <b id="tgCcR">' + dueOf(b) + '</b>語</span><span>今日 覚えた <b id="tgCcL">+' + t.learned + '</b>語</span></div>' +
       '<button class="t-btn" type="button" data-tango="1">単語帳をひらく</button></div></section>';
   }
   function mount() {
@@ -95,7 +109,7 @@
       var b = T.sum.free, c = counts(b), t = T.sum.today;
       if (!$('tgCamp')) return;
       $('tgCcN').textContent = comma(c.a); $('tgCcA').style.width = c.a / 10 + '%'; $('tgCcB').style.width = c.b / 10 + '%';
-      $('tgCcL').textContent = '+' + t.learned; $('tgCcC').textContent = t.correct;
+      $('tgCcL').textContent = '+' + t.learned; $('tgCcR').textContent = dueOf(b);
     }).catch(function () {});
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-tango]'); if (b) { e.preventDefault(); open(); } });
@@ -186,21 +200,96 @@
     return '<div class="tg-map" id="tgMap">' + h + '</div>' +
       '<div class="tg-map-k"><span><i class="tg-dot-a"></i>定着</span><span><i class="tg-dot-b"></i>うろ覚え</span><span><i class="tg-dot-c"></i>まだ</span><span>1マス＝10語</span></div>';
   }
+  /* 今日の復習（忘れる前にもう一度。1・3・7・14・30・60日後に戻ってくる） */
+  function paintReview(b) {
+    var x = T.sum.books[b] || {}, due = x.due || 0, next = x.dueNext || 0, studied = x.studied || 0;
+    if (T.sum.locked) {
+      var all = 0; Object.keys(T.sum.books).forEach(function (k) { all += T.sum.books[k].due || 0; });
+      return '<div class="tg-rev lock"><span class="k">' + LOCK + 'REVIEW</span><b class="h">復習待ちの語</b>' +
+        '<span class="n">' + comma(all) + '<small>語</small></span>' +
+        '<p>復習の日が来た語は、毎日ふえていきます。定着した語も、復習しないと少しずつ忘れていきます。</p>' +
+        '<button class="t-btn go" type="button" data-honnyubu="1">本入部して、続きから復習する</button>' +
+        '<small class="f">ためた記録は、消えずに残っています</small></div>';
+    }
+    if (!studied) return '<div class="tg-rev zero"><span class="k">REVIEW</span><b class="h">今日の復習</b>' +
+      '<p>テストで正解した語は、忘れかけるころ（1日・3日・1週間…後）に、ここへ戻ってきます。</p></div>';
+    if (!due) return '<div class="tg-rev done"><span class="k">REVIEW</span><b class="h">今日の復習は、ぜんぶ終わり</b>' +
+      '<p>明日の復習は <b>' + next + '語</b>。忘れかけるころに、また出します。</p></div>';
+    return '<div class="tg-rev"><span class="k">REVIEW</span><b class="h">今日の復習</b>' +
+      '<span class="n">' + comma(due) + '<small>語</small></span>' +
+      '<p>忘れかけた語を、ちょうどいい日にもう一度。正解すると、次はもっと先の日に戻ってきます。</p>' +
+      '<button class="t-btn go" type="button" id="tgRev">復習テスト（' + Math.min(PER, due) + '語）</button></div>';
+  }
+  /* あなたの記録（積み上げ） */
+  function paintRecord() {
+    var r = T.sum.stats || { days: 0, streak: 0, correct: 0, secs: 0, series: [] }, all = 0;
+    Object.keys(T.sum.books).forEach(function (k) { var m = T.sum.books[k].marks || ''; all += (m.match(/2/g) || []).length; });
+    var ser = r.series || [], mx = Math.max.apply(null, ser.map(function (d) { return d.learned; }).concat([1]));
+    var bars = ser.map(function (d, k) {
+      var h = d.learned ? Math.max(8, Math.round(d.learned / mx * 100)) : 0;
+      return '<span class="' + (k === ser.length - 1 ? 'today' : '') + '"><i style="height:' + h + '%"></i></span>';
+    }).join('');
+    var md = function (iso) { return iso ? +iso.slice(5, 7) + '/' + +iso.slice(8, 10) : ''; };
+    var hrs = (Math.floor((r.secs || 0) / 360) / 10).toFixed(1);
+    var h = '<div class="tg-rec"><dl class="tg-kpis">' +
+      '<div><dt>勉強した日</dt><dd>' + r.days + '<small>日</small></dd></div>' +
+      '<div><dt>連続</dt><dd>' + r.streak + '<small>日</small></dd></div>' +
+      '<div><dt>テストの正解</dt><dd>' + comma(r.correct || 0) + '<small>問</small></dd></div>' +
+      '<div><dt>勉強した時間</dt><dd>' + hrs + '<small>時間</small></dd></div></dl>' +
+      '<div class="tg-chart-h"><span>この14日 定着した語</span><span>いちばん多い日 <b>' + (mx > 1 || ser.some(function (d) { return d.learned; }) ? mx : 0) + '</b>語</span></div>' +
+      '<div class="tg-chart" aria-hidden="true">' + bars + '</div>' +
+      '<div class="tg-chart-x"><span>' + md(ser[0] && ser[0].d) + '</span><span>今日</span></div>' +
+      '<p class="tg-rec-f">' + (r.first ? md(r.first) + ' から続けて、' : '') + 'これまでに定着した語 <b>' + comma(all) + '語</b></p>';
+    if (!T.sum.locked && !T.sum.honbu && Date.now() < Date.parse(T.sum.end || '2027-01-07T00:00:00+09:00'))
+      h += '<div class="tg-keep"><p><b>1/7 からは、本入部の人だけ</b>がこの記録と復習を続けられます。記録は消えません。</p><button class="t-btn sm line" type="button" data-honnyubu="1">本入部について</button></div>';
+    return h + '</div>';
+  }
   function paint() {
     var b = T.book;
-    var html = paintSummary(b);
+    var html = paintReview(b) + paintSummary(b);
     if (T.sum.locked) {
-      html += '<div class="tg-lock"><span>' + LOCK.replace('<svg ', '<svg class="k" ') + '</span><b>1/7 からは、本入部の人の単語帳です</b>' +
-        '<p>合宿は終わりました。覚えた記録は消えずに残っています。<br>本入部（980円）すると、続きから使えます</p></div>';
+      html += '<div class="tg-h"><b>REC</b><h2>あなたの記録</h2></div>' + paintRecord();
       html += '<div class="tg-h"><b>MAP</b><h2>定着マップ</h2></div>' + paintMap(b, false);
       $('tgBody').innerHTML = html; return;
     }
     html += '<div class="tg-h"><b>01</b><h2>覚える</h2><span>カードと赤シートで覚えて、テスト</span></div><div class="tg-study" id="tgStudy"></div>';
     html += '<div class="tg-h"><b>02</b><h2>定着マップ</h2><span>マスを押すと、そこから覚える</span></div>' + paintMap(b, true);
-    html += '<p class="tg-note">ほかの学年の単語帳は、1冊500円（準備中）。<br>テストで正解した語が「定着」になります</p>';
+    html += '<div class="tg-h"><b>03</b><h2>あなたの記録</h2><span>ぜんぶの学年を合わせて</span></div>' + paintRecord();
+    html += '<div id="tgWeak"></div>';
+    html += '<p class="tg-note">テストで正解した語が「定着」になります。<br>ほかの学年の単語帳は、1冊500円で買えます</p>';
     $('tgBody').innerHTML = html;
     $('tgMap').querySelectorAll('[data-cell]').forEach(function (x) { x.onclick = function () { pick(+x.dataset.cell, true); }; });
+    if ($('tgRev')) $('tgRev').onclick = function () { listTest('due'); };
     study();
+    paintWeak();
+  }
+  /* 苦手な語（まちがえた回数が多い語） */
+  function getList(kind) {
+    if (P().PV) return Promise.resolve(pvList(kind));
+    return P().api('words', { book: T.book, list: kind }).then(function (d) { if (d.words) { var l = d.words.list; delete d.words.list; T.sum = d.words; T.at = Date.now(); return l ? l.items : []; } return []; });
+  }
+  function paintWeak() {
+    var b = T.book;
+    getList('weak').then(function (items) {
+      if (T.book !== b || !$('tgWeak') || !items.length) return;
+      var ws = wordsAt(items.slice(0, 5).map(function (x) { return x.i; }));
+      $('tgWeak').innerHTML = '<div class="tg-h"><b>04</b><h2>苦手な語</h2><span>まちがえた回数が多い順</span></div>' +
+        '<ul class="tg-weak">' + ws.map(function (w, k) { return '<li><b>' + esc(w.en) + '</b><span>' + esc(w.ja) + '</span><em>' + items[k].ng + '<small>回まちがい</small></em></li>'; }).join('') + '</ul>' +
+        '<div class="tg-go"><button class="t-btn ghost" type="button" id="tgWeakT">苦手な語をテストする（' + Math.min(PER, items.length) + '語）</button></div>';
+      $('tgWeakT').onclick = function () { listTest('weak', items); };
+    }).catch(function () {});
+  }
+  function wordsAt(idxs) {
+    var all = T.data[T.book].words;
+    return idxs.filter(function (i) { return all[i]; }).map(function (i) { var w = all[i]; return { i: i, en: w[0], pos: w[1], ja: w[2], ex: w[3], exj: w[4], tip: w[5] || '' }; });
+  }
+  function listTest(kind, items) {
+    var go = function (its) {
+      if (!its.length) { P().toast(kind === 'due' ? '今日の復習は終わりました' : '苦手な語はありません'); return; }
+      startTest(wordsAt(its.slice(0, PER).map(function (x) { return x.i; })), kind);
+    };
+    if (items) return go(items);
+    flush().then(function () { return getList(kind); }).then(go).catch(function () { P().toast('読みこめませんでした。もう一度押してください'); });
   }
   function pick(c, scroll) {
     flush();
@@ -333,9 +422,9 @@
     }
     return shuffle(out);
   }
-  function startTest() {
-    var ws = shuffle(words());
-    Q = { ws: ws, k: 0, res: [], t0: Date.now(), timer: 0, lock: false, newly: 0, book: T.book, cell: T.cell };
+  function startTest(list, mode) {
+    var ws = shuffle((list || words()).slice());
+    Q = { ws: ws, k: 0, res: [], t0: Date.now(), timer: 0, lock: false, newly: 0, book: T.book, cell: T.cell, mode: mode || 'cell', list: list };
     var q = $('tgQuiz'); q.hidden = false; document.documentElement.style.overflow = 'hidden';
     askQ();
   }
@@ -397,16 +486,19 @@
     var msg = okN === n ? 'パーフェクト！' : okN >= 8 ? 'あと少しで全部定着' : okN >= 5 ? 'まちがえた語を、もう一度' : 'カードで覚えてから、もう一度';
     var dots = '<span class="tg-res-dots">' + Q.res.map(function (r) { return '<i class="' + (r ? 'ok' : 'ng') + '"></i>'; }).join('') + '</span>';
     var face = okN === n ? '/app/img/0c0cc18e59.webp' : '';
-    $('tgQuiz').innerHTML = '<div class="tg-q-in"><div class="tg-res">' + (face ? '<img class="tg-king t-pop" src="' + face + '" alt="">' : '') + '<span class="k">RESULT ・ マス ' + (Q.cell + 1) + '</span>' +
+    var mode = Q.mode, label = mode === 'due' ? '今日の復習' : mode === 'weak' ? '苦手な語' : 'マス ' + (Q.cell + 1);
+    $('tgQuiz').innerHTML = '<div class="tg-q-in"><div class="tg-res">' + (face ? '<img class="tg-king t-pop" src="' + face + '" alt="">' : '') + '<span class="k">RESULT ・ ' + label + '</span>' +
       '<span class="sc">' + okN + '<small>/ ' + n + '問 正解</small></span>' + dots + '<h2>' + msg + '</h2>' +
       '<dl class="tg-res-kpi"><div><dt>新しく定着した語</dt><dd class="up">' + newly + '<small>語</small></dd></div><div><dt>今日 覚えた（合計）</dt><dd>+' + before + '<small>語</small></dd></div></dl>' +
       (miss.length ? '<ul class="tg-miss"><p>まちがえた語</p>' + miss.map(function (w) { return '<li><b>' + esc(w.en) + '</b><span>' + esc(w.ja) + '</span>' + (w.tip ? '<small>' + esc(w.tip) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '') +
-      '<div class="tg-res-btns">' + (okN === n && Q.cell < SIZE / PER - 1 ? '<button class="t-btn go" type="button" id="tgRNext">次のマスへ</button><button class="t-btn ghost" type="button" id="tgRAgain">もう一度テスト</button>'
+      '<div class="tg-res-btns">' + (mode !== 'cell' ? '<button class="t-btn go" type="button" id="tgRMore">' + (mode === 'due' ? '続けて復習する' : 'もう一度テスト') + '</button>' : okN === n && Q.cell < SIZE / PER - 1 ? '<button class="t-btn go" type="button" id="tgRNext">次のマスへ</button><button class="t-btn ghost" type="button" id="tgRAgain">もう一度テスト</button>'
         : '<button class="t-btn go" type="button" id="tgRAgain">もう一度テスト</button>' + (Q.cell < SIZE / PER - 1 ? '<button class="t-btn ghost" type="button" id="tgRNext">次のマスへ</button>' : '')) +
       '<button class="t-btn ghost" type="button" id="tgRClose">単語帳にもどる</button></div></div></div>';
-    flush({ n: n, ok: okN }).then(function () { sub(); });
-    var cell = Q.cell;
-    $('tgRAgain').onclick = function () { startTest(); };
+    var answers = Q.ws.map(function (w, k) { return [w.i, !!Q.res[k]]; });
+    flush({ n: n, ok: okN, answers: answers }).then(function () { sub(); });
+    var cell = Q.cell, again = Q.list;
+    if ($('tgRMore')) $('tgRMore').onclick = function () { if (mode === 'due') { closeQuiz(); refresh(); listTest('due'); } else startTest(again, mode); };
+    if ($('tgRAgain')) $('tgRAgain').onclick = function () { startTest(); };
     if ($('tgRNext')) $('tgRNext').onclick = function () { closeQuiz(); refresh(); pick(cell + 1, true); };
     $('tgRClose').onclick = function () { closeQuiz(); refresh(); };
   }

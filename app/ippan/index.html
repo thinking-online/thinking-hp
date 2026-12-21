@@ -1485,6 +1485,10 @@
       '<button class="t-btn" type="button" data-apply="1">無料で申し込む</button>' +
       '<small>' + (n ? 'いま <span class="n">' + comma(n) + '</span>人が申し込んでいます・' : '') + '1分で終わります</small></div>';
   }
+  document.addEventListener('click', function (e) {   // 本入部の申込の画面へ（合宿・計画の鍵から。中身は kouza.js）
+    var b = e.target.closest && e.target.closest('[data-honnyubu]'); if (!b || !window.Kouza) return;
+    e.preventDefault(); Kouza.open('honnyubu');
+  });
   document.addEventListener('click', function (e) {   // 申込へ（冬イベのカード・右下のボタン）
     var b = e.target.closest && e.target.closest('[data-apply], .w-fab[href="#apply"]'); if (!b) return;
     e.preventDefault(); openApply();
@@ -1612,7 +1616,8 @@
       '<li>' + DOT + '<span>都道府県は、<b>1人あたりの' + CAMP_UNIT + '</b>で競います。' + c.rules.prefMin + '人以上の都道府県から順位が出ます</span></li>' +
       '<li>' + DOT + '<span>東西は、申し込んだ人数がほぼ半分ずつになる所で分け、<b>1人あたりの' + CAMP_UNIT + '</b>で競います</span></li>' +
       '<li>' + DOT + '<span>ランキングに出るのは、ペンネームと学年だけです</span></li></ul></section>';
-    if (over) html = '<div class="c-lockbar"><b>15日間、おつかれさまでした</b>ためた' + CAMP_UNIT + '・メダル・スタンプは、消えずに残っています。</div>' + html;
+    if (over) html = '<div class="c-lockbar"><b>15日間、おつかれさまでした</b>ためた' + CAMP_UNIT + '・メダル・スタンプは、消えずに残っています。本入部すると、このまま続きから使えます。' +
+      '<button class="t-btn brand" type="button" data-honnyubu="1" style="margin-top:12px">本入部について</button></div>' + html;
     html += '<div class="w-end"></div>';
     var y = window.scrollY;
     $('winBody').innerHTML = html;

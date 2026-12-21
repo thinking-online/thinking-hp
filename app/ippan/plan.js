@@ -224,7 +224,7 @@
     var planned = 0, act = 0, upto = Math.min(t, DAYS - 1);
     for (var i = 0; i <= upto; i++) { planned += dayMin(p.days[i]); act += Math.min(actual(i), CAP); }
     var h = '';
-    if (lock) h += '<div class="pl-lockbar">' + LOCK + '<div><b>1/7からは、見るだけになります</b>計画と記録は消えずに残っています。本入部すると、また直せるようになります</div></div>';
+    if (lock) h += '<div class="pl-lockbar">' + LOCK + '<div><b>1/7からは、見るだけになります</b>計画と記録は消えずに残っています。本入部すると、また直せるようになります<button class="t-btn sm" type="button" data-honnyubu="1">本入部について</button></div></div>';
     if (fresh) h += '<div class="t-say pl-say"><img class="t-ou t-pop" src="' + FACE.smile + '" alt=""><div class="t-bubble">できた！ 今日やることは、合宿の画面にいつも出ているぞ</div></div>';
     var all = sum(p.subj.map(function (s) { return tot[s.k] || 0; })) || 1, R = 52, C = 2 * Math.PI * R, acc = 0;
     var arcs = p.subj.map(function (s) {
@@ -366,7 +366,7 @@
   function bind(root) {
     root.querySelectorAll('[data-plan]').forEach(function (b) {
       b.onclick = function () {
-        if (b.dataset.plan === 'lock') { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return IP.toast('本入部すると、また開けます'); }
+        if (b.dataset.plan === 'lock') { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); IP.toast('本入部すると、また開けます'); if (window.Kouza) setTimeout(function () { Kouza.open('honnyubu'); }, 600); return; }
         if (b.dataset.plan === 'make') make(0); else view();
       };
     });

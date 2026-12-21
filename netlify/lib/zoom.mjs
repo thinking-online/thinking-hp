@@ -179,6 +179,36 @@ export async function unregisterCoach(meetingId, { pid, registrantId }) {
   });
 }
 
+/**
+ * 冬休み合宿の人（家勉部・一般の世界）を登録して、専用リンクを返す。2026/12/21 に足した（塾生の登録には触らない）。
+ * Zoom の名前は「W12345 下の名前」。メールは番号から作る（実在しない・メールは出さない設定）。
+ * 会議の後のレポートでは登録番号が消えるので、名前の頭の W番号で見分ける（supabase/migrations/0054_camp.sql の camp_who）。
+ */
+export async function registerCamper(meetingId, { code, given }) {
+  if (!/^W\d{5}$/.test(code || '')) throw new Error('合宿の番号は W12345 の形で');
+  const r = await call('POST', '/meetings/' + meetingId + '/registrants', {
+    first_name: code, last_name: String(given || '').slice(0, 30) || '部員',
+    email: camperEmail(code), auto_approve: true,
+  });
+  return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url };
+}
+export const camperEmail = code => code.toLowerCase() + '@camp.thinking-online.com';
+
+/** Zoom の契約で、1つの会議に入れる人数（大規模ミーティングの追加があればその人数）。確かめられない時は null */
+export async function meetingCapacity() {
+  const out = {};
+  try {
+    const s = await call('GET', '/users/me/settings');
+    const f = s.feature || {};
+    out.meeting = f.meeting_capacity || null;
+    out.large = !!f.large_meeting;
+    out.largeCapacity = f.large_meeting_capacity || null;
+  } catch (e) { out.error = e.message; }
+  try { const u = await call('GET', '/users/me'); out.userType = u.type; } catch (e) { /* 種類だけ */ }
+  out.capacity = Math.max(out.meeting || 0, out.large ? out.largeCapacity || 0 : 0) || null;
+  return out;
+}
+
 /** 退塾した生徒を外す（専用リンクが使えなくなる） */
 export async function unregisterStudent(meetingId, { code, registrantId }) {
   return call('PUT', '/meetings/' + meetingId + '/registrants/status', {

@@ -25,7 +25,8 @@
 | chat_messages | シンクとの会話（本人と先生だけ。保護者は見られない） |
 | audit_log | お金や在籍を変えた記録（消さない） |
 | settings | 設定 |
-| ippan_members | 一般生ポータル（/app/ippan/）の人の台帳。1人1行で、世界ごとの番号を列で持つ（形の正は `docs/SYSTEM_MAP.md` の 3.）。読み書きは `netlify/functions/ippan.mjs` だけ。0050・0051（はじめのアンケートの答え `answers`）・0052（どんな人か `role`・4月1日に自動で上がる学年 `level`・`level_year`） |
+| ippan_members | 一般生ポータル（/app/ippan/）の人の台帳。1人1行で、世界ごとの番号を列で持つ（形の正は `docs/SYSTEM_MAP.md` の 3.）。読み書きは `netlify/functions/ippan.mjs` だけ。0050・0051（はじめのアンケートの答え `answers`）・0052（どんな人か `role`・4月1日に自動で上がる学年 `level`・`level_year`）・0054（確かめる人の印 `tester`） |
+| camp_members・camp_links | 冬休み合宿（2026/12/23〜1/6）の申込（W番号・ペンネーム・学年・都道府県・名前とふりがな）と、合宿生の自習室の専用リンク。時間は `room_sessions` から `camp_days()` で数える（塾生の表・関数は変えていない）。読み書きは `netlify/functions/ippan.mjs`（`netlify/lib/camp.mjs`）だけ。0054 |
 | tb_people / tb_tasks / tb_events | 社内のタスクボード（/app/tasks/）。塾生ポータルとは別の話。ログインも別（`netlify/functions/taskboard-auth.mjs`）で、この通行証では上の表は読めない。0038 |
 
 ## 見られる範囲（行の守り・RLS）

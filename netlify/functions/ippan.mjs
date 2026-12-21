@@ -14,17 +14,25 @@
  *     role・level … どんな人か・学年の番号（保護者はお子さまの）。level_year（答えた年度）はサーバーが入れる
  *     answers … はじめのアンケートの答え（選べる言葉は ANSWERS）。done の時は入れかえ、そうでなければ前の答えに重ねる
  *
- * me = { nickname, lineName, picture, grade, role, level, target, onboarded, juku }
+ *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
+ *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）
+ * だれでも
+ *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
+ *
+ * me = { nickname, lineName, picture, grade, role, level, target, onboarded, juku, tester, camp: { can, open, joined, code } }
+ *   tester … 確かめる人（塾長の LINE）。camp.can … 合宿の画面を出してよいか（全員に開いた後・確かめる人・申し込んだ人）
  *   grade = 今の学年の言葉（4月1日に自動で1つ上がる。保護者は「保護者（お子さま 高2）」）・role・level も今の年度のもの
  */
 import { AuthError } from '../lib/session.mjs';
 import { verifyIppanLineToken, issueIppanSession, verifyIppanSession } from '../lib/ippan-session.mjs';
-import { db } from '../lib/db.mjs';
+import { db, setting } from '../lib/db.mjs';
+import * as Camp from '../lib/camp.mjs';
+import { meetingCapacity } from '../lib/zoom.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const GRADES = ['中学生', '高1', '高2', '高3', '既卒', 'その他'];
-const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers,role,level,level_year';
+const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers,role,level,level_year,tester';
 
 /* ---------- どんな人か・学年（毎年4月1日に自動で繰り上がる）。形は supabase/migrations/0052_ippan_level.sql ---------- */
 export const ROLES = ['小学生', '中学生', '高校生', '既卒生', '大学生', '社会人', '保護者', 'その他'];
@@ -87,7 +95,7 @@ export function meOf(r, now = Date.now()) {
   if (role) grade = role === '保護者' ? '保護者' + (lv ? '（お子さま ' + levelLabel(lv) + '）' : '') : (lv ? levelLabel(lv) : role);
   return {
     nickname: r.nickname || '', lineName: r.line_name || '', picture: r.picture || '',
-    grade, role, level: lv, target: r.target || '', onboarded: !!r.onboarded_at, juku: !!r.person_id,
+    grade, role, level: lv, target: r.target || '', onboarded: !!r.onboarded_at, juku: !!r.person_id, tester: !!r.tester,
   };
 }
 
@@ -136,6 +144,24 @@ export function answersPatch(a, prev, replace) {
   return n ? out : null;
 }
 
+/* ---------- 冬休み合宿（netlify/lib/camp.mjs）----------
+   見られるのは：合宿を全員に開いた後（settings の camp.open）か、確かめる人（tester）か、申し込んだ人 */
+let campCfg = null;
+async function campOpen() {
+  if (!campCfg || Date.now() - campCfg.at > 60e3) campCfg = { at: Date.now(), v: await setting('camp', {}).catch(() => ({})) };
+  return !!(campCfg.v && campCfg.v.open);
+}
+async function campMe(r) {
+  const [open, cm] = await Promise.all([campOpen(), Camp.memberOf(r.id).catch(() => null)]);
+  return { can: open || !!r.tester || !!cm, open, joined: !!cm, code: cm ? cm.code : '' };
+}
+async function campView(r, cm) {
+  const link = await Camp.ensureLink(cm).catch(() => null);
+  const b = await Camp.board();
+  return Camp.view(b, cm.member_id, { link, given: cm.given_name });
+}
+let capCache = null;
+
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
   let b = {};
@@ -147,12 +173,29 @@ export default async (req) => {
       if (!r) throw new Error('upsert');
       if (r.stopped) return json({ status: 'stopped' });
       const s = issueIppanSession(r.id);
-      return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: meOf(r) });
+      return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r) } });
+    }
+    if (b.op === 'zoomcap') {   // Zoom の契約で1つの会議に入れる人数（人数だけ。1時間ためる）
+      if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
+      return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
     }
     const who = verifyIppanSession(req.headers.get('authorization'));
     const r = await readMe(who.id);
     if (!r || r.stopped) return json({ error: 'relogin' }, 401);
-    if (b.op === 'me') return json({ me: meOf(r) });
+    if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r) } });
+    if (b.op === 'camp') {
+      const c = await campMe(r);
+      if (!c.can) return json({ error: 'not_open' }, 403);
+      if (!c.joined) return json({ camp: null, n: (await Camp.board()).n });
+      return json({ camp: await campView(r, await Camp.memberOf(r.id)) });
+    }
+    if (b.op === 'camp_apply') {
+      const c = await campMe(r);
+      if (!c.can) return json({ error: 'not_open' }, 403);
+      if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
+      const cm = await Camp.apply(r, b);
+      return json({ camp: await campView(r, cm) });
+    }
     if (b.op === 'profile') {
       const p = profilePatch(b);
       const ans = answersPatch(b.answers, r.answers, !!b.done);   // はじめて答えた時は入れかえ（前の分かれ道の答えを残さない）
@@ -167,7 +210,7 @@ export default async (req) => {
   } catch (e) {
     if (e instanceof AuthError || e.code) {
       const auth = ['no_token', 'line_rejected', 'no_session', 'bad_session', 'expired'].includes(e.code);
-      return json({ status: 'error', error: e.code }, auth ? 401 : 400);
+      return json({ status: 'error', error: e.code, fields: e.fields }, auth ? 401 : 400);
     }
     console.error('ippan', e);
     return json({ status: 'error', error: 'server' }, 500);

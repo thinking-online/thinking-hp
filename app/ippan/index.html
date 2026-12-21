@@ -18,7 +18,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err。q は &i=0〜4 で何問目か）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -308,6 +308,179 @@
   .w-sp li div b { display: block; }
   .w-sp li div small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { #s-win * { transition: none !important; } .w-demo.no .w-lk, .w-map .pl.go { animation: none; } }
+  /* ───── 冬休み合宿（申し込んだ人の画面）。冬イベと同じ夜の紺の紙面。.c- で始める ───── */
+  .c-crown { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; color: var(--yellow); }
+  .c-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin: 18px 2px 0; }
+  .c-day { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .c-day b { font: 800 13px/1 var(--f-num); letter-spacing: .16em; color: var(--yellow); }
+  .c-day span { font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .c-live { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--sunken); font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .c-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); }
+  .c-live b { font: 800 14px/1 var(--f-num); }
+  .c-hero { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; align-items: center; margin: 16px 0 0; }
+  .c-ring { position: relative; width: 132px; height: 132px; }
+  .c-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .c-ring .bg { fill: none; stroke: var(--sunken); stroke-width: 10; }
+  .c-ring .fg { fill: none; stroke: var(--yellow); stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray 1s cubic-bezier(.2, .8, .2, 1); }
+  .c-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .c-ring small { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .c-ring b { font: 800 26px/1 var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-ring b span { font: 700 12px var(--f-ja); color: var(--ink2); margin-left: 2px; }
+  .c-kpi { display: grid; gap: 0; margin: 0; }
+  .c-kpi div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 33px; border-bottom: 1px solid var(--hair); }
+  .c-kpi div:last-child { border-bottom: 0; }
+  .c-kpi dt { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .c-kpi dd { display: inline-flex; align-items: baseline; gap: 3px; margin: 0; font: 800 18px/1 var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-kpi dd small { font: 700 11px var(--f-ja); color: var(--muted); }
+  .c-go { margin: 20px 0 0; }
+  .c-go .t-btn { min-height: 58px; font-size: 17px; border-radius: 16px; }
+  .c-go .t-btn svg { width: 22px; height: 22px; }
+  .c-go p { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.7; color: var(--ink2); text-align: center; }
+  .c-go p b { font-family: var(--f-num); color: var(--ink); white-space: nowrap; }
+  .c-pre { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; line-height: 1.7; color: var(--ink2); }
+  .c-pre b { color: var(--yellow); }
+  /* ミッション */
+  .c-ms { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; border-radius: 18px; background: var(--on-brand); color: var(--brand); }
+  .c-ms-k { font: 800 11px/1 var(--f-num); letter-spacing: .14em; color: var(--brand2); }
+  .c-ms h4 { margin: 6px 0 8px; font: 900 16px/1.4 var(--f-disp); }
+  .c-ms .c-bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--brand) 12%, var(--on-brand)); overflow: hidden; }
+  .c-ms .c-bar i { display: block; height: 100%; border-radius: inherit; background: var(--brand); transition: width .8s; }
+  .c-ms p { margin: 8px 0 0; font-size: 12px; font-weight: 700; color: var(--brand2); }
+  .c-ms.done { background: color-mix(in srgb, var(--yellow) 22%, var(--on-brand)); }
+  .c-ms.done .c-bar i { background: var(--good); }
+  /* メダル（丸）。取ったものは金、まだのものは点線 */
+  .c-md { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 60px; height: 60px; border-radius: 50%; border: 1.5px dashed var(--line); color: var(--muted); text-align: center; }
+  .c-md b { font: 800 15px/1 var(--f-num); white-space: nowrap; }
+  .c-md small { font-size: 9.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .c-md .c-crown { display: block; font-size: 14px; color: currentColor; }
+  .c-md.got { border: 0; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--on-brand) 55%, var(--yellow)), var(--yellow) 60%); color: var(--on-yellow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 30%, transparent), 0 6px 14px rgba(0, 0, 0, .3); }
+  .c-ms .c-md { width: 60px; height: 60px; }
+  .c-ms .c-md:not(.got) { border-color: color-mix(in srgb, var(--brand) 30%, var(--on-brand)); color: var(--brand2); }
+  .c-mds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; justify-items: center; margin: 0; padding: 0; list-style: none; }
+  .c-mds li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .c-mds li.got { color: var(--ink); }
+  .c-mdhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 2px 16px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+  .c-mdhead b { font: 800 22px/1 var(--f-num); color: var(--yellow); }
+  .c-next { margin: 16px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink2); text-align: center; }
+  .c-next b { color: var(--yellow); }
+  /* スタンプカード（15日。1日30分で1つ） */
+  .c-card { padding: 16px 14px 14px; border-radius: 18px; background: var(--on-brand); color: var(--brand); }
+  .c-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 12px; }
+  .c-card-h b { font: 900 15px/1.3 var(--f-disp); }
+  .c-card-h span { display: inline-flex; align-items: baseline; gap: 3px; font-size: 12px; font-weight: 700; color: var(--brand2); white-space: nowrap; }
+  .c-card-h span em { font: 800 20px/1 var(--f-num); font-style: normal; color: var(--brand); }
+  .c-stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .c-stamps li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--brand) 30%, var(--on-brand)); color: var(--brand2); }
+  .c-stamps li .d { font: 800 13px/1 var(--f-num); white-space: nowrap; }
+  .c-stamps li .w { margin-top: 2px; font-size: 9.5px; font-weight: 700; }
+  .c-stamps li.fut { opacity: .45; }
+  .c-stamps li.today { border: 2px solid var(--brand); color: var(--brand); }
+  .c-stamps li.on { border: 0; background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--crit) 82%, var(--on-brand)), var(--crit)); color: var(--on-brand); transform: rotate(-12deg); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--on-brand) 40%, transparent); }
+  .c-stamps li.on .c-crown { font-size: 18px; color: var(--on-brand); }
+  .c-stamps li.on .d { font-size: 10px; margin-top: 1px; }
+  .c-stamps li.on.pop { animation: c-stamp .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @keyframes c-stamp { 0% { transform: rotate(-12deg) scale(1.8); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
+  .c-stamps li i.m { position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--brand); color: var(--yellow); font: 800 9px/1 var(--f-num); font-style: normal; }
+  .c-card-f { display: flex; justify-content: space-between; gap: 8px; margin: 12px 2px 0; font-size: 12px; font-weight: 700; color: var(--brand2); }
+  .c-card-f b { color: var(--brand); }
+  /* ランキング */
+  .c-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--sunken); }
+  .c-seg button { min-height: 40px; border: 0; border-radius: 10px; background: none; color: var(--ink2); font-size: 14px; font-weight: 800; white-space: nowrap; }
+  .c-seg button[aria-selected="true"] { background: var(--on-brand); color: var(--brand); }
+  .c-pod { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 22px 0 0; }
+  .c-pod > div { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
+  .c-pod .av { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--sunken); font: 900 20px/1 var(--f-disp); box-shadow: 0 0 0 2px var(--line); }
+  .c-pod .p1 .av { width: 64px; height: 64px; font-size: 24px; background: var(--yellow); color: var(--on-yellow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 35%, transparent); }
+  .c-pod .nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .c-pod .lv { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .c-pod .v { display: inline-flex; align-items: center; gap: 3px; font: 800 15px/1 var(--f-num); white-space: nowrap; }
+  .c-pod .st { display: flex; align-items: flex-start; justify-content: center; width: 100%; padding-top: 10px; border-radius: 12px 12px 0 0; background: var(--sunken); font: 800 18px/1 var(--f-num); color: var(--yellow); }
+  .c-pod .p1 .st { height: 74px; background: color-mix(in srgb, var(--yellow) 22%, transparent); }
+  .c-pod .p2 .st { height: 54px; } .c-pod .p3 .st { height: 40px; }
+  .c-pod .me .nm { color: var(--yellow); }
+  .c-rk { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .c-rk li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 52px; padding: 0 10px; border-bottom: 1px solid var(--hair); }
+  .c-rk li > i { font: 800 15px/1 var(--f-num); font-style: normal; text-align: center; color: var(--muted); }
+  .c-rk .nm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .c-rk .nm b { overflow: hidden; text-overflow: ellipsis; font-size: 14px; white-space: nowrap; }
+  .c-rk .nm small { flex: none; display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 999px; background: var(--sunken); font-size: 11px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+  .c-rk .v { display: inline-flex; align-items: baseline; gap: 3px; font: 800 16px/1 var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-rk .v small { font: 700 11px var(--f-ja); color: var(--muted); }
+  .c-rk li.me { border-radius: 12px; background: color-mix(in srgb, var(--yellow) 16%, transparent); box-shadow: inset 0 0 0 1.5px var(--yellow); }
+  .c-rk li.me > i, .c-rk li.me .nm b { color: var(--yellow); }
+  .c-rk li.gap { min-height: 28px; justify-content: center; grid-template-columns: 1fr; color: var(--muted); text-align: center; letter-spacing: .3em; }
+  .c-rk li.off .v { color: var(--muted); }
+  .c-rk-k { margin: 12px 2px 0; font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+  .c-empty { padding: 28px 8px; font-size: 13px; line-height: 1.8; color: var(--ink2); text-align: center; }
+  .c-map rect.no { fill: var(--sunken); }
+  .c-map rect.mine { stroke: var(--yellow); stroke-width: 2.5; }
+  .c-mine { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--sunken); font-size: 13px; line-height: 1.7; color: var(--ink2); }
+  .c-mine b { color: var(--ink); }
+  .c-vs { margin: 20px 0 0; }
+  .c-vs-k { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .c-vs .w-tug-n span { align-items: baseline; }
+  .c-vs .w-tug-n small { margin-left: 2px; }
+  .c-team { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; color: var(--on-brand); }
+  .c-team.e { background: var(--east); } .c-team.w { background: var(--west); }
+  .c-rules { margin: 0; padding: 0; list-style: none; }
+  .c-rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 13px; line-height: 1.7; color: var(--ink2); }
+  .c-rules li svg { width: 16px; height: 16px; margin-top: 4px; color: var(--yellow); }
+  .c-rules b { color: var(--ink); }
+  .c-lockbar { margin: 18px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--on-brand); color: var(--brand); font-size: 13px; line-height: 1.7; }
+  .c-lockbar b { display: block; font: 900 15px/1.4 var(--f-disp); }
+  .c-locked { position: relative; filter: blur(3px) saturate(.6); pointer-events: none; user-select: none; }
+  /* 申込のよびかけ（冬イベ・まだ申し込んでいない人） */
+  .c-join { margin: 30px 0 0; padding: 24px 18px 20px; border-radius: 20px; background: var(--on-brand); color: var(--brand); text-align: center; }
+  .c-join .k { margin: 0; font: 800 11px/1 var(--f-num); letter-spacing: .18em; color: var(--brand2); }
+  .c-join .h { margin: 8px 0 0; font: 900 22px/1.4 var(--f-disp); }
+  .c-join ul { display: grid; gap: 8px; margin: 16px 0 18px; padding: 0; list-style: none; text-align: left; }
+  .c-join li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 14px; font-weight: 700; line-height: 1.55; }
+  .c-join li svg { width: 18px; height: 18px; margin-top: 2px; color: var(--good); }
+  :root[data-theme="dark"] .c-join li svg { color: color-mix(in srgb, var(--good) 55%, var(--brand)); }
+  .c-join .t-btn { width: 100%; min-height: 56px; background: var(--brand); color: var(--on-brand); font-size: 16px; }
+  .c-join small { display: block; margin-top: 10px; font-size: 12px; color: var(--brand2); }
+  .c-join .n { display: inline-flex; align-items: baseline; gap: 2px; font-family: var(--f-num); font-weight: 800; color: var(--brand); }
+  /* 申込のフォーム（紙の地） */
+  .ap-band h1 { margin-top: 10px; }
+  .ap-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: var(--on-brand); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .ap-back svg { width: 18px; height: 18px; }
+  .ap-sec { margin: 26px 2px 10px; display: flex; align-items: baseline; gap: 10px; }
+  .ap-sec b { font: 800 12px/1 var(--f-num); letter-spacing: .1em; color: var(--accent); }
+  .ap-sec h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .ap-sec span { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .ap-help { margin: 8px 2px 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .ap-help.bad { color: var(--crit); font-weight: 700; }
+  .ap-lv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ap-lv button { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 0; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh), 0 2px 6px rgba(20, 20, 40, .05); font-size: 15px; font-weight: 800; white-space: nowrap; }
+  .ap-lv button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); color: var(--ink); }
+  .ap-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ap-two .t-field + .t-field { margin-top: 0; }
+  .ap-two label { font-size: 12px; color: var(--muted); }
+  select.t-input { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+  .ap-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--sunken); font-size: 14px; }
+  .ap-line span { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .ap-line b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ap-zoom { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--r-md); background: var(--accent-soft); font-size: 13px; line-height: 1.7; }
+  .ap-zoom b { font-family: var(--f-num); }
+  .ap-foot { margin: 28px 0 0; }
+  .ap-foot small { display: block; margin-top: 8px; font-size: 11.5px; color: var(--muted); text-align: center; }
+  /* 申込のあと（W番号のチケット） */
+  #s-done.on { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100svh; background: var(--brand); color: var(--on-brand); text-align: center; }
+  .dn-in { position: relative; width: 100%; max-width: 520px; padding: calc(env(safe-area-inset-top, 0px) + 32px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 24px); }
+  .dn-in > img { display: block; width: 132px; height: 132px; margin: 0 auto; }
+  .dn-k { margin: 10px 0 0; font: 700 11px/1 var(--f-num); letter-spacing: .28em; color: var(--yellow); }
+  .dn-in h1 { margin: 10px 0 0; font: 900 24px/1.4 var(--f-disp); }
+  .dn-tk { position: relative; margin: 22px 0 0; padding: 20px 18px 18px; border-radius: 18px; background: var(--on-brand); color: var(--brand); }
+  .dn-tk::before, .dn-tk::after { content: ""; position: absolute; top: 96px; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); }
+  .dn-tk::before { left: -10px; } .dn-tk::after { right: -10px; }
+  .dn-tk .k { font-size: 12px; font-weight: 700; color: var(--brand2); }
+  .dn-tk .code { margin: 6px 0 0; font: 800 46px/1 var(--f-num); letter-spacing: .04em; }
+  .dn-tk dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 26px 0 0; padding-top: 16px; border-top: 2px dashed color-mix(in srgb, var(--brand) 22%, var(--on-brand)); font-size: 13px; text-align: left; }
+  .dn-tk dt { font-weight: 700; color: var(--brand2); white-space: nowrap; }
+  .dn-tk dd { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+  .dn-note { margin: 16px 2px 20px; font-size: 13px; line-height: 1.8; color: var(--ink2); }
+  #s-done .dn-note { color: var(--on-brand2); }
+  @media (prefers-reduced-motion: reduce) { .c-stamps li.on.pop { animation: none; } }
   /* 解説のタブ：過去問の徹底解説の一覧（/kaisetsu/）をそのまま開く */
   #s-kai.on { padding: 0; }
   #s-kai iframe { display: block; width: 100%; height: calc(100dvh - 66px - env(safe-area-inset-bottom, 0px)); border: 0; background: var(--brand); }
@@ -525,6 +698,55 @@
   <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><p class="w-eye">WINTER EVENT 2026</p><h1><span>全国対抗！</span><span>冬休み追い込み合宿</span></h1><p class="t-sub">12/23（水）〜1/6（水）・参加無料・行ける日だけでOK</p></header>
   <div id="winBody"></div>
   <a class="w-fab" id="wFab" href="#" aria-hidden="true" tabindex="-1"><span class="w-fab-t"><i id="wFabDot"></i>先行会は即満員</span><span class="w-fab-b">勉強会を予約する<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+</div>
+
+<!-- ───────── G36 合宿の申込（無料。学年・ペンネーム・出身都道府県・名前とふりがな。LINE の名前は自動） ───────── -->
+<div class="t-wrap ip-scr" id="s-apply">
+  <header class="t-band ap-band">
+    <div class="t-brandline"><button class="ap-back" type="button" id="apBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>もどる</button><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div>
+    <h1>合宿に申し込む</h1>
+    <p class="t-sub">参加無料・4つ答えるだけ（1分）</p>
+  </header>
+  <div class="ap-sec"><b>01</b><h2>学年</h2></div>
+  <div class="ap-lv" id="apLv" role="group" aria-label="学年"></div>
+  <div class="ap-sec"><b>02</b><h2>ペンネーム</h2><span>ランキングに出ます</span></div>
+  <div class="t-field"><label class="t-sr" for="apPen">ペンネーム</label><input class="t-input" id="apPen" maxlength="12" autocomplete="off" placeholder="例：みかん大好き"></div>
+  <p class="ap-help" id="apPenHelp">12文字まで。本名・学校名は入れないでください</p>
+  <div class="ap-sec"><b>03</b><h2>出身都道府県</h2><span>都道府県対抗・東西で使います</span></div>
+  <div class="t-field"><label class="t-sr" for="apPref">出身都道府県</label><select class="t-input" id="apPref"></select></div>
+  <p class="ap-help">迷ったら、いま住んでいる都道府県を選んでください</p>
+  <div class="ap-sec"><b>04</b><h2>名前とふりがな</h2><span>ランキングには出ません</span></div>
+  <div class="ap-two">
+    <div class="t-field"><label for="apFam">姓</label><input class="t-input" id="apFam" maxlength="20" autocomplete="family-name" placeholder="山田"></div>
+    <div class="t-field"><label for="apGiv">名</label><input class="t-input" id="apGiv" maxlength="20" autocomplete="given-name" placeholder="太郎"></div>
+  </div>
+  <div class="ip-gap"></div>
+  <div class="ap-two">
+    <div class="t-field"><label for="apFamK">せい</label><input class="t-input" id="apFamK" maxlength="30" placeholder="やまだ"></div>
+    <div class="t-field"><label for="apGivK">めい</label><input class="t-input" id="apGivK" maxlength="30" placeholder="たろう"></div>
+  </div>
+  <p class="ap-help" id="apKanaHelp">ふりがなは、ひらがなで</p>
+  <p class="ap-zoom" id="apZoom"></p>
+  <div class="ip-gap"></div>
+  <div class="ap-line"><span>LINE の名前</span><b id="apLine"></b></div>
+  <p class="ap-help">LINE の名前は自動で入ります</p>
+  <div class="ap-foot"><button class="t-btn" type="button" id="apGo" disabled>無料で申し込む</button><small id="apLeft">あと4つ</small></div>
+</div>
+
+<!-- ───────── G37 申込のあと（W番号） ───────── -->
+<div class="ip-scr" id="s-done">
+  <div class="dn-in">
+    <img class="t-ou t-pop" src="/app/img/0c0cc18e59.webp" alt="">
+    <p class="dn-k">WELCOME TO WINTER CAMP</p>
+    <h1>申し込みが完了しました</h1>
+    <div class="dn-tk">
+      <div class="k">あなたの合宿番号</div>
+      <div class="code" id="dnCode">W00000</div>
+      <dl><dt>ペンネーム</dt><dd id="dnPen"></dd><dt>Zoom の名前</dt><dd id="dnZoom"></dd><dt>チーム</dt><dd id="dnTeam"></dd></dl>
+    </div>
+    <p class="dn-note">番号はおぼえなくて大丈夫です。合宿の画面にいつも出ています</p>
+    <button class="t-btn go" type="button" id="dnGo">合宿の画面へ</button>
+  </div>
 </div>
 
 <!-- ───────── G40 解説（過去問の徹底解説の一覧を、そのまま開く） ───────── -->
@@ -988,7 +1210,7 @@
       '</ul>' +
       (now < Date.parse(WINTER.open)
         ? '<button class="t-btn go" type="button" data-tab="win">冬イベを見る</button>'
-        : '<button class="t-btn go" type="button" data-tab="win">冬イベを見る</button>') +
+        : '<button class="t-btn go" type="button" data-tab="win">' + (st.me && st.me.camp && st.me.camp.joined ? '合宿の画面へ' : st.me && st.me.camp && st.me.camp.can ? '合宿に申し込む' : '冬イベを見る') + '</button>') +
     '</div>';
   }
   // ホームの本棚：表紙を横に並べる。4冊からはゆっくり流す（同じ並びを2回つなげて、半分動いたら最初に戻る）
@@ -1121,7 +1343,7 @@
   }
   function winFab() {   // 上の予約カードを過ぎたら出し、下の予約カードが見えたらかくす
     var f = $('wFab'); if (!f) return;
-    var js = document.querySelectorAll('#winBody .w-join'), on = $('s-win').classList.contains('on') && js.length && f.getAttribute('href') !== '#';
+    var js = document.querySelectorAll('#winBody .w-join, #winBody .c-join'), on = $('s-win').classList.contains('on') && js.length && f.getAttribute('href') !== '#';
     if (on) { var a = js[0].getBoundingClientRect(), z = js[js.length - 1].getBoundingClientRect(); on = a.bottom < 0 && z.top > innerHeight - 40; }
     f.classList.toggle('show', !!on); f.setAttribute('aria-hidden', on ? 'false' : 'true'); f.tabIndex = on ? 0 : -1;
   }
@@ -1138,8 +1360,12 @@
     if (W && !RM && !document.hidden) winAnim();
   }
   function drawWin() {
+    var cm = st.me && st.me.camp;
+    if (cm && cm.joined) return drawCamp();   // 申し込んだ人は、合宿の画面
     var ev = EVENTS[0], yoyaku = ev && Date.parse(ev.end) > Date.now() ? (ev.yoyaku || ev.page) : '';
     var now = Date.now(), on = now >= Date.parse(WINTER.start);
+    var can = !!(cm && cm.can) && now < Date.parse(WINTER.end);   // 申し込める人（全員に開いた後・確かめる人）
+    $('s-win').querySelector('.t-band .t-sub').textContent = '12/23（水）〜1/6（水）・参加無料・行ける日だけでOK';
     var vid = WINTER.video
       ? (/\.mp4$/.test(WINTER.video) ? '<video id="wVid" src="' + WINTER.video + '" poster="' + WINTER.poster + '" autoplay muted loop playsinline preload="metadata"></video><button class="w-snd" type="button" id="wSnd">' + SND[0] + '</button>'
         : '<iframe src="https://www.youtube-nocookie.com/embed/' + WINTER.video + '?rel=0&playsinline=1" title="全国対抗！冬休み追い込み合宿 の紹介動画" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>')
@@ -1183,14 +1409,20 @@
       '<dl class="w-facts"><div><dt>参加費</dt><dd>無料</dd></div><div><dt>対象</dt><dd><span class="t-nw">中高生</span><span class="t-nw">全学年</span></dd></div><div><dt>自習室</dt><dd>24時間</dd></div></dl>' +
       (on ? '' : '<div class="w-cd" id="wCd"><p>スタートまで</p><ol><li><b>0</b><span>日</span></li><li><b>00</b><span>時間</span></li><li><b>00</b><span>分</span></li><li><b>00</b><span>秒</span></li></ol></div>') +
       '<p class="w-lead">冬休みは、ミッションと勉強会を次々に実施。<br><b>一気に「基準値」を引き上げます。</b><br>24時間ひらいている自習室で、全国のライバルと追い込み。<br>中学生も高校生も、学年は関係ありません。<br>全日参加しなくて大丈夫。行ける日に、行ける時間だけ。</p>' +
-      (on ? '' : winJoin(yoyaku)) +
+      (can ? campJoin() : on ? '' : winJoin(yoyaku)) +
       wch('01', '都道府県対抗', '自習室で勉強した時間が、そのまま都道府県の得点に。日本地図が、リアルタイムで塗り変わります。', map, 1) +
       wch('02', '東日本 vs 西日本', '東と西、どっちが勉強したか。全員の時間を合計して競います。', vs, 1) +
       wch('03', '個人戦ランキング', '全国の部員と、勉強時間で順位を競います。順位はリアルタイムで入れ替わります。', rank, 1) +
       wch('04', 'あなたの勉強時間', '自習室で勉強した時間が、毎日ここに記録されます。積み上げはグラフになり、15時間・30時間…とメダルが増えていきます。', rec, 1) +
       wch('05', '学年別 英単語1000語', '学年ごとの1000語を、カード・赤シート・時間内テストで。覚えた語が増えるほど、定着マップが緑に染まっていきます。', app, 'app') +
       wch('06', 'ミッションと勉強会', '', sp, 0) +
-      (on ? '' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
+      (can ? '<div class="w-end">' + campJoin() + '</div>' : on ? '' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
+    if (can) $('winBody').querySelectorAll('.w-lkcap span').forEach(function (s) { s.textContent = '申し込むと、12/23から見られます'; });
+    if (can && !PV && st.campN == null) api('camp').then(function (d) {   // 申し込んだ人数（「いま◯人が申し込んでいます」）
+      st.campN = d.n || 0;
+      if (d.camp) { st.camp = d.camp; st.me.camp.joined = true; if ($('s-win').classList.contains('on')) drawWin(); return; }
+      if (st.campN) $('winBody').querySelectorAll('.c-join small').forEach(function (x) { x.innerHTML = 'いま <span class="n">' + comma(st.campN) + '</span>人が申し込んでいます・1分で終わります'; });
+    }).catch(function () { st.campN = 0; });
     var v = $('wVid'), b = $('wSnd');
     if (v && b) b.onclick = function () { v.muted = !v.muted; if (!v.muted) v.play(); b.innerHTML = SND[v.muted ? 0 : 1]; };
     // 最初に画面に触れたら、音を出す（ブラウザは、触れる前の音つき自動再生を止めるため。塾長 2026/12/17）
@@ -1209,9 +1441,248 @@
       rk: [['そうま', '東京', 66431, 0], ['ひなた', '大阪', 66402, 1], ['ゆい', '福岡', 66378, 2], ['れん', '北海道', 66351, 3], ['あおい', '愛知', 66320, 4]],
       today: 6128, past: [3.2, 4.5, 2.8, 5.1, 4.0, 3.6], L: 230, V: 140, td: 24, k: 1, set: 0, tt: 30 };
     wMapPaint(); wRkPaint(-1); wRecPaint(true); wAppPaint(true);
-    $('wFab').setAttribute('href', yoyaku && !on ? yoyaku : '#'); winFab();
+    $('wFab').setAttribute('href', can ? '#apply' : yoyaku && !on ? yoyaku : '#'); winFab();
+    $('wFab').querySelector('.w-fab-t').lastChild.textContent = can ? '参加無料・1分で完了' : '先行会は即満員';
+    $('wFab').querySelector('.w-fab-b').firstChild.textContent = can ? '合宿に申し込む' : '勉強会を予約する';
     clearInterval(winT); winT = setInterval(winTick, 1000); setTimeout(winTick, 0);
   }
+  /* ---------- 冬休み合宿（申込 → W番号 → 合宿の画面）。中身の計算は受け口 netlify/lib/camp.mjs ----------
+     点の呼び名は CAMP_UNIT だけを変える（塾長が決める。2026/12/21 は仮で「王冠」）。数え方（6分で1個）はサーバー */
+  var CAMP_UNIT = '王冠';
+  var CROWN = '<svg class="c-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 8.2l5 4.3L12 4.5l4.5 8 5-4.3-1.9 10.3H4.4z"/><rect x="4.4" y="19.6" width="15.2" height="2" rx="1"/></svg>';
+  var CK2 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" opacity=".18"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';
+  var DOT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var CPREFS = ['北海道', '青森', '岩手', '宮城', '秋田', '山形', '福島', '茨城', '栃木', '群馬', '埼玉', '千葉', '東京', '神奈川',
+    '新潟', '富山', '石川', '福井', '山梨', '長野', '岐阜', '静岡', '愛知', '三重', '滋賀', '京都', '大阪', '兵庫', '奈良', '和歌山',
+    '鳥取', '島根', '岡山', '広島', '山口', '徳島', '香川', '愛媛', '高知', '福岡', '佐賀', '長崎', '熊本', '大分', '宮崎', '鹿児島', '沖縄'];   // 受け口の PREFS と同じ順
+  var REGIONS = [['北海道・東北', 0, 7], ['関東', 7, 14], ['中部', 14, 23], ['近畿', 23, 30], ['中国', 30, 35], ['四国', 35, 39], ['九州・沖縄', 39, 47]];
+  var CLV = [['中1', 7], ['中2', 8], ['中3', 9], ['高1', 10], ['高2', 11], ['高3', 12], ['既卒', 13]];
+  function lvName(n) { var x = CLV.filter(function (l) { return l[1] === n; })[0]; return x ? x[0] : ''; }
+  var MDN = { first: ['はじめの一歩', '30分'], h15: ['15時間', ''], h30: ['30時間', ''], h50: ['50時間', ''], h100: ['100時間', ''], h150: ['150時間', ''], h200: ['200時間', ''], s3: ['3日連続', ''], s7: ['7日連続', ''], s15: ['皆勤', '15日'] };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hm(min) { min = Math.max(0, Math.round(min)); return Math.floor(min / 60) + ':' + n2(min % 60); }
+  function hrs(min) { return (Math.floor(min / 6) / 10).toFixed(1); }
+  function teamOf(pref, ew) { var i = CPREFS.indexOf(pref); return i < 0 ? '' : i < ew.split ? 'e' : 'w'; }
+  function medalHtml(id, got) {
+    var m = MDN[id], num = /^(\d+)時間$/.exec(m[0]);
+    var inner = num ? '<b>' + num[1] + '</b><small>時間</small>' : id === 'first' ? '<b>30</b><small>分</small>' : id === 's15' ? '<b>15</b><small>皆勤</small>' : '<b>' + m[0].charAt(0) + '</b><small>日連続</small>';
+    return '<span class="c-md' + (got ? ' got' : '') + '">' + inner + '</span>';
+  }
+  function campJoin() {
+    var n = st.campN;
+    return '<div class="c-join"><p class="k">WINTER CAMP 2026</p><p class="h">合宿に申し込む</p>' +
+      '<ul><li>' + CK2 + '<span>あなた専用の自習室（Zoom）のリンク</span></li><li>' + CK2 + '<span>勉強した時間が、自動で記録される</span></li><li>' + CK2 + '<span>個人・都道府県・東西のランキングとメダル</span></li></ul>' +
+      '<button class="t-btn" type="button" data-apply="1">無料で申し込む</button>' +
+      '<small>' + (n ? 'いま <span class="n">' + comma(n) + '</span>人が申し込んでいます・' : '') + '1分で終わります</small></div>';
+  }
+  document.addEventListener('click', function (e) {   // 申込へ（冬イベのカード・右下のボタン）
+    var b = e.target.closest && e.target.closest('[data-apply], .w-fab[href="#apply"]'); if (!b) return;
+    e.preventDefault(); openApply();
+  });
+
+  /* 申込のフォーム */
+  var AP = { level: null };
+  function openApply() {
+    var me = st.me || {};
+    if (!AP.level && me.level >= 7 && me.level <= 13) AP.level = me.level === 14 ? 13 : me.level;
+    $('apLv').innerHTML = CLV.map(function (l) { return '<button type="button" data-lv="' + l[1] + '" aria-pressed="' + (AP.level === l[1]) + '">' + l[0] + '</button>'; }).join('');
+    $('apLv').querySelectorAll('button').forEach(function (b) { b.onclick = function () { AP.level = +b.dataset.lv; $('apLv').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); apCheck(); }; });
+    if (!$('apPref').options.length) {
+      $('apPref').innerHTML = '<option value="">選んでください</option>' + REGIONS.map(function (r) {
+        return '<optgroup label="' + r[0] + '">' + CPREFS.slice(r[1], r[2]).map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '<optgroup label="そのほか"><option>海外</option></optgroup>';
+    }
+    $('apLine').textContent = me.lineName || '（LINE の名前）';
+    ['apPen', 'apPref', 'apFam', 'apGiv', 'apFamK', 'apGivK'].forEach(function (id) { $(id).oninput = apCheck; $(id).onchange = apCheck; });
+    apCheck(); go('apply');
+  }
+  var KANA = /^[\u3041-\u309f\u30a0-\u30ffー・\s　]+$/;
+  function apVals() {
+    var v = function (id) { return $(id).value.trim(); };
+    return { level: AP.level, pen: v('apPen'), pref: v('apPref'), family: v('apFam'), given: v('apGiv'), familyKana: v('apFamK'), givenKana: v('apGivK') };
+  }
+  function apCheck() {
+    var a = apVals(), kanaBad = (a.familyKana && !KANA.test(a.familyKana)) || (a.givenKana && !KANA.test(a.givenKana));
+    var left = [!!a.level, !!a.pen, !!a.pref, !!(a.family && a.given && a.familyKana && a.givenKana && !kanaBad)].filter(function (x) { return !x; }).length;
+    $('apKanaHelp').textContent = kanaBad ? 'ふりがなは、ひらがなで入れてください' : 'ふりがなは、ひらがなで';
+    $('apKanaHelp').classList.toggle('bad', !!kanaBad);
+    $('apZoom').innerHTML = '自習室（Zoom）には、<b class="t-nw">番号と下の名前</b>で入ります（例：<b class="t-nw">W12345 ' + esc(a.given || 'たろう') + '</b>）。番号は申し込むと決まります';
+    $('apGo').disabled = left > 0;
+    $('apLeft').textContent = left ? 'あと' + left + 'つ' : '申し込むと、合宿の番号と自習室のリンクが出ます';
+  }
+  $('apBack').onclick = function () { showTab('win'); };
+  $('apGo').onclick = function () {
+    var b = this, a = apVals(); b.disabled = true; b.textContent = '申し込んでいます…';
+    var done = function (camp) {
+      st.camp = camp; st.me.camp = Object.assign({}, st.me.camp, { joined: true, code: camp.me.code });
+      b.textContent = '無料で申し込む';
+      $('dnCode').textContent = camp.me.code; $('dnPen').textContent = camp.me.pen;
+      $('dnZoom').textContent = camp.me.code + ' ' + (camp.me.given || a.given);
+      var t = teamOf(camp.me.pref, camp.ew);
+      $('dnTeam').innerHTML = esc(camp.me.pref) + (t ? ' ・ <span class="c-team ' + t + '">' + (t === 'e' ? '東日本' : '西日本') + '</span>' : '');
+      go('done');
+    };
+    if (PV) return done(pvCamp(a));
+    api('camp_apply', a).then(function (d) { done(d.camp); }).catch(function (e) {
+      b.textContent = '無料で申し込む'; apCheck();
+      toast(e.message === 'bad_input' ? '入力を確かめてください' : e.message === 'not_open' ? 'まだ申し込めません' : '申し込めませんでした。もう一度押してください');
+    });
+  };
+  $('dnGo').onclick = function () { st.campFx = true; showTab('win'); };
+
+  /* 合宿の画面 */
+  var campT = 0;
+  function loadCamp() {
+    if (PV) return Promise.resolve(st.camp);
+    return api('camp').then(function (d) { if (d.camp) st.camp = d.camp; st.campN = d.n || (d.camp && d.camp.n) || st.campN; return st.camp; });
+  }
+  function drawCamp() {
+    if (st.camp) paintCamp(); else $('winBody').innerHTML = '<div class="ip-skel tall"></div><div class="ip-skel"></div><div class="ip-skel"></div>';
+    loadCamp().then(function () { if ($('s-win').classList.contains('on') && st.camp) paintCamp(); }).catch(function () { if (!st.camp) $('winBody').innerHTML = '<p class="c-empty">うまく読みこめませんでした。少し時間をおいて、もう一度開いてください</p>'; });
+    clearInterval(winT); winT = 0;
+    clearInterval(campT); campT = setInterval(function () {   // 開いている間は1分ごとに新しくする（今日の時間・いま自習中の人数）
+      if (!$('s-win').classList.contains('on') || !(st.me && st.me.camp && st.me.camp.joined)) { clearInterval(campT); campT = 0; return; }
+      if (!document.hidden) loadCamp().then(function () { paintCamp(true); }).catch(function () {});
+    }, 60e3);
+  }
+  var rkTab = 'me';
+  function paintCamp(quiet) {
+    var c = st.camp, me = c.me, now = Date.now(), t = c.today, pre = t < 0, over = now >= Date.parse(c.end);
+    var ti = Math.min(Math.max(t, 0), c.days - 1), todayMin = pre ? 0 : me.mins[ti] || 0;
+    $('s-win').querySelector('.t-band .t-sub').textContent = (pre ? '12/23（水）スタート' : over ? '合宿は終わりました' : 'DAY ' + (t + 1) + ' / ' + c.days) + ' ・ ' + me.code + ' ' + me.pen;
+    var fx = st.campFx; st.campFx = false;
+    var ring = 2 * Math.PI * 58, goal = 180;
+    var teamE = teamOf(me.pref, c.ew);
+    var html = '';
+    // 1. 今日
+    html += '<div class="c-top"><span class="c-day">' + (pre ? '<b>READY</b><span>12/23 スタート</span>' : over ? '<b>FINISH</b><span>15日間おつかれさまでした</span>' : '<b>DAY ' + (t + 1) + '</b><span>' + md(Date.parse(c.start) + t * 86400e3) + '</span>') + '</span>' +
+      '<span class="c-live"><i></i>いま<b>' + comma(c.live && c.live.all || 0) + '</b>人が自習中</span></div>';
+    html += '<div class="c-hero"><div class="c-ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="58"/><circle class="fg" id="cRing" cx="66" cy="66" r="58" stroke-dasharray="0 ' + ring.toFixed(1) + '"/></svg>' +
+      '<div><small>今日の自習</small><b>' + hm(todayMin) + '</b><small>目標 3時間</small></div></div>' +
+      '<dl class="c-kpi"><div><dt>' + CAMP_UNIT + '</dt><dd>' + CROWN + comma(me.crowns) + '<small>個</small></dd></div>' +
+      '<div><dt>合計</dt><dd>' + hrs(me.total) + '<small>時間</small></dd></div>' +
+      '<div><dt>連続</dt><dd>' + me.streak + '<small>日</small></dd></div>' +
+      '<div><dt>全国</dt><dd>' + (me.total ? me.rank : '-') + '<small>位／' + comma(c.n) + '人</small></dd></div></dl></div>';
+    html += '<div class="c-go">' + (me.link
+      ? '<a class="t-btn go" href="' + esc(me.link) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>自習室に入る</a>'
+      : '<button class="t-btn go" type="button" disabled>自習室のリンクを準備しています</button>') +
+      '<p>Zoom の名前は <b>' + esc(me.code + ' ' + (me.given || '')) + '</b>。入っている時間が、自動でここに記録されます（数分おくれて出ます）</p></div>';
+    if (pre) html += '<p class="c-pre">記録は <b>12/23（水）0:00</b> から始まります。自習室には、いまも入れます（試しに入ってみてください）</p>';
+    // 2. 最初のミッション
+    var mDone = me.medals.indexOf('first') >= 0, mPct = Math.min(100, me.total / 30 * 100);
+    html += '<section class="w-ch"><header><span class="w-no">MISSION</span><h3>今日のミッション</h3></header><p>クリアするとメダルがもらえます。ミッションは、合宿のあいだに次々に届きます。</p>' +
+      '<div class="c-ms' + (mDone ? ' done' : '') + '">' + medalHtml('first', mDone) + '<div><span class="c-ms-k">MISSION 01</span><h4>自習室で、30分勉強する</h4><div class="c-bar"><i style="width:' + mPct.toFixed(0) + '%"></i></div>' +
+      '<p>' + (mDone ? 'クリア！ メダル「はじめの一歩」をもらいました' : pre ? '12/23 から数えます' : 'あと ' + Math.max(1, 30 - me.total) + '分') + '</p></div></div></section>';
+    // 3. スタンプカード
+    var cells = '';
+    for (var i = 0; i < c.days; i++) {
+      var at = Date.parse(c.start) + i * 86400e3, d = new Date(at + 9 * 3600e3), on = me.stamp[i], cls = on ? 'on' : i === t ? 'today' : i > t ? 'fut' : '';
+      cells += '<li class="' + cls + (on && i === t && fx ? ' pop' : '') + '">' + (on ? CROWN + '<span class="d">' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '</span>' : '<span class="d">' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '</span><span class="w">' + DOW[d.getUTCDay()] + '</span>') + '</li>';
+    }
+    var need = Math.max(0, c.rules.stampMin - todayMin);
+    html += '<section class="w-ch"><header><span class="w-no">STAMP</span><h3>スタンプカード</h3></header><p>1日に' + c.rules.stampMin + '分勉強すると、スタンプが1つ。3日・7日続けると、メダルがもらえます。</p>' +
+      '<div class="c-card"><div class="c-card-h"><b>連続 ' + me.streak + '日</b><span>スタンプ<em>' + me.stamps + '</em>/ ' + c.days + '</span></div><ol class="c-stamps">' + cells + '</ol>' +
+      '<div class="c-card-f"><span>最高 <b>' + me.best + '日</b> 連続</span><span>' + (pre || over ? '' : me.stamp[ti] ? '<b>今日のスタンプ GET</b>' : '今日のスタンプまで <b>あと' + need + '分</b>') + '</span></div></div></section>';
+    // 4. メダル
+    var got = me.medals.length, nextH = [15, 30, 50, 100, 150, 200].filter(function (h) { return me.total < h * 60; })[0];
+    html += '<section class="w-ch"><header><span class="w-no">MEDAL</span><h3>メダル</h3></header>' +
+      '<div class="c-mdhead"><span>集めたメダル</span><span><b>' + got + '</b> / ' + c.medals.length + '</span></div>' +
+      '<ul class="c-mds">' + c.medals.map(function (m) { var g = me.medals.indexOf(m.id) >= 0; return '<li class="' + (g ? 'got' : '') + '">' + medalHtml(m.id, g) + '<span>' + MDN[m.id][0] + '</span></li>'; }).join('') + '</ul>' +
+      (nextH ? '<p class="c-next">次は <b>' + nextH + '時間</b> のメダル。あと ' + hrs(nextH * 60 - me.total) + '時間</p>' : '') + '</section>';
+    // 5. ランキング
+    html += '<section class="w-ch" id="cRank"><header><span class="w-no">RANKING</span><h3>ランキング</h3></header><p>' + CAMP_UNIT + 'の数で競います。自習' + c.rules.minPerCrown + '分で' + CAMP_UNIT + '1個（1時間で10個）。</p>' +
+      '<div class="c-seg" role="tablist">' + [['me', '個人'], ['pref', '都道府県'], ['ew', '東西']].map(function (x) { return '<button type="button" role="tab" data-rk="' + x[0] + '" aria-selected="' + (rkTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div id="cRkBody"></div></section>';
+    // 6. 決まり
+    html += '<section class="w-ch"><header><span class="w-no">RULE</span><h3>合宿の決まり</h3></header><ul class="c-rules">' +
+      '<li>' + DOT + '<span><b>自習室に入っている時間</b>が、自動で記録されます。Zoom の名前は変えないでください（番号で見分けています）</span></li>' +
+      '<li>' + DOT + '<span>' + CAMP_UNIT + 'は、自習' + c.rules.minPerCrown + '分で1個。<b>1日に数えるのは' + (c.rules.capMin / 60) + '時間まで</b>です</span></li>' +
+      '<li>' + DOT + '<span>都道府県は、<b>1人あたりの' + CAMP_UNIT + '</b>で競います。' + c.rules.prefMin + '人以上の都道府県から順位が出ます</span></li>' +
+      '<li>' + DOT + '<span>東西は、申し込んだ人数がほぼ半分ずつになる所で分け、<b>1人あたりの' + CAMP_UNIT + '</b>で競います</span></li>' +
+      '<li>' + DOT + '<span>ランキングに出るのは、ペンネームと学年だけです</span></li></ul></section>';
+    if (over) html = '<div class="c-lockbar"><b>15日間、おつかれさまでした</b>ためた' + CAMP_UNIT + '・メダル・スタンプは、消えずに残っています。</div>' + html;
+    html += '<div class="w-end"></div>';
+    var y = window.scrollY;
+    $('winBody').innerHTML = html;
+    if (quiet) window.scrollTo(0, y);
+    requestAnimationFrame(function () { var r = $('cRing'); if (r) { r.style.opacity = todayMin ? 1 : 0; r.setAttribute('stroke-dasharray', (ring * Math.min(1, todayMin / goal)).toFixed(1) + ' ' + ring.toFixed(1)); } });
+    $('winBody').querySelectorAll('[data-rk]').forEach(function (b) { b.onclick = function () { rkTab = b.dataset.rk; $('winBody').querySelectorAll('[data-rk]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); paintRank(); }; });
+    paintRank();
+    $('wFab').classList.remove('show'); $('wFab').setAttribute('href', '#');
+    void teamE;
+  }
+  function paintRank() {
+    var c = st.camp, me = c.me, el = $('cRkBody'); if (!el) return;
+    if (rkTab === 'me') {
+      var top = c.top.filter(function (r) { return r.crowns > 0; });
+      if (!top.length) { el.innerHTML = '<p class="c-empty">まだだれも記録がありません。<br>最初に自習室に入った人が、1位です</p>'; return; }
+      var pod = [top[1], top[0], top[2]].map(function (r, k) {
+        if (!r) return '<div></div>';
+        var p = ['p2', 'p1', 'p3'][k];
+        return '<div class="' + p + (r.me ? ' me' : '') + '"><span class="av">' + esc(Array.from(r.pen)[0] || '') + '</span><span class="nm">' + esc(r.pen) + '</span><span class="lv">' + lvName(r.lv) + '</span>' +
+          '<span class="v">' + CROWN + comma(r.crowns) + '</span><span class="st">' + r.r + '</span></div>';
+      }).join('');
+      var row = function (r) { return '<li class="' + (r.me ? 'me' : '') + '"><i>' + r.r + '</i><span class="nm"><b>' + esc(r.pen) + '</b><small>' + lvName(r.lv) + '</small></span><span class="v">' + CROWN + comma(r.crowns) + '<small>個</small></span></li>'; };
+      var list = top.slice(3).map(row).join('');
+      if (c.near.length) list += '<li class="gap">・・・</li>' + c.near.map(row).join('');
+      else if (!me.total) list += '<li class="gap">・・・</li><li class="me off"><i>-</i><span class="nm"><b>' + esc(me.pen) + '</b><small>' + lvName(me.lv) + '</small></span><span class="v">' + CROWN + '0<small>個</small></span></li>';
+      el.innerHTML = '<div class="c-pod">' + pod + '</div><ol class="c-rk">' + list + '</ol><p class="c-rk-k">全国 ' + comma(c.n) + '人 ・ 1分ごとに新しくなります</p>';
+      return;
+    }
+    if (rkTab === 'pref') {
+      var by = {}; c.prefs.forEach(function (p) { by[p.p] = p; });
+      var mx = Math.max.apply(null, c.prefs.map(function (p) { return p.r ? p.avg : 0; }).concat([1]));
+      var map = '<svg class="w-map c-map" viewBox="0 0 312 340">' + PREF.map(function (p) {
+        var full = FULL[p[0]] || p[0], d = by[full] || { n: 0, avg: 0 }, x = p[1] * 24, y = p[2] * 24, team = CPREFS.indexOf(full) < c.ew.split ? 'e' : 'w';
+        var op = d.r ? (.3 + .7 * d.avg / mx).toFixed(2) : 1;
+        return '<rect class="' + (d.r ? team : 'no') + (full === me.pref ? ' mine' : '') + '" x="' + x + '" y="' + y + '" width="22" height="22" style="opacity:' + op + '"/><text x="' + (x + 11) + '" y="' + (y + 14) + '">' + p[0] + '</text>';
+      }).join('') + '</svg>';
+      var ranked = c.prefs.filter(function (p) { return p.r; }).sort(function (a, b) { return a.r - b.r; });
+      var row2 = function (p) { return '<li class="' + (p.p === me.pref ? 'me' : '') + '"><i>' + p.r + '</i><span class="nm"><b>' + p.p + '</b><small>' + p.n + '人</small></span><span class="v">' + CROWN + p.avg.toFixed(1) + '<small>個／人</small></span></li>'; };
+      var mine = by[me.pref], list2 = ranked.slice(0, 10).map(row2).join('');
+      if (mine && mine.r > 10) list2 += '<li class="gap">・・・</li>' + row2(mine);
+      var note = me.pref === '海外' ? '海外から参加の人は、個人戦で競います'
+        : mine && mine.r ? '<b>' + me.pref + '</b>は <b>' + mine.r + '位</b>（' + mine.n + '人・1人あたり ' + mine.avg.toFixed(1) + '個）'
+        : '<b>' + me.pref + '</b>は、いま ' + (mine ? mine.n : 1) + '人。<b>あと' + Math.max(1, c.rules.prefMin - (mine ? mine.n : 1)) + '人</b>で順位に入ります。友だちを誘おう';
+      el.innerHTML = map + '<p class="c-mine">' + note + '</p>' + (ranked.length ? '<ol class="c-rk" style="margin-top:14px">' + list2 + '</ol>' : '<p class="c-empty">' + c.rules.prefMin + '人以上の都道府県が出ると、順位が出ます</p>') +
+        '<p class="c-rk-k">1人あたりの' + CAMP_UNIT + 'の数 ・ ' + c.rules.prefMin + '人以上の都道府県</p>';
+      return;
+    }
+    var e = c.ew.e, w = c.ew.w, sum = e.avg + w.avg, eP = sum ? e.avg / sum * 100 : 50, mS = e.medalAvg + w.medalAvg, mP = mS ? e.medalAvg / mS * 100 : 50;
+    var mt = teamOf(me.pref, c.ew), lead = e.avg === w.avg ? '同点' : (e.avg > w.avg ? '東日本' : '西日本') + 'がリード';
+    el.innerHTML = '<div class="c-vs"><div class="w-tug-h"><span class="e">東日本</span><span class="vs">VS</span><span class="w">西日本</span></div>' +
+      '<div class="c-vs-k" style="margin-top:14px"><span>1人あたりの' + CAMP_UNIT + '</span><span>' + lead + '</span></div>' +
+      '<div class="w-tug-bar" style="margin-top:0"><i style="width:' + eP.toFixed(1) + '%"></i><u></u></div>' +
+      '<div class="w-tug-n"><span><b>' + e.avg.toFixed(1) + '</b><small>個</small></span><span><b>' + w.avg.toFixed(1) + '</b><small>個</small></span></div></div>' +
+      '<div class="c-vs"><div class="c-vs-k"><span>メダルの数（1人あたり）</span><span>合計 ' + comma(e.medals) + ' 対 ' + comma(w.medals) + '</span></div>' +
+      '<div class="w-tug-bar" style="margin-top:0"><i style="width:' + mP.toFixed(1) + '%"></i><u></u></div>' +
+      '<div class="w-tug-n"><span><b>' + e.medalAvg.toFixed(2) + '</b><small>個</small></span><span><b>' + w.medalAvg.toFixed(2) + '</b><small>個</small></span></div></div>' +
+      '<div class="c-vs"><div class="c-vs-k"><span>申し込んだ人数</span><span></span></div><div class="w-tug-n"><span><b>' + comma(e.n) + '</b><small>人</small></span><span><b>' + comma(w.n) + '</b><small>人</small></span></div></div>' +
+      '<p class="c-mine">' + (mt ? 'あなたは <span class="c-team ' + mt + '">' + (mt === 'e' ? '東日本' : '西日本') + '</span> チーム。' : '') +
+      '東日本は北海道〜' + esc(c.ew.eastLast) + '、西日本は' + esc(c.ew.westFirst) + '〜沖縄' + (c.ew.fixed ? '' : '（人数がほぼ半分ずつになる所で分けています。12/24 0時に決まります）') + '</p>';
+  }
+
+  /* 見本の中身（?pv=camp など）。ログインもデータベースも使わない */
+  function pvCamp(a) {
+    var t = Math.max(-1, Math.min(14, Math.floor((Date.now() - Date.parse('2026-12-23T00:00:00+09:00')) / 86400e3)));
+    if (params.get('day')) t = +params.get('day');
+    var mins = []; for (var i = 0; i < 15; i++) mins.push(i < t ? [95, 40, 180, 0, 60, 210, 75, 30, 120, 90, 45, 200, 15, 80, 100][i] : i === t ? 22 : 0);
+    if (params.get('zero')) mins = mins.map(function () { return 0; });
+    var tot = mins.reduce(function (x, y) { return x + y; }, 0), stamp = mins.map(function (m) { return m >= 30; });
+    var streak = 0, li = Math.min(Math.max(t, 0), 14); for (var k = stamp[li] ? li : li - 1; k >= 0 && stamp[k]; k--) streak++;
+    var pens = ['そうま', 'ひなた', 'とても長いペンネーム', 'れん', 'あおい', 'みかん', 'ゆうと', 'さくら', 'はると', 'こはる'];
+    var top = pens.map(function (p, k) { return { r: k + 1, pen: p, lv: 7 + (k % 7), crowns: params.get('zero') ? 0 : 1480 - k * 97 }; });
+    var prefs = CPREFS.map(function (p, k) { var n = [12, 1, 2, 3, 0, 4][k % 6] + (k === 12 ? 30 : k === 26 ? 18 : 0); return { p: p, n: n, avg: n >= 3 ? 40 + (k * 37 % 90) + .5 : 0, r: null, medals: n * 2 }; });
+    prefs.filter(function (p) { return p.n >= 3; }).sort(function (x, y) { return y.avg - x.avg; }).forEach(function (p, k) { p.r = k + 1; });
+    return { today: t, days: 15, start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', n: 1284, live: { all: 186, camp: 121 },
+      rules: { capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 3 },
+      me: { code: 'W38271', pen: (a && a.pen) || 'みほん', lv: (a && a.level) || 11, pref: (a && a.pref) || '東京', given: (a && a.given) || 'たろう', link: params.get('nolink') ? null : 'https://zoom.us/', mins: mins, total: tot, crowns: Math.floor(tot / 6), stamp: stamp,
+        streak: streak, best: Math.max(streak, 3), stamps: stamp.filter(Boolean).length, medals: ['first', 's3', 'h15'].filter(function (m) { return tot >= 30 && (m !== 'h15' || tot >= 900); }), rank: tot ? 128 : 0 },
+      top: top, near: tot ? [{ r: 127, pen: 'ゆず', lv: 10, crowns: Math.floor(tot / 6) + 3 }, { r: 128, pen: (a && a.pen) || 'みほん', lv: 11, crowns: Math.floor(tot / 6), me: true }, { r: 129, pen: 'あさひ', lv: 12, crowns: Math.floor(tot / 6) - 2 }] : [],
+      prefs: prefs, ew: { e: { n: 642, crowns: 0, avg: 58.4, medals: 1310, medalAvg: 2.04 }, w: { n: 619, crowns: 0, avg: 61.2, medals: 1290, medalAvg: 2.08 }, split: 22, fixed: false, eastLast: '静岡', westFirst: '愛知' },
+      medals: ['first', 'h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }) };
+  }
+
   function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }
   function drawNext() {
     var evs = liveEvents();
@@ -1271,8 +1742,14 @@
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
     else if (['ev', 'win', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
+    else if (PV === 'apply' || PV === 'campjoin' || PV === 'camp') {
+      st.me = { nickname: 'みほん', lineName: 'みほんのLINE', grade: '高2', role: '高校生', level: 11, target: '', onboarded: true, juku: false, camp: { can: true, open: false, joined: PV === 'camp', code: '' } };
+      if (PV === 'camp') st.camp = pvCamp();
+      st.campN = 1284; drawHome();
+      if (PV === 'apply') openApply(); else showTab('win');
+    }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
-    window.ipGo = go; window.ipTab = showTab; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
+    window.ipGo = go; window.ipTab = showTab; window.ipApply = openApply; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;
   }
   start();

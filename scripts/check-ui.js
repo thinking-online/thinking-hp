@@ -260,7 +260,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back']) {
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1']) {   // camp・apply・campjoin は冬休み合宿（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -273,6 +273,21 @@ function hardColors(file) {
       await g.goto('https://thinking-online.com/app/ippan/?pv=' + pv); await g.waitForTimeout(150);
       const gt = '一般生ポータル（' + pv + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       for (const m of await g.evaluate(LOOKS, '.ip-scr.on')) bad.push(gt + m);
+      if (pv === 'camp&day=5') {   // 合宿：ランキングの3つの切りかえ
+        for (const t of ['pref', 'ew']) { await g.click('[data-rk="' + t + '"]'); await g.waitForTimeout(150); for (const m of await g.evaluate(LOOKS, '#cRank')) bad.push(gt + 'ランキング（' + t + '）：' + m); }
+        if (!(await g.$('#winBody .c-stamps li.on')) || !(await g.$('#winBody .c-go a.t-btn'))) bad.push(gt + '合宿の画面に、スタンプか自習室のボタンが出ていない');
+      }
+      if (pv === 'apply') {   // 申込：4つ答えると押せる → W番号の画面 → 合宿の画面
+        if (!(await g.isDisabled('#apGo'))) bad.push(gt + '何も入れていないのに、申込のボタンが押せる');
+        await g.click('#apLv [data-lv="9"]'); await g.fill('#apPen', 'みかん大好きです'); await g.selectOption('#apPref', '大阪');
+        await g.fill('#apFam', '山田'); await g.fill('#apGiv', '太郎'); await g.fill('#apFamK', 'やまだ'); await g.fill('#apGivK', 'たろう');
+        if (await g.isDisabled('#apGo')) bad.push(gt + '4つ答えても、申込のボタンが押せない');
+        await g.click('#apGo'); await g.waitForTimeout(300);
+        for (const m of await g.evaluate(LOOKS, '#s-done')) bad.push(gt + '申込のあと：' + m);
+        if ((await g.textContent('#dnZoom')) !== 'W38271 太郎') bad.push(gt + 'Zoom の名前が「W番号 下の名前」になっていない');
+        await g.click('#dnGo'); await g.waitForTimeout(300);
+        if (!(await g.$('#s-win.on .c-hero'))) bad.push(gt + '申し込んだあと、合宿の画面に切りかわらない');
+      }
       if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-real-pv-' + pv.replace(/\W/g, '') + '-' + width + '-' + theme + '.png'), fullPage: true });
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();

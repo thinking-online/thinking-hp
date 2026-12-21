@@ -8,6 +8,7 @@
  *
  * 元の表は1行1語・タブ区切り：英語 / 品詞 / 意味 / 例文 / 例文の訳。並びの順が語の番号（出したあとは並びを変えない。
  * 印（word_books.marks）が番号で持っているため）。決まりは docs/SYSTEM_MAP.md の 5.（2026/12/21「学年別 英単語1000語」）。
+ * 覚え方の解説（任意）は app/ippan/words/src/<冊>.tips.tsv（1行1語「英語<TAB>解説」。英語が合う行だけ、6つ目に入る）。
  * 確かめること：ちょうど1000語・冊の中と6冊の間で重なりなし・品詞の形・意味の長さ・例文に見出し語が入っているか。
  */
 const fs = require('fs'), path = require('path');
@@ -56,7 +57,10 @@ for (const b of Object.keys(BOOKS)) {
 for (const b of (want.length ? want : Object.keys(all))) {
   if (!all[b]) { bad.push(b + '：元の表（src/' + b + '.tsv）がない'); continue; }
   if (checkOnly) continue;
-  const out = { book: b, name: BOOKS[b], v: 1, words: all[b] };
+  const tf = path.join(DIR, 'src', b + '.tips.tsv'), tips = new Map();
+  if (fs.existsSync(tf)) for (const l of fs.readFileSync(tf, 'utf8').split(/\r?\n/)) { const [en, t] = l.split('\t'); if (en && t && t.trim()) tips.set(en.trim().toLowerCase(), t.trim()); }
+  const out = { book: b, name: BOOKS[b], v: 1, words: all[b].map(r => tips.has(r[0].toLowerCase()) ? r.concat(tips.get(r[0].toLowerCase())) : r) };
+  if (tips.size) console.log(' ' + b + '：覚え方の解説 ' + out.words.filter(r => r[5]).length + '語');
   fs.writeFileSync(path.join(DIR, b + '.json'), JSON.stringify(out).replace(/\],\[/g, '],\n['));
 }
 warn.slice(0, 40).forEach(w => console.log(' (注意) ' + w));

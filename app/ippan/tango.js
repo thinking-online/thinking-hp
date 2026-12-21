@@ -208,7 +208,7 @@
     study();
     if (scroll) { var s = $('tgStudy'); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); }
   }
-  function words() { var d = T.data[T.book]; return d.words.slice(T.cell * PER, T.cell * PER + PER).map(function (w, k) { return { i: T.cell * PER + k, en: w[0], pos: w[1], ja: w[2], ex: w[3], exj: w[4] }; }); }
+  function words() { var d = T.data[T.book]; return d.words.slice(T.cell * PER, T.cell * PER + PER).map(function (w, k) { return { i: T.cell * PER + k, en: w[0], pos: w[1], ja: w[2], ex: w[3], exj: w[4], tip: w[5] || '' }; }); }
   function study() {
     var el = $('tgStudy'); if (!el) return;
     var ws = words(), b = T.book;
@@ -246,7 +246,7 @@
     pane.innerHTML = '<button class="tg-flash' + (T.flip ? ' flip' : '') + '" type="button" id="tgFlash" aria-label="カードをめくる">' +
       '<span class="n">' + (T.ci + 1) + ' / ' + ws.length + '</span><span class="st"><i class="' + DOTC[s] + '"></i>' + STN[s] + '</span>' +
       '<span class="tg-en' + long + '">' + esc(w.en) + '</span><span class="tg-pos">' + esc(posName(w.pos)) + '</span>' +
-      (T.flip ? '<span class="tg-ja">' + esc(w.ja) + '</span>' + (w.ex ? '<span class="tg-ex">' + hi(w.ex, w.en) + '</span><span class="tg-exj">' + esc(w.exj) + '</span>' : '')
+      (T.flip ? '<span class="tg-ja">' + esc(w.ja) + '</span>' + (w.tip ? '<span class="tg-tip"><b>覚え方</b>' + esc(w.tip) + '</span>' : '') + (w.ex ? '<span class="tg-ex">' + hi(w.ex, w.en) + '</span><span class="tg-exj">' + esc(w.exj) + '</span>' : '')
         : '<span class="tg-tap">押すと、意味が出ます</span>') + '</button>' +
       (T.flip ? '<div class="tg-two"><button class="t-btn ghost" type="button" id="tgNo">まだ</button><button class="t-btn" type="button" id="tgYes">わかる</button></div>'
         : '<div class="tg-go"><button class="t-btn" type="button" id="tgShow">意味を見る</button></div>');
@@ -353,10 +353,10 @@
       if (j === right) { b.classList.add('ok'); b.querySelector('.k').innerHTML = CK; } else if (j === k) b.classList.add('ng'); else b.classList.add('dim');
     });
     $('tgStage').classList.add(ok ? 'ok' : 'ng');
-    var fb = $('tgFb'); fb.className = 'tg-q-fb ' + (ok ? 'ok' : 'ng'); fb.textContent = ok ? '正解！' : k < 0 ? '時間切れ　' + w.en + ' ＝ ' + w.ja : w.en + ' ＝ ' + w.ja;
+    var fb = $('tgFb'); fb.className = 'tg-q-fb ' + (ok ? 'ok' : 'ng'); fb.innerHTML = ok ? '正解！' : esc((k < 0 ? '時間切れ　' : '') + w.en + ' ＝ ' + w.ja) + (w.tip ? '<small>' + esc(w.tip) + '</small>' : '');
     Q.res[Q.k] = ok;
     var cur = st(Q.book, w.i); if (ok && cur !== 2) Q.newly++; setMark(Q.book, w.i, ok ? 2 : Math.max(cur - 1, 0));
-    setTimeout(function () { if (!Q) return; Q.k++; if (Q.k < Q.ws.length) askQ(); else result(); }, ok ? 650 : 1500);
+    setTimeout(function () { if (!Q) return; Q.k++; if (Q.k < Q.ws.length) askQ(); else result(); }, ok ? 650 : w.tip ? 3200 : 1500);
   }
   function result() {
     var n = Q.ws.length, okN = Q.res.filter(Boolean).length, before = T.sum.today.learned;
@@ -369,7 +369,7 @@
     $('tgQuiz').innerHTML = '<div class="tg-q-in"><div class="tg-res">' + (face ? '<img class="tg-king t-pop" src="' + face + '" alt="">' : '') + '<span class="k">RESULT ・ マス ' + (Q.cell + 1) + '</span>' +
       '<span class="sc">' + okN + '<small>/ ' + n + '問 正解</small></span>' + dots + '<h2>' + msg + '</h2>' +
       '<dl class="tg-res-kpi"><div><dt>新しく定着した語</dt><dd class="up">' + newly + '<small>語</small></dd></div><div><dt>今日 覚えた（合計）</dt><dd>+' + before + '<small>語</small></dd></div></dl>' +
-      (miss.length ? '<ul class="tg-miss"><p>まちがえた語</p>' + miss.map(function (w) { return '<li><b>' + esc(w.en) + '</b><span>' + esc(w.ja) + '</span></li>'; }).join('') + '</ul>' : '') +
+      (miss.length ? '<ul class="tg-miss"><p>まちがえた語</p>' + miss.map(function (w) { return '<li><b>' + esc(w.en) + '</b><span>' + esc(w.ja) + '</span>' + (w.tip ? '<small>' + esc(w.tip) + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="tg-res-btns">' + (okN === n && Q.cell < SIZE / PER - 1 ? '<button class="t-btn go" type="button" id="tgRNext">次のマスへ</button><button class="t-btn ghost" type="button" id="tgRAgain">もう一度テスト</button>'
         : '<button class="t-btn go" type="button" id="tgRAgain">もう一度テスト</button>' + (Q.cell < SIZE / PER - 1 ? '<button class="t-btn ghost" type="button" id="tgRNext">次のマスへ</button>' : '')) +
       '<button class="t-btn ghost" type="button" id="tgRClose">単語帳にもどる</button></div></div></div>';

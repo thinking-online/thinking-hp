@@ -13,7 +13,7 @@
 (function () {
   'use strict';
   var IP = null;
-  var START = Date.parse('2026-12-23T00:00:00+09:00'), END = Date.parse('2027-01-07T00:00:00+09:00'), DAYS = 15, CAP = 720;
+  var START = Date.parse('2026-12-23T00:00:00+09:00'), END = Date.parse('2027-01-07T00:00:00+09:00'), DAYS = 15, CAP = 720, DAYMAX = 1440;   // CAP … 自習室で1日に数える上限（12時間）。DAYMAX … 計画に置ける上限（24時間）
   var DOW = ['日', '月', '火', '水', '木', '金', '土'];
   // 教科（受け口の SUBJ と同じ）。色は教科の色（--s-en など）
   var SUBJ = [
@@ -49,6 +49,13 @@
     if (c && typeof c.today === 'number') return c.today;
     var d = Math.floor((Date.now() - START) / 86400e3); return d < 0 ? -1 : Math.min(d, DAYS);
   }
+  // 1日の時間が多すぎないかの声かけ（作るのは止めない。24時間をこえる時だけ止める。塾長 2026/12/21：たまに無理な計画を立てる生徒がいるため）
+  function heavy(min) { return min > DAYMAX ? 4 : min >= 960 ? 3 : min > 840 ? 2 : min > CAP ? 1 : 0; }
+  var HEAVY = ['',
+    '1日12時間をこえています。<b>大丈夫？</b> 自習室で数えるのは、1日12時間までです',
+    '1日14時間は、<b>かなりきびしい</b>と思います。寝る時間とごはんの時間は、ちゃんと残せていますか？',
+    '1日16時間をこえると、<b>体をこわします</b>。休みを減らすか、目標の時間を下げるのがおすすめです',
+    '1日は24時間です。休みを減らすか、目標の時間を下げてください'];
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function dayMin(day) { return sum((day || []).map(function (x) { return x.m; })); }
   function plan() { var c = IP.st.camp; return c && c.plan ? c.plan : null; }
@@ -69,7 +76,7 @@
     var avg = total / n;
     var per = subj.map(function (s, k) { var sh = avg * s.w / W; return { k: s.k, w: s.w, p: sh >= 30 ? 1 : Math.min(n, Math.ceil(30 / sh)), o: k }; });
     on.forEach(function (di, j) {
-      var T = Math.min(CAP, base + (Math.floor((j + 1) * extra / n) > Math.floor(j * extra / n) ? 15 : 0));
+      var T = Math.min(DAYMAX, base + (Math.floor((j + 1) * extra / n) > Math.floor(j * extra / n) ? 15 : 0));
       var here = per.filter(function (s) { return s.p === 1 || (j + s.o) % s.p === 0; });
       if (!here.length) here = [per[j % per.length]];
       var ww = sum(here.map(function (s) { return s.w * s.p; })), slots = T / 15;
@@ -184,12 +191,12 @@
     var foot = $('plNext');
     if (step === 0) { if (custom) $('plCustomD').textContent = '1日 約' + jt(round10(D.goal * 60 / DAYS)); foot.disabled = !D.goal; return; }
     if (step === 1) {
-      var pd = perDay(), over = pd > CAP;
-      $('plSum').innerHTML = '<div class="pl-sum-h"><span>1日あたり</span><b class="' + (over ? 'bad' : '') + '">' + jtH(round10(pd)) + '</b></div>' +
-        '<div class="pl-gauge' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, pd / CAP * 100).toFixed(1) + '%"></i></div>' +
-        '<div class="pl-sum-f"><span>勉強する日 <b>' + onDays() + '日</b>・休み <b>' + D.off.length + '日</b></span><span>上限 12時間</span></div>' +
-        (over ? '<p>1日に数えるのは12時間までです。休みを減らすか、目標の時間を下げてください</p>' : '');
-      foot.disabled = over; return;
+      var pd = perDay(), hv = heavy(pd);
+      $('plSum').innerHTML = '<div class="pl-sum-h"><span>1日あたり</span><b class="hv' + hv + '">' + jtH(round10(pd)) + '</b></div>' +
+        '<div class="pl-gauge hv' + hv + '"><i style="width:' + Math.min(100, pd / 960 * 100).toFixed(1) + '%"></i><u style="left:75%"></u><u style="left:87.5%"></u></div>' +
+        '<div class="pl-sum-f"><span>勉強する日 <b>' + onDays() + '日</b>・休み <b>' + D.off.length + '日</b></span><span>目安は12時間まで</span></div>' +
+        (hv ? '<p class="hv' + hv + '">' + HEAVY[hv] + '</p>' : '');
+      foot.disabled = hv === 4; return;
     }
     var W = sum(D.subj.map(function (s) { return s.w; }));
     $('plMix').innerHTML = W ? D.subj.filter(function (s) { return s.w; }).map(function (s) { return '<i class="pl-k-' + s.k + '" style="flex-grow:' + s.w + '"></i>'; }).join('') : '<span>教科を1つ以上えらんでください</span>';
@@ -228,6 +235,7 @@
     for (var i = 0; i <= upto; i++) { planned += dayMin(p.days[i]); act += Math.min(actual(i), CAP); }
     var h = '';
     if (lock) h += '<div class="pl-lockbar">' + LOCK + '<div><b>1/7からは、見るだけになります</b>計画と記録は消えずに残っています。本入部すると、また直せるようになります<button class="t-btn sm" type="button" data-honnyubu="1">本入部について</button></div></div>';
+    if (heavy(perMin)) h += '<p class="pl-hv hv' + heavy(perMin) + '">' + HEAVY[heavy(perMin)] + '</p>';
     if (fresh) h += '<div class="t-say pl-say"><img class="t-ou t-pop" src="' + FACE.smile + '" alt=""><div class="t-bubble">できた！ 今日やることは、合宿の画面にいつも出ているぞ</div></div>';
     var all = sum(p.subj.map(function (s) { return tot[s.k] || 0; })) || 1, R = 52, C = 2 * Math.PI * R, acc = 0;
     var arcs = p.subj.map(function (s) {
@@ -252,6 +260,7 @@
         var am = actual(d);
         res = !m ? '' : am >= m ? '<span class="pl-res good">' + CK + '達成</span>' : past ? '<span class="pl-res">自習室 ' + jt(am) + '</span>' : '';
       }
+      if (!res && heavy(m)) res = '<span class="pl-res hv' + heavy(m) + '">' + (heavy(m) >= 3 ? '多すぎ' : '多め') + '</span>';
       h += '<li><button type="button" data-day="' + d + '" class="' + (now ? 'now' : past ? 'past' : '') + (m ? '' : ' rest') + '">' +
         '<span class="pl-dt' + (a.wd === 0 ? ' sun' : a.wd === 6 ? ' sat' : '') + '"><b>' + a.m + '/' + a.d + '</b><small>' + a.w + '</small></span>' +
         '<span class="pl-dm">' + (m ? '<span class="pl-dh"><b>' + jt(m) + '</b>' + (now ? '<em>今日</em>' : '') + res + '</span><span class="pl-mix sm" style="width:' + Math.max(18, m / maxD * 100).toFixed(1) + '%">' + day.map(function (x) { return '<i class="pl-k-' + x.k + (dn.indexOf(x.k) >= 0 ? ' did' : '') + '" style="flex-grow:' + x.m + '"></i>'; }).join('') + '</span>' +
@@ -390,9 +399,10 @@
     h += '<label class="pl-rest"><span><b>この日は休みにする</b><small>休みの日は、予定を出しません</small></span><input type="checkbox" id="plRest"' + (SD.rest ? ' checked' : '') + '><i aria-hidden="true"></i></label>';
     h += '<ul class="pl-edit' + (SD.rest ? ' off' : '') + '">' + p.subj.map(function (s) {
       return '<li class="pl-k-' + s.k + '"><span class="pl-sn"><i></i><b>' + SN[s.k].n + '</b>' + (s.book ? '<small>' + esc(s.book) + '</small>' : '') + '</span>' +
-        '<span class="pl-w"><button type="button" data-k="' + s.k + '" data-d="-15" aria-label="' + SN[s.k].n + 'を15分へらす"' + (SD.rest || !SD.m[s.k] ? ' disabled' : '') + '>−</button><output>' + (SD.m[s.k] ? jt(SD.m[s.k]) : 'なし') + '</output><button type="button" data-k="' + s.k + '" data-d="15" aria-label="' + SN[s.k].n + 'を15分ふやす"' + (SD.rest || tot >= CAP ? ' disabled' : '') + '>＋</button></span></li>';
+        '<span class="pl-w"><button type="button" data-k="' + s.k + '" data-d="-15" aria-label="' + SN[s.k].n + 'を15分へらす"' + (SD.rest || !SD.m[s.k] ? ' disabled' : '') + '>−</button><output>' + (SD.m[s.k] ? jt(SD.m[s.k]) : 'なし') + '</output><button type="button" data-k="' + s.k + '" data-d="15" aria-label="' + SN[s.k].n + 'を15分ふやす"' + (SD.rest || tot >= DAYMAX ? ' disabled' : '') + '>＋</button></span></li>';
     }).join('') + '</ul>';
     h += '<div class="pl-sh-t"><span>この日の合計</span><b>' + (SD.rest ? '休み' : jt(tot)) + '</b></div>';
+    if (!SD.rest && heavy(tot)) h += '<p class="pl-hv hv' + heavy(tot) + '">' + HEAVY[heavy(tot)] + '</p>';
     var pi0 = printInfo();
     h += '<button class="pl-pday" type="button" id="plShPr">' + (pi0.paid ? '' : LOCK) + 'この日を印刷する' + (pi0.paid ? '' : '<small>300円' + (pi0.url ? '' : '・準備中') + '</small>') + '</button>';
     h += '<div class="pl-sh-f"><button class="t-btn ghost" type="button" id="plShNo">やめる</button><button class="t-btn" type="button" id="plShGo"' + (!SD.rest && !tot ? ' disabled' : '') + '>この日を保存</button></div>';

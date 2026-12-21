@@ -39,13 +39,27 @@
 .pl-sum-h span { font-size: 12.5px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .pl-sum-h b { display: inline-flex; align-items: baseline; gap: 2px; font: 800 30px/1 var(--f-num); font-variant-numeric: tabular-nums; color: var(--yellow); white-space: nowrap; }
 .pl-sum-h b small { font: 700 13px var(--f-ja); color: var(--on-brand2); }
-.pl-sum-h b.bad { color: var(--on-brand); }
-.pl-gauge { height: 8px; margin: 14px 0 0; border-radius: 4px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); overflow: hidden; }
+.pl-sum-h b.hv2 { color: color-mix(in srgb, var(--warn) 55%, var(--on-brand)); }
+.pl-sum-h b.hv3, .pl-sum-h b.hv4 { color: color-mix(in srgb, var(--crit) 45%, var(--on-brand)); }
+.pl-gauge { position: relative; height: 8px; margin: 14px 0 0; border-radius: 4px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); overflow: hidden; }
 .pl-gauge i { display: block; height: 100%; border-radius: inherit; background: var(--yellow); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
-.pl-gauge.over i { background: var(--crit); }
+.pl-gauge u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--brand); opacity: .6; }
+.pl-gauge.hv2 i { background: var(--warn); }
+.pl-gauge.hv3 i, .pl-gauge.hv4 i { background: var(--crit); }
 .pl-sum-f { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; font-size: 11.5px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .pl-sum-f b { color: var(--on-brand); }
-.pl-sum p { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--crit) 30%, var(--brand)); font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--on-brand); }
+.pl-sum p { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--on-brand) 10%, var(--brand)); font-size: 12.5px; font-weight: 700; line-height: 1.65; color: var(--on-brand); }
+.pl-sum p b { color: var(--yellow); }
+.pl-sum p.hv2 { background: color-mix(in srgb, var(--warn) 30%, var(--brand)); }
+.pl-sum p.hv3, .pl-sum p.hv4 { background: color-mix(in srgb, var(--crit) 32%, var(--brand)); }
+.pl-sum p.hv2 b, .pl-sum p.hv3 b, .pl-sum p.hv4 b { color: var(--on-brand); }
+/* 1日を直す画面・15日間の計画の声かけ（紙の地） */
+.pl-hv { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); font-size: 12.5px; font-weight: 700; line-height: 1.65; color: var(--ink); }
+.pl-hv.hv2 { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); }
+.pl-hv.hv3, .pl-hv.hv4 { background: color-mix(in srgb, var(--crit) 14%, var(--surface)); }
+.pl-v > .pl-hv { margin-top: 18px; }
+.pl-res.hv1, .pl-res.hv2 { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--warn) 18%, var(--surface)); color: var(--ink); font-weight: 800; }
+.pl-res.hv3, .pl-res.hv4 { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: var(--crit); color: var(--on-brand); font-weight: 800; }
 
 /* ── 作る：3問目（教科の割り振り） ── */
 .pl-mix { display: flex; gap: 3px; height: 12px; margin: 0 0 14px; border-radius: 6px; overflow: hidden; }

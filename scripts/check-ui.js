@@ -361,6 +361,10 @@ function hardColors(file) {
         if ((await g.textContent('#plNo')) !== '2') bad.push(gt + '目標を選んでも、休む日に進まない');
         await g.click('[data-off="8"]'); await g.click('[data-off="9"]');
         if (!/13/.test(await g.textContent('#plSum'))) bad.push(gt + '休みを2日えらんでも、勉強する日が13日にならない');
+        for (const i of [0, 1, 2, 3, 4, 5]) await g.click('[data-off="' + i + '"]');   // 7日で100時間（1日14時間20分）：声かけは出るが、作れる
+        if (!(await g.$('#plSum p.hv2')) || await g.isDisabled('#plNext')) bad.push(gt + '1日14時間をこえる時に「きびしい」が出ない・次へが押せない');
+        for (const m of await g.evaluate(LOOKS, '#plSum')) bad.push(gt + '多すぎる時の声かけ：' + m);
+        for (const i of [0, 1, 2, 3, 4, 5]) await g.click('[data-off="' + i + '"]');
         await g.click('#plNext'); await pt('subj', '#s-plan');
         await g.click('[data-k="sc"] [data-w="1"]'); await g.fill('#plBk-en', 'ターゲット1900');
         await g.click('#plNext'); await pt('view', '#s-planv');

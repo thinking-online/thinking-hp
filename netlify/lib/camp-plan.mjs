@@ -7,7 +7,7 @@
  * plan = {
  *   v: 1, goal: 目標の時間（5〜180）, off: [休む日の番号 0〜14],
  *   subj: [{ k: 'en'|'ma'|'ja'|'sc'|'so'|'ot', w: 重み 1〜5, book: 教材（30文字まで・なくてよい） }],
- *   days: 15日分の [{ k: 教科, m: 分（15分きざみ） }]（1日 12時間まで）
+ *   days: 15日分の [{ k: 教科, m: 分（15分きざみ） }]（1日 24時間まで。12時間をこえる計画も作れる・画面が声かけ）
  * }
  * done = { "日の番号": ['en', …] }  今日やることの「やった」の印。今日と前の日だけ付けられる。
  * 1/7 からは鍵（locked）：見えるが直せない。本入部の印ができたら、本入部した人だけ外す（本入部を作るチャットで）。
@@ -16,6 +16,8 @@ import { db } from './db.mjs';
 import { CAMP, dayIndex } from './camp.mjs';
 
 export const SUBJ = ['en', 'ma', 'ja', 'sc', 'so', 'ot'];
+// 計画に置ける1日の上限は24時間（12時間をこえても作れる。画面が段階の声かけを出す。塾長 2026/12/21）。自習室で数えるのは今までどおり1日12時間（CAMP.capMin）
+export const DAYMAX = 1440;
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const bad = f => { const e = new Error('bad_input'); e.code = 'bad_input'; e.fields = [f]; return e; };
 
@@ -42,10 +44,10 @@ export function cleanPlan(p) {
     const out = [], ks = new Set();
     for (const x of d) {
       const k = String(x && x.k), m = Number(x && x.m);
-      if (!SUBJ.includes(k) || ks.has(k) || !Number.isInteger(m) || m <= 0 || m > CAMP.capMin || m % 15) continue;
+      if (!SUBJ.includes(k) || ks.has(k) || !Number.isInteger(m) || m <= 0 || m > DAYMAX || m % 15) continue;
       ks.add(k); out.push({ k, m });
     }
-    if (out.reduce((a, x) => a + x.m, 0) > CAMP.capMin) throw bad('day');
+    if (out.reduce((a, x) => a + x.m, 0) > DAYMAX) throw bad('day');
     days.push(off.includes(i) ? [] : out);
   }
   return { v: 1, goal, off, subj, days };

@@ -195,6 +195,8 @@ LINE は、プロバイダーが違うと同じ人でも別の番号（userId）
   - 作り：`netlify/lib/camp-mission.mjs`（ミッション・紹介・自己申告・確かめ）、受け口 `ippan.mjs` の op `camp_mission`・`camp_checks`・`camp_judge`、申込の `ref`。画面は `app/ippan/camp-mission.js`・`camp-mission.css`（index.html は読みこみと呼び出しだけ）。表は `camp_marks`・`camp_members` の `invite`・`ref_by`（`supabase/migrations/0057_camp_mission.sql`。足しただけ・データベースに入れた。0055・0056 は計画ツールと英単語帳のチャットが使う）。
   - 合宿を全員に開くまで（`camp.open` が false）は、今までどおり `tester` の人と申し込んだ人にだけ出る。紹介のリンクを友だちに送れるのも、全員に開いた後。
 
+- 2026/12/21：家勉部の有料の物の支払いリンク（Stripe）は、まとめて1回で作る（塾長）。作るのは7本（合宿の計画の印刷 300円・英単語帳1冊 500円・本入部 980円／月・大学・学部別 39,800円・古典／数学／理科 各4,980円）。作り方は Claude in Chrome 用の指示書 `docs/STRIPE_LINKS_CHROME.md`。できたリンクは合宿のチャットに貼り、そこから設定と各チャットへ配る。支払いの知らせは今ある `stripe-kyotsu.mjs` に届き、`client_reference_id` の頭の言葉で見分ける。
+
 ## 6. どのチャットが何を担当しているか
 
 | 担当 | 中身 |

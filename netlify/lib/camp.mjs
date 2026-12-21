@@ -9,6 +9,8 @@
  * - 1日に数えるのは12時間まで（つけっぱなし対策。個人・都道府県・東西のどれも同じ）。
  * - 王冠：自習6分で1個（1時間で10個）。呼び名は画面の CAMP_UNIT（塾長が決めたら、そこだけ変える）。
  * - スタンプ：1日に30分以上で1つ。連続はスタンプの続いた日数。
+ * - ミッション（次々に届く）は netlify/lib/camp-mission.mjs。クリアでメダル1つ＋王冠（ランキングに入る）。
+ * - メダルの数は personStats の medals（ミッション・宣言の達成・時間・連続）。都道府県・東西の「メダルの数」もこれを数える。
  * - 都道府県：1人あたりの王冠の平均。3人以上の県だけ順位。
  * - 東西：都道府県の番号の順（北海道→沖縄）で、申込の人数が半分ずつに近くなる所で分ける。
  *   12/24 0時（日本時間）に境目を決めて settings の camp.split に残す（それまでは今の人数で動く）。1人あたりの王冠の平均で競う。
@@ -16,6 +18,7 @@
  */
 import * as Z from './zoom.mjs';
 import { db, rpc, setting } from './db.mjs';
+import * as M from './camp-mission.mjs';
 
 export const CAMP = {
   start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', days: 15,
@@ -27,8 +30,10 @@ export const PREFS = ['北海道', '青森', '岩手', '宮城', '秋田', '山�
   '鳥取', '島根', '岡山', '広島', '山口', '徳島', '香川', '愛媛', '高知', '福岡', '佐賀', '長崎', '熊本', '大分', '宮崎', '鹿児島', '沖縄'];
 export const ABROAD = '海外';   // 個人戦だけ（都道府県・東西には入らない）
 export const LEVELS = [7, 8, 9, 10, 11, 12, 13];   // 中1〜高3・既卒
+// メダルの一覧（画面の並び順）。ミッションのメダルは m_<ミッションの id>、宣言した時間を全部できたら goal
 export const MEDALS = [
-  { id: 'first', kind: 'mission', need: 30 },   // 最初のミッション：自習室で30分
+  ...M.MISSIONS.map(m => ({ id: 'm_' + m.id, kind: 'mission', day: m.day })),
+  { id: 'goal', kind: 'goal' },
   { id: 'h15', kind: 'hour', need: 15 }, { id: 'h30', kind: 'hour', need: 30 }, { id: 'h50', kind: 'hour', need: 50 },
   { id: 'h100', kind: 'hour', need: 100 }, { id: 'h150', kind: 'hour', need: 150 }, { id: 'h200', kind: 'hour', need: 200 },
   { id: 's3', kind: 'streak', need: 3 }, { id: 's7', kind: 'streak', need: 7 }, { id: 's15', kind: 'stamps', need: 15 },
@@ -44,8 +49,9 @@ export function dayIndex(ms = Date.now()) {
 }
 const dayOf = i => jstDay(startMs() + i * 86400e3 + 3600e3);
 
-/* ---------- 1人分の記録 ---------- */
-export function personStats(mins, today) {
+/* ---------- 1人分の記録 ----------
+   ex = { marks（camp_marks を mission ごとに）, refs（紹介で申し込んだ人数）, words（英単語帳で覚えた語の数） }。王冠 = 自習の王冠 ＋ ミッションの王冠 */
+export function personStats(mins, today, ex = {}) {
   const capped = mins.map(m => Math.min(m || 0, CAMP.capMin));
   const total = capped.reduce((a, b) => a + b, 0);
   const stamp = capped.map(m => m >= CAMP.stampMin);
@@ -55,9 +61,12 @@ export function personStats(mins, today) {
   let best = 0, run = 0;
   for (const s of stamp) { run = s ? run + 1 : 0; best = Math.max(best, run); }
   const stamps = stamp.filter(Boolean).length;
-  const medals = MEDALS.filter(m => m.kind === 'mission' ? total >= m.need : m.kind === 'hour' ? total >= m.need * 60
-    : m.kind === 'streak' ? best >= m.need : stamps >= m.need).map(m => m.id);
-  return { mins: capped, total, crowns: Math.floor(total / CAMP.minPerCrown), stamp, streak, best, stamps, medals };
+  const p = { mins: capped, total, marks: ex.marks || {}, refs: ex.refs || 0, words: ex.words || 0 };
+  const missions = M.missionStates(p, today), bonus = M.bonusOf(missions, p.refs);
+  const medals = [...M.missionMedals(missions, p), ...MEDALS.filter(m => m.kind === 'hour' ? total >= m.need * 60
+    : m.kind === 'streak' ? best >= m.need : m.kind === 'stamps' ? stamps >= m.need : false).map(m => m.id)];
+  const study = Math.floor(total / CAMP.minPerCrown);
+  return { mins: capped, total, study, bonus, crowns: study + bonus, stamp, streak, best, stamps, medals, missions, refs: p.refs };
 }
 
 /* ---------- 東西の境目 ---------- */
@@ -77,11 +86,14 @@ export function autoSplit(counts) {   // counts[i] = その県の人数。前か
 let boardCache = null;
 export async function board({ fresh = false, now = Date.now() } = {}) {
   if (!fresh && boardCache && now - boardCache.at < 60e3) return boardCache;
-  const [members, days, live, cfg] = await Promise.all([
-    db('camp_members?select=member_id,code,pen_name,level,pref,created_at&order=created_at'),
+  const [members, days, live, cfg, marks, words] = await Promise.all([
+    db('camp_members?select=member_id,code,pen_name,level,pref,created_at,ref_by&order=created_at')
+      .catch(() => db('camp_members?select=member_id,code,pen_name,level,pref,created_at&order=created_at')),   // 0057 を入れる前
     rpc('camp_days', { p_from: CAMP.start, p_to: CAMP.end }),
     rpc('camp_live').catch(() => ({ all: 0, camp: 0 })),
     setting('camp', {}),
+    M.allMarks(),
+    M.allWords(),
   ]);
   const today = dayIndex(now);
   const by = new Map(members.map(m => [m.member_id, new Array(CAMP.days).fill(0)]));
@@ -89,7 +101,10 @@ export async function board({ fresh = false, now = Date.now() } = {}) {
     const i = Math.round((Date.parse(d.day + 'T00:00:00+09:00') - startMs()) / 86400e3);
     const a = by.get(d.member_id); if (a && i >= 0 && i < CAMP.days) a[i] += d.minutes;
   }
-  const people = members.map(m => ({ id: m.member_id, code: m.code, pen: m.pen_name, lv: m.level, pref: m.pref, ...personStats(by.get(m.member_id), today) }));
+  const refs = new Map();
+  for (const m of members) if (m.ref_by) refs.set(m.ref_by, (refs.get(m.ref_by) || 0) + 1);
+  const people = members.map(m => ({ id: m.member_id, code: m.code, pen: m.pen_name, lv: m.level, pref: m.pref,
+    ...personStats(by.get(m.member_id), today, { marks: marks.get(m.member_id), refs: refs.get(m.member_id) || 0, words: words.get(m.member_id) || 0 }) }));
   // 個人の順位（王冠 → 時間 → 申し込んだ順）。同じ王冠は同じ順位
   const ranked = people.slice().sort((a, b) => b.crowns - a.crowns || b.total - a.total);
   ranked.forEach((p, i) => { p.rank = i && ranked[i - 1].crowns === p.crowns ? ranked[i - 1].rank : i + 1; });
@@ -126,11 +141,13 @@ export function view(b, memberId, extra = {}) {
     today: b.today, days: CAMP.days, start: CAMP.start, end: CAMP.end, n: b.n, live: b.live,
     rules: { capMin: CAMP.capMin, minPerCrown: CAMP.minPerCrown, stampMin: CAMP.stampMin, prefMin: CAMP.prefMin },
     me: me ? { code: me.code, pen: me.pen, lv: me.lv, pref: me.pref, mins: me.mins, total: me.total, crowns: me.crowns, stamp: me.stamp,
-      streak: me.streak, best: me.best, stamps: me.stamps, medals: me.medals, rank: me.rank, ...extra } : null,
+      streak: me.streak, best: me.best, stamps: me.stamps, medals: me.medals, rank: me.rank,
+      study: me.study, bonus: me.bonus, missions: me.missions, refs: me.refs, ...extra } : null,
     top, near,
     prefs: b.prefs.map(x => ({ p: x.p, n: x.n, avg: x.avg, r: x.rank || null, medals: x.medals })),
     ew: b.ew,
     medals: MEDALS,
+    mission: { bonus: M.BONUS, refMax: M.REF_MAX, words: M.WORDS },
   };
 }
 
@@ -155,7 +172,8 @@ export function applyPatch(b) {
 }
 
 export async function memberOf(id) {
-  const r = await db('camp_members?select=member_id,code,pen_name,level,pref,given_name&member_id=eq.' + encodeURIComponent(id));
+  const q = 'camp_members?select=member_id,code,pen_name,level,pref,given_name';
+  const r = await db(q + ',invite&member_id=eq.' + encodeURIComponent(id)).catch(() => db(q + '&member_id=eq.' + encodeURIComponent(id)));   // invite は 0057
   return r && r[0];
 }
 
@@ -164,17 +182,19 @@ export async function apply(member, body) {
   const have = await memberOf(member.id);
   if (have) return have;
   const p = applyPatch(body);
+  const ref = body.ref ? await M.inviter(body.ref) : null;   // 友だち紹介のコード（あれば）
+  if (ref && ref !== member.id) p.ref_by = ref;
   for (let i = 0; i < 8; i++) {
     try {
-      const rows = await db('camp_members?select=member_id,code,pen_name,level,pref,given_name', {
+      const rows = await db('camp_members?select=member_id,code,pen_name,level,pref,given_name,invite', {
         method: 'POST', headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({ member_id: member.id, code: newCode(), line_name: clean(member.line_name, 100), ...p }),
+        body: JSON.stringify({ member_id: member.id, code: newCode(), invite: M.newInvite(), line_name: clean(member.line_name, 100), ...p }),
       });
       forgetBoard();
       return rows[0];
     } catch (e) {
       if (/camp_members_pkey/.test(e.message)) return memberOf(member.id);   // 2回押した
-      if (!/camp_members_code_key/.test(e.message)) throw e;                 // 番号がたまたま重なった時だけ、もう一度
+      if (!/camp_members_(code|invite)_key/.test(e.message)) throw e;        // 番号・紹介コードがたまたま重なった時だけ、もう一度
     }
   }
   throw new Error('code');

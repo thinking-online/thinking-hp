@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/app/ippan/plan.css">
 <link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
+<link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
 <link rel="icon" href="/app/img/a5ef55144d.webp">
 <link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
@@ -354,7 +355,7 @@
   /* メダル（丸）。取ったものは金、まだのものは点線 */
   .c-md { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 60px; height: 60px; border-radius: 50%; border: 1.5px dashed var(--line); color: var(--muted); text-align: center; }
   .c-md b { font: 800 15px/1 var(--f-num); white-space: nowrap; }
-  .c-md small { font-size: 9.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+  .c-md small { margin-top: 3px; font-size: 9.5px; font-weight: 800; line-height: 1; white-space: nowrap; }
   .c-md .c-crown { display: block; font-size: 14px; color: currentColor; }
   .c-md.got { border: 0; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--on-brand) 55%, var(--yellow)), var(--yellow) 60%); color: var(--on-yellow); box-shadow: 0 0 0 3px color-mix(in srgb, var(--yellow) 30%, transparent), 0 6px 14px rgba(0, 0, 0, .3); }
   .c-ms .c-md { width: 60px; height: 60px; }
@@ -375,7 +376,7 @@
   .c-stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
   .c-stamps li { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--brand) 30%, var(--on-brand)); color: var(--brand2); }
   .c-stamps li .d { font: 800 13px/1 var(--f-num); white-space: nowrap; }
-  .c-stamps li .w { margin-top: 2px; font-size: 9.5px; font-weight: 700; }
+  .c-stamps li .w { margin-top: 4px; font-size: 10px; font-weight: 700; line-height: 1; }   /* 行の高さを1にして、日付と曜日の組を丸のまん中に */
   .c-stamps li.fut { opacity: .45; }
   .c-stamps li.today { border: 2px solid var(--brand); color: var(--brand); }
   .c-stamps li.on { border: 0; background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--crit) 82%, var(--on-brand)), var(--crit)); color: var(--on-brand); transform: rotate(-12deg); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--on-brand) 40%, transparent); }
@@ -735,6 +736,8 @@
   <div class="ip-gap"></div>
   <div class="ap-line"><span>LINE の名前</span><b id="apLine"></b></div>
   <p class="ap-help">LINE の名前は自動で入ります</p>
+  <div class="ap-sec"><b>05</b><h2>紹介コード</h2><span>友だちに誘われた人だけ</span></div>
+  <div class="t-field"><label class="t-sr" for="apRef">紹介コード</label><input class="t-input ap-ref" id="apRef" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="例：K7M2QX（なければ空のまま）"></div>
   <div class="ap-foot"><button class="t-btn" type="button" id="apGo" disabled>無料で申し込む</button><small id="apLeft">あと4つ</small></div>
 </div>
 
@@ -797,6 +800,7 @@
 <script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
 <script src="/app/ippan/kouza.js"></script><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
 <script src="/app/ippan/tango.js"></script><!-- 学年別 英単語1000語（合宿の画面から開く） -->
+<script src="/app/ippan/camp-mission.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1461,6 +1465,8 @@
   /* ---------- 冬休み合宿（申込 → W番号 → 合宿の画面）。中身の計算は受け口 netlify/lib/camp.mjs ----------
      点の呼び名は CAMP_UNIT だけを変える（塾長が決める。2026/12/21 は仮で「王冠」）。数え方（6分で1個）はサーバー */
   var CAMP_UNIT = '王冠';
+  // ミッション・メダル・メダルの画像は camp-mission.js（window.CampM）。そこへ渡す物
+  window.ipCamp = { api: api, toast: toast, st: st, paint: function (q) { paintCamp(q); }, lvName: function (n) { return lvName(n); }, PV: PV };
   var CROWN = '<svg class="c-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 8.2l5 4.3L12 4.5l4.5 8 5-4.3-1.9 10.3H4.4z"/><rect x="4.4" y="19.6" width="15.2" height="2" rx="1"/></svg>';
   var CK2 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" opacity=".18"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>';
   var DOT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1470,16 +1476,10 @@
   var REGIONS = [['北海道・東北', 0, 7], ['関東', 7, 14], ['中部', 14, 23], ['近畿', 23, 30], ['中国', 30, 35], ['四国', 35, 39], ['九州・沖縄', 39, 47]];
   var CLV = [['中1', 7], ['中2', 8], ['中3', 9], ['高1', 10], ['高2', 11], ['高3', 12], ['既卒', 13]];
   function lvName(n) { var x = CLV.filter(function (l) { return l[1] === n; })[0]; return x ? x[0] : ''; }
-  var MDN = { first: ['はじめの一歩', '30分'], h15: ['15時間', ''], h30: ['30時間', ''], h50: ['50時間', ''], h100: ['100時間', ''], h150: ['150時間', ''], h200: ['200時間', ''], s3: ['3日連続', ''], s7: ['7日連続', ''], s15: ['皆勤', '15日'] };
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hm(min) { min = Math.max(0, Math.round(min)); return Math.floor(min / 60) + ':' + n2(min % 60); }
   function hrs(min) { return (Math.floor(min / 6) / 10).toFixed(1); }
   function teamOf(pref, ew) { var i = CPREFS.indexOf(pref); return i < 0 ? '' : i < ew.split ? 'e' : 'w'; }
-  function medalHtml(id, got) {
-    var m = MDN[id], num = /^(\d+)時間$/.exec(m[0]);
-    var inner = num ? '<b>' + num[1] + '</b><small>時間</small>' : id === 'first' ? '<b>30</b><small>分</small>' : id === 's15' ? '<b>15</b><small>皆勤</small>' : '<b>' + m[0].charAt(0) + '</b><small>日連続</small>';
-    return '<span class="c-md' + (got ? ' got' : '') + '">' + inner + '</span>';
-  }
   function campJoin() {
     var n = st.campN;
     return '<div class="c-join"><p class="k">WINTER CAMP 2026</p><p class="h">合宿に申し込む</p>' +
@@ -1509,13 +1509,14 @@
       }).join('') + '<optgroup label="そのほか"><option>海外</option></optgroup>';
     }
     $('apLine').textContent = me.lineName || '（LINE の名前）';
+    if (!$('apRef').value && window.CampM) $('apRef').value = CampM.ref();   // 紹介のリンク（?ref=）から来た人
     ['apPen', 'apPref', 'apFam', 'apGiv', 'apFamK', 'apGivK'].forEach(function (id) { $(id).oninput = apCheck; $(id).onchange = apCheck; });
     apCheck(); go('apply');
   }
   var KANA = /^[\u3041-\u309f\u30a0-\u30ffー・\s　]+$/;
   function apVals() {
     var v = function (id) { return $(id).value.trim(); };
-    return { level: AP.level, pen: v('apPen'), pref: v('apPref'), family: v('apFam'), given: v('apGiv'), familyKana: v('apFamK'), givenKana: v('apGivK') };
+    return { level: AP.level, pen: v('apPen'), pref: v('apPref'), family: v('apFam'), given: v('apGiv'), familyKana: v('apFamK'), givenKana: v('apGivK'), ref: v('apRef').toUpperCase() };
   }
   function apCheck() {
     var a = apVals(), kanaBad = (a.familyKana && !KANA.test(a.familyKana)) || (a.givenKana && !KANA.test(a.givenKana));
@@ -1586,11 +1587,8 @@
       '<p>Zoom の名前は <b>' + esc(me.code + ' ' + (me.given || '')) + '</b>。入っている時間が、自動でここに記録されます（数分おくれて出ます）</p></div>';
     if (window.IPPlan) html += IPPlan.section(c);   // 今日の計画（plan.js）
     if (pre) html += '<p class="c-pre">記録は <b>12/23（水）0:00</b> から始まります。自習室には、いまも入れます（試しに入ってみてください）</p>';
-    // 2. 最初のミッション
-    var mDone = me.medals.indexOf('first') >= 0, mPct = Math.min(100, me.total / 30 * 100);
-    html += '<section class="w-ch"><header><span class="w-no">MISSION</span><h3>今日のミッション</h3></header><p>クリアするとメダルがもらえます。ミッションは、合宿のあいだに次々に届きます。</p>' +
-      '<div class="c-ms' + (mDone ? ' done' : '') + '">' + medalHtml('first', mDone) + '<div><span class="c-ms-k">MISSION 01</span><h4>自習室で、30分勉強する</h4><div class="c-bar"><i style="width:' + mPct.toFixed(0) + '%"></i></div>' +
-      '<p>' + (mDone ? 'クリア！ メダル「はじめの一歩」をもらいました' : pre ? '12/23 から数えます' : 'あと ' + Math.max(1, 30 - me.total) + '分') + '</p></div></div></section>';
+    // 2. ミッション（次々に届く。camp-mission.js）
+    html += window.CampM ? CampM.missions(c) : '';
     if (window.Tango) html += Tango.section(me.lv);   // 学年別 英単語1000語（tango.js）
     // 3. スタンプカード
     var cells = '';
@@ -1602,12 +1600,8 @@
     html += '<section class="w-ch"><header><span class="w-no">STAMP</span><h3>スタンプカード</h3></header><p>1日に' + c.rules.stampMin + '分勉強すると、スタンプが1つ。3日・7日続けると、メダルがもらえます。</p>' +
       '<div class="c-card"><div class="c-card-h"><b>連続 ' + me.streak + '日</b><span>スタンプ<em>' + me.stamps + '</em>/ ' + c.days + '</span></div><ol class="c-stamps">' + cells + '</ol>' +
       '<div class="c-card-f"><span>最高 <b>' + me.best + '日</b> 連続</span><span>' + (pre || over ? '' : me.stamp[ti] ? '<b>今日のスタンプ GET</b>' : '今日のスタンプまで <b>あと' + need + '分</b>') + '</span></div></div></section>';
-    // 4. メダル
-    var got = me.medals.length, nextH = [15, 30, 50, 100, 150, 200].filter(function (h) { return me.total < h * 60; })[0];
-    html += '<section class="w-ch"><header><span class="w-no">MEDAL</span><h3>メダル</h3></header>' +
-      '<div class="c-mdhead"><span>集めたメダル</span><span><b>' + got + '</b> / ' + c.medals.length + '</span></div>' +
-      '<ul class="c-mds">' + c.medals.map(function (m) { var g = me.medals.indexOf(m.id) >= 0; return '<li class="' + (g ? 'got' : '') + '">' + medalHtml(m.id, g) + '<span>' + MDN[m.id][0] + '</span></li>'; }).join('') + '</ul>' +
-      (nextH ? '<p class="c-next">次は <b>' + nextH + '時間</b> のメダル。あと ' + hrs(nextH * 60 - me.total) + '時間</p>' : '') + '</section>';
+    // 4. メダル（camp-mission.js。取ったメダルを押すと、シェアする画像）
+    html += window.CampM ? CampM.medals(c) : '';
     // 5. ランキング
     html += '<section class="w-ch" id="cRank"><header><span class="w-no">RANKING</span><h3>ランキング</h3></header><p>' + CAMP_UNIT + 'の数で競います。自習' + c.rules.minPerCrown + '分で' + CAMP_UNIT + '1個（1時間で10個）。</p>' +
       '<div class="c-seg" role="tablist">' + [['me', '個人'], ['pref', '都道府県'], ['ew', '東西']].map(function (x) { return '<button type="button" role="tab" data-rk="' + x[0] + '" aria-selected="' + (rkTab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -1702,8 +1696,10 @@
         streak: streak, best: Math.max(streak, 3), stamps: stamp.filter(Boolean).length, medals: ['first', 's3', 'h15'].filter(function (m) { return tot >= 30 && (m !== 'h15' || tot >= 900); }), rank: tot ? 128 : 0 },
       top: top, near: tot ? [{ r: 127, pen: 'ゆず', lv: 10, crowns: Math.floor(tot / 6) + 3 }, { r: 128, pen: (a && a.pen) || 'みほん', lv: 11, crowns: Math.floor(tot / 6), me: true }, { r: 129, pen: 'あさひ', lv: 12, crowns: Math.floor(tot / 6) - 2 }] : [],
       prefs: prefs, ew: { e: { n: 642, crowns: 0, avg: 58.4, medals: 1310, medalAvg: 2.04 }, w: { n: 619, crowns: 0, avg: 61.2, medals: 1290, medalAvg: 2.08 }, split: 22, fixed: false, eastLast: '静岡', westFirst: '愛知' },
-      medals: ['first', 'h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }) };
+      medals: ['h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }) };
   }
+  var pvCamp0 = pvCamp;
+  pvCamp = function (a) { var c = pvCamp0(a); return window.CampM ? CampM.pv(c, params) : c; };   // ミッションの見本（camp-mission.js）
 
   function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }
   function drawNext() {

@@ -15,11 +15,14 @@
  *     answers … はじめのアンケートの答え（選べる言葉は ANSWERS）。done の時は入れかえ、そうでなければ前の答えに重ねる
  *
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
- *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
  *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
  *   { op: 'words' }                           → { words }  学年別 英単語1000語の印と今日の数（netlify/lib/words.mjs の summary）
  *   { op: 'words_save', book, changes, tested, correct, cards, secs } → { words }  印を直して今日の数を足す
+ *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana, ref? } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）。ref は友だち紹介のコード
+ *   { op: 'camp_mission', id, ... }           → { camp }  ミッションを自分で報告する（宣言・Instagram・課題・感想。netlify/lib/camp-mission.mjs の submit）
+ *   { op: 'camp_checks' }                     → { checks } 確かめる人（tester）だけ：Instagram の自己申告の一覧
+ *   { op: 'camp_judge', code, mission, status } → { checks } 確かめる人だけ：ok（確かめた）・ng（取り消す）・check（戻す）
  * だれでも
  *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
  *
@@ -33,6 +36,7 @@ import { db, setting } from '../lib/db.mjs';
 import * as Camp from '../lib/camp.mjs';
 import * as Plan from '../lib/camp-plan.mjs';
 import * as Words from '../lib/words.mjs';
+import * as Mission from '../lib/camp-mission.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -162,9 +166,9 @@ async function campMe(r) {
   return { can: open || !!r.tester || !!cm, open, joined: !!cm, code: cm ? cm.code : '' };
 }
 async function campView(r, cm) {
-  const [link, plan] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id).catch(() => null)]);
+  const [link, plan, invite] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id).catch(() => null), Mission.ensureInvite(cm).catch(() => null)]);
   const b = await Camp.board();
-  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name }), plan };
+  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined }), plan };
 }
 let capCache = null;
 
@@ -216,6 +220,21 @@ export default async (req) => {
         await Words.save(r, b);
       }
       return json({ words: await Words.summary(r, lv) });
+    }
+    if (b.op === 'camp_mission') {
+      const cm = await Camp.memberOf(r.id);
+      if (!cm) return json({ error: 'not_joined' }, 403);
+      const today = Camp.dayIndex();
+      if (today >= Camp.CAMP.days) return json({ error: 'closed' }, 400);
+      const have = (await Mission.allMarks()).get(cm.member_id) || {};
+      await Mission.submit(cm.member_id, String(b.id || ''), b, today, have);
+      Camp.forgetBoard();
+      return json({ camp: await campView(r, cm) });
+    }
+    if (b.op === 'camp_checks' || b.op === 'camp_judge') {
+      if (!r.tester) return json({ error: 'not_tester' }, 403);
+      if (b.op === 'camp_judge') { await Mission.judge(b.code, b.mission, b.status); Camp.forgetBoard(); }
+      return json({ checks: await Mission.checks() });
     }
     if (b.op === 'profile') {
       const p = profilePatch(b);

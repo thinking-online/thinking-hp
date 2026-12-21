@@ -74,6 +74,7 @@
 - 家勉部の index.html には、読みこみ・ホームの入口（`#hmKouza`）・`?kouza=` の受け取りだけ。申込の画面は `Kouza.open(講座の名前)`。
 - 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=daigaku`・`?pv=home&kz=1`。
 - お金（Stripe）の作り方は `docs/SYSTEM_MAP.md` の 5.（2026/12/21）と `docs/STRIPE_KOUZA_CHROME.md`。
+- ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。index.html の `paintCamp` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 
 ### 準備中の物
 - 解説のタブは `/kaisetsu/` をそのまま開く（一覧の中身を直す時は `kaisetsu/index.html` と【過去問ポータル】DB。家勉部の側は何もしない）。「家勉部の紹介」「毎日の1問」の準備中の行は、2026/12/17 に解説のタブから外した（できたらホームかマイページに入口を作る）。

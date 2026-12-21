@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/camp-mission.css', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -261,7 +261,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -277,6 +277,34 @@ function hardColors(file) {
       if (pv === 'camp&day=5') {   // 合宿：ランキングの3つの切りかえ
         for (const t of ['pref', 'ew']) { await g.click('[data-rk="' + t + '"]'); await g.waitForTimeout(150); for (const m of await g.evaluate(LOOKS, '#cRank')) bad.push(gt + 'ランキング（' + t + '）：' + m); }
         if (!(await g.$('#winBody .c-stamps li.on')) || !(await g.$('#winBody .c-go a.t-btn'))) bad.push(gt + '合宿の画面に、スタンプか自習室のボタンが出ていない');
+        // ミッション（camp-mission.js）：届いた物・次に届く物・届く日の帯。下から出る画面（宣言・課題・メダルの画像）
+        if ((await g.$$('#cMission .cm-card')).length < 3 || !(await g.$('#cMission .cm-next')) || (await g.$$('#cMission .cm-tl li')).length !== 12) bad.push(gt + 'ミッションが出ていない（カード・次に届く物・12の帯）');
+        const sheet = async (sel, name) => {   // 開いて、見て、閉じる
+          await g.click(sel); await g.waitForTimeout(450);
+          for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + name + '：' + m);
+          if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-' + name + '-' + width + '-' + theme + '.png') });
+          await g.click('.cm-sheet [data-close]'); await g.waitForTimeout(350);
+        };
+        await sheet('#cMission [data-cm="task"]', 'task');
+        await g.click('#cMedal [data-cm="share"]'); await g.waitForTimeout(1500);
+        if (!(await g.evaluate(() => { const i = document.querySelector('#cmImg'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1920; }))) bad.push(gt + 'メダルの画像（1080×1920）ができていない');
+        for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'メダルの画像：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-share-' + width + '-' + theme + '.png') });
+        await g.click('.cm-sheet [data-close]'); await g.waitForTimeout(350);
+        await g.click('#cMission [data-cm="task"]'); await g.waitForTimeout(400); await g.fill('#cmTx', '数学の問題集 3章まで'); await g.click('#cmOk'); await g.waitForTimeout(400);
+        if (!(await g.$('#cMission [data-cm="taskdone"]'))) bad.push(gt + '課題を決めても、「やり切った」のボタンが出ない');
+        for (const m of await g.evaluate(LOOKS, '#cMission')) bad.push(gt + 'ミッション（課題を決めた後）：' + m);
+      }
+      if (pv === 'camp&day=-1&tester=1') {   // 始まる前：最初の3つが届いている・運営の確かめの画面
+        if ((await g.$$('#cMission .cm-tl li.lock')).length !== 9) bad.push(gt + '始まる前なのに、届いているミッションの数がちがう');
+        await g.click('#cMission [data-cm="decl"]'); await g.waitForTimeout(450);
+        for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + '宣言：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-decl-' + width + '-' + theme + '.png') });
+        await g.click('.cm-sheet [data-h="50"]'); await g.click('#cmOk'); await g.waitForTimeout(450);
+        if ((await g.textContent('#cm-decl')).indexOf('50時間') < 0) bad.push(gt + '宣言しても、カードに時間が出ない');
+        await g.click('#cMission [data-cm="checks"]'); await g.waitForTimeout(450);
+        for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'Instagram の確かめ：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-checks-' + width + '-' + theme + '.png') });
       }
       if (pv === 'tango&free=c1') {   // 単語帳：カード → 赤シート → テスト10問 → 結果 → ほかの学年（鍵）
         await g.click('#tgShow'); await g.waitForTimeout(350);
@@ -297,6 +325,8 @@ function hardColors(file) {
       if (pv === 'apply') {   // 申込：4つ答えると押せる → W番号の画面 → 合宿の画面
         if (!(await g.isDisabled('#apGo'))) bad.push(gt + '何も入れていないのに、申込のボタンが押せる');
         await g.click('#apLv [data-lv="9"]'); await g.fill('#apPen', 'みかん大好きです'); await g.selectOption('#apPref', '大阪');
+        if ((await g.inputValue('#apRef')) !== '') bad.push(gt + '紹介のリンクから来ていないのに、紹介コードが入っている');
+        await g.fill('#apRef', 'k7m2qx');
         await g.fill('#apFam', '山田'); await g.fill('#apGiv', '太郎'); await g.fill('#apFamK', 'やまだ'); await g.fill('#apGivK', 'たろう');
         if (await g.isDisabled('#apGo')) bad.push(gt + '4つ答えても、申込のボタンが押せない');
         await g.click('#apGo'); await g.waitForTimeout(300);

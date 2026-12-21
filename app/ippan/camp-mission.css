@@ -1,0 +1,103 @@
+/* 冬休み合宿：ミッション・メダル・メダルの画像（app/ippan/camp-mission.js）。合宿の画面（.c-*）と同じ紺の紙面。cm- で始める。
+   色は var(--名前) だけ（docs/DESIGN.md）。決めたことは docs/DESIGN.md の 7.（2026/12/21） */
+
+/* 届く日の帯（12こ）：取った＝金・挑戦できる＝白い枠・まだ＝点線と鍵 */
+.cm-tl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+.cm-tl a { display: flex; flex-direction: column; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+.cm-tl .n { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--on-brand); color: var(--on-brand); font: 800 14px/1 var(--f-num); }
+.cm-tl .n svg { width: 17px; height: 17px; }
+.cm-tl .d { font-size: 10.5px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.cm-tl .got .n { border: 0; background: var(--yellow); color: var(--on-yellow); }
+.cm-tl .got .n .c-crown { font-size: 18px; color: var(--on-yellow); }
+.cm-tl .lock .n { border: 1.5px dashed var(--line); color: var(--muted); }
+.cm-tl .lock .d { color: var(--muted); }
+.cm-tl .off .n { border-color: var(--line); color: var(--muted); }
+.cm-bonus { margin: -4px 2px 16px; font-size: 12.5px; font-weight: 700; color: var(--ink2); text-align: right; }
+.cm-bonus b { color: var(--yellow); white-space: nowrap; }
+
+/* ミッションのカード（クリーム色）。.c-ms の上に重ねる */
+.c-ms.cm-card { align-items: start; }
+.cm-card + .cm-card, .cm-card + .cm-next, .cm-next + .cm-fin { margin-top: 12px; }
+.cm-card .c-md { margin-top: 2px; }
+.cm-card h4 { margin: 6px 0 4px; }
+.cm-new { display: inline-flex; align-items: center; justify-content: center; min-height: 18px; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--brand); color: var(--yellow); font: 800 10px/1 var(--f-num); font-style: normal; letter-spacing: .08em; vertical-align: 1px; }
+.cm-d { margin: 0 0 10px !important; font-size: 12.5px !important; font-weight: 500 !important; line-height: 1.65; color: var(--brand2) !important; }
+.cm-pg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.cm-pg span { font: 800 12px/1 var(--f-num); color: var(--brand); white-space: nowrap; }
+.cm-st { margin: 8px 0 0 !important; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.cm-st .c-crown { color: var(--brand); }
+.cm-card.off { opacity: .6; }
+.cm-v { margin: 8px 0 0 !important; font-size: 13px !important; color: var(--brand) !important; }
+.cm-v b { font-weight: 800; }
+.cm-b { width: 100%; min-height: 44px; margin-top: 10px; font-size: 14px; }
+.c-ms .cm-b:not(.ghost) { background: var(--brand); color: var(--on-brand); }
+.c-ms .cm-b.ghost { box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand); background: transparent; }
+.cm-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.cm-2 .cm-b { margin-top: 10px; }
+.cm-code { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding: 12px 8px; border-radius: 12px; border: 1.5px dashed var(--brand); text-align: center; }
+.cm-code span { font-size: 11px; font-weight: 700; line-height: 1; color: var(--brand2); white-space: nowrap; }
+.cm-code b { font: 800 22px/1 var(--f-num); letter-spacing: .12em; margin-right: -.12em; color: var(--brand); white-space: nowrap; }
+
+/* 次に届くミッション（鍵） */
+.cm-next { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1.5px dashed var(--line); color: var(--ink2); }
+.cm-next > svg { justify-self: center; width: 26px; height: 26px; color: var(--muted); }
+.cm-next b { display: block; margin: 6px 0 2px; font: 900 15px/1.4 var(--f-disp); color: var(--ink); }
+.cm-next small { font-size: 12px; color: var(--muted); }
+.cm-next .c-ms-k { color: var(--yellow); }
+
+/* 終わったミッション（たたむ） */
+.cm-fin { margin-top: 12px; }
+.cm-fin > button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--sunken); font-size: 13px; font-weight: 700; color: var(--ink2); }
+.cm-fin > div { margin-top: 12px; }
+.cm-fin > div[hidden] { display: none; }
+.cm-adm { margin-top: 16px; }
+.cm-adm .t-btn { width: 100%; }
+
+/* メダル */
+.cm-share { width: 100%; min-height: 52px; margin: 0 0 6px; font-size: 16px; }
+.cm-share svg { width: 20px; height: 20px; }
+.cm-hint { margin: 0 2px 4px; font-size: 12px; color: var(--ink2); text-align: center; }
+.cm-h { margin: 22px 2px 12px; font-size: 13px; font-weight: 800; color: var(--ink2); }
+.c-mds li button { display: block; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+
+/* 下から出る画面 */
+.cm-sheet h3 { font-family: var(--f-disp); font-weight: 900; }
+.cm-sp { margin: 0 0 14px; font-size: 13px; line-height: 1.7; color: var(--ink2); }
+.cm-sp.cm-c { margin: 12px 0 4px; text-align: center; }
+.cm-sp b { color: var(--ink); }
+.cm-full { width: 100%; min-height: 50px; margin-top: 10px; }
+.cm-full svg { width: 20px; height: 20px; }
+.cm-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.cm-pick button { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.cm-pick button span { display: inline-flex; align-items: baseline; gap: 2px; }
+.cm-pick button b { font: 800 20px/1 var(--f-num); }
+.cm-pick button small { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.cm-pick button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cm-ok { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; font-size: 13px; font-weight: 700; }
+.cm-ok input { width: 20px; height: 20px; accent-color: var(--accent); }
+.cm-prev { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 260px); aspect-ratio: 9 / 16; margin: 4px auto 14px; border-radius: 14px; background: var(--brand); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.cm-prev img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-touch-callout: default; }
+.cm-prev img:not([src]) { visibility: hidden; }
+.cm-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--on-brand); }
+.cm-load[hidden] { display: none; }
+.cm-ct { text-align: center; }
+.cm-pickmd { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 8px; margin: 0 -16px; scroll-padding: 0 16px; scrollbar-width: none; }
+.cm-pickmd::-webkit-scrollbar { display: none; }
+.cm-pickmd button { flex: none; padding: 3px; border: 0; border-radius: 50%; background: none; }
+.cm-pickmd button[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--accent); }
+.cm-pickmd .c-md { width: 52px; height: 52px; }
+.cm-chk { margin: 0 0 8px; padding: 0; list-style: none; }
+.cm-chk li { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.cm-chk li b { font-size: 15px; }
+.cm-chk li small { display: block; font-size: 12px; color: var(--muted); }
+.cm-chk .cm-b { margin-top: 4px; }
+.cm-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 4px; border-radius: 12px; background: var(--sunken); font-size: 13px; font-weight: 700; font-style: normal; }
+.cm-tag.ng { color: var(--crit); }
+
+/* 申込のフォームの紹介コード */
+.ap-ref { text-transform: uppercase; letter-spacing: .12em; font-family: var(--f-num); }
+
+.cm-notes { display: grid; gap: 6px; margin: 14px 0 4px; padding: 0; list-style: none; }
+.cm-notes li { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 12.5px; line-height: 1.5; color: var(--ink2); }
+.cm-notes li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.cm-notes b { color: var(--ink); }

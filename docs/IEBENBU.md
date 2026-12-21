@@ -78,6 +78,13 @@
 - 申込の画面の見本：`?pv=kouza&c=講座&st=none/open/applied/paid`（`&test=1` でテスト環境の札）。
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。index.html の `paintCamp` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 
+### 合宿のミッションを足す（塾長の方針：これからも足していく）
+1. `netlify/lib/camp-mission.mjs` の `MISSIONS` に1行（`id`・届く日 `day`（0＝12/23）・数え方 `kind`・締め切りがあれば `until`）。自動で数える物は `missionStates` に1行、自分で報告する物は `submit` に1つ。
+2. `app/ippan/camp-mission.js` の `MS`（題と説明）・`ORDER`（並び＝番号）・`MD`（メダルの名前）・`headline`（メダルの画像の言葉）に同じ `id` で1行ずつ。報告の画面が要る物は `action` と `openText`。
+3. 見本（`CampM.pv` の `day`）にも足して、`?pv=camp&day=◯` で届いた日の見え方を確かめる。`node scripts/check-ui.js`。
+4. `docs/SYSTEM_MAP.md` の 5. のミッションの表に1行。メダルの数は自動で増える（東西のメダル対決にも入る）。
+- 届いたミッションを後から消す・数え方を変えると、もう取った人のメダルや王冠が変わる。変える時は塾長に聞く。
+
 ### 準備中の物
 - 解説のタブは `/kaisetsu/` をそのまま開く（一覧の中身を直す時は `kaisetsu/index.html` と【過去問ポータル】DB。家勉部の側は何もしない）。「家勉部の紹介」「毎日の1問」の準備中の行は、2026/12/17 に解説のタブから外した（できたらホームかマイページに入口を作る）。
 

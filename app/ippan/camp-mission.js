@@ -16,7 +16,7 @@
   var IMG = { logo: '/app/img/854d3e1439.webp', medal: '/app/img/5a94c9ff5e.webp' };
   /* 達成の絵（王様が、その達成をしている絵）。docs/OUSAMA_CHARA.md の「I. 合宿の達成の絵」で作る。
      絵が入ったら ART に '/app/img/<名前>.webp' を書くだけで、メダルの画像のまん中が絵になる（メダルは右下の小さな印に）。空の間はメダル */
-  var ART = { study: '', streak: '', goal: '', friends: '', words: '', share: '', task: '', newyear: '', finish: '' };
+  var ART = { study: '/app/img/77e4baaf32.webp', streak: '/app/img/754e3e60f2.webp', goal: '/app/img/17c6e5a31e.webp', friends: '/app/img/65a105c399.webp', words: '/app/img/28349c4c37.webp', share: '/app/img/1c306263ee.webp', task: '/app/img/96fc0e7715.webp', newyear: '/app/img/13d544234f.webp', finish: '/app/img/a7fe7fb155.webp' };
   function artOf(id) {
     var k = /^h\d+$|^m_(first|h3|week)$/.test(id) ? 'study' : /^s\d+$|^m_last3$/.test(id) ? 'streak' : /^(goal|m_decl|m_half)$/.test(id) ? 'goal'
       : { m_invite: 'friends', m_words: 'words', m_insta: 'share', m_task: 'task', m_nye: 'newyear', m_review: 'finish' }[id];
@@ -27,10 +27,10 @@
   var MS = {
     first: { t: '自習室で、30分勉強する', d: '自習室（Zoom）に入るだけ。時間は自動で記録されます。' },
     decl: { t: '15日間の目標時間を宣言する', d: '15日間で何時間勉強するか決めよう。全部できたら「目標達成」のメダルも。' },
-    invite: { t: '友だちを合宿に誘う', d: '紹介コードで友だちが申し込んだらクリア。1人ごとに王冠10個（5人まで）。' },
+    invite: { t: '友だちを合宿に誘う', d: '紹介コードで友だちが申し込んだらクリア。1人誘うごとに王冠10個（何人でも）。' },
     words: { t: '英単語を50語覚える', d: 'このページの「英単語1000語」で、覚えた語が50語になったらクリア。' },
     h3: { t: '1日で3時間勉強する', d: 'どの日でもOK。1日の自習が3時間になったらクリア。' },
-    insta: { t: 'メダルをストーリーに載せる', d: 'メダルの画像をストーリーに載せて、@' + IG + ' をメンション。載せたら報告しよう。' },
+    insta: { t: 'メダルをストーリーに載せる', d: 'メダルの画像をストーリーに載せて、@' + IG + ' をメンション。公開のアカウント（鍵なし）で、24時間消さずに載せておくのが条件です。' },
     week: { t: '1週目で15時間勉強する', d: '12/23〜12/29 の7日間で、自習の合計が15時間になったらクリア。' },
     task: { t: '年内の課題をやり切る', d: '12/31 までにやり切る物を1つ決めて、やり切ったら報告。' },
     nye: { t: '大みそかと元日に30分ずつ', d: '12/31 と 1/1 に、それぞれ30分以上。勉強で年越し。' },
@@ -109,7 +109,7 @@
   }
   function card(s, c) {
     var isNew = s.day === c.today || (c.today < 0 && s.day < 0);
-    var status = s.state === 'done' ? 'クリア！ メダル「' + MD['m_' + s.id][0] + '」と' + CROWN + (s.id === 'invite' ? c.mission.bonus * Math.min(s.cur, c.mission.refMax) : c.mission.bonus) + '個'
+    var status = s.state === 'done' ? 'クリア！ メダル「' + MD['m_' + s.id][0] + '」と' + CROWN + (s.id === 'invite' ? c.mission.bonus * (c.mission.refMax ? Math.min(s.cur, c.mission.refMax) : s.cur) : c.mission.bonus) + '個'
       : s.state === 'check' ? 'クリア！（確かめ中）' : s.state === 'miss' ? '締め切りを過ぎました' : s.state === 'ng' ? '確かめられなかったため、取り消しました'
       : s.until != null ? '締め切り ' + dayLabel(s.until) : c.today < 0 && s.id === 'first' ? '12/23 から数えます' : '';
     return '<div class="c-ms cm-card' + (done(s) ? ' done' : '') + (s.state === 'miss' || s.state === 'ng' ? ' off' : '') + '" id="cm-' + s.id + '">' + medalHtml('m_' + s.id, done(s)) +
@@ -209,16 +209,17 @@
   }
   function openText(id) {
     var v = mission(id).value || {};
-    var conf = id === 'insta' ? { h: 'ストーリーに載せたら報告', p: 'あなたの Instagram の名前（@ のあと）を入れてください。運営がメンションを確かめます。確かめられなかった時は、取り消すことがあります。', label: 'Instagram の名前', ph: '例：mikan_study', max: 30, btn: '報告する', key: 'ig' }
+    var conf = id === 'insta' ? { h: 'ストーリーに載せたら報告', p: 'あなたの Instagram の名前（@ のあと）を入れてください。運営がメンションを確かめます。条件に合わない時・確かめられなかった時は、取り消します。', label: 'Instagram の名前', ph: '例：mikan_study', max: 30, btn: '報告する', key: 'ig' }
       : id === 'task' ? { h: '年内にやり切る課題', p: '12/31 までにやり切る物を1つ。具体的に書くほど、やり切れます。', label: 'やり切る課題', ph: '例：数学の問題集 3章まで', max: 60, btn: 'この課題でいく', key: 'plan' }
       : { h: '合宿の感想', p: '15日間でできたこと・続けられた理由・来年の自分へ、など。20字から。', label: '感想', ph: '例：毎日自習室に入ったら、家でも集中できるようになった', max: 400, btn: '送る', key: 'text', area: true };
     var s = open('<h3>' + conf.h + '</h3><p class="cm-sp">' + conf.p + '</p><div class="t-field"><label for="cmTx">' + conf.label + '</label>' +
       (conf.area ? '<textarea class="t-input" id="cmTx" maxlength="' + conf.max + '" placeholder="' + conf.ph + '">' + esc(v.text || '') + '</textarea>' : '<input class="t-input" id="cmTx" maxlength="' + conf.max + '" autocomplete="off" placeholder="' + conf.ph + '" value="' + esc(v[conf.key] || '') + '">') + '</div>' +
+      (id === 'insta' ? '<label class="cm-ok"><input type="checkbox" id="cmPub"><span>公開のアカウント（鍵なし）で載せて、24時間消さない</span></label>' : '') +
       (id === 'review' ? '<label class="cm-ok"><input type="checkbox" id="cmPub"' + (v.ok ? ' checked' : '') + '><span>ペンネームで、家勉部の紹介に使ってもよい</span></label>' : '') +
       '<button class="t-btn go cm-full" type="button" id="cmOk">' + conf.btn + '</button><button class="t-btn ghost cm-full" type="button" data-close>やめる</button>');
     var t = s.querySelector('#cmTx'), ok = s.querySelector('#cmOk');
-    var upd = function () { var x = t.value.trim(); ok.disabled = id === 'insta' ? !/^@?[A-Za-z0-9._]{1,30}$/.test(x) : id === 'review' ? Array.from(x).length < 20 : !x; };
-    t.oninput = upd; upd();
+    var upd = function () { var x = t.value.trim(); ok.disabled = id === 'insta' ? !/^@?[A-Za-z0-9._]{1,30}$/.test(x) || !s.querySelector('#cmPub').checked : id === 'review' ? Array.from(x).length < 20 : !x; };
+    t.oninput = upd; if (id === 'insta') s.querySelector('#cmPub').onchange = upd; upd();
     ok.onclick = function () { var body = {}; body[conf.key] = t.value.trim(); if (id === 'review') body.ok = s.querySelector('#cmPub').checked; send(id, body, ok); };
   }
   function mission(id) { return (c0().me.missions || []).filter(function (x) { return x.id === id; })[0] || {}; }
@@ -259,6 +260,49 @@
     }).catch(function () { b.toast('読みこめませんでした'); });
   }
 
+
+  /* ---------- ランキングの人の詳細（個人のランキングで名前を押す） ---------- */
+  function pvPerson(k) {   // 見本の中身
+    var c = c0(), me = c.me, r = c.top.concat(c.near).filter(function (x) { return x.k === k; })[0] || {};
+    if (k === 'pvme') return { k: k, pen: me.pen, lv: me.lv, r: me.rank, n: c.n, crowns: me.crowns, study: me.study, bonus: me.bonus, min: me.total, mins: me.mins, today: c.today, start: c.start, stamps: me.stamps, streak: me.streak, best: me.best, words: 45, medals: me.medals };
+    var seed = (r.r || 3) * 7, w = [], days = Math.max(c.today, 0) + 1, bonus = 60 + (r.r || 1) % 3 * 10, study = Math.min(Math.max(0, (r.crowns || 0) - bonus), days * 38);
+    for (var i = 0; i < 15; i++) { seed = (seed * 9301 + 49297) % 233280; w.push(i < days ? .25 + seed / 233280 * 1.2 : 0); }
+    var ws = w.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var mins = w.map(function (x) { return Math.min(720, Math.round(study * 6 * x / ws)); }), tot = mins.reduce(function (a, b) { return a + b; }, 0);
+    return { k: k, pen: r.pen, lv: r.lv, r: r.r, n: c.n, crowns: Math.floor(tot / 6) + bonus, study: Math.floor(tot / 6), bonus: bonus, min: tot, mins: mins, today: c.today, start: c.start,
+      stamps: Math.max(c.today, 0) + 1, streak: Math.max(c.today, 0) + 1, best: Math.max(c.today, 0) + 1, words: 320 - (r.r || 1) * 11, medals: ['m_first', 'm_decl', 'm_h3', 'h15', 'h30', 's3'] };
+  }
+  function hm(min) { min = Math.max(0, Math.round(min || 0)); return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); }
+  function openPerson(k) {
+    var b = B(), go = b.PV ? Promise.resolve({ person: pvPerson(k) }) : b.api('camp_person', { k: k });
+    var s = open('<div class="cm-pp"><div class="ip-skel"></div><div class="ip-skel"></div></div>');
+    go.then(function (d) {
+      var p = d.person; if (!p) throw new Error('none');
+      var max = Math.max(180, Math.max.apply(null, p.mins)), t = Math.min(Math.max(p.today, 0), 14), pick = p.today < 0 ? 0 : t;
+      var bars = p.mins.map(function (m, i) {
+        var dd = new Date(Date.parse(p.start) + i * 86400e3 + 9 * 3600e3), lab = (dd.getUTCMonth() + 1) + '/' + dd.getUTCDate(), fut = i > p.today;
+        return '<button type="button" class="' + (fut ? 'fut' : '') + (i === pick ? ' on' : '') + '" data-i="' + i + '" aria-label="' + lab + ' ' + (fut ? 'まだ' : hm(m)) + '"' + (fut ? ' disabled' : '') + '>' +
+          '<span class="bar"><i style="height:' + (fut || !m ? 0 : Math.max(4, m / max * 100)).toFixed(1) + '%"></i></span><span class="d">' + dd.getUTCDate() + '</span></button>';
+      }).join('');
+      var md = (p.medals || []).map(function (id) { return medalHtml(id, true); }).join('');
+      s.innerHTML = '<div class="t-grab"></div>' +
+        '<div class="cm-ph"><span class="av">' + esc(Array.from(p.pen || '')[0] || '') + '</span><div><b>' + esc(p.pen) + '</b><span><em>' + esc(b.lvName ? b.lvName(p.lv) : '') + '</em>' + (p.r ? '全国 <strong>' + p.r + '</strong>位 / ' + comma(p.n) + '人' : 'まだ記録がありません') + '</span></div></div>' +
+        '<div class="cm-pc"><span class="k">' + CROWN + '王冠</span><b>' + comma(p.crowns) + '<small>個</small></b><span class="sub">自習 ' + comma(p.study) + '個 ・ ミッション ' + comma(p.bonus) + '個</span></div>' +
+        '<dl class="cm-ps"><div><dt>勉強した時間</dt><dd>' + hrs(p.min) + '<small>時間</small></dd></div><div><dt>連続記録</dt><dd>' + (p.best || 0) + '<small>日</small></dd></div><div><dt>覚えた英単語</dt><dd>' + comma(p.words) + '<small>語</small></dd></div></dl>' +
+        '<div class="cm-chart"><div class="cm-ch-h"><span>日ごとの自習</span><b id="cmDay"></b></div><div class="cm-bars" role="group" aria-label="日ごとの自習の時間">' + bars + '</div></div>' +
+        '<div class="cm-pm"><div class="cm-ch-h"><span>集めたメダル</span><b>' + (p.medals || []).length + '<small>個</small></b></div>' + (md ? '<div class="cm-pmd">' + md + '</div>' : '<p class="cm-sp">まだメダルはありません</p>') + '</div>' +
+        '<button class="t-btn ghost cm-full" type="button" data-close>閉じる</button>';
+      s.querySelector('[data-close]').onclick = close;
+      var show = function (i) {
+        var dd = new Date(Date.parse(p.start) + i * 86400e3 + 9 * 3600e3);
+        s.querySelector('#cmDay').innerHTML = (dd.getUTCMonth() + 1) + '/' + dd.getUTCDate() + '（' + DOW[dd.getUTCDay()] + '） <strong>' + hm(p.mins[i]) + '</strong>';
+        s.querySelectorAll('.cm-bars button').forEach(function (x) { x.classList.toggle('on', +x.dataset.i === i); });
+      };
+      s.querySelectorAll('.cm-bars button:not([disabled])').forEach(function (x) { x.onclick = function () { show(+x.dataset.i); }; });
+      show(pick);
+    }).catch(function () { s.innerHTML = '<div class="t-grab"></div><p class="c-empty">うまく読みこめませんでした</p><button class="t-btn ghost cm-full" type="button" data-close>閉じる</button>'; s.querySelector('[data-close]').onclick = close; });
+  }
+
   /* ---------- シェアする画像（1080×1920） ---------- */
   var imgs = {};
   function img(src) {
@@ -295,7 +339,8 @@
       // メダル（あかし）。円の中心（絵の 49.2%・44.5%）に、数字と単位のかたまりの中心を合わせる
       var ms = 380, MX = CX;
       if (pic) {   // 達成の絵があれば、まん中は絵。メダルは右下に小さく重ねる
-        var as = 480; x.drawImage(pic, CX - as / 2, 408, as, as);   // 408〜888（題の線と見出しの間）。絵は 1024 の正方形で、まわりに余白がある前提
+        var as = 480; x.save(); x.shadowColor = 'rgba(214, 224, 240, .32)'; x.shadowBlur = 3;   // 紺の地で濃い灰がとけないよう、ふちを薄く明るく（--ou-rim と同じ考え）
+        x.drawImage(pic, CX - as / 2, 408, as, as); x.restore();   // 408〜888（題の線と見出しの間）。絵は 1024 の正方形で、まわりに余白がある前提
         ms = 170; MX = CX + 165; MY = 790;
       }
       x.drawImage(medal, MX - ms * .492, MY - ms * .445, ms, ms);
@@ -372,8 +417,9 @@
 
   /* 押した時 */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-cm], [data-cmmd]'); if (!t || !c0() || !c0().me) return;
+    var t = e.target.closest && e.target.closest('[data-cm], [data-cmmd], [data-cmp]'); if (!t || !c0() || !c0().me) return;
     if (t.dataset.cmmd) return openShare(t.dataset.cmmd);
+    if (t.dataset.cmp) return openPerson(t.dataset.cmp);
     var k = t.dataset.cm;
     if (k === 'decl') openDecl();
     else if (k === 'invite') invite();
@@ -419,13 +465,14 @@
       return s;
     });
     var got = me.missions.filter(done);
-    me.bonus = got.reduce(function (a, s) { return a + (s.id === 'invite' ? 10 * Math.min(me.refs, 5) : 10); }, 0);
+    me.bonus = got.reduce(function (a, s) { return a + (s.id === 'invite' ? 10 * me.refs : 10); }, 0);
     me.study = Math.floor(tot / 6); me.crowns = me.study + me.bonus;
     me.medals = got.map(function (s) { return 'm_' + s.id; }).concat(['h15', 'h30', 'h50'].filter(function (h) { return tot >= +h.slice(1) * 60; })).concat(me.best >= 3 ? ['s3'] : []);
     c.medals = ORDER.map(function (id) { return { id: 'm_' + id }; }).concat(['goal', 'h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }));
-    c.mission = { bonus: 10, refMax: 5, words: 50 };
+    c.mission = { bonus: 10, refMax: null, words: 50 };
+    c.top.concat(c.near).forEach(function (r, i) { r.k = r.me ? 'pvme' : 'pv' + i; });
     return c;
   }
 
-  window.CampM = { missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
+  window.CampM = { person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
 })();

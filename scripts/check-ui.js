@@ -286,6 +286,13 @@ function hardColors(file) {
           await g.click('.cm-sheet [data-close]'); await g.waitForTimeout(350);
         };
         await sheet('#cMission [data-cm="task"]', 'task');
+        // ランキングの人を押すと詳細（王冠の内訳・日ごとの自習・英単語・メダル）
+        await g.click('[data-rk="me"]'); await g.waitForTimeout(150);
+        await g.click('#cRank .c-rk li[data-cmp]'); await g.waitForTimeout(500);
+        if (!(await g.$('.cm-sheet.on .cm-bars button')) || !(await g.$('.cm-sheet.on .cm-pc'))) bad.push(gt + 'ランキングの人を押しても、詳細が出ない');
+        for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'ランキングの人の詳細：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-person-' + width + '-' + theme + '.png') });
+        await g.click('.cm-sheet [data-close]'); await g.waitForTimeout(350);
         await g.click('#cMedal [data-cm="share"]'); await g.waitForTimeout(1500);
         if (!(await g.evaluate(() => { const i = document.querySelector('#cmImg'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1920; }))) bad.push(gt + 'メダルの画像（1080×1920）ができていない');
         for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'メダルの画像：' + m);

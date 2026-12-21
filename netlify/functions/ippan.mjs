@@ -23,6 +23,7 @@
  *   { op: 'words_save', book, changes, tested, correct, cards, secs } → { words }  印を直して今日の数を足す
  *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana, ref? } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）。ref は友だち紹介のコード
  *   { op: 'camp_mission', id, ... }           → { camp }  ミッションを自分で報告する（宣言・Instagram・課題・感想。netlify/lib/camp-mission.mjs の submit）
+ *   { op: 'camp_person', k }                 → { person } ランキングの人の詳細（camp.mjs の personView。合宿の画面が見られる人だけ）
  *   { op: 'camp_checks' }                     → { checks } 確かめる人（tester）だけ：Instagram の自己申告の一覧
  *   { op: 'camp_judge', code, mission, status } → { checks } 確かめる人だけ：ok（確かめた）・ng（取り消す）・check（戻す）
  *   { op: 'print_token' }                     → { token }  計画の印刷ページ（LINE の外で開く）の30分の通行証。買った人だけ（netlify/lib/camp-print.mjs）
@@ -249,6 +250,12 @@ export default async (req) => {
       await Mission.submit(cm.member_id, String(b.id || ''), b, today, have);
       Camp.forgetBoard();
       return json({ camp: await campView(r, cm) });
+    }
+    if (b.op === 'camp_person') {
+      const c = await campMe(r);
+      if (!c.can) return json({ error: 'not_open' }, 403);
+      const person = Camp.personView(await Camp.board(), String(b.k || '').slice(0, 12));
+      return person ? json({ person }) : json({ error: 'not_found' }, 404);
     }
     if (b.op === 'camp_checks' || b.op === 'camp_judge') {
       if (!r.tester) return json({ error: 'not_tester' }, 403);

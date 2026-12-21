@@ -19,6 +19,7 @@
 import * as Z from './zoom.mjs';
 import { db, rpc, setting } from './db.mjs';
 import * as M from './camp-mission.mjs';
+import { createHash } from 'node:crypto';
 
 export const CAMP = {
   start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', days: 15,
@@ -66,7 +67,7 @@ export function personStats(mins, today, ex = {}) {
   const medals = [...M.missionMedals(missions, p), ...MEDALS.filter(m => m.kind === 'hour' ? total >= m.need * 60
     : m.kind === 'streak' ? best >= m.need : m.kind === 'stamps' ? stamps >= m.need : false).map(m => m.id)];
   const study = Math.floor(total / CAMP.minPerCrown);
-  return { mins: capped, total, study, bonus, crowns: study + bonus, stamp, streak, best, stamps, medals, missions, refs: p.refs };
+  return { mins: capped, total, study, bonus, crowns: study + bonus, stamp, streak, best, stamps, medals, missions, refs: p.refs, words: p.words };
 }
 
 /* ---------- 東西の境目 ---------- */
@@ -103,7 +104,7 @@ export async function board({ fresh = false, now = Date.now() } = {}) {
   }
   const refs = new Map();
   for (const m of members) if (m.ref_by) refs.set(m.ref_by, (refs.get(m.ref_by) || 0) + 1);
-  const people = members.map(m => ({ id: m.member_id, code: m.code, pen: m.pen_name, lv: m.level, pref: m.pref,
+  const people = members.map(m => ({ id: m.member_id, k: keyOf(m.member_id), code: m.code, pen: m.pen_name, lv: m.level, pref: m.pref,
     ...personStats(by.get(m.member_id), today, { marks: marks.get(m.member_id), refs: refs.get(m.member_id) || 0, words: words.get(m.member_id) || 0 }) }));
   // 個人の順位（王冠 → 時間 → 申し込んだ順）。同じ王冠は同じ順位
   const ranked = people.slice().sort((a, b) => b.crowns - a.crowns || b.total - a.total);
@@ -133,7 +134,7 @@ export const forgetBoard = () => { boardCache = null; };
 /** 画面に返す形（その人の分＋上位＋都道府県＋東西） */
 export function view(b, memberId, extra = {}) {
   const me = b.people.find(p => p.id === memberId);
-  const row = p => ({ r: p.rank, pen: p.pen, lv: p.lv, crowns: p.crowns, min: p.total, me: p.id === memberId || undefined });
+  const row = p => ({ k: p.k, r: p.rank, pen: p.pen, lv: p.lv, crowns: p.crowns, min: p.total, me: p.id === memberId || undefined });
   const top = b.ranked.slice(0, 10).map(row);
   let near = [];
   if (me && me.rank > 10) { const i = b.ranked.indexOf(me); near = b.ranked.slice(Math.max(10, i - 1), i + 2).map(row); }
@@ -147,8 +148,20 @@ export function view(b, memberId, extra = {}) {
     prefs: b.prefs.map(x => ({ p: x.p, n: x.n, avg: x.avg, r: x.rank || null, medals: x.medals })),
     ew: b.ew,
     medals: MEDALS,
-    mission: { bonus: M.BONUS, refMax: M.REF_MAX, words: M.WORDS },
+    mission: { bonus: M.BONUS, refMax: null, words: M.WORDS },   // refMax：null は上限なし
   };
+}
+
+/** ランキングの人の見分け（台帳の番号から作る短い印。W番号や台帳の番号は画面に出さない） */
+export const keyOf = id => createHash('sha256').update('camp-person:' + id).digest('hex').slice(0, 12);
+
+/** ランキングの人を押した時の詳細（だれでも見てよい物だけ：ペンネーム・学年・順位・王冠の内訳・日ごとの時間・連続・英単語・メダル）。
+    都道府県・紹介した人数・W番号は出さない（塾長 2026/12/21） */
+export function personView(b, k) {
+  const p = b.people.find(x => x.k === k);
+  if (!p) return null;
+  return { k: p.k, pen: p.pen, lv: p.lv, r: p.total || p.crowns ? p.rank : null, n: b.n, crowns: p.crowns, study: p.study, bonus: p.bonus,
+    min: p.total, mins: p.mins, today: b.today, start: CAMP.start, stamps: p.stamps, streak: p.streak, best: p.best, words: p.words || 0, medals: p.medals };
 }
 
 /* ---------- 申込 ---------- */

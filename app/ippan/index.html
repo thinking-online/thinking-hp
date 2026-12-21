@@ -1635,14 +1635,14 @@
       var pod = [top[1], top[0], top[2]].map(function (r, k) {
         if (!r) return '<div></div>';
         var p = ['p2', 'p1', 'p3'][k];
-        return '<div class="' + p + (r.me ? ' me' : '') + '"><span class="av">' + esc(Array.from(r.pen)[0] || '') + '</span><span class="nm">' + esc(r.pen) + '</span><span class="lv">' + lvName(r.lv) + '</span>' +
+        return '<div class="' + p + (r.me ? ' me' : '') + '"' + (r.k ? ' data-cmp="' + r.k + '" role="button" tabindex="0"' : '') + '><span class="av">' + esc(Array.from(r.pen)[0] || '') + '</span><span class="nm">' + esc(r.pen) + '</span><span class="lv">' + lvName(r.lv) + '</span>' +
           '<span class="v">' + CROWN + comma(r.crowns) + '</span><span class="st">' + r.r + '</span></div>';
       }).join('');
-      var row = function (r) { return '<li class="' + (r.me ? 'me' : '') + '"><i>' + r.r + '</i><span class="nm"><b>' + esc(r.pen) + '</b><small>' + lvName(r.lv) + '</small></span><span class="v">' + CROWN + comma(r.crowns) + '<small>個</small></span></li>'; };
+      var row = function (r) { return '<li class="' + (r.me ? 'me' : '') + '"' + (r.k ? ' data-cmp="' + r.k + '" role="button" tabindex="0"' : '') + '><i>' + r.r + '</i><span class="nm"><b>' + esc(r.pen) + '</b><small>' + lvName(r.lv) + '</small></span><span class="v">' + CROWN + comma(r.crowns) + '<small>個</small></span></li>'; };
       var list = top.slice(3).map(row).join('');
       if (c.near.length) list += '<li class="gap">・・・</li>' + c.near.map(row).join('');
       else if (!me.total) list += '<li class="gap">・・・</li><li class="me off"><i>-</i><span class="nm"><b>' + esc(me.pen) + '</b><small>' + lvName(me.lv) + '</small></span><span class="v">' + CROWN + '0<small>個</small></span></li>';
-      el.innerHTML = '<div class="c-pod">' + pod + '</div><ol class="c-rk">' + list + '</ol><p class="c-rk-k">全国 ' + comma(c.n) + '人 ・ 1分ごとに新しくなります</p>';
+      el.innerHTML = '<div class="c-pod">' + pod + '</div><ol class="c-rk">' + list + '</ol><p class="c-rk-k">名前を押すと、くわしく見られます ・ 全国 ' + comma(c.n) + '人</p>';
       return;
     }
     if (rkTab === 'pref') {

@@ -16,13 +16,17 @@ import { db, setting } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 
 export const COURSES = {
-  honnyubu: { name: '家勉部 本入部', price: 980 },
+  honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
   daigaku: { name: '大学・学部別講座', price: 39800 },
   kobun: { name: '古典講座', price: 4980 },
   sugaku: { name: '数学講座', price: 4980 },
   rika: { name: '理科講座', price: 4980 },
 };
 const IDS = Object.keys(COURSES);
+/* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）
+   支払いリンクの名前は plans の link（月払い＝honnyubu・年払い＝honnyubu_year）。client_reference_id は年払いだけ最後に -y */
+const plansOf = id => COURSES[id].plans || { one: { price: COURSES[id].price, link: id, label: '' } };
+const refFor = (id, no, plan) => 'kz-' + id + '-' + no + (plan === 'year' ? '-y' : '');
 const yenStr = n => Number(n || 0).toLocaleString('ja-JP');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const err = code => Object.assign(new Error(code), { code });   // 受け口が { error: code } で返す
@@ -47,8 +51,8 @@ function linkFor(c, id, tester) {
 /* ログインなしで見られる「受付中」の講座（講座のページが使う） */
 export async function openMap() {
   const c = await payCfg(), o = {};
-  for (const id of IDS) o[id] = STRIPE(c.live[id]);
-  return o;
+  for (const id of IDS) for (const p of Object.values(plansOf(id))) o[p.link] = STRIPE(c.live[p.link]);
+  return o;   // { honnyubu, honnyubu_year, daigaku, … }
 }
 
 async function ordersOf(memberId) {
@@ -68,12 +72,18 @@ export async function view(member, id) {
   if (!COURSES[id]) throw err('bad_kouza');
   const [c, rows] = await Promise.all([payCfg(), ordersOf(member.id)]);
   const o = rows.find(r => r.kouza === id) || null;
-  const l = linkFor(c, id, !!member.tester);
+  const plans = Object.entries(plansOf(id)).map(([plan, p]) => {
+    const l = linkFor(c, p.link, !!member.tester);
+    return { plan, label: p.label, price: p.price, open: !!l, test: !!(l && l.test), pre: !!(l && l.pre),
+      cardUrl: l && o && o.status === 'applied' ? l.url + (l.url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(refFor(id, o.app_no, plan)) : '' };
+  }).filter(p => p.open);
+  const first = plans[0] || null;
   return {
     id, name: COURSES[id].name, price: COURSES[id].price,
-    open: !!l, test: !!(l && l.test), pre: !!(l && l.pre),
-    status: o ? o.status : 'none', appNo: o ? o.app_no : '', paidAt: o && o.status === 'paid' ? o.paid_at : null,
-    cardUrl: l && o && o.status === 'applied' ? l.url + (l.url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent('kz-' + id + '-' + o.app_no) : '',
+    open: !!first, test: plans.some(p => p.test), pre: plans.some(p => p.pre),
+    plans: COURSES[id].plans ? plans : undefined,   // 本入部だけ（月払い・年払いのうち受付中の物）
+    status: o ? o.status : 'none', appNo: o ? o.app_no : '', plan: o ? o.plan || '' : '', paidAt: o && o.status === 'paid' ? o.paid_at : null,
+    cardUrl: first ? first.cardUrl : '',
   };
 }
 
@@ -81,7 +91,7 @@ export async function view(member, id) {
 export async function apply(member, id) {
   if (!COURSES[id]) throw err('bad_kouza');
   const c = await payCfg();
-  if (!linkFor(c, id, !!member.tester)) throw err('not_open');
+  if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
   const rows = await ordersOf(member.id);
   const o = rows.find(r => r.kouza === id);
   if (o && o.status === 'canceled') await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'applied', updated_at: new Date().toISOString() }) });
@@ -103,8 +113,9 @@ export async function apply(member, id) {
 /* ---------- Stripe の支払い（stripe-kyotsu.mjs が「kz-」で始まる支払いをここへ渡す） ----------
    s … checkout.session、live … 本番の支払いか（テストの支払いは確かめる人の分だけ受ける） */
 export function refOf(s) {
-  const m = /^kz-([a-z]+)-(K\d{6})$/.exec(String(s.client_reference_id || ''));
-  return m && COURSES[m[1]] ? { kouza: m[1], appNo: m[2] } : null;
+  const m = /^kz-([a-z]+)-(K\d{6})(-y)?$/.exec(String(s.client_reference_id || ''));
+  if (!m || !COURSES[m[1]] || (m[3] && !COURSES[m[1]].plans)) return null;
+  return { kouza: m[1], appNo: m[2], plan: COURSES[m[1]].plans ? (m[3] ? 'year' : 'month') : null };
 }
 export async function paid(s, live) {
   const ref = refOf(s), yen = s.amount_total, who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
@@ -126,12 +137,12 @@ export async function paid(s, live) {
   }
   const at = new Date().toISOString();
   const r = await db('kouza_orders?id=eq.' + o.id + '&status=neq.paid', { method: 'PATCH', headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, stripe_sub: s.subscription || null, paid_at: at, updated_at: at }) });
+    body: JSON.stringify({ status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, stripe_sub: s.subscription || null, plan: ref.plan, paid_at: at, updated_at: at }) });
   if (!r || !r[0]) return { ok: true, already: true };
-  const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '';
+  const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
   await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
-    + `${esc(c.name)}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
-    + (Number(yen) !== c.price ? `\n:warning: 金額が値段（${yenStr(c.price)}円）と違います。Stripe の値段の設定を確かめてください。` : ''));
+    + `${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
+    + (Number(yen) !== want ? `\n:warning: 金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。` : ''));
   return { ok: true };
 }
 
@@ -152,10 +163,10 @@ export async function subEnded(sub, live) {
 /* ---------- 売上の報告（これから Slack に日ごと・月ごとで出す時に使う） ----------
    from・to は ISO の日時（to はふくまない）。テストの支払いは数えない */
 export async function sales(from, to) {
-  const rows = (await db('kouza_orders?select=kouza,yen,pay_method,paid_at&status=eq.paid&test=eq.false'
+  const rows = (await db('kouza_orders?select=kouza,plan,yen,pay_method,paid_at&status=eq.paid&test=eq.false'
     + '&paid_at=gte.' + encodeURIComponent(from) + '&paid_at=lt.' + encodeURIComponent(to))) || [];
   const by = {};
   let total = 0;
-  for (const r of rows) { const k = r.kouza; by[k] = by[k] || { n: 0, yen: 0 }; by[k].n++; by[k].yen += r.yen || 0; total += r.yen || 0; }
+  for (const r of rows) { const k = r.kouza + (r.plan === 'year' ? '_year' : ''); by[k] = by[k] || { n: 0, yen: 0 }; by[k].n++; by[k].yen += r.yen || 0; total += r.yen || 0; }
   return { n: rows.length, yen: total, by };
 }

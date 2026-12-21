@@ -73,3 +73,19 @@ const KP = await import(new URL('../netlify/lib/kouza.mjs?pre', import.meta.url)
 ok(!(await KP.view(t2, 'sugaku')).open, 'pre：ふつうの人には受付準備中');
 const vp = await KP.view(t1, 'sugaku'); ok(vp.open && vp.pre && !vp.test, 'pre：確かめる人には本番のリンク');
 ok(!(await KP.openMap()).sugaku, 'pre：講座のページは受付準備中のまま');
+// 本入部の年払い（9,800円）：月払いと年払いの2つのリンク・年払いは client_reference_id の最後に -y
+pay = { live: { honnyubu: 'https://buy.stripe.com/m', honnyubu_year: 'https://buy.stripe.com/y' }, pre: {}, test: {} };
+const KY = await import(new URL('../netlify/lib/kouza.mjs?year', import.meta.url).href);
+const om = await KY.openMap(); ok(om.honnyubu && om.honnyubu_year, '受付中：月払いと年払い');
+const m3 = { id: 'm3', tester: false }; members.m3 = { nickname: 'ねん', line_name: 'Y', tester: false };
+const vy = await KY.apply(m3, 'honnyubu');
+const py = vy.plans.find(p => p.plan === 'year'), pm = vy.plans.find(p => p.plan === 'month');
+ok(py && py.price === 9800 && py.cardUrl === 'https://buy.stripe.com/y?client_reference_id=kz-honnyubu-' + vy.appNo + '-y', '年払いのリンク（-y）');
+ok(pm && pm.cardUrl === 'https://buy.stripe.com/m?client_reference_id=kz-honnyubu-' + vy.appNo, '月払いのリンク');
+const n0 = slack.length;
+const evy = ev('kz-honnyubu-' + vy.appNo + '-y', 9800, 'cs_y', true); evy.data.object.subscription = 'sub_y';
+r = await send('whsec_live', evy);
+const oy = orders.find(o => o.app_no === vy.appNo);
+ok(oy.status === 'paid' && oy.plan === 'year' && oy.yen === 9800, '年払いで開く（plan が year）');
+ok(slack.slice(n0).some(x => x.includes('年払い') && !x.includes('金額が値段')), 'Slack：年払いと書き、金額の注意は出ない');
+ok(KY.refOf({ client_reference_id: 'kz-kobun-K123456-y' }) === null, '講座に -y は付かない');

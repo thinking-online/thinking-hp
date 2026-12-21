@@ -1758,7 +1758,8 @@
     paid: function (id) { if (st.me) { st.me.kouza = st.me.kouza || {}; st.me.kouza[id] = true; } },
     pv: PV ? function (c) {   // 見本：&st=none（受付準備中）・open・applied・paid、&test=1 でテスト環境
       var x = params.get('st') || 'none';
-      return { id: c.id, price: c.price, open: x !== 'none', test: params.get('test') === '1', status: x === 'applied' || x === 'paid' ? x : 'none', appNo: x === 'applied' || x === 'paid' ? 'K482915' : '', cardUrl: '' };
+      var plans = c.year && x !== 'none' ? [{ plan: 'month', label: '月払い', price: c.price, open: true }, { plan: 'year', label: '年払い', price: c.year, open: true }] : undefined;   // 本入部は月払い・年払い
+      return { id: c.id, price: c.price, open: x !== 'none', test: params.get('test') === '1', plans: plans, status: x === 'applied' || x === 'paid' ? x : 'none', appNo: x === 'applied' || x === 'paid' ? 'K482915' : '', cardUrl: '' };
     } : null
   };
   window.IPB = { api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う

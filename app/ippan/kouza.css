@@ -20,7 +20,7 @@
 /* 見出しの所（大きな題・英字の札・講座の大きな字を地に） */
 .kz-hero { position: relative; padding: 30px 0 8px; overflow: hidden; }
 .kz-hero > * { position: relative; }
-.kz-eye { margin: 0; font: 700 11px/1.4 var(--f-num); letter-spacing: .24em; color: var(--yellow); }
+.kz-eye { margin: 0; font: 700 12px/1.4 var(--f-num); letter-spacing: .24em; color: var(--yellow); }
 .kz-hero h1 { margin: 12px 0 0; font: 900 clamp(26px, 8.4vw, 38px)/1.22 var(--f-disp); letter-spacing: .01em; }
 .kz-hero h1 span { display: block; }
 .kz-hero h1 span:first-child:not(:last-child) { color: var(--yellow); }
@@ -46,7 +46,7 @@
 .kz-price b { font: 800 22px/1 var(--f-num); letter-spacing: -.01em; }
 .kz-price .u { font-size: 13px; font-weight: 700; }
 .kz-price .u em { font-style: normal; }
-.kz-price small { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.kz-price small { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .kz-price.sm b { font-size: 17px; }
 .kz-price.sm .u { font-size: 12px; }
 .kz-price.sm small { margin-left: 4px; }
@@ -64,7 +64,7 @@
 .kz-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .kz-facts div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 2px; text-align: center; }
 .kz-facts div + div { border-left: 1px solid var(--hair); }
-.kz-facts dt { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.kz-facts dt { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
 .kz-facts dd { margin: 0; font-size: 14px; font-weight: 900; line-height: 1.35; white-space: nowrap; }
 .kz-facts .kz-price small { display: none; }
 
@@ -72,13 +72,13 @@
 .kz-sec { margin-top: 44px; }
 .kz-ch { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 12px; margin: 0 0 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .kz-ch .kz-no { font: 700 12px/1 var(--f-num); letter-spacing: .12em; color: var(--yellow); }
-.kz-ch .kz-en { font: 700 10.5px/1 var(--f-num); letter-spacing: .22em; color: var(--muted); }
+.kz-ch .kz-en { font: 700 12px/1 var(--f-num); letter-spacing: .22em; color: var(--muted); }
 .kz-ch h2 { grid-column: 1 / -1; margin: 8px 0 0; font: 900 22px/1.35 var(--f-disp); }
 
 /* 一覧：本入部（クリーム色の1枚） */
 .kz-member + .kz-ch { margin-top: 44px; }
 .kz-member { display: flex; flex-direction: column; gap: 6px; margin: 28px 0 0; padding: 22px 20px 18px; border-radius: 20px; background: var(--on-brand); color: var(--brand); text-decoration: none; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
-.kz-member-k { font: 700 11px/1 var(--f-num); letter-spacing: .24em; color: var(--wood); }
+.kz-member-k { font: 700 12px/1 var(--f-num); letter-spacing: .24em; color: var(--wood); }
 .kz-member-t { margin-top: 4px; font: 900 18px/1.3 var(--f-disp); color: var(--brand2); }
 .kz-member-t b { display: block; font-size: 34px; line-height: 1.15; color: var(--brand); }
 .kz-member-d { font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--brand2); }
@@ -95,7 +95,7 @@
 .kz-cover > * { position: relative; }
 .kz-cover-tag, .kz-rowc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .kz-cover-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--kz-c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-brand) 30%, transparent); }
-.kz-cover-en { margin-top: auto; font: 700 10.5px/1 var(--f-num); letter-spacing: .24em; color: var(--yellow); }
+.kz-cover-en { margin-top: auto; font: 700 12px/1 var(--f-num); letter-spacing: .24em; color: var(--yellow); }
 .kz-cover-t { font: 900 26px/1.3 var(--f-disp); }
 .kz-cover-d { font-size: 13px; line-height: 1.7; color: var(--on-brand2); }
 .kz-cover-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -138,7 +138,7 @@
 .kz-cmp { position: relative; }
 .kz-cmp-h, .kz-cmp-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px 76px; align-items: center; }
 .kz-cmp-h span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 2px 10px; font-size: 13px; font-weight: 900; white-space: nowrap; }
-.kz-cmp-h small { font: 700 10.5px/1 var(--f-num); color: var(--muted); }
+.kz-cmp-h small { font: 700 12px/1 var(--f-num); color: var(--muted); }
 .kz-cmp-h .b { border-radius: 14px 14px 0 0; background: var(--yellow); color: var(--on-yellow); }
 .kz-cmp-h .b small { color: var(--on-yellow); }
 .kz-cmp-r > span { display: flex; align-items: center; min-height: 48px; padding: 8px 2px; border-top: 1px solid var(--hair); font-size: 13px; font-weight: 700; line-height: 1.5; }
@@ -158,7 +158,7 @@
 .kz-toc div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kz-toc strong { font-size: 15px; line-height: 1.5; }
 .kz-toc div span { font-size: 12px; line-height: 1.6; color: var(--ink2); }
-.kz-toc em { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 11px; font-weight: 700; font-style: normal; color: var(--ink2); }
+.kz-toc em { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; font-weight: 700; font-style: normal; color: var(--ink2); }
 .kz-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--sunken); color: var(--yellow); display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--hair); }
 .kz-ic svg { width: 20px; height: 20px; }
 .kz-help { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
@@ -183,7 +183,7 @@
 /* 終わりの申込（クリーム色の1枚。値段を大きく） */
 .kz-close { display: flex; flex-direction: column; align-items: center; margin: 48px 0 0; padding: 24px 20px 20px; border-radius: 20px; background: var(--on-brand); color: var(--brand); text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
 .kz-close p { margin: 0; }
-.kz-close .k { font: 700 11px/1 var(--f-num); letter-spacing: .24em; color: var(--wood); }
+.kz-close .k { font: 700 12px/1 var(--f-num); letter-spacing: .24em; color: var(--wood); }
 .kz-close .h { margin-top: 8px; font: 900 20px/1.4 var(--f-disp); }
 .kz-close .kz-price { margin: 10px 0 16px; color: var(--brand); }
 .kz-close .kz-price small { color: var(--brand2); }
@@ -195,7 +195,7 @@
 .kz-after .t-btn.ghost { background: transparent; color: var(--ink2); }
 
 /* 申込の画面：支払い（テスト環境の印・申込番号・済んだ印・確かめ中・うまくいかない時） */
-.kz-close .t-btn svg { width: 20px; height: 20px; }
+.kz-close .t-btn svg { width: 20px; height: 20px; flex: none; }
 .kz-test { width: 100%; margin: 0 0 14px !important; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--yellow) 30%, var(--on-brand)); color: var(--brand); font-size: 12px; font-weight: 700; }
 .kz-no { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 14px; }
 .kz-no dt { font-size: 12px; font-weight: 700; color: var(--brand2); }
@@ -207,6 +207,30 @@
 .kz-chk-ou { width: 72px; height: 72px; margin: 12px 0 4px; }
 .kz-err { margin: 10px 0 0 !important; font-size: 12px; font-weight: 700; color: var(--crit); }
 .kz-tail a { color: var(--muted); }
+
+/* 本入部の払い方（月払い・年払い）。2枚のカードを横に並べ、選んだ方を紺の枠と丸い印で。年払いは上に金の札「いちばんおトク」 */
+.kz-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin: 18px 0 18px; }
+.kz-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 128px; padding: 26px 12px 14px; border: 0; border-radius: 16px; background: var(--on-brand); color: var(--brand); text-align: left; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 16%, var(--on-brand)); transition: box-shadow .15s, transform .15s; }
+.kz-plan:active { transform: scale(.98); }
+.kz-plan.on { box-shadow: inset 0 0 0 2.5px var(--brand), 0 8px 20px rgba(20, 20, 40, .12); }
+.kz-plan-top { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 10px; border-radius: var(--r-pill); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 6px rgba(20, 20, 40, .15); }
+.kz-plan-l { font-size: 13px; font-weight: 900; color: var(--brand2); }
+.kz-plan .kz-price { margin: 4px 0 0 !important; color: var(--brand); }
+.kz-plan .kz-price b { font-size: 26px; }
+.kz-plan .kz-price .u { font-size: 13px; }
+.kz-plan-d { margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--brand2); }
+.kz-plan-d.save { color: var(--wood); }   /* クリーム色の上は昼も夜も同じ色（夜の明るい緑は読みにくい） */
+.kz-plan-r { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand) 30%, var(--on-brand)); transition: box-shadow .15s; }
+.kz-plan.on .kz-plan-r { background: var(--brand); box-shadow: inset 0 0 0 5px var(--brand), inset 0 0 0 10px var(--yellow); }
+/* ボタンの下：安心の3つ（線のアイコン＋短い言葉） */
+.kz-trust { width: 100%; margin: 14px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px solid color-mix(in srgb, var(--brand) 10%, var(--on-brand)); text-align: left; }
+.kz-trust li { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; font-size: 12px; font-weight: 700; line-height: 1.6; color: var(--brand2); }
+.kz-trust svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--brand); }
+.kz-year { margin: -6px 0 16px !important; font-size: 13px; font-weight: 700; color: var(--brand2); }
+.kz-year b { font-size: 16px; color: var(--brand); }
+.kz-year em { margin-left: 8px; display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: var(--r-pill); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; font-style: normal; }
+@media (max-width: 359px) { .kz-plans { gap: 8px; } .kz-plan { padding: 26px 10px 12px; } .kz-plan .kz-price b { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .kz-plan, .kz-plan-r { transition: none; } }
 
 /* 王様の一言（まだ中身を出していない時・申込の画面） */
 .kz-wait { display: flex; align-items: center; gap: 12px; margin-top: 24px; text-align: left; }
@@ -227,7 +251,7 @@
   background: color-mix(in srgb, var(--brand) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -1px 0 var(--line); }
 .kz-bar-in { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .kz-bar-p { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.kz-bar-p > span:first-child { font-size: 11px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kz-bar-p > span:first-child { font-size: 12px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kz-bar .t-btn { width: auto; min-width: 148px; flex: none; }
 .kz-bar .t-btn.go { background: var(--yellow); color: var(--on-yellow); }
 .kz-bar .t-btn.go:disabled { background: transparent; color: var(--on-brand2); box-shadow: inset 0 0 0 1.5px var(--line); }

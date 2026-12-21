@@ -261,7 +261,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {

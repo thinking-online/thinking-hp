@@ -22,7 +22,7 @@
      color … 札の点の色。kind … bu（本入部）・kouza（講座） */
   var LIST = [
     {
-      id: 'honnyubu', g: '部', en: 'MEMBERSHIP', kind: 'bu', tag: '家勉部', name: '本入部', color: 'var(--yellow)', price: 980, open: false,
+      id: 'honnyubu', g: '部', en: 'MEMBERSHIP', kind: 'bu', tag: '家勉部', name: '本入部', color: 'var(--yellow)', price: 980, year: 9800, open: false,   // year … 年払いの値段（2026/12/21 塾長）
       fix: { unit: '月' },
       an: {
         one: '仮入部の、その先へ。合宿でためた記録の続きと、毎日の自習室',
@@ -273,6 +273,7 @@
     }).join('') + '</div></section>';
     // 終わりの申込（クリーム色の1枚）
     h += '<div class="kz-close"><p class="k">' + (bu ? 'JOIN' : 'ENTRY') + '</p><p class="h">' + nm(c, an) + '</p>' + priceHTML(c, an, 'lg') +
+      (c.year && c.yearOpen ? '<p class="kz-year">年払いなら <b class="t-num">' + yen(c.year) + '</b>円／年<em class="t-nw">' + yen(c.price * 12 - c.year) + '円おトク</em></p>' : '') +
       (c.open ? '<a class="t-btn" href="' + applyUrl(c) + '">' + (bu ? '本入部する' : '申し込む') + '</a>' : '<button class="t-btn" type="button" disabled>受付準備中</button>') +
       '<small>' + (c.open ? '家勉部にログインして、お申込みへ進みます' : '受付が始まったら、公式LINEでお知らせします') + '</small></div>';
     h += footHTML(an);
@@ -296,13 +297,33 @@
 
   /* ---------- 家勉部の中：申込の画面（s-kouza） ----------
      いまは「受付準備中」。お金の作り方が決まったら、ここに支払いの流れを足す */
+  /* 本入部の払い方（月払い・年払い）。年払いは2か月分おトク */
+  function plansHTML(plans, sel) {
+    var m = plans.filter(function (p) { return p.plan === 'month'; })[0];
+    return '<div class="kz-plans" role="radiogroup" aria-label="払い方">' + plans.map(function (p) {
+      var y = p.plan === 'year', save = y && m ? m.price * 12 - p.price : 0;
+      return '<button type="button" role="radio" class="kz-plan' + (p.plan === sel ? ' on' : '') + '" aria-checked="' + (p.plan === sel) + '" data-kz-plan="' + p.plan + '">' +
+        (save ? '<span class="kz-plan-top">いちばんおトク</span>' : '') +
+        '<span class="kz-plan-l">' + esc(p.label) + '</span>' +
+        '<span class="kz-price"><b class="t-num">' + yen(p.price) + '</b><span class="u">円<em>／' + (y ? '年' : '月') + '</em></span></span>' +
+        (save ? '<span class="kz-plan-d save t-nw">' + yen(save) + '円おトク</span>' : '<span class="kz-plan-d t-nw">毎月払う</span>') +
+        '<i class="kz-plan-r" aria-hidden="true"></i></button>';
+    }).join('') + '</div>';
+  }
+  function trustHTML(bu) {
+    return '<ul class="kz-trust">' +
+      '<li>' + ic('lock') + '<span>Stripe の安全な画面で、カードで支払います</span></li>' +
+      '<li>' + ic('check') + '<span>払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます') + '</span></li>' +
+      (bu ? '<li>' + ic('clock') + '<span>自動で更新。途中でやめても返金はなく、払った期間の終わりまで使えます</span></li>' : '') + '</ul>';
+  }
+
   /* v … サーバーの申込の中身（netlify/lib/kouza.mjs の view）。無い間は「確かめています」
      st … 'load'（読みこみ中）・'check'（払い終わって戻ってきた・開くのを待っている）・'err' */
-  function applyHTML(c, v, st) {
+  function applyHTML(c, v, st, sel) {
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     var h = topbar('', 'もどる', true) +
       '<section class="kz-hero kz-hero-c" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow((bu ? 'JOIN' : 'ENTRY') + ' ／ ' + esc(c.tag)) +
-      '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : 'お申込み') + '</span></h1><p class="kz-lead">' + esc(c.name) + '</p></section>';
+      '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : 'お申込み') + '</span></h1>' + (bu ? '' : '<p class="kz-lead">' + esc(c.name) + '</p>') + '</section>';
     h += '<div class="kz-close">';
     if (v && v.test) h += '<p class="kz-test">テスト環境（確かめる人だけ・本物のお金は動きません）</p>';
     else if (v && v.pre) h += '<p class="kz-test">確かめる人だけに出しています（本番の支払い・本物のお金が動きます）</p>';
@@ -314,14 +335,17 @@
       h += '<p class="k">CHECKING</p><p class="h">お支払いを確かめています</p><img class="t-ou kz-chk-ou" src="/app/img/aad78bcbbc.webp" alt="">' +
         '<small>ふつうは数秒で開きます。この画面のままお待ちください</small>';
     } else {
-      h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg');
+      var many = v && v.plans && v.plans.length > 1;
+      if (many) h += '<p class="k">払い方をえらんでください</p>' + plansHTML(v.plans, sel);
+      else if (v && v.plans && v.plans.length === 1 && v.plans[0].plan === 'year') h += '<p class="k">部費（年払い）</p><span class="kz-price lg"><b class="t-num">' + yen(v.plans[0].price) + '</b><span class="u">円<em>／年</em></span><small>税込</small></span>';
+      else h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg');
       if (!v || st === 'load') h += '<button class="t-btn" type="button" disabled>確かめています…</button>';
       else if (!v.open) h += '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>' +
         '<button class="t-btn" type="button" disabled>受付準備中</button>';
       else {
         if (applied && v.appNo) h += '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>';
-        h += '<button class="t-btn" type="button" data-kz-pay>' + ic('card') + 'カードで支払う</button>' +
-          '<small>Stripe の安全な画面が開きます。払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます') + '</small>';
+        var sp = many ? v.plans.filter(function (p) { return p.plan === sel; })[0] : null;
+        h += '<button class="t-btn" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>カードで支払う</span>') + '</button>' + trustHTML(bu);
       }
       if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
     }
@@ -358,18 +382,21 @@
       var c = find(id), X = Kouza.ctx; if (!c || !X) return false;
       var s = document.getElementById('s-kouza');
       if (!s) { s = document.createElement('div'); s.className = 't-wrap ip-scr kz kz-paper'; s.id = 's-kouza'; var tb = document.getElementById('tabbar'); document.body.insertBefore(s, tb || null); }
-      var v = null, tries = 0, token = {};
+      var v = null, tries = 0, token = {}, sel = 'year';   // 本入部は年払いを先に選んでおく
       Kouza._t = token;
       function draw(st) {
         if (Kouza._t !== token) return;
-        s.innerHTML = applyHTML(c, v, st);
+        if (v && v.plans && !v.plans.some(function (p) { return p.plan === sel; })) sel = v.plans.length ? v.plans[0].plan : sel;
+        s.innerHTML = applyHTML(c, v, st, sel);
+        s.querySelectorAll('[data-kz-plan]').forEach(function (b) { b.onclick = function () { sel = b.dataset.kzPlan; draw(st === 'err' ? '' : st); }; });
         s.querySelectorAll('[data-kz-home]').forEach(function (b) { b.onclick = function () { Kouza._t = null; X.home(); }; });
         var pay = s.querySelector('[data-kz-pay]');
         if (pay) pay.onclick = function () {
-          pay.disabled = true; pay.lastChild.textContent = 'ひらいています…';
+          pay.disabled = true; pay.lastChild.textContent = 'ひらいています…';   // ボタンの最後の span の文字
           X.api('kouza_apply', { kouza: c.id }).then(function (r) {
             v = r.kouza;
-            if (v.cardUrl) location.href = v.cardUrl; else draw('err');
+            var p = v.plans ? v.plans.filter(function (x) { return x.plan === sel; })[0] : null, url = p ? p.cardUrl : v.cardUrl;
+            if (url) location.href = url; else draw('err');
           }).catch(function () { draw('err'); });
         };
       }
@@ -387,7 +414,7 @@
       return true;
     },
     /* 講座のページ：受付中かをサーバーから読んで描き直す */
-    _open: function (map) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); }); }
+    _open: function (map) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); if (c.year) c.yearOpen = !!(map && map[c.id + '_year']); }); }
   };
   function openFetch() {   // 受付中の講座（ログインなし）
     return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
@@ -404,7 +431,7 @@
     document.title = c ? c.name + '｜家勉部' : '講座｜家勉部';
     fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
       .then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || !d.open || !LIST.some(function (x) { return !!d.open[x.id] !== !!x.open; })) return;
+        if (!d || !d.open || !LIST.some(function (x) { return !!d.open[x.id] !== !!x.open || (x.year && !!d.open[x.id + '_year'] !== !!x.yearOpen); })) return;
         Kouza._open(d.open); root.innerHTML = c ? detailHTML(c, an) : listHTML(an);   // 受付中が変わった時だけ描き直す
       }).catch(function () {});
   }

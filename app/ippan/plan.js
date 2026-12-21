@@ -52,7 +52,10 @@
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
   function dayMin(day) { return sum((day || []).map(function (x) { return x.m; })); }
   function plan() { var c = IP.st.camp; return c && c.plan ? c.plan : null; }
-  function isLocked() { var p = plan(); return !!(IP.params.get('lock') || (p && p.locked) || Date.now() >= END); }
+  function isLocked() {   // 鍵はサーバーが決める（1/7 から・本入部した人は外れる）。計画が無い時だけ日付で
+    var p = plan(); if (IP.params.get('lock')) return true;
+    return p ? !!p.locked : Date.now() >= END;
+  }
   function actual(i) { var c = IP.st.camp; return c && c.me && c.me.mins ? c.me.mins[i] || 0 : 0; }
 
   /* ---------- 予定を作る（目標・休む日・教科の重み → 15日分） ---------- */
@@ -315,6 +318,7 @@
     if ($('plPb')) $('plPb').onchange = function () { PS.b = +this.value; };
     if ($('plBuy') && pi.url) $('plBuy').onclick = function () {
       if (IP.PV) return IP.toast('見本なので、支払いの画面は開きません');
+      try { localStorage.setItem('ip_print_buy', String(Date.now())); } catch (e) {}   // 戻った時に「買えたか」を確かめる（戻り先に ?paid=print が無くても）
       location.href = pi.url;   // 払い終わると Stripe が家勉部へ戻す（?paid=print）
     };
     if ($('plGoPrint')) $('plGoPrint').onclick = openPrint;
@@ -357,13 +361,13 @@
       IP.toast(e.message === 'not_paid' ? 'まだ購入が確かめられていません。少し待ってから開いてください' : '開けませんでした。もう一度押してください');
     });
   }
-  function afterBuy() {   // Stripe から戻った時（?paid=print）：買った印が付くまで少し待って、計画の画面と印刷を出す
-    var n = 0, tick = function () {
+  function afterBuy(quiet) {   // Stripe から戻った時：買った印が付くまで少し待って、計画の画面と印刷を出す。quiet … 買わずに戻ったかもしれない時（何も言わない）
+    var n = 0, forget = function () { try { localStorage.removeItem('ip_print_buy'); } catch (e) {} }, tick = function () {
       if (!IP.st.session || !IP.st.me) return void setTimeout(tick, 600);
       IP.api('camp').then(function (d) {
         if (d.camp) IP.st.camp = d.camp;
-        if (d.camp && d.camp.print && d.camp.print.paid) { view(); printSheet('all'); IP.toast('購入できました。冬休みのあいだ何回でも印刷できます'); return; }
-        if (++n < 12) setTimeout(tick, 2500); else IP.toast('支払いの確かめに時間がかかっています。少したってから開き直してください');
+        if (d.camp && d.camp.print && d.camp.print.paid) { forget(); view(); printSheet('all'); IP.toast('購入できました。冬休みのあいだ何回でも印刷できます'); return; }
+        if (++n < 12) setTimeout(tick, 2500); else { forget(); if (!quiet) IP.toast('支払いの確かめに時間がかかっています。少したってから開き直してください'); }
       }).catch(function () { if (++n < 12) setTimeout(tick, 2500); });
     };
     tick();
@@ -426,7 +430,8 @@
       h = h.replace('<h3>今日の計画</h3>', '<h3>合宿の計画</h3>');
       return h + '<div class="c-card pl-card"><div class="c-card-h"><b>15日間の計画</b><span>目標<em>' + p.goal + '</em>時間</span></div>' +
         '<div class="pl-tt"><div><span>計画</span><b>' + jt(pl) + '</b></div><div><span>自習室</span><b>' + jt(ac) + '</b></div></div>' +
-        '<button class="pl-open lock" type="button" data-plan="lock">' + LOCK + '<span>計画を開く</span></button><p class="pl-lockno">1/7からは、本入部した人が開けます。計画と記録は消えずに残っています</p></div></section>';
+        (lock ? '<button class="pl-open lock" type="button" data-plan="lock">' + LOCK + '<span>計画を開く</span></button><p class="pl-lockno">1/7からは、本入部した人が開けます。計画と記録は消えずに残っています</p>'
+          : '<button class="pl-open lock" type="button" data-plan="view"><span>15日間の計画を見る</span>' + CHEV + '</button>') + '</div></section>';
     }
     var day = p.days[i], dn = (P.done || {})[i] || [], m = dayMin(day), books = {};
     p.subj.forEach(function (s) { books[s.k] = s.book; });
@@ -501,7 +506,8 @@
   window.IPPlan = {
     init: function (ip) {
       IP = ip; if (!$('s-plan')) markup();
-      if (!ip.PV && ip.params.get('paid') === 'print') afterBuy();
+      var t0 = 0; try { t0 = +localStorage.getItem('ip_print_buy') || 0; } catch (e) {}
+      if (!ip.PV && (ip.params.get('paid') === 'print' || Date.now() - t0 < 3600e3)) afterBuy(ip.params.get('paid') !== 'print');
     },
     section: section, bind: bind, goal: goal, sample: sample, current: plan,
     open: function () { if (plan()) view(); else make(0); }, make: make, view: view

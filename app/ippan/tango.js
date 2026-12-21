@@ -18,6 +18,8 @@
   var NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  var DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var DOTC = ['tg-dot-c', 'tg-dot-b', 'tg-dot-a'];
   var STN = ['まだ', 'うろ覚え', '定着'];
 
@@ -75,7 +77,7 @@
     var q = P().params, zero = q.get('zero'), m = '';
     for (var i = 0; i < SIZE; i++) m += zero ? '0' : i < 236 ? (i % 23 === 7 ? '1' : '2') : i < 300 ? (i % 3 ? '1' : '0') : i < 330 && i % 4 === 0 ? '1' : '0';
     var free = q.get('free') || 'h2', books = {}; books[free] = { marks: m.replace(/0+$/, ''), paid: false };
-    return { free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE };
+    return { free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE, yen: 500, buy: q.get('lock') ? {} : { c1: '#', c2: '#', c3: '#', h1: '#', h2: '#', h3: '#' } };
   }
 
   /* ---------- 合宿の画面の入口（index.html の paintCamp から） ---------- */
@@ -271,18 +273,30 @@
     pane.innerHTML = '<ul class="tg-sheet" id="tgSheet">' + ws.map(function (w) {
       return '<li data-i="' + w.i + '"><i class="' + DOTC[st(T.book, w.i)] + '"></i><span class="w"><b>' + esc(w.en) + '</b><small>' + esc(posName(w.pos)) + '</small></span><span class="m">' + esc(w.ja) + '</span></li>';
     }).join('') + '<div class="tg-red" id="tgRed" role="slider" aria-label="赤シート" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" tabindex="0"></div></ul>' +
-      '<p class="tg-hint">赤い板を下にずらすか、行を押すと意味が見えます</p>' +
+      '<div class="tg-sheet-ctl"><button type="button" id="tgRUp" aria-label="赤シートを1行もどす">' + UP + 'もどす</button><button type="button" id="tgRDn">' + DN + '1行ずらす</button><button type="button" id="tgRAll">全部見る</button></div>' +
+      '<p class="tg-hint">赤い板を指で下に引くか、行を押すと意味が見えます</p>' +
       '<div class="tg-go"><button class="t-btn" type="button" id="tgSheetTest">この10語をテストする</button></div>';
     var ul = $('tgSheet'), red = $('tgRed');
     ul.querySelectorAll('li').forEach(function (li) { li.onclick = function () { li.classList.toggle('peek'); }; });
-    var y0 = 0, t0 = 0, drag = false;
-    var setTop = function (t) { t = Math.max(0, Math.min(ul.clientHeight, t)); red.style.top = t + 'px'; var rows = Math.round(t / (ul.clientHeight / ws.length)); red.setAttribute('aria-valuenow', String(rows)); };
-    red.addEventListener('pointerdown', function (e) { drag = true; y0 = e.clientY; t0 = red.offsetTop; red.classList.add('drag'); red.setPointerCapture(e.pointerId); e.preventDefault(); });
-    red.addEventListener('pointermove', function (e) { if (drag) setTop(t0 + e.clientY - y0); });
-    var end = function () { if (!drag) return; drag = false; red.classList.remove('drag'); var h = ul.clientHeight / ws.length; setTop(Math.round(red.offsetTop / h) * h); };
+    var rowH = function () { return ul.clientHeight / ws.length; };
+    var setTop = function (t, snap) {
+      t = Math.max(0, Math.min(ul.clientHeight, t));
+      if (snap) t = Math.round(t / rowH()) * rowH();
+      red.style.top = t + 'px';
+      red.setAttribute('aria-valuenow', String(Math.round(t / rowH())));
+      $('tgRUp').disabled = t < 2; $('tgRDn').disabled = $('tgRAll').disabled = t > ul.clientHeight - 2;
+    };
+    // 指で引く：赤い板は touch-action: none（画面のスクロールに指を取られない）。少し動いたらドラッグ、動かなければ「1行ずらす」
+    var y0 = 0, t0 = 0, drag = false, moved = false;
+    red.addEventListener('pointerdown', function (e) { drag = true; moved = false; y0 = e.clientY; t0 = red.offsetTop; red.classList.add('drag'); try { red.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+    red.addEventListener('pointermove', function (e) { if (!drag) return; if (Math.abs(e.clientY - y0) > 6) moved = true; if (moved) setTop(t0 + e.clientY - y0); e.preventDefault(); });
+    var end = function () { if (!drag) return; drag = false; red.classList.remove('drag'); if (moved) setTop(red.offsetTop, true); else setTop(t0 + rowH(), true); };
     red.addEventListener('pointerup', end); red.addEventListener('pointercancel', end);
-    red.addEventListener('click', function (e) { if (Math.abs(red.offsetTop - t0) < 4) { var h = ul.clientHeight / ws.length; setTop(red.offsetTop + h); } e.stopPropagation(); });
-    red.addEventListener('keydown', function (e) { var h = ul.clientHeight / ws.length; if (e.key === 'ArrowDown') { setTop(red.offsetTop + h); e.preventDefault(); } if (e.key === 'ArrowUp') { setTop(red.offsetTop - h); e.preventDefault(); } });
+    red.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { setTop(red.offsetTop + rowH(), true); e.preventDefault(); } if (e.key === 'ArrowUp') { setTop(red.offsetTop - rowH(), true); e.preventDefault(); } });
+    $('tgRDn').onclick = function () { setTop(red.offsetTop + rowH(), true); };
+    $('tgRUp').onclick = function () { setTop(red.offsetTop - rowH(), true); };
+    $('tgRAll').onclick = function () { setTop(ul.clientHeight); };
+    setTop(0);
     $('tgSheetTest').onclick = function () { startTest(); };
   }
 
@@ -386,10 +400,17 @@
     for (var c = 0; c < 100; c++) fake += '<button type="button" tabindex="-1">' + (c < 34 ? '<i class="a" style="height:' + (c < 26 ? 100 : 60) + '%"></i>' : c < 44 ? '<i class="b" style="height:40%"></i>' : '') + '</button>';
     $('tgBody').innerHTML = '<div class="tg-lock"><span>' + LOCK.replace('<svg ', '<svg class="k" ') + '</span><b>' + esc(nameOf(b)) + ' 英単語1000語</b>' +
       '<p>あなたの学年（' + esc(nameOf(T.sum.free)) + '）の1冊は無料です。<br>ほかの学年の単語帳は、1冊ずつ買えます</p>' +
-      '<span class="pr">500<small>円</small></span><button class="t-btn go" type="button" disabled>準備中</button></div>' +
+      '<span class="pr">' + (T.sum.yen || 500) + '<small>円</small></span>' + (T.sum.buy && T.sum.buy[b]
+        ? '<button class="t-btn go" type="button" id="tgBuy">' + (T.sum.yen || 500) + '円で買う</button><p class="tg-buy-n">カードで払う画面（Stripe）が開きます。<br>払い終わったら、合宿の画面から単語帳をひらくと使えます</p>'
+        : '<button class="t-btn go" type="button" disabled>準備中</button>') + '</div>' +
       '<div class="tg-h"><b>MAP</b><h2>定着マップ</h2><span>買うと使えます</span></div><div class="tg-ghost" aria-hidden="true"><div class="tg-map">' + fake + '</div></div>' +
       '<p class="tg-note"><button class="t-btn line" type="button" id="tgMine">' + esc(nameOf(T.sum.free)) + 'の単語帳にもどる</button></p>';
     $('tgMine').onclick = function () { choose(T.sum.free); };
+    if ($('tgBuy')) $('tgBuy').onclick = function () {
+      if (P().PV) return P().toast('見本では買えません');
+      var u = T.sum.buy[b]; this.disabled = true; this.textContent = '支払いの画面を開いています…';
+      flush().then(function () { location.href = u; });   // 払い終わると Stripe が家勉部へ戻す
+    };
   }
 
   window.Tango = { section: section, mount: mount, open: open, flush: flush };

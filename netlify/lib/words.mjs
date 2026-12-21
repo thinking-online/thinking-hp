@@ -10,7 +10,8 @@
  * - 1/7（合宿の終わり）からは、本入部していない人は鍵（記録は消さない・見える）。本入部の印はまだ無いので、作るチャットが honbu() を直す。
  * - ミッション（英単語）は word_days を読む：today() の { learned, tested, correct, tests } が「今日」の数。
  */
-import { db, rpc } from './db.mjs';
+import { db, rpc, setting } from './db.mjs';
+import { slackSales } from './kyotsu-notify.mjs';
 import { CAMP, jstDay } from './camp.mjs';
 
 export const BOOKS = ['c1', 'c2', 'c3', 'h1', 'h2', 'h3'];
@@ -34,15 +35,19 @@ export async function today(memberId, day = jstDay()) {
 }
 
 /** 画面に返す形：無料の冊・各冊の印・買った冊・今日の数・鍵 */
-export async function summary(member, freeLevel) {
+export async function summary(member, freeLevel, code = '') {
   const [rows, t] = await Promise.all([
     db('word_books?select=book,marks,mastered,unsure,paid_at&member_id=eq.' + member.id),
     today(member.id),
   ]);
   const books = {};
   for (const r of rows || []) books[r.book] = { marks: r.marks, mastered: r.mastered, unsure: r.unsure, paid: !!r.paid_at };
-  const free = bookOf(freeLevel);
-  return { free, books, today: t, locked: locked(member), size: SIZE };
+  const free = bookOf(freeLevel), lk = locked(member);
+  // ほかの学年を買うリンク（合宿の番号がある人だけ。鍵の間は出さない）
+  const base = code && !lk ? await buyBase() : '';
+  const buy = {};
+  if (base) for (const b of BOOKS) if (b !== free && !(books[b] && books[b].paid)) buy[b] = base + (base.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=wordbook_' + code + '_' + b;
+  return { free, books, today: t, locked: lk, size: SIZE, yen: WORD_YEN, buy };
 }
 
 /** 使ってよい冊か（無料の冊か、買った冊）。鍵の間は書けない */
@@ -66,4 +71,42 @@ export async function save(member, b) {
   });
   const row = Array.isArray(r) ? r[0] : r;
   return { marks: row ? row.marks : '', learned: row ? row.learned : 0 };
+}
+
+/* ---------- ほかの学年の1冊を買う（500円・2026/12/21 塾長） ----------
+   Stripe の支払いリンクは settings の camp.wordUrl（公開リポジトリに書かない。塾長・親チャットが入れる。無い間は「準備中」）。
+   リンクに client_reference_id=wordbook_W番号_冊 をつけて開く。払い終わると Stripe の知らせが netlify/functions/stripe-kyotsu.mjs に届き、
+   ここの paid() がその冊の word_books.paid_at を入れる（1冊ずつ）。 */
+export const WORD_YEN = 500;
+export const REF = /^wordbook_(W\d{5})_(c1|c2|c3|h1|h2|h3)$/;
+let urlCache = null;
+async function buyBase() {
+  if (!urlCache || Date.now() - urlCache.at > 60e3) {
+    const cfg = await setting('camp', {}).catch(() => ({}));
+    urlCache = { at: Date.now(), v: String(cfg && cfg.wordUrl || '') };
+  }
+  return /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(urlCache.v) ? urlCache.v : '';
+}
+const NAMES = { c1: '中1', c2: '中2', c3: '中3', h1: '高1', h2: '高2', h3: '高3・既卒' };
+const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Stripe の知らせ（checkout.session.completed）。client_reference_id が wordbook_W番号_冊 の時だけ呼ばれる */
+export async function paid(s) {
+  const m = REF.exec(String(s.client_reference_id || '')), code = m && m[1], book = m && m[2], yen = Number(s.amount_total || 0);
+  const who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
+  const rows = code ? await db('camp_members?select=member_id,code,pen_name&code=eq.' + code) : [];
+  const cm = rows && rows[0];
+  if (!cm) {
+    await slackSales(':warning: 家勉部：英単語帳（ほかの学年）が払われましたが、合宿の番号が見つかりません\n番号 ' + slackEsc(code) + '・冊 ' + slackEsc(book) + '　金額：' + yen.toLocaleString('ja-JP') + '円　名前・メール：' + slackEsc(who) + '\nStripe の入金一覧で確かめてください。');
+    return { ok: true, unknown: true };
+  }
+  const have = await db('word_books?select=paid_at,paid_stripe&member_id=eq.' + cm.member_id + '&book=eq.' + book);
+  if (have && have[0] && have[0].paid_at) {
+    if (have[0].paid_stripe !== s.id) await slackSales(':warning: 家勉部：英単語帳 ' + NAMES[book] + ' を、もう買っている人がもう1回払いました（2回払いの可能性）\n' + cm.code + '　金額：' + yen.toLocaleString('ja-JP') + '円　名前・メール：' + slackEsc(who) + '\nStripe の入金一覧で確かめて、2回目の分を返金してください。');
+    return { ok: true, already: true };
+  }
+  await db('word_books?on_conflict=member_id,book', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ member_id: cm.member_id, book, paid_at: new Date().toISOString(), paid_stripe: s.id }) });
+  await slackSales(':books: 家勉部：英単語帳 ' + NAMES[book] + ' が売れました（' + yen.toLocaleString('ja-JP') + '円' + (yen !== WORD_YEN ? '・値段が ' + WORD_YEN + '円と違います' : '') + '）\n' + cm.code + '（ペンネーム ' + slackEsc(cm.pen_name) + '）。その冊を使えるようにしました。');
+  return { ok: true };
 }

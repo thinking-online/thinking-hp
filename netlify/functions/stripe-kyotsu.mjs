@@ -10,6 +10,7 @@
  * 同じ知らせが2回来ても、2回目は何もしない（もう paid なら終わり）。
  * Stripe のカード払いは、共通テスト講座以外（ほかの講座・個別の請求など）もここに届く。
  * 申込番号がなく、金額も講座の値段（price / priceLate）と違う時は、講座の話にせず「クレジット決済がありました」とだけ知らせる。
+ * 家勉部の英単語帳（ほかの学年の1冊・client_reference_id が wordbook_W番号_冊）は netlify/lib/words.mjs の paid() へ渡す（2026/12/21）。
  * 家勉部の冬休み合宿の計画の印刷（client_reference_id が campprint_W番号）は、講座の話にせず netlify/lib/camp-print.mjs へ渡す（2026/12/21）。
  *
  * 家勉部の有料講座（2026/12/21）：client_reference_id が「kz-講座-申込番号」の支払いは netlify/lib/kouza.mjs の paid() へ渡す（共通テスト講座の処理は通らない）。
@@ -20,6 +21,7 @@ import crypto from 'node:crypto';
 import { db, setting } from '../lib/db.mjs';
 import { kyotsuOpened, slackSales, cardPaidOther } from '../lib/kyotsu-notify.mjs';
 import * as CampPrint from '../lib/camp-print.mjs';
+import * as Words from '../lib/words.mjs';
 import * as Kouza from '../lib/kouza.mjs';
 
 const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -76,6 +78,9 @@ export default async (req) => {
     catch (e) { console.error('stripe kouza', e.message); return new Response('error', { status: 500 }); }   // Stripe がしばらくして送り直す
   }
   if (!live || ev.livemode === false) return Response.json({ ok: true, skip: 'test' });   // 共通テスト講座はテストの支払いでは何もしない
+  if (Words.REF.test(String(s.client_reference_id || ''))) {   // 家勉部：英単語帳（ほかの学年の1冊・500円）
+    try { return Response.json(await Words.paid(s)); } catch (e) { console.error('stripe wordbook', e.message); return new Response('error', { status: 500 }); }
+  }
   if (CampPrint.REF.test(String(s.client_reference_id || ''))) {   // 家勉部：冬休み合宿の計画の印刷（300円）
     try { return Response.json(await CampPrint.paid(s)); } catch (e) { console.error('stripe camp print', e.message); return new Response('error', { status: 500 }); }
   }

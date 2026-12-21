@@ -114,7 +114,7 @@
 .tg-done p { margin: 0 0 8px; font-size: 13px; line-height: 1.7; color: var(--ink2); }
 
 /* 赤シート（右の意味の列だけを赤い板でかくす。板は下にずらせる・行を押すとその行だけ見える） */
-.tg-sheet { position: relative; margin: 0; padding: 0; list-style: none; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; touch-action: pan-y; }
+.tg-sheet { position: relative; margin: 0; padding: 0; list-style: none; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
 .tg-sheet li { position: relative; display: grid; grid-template-columns: 10px minmax(0, 46%) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 50px; padding: 6px 12px; border-bottom: 1px solid var(--hair); cursor: pointer; }
 .tg-sheet li:last-child { border-bottom: 0; }
 .tg-sheet li > i { width: 9px; height: 9px; border-radius: 50%; }
@@ -123,11 +123,16 @@
 .tg-sheet .w small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .tg-sheet .m { position: relative; z-index: 1; font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--crit); }
 .tg-sheet li.peek .m { z-index: 3; }
-.tg-red { position: absolute; z-index: 2; right: 0; left: calc(10px + 12px + 10px + 46% - 4px); top: 0; bottom: 0; background: color-mix(in srgb, var(--crit) 86%, var(--surface)); box-shadow: -2px 0 0 color-mix(in srgb, var(--crit) 60%, var(--ink)); transition: top .18s; cursor: grab; }
+.tg-red { position: absolute; z-index: 2; right: 0; left: calc(10px + 12px + 10px + 46% - 4px); top: 0; bottom: 0; background: color-mix(in srgb, var(--crit) 86%, var(--surface)); box-shadow: -2px 0 0 color-mix(in srgb, var(--crit) 60%, var(--ink)); transition: top .18s; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
 .tg-red.drag { transition: none; cursor: grabbing; }
-.tg-red::before { content: ""; position: absolute; left: 50%; top: 8px; width: 34px; height: 4px; margin-left: -17px; border-radius: 2px; background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.tg-red::before { content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px; border-radius: 2px; background: color-mix(in srgb, var(--surface) 75%, transparent); }
 .tg-sheet li.peek .m { padding: 4px 6px; margin: -4px -6px; border-radius: 6px; background: var(--surface); }
 
+.tg-sheet-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; }
+.tg-sheet-ctl button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: 0; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.tg-sheet-ctl button svg { width: 16px; height: 16px; flex: none; }
+.tg-sheet-ctl button:disabled { opacity: .4; }
+.tg-buy-n { margin: 10px 0 0 !important; font-size: 12px !important; line-height: 1.7; color: var(--on-brand2); }
 /* テストの前 */
 .tg-rules { display: grid; gap: 8px; margin: 0; padding: 4px 2px 2px; list-style: none; }
 .tg-rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13.5px; line-height: 1.6; }

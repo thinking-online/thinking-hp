@@ -244,7 +244,7 @@ export default async (req) => {
         if (!(await Words.canUse(r, lv, b.book))) return json({ error: 'locked' }, 403);
         await Words.save(r, b);
       }
-      return json({ words: await Words.summary(r, lv) });
+      return json({ words: await Words.summary(r, lv, cm ? cm.code : '') });
     }
     if (b.op === 'camp_mission') {
       const cm = await Camp.memberOf(r.id);

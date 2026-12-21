@@ -318,6 +318,8 @@ function hardColors(file) {
         for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + 'カードの裏：' + m);
         await g.click('#tgYes'); await g.waitForTimeout(100);
         await g.click('[data-md="sheet"]'); await g.waitForTimeout(150); await g.click('#tgSheet li:nth-child(2)');
+        await g.click('#tgRDn'); await g.click('#tgRed'); await g.waitForTimeout(250);
+        if ((await g.getAttribute('#tgRed', 'aria-valuenow')) !== '2') bad.push(gt + '赤シートが1行ずつ下がらない');
         for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + '赤シート：' + m);
         await g.click('[data-md="test"]'); await g.waitForTimeout(150); await g.click('#tgStart'); await g.waitForTimeout(300);
         for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テスト：' + m);

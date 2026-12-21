@@ -19,7 +19,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (m === 'POST') { const b = JSON.parse(init.body); orders.push({ id: 'o' + orders.length, status: 'applied', ...b }); return R(null, 201); }
     if (m === 'PATCH') { const b = JSON.parse(init.body); rows.forEach(o => Object.assign(o, b)); return R(rows); }
   }
-  throw new Error('unexpected ' + url);
+  return R([]);   // ほかの表（合宿・英単語帳など）は空
 };
 process.env.SLACK_SALES_WEBHOOK_URL = 'https://hooks.slack.com/services/x';
 const K = await import(new URL('../netlify/lib/kouza.mjs', import.meta.url).href);
@@ -89,3 +89,18 @@ const oy = orders.find(o => o.app_no === vy.appNo);
 ok(oy.status === 'paid' && oy.plan === 'year' && oy.yen === 9800, '年払いで開く（plan が year）');
 ok(slack.slice(n0).some(x => x.includes('年払い') && !x.includes('金額が値段')), 'Slack：年払いと書き、金額の注意は出ない');
 ok(KY.refOf({ client_reference_id: 'kz-kobun-K123456-y' }) === null, '講座に -y は付かない');
+// 本入部の解約（honbu.mjs）：鍵が無い間は Slack で「Stripe で止めて」・期間の終わりまで使える・取り消せる
+const HB = await import(new URL('../netlify/lib/honbu.mjs', import.meta.url).href);
+ok(HB.nextRenew('2026-12-21T03:00:00Z', 'month', Date.parse('2027-02-01T00:00:00Z')) === '2027-02-21T03:00:00.000Z', '次の更新日（月払い）');
+ok(HB.nextRenew('2026-12-21T03:00:00Z', 'year', Date.parse('2027-02-01T00:00:00Z')) === '2027-12-21T03:00:00.000Z', '次の更新日（年払い）');
+orders.push({ id: 'o20', member_id: 'm4', kouza: 'honnyubu', app_no: 'K333333', status: 'paid', plan: 'month', paid_at: new Date(Date.now() - 5 * 86400e3).toISOString(), stripe_sub: 'sub_4' });
+const m4 = { id: 'm4' };
+let hs = await HB.status(m4); ok(hs.paid && hs.renewAt && !hs.cancel, '本入部の管理：次の更新日が出る');
+const n1 = slack.length;
+hs = await HB.cancel(m4, { reason: '忙しくなった' });
+const o20 = orders.find(o => o.id === 'o20');
+ok(hs.cancel && hs.cancel.at && o20.status === 'paid' && o20.cancel_reason === '忙しくなった', 'やめる：期間の終わりまでは本入部のまま');
+ok(slack.slice(n1).some(x => x.includes('解約の申し出') && x.includes('Stripe の管理画面で')), 'Slack：鍵が無い間は「Stripe で止めて」と知らせる');
+ok((await K.paidMap('m4')).honnyubu === true, 'やめても終わる日までは me.kouza.honnyubu が true');
+hs = await HB.uncancel(m4); ok(!hs.cancel && hs.renewAt && !o20.cancel_requested_at, 'やめるのを取り消せる');
+let e2 = null; try { await HB.cancel({ id: 'm9' }, {}); } catch (x) { e2 = x; } ok(e2 && e2.code === 'not_member', '本入部していない人はやめられない');

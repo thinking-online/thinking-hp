@@ -15,6 +15,7 @@
  *     answers … はじめのアンケートの答え（選べる言葉は ANSWERS）。done の時は入れかえ、そうでなければ前の答えに重ねる
  *
  *   { op: 'kouza', kouza }                    → { kouza }  有料講座の申込の画面（受付中か・申込番号・状態・支払いリンク）。netlify/lib/kouza.mjs の view
+ *   { op: 'honbu' } / { op: 'honbu_cancel', reason, note } / { op: 'honbu_uncancel' } → { honbu }  本入部の管理と解約（netlify/lib/honbu.mjs）
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
@@ -47,6 +48,7 @@ import * as Mission from '../lib/camp-mission.mjs';
 import * as Print from '../lib/camp-print.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 import * as Kouza from '../lib/kouza.mjs';
+import * as Honbu from '../lib/honbu.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -206,7 +208,10 @@ export default async (req) => {
     const r = await readMe(who.id);
     if (!r || r.stopped) return json({ error: 'relogin' }, 401);
     if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
-    if (b.op === 'kouza') return json({ kouza: await Kouza.view(r, String(b.kouza || '')) });          // 有料講座の申込の画面
+    if (b.op === 'kouza') return json({ kouza: await Kouza.view(r, String(b.kouza || '')) });
+    if (b.op === 'honbu') return json({ honbu: await Honbu.status(r) });                 // 本入部の管理（プラン・次の更新日・積み上げたもの）
+    if (b.op === 'honbu_cancel') return json({ honbu: await Honbu.cancel(r, b) });       // やめる（期間の終わりに。理由つき）
+    if (b.op === 'honbu_uncancel') return json({ honbu: await Honbu.uncancel(r) });      // やめるのを取り消す          // 有料講座の申込の画面
     if (b.op === 'kouza_apply') return json({ kouza: await Kouza.apply(r, String(b.kouza || '')) });   // 申し込む（申込番号・支払いリンク）
     if (b.op === 'camp') {
       const c = await campMe(r);

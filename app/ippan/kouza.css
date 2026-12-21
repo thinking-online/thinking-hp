@@ -263,3 +263,169 @@
 .t-band .kz-back { border-color: color-mix(in srgb, var(--on-brand) 30%, transparent); color: var(--on-brand); }
 
 @media (prefers-reduced-motion: reduce) { .kz-fq-c { transition: none; } }
+
+/* ───────── 本入部の管理と解約（honbu.js・#s-honbu）。紺の紙面の上 ───────── */
+.hb-hero h1 { font-size: clamp(26px, 8vw, 32px); }
+.hb-hero .kz-lead { font-size: 14px; }
+/* プランのカード（クリーム色） */
+.hb-card { margin-top: 18px; padding: 6px 18px 16px; border-radius: 20px; background: var(--on-brand); color: var(--brand); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
+.hb-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 10%, var(--on-brand)); }
+.hb-row:last-of-type { border-bottom: 0; }
+.hb-row .k { font-size: 13px; font-weight: 700; color: var(--brand2); white-space: nowrap; }
+.hb-row .v { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 900; white-space: nowrap; }
+.hb-row .kz-price { color: var(--brand); }
+.hb-row.warn .v { color: var(--wood); }   /* クリーム色の上は昼も夜も同じ色（夜の赤は薄くて読みにくい） */
+.hb-cnote { margin: 10px 0 12px; font-size: 13px; line-height: 1.7; color: var(--brand2); }
+.hb-card .t-btn { background: var(--brand); color: var(--on-brand); }
+/* 積み上げたもの：いちばん大きな数字（勉強に変えた時間） */
+.hb-big { padding: 20px 18px 18px; border-radius: 20px; background: linear-gradient(150deg, color-mix(in srgb, var(--yellow) 18%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-big-k { margin: 0; font-size: 13px; font-weight: 700; color: var(--yellow); }
+.hb-big-v { display: flex; align-items: baseline; gap: 2px; margin: 6px 0 0; white-space: nowrap; }
+.hb-big-v b { font: 800 44px/1 var(--f-num); letter-spacing: -.02em; }
+.hb-big-v span { margin-right: 8px; font-size: 16px; font-weight: 900; }
+.hb-big-d { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink2); }
+.hb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hb-chips span { display: inline-flex; align-items: baseline; gap: 3px; min-height: 30px; padding: 5px 12px; border-radius: var(--r-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.hb-chips b { font-size: 15px; color: var(--yellow); }
+/* 4つの数字 */
+.hb-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.hb-tile { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 84px; padding: 12px 14px; border-radius: 16px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-tile .k { font-size: 12px; font-weight: 700; color: var(--muted); }
+.hb-tile .v { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.hb-tile .v b { font: 800 28px/1 var(--f-num); }
+.hb-tile .v span { font-size: 13px; font-weight: 900; }
+/* 英単語：定着・うろ覚え・まだ の帯 */
+.hb-words { margin-top: 10px; padding: 16px; border-radius: 20px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-words-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hb-words-h .k { font-size: 13px; font-weight: 900; }
+.hb-words-h .v { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.hb-words-h .v b { font: 800 24px/1 var(--f-num); }
+.hb-words-h .v span { font-size: 13px; font-weight: 900; }
+.hb-words-h .v em { margin-left: 2px; font-size: 12px; font-style: normal; color: var(--muted); }
+.hb-bar { display: flex; height: 12px; margin-top: 12px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-brand) 10%, transparent); overflow: hidden; }
+.hb-bar i { display: block; height: 100%; }
+.hb-bar .m, .hb-legend .m { background: var(--yellow); }
+.hb-bar .u, .hb-legend .u { background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
+.hb-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; }
+.hb-legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.hb-legend i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
+.hb-words .hb-tiles .hb-tile { background: color-mix(in srgb, var(--on-brand) 5%, transparent); min-height: 72px; }
+.hb-spark { margin-top: 14px; }
+.hb-spark .k { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.hb-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); align-items: end; gap: 4px; height: 64px; }
+.hb-bars i { display: block; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
+.hb-bars i.now { background: var(--yellow); }
+.hb-bars-k { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.hb-empty { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 20px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-empty > i { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--yellow) 16%, transparent); color: var(--yellow); }
+.hb-empty > i svg { width: 24px; height: 24px; }
+.hb-empty div { display: flex; flex-direction: column; gap: 4px; }
+.hb-empty b { font-size: 15px; line-height: 1.5; }
+.hb-empty span { font-size: 13px; line-height: 1.6; color: var(--ink2); }
+/* やめる入口（目立たせない。でも、いつも見える） */
+.hb-out { margin-top: 36px; text-align: center; }
+.hb-out button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+/* やめる理由（押すとすぐ次へ） */
+.hb-reasons { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.hb-reason { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 16px 0 18px; border: 0; border-radius: 16px; background: var(--sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 700; text-align: left; }
+.hb-reason:active { background: color-mix(in srgb, var(--on-brand) 12%, transparent); }
+.hb-reason svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+/* 理由ごとの一言（王様） */
+.hb-keep { display: flex; flex-direction: column; align-items: center; margin-top: 28px; text-align: center; }
+.hb-keep img { width: 132px; height: 132px; }
+.hb-keep .h { margin: 14px 0 0; font: 900 24px/1.4 var(--f-disp); }
+.hb-keep .d { margin: 10px 0 0; font-size: 15px; line-height: 1.85; color: var(--ink2); }
+.hb-keep.sm { margin-top: 16px; flex-direction: row; text-align: left; gap: 12px; }
+.hb-keep.sm img { width: 64px; height: 64px; flex: none; }
+.hb-keep.sm .d { margin: 0; font-size: 13px; }
+.hb-note { width: 100%; margin-top: 16px; min-height: 88px; resize: vertical; background: var(--sunken); color: var(--ink); border: 1px solid var(--line); }
+.hb-keep + .kz-after { margin-top: 28px; }
+.kz-after .t-btn.go { background: var(--yellow); color: var(--on-yellow); }
+/* 最終確認：鍵がかかる物 */
+.hb-confirm { margin-top: 18px; }
+.hb-confirm .k { color: var(--wood); letter-spacing: .04em; font-size: 13px; font-family: inherit; }
+.hb-lose { width: 100%; margin: 12px 0 0; padding: 0; list-style: none; text-align: left; }
+.hb-lose li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--brand) 10%, var(--on-brand)); }
+.hb-lose svg { width: 22px; height: 22px; flex: none; margin-top: 2px; color: var(--brand); }
+.hb-lose span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.6; color: var(--brand2); }
+.hb-lose b { font-size: 15px; color: var(--brand); }
+.hb-keepnote { display: flex; align-items: flex-start; gap: 8px; width: 100%; margin: 14px 0 16px !important; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--yellow) 24%, var(--on-brand)); text-align: left; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--brand); }
+.hb-keepnote svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.hb-quit { width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--brand); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 30%, var(--on-brand)); font-size: 15px; font-weight: 700; }
+.hb-quit:disabled { opacity: .5; }
+@media (max-width: 359px) { .hb-big-v b { font-size: 36px; } .hb-tile .v b { font-size: 24px; } .hb-keep .h { font-size: 21px; } }
+
+/* ───────── 絵（docs/OUSAMA_CHARA.md の J.）。絵がある所は大きな字を出さない ───────── */
+.kz-hero.has-art::before { content: none; }
+.kz-hero-art { position: absolute !important; right: -6px; bottom: 0; width: 128px; height: 128px; object-fit: contain; object-position: bottom; pointer-events: none; }
+.kz-hero-art.item { width: 112px; height: 112px; bottom: 6px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35)); }
+.kz-hero.has-art { min-height: 168px; }
+.kz-hero.has-art h1, .kz-hero.has-art .kz-lead, .kz-hero.has-art .kz-sub { padding-right: 112px; }
+.kz-hero.has-art .kz-eye { padding-right: 0; }
+.kz-cover.has-art::before { content: none; }
+.kz-cover-art { position: absolute !important; right: 6px; top: 8px; width: 124px; height: 124px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35)); pointer-events: none; }
+.kz-cover.has-art .kz-cover-t, .kz-cover.has-art .kz-cover-en { padding-right: 96px; }
+.kz-thumb.has-art::before { content: none; }
+.kz-thumb > img { position: absolute; inset: 6px 6px 14px; width: calc(100% - 12px); height: calc(100% - 20px); object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
+.kz-thumb.sm > img { inset: 4px 4px 9px; width: calc(100% - 8px); height: calc(100% - 13px); }
+.kz-member { position: relative; }
+.kz-member-art { position: absolute; right: 12px; top: 10px; width: 104px; height: 104px; object-fit: contain; transform: rotate(-6deg); filter: drop-shadow(0 8px 12px rgba(20, 20, 40, .18)); pointer-events: none; }
+.kz-member-t, .kz-member-d { padding-right: 96px; }
+@media (max-width: 359px) { .kz-hero-art { width: 104px; height: 104px; } .kz-hero.has-art h1, .kz-hero.has-art .kz-lead { padding-right: 92px; } .kz-cover-art { width: 100px; height: 100px; } .kz-member-art { width: 84px; height: 84px; } .kz-member-t, .kz-member-d { padding-right: 76px; } }
+
+/* ───────── 仕上げ（2026/12/21 塾長：AIが作った感じをなくす） ─────────
+   英字の札・番号の章・グラデーションの面・文字の横に押し込んだ絵をやめる。
+   見出しは日本語だけ、絵は見出しの上の「舞台」（家勉部の机の板の上）に大きく1つ、カードは平らに。 */
+.kz-eye { display: inline-flex; align-items: center; gap: 8px; font: 700 13px/1.4 var(--f-ja); letter-spacing: .04em; color: var(--on-brand2); }
+.kz-eye i { width: 8px; height: 8px; border-radius: 50%; background: var(--kz-c, var(--yellow)); }
+.kz-hero { padding-top: 22px; }
+.kz-hero h1 { margin-top: 10px; }
+.kz-hero > .kz-eye + h1 { margin-top: 10px; }
+.kz-hero > h1:first-child { margin-top: 4px; }
+/* 章：日本語の見出しと、短い金の線だけ */
+.kz-sec { margin-top: 48px; }
+.kz-ch { display: block; margin: 0 0 16px; padding: 0; border: 0; }
+.kz-ch h2 { margin: 0; font: 900 22px/1.4 var(--f-disp); }
+.kz-ch h2::before { content: ""; display: block; width: 28px; height: 3px; margin-bottom: 12px; border-radius: 2px; background: var(--yellow); }
+.kz-member + .kz-ch { margin-top: 48px; }
+/* 舞台：画面の幅いっぱい、机の板の上に絵を立たせる（文字とは重ねない） */
+.kz-stage { position: relative; height: 220px; margin: 10px calc(var(--gutter) * -1) 0; overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--kz-c, var(--yellow)) 16%, var(--brand2)) 0%, var(--brand) 72%);
+  border-bottom: 6px solid var(--wood); }
+.kz-stage-art { position: absolute; left: 50%; bottom: -2px; height: 200px; width: auto; transform: translateX(-50%); }
+.kz-stage.item { height: 176px; }
+.kz-stage.item .kz-stage-art { height: 132px; bottom: 22px; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .35)); }
+.kz-stage + .kz-hero { padding-top: 22px; }
+.kz-hero-art { display: none; }
+.kz-hero.has-art, .kz-hero-c { min-height: 0; }
+.kz-hero.has-art h1, .kz-hero.has-art .kz-lead, .kz-hero.has-art .kz-sub, .kz-hero-c h1 { padding-right: 0; }
+.kz-hero-c.has-art::before { content: none; }
+/* 面は平らに：グラデーションと重い影をやめる */
+.kz-cover { background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); min-height: 220px; }
+.kz-cover-art { width: 140px; height: 140px; right: 10px; top: 14px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .3)); }
+.kz-cover-tag { color: var(--on-brand2); }
+.kz-cover-t { margin-top: auto; font-size: 24px; }
+.kz-thumb { background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); }
+.kz-thumb::after { display: none; }
+.kz-thumb > img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .3)); }
+.kz-thumb.sm > img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+.kz-member, .kz-close, .hb-card { box-shadow: 0 10px 24px rgba(0, 0, 0, .22); }
+.kz-member-k { font: 700 12px/1 var(--f-ja); letter-spacing: .08em; color: var(--wood); }
+.kz-member-art { transform: rotate(-4deg); filter: drop-shadow(0 6px 10px rgba(20, 20, 40, .16)); }
+.kz-close .k { font: 700 13px/1.4 var(--f-ja); letter-spacing: .04em; }
+.hb-big { background: var(--brand2); }
+@media (max-width: 359px) { .kz-stage { height: 196px; } .kz-stage-art { height: 178px; } .kz-stage.item { height: 156px; } .kz-stage.item .kz-stage-art { height: 116px; } .kz-cover-art { width: 112px; height: 112px; } }
+/* 大きな表紙：絵は上の右に自分の場所を持ち、文字はその下から（重ねない） */
+.kz-cover.has-art { padding-top: 132px; }
+.kz-cover.has-art .kz-cover-tag { position: absolute; left: 18px; top: 18px; }
+.kz-cover.has-art .kz-cover-art { top: 10px; right: 12px; width: 132px; height: 132px; }
+.kz-cover.has-art .kz-cover-t { margin-top: 4px; padding-right: 0; }
+@media (max-width: 359px) { .kz-cover.has-art { padding-top: 112px; } .kz-cover.has-art .kz-cover-art { width: 108px; height: 108px; } }
+/* 王様は1画面に1人：舞台に王様がいる時、一言は線のアイコンで */
+.kz-wait-ic { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--yellow) 16%, transparent); color: var(--yellow); }
+.kz-wait-ic svg { width: 24px; height: 24px; }
+/* 受付中：紺の上の緑の文字は読みにくいので、文字は白・点だけ金 */
+.kz-st.on { color: var(--on-brand); }
+.kz-st.on i { background: var(--yellow); border-color: var(--yellow); }
+/* 長い講座名（志望校別 攻略講座）が 390px でも1行に入る大きさに */
+.kz-stage + .kz-hero h1 { font-size: clamp(24px, 7.4vw, 32px); }

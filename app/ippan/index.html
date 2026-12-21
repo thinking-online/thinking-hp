@@ -22,7 +22,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。honbu は本入部の管理と解約（&step=home・reason・keep・confirm・done）。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -765,6 +765,7 @@
 <!-- ───────── G50 マイページ ───────── -->
 <div class="t-wrap ip-scr ip-main" id="s-me">
   <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>マイページ</h1><p class="t-sub">あなたの設定</p></header>
+  <div id="meHonbu"></div>
   <h2 class="t-sec">あなたの設定</h2>
   <div class="t-list">
     <button class="t-row" type="button" data-fix="0"><div class="t-main"><div class="t-title">学年・立場</div><div class="t-meta" id="hmV0"></div></div><div class="t-end"><span class="t-badge accent t-nw">直す</span></div></button>
@@ -798,7 +799,8 @@
 <div class="t-toast" id="toastEl" role="status"></div>
 
 <script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
-<script src="/app/ippan/kouza.js"></script><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
+<script src="/app/ippan/kouza.js"></script>
+<script src="/app/ippan/honbu.js"></script><!-- 本入部の管理と解約（s-honbu。入口はマイページ） --><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
 <script src="/app/ippan/tango.js"></script><!-- 学年別 英単語1000語（合宿の画面から開く） -->
 <script src="/app/ippan/camp-mission.js"></script>
 <script>
@@ -1738,7 +1740,8 @@
     $('hmV2').textContent = me.nickname || 'まだ';
     $('hmJuku').hidden = !me.juku;
     $('hmAsk').hidden = !!me.target || !!me.juku;
-    if (window.Kouza) Kouza.home($('hmKouza'), me);   // 講座の入口（受付が始まるまでは確かめる人だけ）
+    if (window.Kouza) Kouza.home($('hmKouza'), me);
+    if (window.Honbu) Honbu.entry($('meHonbu'), me);   // マイページの「本入部の管理」   // 講座の入口（受付が始まるまでは確かめる人だけ）
     go('home');
     var h = $('s-home'); h.classList.remove('ip-in');
     if (enter) { void h.offsetWidth; h.classList.add('ip-in'); }
@@ -1782,6 +1785,12 @@
       st.campN = 1284; drawHome();
       if (PV === 'apply') openApply(); else if (PV === 'plan') IPPlan.make(0); else if (PV === 'planv') IPPlan.view(); else showTab('win');
       if (PV === 'tango' && window.Tango) Tango.open();
+    }
+    else if (PV === 'honbu') {   // 本入部の管理と解約：&step=home|reason|keep|confirm|done・&reason=0〜5・&cancel=1・&zero=1・&plan=year
+      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, onboarded: true, kouza: { honnyubu: true } }; drawHome();
+      var R = ['忙しくなった', '使いきれていない', '値段が合わない', '目標を達成した', 'ほかの勉強に切りかえる', 'その他'], z = params.get('zero') === '1', can = params.get('cancel') === '1';
+      Honbu.open({ step: params.get('step') || 'home', reason: R[+(params.get('reason') || 0)], v: { paid: true, plan: params.get('plan') === 'year' ? 'year' : 'month', renewAt: can ? null : '2027-01-21T03:00:00Z', cancel: can ? { at: '2027-01-21T03:00:00Z' } : null, reasons: R,
+        record: z ? { words: {} } : { studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; drawHome(); Kouza.open(params.get('c') || 'honnyubu'); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');

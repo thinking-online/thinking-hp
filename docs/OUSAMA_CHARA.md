@@ -365,6 +365,20 @@ ousama-app は平たい絵（ほかは立体）。ホーム画面の小さいア
 
 確かめること：紺の地の上（昼・夜）でとけないか、240px と 76px（小さな表紙）で何の絵か分かるか、文字が入っていないか、王様の大きさがそろっているか。
 
+
+**2026/12/21 に12枚すべて入れた**（元は `docs/chara/kouza-*.png`、画面の絵は `app/img/`。持ち物だけは 480px・王様は 640px で足をそろえた webp、共有の絵は LINE や X で出るよう JPEG）：
+
+| 名前 | 画面で使う絵 | 使った所 |
+|---|---|---|
+| kouza-member-card | `/app/img/7118335062.webp` | 一覧の本入部・本入部の小さな表紙・本入部の管理の見出し |
+| kouza-member-give | `/app/img/0de897c24f.webp` | 本入部の紹介・申込の見出し |
+| kouza-member-done | `/app/img/962a635b18.webp` | 本入部の払い終わり（申込の画面の見出し） |
+| kouza-item-daigaku・kobun・sugaku・rika | `2f14a40571`・`258080cf39`・`1a881e056a`・`a237482cd4`（.webp） | 一覧の表紙・ホームの入口 |
+| kouza-daigaku・kobun・sugaku・rika | `5a594d48d9`・`a5bf87f1c5`・`6ed6f66dcf`・`3f5dfd88a5`（.webp） | 講座の紹介・申込の見出し |
+| kouza-ogp | `/app/img/1e394516a2.jpg`（1200×630） | 講座のページの共有の絵（og:image） |
+
+絵の置き場は `app/ippan/kouza.js` の `LIST` の `art`（王様）・`item`（持ち物）。絵がある所は大きな字（部・志・古・数・理）を出さない。
+
 ## 使う時の決まり
 
 - 立体の小物は、大事な瞬間（申し込めた・メダル）と空っぽの時だけに、大きく1つ（`t-item`）。一覧の小さな印は線のアイコンのまま（立体と線を混ぜると散らかる）。

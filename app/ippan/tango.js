@@ -373,7 +373,7 @@
     var tm = $('tgTm'); tm.style.transition = 'none'; tm.style.transform = getComputedStyle(tm).transform;
     $('tgOpts').querySelectorAll('button').forEach(function (b, j) {
       b.disabled = true;
-      if (j === right) { b.classList.add('ok'); b.querySelector('.k').innerHTML = CK; } else if (j === k) b.classList.add('ng'); else b.classList.add('dim');
+      if (j === right) { b.classList.add('ok'); b.querySelector('.k').innerHTML = CK; } else if (j === k) { b.classList.add('ng'); b.querySelector('.k').innerHTML = X; } else b.classList.add('dim');
     });
     $('tgStage').classList.add(ok ? 'ok' : 'ng');
     var fb = $('tgFb'); fb.className = 'tg-q-fb ' + (ok ? 'ok' : 'ng'); fb.innerHTML = ok ? '正解！' : esc((k < 0 ? '時間切れ　' : '') + w.en + ' ＝ ' + w.ja) + (w.tip ? '<small>' + esc(w.tip) + '</small>' : '');

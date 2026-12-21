@@ -20,10 +20,10 @@
 
 /* ---------- 単語帳の画面 ---------- */
 #s-tango { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
-.tg-band .tg-eye { margin: 16px 0 0; font: 700 11px/1 var(--f-num); letter-spacing: .26em; color: var(--yellow); }
+.tg-band .tg-eye { margin: 16px 0 0; font: 700 11px/1 var(--f-num); letter-spacing: .26em; color: var(--on-brand2); }
 .tg-band h1 { margin: 8px 0 0; }
 .tg-band .t-sub { margin-top: 8px; font-weight: 700; }
-.tg-band .t-sub b { font-family: var(--f-num); color: var(--yellow); }
+.tg-band .t-sub b { font-family: var(--f-num); color: var(--on-brand); }
 
 .tg-books { display: flex; gap: 6px; overflow-x: auto; margin: 16px calc(var(--gutter) * -1) 0; padding: 2px var(--gutter); scrollbar-width: none; }
 .tg-books::-webkit-scrollbar { display: none; }
@@ -31,7 +31,7 @@
 .tg-books button svg { width: 13px; height: 13px; color: var(--muted); }
 .tg-books button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
 .tg-books button[aria-pressed="true"] svg { color: var(--on-brand); }
-.tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 18px; padding: 0 6px; border-radius: 999px; background: var(--good); color: var(--brand); font-size: 10px; font-weight: 800; }
+.tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 18px; padding: 0 6px; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; font-size: 10px; font-weight: 800; opacity: .85; }
 
 /* まとめ（輪・3つの数・今日） */
 .tg-sum { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; margin: 16px 0 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
@@ -66,7 +66,7 @@
 
 /* 見出し（番号つき） */
 .tg-h { display: flex; align-items: baseline; gap: 10px; margin: 28px 2px 10px; }
-.tg-h b { font: 800 11px/1 var(--f-num); letter-spacing: .14em; color: var(--accent); white-space: nowrap; }
+.tg-h b { font: 800 11px/1 var(--f-num); letter-spacing: .14em; color: var(--muted); white-space: nowrap; }
 .tg-h h2 { margin: 0; font: 900 18px/1.35 var(--f-disp); white-space: nowrap; }
 .tg-h span { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
@@ -96,10 +96,10 @@
 .tg-en.long { font-size: 27px; }
 .tg-pos { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 16%, transparent); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .tg-ja { font: 900 22px/1.4 var(--f-disp); color: var(--yellow); }
-.tg-tip { display: block; width: 100%; margin: 2px 0 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--yellow) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--yellow) 34%, transparent); font-size: 13.5px; font-weight: 700; line-height: 1.7; text-align: left; color: var(--on-brand); }
-.tg-tip b { display: block; margin-bottom: 2px; font: 800 10.5px/1.4 var(--f-num); letter-spacing: .2em; color: var(--yellow); }
+.tg-tip { display: block; width: 100%; margin: 2px 0 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--on-brand) 8%, transparent); font-size: 13.5px; font-weight: 700; line-height: 1.7; text-align: left; color: var(--on-brand); }
+.tg-tip b { display: block; margin-bottom: 2px; font: 800 10.5px/1.4 var(--f-num); letter-spacing: .2em; color: var(--on-brand2); }
 .tg-ex { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--on-brand); }
-.tg-ex b { color: var(--yellow); }
+.tg-ex b { color: var(--on-brand); font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--on-brand) 45%, transparent); }
 .tg-exj { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--on-brand2); }
 .tg-tap { font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .tg-say { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--on-brand) 30%, transparent); border-radius: 999px; background: none; color: var(--on-brand); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -184,7 +184,7 @@
 .tg-q-stage.ok { background: color-mix(in srgb, var(--qg) 16%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--qg) 70%, transparent); }
 .tg-q-stage.ng { animation: tg-shake .36s cubic-bezier(.36, .07, .19, .97); }
 .tg-q-eye { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
-.tg-q-eye > span:first-child { font: 700 11px/1 var(--f-num); letter-spacing: .22em; color: var(--yellow); white-space: nowrap; }
+.tg-q-eye > span:first-child { font: 700 11px/1 var(--f-num); letter-spacing: .22em; color: var(--on-brand2); white-space: nowrap; }
 .tg-combo { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--yellow); color: var(--on-yellow); font-size: 11.5px; font-weight: 800; white-space: nowrap; animation: t-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; }
 .tg-q-w { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; flex: 1; padding: 10px 0; text-align: center; }
 .tg-q-w .tg-en { font-size: 44px; letter-spacing: -.02em; }
@@ -194,7 +194,7 @@
 .tg-q-tm b { font: 800 18px/1 var(--f-num); font-variant-numeric: tabular-nums; }
 .tg-q-tm small { font-size: 11px; font-weight: 700; color: var(--on-brand2); }
 .tg-timer { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--on-brand) 14%, transparent); overflow: hidden; }
-.tg-timer i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--yellow); transform-origin: 0 50%; }
+.tg-timer i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--on-brand); transform-origin: 0 50%; }
 .tg-timer i.low { background: var(--crit); }
 .tg-q-ask { margin: 18px 2px 10px; font-size: 12px; font-weight: 700; color: var(--on-brand2); text-align: center; }
 @keyframes tg-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
@@ -207,9 +207,9 @@
 .tg-opts button.ok span.k { background: color-mix(in srgb, var(--brand) 14%, transparent); }
 .tg-opts button span.k svg { width: 16px; height: 16px; }
 .tg-opts button span.t { flex: 1; min-width: 0; }
-.tg-opts button.ng { background: var(--crit); color: var(--on-brand); }
-.tg-opts button.ng span.k { background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
-.tg-opts button.dim { opacity: .45; }
+.tg-opts button.ng { box-shadow: inset 0 0 0 2.5px var(--crit); }
+.tg-opts button.ng span.k { background: var(--crit); color: var(--on-brand); }
+.tg-opts button.dim { opacity: .38; }
 .tg-q-fb { min-height: 22px; margin: 12px 0 0; font-size: 14px; font-weight: 800; text-align: center; }
 .tg-q-fb.ok { color: var(--qg); } .tg-q-fb.ng { color: var(--on-brand); }
 .tg-q-next { position: sticky; z-index: 2; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); margin-top: 14px; min-height: 54px; font-size: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, .4); animation: t-pop .3s cubic-bezier(.3, 1.4, .5, 1) both; }
@@ -223,7 +223,7 @@
 .tg-res-dots { display: flex; gap: 5px; margin: 14px 0 4px; }
 .tg-res-dots i { width: 10px; height: 10px; border-radius: 50%; }
 .tg-res-dots i.ok { background: var(--qg); } .tg-res-dots i.ng { background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
-.tg-res .k { font: 700 11px/1 var(--f-num); letter-spacing: .24em; color: var(--yellow); }
+.tg-res .k { font: 700 11px/1 var(--f-num); letter-spacing: .24em; color: var(--on-brand2); }
 .tg-res .sc { display: inline-flex; align-items: baseline; gap: 4px; margin-top: 10px; font: 800 64px/1 var(--f-num); white-space: nowrap; }
 .tg-res .sc small { font: 700 18px var(--f-ja); color: var(--on-brand2); }
 .tg-res h2 { margin: 6px 0 0; font: 900 20px/1.4 var(--f-disp); }

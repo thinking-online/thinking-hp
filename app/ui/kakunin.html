@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>家勉部 確認用リンク</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<!--
+  スタッフに共有する「確認用リンク」の一覧（2026/12/21 作）。
+  確認用のページ（https://main--thinking-hp.netlify.app/app/ui/kakunin.html）で開くと、いつも main の最新が見られる。
+  リンクは相対（/app/ippan/?pv=…）なので、開いた場所（確認用・本番）の物がそのまま出る。
+  画面を足した・変えたチャットは、下の LINKS に1行足す（同じコミットで）。決まりは docs/IEBENBU.md の「確認用リンクの一覧」。
+  見本（?pv=）はログインもデータベースも使わない。押しても何も保存されない。秘密のリンク・生徒の名前は書かない（公開リポジトリ）。
+-->
+<style>
+  .kk-band .t-sub { line-height: 1.7; }
+  .kk-note { margin: 16px 0 0; }
+  .kk-sec { margin: 28px 2px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .kk-sec h2 { margin: 0; font: 900 18px/1.4 var(--f-disp); }
+  .kk-sec span { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .kk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--hair); color: inherit; text-decoration: none; }
+  .kk-row:first-child { border-top: 0; }
+  .kk-row:active { background: var(--sunken); }
+  .kk-row b { display: block; font-size: 15px; line-height: 1.45; }
+  .kk-row small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .kk-go { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .kk-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-size: 11px; font-weight: 800; vertical-align: 1px; white-space: nowrap; }
+  .kk-foot { margin: 24px 2px 0; font-size: 12px; line-height: 1.8; color: var(--muted); }
+</style>
+</head>
+<body class="t-body">
+<div class="t-wrap">
+  <header class="t-band kk-band">
+    <div class="t-brandline"><span>THINKING スタッフ用</span></div>
+    <h1>家勉部 確認用リンク</h1>
+    <p class="t-sub">いま作っている画面を、ログインせずに見られます。見本の中身で動くので、押しても何も保存されません。</p>
+  </header>
+  <div class="t-note kk-note" id="kkWhere"><div><b>このページは、確認用のアドレスで開くと最新です。</b>本番に出す前の、いちばん新しい作りかけも見られます。</div></div>
+  <div id="kkList"></div>
+  <p class="kk-foot">見本の数字・名前はすべて作り物です。気づいたことは、画面の写真と「どのリンクの、どこが」をそえて塾長に送ってください。<br>本番（生徒が見る物）は 1日2回まとめて出るので、ここの見え方と本番が少しちがうことがあります。</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  // 確認用リンク。[グループ, 名前, 見どころ, アドレス, 札（任意）]。画面を足したチャットが1行足す
+  var LINKS = [
+    ['冬休み合宿', '申し込む前の冬イベ', '申込のカードと「無料で申し込む」', '/app/ippan/?pv=campjoin'],
+    ['冬休み合宿', '申込フォーム', '4つ入れて押すと、W番号 → 合宿の画面へ', '/app/ippan/?pv=apply'],
+    ['冬休み合宿', '合宿の画面（始まる前）', '自習室に入る・スタンプ・メダル・ランキング', '/app/ippan/?pv=camp&day=-1'],
+    ['冬休み合宿', '合宿の画面（6日目）', '記録がたまってきた所。ランキングの「個人・都道府県・東西」を押して切りかえ', '/app/ippan/?pv=camp&day=5'],
+    ['冬休み合宿', '合宿の画面（最終日）', '15日目のスタンプカード', '/app/ippan/?pv=camp&day=14'],
+    ['冬休み合宿', '合宿の画面（記録0の人）', 'まだ何もしていない人の見え方', '/app/ippan/?pv=camp&day=5&zero=1'],
+    ['冬休み合宿', '運営の確かめ用（始まる前）', '塾長・スタッフ用の見え方', '/app/ippan/?pv=camp&day=-1&tester=1'],
+    ['冬休み合宿', '友だち紹介の入口', '紹介リンクから来た人が見るページ', '/app/ippan/camp/'],
+    ['計画ツール', '計画を作る', '目標 → 休む日 → 教科で15日分', '/app/ippan/?pv=plan'],
+    ['計画ツール', 'できた15日間の計画', '', '/app/ippan/?pv=planv'],
+    ['計画ツール', '印刷を買う前', '300円・その人の計画の見本つき', '/app/ippan/?pv=planv&print=buy', '有料'],
+    ['計画ツール', '印刷を買ったあと', '', '/app/ippan/?pv=planv&print=paid', '有料'],
+    ['計画ツール', '合宿の画面の「今日の計画」', 'やった印をつける所', '/app/ippan/?pv=camp&plan=1'],
+    ['計画ツール', '1/7 からの鍵', '本入部していない人の見え方', '/app/ippan/?pv=camp&plan=1&lock=1'],
+    ['英単語帳', '学年別 英単語1000語', 'カード・赤シート・テスト・復習。上の学年を押すと「500円で買う」', '/app/ippan/?pv=tango'],
+    ['英単語帳', '高3／既卒の本', '', '/app/ippan/?pv=tango&book=h3'],
+    ['英単語帳', 'まだ何も覚えていない人', '', '/app/ippan/?pv=tango&zero=1'],
+    ['英単語帳', '1/7 からの鍵', '本入部していない人の見え方', '/app/ippan/?pv=tango&lock=1'],
+    ['有料講座', '講座の一覧', '外から開くページ（ログインなし）', '/app/ippan/kouza/', '有料'],
+    ['有料講座', '講座の一覧（案の中身つき）', 'まだ決まっていない中身も「案」の札つきで出る', '/app/ippan/kouza/?an=1', '有料'],
+    ['有料講座', '本入部の紹介', '980円／月', '/app/ippan/kouza/?c=honnyubu&an=1', '有料'],
+    ['有料講座', '特定商取引法の表記', '', '/app/ippan/kouza/tokushoho.html'],
+    ['有料講座', '申込の画面（数学・受付中）', '', '/app/ippan/?pv=kouza&c=sugaku&st=open', '有料'],
+    ['有料講座', '申込の画面（払い終わった）', '', '/app/ippan/?pv=kouza&c=sugaku&st=paid', '有料'],
+    ['有料講座', '家勉部のホームの講座の入口', '', '/app/ippan/?pv=home&kz=1'],
+    ['家勉部のほかの画面', 'ホーム', '', '/app/ippan/?pv=home'],
+    ['家勉部のほかの画面', 'はじめての説明（4枚）', '', '/app/ippan/?pv=ob'],
+    ['家勉部のほかの画面', 'はじめのアンケート', '', '/app/ippan/?pv=q'],
+    ['家勉部のほかの画面', 'マイページ', '', '/app/ippan/?pv=me']
+  ];
+  var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var groups = [];
+  LINKS.forEach(function (l) { if (groups.indexOf(l[0]) < 0) groups.push(l[0]); });
+  document.getElementById('kkList').innerHTML = groups.map(function (g) {
+    var rows = LINKS.filter(function (l) { return l[0] === g; });
+    return '<div class="kk-sec"><h2>' + esc(g) + '</h2><span>' + rows.length + 'こ</span></div><div class="t-list">' + rows.map(function (l) {
+      return '<a class="kk-row" href="' + esc(l[3]) + '" target="_blank" rel="noopener"><div><b>' + esc(l[1]) + (l[4] ? '<span class="kk-tag">' + esc(l[4]) + '</span>' : '') + '</b>' + (l[2] ? '<small>' + esc(l[2]) + '</small>' : '') + '</div><span class="kk-go">開く</span></a>';
+    }).join('') + '</div>';
+  }).join('');
+  // 本番のアドレスで開いた時は、確認用（最新）へのリンクを出す
+  if (location.hostname === 'thinking-online.com') {
+    document.getElementById('kkWhere').innerHTML = '<div><b>ここは本番のアドレスです。</b>いちばん新しい作りかけは <a class="t-nw" href="https://main--thinking-hp.netlify.app/app/ui/kakunin.html">確認用のページ</a> で見られます。</div>';
+  }
+})();
+</script>
+</body>
+</html>

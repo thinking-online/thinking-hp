@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="stylesheet" href="/app/ippan/plan.css">
 <!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
 <link rel="icon" href="/app/img/a5ef55144d.webp">
 <link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
@@ -18,7 +19,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -789,6 +790,7 @@
 
 <div class="t-toast" id="toastEl" role="status"></div>
 
+<script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
 <script>
 (function () {
   'use strict';
@@ -1551,14 +1553,15 @@
     var ti = Math.min(Math.max(t, 0), c.days - 1), todayMin = pre ? 0 : me.mins[ti] || 0;
     $('s-win').querySelector('.t-band .t-sub').textContent = (pre ? '12/23（水）スタート' : over ? '合宿は終わりました' : 'DAY ' + (t + 1) + ' / ' + c.days) + ' ・ ' + me.code + ' ' + me.pen;
     var fx = st.campFx; st.campFx = false;
-    var ring = 2 * Math.PI * 58, goal = 180;
+    var pg = window.IPPlan && IPPlan.goal(c);   // 計画ツール（plan.js）があれば、輪の目標は今日の計画の時間
+    var ring = 2 * Math.PI * 58, goal = pg && pg.min ? pg.min : 180;
     var teamE = teamOf(me.pref, c.ew);
     var html = '';
     // 1. 今日
     html += '<div class="c-top"><span class="c-day">' + (pre ? '<b>READY</b><span>12/23 スタート</span>' : over ? '<b>FINISH</b><span>15日間おつかれさまでした</span>' : '<b>DAY ' + (t + 1) + '</b><span>' + md(Date.parse(c.start) + t * 86400e3) + '</span>') + '</span>' +
       '<span class="c-live"><i></i>いま<b>' + comma(c.live && c.live.all || 0) + '</b>人が自習中</span></div>';
     html += '<div class="c-hero"><div class="c-ring"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="58"/><circle class="fg" id="cRing" cx="66" cy="66" r="58" stroke-dasharray="0 ' + ring.toFixed(1) + '"/></svg>' +
-      '<div><small>今日の自習</small><b>' + hm(todayMin) + '</b><small>目標 3時間</small></div></div>' +
+      '<div><small>今日の自習</small><b>' + hm(todayMin) + '</b><small>' + (pg ? pg.label : '目標 3時間') + '</small></div></div>' +
       '<dl class="c-kpi"><div><dt>' + CAMP_UNIT + '</dt><dd>' + CROWN + comma(me.crowns) + '<small>個</small></dd></div>' +
       '<div><dt>合計</dt><dd>' + hrs(me.total) + '<small>時間</small></dd></div>' +
       '<div><dt>連続</dt><dd>' + me.streak + '<small>日</small></dd></div>' +
@@ -1567,6 +1570,7 @@
       ? '<a class="t-btn go" href="' + esc(me.link) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>自習室に入る</a>'
       : '<button class="t-btn go" type="button" disabled>自習室のリンクを準備しています</button>') +
       '<p>Zoom の名前は <b>' + esc(me.code + ' ' + (me.given || '')) + '</b>。入っている時間が、自動でここに記録されます（数分おくれて出ます）</p></div>';
+    if (window.IPPlan) html += IPPlan.section(c);   // 今日の計画（plan.js）
     if (pre) html += '<p class="c-pre">記録は <b>12/23（水）0:00</b> から始まります。自習室には、いまも入れます（試しに入ってみてください）</p>';
     // 2. 最初のミッション
     var mDone = me.medals.indexOf('first') >= 0, mPct = Math.min(100, me.total / 30 * 100);
@@ -1608,6 +1612,7 @@
     requestAnimationFrame(function () { var r = $('cRing'); if (r) { r.style.opacity = todayMin ? 1 : 0; r.setAttribute('stroke-dasharray', (ring * Math.min(1, todayMin / goal)).toFixed(1) + ' ' + ring.toFixed(1)); } });
     $('winBody').querySelectorAll('[data-rk]').forEach(function (b) { b.onclick = function () { rkTab = b.dataset.rk; $('winBody').querySelectorAll('[data-rk]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); paintRank(); }; });
     paintRank();
+    if (window.IPPlan) IPPlan.bind($('winBody'));
     $('wFab').classList.remove('show'); $('wFab').setAttribute('href', '#');
     void teamE;
   }
@@ -1732,6 +1737,8 @@
     liffReady().then(function () { if (liff.isLoggedIn() && !(liff.isInClient && liff.isInClient())) liff.logout(); }).catch(function () {}).then(function () { showLogin(); });
   };
 
+  if (window.IPPlan) IPPlan.init({ api: api, go: go, toast: toast, st: st, PV: PV, params: params, showTab: showTab });   // 計画ツール（plan.js）
+
   /* ---------- 見本の中身（?pv=）。ログインもデータベースも使わない ---------- */
   if (PV) {
     st.me = { nickname: '', lineName: 'みほん', grade: '', target: '', onboarded: false, juku: false };
@@ -1742,11 +1749,13 @@
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1' }; drawHome(); }
     else if (['ev', 'win', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
-    else if (PV === 'apply' || PV === 'campjoin' || PV === 'camp') {
-      st.me = { nickname: 'みほん', lineName: 'みほんのLINE', grade: '高2', role: '高校生', level: 11, target: '', onboarded: true, juku: false, camp: { can: true, open: false, joined: PV === 'camp', code: '' } };
-      if (PV === 'camp') st.camp = pvCamp();
+    else if (PV === 'apply' || PV === 'campjoin' || PV === 'camp' || PV === 'plan' || PV === 'planv') {   // plan・planv は計画ツール（&plan=1 で合宿の画面に計画あり）
+      var joined = PV === 'camp' || PV === 'plan' || PV === 'planv';
+      st.me = { nickname: 'みほん', lineName: 'みほんのLINE', grade: '高2', role: '高校生', level: 11, target: '', onboarded: true, juku: false, camp: { can: true, open: false, joined: joined, code: '' } };
+      if (joined) st.camp = pvCamp();
+      if (joined && (params.get('plan') || PV === 'planv')) st.camp.plan = IPPlan.sample(st.camp);
       st.campN = 1284; drawHome();
-      if (PV === 'apply') openApply(); else showTab('win');
+      if (PV === 'apply') openApply(); else if (PV === 'plan') IPPlan.make(0); else if (PV === 'planv') IPPlan.view(); else showTab('win');
     }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
     window.ipGo = go; window.ipTab = showTab; window.ipApply = openApply; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };

@@ -49,6 +49,7 @@ function hardColors(file) {
 
   const b = await chromium.launch();
   const IP = await import(path.join(ROOT, 'netlify/functions/ippan.mjs'));   // はじめのアンケートの保存を本物の計算で確かめる
+  const PLAN = await import(path.join(ROOT, 'netlify/lib/camp-plan.mjs'));   // 合宿の計画：画面が作った計画を、本物の受け口の確かめに通す
   for (const width of [390, 320]) for (const theme of ['light', 'dark']) {
     const p = await b.newPage({ viewport: { width, height: 7000 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -260,7 +261,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1']) {   // camp・apply・campjoin は冬休み合宿（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -287,6 +288,48 @@ function hardColors(file) {
         if ((await g.textContent('#dnZoom')) !== 'W38271 太郎') bad.push(gt + 'Zoom の名前が「W番号 下の名前」になっていない');
         await g.click('#dnGo'); await g.waitForTimeout(300);
         if (!(await g.$('#s-win.on .c-hero'))) bad.push(gt + '申し込んだあと、合宿の画面に切りかわらない');
+      }
+      if (pv === 'plan') {   // 計画ツール：目標 → 休む日 → 教科 → 15日間の計画 → 1日を直す
+        const pt = async (name, sel) => { await g.waitForTimeout(420); for (const m of await g.evaluate(LOOKS, sel)) bad.push(gt + name + '：' + m); if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-plan-' + name + '-' + width + '-' + theme + '.png'), fullPage: true }); };
+        if (!(await g.isDisabled('#plNext'))) bad.push(gt + '目標を選ぶ前に、次へが押せる');
+        await g.click('[data-goal="c"]'); await g.click('[data-st="5"]'); await pt('goal-c', '#s-plan');
+        if (!/65/.test(await g.textContent('#plCustomV'))) bad.push(gt + '自分で決める（＋5時間）が 65時間にならない');
+        await g.click('[data-goal="100"]'); await pt('off', '#s-plan');
+        if ((await g.textContent('#plNo')) !== '2') bad.push(gt + '目標を選んでも、休む日に進まない');
+        await g.click('[data-off="8"]'); await g.click('[data-off="9"]');
+        if (!/13/.test(await g.textContent('#plSum'))) bad.push(gt + '休みを2日えらんでも、勉強する日が13日にならない');
+        await g.click('#plNext'); await pt('subj', '#s-plan');
+        await g.click('[data-k="sc"] [data-w="1"]'); await g.fill('#plBk-en', 'ターゲット1900');
+        await g.click('#plNext'); await pt('view', '#s-planv');
+        if (!(await g.$('#s-planv.on'))) bad.push(gt + '計画を作っても、15日間の計画が出ない');
+        const P = await g.evaluate(() => IPPlan.current());
+        try {
+          const c = PLAN.cleanPlan(P.plan);
+          const tot = c.days.reduce((a, d) => a + d.reduce((x, y) => x + y.m, 0), 0);
+          if (tot !== 6000) bad.push(gt + '15日の合計が目標の100時間にならない（' + tot + '分）');
+          if (c.days[8].length || c.days[9].length || !c.days[0].length) bad.push(gt + '休みの日に予定が入っている');
+          if (!c.subj.some(x => x.k === 'sc') || c.subj.find(x => x.k === 'en').book !== 'ターゲット1900') bad.push(gt + '教科・教材が計画に入っていない');
+        } catch (e) { bad.push(gt + '画面が作った計画を、受け口が断る（' + e.message + ' ' + (e.fields || '') + '）'); }
+        await g.click('#plPrint'); await pt('print', '#plSheet');   // 印刷：1日・期間・15日間（300円・冬休み中は何回でも。お支払いは準備中）
+        if ((await g.$$('#plSheet [data-pk]')).length !== 3 || !(await g.isDisabled('#plBuy'))) bad.push(gt + '印刷の3つの形が出ていない・まだ買えないはずのボタンが押せる');
+        await g.click('#plScrim'); await g.waitForTimeout(400);
+        await g.click('[data-day="2"]'); await pt('sheet', '#plSheet');
+        await g.click('#plSheet .pl-rest'); await g.click('#plShGo'); await g.waitForTimeout(400);
+        if (!/休み/.test(await g.textContent('[data-day="2"]'))) bad.push(gt + '1日を休みにしても、計画に出ない');
+        await g.click('#plvBack'); await g.waitForTimeout(300);
+        if (!(await g.$('#s-win.on #plToday .pl-card'))) bad.push(gt + '計画を作ったあと、合宿の画面に今日の計画が出ない');
+      }
+      if (pv === 'planv' && !(await g.$('#s-planv.on'))) bad.push(gt + '15日間の計画が出ていない');
+      if (pv === 'camp&plan=1&day=3') {   // 今日の計画：やった印
+        const b0 = '#plToday [data-ck]:not([aria-pressed="true"])';
+        if (!(await g.$(b0))) bad.push(gt + '今日の計画に、やった印のボタンが出ていない');
+        else { await g.click(b0); await g.waitForTimeout(200); if ((await g.$$('#plToday [data-ck][aria-pressed="true"]')).length < 2) bad.push(gt + 'やった印を押しても付かない'); }
+        if (!/計画/.test(await g.textContent('.c-ring'))) bad.push(gt + '輪の目標が、今日の計画の時間になっていない');
+        for (const m of await g.evaluate(LOOKS, '#plToday')) bad.push(gt + '今日の計画：' + m);
+      }
+      if (pv === 'camp&plan=1&lock=1&day=14') {   // 1/7 から：見えるが開けない
+        await g.click('#plToday [data-plan="lock"]'); await g.waitForTimeout(200);
+        if (await g.$('#s-planv.on')) bad.push(gt + '鍵の計画が開いてしまう');
       }
       if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-real-pv-' + pv.replace(/\W/g, '') + '-' + width + '-' + theme + '.png'), fullPage: true });
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);

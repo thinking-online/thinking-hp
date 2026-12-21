@@ -65,6 +65,7 @@
 - サーバー：受け口 `ippan.mjs` の `camp`・`camp_apply`、計算は `netlify/lib/camp.mjs`（数え方の数字は `CAMP`）、見回りは `netlify/functions/camp-hourly.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 - 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。
 - 確かめ：`?pv=apply`・`?pv=campjoin`・`?pv=camp`（`&day=0〜14`・`&zero=1`・`&nolink=1`）。
+- 計画ツール：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`・`paintCamp` の3か所のつなぎだけ。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
 
 ### 準備中の物
 - 解説のタブは `/kaisetsu/` をそのまま開く（一覧の中身を直す時は `kaisetsu/index.html` と【過去問ポータル】DB。家勉部の側は何もしない）。「家勉部の紹介」「毎日の1問」の準備中の行は、2026/12/17 に解説のタブから外した（できたらホームかマイページに入口を作る）。

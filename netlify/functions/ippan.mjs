@@ -16,6 +16,8 @@
  *
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）
+ *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
+ *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
  * だれでも
  *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
  *
@@ -27,6 +29,7 @@ import { AuthError } from '../lib/session.mjs';
 import { verifyIppanLineToken, issueIppanSession, verifyIppanSession } from '../lib/ippan-session.mjs';
 import { db, setting } from '../lib/db.mjs';
 import * as Camp from '../lib/camp.mjs';
+import * as Plan from '../lib/camp-plan.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -156,9 +159,9 @@ async function campMe(r) {
   return { can: open || !!r.tester || !!cm, open, joined: !!cm, code: cm ? cm.code : '' };
 }
 async function campView(r, cm) {
-  const link = await Camp.ensureLink(cm).catch(() => null);
+  const [link, plan] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id).catch(() => null)]);
   const b = await Camp.board();
-  return Camp.view(b, cm.member_id, { link, given: cm.given_name });
+  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name }), plan };
 }
 let capCache = null;
 
@@ -195,6 +198,11 @@ export default async (req) => {
       if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
       const cm = await Camp.apply(r, b);
       return json({ camp: await campView(r, cm) });
+    }
+    if (b.op === 'plan_save' || b.op === 'plan_done') {   // 合宿の計画（申し込んだ人だけ）
+      const cm = await Camp.memberOf(r.id);
+      if (!cm) return json({ error: 'not_joined' }, 403);
+      return json({ plan: b.op === 'plan_save' ? await Plan.save(cm.member_id, b) : await Plan.setDone(cm.member_id, b) });
     }
     if (b.op === 'profile') {
       const p = profilePatch(b);

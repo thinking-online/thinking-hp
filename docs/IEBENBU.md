@@ -65,7 +65,8 @@
 - サーバー：受け口 `ippan.mjs` の `camp`・`camp_apply`、計算は `netlify/lib/camp.mjs`（数え方の数字は `CAMP`）、見回りは `netlify/functions/camp-hourly.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 - 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。
 - 確かめ：`?pv=apply`・`?pv=campjoin`・`?pv=camp`（`&day=0〜14`・`&zero=1`・`&nolink=1`）。
-- 計画ツール：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`・`paintCamp` の3か所のつなぎだけ。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
+- 計画ツール：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`・`paintCamp` の3か所のつなぎだけ。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画。`&print=buy` で買える前・`&print=paid` で買ったあと）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
+- 計画の印刷（300円）：買うのは `netlify/lib/camp-print.mjs`（Stripe の知らせは `stripe-kyotsu.mjs` から渡る）、印刷ページは `app/ippan/print.html`（見本は `print.html#t=pv&k=day|range|all`）。支払いリンクは settings の `camp.printUrl`（空なら「準備中」）。
 - 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみと、合宿の画面の入口 `Tango.section`／`Tango.mount` だけ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&book=h3`・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 
 ### 有料講座（本入部・講座）のページ

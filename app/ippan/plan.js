@@ -239,7 +239,7 @@
       h += '<div class="pl-prog"><div class="pl-prog-h"><span>' + (t >= DAYS ? '15日間' : '今日まで') + 'の計画 <b>' + jt(planned) + '</b></span><span>自習室 <b>' + jt(act) + '</b></span></div><div class="pl-bar"><i style="width:' + pct.toFixed(0) + '%"></i></div></div>';
     }
     var mini = ''; for (var q = 0; q < DAYS; q++) mini += '<i' + (p.days[q].length ? ' class="pl-k-' + p.days[q].slice().sort(function (a, b) { return b.m - a.m; })[0].k + '"' : '') + '></i>';
-    h += '<button class="pl-print" type="button" id="plPrint"><span class="pl-paper" aria-hidden="true"><u></u><span>' + mini + '</span></span><span class="pl-pt"><b>印刷する</b><small>1日・期間・15日間をPDFに。1回買えば、冬休みのあいだ何回でも</small></span><span class="pl-price"><b>300<small>円</small></b><em>' + LOCK + '準備中</em></span></button>';
+    h += '<button class="pl-print" type="button" id="plPrint"><span class="pl-paper" aria-hidden="true"><u></u><span>' + mini + '</span></span><span class="pl-pt"><b>印刷する</b><small>1日・期間・15日間をPDFに。1回買えば、冬休みのあいだ何回でも</small></span><span class="pl-price">' + (printInfo().paid ? '<em class="ok">' + CK + '購入ずみ</em>' : '<b>300<small>円</small></b>' + (printInfo().url ? '' : '<em>' + LOCK + '準備中</em>')) + '</span></button>';
     var maxD = Math.max.apply(null, p.days.map(dayMin).concat([60]));
     h += '<h2 class="t-sec">15日間の予定</h2><ol class="pl-days">';
     for (var d = 0; d < DAYS; d++) {
@@ -277,17 +277,96 @@
     for (var q = 0; q < DAYS; q++) cells += '<i' + (p.days[q].length && (kind === 'all' || (q >= 3 && q < 10)) ? ' class="pl-k-' + p.days[q].slice().sort(function (a, b) { return b.m - a.m; })[0].k + '"' : '') + '></i>';
     return '<span class="pl-paper" aria-hidden="true"><u></u><span>' + cells + '</span></span>';
   }
+  function printInfo() {   // { paid, url, yen }。見本は &print=paid（買った）・&print=buy（買える）
+    var c = IP.st.camp, pv = IP.PV && IP.params.get('print');
+    if (pv) return { paid: pv === 'paid', url: pv === 'buy' ? 'https://buy.stripe.com/test' : '', yen: 300 };
+    return (c && c.print) || { paid: false, url: '', yen: 300 };
+  }
+  var PS = null;
+  function dayOpts(sel, from) {
+    var o = ''; for (var q = from || 0; q < DAYS; q++) o += '<option value="' + q + '"' + (q === sel ? ' selected' : '') + '>' + dayName(q) + '</option>';
+    return o;
+  }
   function printSheet(kind, day) {
-    var h = '<div class="t-grab"></div><div class="pl-sh-h"><h3>印刷する</h3><span>PDF・A4</span></div>' +
-      '<p class="pl-pr-lead"><b>300円</b>で、冬休みのあいだ（1/6まで）<b>何回でも</b>印刷できます。計画を直したら、直した形で印刷できます</p>' +
-      '<div class="pl-pk" role="radiogroup" aria-label="印刷する形">' + PK.map(function (x) {
-        return '<button type="button" role="radio" data-pk="' + x[0] + '" aria-checked="' + (x[0] === kind) + '">' + paper(x[0]) + '<span><b>' + x[1] + (x[0] === 'day' && day != null ? '（' + dayName(day) + '）' : '') + '</b><small>' + x[2] + '</small></span><i class="pl-pk-mk" aria-hidden="true"></i></button>';
-      }).join('') + '</div>' +
-      '<button class="t-btn" type="button" id="plBuy" disabled>' + LOCK + '300円で印刷できるようにする</button>' +
-      '<p class="pl-pr-note">お支払いは準備中です。できたら、ここから買えるようになります</p>';
-    $('plSheet').innerHTML = h;
-    $('plSheet').querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { $('plSheet').querySelectorAll('[data-pk]').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); }; });
+    var t = Math.max(0, Math.min(todayIndex(), DAYS - 1));
+    PS = { k: kind, d: day != null ? day : t, a: t, b: Math.min(DAYS - 1, t + 6) };
+    drawPrint();
     $('plScrim').classList.add('on'); $('plSheet').classList.add('on'); $('plSheet').setAttribute('aria-hidden', 'false');
+  }
+  function drawPrint() {
+    var pi = printInfo(), lock = isLocked();
+    var h = '<div class="t-grab"></div><div class="pl-sh-h"><h3>印刷する</h3><span>' + (pi.paid ? '<em class="pl-paid">' + CK + '購入ずみ</em>' : 'PDF・A4') + '</span></div>' +
+      (pi.paid ? '<p class="pl-pr-lead">冬休みのあいだ（1/6まで）<b>何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>'
+        : '<p class="pl-pr-lead"><b>300円</b>で、冬休みのあいだ（1/6まで）<b>何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>') +
+      '<button class="pl-pvbox" type="button" id="plPvOpen" aria-label="見本を大きく見る"><iframe src="' + demoUrl() + '" tabindex="-1" aria-hidden="true" title="見本"></iframe><span class="pl-pvtag">' + (pi.paid ? 'あなたの計画・タップで大きく' : 'あなたの計画で作った見本・タップで大きく') + '</span></button>' +
+      '<div class="pl-pk" role="radiogroup" aria-label="印刷する形">' + PK.map(function (x) {
+        return '<button type="button" role="radio" data-pk="' + x[0] + '" aria-checked="' + (x[0] === PS.k) + '">' + paper(x[0]) + '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><i class="pl-pk-mk" aria-hidden="true"></i></button>';
+      }).join('') + '</div>';
+    if (PS.k === 'day') h += '<div class="pl-pick"><label for="plPd">印刷する日</label><select class="t-input" id="plPd">' + dayOpts(PS.d) + '</select></div>';
+    if (PS.k === 'range') h += '<div class="pl-pick two"><div><label for="plPa">この日から</label><select class="t-input" id="plPa">' + dayOpts(PS.a) + '</select></div><div><label for="plPb">この日まで</label><select class="t-input" id="plPb">' + dayOpts(PS.b, PS.a) + '</select></div></div>';
+    if (lock) h += '<button class="t-btn" type="button" disabled>' + LOCK + '1/7からは印刷できません</button>';
+    else if (pi.paid) h += '<button class="t-btn" type="button" id="plGoPrint">印刷ページを開く</button><p class="pl-pr-note">LINE の外のブラウザで開きます。「印刷・PDFで保存」を押してください</p>';
+    else if (pi.url) h += '<button class="t-btn" type="button" id="plBuy">' + (pi.yen || 300) + '円で印刷できるようにする</button><p class="pl-pr-note">カードで払う画面（Stripe）が開きます。払い終わると、すぐ印刷できます</p>';
+    else h += '<button class="t-btn" type="button" id="plBuy" disabled>' + LOCK + '300円で印刷できるようにする</button><p class="pl-pr-note">お支払いは準備中です。できたら、ここから買えるようになります</p>';
+    $('plSheet').innerHTML = h;
+    $('plSheet').querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { PS.k = b.dataset.pk; drawPrint(); }; });
+    if ($('plPd')) $('plPd').onchange = function () { PS.d = +this.value; };
+    if ($('plPa')) $('plPa').onchange = function () { PS.a = +this.value; if (PS.b < PS.a) PS.b = PS.a; drawPrint(); };
+    if ($('plPb')) $('plPb').onchange = function () { PS.b = +this.value; };
+    if ($('plBuy') && pi.url) $('plBuy').onclick = function () {
+      if (IP.PV) return IP.toast('見本なので、支払いの画面は開きません');
+      location.href = pi.url;   // 払い終わると Stripe が家勉部へ戻す（?paid=print）
+    };
+    if ($('plGoPrint')) $('plGoPrint').onclick = openPrint;
+    $('plPvOpen').onclick = bigPreview;
+  }
+  function rangeQ() { return PS.k === 'day' ? '&a=' + PS.d + '&b=' + PS.d : PS.k === 'range' ? '&a=' + PS.a + '&b=' + PS.b : '&a=0&b=' + (DAYS - 1); }
+  function demoUrl() {   // 見本：その人の計画を、同じページで透かし入りに出す（印刷はできない）。中身は localStorage で渡す（同じサイトの中だけ）
+    var c = IP.st.camp, me = (c && c.me) || {};
+    try { localStorage.setItem('ip_print_demo', JSON.stringify({ plan: plan().plan, pen: me.pen || '', code: me.code || '', lv: me.lv || 0 })); } catch (e) {}
+    return '/app/ippan/print.html#t=demo&k=' + PS.k + rangeQ() + (printInfo().paid ? '&own=1' : '');
+  }
+  function bigPreview() {   // 全画面で大きく見る。下に買う（または印刷する）ボタン
+    var pi = printInfo(), el = document.createElement('div'), name = PK.filter(function (x) { return x[0] === PS.k; })[0][1];
+    el.className = 'pl-pv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '見本');
+    el.innerHTML = '<div class="pl-pv-h"><button type="button" class="ap-back" data-x>' + BACK + 'もどる</button><b>' + (pi.paid ? '' : '見本：') + name + '</b><span></span></div>' +
+      '<iframe src="' + demoUrl() + '&big=1" title="見本"></iframe>' +
+      '<div class="pl-pv-f">' + (pi.paid ? '<button class="t-btn go" type="button" data-go>印刷ページを開く</button>'
+        : pi.url ? '<button class="t-btn go" type="button" data-buy>' + (pi.yen || 300) + '円で印刷できるようにする</button><small>1回買えば、冬休みのあいだ何回でも・1日／期間／15日間</small>'
+        : '<button class="t-btn go" type="button" disabled>' + LOCK + 'お支払いは準備中です</button>') + '</div>';
+    document.body.appendChild(el);
+    var close = function () { el.remove(); };
+    el.querySelector('[data-x]').onclick = close;
+    if (el.querySelector('[data-buy]')) el.querySelector('[data-buy]').onclick = function () { close(); $('plBuy').click(); };
+    if (el.querySelector('[data-go]')) el.querySelector('[data-go]').onclick = function () { close(); openPrint(); };
+  }
+  function openPrint() {
+    var q = rangeQ();
+    var inLine = !!(window.liff && liff.isInClient && liff.isInClient());
+    var w = inLine || IP.PV ? null : window.open('', '_blank');   // 押した時に開いておく（あとで開くと止められるブラウザがある）
+    var b = $('plGoPrint'); b.disabled = true; b.textContent = '準備しています…';
+    var done = function (t) {
+      var url = location.origin + '/app/ippan/print.html#t=' + encodeURIComponent(t) + '&k=' + PS.k + q;
+      b.disabled = false; b.textContent = '印刷ページを開く';
+      if (inLine) liff.openWindow({ url: url, external: true });
+      else if (w) w.location.href = url; else window.open(url, '_blank');
+    };
+    if (IP.PV) return done('pv');
+    IP.api('print_token').then(function (d) { done(d.token); }).catch(function (e) {
+      if (w) w.close(); b.disabled = false; b.textContent = '印刷ページを開く';
+      IP.toast(e.message === 'not_paid' ? 'まだ購入が確かめられていません。少し待ってから開いてください' : '開けませんでした。もう一度押してください');
+    });
+  }
+  function afterBuy() {   // Stripe から戻った時（?paid=print）：買った印が付くまで少し待って、計画の画面と印刷を出す
+    var n = 0, tick = function () {
+      if (!IP.st.session || !IP.st.me) return void setTimeout(tick, 600);
+      IP.api('camp').then(function (d) {
+        if (d.camp) IP.st.camp = d.camp;
+        if (d.camp && d.camp.print && d.camp.print.paid) { view(); printSheet('all'); IP.toast('購入できました。冬休みのあいだ何回でも印刷できます'); return; }
+        if (++n < 12) setTimeout(tick, 2500); else IP.toast('支払いの確かめに時間がかかっています。少したってから開き直してください');
+      }).catch(function () { if (++n < 12) setTimeout(tick, 2500); });
+    };
+    tick();
   }
 
   /* ---------- 1日を直す（下から出る画面） ---------- */
@@ -310,7 +389,8 @@
         '<span class="pl-w"><button type="button" data-k="' + s.k + '" data-d="-15" aria-label="' + SN[s.k].n + 'を15分へらす"' + (SD.rest || !SD.m[s.k] ? ' disabled' : '') + '>−</button><output>' + (SD.m[s.k] ? jt(SD.m[s.k]) : 'なし') + '</output><button type="button" data-k="' + s.k + '" data-d="15" aria-label="' + SN[s.k].n + 'を15分ふやす"' + (SD.rest || tot >= CAP ? ' disabled' : '') + '>＋</button></span></li>';
     }).join('') + '</ul>';
     h += '<div class="pl-sh-t"><span>この日の合計</span><b>' + (SD.rest ? '休み' : jt(tot)) + '</b></div>';
-    h += '<button class="pl-pday" type="button" id="plShPr">' + LOCK + 'この日を印刷する<small>300円・準備中</small></button>';
+    var pi0 = printInfo();
+    h += '<button class="pl-pday" type="button" id="plShPr">' + (pi0.paid ? '' : LOCK) + 'この日を印刷する' + (pi0.paid ? '' : '<small>300円' + (pi0.url ? '' : '・準備中') + '</small>') + '</button>';
     h += '<div class="pl-sh-f"><button class="t-btn ghost" type="button" id="plShNo">やめる</button><button class="t-btn" type="button" id="plShGo"' + (!SD.rest && !tot ? ' disabled' : '') + '>この日を保存</button></div>';
     $('plSheet').innerHTML = h;
     $('plRest').onchange = function () { SD.rest = this.checked; drawSheet(); };
@@ -410,7 +490,7 @@
         '<div class="ip-qfoot"><button class="t-btn" type="button" id="plNext" disabled>次へ</button></div></div>' +
       '<div class="t-wrap ip-scr pl-v" id="s-planv"><header class="t-band ap-band"><div class="t-brandline"><button class="ap-back" type="button" id="plvBack">' + BACK + '合宿へ</button><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div>' +
         '<h1>冬休みの計画</h1><p class="t-sub">12/23（水）〜1/6（水）の15日間</p></header><div id="plvBody"></div><div class="w-end"></div></div>' +
-      '<div class="t-scrim" id="plScrim"></div><section class="t-sheet pl-sheet" id="plSheet" aria-label="1日の予定を直す" aria-hidden="true"></section>';
+      '<div class="t-scrim" id="plScrim"></div><section class="t-sheet pl-sheet" id="plSheet" aria-label="計画の操作" aria-hidden="true"></section>';
     while (s.firstChild) document.body.insertBefore(s.firstChild, document.querySelector('.t-toast'));
     $('plBack').onclick = function () { go(-1); };
     $('plNext').onclick = function () { go(1); };
@@ -419,7 +499,10 @@
   }
 
   window.IPPlan = {
-    init: function (ip) { IP = ip; if (!$('s-plan')) markup(); },
+    init: function (ip) {
+      IP = ip; if (!$('s-plan')) markup();
+      if (!ip.PV && ip.params.get('paid') === 'print') afterBuy();
+    },
     section: section, bind: bind, goal: goal, sample: sample, current: plan,
     open: function () { if (plan()) view(); else make(0); }, make: make, view: view
   };

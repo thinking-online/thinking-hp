@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/camp-mission.css', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -261,7 +261,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -358,7 +358,7 @@ function hardColors(file) {
         } catch (e) { bad.push(gt + '画面が作った計画を、受け口が断る（' + e.message + ' ' + (e.fields || '') + '）'); }
         await g.click('#plPrint'); await pt('print', '#plSheet');   // 印刷：1日・期間・15日間（300円・冬休み中は何回でも。お支払いは準備中）
         if ((await g.$$('#plSheet [data-pk]')).length !== 3 || !(await g.isDisabled('#plBuy'))) bad.push(gt + '印刷の3つの形が出ていない・まだ買えないはずのボタンが押せる');
-        await g.click('#plScrim'); await g.waitForTimeout(400);
+        await g.mouse.click(20, 20); await g.waitForTimeout(400);   // 上の暗い所を押すと閉じる
         await g.click('[data-day="2"]'); await pt('sheet', '#plSheet');
         await g.click('#plSheet .pl-rest'); await g.click('#plShGo'); await g.waitForTimeout(400);
         if (!/休み/.test(await g.textContent('[data-day="2"]'))) bad.push(gt + '1日を休みにしても、計画に出ない');
@@ -366,6 +366,22 @@ function hardColors(file) {
         if (!(await g.$('#s-win.on #plToday .pl-card'))) bad.push(gt + '計画を作ったあと、合宿の画面に今日の計画が出ない');
       }
       if (pv === 'planv' && !(await g.$('#s-planv.on'))) bad.push(gt + '15日間の計画が出ていない');
+      if (pv === 'planv&print=buy') {   // 印刷を買う前：その人の計画で作った見本（透かし）→ 大きく → 300円のボタン
+        await g.click('#plPrint'); await g.waitForTimeout(700);
+        for (const m of await g.evaluate(LOOKS, '#plSheet')) bad.push(gt + '印刷（買う前）：' + m);
+        const fr = g.frames().find(f => /print\.html/.test(f.url()));
+        if (!fr || !(await fr.$('.pp-page .pp-wm'))) bad.push(gt + '印刷の見本が出ていない・透かしが無い');
+        if (await g.isDisabled('#plBuy')) bad.push(gt + '支払いリンクがあるのに、300円のボタンが押せない');
+        await g.click('#plPvOpen'); await g.waitForTimeout(600);
+        if (!(await g.$('.pl-pv [data-buy]'))) bad.push(gt + '見本を大きくしても、下に300円のボタンが無い');
+        for (const m of await g.evaluate(LOOKS, '.pl-pv')) bad.push(gt + '印刷の見本（大きく）：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-plan-preview-' + width + '-' + theme + '.png') });
+      }
+      if (pv === 'planv&print=paid') {   // 買ったあと：期間をえらぶ → 印刷ページを開く
+        await g.click('#plPrint'); await g.waitForTimeout(400); await g.click('[data-pk="range"]'); await g.waitForTimeout(200);
+        if (!(await g.$('#plPa')) || !(await g.$('#plPb')) || !(await g.$('#plGoPrint'))) bad.push(gt + '買ったあとの印刷：期間の選ぶ所か、開くボタンが無い');
+        for (const m of await g.evaluate(LOOKS, '#plSheet')) bad.push(gt + '印刷（買ったあと）：' + m);
+      }
       if (pv === 'camp&plan=1&day=3') {   // 今日の計画：やった印
         const b0 = '#plToday [data-ck]:not([aria-pressed="true"])';
         if (!(await g.$(b0))) bad.push(gt + '今日の計画に、やった印のボタンが出ていない');
@@ -410,6 +426,18 @@ function hardColors(file) {
       await g.close();
     }
 
+  }
+  for (const k of ['day&a=3&b=3', 'range&a=0&b=14', 'all&a=0&b=14']) {   // 計画の印刷ページ（見本）：A4 1枚に収まる
+    const q = await b.newPage({ viewport: { width: 820, height: 1200 } });
+    const qe = []; q.on('pageerror', e => qe.push(e.message));
+    await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });
+    await q.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await q.goto('https://thinking-online.com/app/ippan/print.html#t=pv&k=' + k); await q.waitForTimeout(300);
+    const over = await q.evaluate(() => { const p = document.querySelector('.pp-page'); if (!p) return 'no'; return [...p.children].some(c => c.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 1) ? 'over' : ''; });
+    if (over === 'no') bad.push('印刷ページ（' + k + '）：中身が出ていない');
+    if (over === 'over') bad.push('印刷ページ（' + k + '）：A4 からはみ出している');
+    for (const e of qe) bad.push('印刷ページ（' + k + '）：エラー ' + e);
+    await q.close();
   }
   await b.close();
   if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }

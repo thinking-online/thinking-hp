@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>冬休みの計画を印刷｜家勉部</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="stylesheet" href="/app/ippan/plan.css">
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<!--
+  冬休み合宿の計画の印刷（300円・1回買えば 1/6 まで何回でも）。2026/12/21 作。決めたことは docs/SYSTEM_MAP.md の 5.（計画ツール）。
+  家勉部の計画の画面（app/ippan/plan.js の openPrint）が、LINE の外のブラウザでここを開く。#t=30分の通行証&k=day|range|all&a=始めの日&b=終わりの日（0〜14）。
+  中身は受け口 ippan.mjs の op print_view（買った人だけ）。#t=pv は見本（ログインもデータベースも使わない）。
+  形：day＝1日の予定（チェック表・時間の線・ふりかえり）、range＝期間の表、all＝15日間のカレンダー。どれも A4 縦1枚。
+  色は var(--名前) だけ（thinking-ui.css の一般の世界・教科の色は plan.css の .pl-k-）。印刷でも色が出るように print-color-adjust。
+-->
+<style>
+  :root { --pw: 794px; --ph: 1123px; }
+  body.pp { margin: 0; background: var(--bg); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pp-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 12px; background: var(--brand); color: var(--on-brand); box-shadow: 0 6px 16px rgba(10, 10, 30, .2); }
+  .pp-bar[hidden] { display: none; }
+  .pp-bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; width: 100%; margin: 0 auto; }
+  .pp-bar img { height: 26px; width: auto; }
+  .pp-bar .t-btn { width: auto; min-height: 44px; padding: 0 18px; background: var(--yellow); color: var(--on-yellow); font-weight: 800; white-space: nowrap; }
+  .pp-bar p { max-width: 760px; width: 100%; margin: 0 auto; font-size: 12px; line-height: 1.6; color: var(--on-brand2); }
+  .pp-stage { padding: 18px 0 40px; }
+  .pp-fit { width: var(--pw); margin: 0 auto 18px; transform-origin: top left; }
+  .pp-page { position: relative; width: var(--pw); height: var(--ph); overflow: hidden; padding: 46px 48px 40px; box-sizing: border-box; background: var(--surface); box-shadow: 0 10px 30px rgba(20, 20, 40, .18); display: flex; flex-direction: column; }
+  .pp-msg { max-width: 420px; margin: 60px auto; padding: 0 20px; text-align: center; font-size: 14px; line-height: 1.8; color: var(--ink2); }
+  .pp-msg b { display: block; margin: 12px 0 4px; font: 900 18px/1.5 var(--f-disp); color: var(--ink); }
+  .pp-msg img { width: 120px; height: 120px; }
+
+  /* 頭 */
+  .pp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: end; padding-bottom: 16px; border-bottom: 3px solid var(--brand); }
+  .pp-k { display: flex; align-items: center; gap: 12px; font: 800 11px/1 var(--f-num); letter-spacing: .24em; color: var(--gold); }
+  .pp-k img { height: 22px; width: auto; }
+  .pp-head h1 { margin: 10px 0 0; font: 900 30px/1.25 var(--f-disp); letter-spacing: .01em; color: var(--brand); }
+  .pp-head .sub { margin: 6px 0 0; font-size: 12.5px; font-weight: 700; color: var(--ink2); }
+  .pp-goal { display: flex; gap: 0; border: 1.5px solid var(--brand); border-radius: 12px; overflow: hidden; }
+  .pp-goal div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 8px 12px; }
+  .pp-goal div + div { border-left: 1px solid var(--line); }
+  .pp-goal div:first-child { background: var(--brand); color: var(--on-brand); }
+  .pp-goal span { font-size: 10.5px; font-weight: 700; color: inherit; opacity: .8; white-space: nowrap; }
+  .pp-goal b { display: inline-flex; align-items: baseline; gap: 1px; font: 800 22px/1 var(--f-num); white-space: nowrap; }
+  .pp-goal b small { font: 700 10px var(--f-ja); }
+  .pp-goal div:first-child b { color: var(--yellow); }
+
+  /* 教科の並び */
+  .pp-leg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; }
+  .pp-leg li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+  .pp-leg i { width: 11px; height: 11px; border-radius: 3px; background: var(--k); }
+  .pp-leg b { color: var(--ink); }
+  .pp-leg small { font-size: 11px; color: var(--muted); }
+
+  /* 15日間のカレンダー */
+  .pp-cal { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 26px repeat(3, minmax(0, 1fr)); margin: 16px 0 0; border: 1.5px solid var(--brand); border-radius: 12px; overflow: hidden; }
+  .pp-cal > .w { display: flex; align-items: center; justify-content: center; background: var(--brand); color: var(--on-brand); font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+  .pp-cal > .w.sun { color: var(--yellow); }
+  .pp-c { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px 7px 7px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .pp-c:nth-child(7n + 7) { border-right: 0; }
+  .pp-c.out { background: repeating-linear-gradient(-45deg, transparent 0 7px, var(--sunken) 7px 9px); }
+  .pp-c.out .dn { opacity: .35; }
+  .pp-c .dn { display: flex; align-items: baseline; gap: 3px; font: 800 20px/1 var(--f-num); color: var(--ink); }
+  .pp-c .dn small { font: 700 10px var(--f-num); color: var(--muted); }
+  .pp-c.sun .dn { color: var(--crit); }
+  .pp-c .st { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; border: 1.5px dashed var(--line); }
+  .pp-c .day { font: 800 9px/1 var(--f-num); letter-spacing: .12em; color: var(--gold); }
+  .pp-c ul { display: flex; flex-direction: column; gap: 7px; margin: 6px 0 0; padding: 0; list-style: none; }
+  .pp-c li { display: grid; grid-template-columns: 11px 3px minmax(0, 1fr) auto; gap: 4px; align-items: center; font-size: 12px; font-weight: 700; }
+  .pp-c li .bx { width: 11px; height: 11px; border: 1.3px solid var(--ink2); border-radius: 2px; }
+  .pp-c li .cl { width: 3px; height: 14px; border-radius: 2px; background: var(--k); }
+  .pp-c li .nm { overflow: hidden; white-space: nowrap; }
+  .pp-c li .tm { font: 700 11px var(--f-num); color: var(--ink2); white-space: nowrap; }
+  .pp-c .tot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 10px; font-weight: 700; color: var(--muted); }
+  .pp-c .tot b { font: 800 14px var(--f-num); color: var(--brand); }
+  .pp-c.rest .rs { margin: auto 0; text-align: center; font: 900 14px/1 var(--f-disp); color: var(--muted); letter-spacing: .3em; }
+
+  /* 期間の表 */
+  .pp-tb { width: 100%; margin: 16px 0 0; border-collapse: separate; border-spacing: 0; border: 1.5px solid var(--brand); border-radius: 12px; overflow: hidden; }
+  .pp-tb th { height: 28px; background: var(--brand); color: var(--on-brand); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-align: center; }
+  .pp-tb td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .pp-tb tr:last-child td { border-bottom: 0; }
+  .pp-tb td + td { border-left: 1px solid var(--hair); }
+  .pp-tb .d { width: 92px; text-align: center; white-space: nowrap; }
+  .pp-tb .d b { display: block; font: 800 18px/1.1 var(--f-num); }
+  .pp-tb .d small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .pp-tb .d.sun small { color: var(--crit); }
+  .pp-tb .items { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .pp-tb .it { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pp-tb .it .bx { width: 11px; height: 11px; border: 1.3px solid var(--ink2); border-radius: 2px; }
+  .pp-tb .it .cl { width: 4px; height: 14px; border-radius: 2px; background: var(--k); }
+  .pp-tb .it small { font: 700 11px var(--f-num); color: var(--ink2); }
+  .pp-tb .p { width: 70px; text-align: center; font: 800 13px var(--f-num); color: var(--brand); white-space: nowrap; }
+  .pp-tb .a { width: 92px; }
+  .pp-tb .a span { display: block; height: 18px; border-bottom: 1px solid var(--line); }
+  .pp-tb .s { width: 46px; text-align: center; }
+  .pp-tb .s i { display: inline-block; width: 24px; height: 24px; border-radius: 50%; border: 1.5px dashed var(--line); }
+  .pp-tb tr.rest td { background: var(--canvas); }
+  .pp-tb.tight td { padding: 3px 10px; }
+  .pp-tb.tight .items { gap: 3px 10px; }
+  .pp-tb.tight .d b { display: inline; font-size: 15px; }
+  .pp-tb.tight .d small { margin-left: 4px; }
+  .pp-tb.tight .s i { width: 20px; height: 20px; }
+  .pp-tb tr.rest .items { font: 900 13px var(--f-disp); color: var(--muted); letter-spacing: .3em; }
+
+  /* 1日の予定 */
+  .pp-day { flex: 1; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 22px; margin: 18px 0 0; min-height: 0; }
+  .pp-sec { margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; font: 900 15px/1.3 var(--f-disp); color: var(--brand); }
+  .pp-sec small { font: 700 10px var(--f-num); letter-spacing: .2em; color: var(--gold); }
+  .pp-todo { margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--brand); }
+  .pp-todo li { display: grid; grid-template-columns: 22px 5px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 64px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+  .pp-todo .bx { width: 20px; height: 20px; border: 1.8px solid var(--ink); border-radius: 4px; }
+  .pp-todo .cl { width: 5px; height: 36px; border-radius: 3px; background: var(--k); }
+  .pp-todo b { display: block; font-size: 16px; font-weight: 900; }
+  .pp-todo small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 700; color: var(--ink2); }
+  .pp-todo .tm { text-align: right; }
+  .pp-todo .tm b { font: 800 16px var(--f-num); color: var(--brand); white-space: nowrap; }
+  .pp-todo .tm small { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .pp-todo .tm small u { display: inline-block; width: 46px; border-bottom: 1px solid var(--ink2); text-decoration: none; }
+  .pp-day > div { display: flex; flex-direction: column; min-height: 0; }
+  .pp-memo { flex: 1; display: flex; flex-direction: column; margin: 22px 0 0; }
+  .pp-lines { flex: 1; min-height: 120px; border-top: 1.5px solid var(--brand); background: repeating-linear-gradient(to bottom, transparent 0 33px, var(--line) 33px 34px); }
+  .pp-tl { flex: 1; display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-auto-rows: 1fr; border-top: 1.5px solid var(--brand); }
+  .pp-tl div { border-bottom: 1px solid var(--hair); }
+  .pp-tl div:nth-child(odd) { display: flex; align-items: flex-start; justify-content: flex-end; padding: 3px 6px 0 0; font: 700 10.5px/1 var(--f-num); color: var(--muted); border-right: 1px solid var(--line); }
+  .pp-big { display: flex; align-items: baseline; gap: 10px; }
+  .pp-big b { font: 800 44px/1 var(--f-num); color: var(--brand); letter-spacing: -.02em; }
+  .pp-big span { font: 900 20px/1 var(--f-disp); color: var(--brand); }
+
+  .pp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .pp-foot b { color: var(--ink2); }
+
+  /* 見本（#t=demo）：家勉部の中の枠で、その人の計画を透かし入りに。印刷はできない */
+  .pp-wm { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  .pp-wm span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-28deg); font: 900 210px/1 var(--f-disp); letter-spacing: .1em; color: var(--brand); opacity: .07; white-space: nowrap; }
+  .pp-wm i { position: absolute; top: 34px; right: -58px; width: 240px; padding: 9px 0; transform: rotate(35deg); background: var(--yellow); color: var(--on-yellow); font: 800 17px/1 var(--f-num); font-style: normal; letter-spacing: .3em; text-align: center; box-shadow: 0 4px 10px rgba(20, 20, 40, .2); }
+  body.demo { background: var(--sunken); }
+  body.demo .pp-stage { padding: 0; }
+  body.demo .pp-fit { margin: 0 auto; }
+  body.demo.big .pp-stage { padding: 14px 0 24px; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    body.pp { background: none; }
+    .pp-bar { display: none; }
+    .pp-stage { padding: 0; }
+    .pp-fit { width: auto; height: auto !important; margin: 0; transform: none !important; }
+    .pp-page { width: 210mm; height: 297mm; box-shadow: none; page-break-after: always; break-after: page; }
+    body.demo .pp-stage { display: none; }
+  }
+</style>
+</head>
+<body class="t-body pp" data-world="ippan">
+<div class="pp-bar" id="ppBar" hidden>
+  <div class="pp-bar-in"><img src="/app/img/854d3e1439.webp" alt="家勉部"><button class="t-btn" type="button" id="ppGo">印刷・PDFで保存</button></div>
+  <p id="ppHint">A4 の縦で、1枚に出ます。</p>
+</div>
+<div class="pp-stage" id="ppStage"><p class="pp-msg">読みこんでいます…</p></div>
+<script src="/app/ippan/plan.js"></script>
+<script>
+(function () {
+  'use strict';
+  var START = Date.parse('2026-12-23T00:00:00+09:00'), DAYS = 15;
+  var DOW = ['日', '月', '火', '水', '木', '金', '土'];
+  var SN = { en: '英語', ma: '数学', ja: '国語', sc: '理科', so: '社会', ot: 'その他' };
+  var LV = { 7: '中1', 8: '中2', 9: '中3', 10: '高1', 11: '高2', 12: '高3', 13: '既卒' };
+  var $ = function (id) { return document.getElementById(id); };
+  var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (x) { var p = x.split('='); if (p[0]) h[p[0]] = decodeURIComponent(p[1] || ''); });
+  var kind = ['day', 'range', 'all'].indexOf(h.k) >= 0 ? h.k : 'all';
+  var A = Math.max(0, Math.min(DAYS - 1, parseInt(h.a, 10) || 0)), B = Math.max(A, Math.min(DAYS - 1, isNaN(parseInt(h.b, 10)) ? DAYS - 1 : parseInt(h.b, 10)));
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function at(i) { var d = new Date(START + i * 86400e3 + 9 * 3600e3); return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() }; }
+  function hm(m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
+  function jt(m) { var a = Math.floor(m / 60), b = m % 60; return a ? a + '時間' + (b ? b + '分' : '') : b + '分'; }
+  function dm(d) { return (d || []).reduce(function (a, x) { return a + x.m; }, 0); }
+  function msg(t, s) { $('ppStage').innerHTML = '<div class="pp-msg"><img src="/app/img/168490b432.webp" alt=""><b>' + t + '</b>' + s + '</div>'; }
+
+  function head(d, title, sub) {
+    var on = d.plan.days.filter(function (x) { return x.length; }).length, per = on ? Math.round(d.plan.goal * 60 / on / 10) * 10 : 0;
+    return '<header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">WINTER CAMP 2026</div><h1>' + title + '</h1><p class="sub">' + sub + '</p></div>' +
+      '<div class="pp-goal"><div><span>目標</span><b>' + d.plan.goal + '<small>時間</small></b></div><div><span>1日あたり</span><b>' + Math.floor(per / 60) + '<small>時間</small>' + (per % 60 ? per % 60 + '<small>分</small>' : '') + '</b></div><div><span>勉強する日</span><b>' + on + '<small>日</small></b></div></div></header>';
+  }
+  function legend(p) {
+    var tot = {}; p.days.forEach(function (d) { d.forEach(function (x) { tot[x.k] = (tot[x.k] || 0) + x.m; }); });
+    return '<ul class="pp-leg">' + p.subj.map(function (s) { return '<li class="pl-k-' + s.k + '"><i></i><b>' + SN[s.k] + '</b>' + jt(tot[s.k] || 0) + (s.book ? '<small>' + esc(s.book) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+  }
+  function who(d) { return esc(d.code) + ' ' + esc(d.pen) + (LV[d.lv] ? '（' + LV[d.lv] + '）' : ''); }
+  function foot(left) { return '<footer class="pp-foot"><span>' + left + '</span><span><b>家勉部</b> 全国対抗！冬休み追い込み合宿 2026</span></footer>'; }
+
+  function pageAll(d) {
+    var p = d.plan, cells = DOW.slice(1).concat(DOW[0]).map(function (w, k) { return '<div class="w' + (k === 6 ? ' sun' : '') + '">' + w + '</div>'; }).join('');
+    for (var c = -2; c < 19; c++) {   // 12/21（月）〜1/10（日）の3週。合宿は 12/23〜1/6
+      var a = at(c), inr = c >= 0 && c < DAYS, day = inr ? p.days[c] : [], m = dm(day);
+      var dn = '<span class="dn">' + a.d + (c === -2 || a.d === 1 ? '<small>' + a.m + '月</small>' : '') + '</span>';
+      if (!inr) { cells += '<div class="pp-c out' + (a.w === 0 ? ' sun' : '') + '">' + dn + '</div>'; continue; }
+      cells += '<div class="pp-c' + (a.w === 0 ? ' sun' : '') + (m ? '' : ' rest') + '">' + dn + '<span class="day">DAY ' + (c + 1) + '</span>' + (m ? '<i class="st"></i>' : '') +
+        (m ? '<ul>' + day.map(function (x) { return '<li class="pl-k-' + x.k + '"><i class="bx"></i><i class="cl"></i><span class="nm">' + SN[x.k] + '</span><span class="tm">' + hm(x.m) + '</span></li>'; }).join('') + '</ul><div class="tot"><span>計画</span><b>' + hm(m) + '</b></div>' : '<div class="rs">休み</div>') + '</div>';
+    }
+    return '<section class="pp-page">' + head(d, '冬休み 15日間の計画', '12/23（水）〜 1/6（水）・ ' + who(d)) + legend(p) +
+      '<div class="pp-cal">' + cells + '</div>' + foot('やった教科に ✓。30分以上勉強した日は、右上の丸にスタンプ') + '</section>';
+  }
+  function pageRange(d) {
+    var p = d.plan, rows = '', n = B - A + 1, rh = Math.max(34, Math.min(84, Math.floor(690 / n))), sum = 0;
+    for (var i = A; i <= B; i++) {
+      var a = at(i), day = p.days[i], m = dm(day); sum += m;
+      rows += '<tr class="' + (m ? '' : 'rest') + '" style="height:' + rh + 'px"><td class="d' + (a.w === 0 ? ' sun' : '') + '"><b>' + a.m + '/' + a.d + '</b><small>' + DOW[a.w] + ' ・ DAY ' + (i + 1) + '</small></td>' +
+        '<td><div class="items">' + (m ? day.map(function (x) { return '<span class="it pl-k-' + x.k + '"><i class="bx"></i><i class="cl"></i>' + SN[x.k] + '<small>' + hm(x.m) + '</small></span>'; }).join('') : '休み') + '</div></td>' +
+        '<td class="p">' + (m ? hm(m) : '') + '</td><td class="a">' + (m ? '<span></span>' : '') + '</td><td class="s">' + (m ? '<i></i>' : '') + '</td></tr>';
+    }
+    var a1 = at(A), b1 = at(B);
+    return '<section class="pp-page">' + head(d, a1.m + '/' + a1.d + '〜' + b1.m + '/' + b1.d + ' の計画', n + '日間 ・ 計画 ' + jt(sum) + ' ・ ' + who(d)) + legend(p) +
+      '<table class="pp-tb' + (n > 10 ? ' tight' : '') + '"><thead><tr><th>日にち</th><th>やること（やったら ✓）</th><th>計画</th><th>やった時間</th><th>印</th></tr></thead><tbody>' + rows + '</tbody></table><div style="flex:1"></div>' +
+      foot('やった時間は、自分で書きこもう（自習室の時間は、家勉部に自動で残ります）') + '</section>';
+  }
+  function pageDay(d) {
+    var p = d.plan, a = at(A), day = p.days[A], m = dm(day), books = {}; p.subj.forEach(function (s) { books[s.k] = s.book; });
+    var tl = ''; for (var t = 7; t <= 24; t++) tl += '<div>' + t + ':00</div><div></div>';
+    var todo = m ? day.map(function (x) {
+      return '<li class="pl-k-' + x.k + '"><i class="bx"></i><i class="cl"></i><span><b>' + SN[x.k] + '</b>' + (books[x.k] ? '<small>' + esc(books[x.k]) + '</small>' : '') + '</span><span class="tm"><b>' + jt(x.m) + '</b><small>やった <u></u> 分</small></span></li>';
+    }).join('') : '<li><span></span><span></span><span><b>今日は休みの日</b><small>ゆっくり休んで、明日にそなえよう</small></span><span></span></li>';
+    return '<section class="pp-page"><header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">WINTER CAMP 2026 ・ DAY ' + (A + 1) + ' / 15</div>' +
+      '<div class="pp-big" style="margin-top:12px"><b>' + a.m + '/' + a.d + '</b><span>' + DOW[a.w] + '曜日の予定</span></div><p class="sub">' + who(d) + '</p></div>' +
+      '<div class="pp-goal"><div><span>今日の計画</span><b>' + (m ? Math.floor(m / 60) + '<small>時間</small>' + (m % 60 ? m % 60 + '<small>分</small>' : '') : '休み') + '</b></div><div><span>やった時間</span><b style="min-width:70px">&nbsp;</b></div></div></header>' +
+      '<div class="pp-day"><div><h2 class="pp-sec"><small>TO DO</small>今日やること</h2><ul class="pp-todo">' + todo + '</ul>' +
+      '<div class="pp-memo"><h2 class="pp-sec"><small>MEMO</small>わからなかった所・あとで聞くこと</h2><div class="pp-lines"></div></div>' +
+      '<div class="pp-memo"><h2 class="pp-sec"><small>REVIEW</small>今日のふりかえり</h2><div class="pp-lines"></div></div></div>' +
+      '<div><h2 class="pp-sec"><small>TIME</small>時間の使い方</h2><div class="pp-tl">' + tl + '</div></div></div>' +
+      foot('終わった教科に ✓。勉強した時間を、右の線に書きこもう') + '</section>';
+  }
+
+  var DEMO = h.t === 'demo', PAD = DEMO && !h.big ? 0 : 24;
+  if (DEMO) { document.body.classList.add('demo'); if (h.big) document.body.classList.add('big'); }
+  function fit() {   // 画面の幅に合わせて縮める（印刷の時は縮めない）。見本の小さな枠では、高さにも合わせる
+    var cw = document.documentElement.clientWidth, chh = document.documentElement.clientHeight;
+    var s = Math.min((cw - PAD) / 794, 1);
+    if (DEMO && !h.big) s = Math.min(s, chh / 1123);
+    document.querySelectorAll('.pp-fit').forEach(function (f) { f.style.transform = 'scale(' + s + ')'; f.style.marginLeft = Math.max(PAD / 2, (cw - 794 * s) / 2) + 'px'; f.style.height = (1123 * s) + 'px'; });
+  }
+  function draw(d) {
+    if (!d.plan) return msg('まだ計画がありません', '家勉部の合宿の画面から、計画を立ててください');
+    var page = kind === 'day' ? pageDay(d) : kind === 'range' ? pageRange(d) : pageAll(d);
+    if (DEMO && !h.own) page = page.replace('</section>', '<div class="pp-wm" aria-hidden="true"><span>見本</span><i>SAMPLE</i></div></section>');
+    $('ppStage').innerHTML = '<div class="pp-fit">' + page + '</div>';
+    $('ppBar').hidden = DEMO;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    $('ppHint').textContent = ios ? 'iPhone：「印刷・PDFで保存」→ 右上の共有 →「ファイルに保存」で PDF にできます。A4 の縦で1枚に出ます' : 'A4 の縦で1枚に出ます。PDF にする時は、プリンターで「PDFに保存」を選んでください';
+    document.title = (kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : '15日間の計画') + '｜家勉部';
+    fit(); addEventListener('resize', fit);
+  }
+  $('ppGo').onclick = function () { window.print(); };
+
+  if (DEMO) {   // 家勉部の中の見本：計画は localStorage（plan.js の demoUrl が入れる）
+    var dd = null; try { dd = JSON.parse(localStorage.getItem('ip_print_demo') || 'null'); } catch (e) {}
+    if (!dd || !dd.plan) dd = { plan: window.IPPlan.sample({ today: 3 }).plan, pen: 'みほん', code: 'W38271', lv: 11 };
+    return draw(dd);
+  }
+  if (h.t === 'pv') return draw({ plan: window.IPPlan.sample({ today: 3 }).plan, pen: 'みほん', code: 'W38271', lv: 11 });
+  if (!h.t) return msg('印刷ページの期限が切れました', '家勉部の計画の画面から、もう一度「印刷ページを開く」を押してください');
+  fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + h.t }, body: JSON.stringify({ op: 'print_view' }) })
+    .then(function (r) { return r.json().then(function (d) { d._s = r.status; return d; }); })
+    .then(function (d) {
+      if (d._s === 401 || d.error === 'expired' || d.error === 'relogin') return msg('印刷ページの期限が切れました', '開いてから30分たつと、閉じます。家勉部の計画の画面から、もう一度開いてください');
+      if (d._s === 402 || d.error === 'not_paid') return msg('まだ購入が確かめられていません', '少し待ってから、家勉部の計画の画面で、もう一度開いてください');
+      if (d._s !== 200) return msg('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
+      draw(d);
+    }).catch(function () { msg('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); });
+})();
+</script>
+</body>
+</html>

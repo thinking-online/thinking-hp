@@ -10,10 +10,12 @@
  * 同じ知らせが2回来ても、2回目は何もしない（もう paid なら終わり）。
  * Stripe のカード払いは、共通テスト講座以外（ほかの講座・個別の請求など）もここに届く。
  * 申込番号がなく、金額も講座の値段（price / priceLate）と違う時は、講座の話にせず「クレジット決済がありました」とだけ知らせる。
+ * 家勉部の冬休み合宿の計画の印刷（client_reference_id が campprint_W番号）は、講座の話にせず netlify/lib/camp-print.mjs へ渡す（2026/12/21）。
  */
 import crypto from 'node:crypto';
 import { db, setting } from '../lib/db.mjs';
 import { kyotsuOpened, slackSales, cardPaidOther } from '../lib/kyotsu-notify.mjs';
+import * as CampPrint from '../lib/camp-print.mjs';
 
 const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -56,6 +58,9 @@ export default async (req) => {
   if (ev.type !== 'checkout.session.completed' && ev.type !== 'checkout.session.async_payment_succeeded') return Response.json({ ok: true, skip: ev.type });
   const s = ev.data && ev.data.object || {};
   if (s.payment_status !== 'paid') return Response.json({ ok: true, skip: 'not_paid' });
+  if (CampPrint.REF.test(String(s.client_reference_id || ''))) {   // 家勉部：冬休み合宿の計画の印刷（300円）
+    try { return Response.json(await CampPrint.paid(s)); } catch (e) { console.error('stripe camp print', e.message); return new Response('error', { status: 500 }); }
+  }
   const no = appNoOf(s), yen = s.amount_total, who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
   try {
     const rows = no ? await db('kyotsu_members?select=*&app_no=eq.' + no) : [];

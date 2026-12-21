@@ -23,6 +23,8 @@
  *   { op: 'camp_mission', id, ... }           → { camp }  ミッションを自分で報告する（宣言・Instagram・課題・感想。netlify/lib/camp-mission.mjs の submit）
  *   { op: 'camp_checks' }                     → { checks } 確かめる人（tester）だけ：Instagram の自己申告の一覧
  *   { op: 'camp_judge', code, mission, status } → { checks } 確かめる人だけ：ok（確かめた）・ng（取り消す）・check（戻す）
+ *   { op: 'print_token' }                     → { token }  計画の印刷ページ（LINE の外で開く）の30分の通行証。買った人だけ（netlify/lib/camp-print.mjs）
+ *   { op: 'print_view' }                      → { plan, pen, code, lv }  印刷ページの中身（買った人だけ）
  * だれでも
  *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
  *
@@ -37,6 +39,7 @@ import * as Camp from '../lib/camp.mjs';
 import * as Plan from '../lib/camp-plan.mjs';
 import * as Words from '../lib/words.mjs';
 import * as Mission from '../lib/camp-mission.mjs';
+import * as Print from '../lib/camp-print.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -166,9 +169,9 @@ async function campMe(r) {
   return { can: open || !!r.tester || !!cm, open, joined: !!cm, code: cm ? cm.code : '' };
 }
 async function campView(r, cm) {
-  const [link, plan, invite] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id).catch(() => null), Mission.ensureInvite(cm).catch(() => null)]);
+  const [link, plan, invite, pm] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id).catch(() => null), Mission.ensureInvite(cm).catch(() => null), Print.memberPrint(cm.member_id).catch(() => null)]);
   const b = await Camp.board();
-  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined }), plan };
+  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined }), plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;
 
@@ -205,6 +208,15 @@ export default async (req) => {
       if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
       const cm = await Camp.apply(r, b);
       return json({ camp: await campView(r, cm) });
+    }
+    if (b.op === 'print_token' || b.op === 'print_view') {   // 計画の印刷（買った人だけ・1/6 まで）
+      const pm = await Print.memberPrint(r.id);
+      if (!pm) return json({ error: 'not_joined' }, 403);
+      if (b.op === 'print_token') return json({ token: await Print.token(r.id) });
+      const pi = await Print.info(pm);
+      if (!pi.paid) return json({ error: 'not_paid' }, 402);
+      const pl = await Plan.get(r.id);
+      return json({ plan: pl && pl.plan, pen: pm.pen_name, code: pm.code, lv: pm.level });
     }
     if (b.op === 'plan_save' || b.op === 'plan_done') {   // 合宿の計画（申し込んだ人だけ）
       const cm = await Camp.memberOf(r.id);

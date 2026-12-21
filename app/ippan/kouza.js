@@ -23,10 +23,9 @@
   var LIST = [
     {
       id: 'honnyubu', g: '部', en: 'MEMBERSHIP', kind: 'bu', tag: '家勉部', name: '本入部', color: 'var(--yellow)', price: 980, open: false,
-      fix: {},
+      fix: { unit: '月' },
       an: {
         one: '仮入部の、その先へ。合宿でためた記録の続きと、毎日の自習室',
-        unit: '月',
         who: ['冬休み合宿でためた王冠・メダルの続きを使いたい方', '家だと集中が続かず、だれかと一緒に勉強したい方', '毎日の勉強時間を、記録として積み上げたい方'],
         gain: [
           { t: '合宿の記録が、そのまま続く', d: '1/7 から、ためた王冠・メダル・スタンプの続きを使えます' },
@@ -254,7 +253,7 @@
       '<div><dt>受付</dt><dd>' + (c.open ? '受付中' : '準備中') + '</dd></div></dl>';
 
     if (!an && !one && !who && !gain && !inside) {
-      h += '<div class="kz-wait"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>くわしい内容は、受付の前にお知らせします</b><span>決まったら、公式LINEとこのページでお知らせします</span></div></div>';
+      h += '<div class="kz-wait"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>' + (c.open ? 'くわしい内容は、このページでお知らせします' : 'くわしい内容は、受付の前にお知らせします') + '</b><span>' + (c.open ? '中身は、できた物から家勉部の中に入ります' : '決まったら、公式LINEとこのページでお知らせします') + '</span></div></div>';
     }
     if (who) h += '<section class="kz-sec">' + chap(no(), 'FOR YOU', 'こんな方に', who.an) +
       '<ul class="kz-who">' + who.v.map(function (x) { return '<li>' + ic('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></section>';
@@ -334,9 +333,9 @@
   }
 
   /* ---------- 家勉部のホームの入口 ----------
-     受付が始まるまでは、確かめる人（台帳の tester。塾長の LINE）にだけ出す */
+     受付中の講座があれば全員に、無ければ確かめる人（台帳の tester。塾長の LINE）にだけ出す */
   function homeHTML(me, force) {
-    if (!(force || (me && me.tester))) return '';
+    if (!(force || (me && me.tester) || LIST.some(function (c) { return c.open; }))) return '';   // 受付中の講座があれば全員に
     var an = !LIST.some(function (c) { return c.open; });   // 受付前は、確かめる人に案つきで見せる
     return '<h2 class="t-sec"><span>講座' + (an ? '<span class="t-badge gold ip-sec-badge">確かめる人だけ</span>' : '') + '</span><a class="t-more" href="' + pageUrl(null, an) + '">すべて見る</a></h2>' +
       '<div class="t-list">' + LIST.map(function (c) {
@@ -348,7 +347,12 @@
   var Kouza = {
     list: LIST, find: find, pageUrl: pageUrl, applyUrl: applyUrl,
     ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
-    home: function (el, me, force) { if (el) el.innerHTML = homeHTML(me, force); },
+    home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
+      if (!el) return;
+      el.innerHTML = homeHTML(me, force);
+      if (!Kouza._openP) Kouza._openP = openFetch().catch(function () {});
+      Kouza._openP.then(function () { el.innerHTML = homeHTML(me, force); });
+    },
     /* 家勉部の中で申込の画面を開く（本入部は Kouza.open('honnyubu')）。paid=true は Stripe から戻ってきた時 */
     open: function (id, paid) {
       var c = find(id), X = Kouza.ctx; if (!c || !X) return false;
@@ -385,6 +389,10 @@
     /* 講座のページ：受付中かをサーバーから読んで描き直す */
     _open: function (map) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); }); }
   };
+  function openFetch() {   // 受付中の講座（ログインなし）
+    return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
+      .then(function (r) { return r.json(); }).then(function (d) { if (d && d.open) Kouza._open(d.open); return d; });
+  }
   window.Kouza = Kouza;
 
   /* ---------- 講座のページ（/app/ippan/kouza/）なら、そこに描く ---------- */

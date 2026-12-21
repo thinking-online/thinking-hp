@@ -411,7 +411,8 @@ function hardColors(file) {
     }
 
     // 家勉部の有料講座のページ（/app/ippan/kouza/。ログインなしで開ける）：一覧・紹介（ふだん・案つき）・特商法（2026/12/21）
-    for (const q of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=daigaku&an=1', '?c=kobun&an=1', '?c=sugaku&an=1', '?c=rika&an=1', 'tokushoho.html', 'tokushoho.html?an=1']) {
+    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=daigaku&an=1', '?c=kobun&an=1', '?c=sugaku&an=1', '?c=rika&an=1', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun']) {   // OPEN は受付中（サーバーが受付中と返す）
+      const open = q0.startsWith('OPEN'), q = q0.replace(/^OPEN/, '');
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -420,9 +421,11 @@ function hardColors(file) {
         r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
       });
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+      if (open) await g.route('**/.netlify/functions/ippan', r => r.fulfill({ json: { open: { honnyubu: true, daigaku: true, kobun: true, sugaku: true, rika: true } } }));
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
-      await g.goto('https://thinking-online.com/app/ippan/kouza/' + q); await g.waitForTimeout(150);
-      const gt = '講座のページ（' + (q || '一覧') + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+      await g.goto('https://thinking-online.com/app/ippan/kouza/' + q); await g.waitForTimeout(250);
+      if (open && q.startsWith('?c=') && !(await g.$('.kz-bar a.t-btn[href*="kouza="]'))) bad.push('講座のページ（受付中 ' + q + '）：申し込むボタンが出ていない');
+      const gt = '講座のページ（' + (open ? '受付中・' : '') + (q || '一覧') + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       const x = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (x > 0) bad.push(gt + '画面が横に ' + x + 'px はみ出している');
       for (const d of await g.$$('.kz-faq details')) await d.evaluate(e => { e.open = true; });   // よくある質問は開いて調べる
@@ -433,7 +436,7 @@ function hardColors(file) {
       for (const m of await g.evaluate(LOOKS, 'main')) bad.push(gt + m);
       if (q.startsWith('?c=') && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
       if (q.startsWith('?c=') && !q.includes('an=1') && (await g.$('.kz-an'))) bad.push(gt + 'ふだんの見え方に「案」が出ている');
-      if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'kouza-' + (q.replace(/\W/g, '') || 'list') + '-' + width + '-' + theme + '.png'), fullPage: true });
+      if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'kouza-' + (open ? 'open-' : '') + (q.replace(/\W/g, '') || 'list') + '-' + width + '-' + theme + '.png'), fullPage: true });
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }

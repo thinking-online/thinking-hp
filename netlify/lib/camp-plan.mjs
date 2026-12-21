@@ -19,8 +19,8 @@ export const SUBJ = ['en', 'ma', 'ja', 'sc', 'so', 'ot'];
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 const bad = f => { const e = new Error('bad_input'); e.code = 'bad_input'; e.fields = [f]; return e; };
 
-/** 1/7 から（本入部していない人は）直せない */
-export const locked = (now = Date.now()) => now >= Date.parse(CAMP.end);
+/** 1/7 から（本入部していない人は）直せない。honbu … 本入部している（受け口が me.kouza.honnyubu から渡す） */
+export const locked = (now = Date.now(), honbu = false) => now >= Date.parse(CAMP.end) && !honbu;
 
 /** 画面から来た計画を確かめて、決まった形だけにする（知らない物は捨てる・形が違えば断る） */
 export function cleanPlan(p) {
@@ -62,31 +62,31 @@ function cleanDone(done, plan) {
   return out;
 }
 
-const shape = r => r ? { plan: r.plan, done: r.done || {}, at: r.updated_at, locked: locked() } : null;
+const shape = (r, honbu) => r ? { plan: r.plan, done: r.done || {}, at: r.updated_at, locked: locked(Date.now(), honbu) } : null;
 
 /** その人の計画（無ければ null） */
-export async function get(memberId) {
+export async function get(memberId, honbu = false) {
   const r = await db('camp_plans?select=plan,done,updated_at&member_id=eq.' + encodeURIComponent(memberId));
-  return shape(r && r[0]);
+  return shape(r && r[0], honbu);
 }
 
 /** 計画を残す（作り直し・1日だけ直す、どちらも全体を送る）。「やった」の印は、残っている教科の分だけ残す */
-export async function save(memberId, body) {
-  if (locked()) { const e = new Error('locked'); e.code = 'locked'; throw e; }
+export async function save(memberId, body, honbu = false) {
+  if (locked(Date.now(), honbu)) { const e = new Error('locked'); e.code = 'locked'; throw e; }
   const plan = cleanPlan(body && body.plan);
-  const have = await get(memberId);
+  const have = await get(memberId, honbu);
   const done = cleanDone(have ? have.done : {}, plan);
   const rows = await db('camp_plans?on_conflict=member_id&select=plan,done,updated_at', {
     method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
     body: JSON.stringify({ member_id: memberId, plan, done, updated_at: new Date().toISOString() }),
   });
-  return shape(rows[0]);
+  return shape(rows[0], honbu);
 }
 
 /** 今日やることの「やった」の印を付ける・外す（今日と前の日だけ） */
-export async function setDone(memberId, body, now = Date.now()) {
-  if (locked(now)) { const e = new Error('locked'); e.code = 'locked'; throw e; }
-  const have = await get(memberId);
+export async function setDone(memberId, body, now = Date.now(), honbu = false) {
+  if (locked(now, honbu)) { const e = new Error('locked'); e.code = 'locked'; throw e; }
+  const have = await get(memberId, honbu);
   if (!have) throw bad('plan');
   const i = Number(body && body.day), k = String(body && body.k);
   if (!Number.isInteger(i) || i < 0 || i >= CAMP.days || i > dayIndex(now)) throw bad('day');
@@ -99,5 +99,5 @@ export async function setDone(memberId, body, now = Date.now()) {
     method: 'PATCH', headers: { Prefer: 'return=representation' },
     body: JSON.stringify({ done, updated_at: new Date().toISOString() }),
   });
-  return shape(rows[0]);
+  return shape(rows[0], honbu);
 }

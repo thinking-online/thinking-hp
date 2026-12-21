@@ -20,7 +20,7 @@ export function bookOf(level) {
   const n = Number(level);
   return n <= 7 ? 'c1' : n === 8 ? 'c2' : n === 9 ? 'c3' : n === 10 ? 'h1' : n === 11 ? 'h2' : 'h3';
 }
-/** 本入部（980円）しているか。印はまだ無い（本入部を作るチャットがここを直す） */
+/** 本入部（980円）しているか。受け口 ippan.mjs が me.kouza.honnyubu を r.honbu に入れてから呼ぶ（2026/12/21） */
 export function honbu(member) { return !!(member && member.honbu); }
 /** 1/7 からは本入部していない人に鍵 */
 export const locked = (member, now = Date.now()) => now >= Date.parse(CAMP.end) && !honbu(member);

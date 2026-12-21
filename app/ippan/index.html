@@ -1613,8 +1613,9 @@
       '<li>' + DOT + '<span>都道府県は、<b>1人あたりの' + CAMP_UNIT + '</b>で競います。' + c.rules.prefMin + '人以上の都道府県から順位が出ます</span></li>' +
       '<li>' + DOT + '<span>東西は、申し込んだ人数がほぼ半分ずつになる所で分け、<b>1人あたりの' + CAMP_UNIT + '</b>で競います</span></li>' +
       '<li>' + DOT + '<span>ランキングに出るのは、ペンネームと学年だけです</span></li></ul></section>';
-    if (over) html = '<div class="c-lockbar"><b>15日間、おつかれさまでした</b>ためた' + CAMP_UNIT + '・メダル・スタンプは、消えずに残っています。本入部すると、このまま続きから使えます。' +
-      '<button class="t-btn brand" type="button" data-honnyubu="1" style="margin-top:12px">本入部について</button></div>' + html;
+    var honbu = !!(me.honbu || (st.me && st.me.kouza && st.me.kouza.honnyubu));   // 本入部した人は、1/7 からも鍵なし
+    if (over) html = '<div class="c-lockbar"><b>15日間、おつかれさまでした</b>ためた' + CAMP_UNIT + '・メダル・スタンプは、消えずに残っています。' +
+      (honbu ? '本入部しているので、計画も英単語帳も、このまま続きから使えます。' : '本入部すると、このまま続きから使えます。<button class="t-btn brand" type="button" data-honnyubu="1" style="margin-top:12px">本入部について</button>') + '</div>' + html;
     html += '<div class="w-end"></div>';
     var y = window.scrollY;
     $('winBody').innerHTML = html;

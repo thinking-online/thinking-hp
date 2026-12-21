@@ -173,10 +173,13 @@ async function campMe(r) {
   const [open, cm] = await Promise.all([campOpen(), Camp.memberOf(r.id).catch(() => null)]);
   return { can: open || !!r.tester || !!cm, open, joined: !!cm, code: cm ? cm.code : '' };
 }
+// 本入部しているか（有料講座の印 me.kouza.honnyubu）。1/7 からの鍵（計画・英単語帳・合宿）を、本入部した人だけ外す
+async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
 async function campView(r, cm) {
-  const [link, plan, invite, pm] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id).catch(() => null), Mission.ensureInvite(cm).catch(() => null), Print.memberPrint(cm.member_id).catch(() => null)]);
+  const hb = await honbuOf(r);
+  const [link, plan, invite, pm] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id, hb).catch(() => null), Mission.ensureInvite(cm).catch(() => null), Print.memberPrint(cm.member_id).catch(() => null)]);
   const b = await Camp.board();
-  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined }), plan, print: pm ? await Print.info(pm) : null };
+  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined }), plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;
 
@@ -229,12 +232,14 @@ export default async (req) => {
     if (b.op === 'plan_save' || b.op === 'plan_done') {   // 合宿の計画（申し込んだ人だけ）
       const cm = await Camp.memberOf(r.id);
       if (!cm) return json({ error: 'not_joined' }, 403);
-      return json({ plan: b.op === 'plan_save' ? await Plan.save(cm.member_id, b) : await Plan.setDone(cm.member_id, b) });
+      const hb = await honbuOf(r);
+      return json({ plan: b.op === 'plan_save' ? await Plan.save(cm.member_id, b, hb) : await Plan.setDone(cm.member_id, b, Date.now(), hb) });
     }
     if (b.op === 'words' || b.op === 'words_save') {   // 学年別 英単語1000語（申し込んだ人と、確かめる人）
       const cm = await Camp.memberOf(r.id).catch(() => null);
       if (!cm && !r.tester) return json({ error: 'not_open' }, 403);
       const lv = cm ? cm.level : meOf(r).level;
+      await honbuOf(r);   // words.mjs の honbu(member) が r.honbu を見る
       if (b.op === 'words_save') {
         if (!(await Words.canUse(r, lv, b.book))) return json({ error: 'locked' }, 403);
         await Words.save(r, b);

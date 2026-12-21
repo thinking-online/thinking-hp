@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>特定商取引法に基づく表記｜家勉部</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="stylesheet" href="/app/ippan/kouza.css">
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<!--
+  家勉部の本入部・講座の特定商取引法に基づく表記。2026/12/21 作。
+  値段を変えたら kouza.js の LIST と、ここをそろえる。
+  data-an の行は、まだ決まっていない所（お金の作り方の答え待ち）。ふだんは「受付の開始までに載せます」、?an=1 の時だけ案を出す。
+  販売事業者などは共通テスト講座の表記（/app/kyotsu/tokushoho.html）と同じ。
+-->
+<style>
+  .tk-tbl { margin-top: 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); overflow: hidden; }
+  .tk-row { padding: 14px 16px; }
+  .tk-row + .tk-row { border-top: 1px solid var(--hair); }
+  .tk-row h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+  .tk-row p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink); }
+  .tk-row p + p { margin-top: 4px; }
+  .tk-row .tk-n { font-size: 12px; color: var(--muted); }
+  .tk-row a { color: var(--accent); word-break: break-all; }
+  .tk-row [data-an] { display: none; }
+  .tk-an .tk-row p[data-an] { display: block; }
+  .tk-an .tk-row span[data-an] { display: inline; }
+  .tk-an .tk-row .tk-wait { display: none; }
+  .tk-date { margin: 16px 2px 0; text-align: right; font-size: 12px; color: var(--muted); }
+</style>
+<script>try { var th = localStorage.getItem('tui_theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}</script>
+</head>
+<body class="t-body" data-world="ippan">
+<main class="t-wrap kz" id="tk">
+  <header class="t-band kz-band">
+    <div class="t-brandline"><a class="kz-back" href="/app/ippan/kouza/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>講座の一覧</a><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div>
+    <h1>特定商取引法に基づく表記</h1>
+    <p class="t-sub">家勉部の本入部・講座</p>
+  </header>
+  <p class="kz-annote" id="tkNote" hidden>「案」の札の所は、まだ決まっていない中身です。</p>
+
+  <div class="tk-tbl">
+    <div class="tk-row"><h2>販売事業者</h2><p>合同会社ARC</p></div>
+    <div class="tk-row"><h2>運営統括責任者</h2><p>朝倉 徹大</p></div>
+    <div class="tk-row"><h2>所在地</h2><p>〒180-0022<br>東京都武蔵野市境2-2-23 武蔵境ペペ・ロッソ3階</p></div>
+    <div class="tk-row"><h2>電話番号</h2><p>ご請求があった場合には、遅滞なく開示いたします。下記メールアドレスまでご連絡ください。</p></div>
+    <div class="tk-row"><h2>お問い合わせ</h2><p>メール：<a href="mailto:llcarc1110@gmail.com">llcarc1110@gmail.com</a></p><p>LINE：公式LINE「受験の王様｜THINKING」</p></div>
+    <div class="tk-row"><h2>販売URL</h2><p>https://thinking-online.com/app/ippan/kouza/</p></div>
+    <div class="tk-row"><h2>商品名と販売価格（税込）</h2>
+      <p>家勉部 本入部：980円<span data-an>（1か月ごと）<span class="t-badge gold kz-an">案</span></span></p>
+      <p>大学・学部別講座：39,800円</p>
+      <p>古典講座：4,980円</p>
+      <p>数学講座：4,980円</p>
+      <p>理科講座：4,980円</p>
+    </div>
+    <div class="tk-row"><h2>商品代金以外の必要料金</h2><p>講座の視聴に必要なインターネット接続料金・通信料金はお客様のご負担となります。</p></div>
+    <div class="tk-row"><h2>お支払い方法</h2><p class="tk-wait">お申込みの受付の開始までに掲載します。</p><p data-an>クレジットカード決済（Stripe）<span class="t-badge gold kz-an">案</span></p></div>
+    <div class="tk-row"><h2>お支払い時期</h2><p class="tk-wait">お申込みの受付の開始までに掲載します。</p><p data-an>お申込み時に決済されます。本入部は、その後1か月ごとに自動で決済されます。<span class="t-badge gold kz-an">案</span></p></div>
+    <div class="tk-row"><h2>商品の提供時期</h2><p class="tk-wait">お申込みの受付の開始までに掲載します。</p><p data-an>決済の完了後、すぐに家勉部の中で使える状態になります。講座の中身は、できた物から順に公開します。<span class="t-badge gold kz-an">案</span></p></div>
+    <div class="tk-row"><h2>提供期間</h2><p class="tk-wait">お申込みの受付の開始までに掲載します。</p><p data-an>講座：期限なし。本入部：お支払いいただいている間。<span class="t-badge gold kz-an">案</span></p></div>
+    <div class="tk-row"><h2>返品・キャンセル</h2><p class="tk-wait">お申込みの受付の開始までに掲載します。</p><p data-an>デジタルコンテンツの性質上、提供開始後の返品・返金はお受けしておりません。本入部は、マイページからいつでも解約でき、次の月から決済されません。<span class="t-badge gold kz-an">案</span></p></div>
+    <div class="tk-row"><h2>動作環境</h2><p>LINE アプリが利用できるスマートフォン、またはパソコン。最新版のブラウザ。</p></div>
+  </div>
+  <p class="tk-date">2026年12月21日 制定</p>
+  <nav class="kz-foot"><a href="/app/ippan/kouza/">講座の一覧</a><a href="/app/ippan/">家勉部へもどる</a></nav>
+</main>
+<script>
+  if (new URLSearchParams(location.search).get('an') === '1') {
+    document.getElementById('tk').classList.add('tk-an'); document.getElementById('tkNote').hidden = false;
+    document.querySelectorAll('a[href="/app/ippan/kouza/"]').forEach(function (a) { a.href += '?an=1'; });
+  }
+</script>
+</body>
+</html>

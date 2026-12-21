@@ -40,7 +40,7 @@
   イベント：受付中のイベント・これから／冬イベ：全国対抗！冬休み追い込み合宿 の紹介（`drawWin()`。紺の1枚の紙面で、箱を重ねない。題「全国対抗！冬休み追い込み合宿」がいちばん上 → 告知動画が音なしで自動で流れる（「音を出す」ボタンつき。最初に画面に触れたら音が出る。触れる前の音つき自動再生はブラウザが止める）→ 参加費 無料／対象 中高生 全学年／自習室 24時間 → 始まるまでの時間 → 勉強会の予約（参加資格とくわしい説明は勉強会で）→ 番号つきの章 01〜06。01〜05（都道府県対抗の地図・東西・個人戦・あなたの勉強時間・学年別 英単語1000語）は「動く見本」に鍵をかけて見せ、押しても揺れるだけで開かない（下に「参加した人だけ、12/23から見られます」）。見本の数字は `W`（drawWin の中）で、1秒ごとに `winAnim()` が動かす（冬イベの画面を開いている間だけ。動きを減らす設定では止まった絵）。06 はミッションと勉強会。動画は `WINTER.video` に YouTube の動画ID か mp4 のURL、`WINTER.poster` は最初の絵）／本棚：特典の本（表紙）／解説：過去問の徹底解説の一覧 `/kaisetsu/` を、そのまま枠（iframe）で開く（初めて押した時に読む）／マイページ：設定・公式LINE・SNS・ログアウト
 ```
 
-- **ログインせずに画面だけ見る**（確かめ用・データベースを使わない）：`?pv=login`・`back`・`ob`・`q`（`&i=何問目`）・`home`・`ev`・`shelf`・`kai`・`me`・`err`・`apply`・`campjoin`・`camp`。例：`/app/ippan/?pv=home`
+- **ログインせずに画面だけ見る**（確かめ用・データベースを使わない）：`?pv=login`・`back`・`ob`・`q`（`&i=何問目`）・`home`（`&kz=1` で講座の入口も）・`ev`・`shelf`・`kai`・`me`・`err`・`apply`・`campjoin`・`camp`・`kouza`（`&c=講座の名前`）。例：`/app/ippan/?pv=home`
 - 端末に残す物の名前は `ip_` で始める（塾生ポータルの物とぶつけない）。`liff.logout` はこのチャネルの分だけ。
 
 ## 4. よくある直し方
@@ -66,6 +66,13 @@
 - 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。
 - 確かめ：`?pv=apply`・`?pv=campjoin`・`?pv=camp`（`&day=0〜14`・`&zero=1`・`&nolink=1`）。
 - 計画ツール：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`・`paintCamp` の3か所のつなぎだけ。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
+
+### 有料講座（本入部・講座）のページ
+- 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。受付を始める講座は `open: true`。
+- 形は `app/ippan/kouza.css`（`.kz-`）。ページは `app/ippan/kouza/index.html`（`?c=講座の名前`）と `tokushoho.html`（値段を変えたら、ここもそろえる）。
+- 家勉部の index.html には、読みこみ・ホームの入口（`#hmKouza`）・`?kouza=` の受け取りだけ。申込の画面は `Kouza.open(講座の名前)`。
+- 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=daigaku`・`?pv=home&kz=1`。
+- お金（Stripe）の作り方は `docs/SYSTEM_MAP.md` の 5.（2026/12/21）と `docs/STRIPE_KOUZA_CHROME.md`。
 
 ### 準備中の物
 - 解説のタブは `/kaisetsu/` をそのまま開く（一覧の中身を直す時は `kaisetsu/index.html` と【過去問ポータル】DB。家勉部の側は何もしない）。「家勉部の紹介」「毎日の1問」の準備中の行は、2026/12/17 に解説のタブから外した（できたらホームかマイページに入口を作る）。

@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/kyotsu/pay.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -261,7 +261,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -332,6 +332,34 @@ function hardColors(file) {
         if (await g.$('#s-planv.on')) bad.push(gt + '鍵の計画が開いてしまう');
       }
       if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-real-pv-' + pv.replace(/\W/g, '') + '-' + width + '-' + theme + '.png'), fullPage: true });
+      for (const e of gerrs) bad.push(gt + 'エラー ' + e);
+      await g.close();
+    }
+
+    // 家勉部の有料講座のページ（/app/ippan/kouza/。ログインなしで開ける）：一覧・紹介（ふだん・案つき）・特商法（2026/12/21）
+    for (const q of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=daigaku&an=1', '?c=kobun&an=1', '?c=sugaku&an=1', '?c=rika&an=1', 'tokushoho.html', 'tokushoho.html?an=1']) {
+      const g = await b.newPage({ viewport: { width, height: 1400 } });
+      const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
+      await g.route('https://thinking-online.com/**', r => {
+        const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
+        if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      });
+      await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+      await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
+      await g.goto('https://thinking-online.com/app/ippan/kouza/' + q); await g.waitForTimeout(150);
+      const gt = '講座のページ（' + (q || '一覧') + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
+      const x = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (x > 0) bad.push(gt + '画面が横に ' + x + 'px はみ出している');
+      for (const d of await g.$$('.kz-faq details')) await d.evaluate(e => { e.open = true; });   // よくある質問は開いて調べる
+      if (await g.$('.kz-bar')) {   // 下に固定の申込は別に調べ、そのあと流れの中に置いて本文を調べる（固定の帯と本文が重なって見えるのは正しい）
+        for (const m of await g.evaluate(LOOKS, '.kz-bar')) bad.push(gt + '下の申込：' + m);
+        await g.addStyleTag({ content: '.kz-bar{position:static!important}' });
+      }
+      for (const m of await g.evaluate(LOOKS, 'main')) bad.push(gt + m);
+      if (q.startsWith('?c=') && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
+      if (q.startsWith('?c=') && !q.includes('an=1') && (await g.$('.kz-an'))) bad.push(gt + 'ふだんの見え方に「案」が出ている');
+      if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'kouza-' + (q.replace(/\W/g, '') || 'list') + '-' + width + '-' + theme + '.png'), fullPage: true });
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }

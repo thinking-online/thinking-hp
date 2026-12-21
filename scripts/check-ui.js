@@ -321,7 +321,12 @@ function hardColors(file) {
         for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + '赤シート：' + m);
         await g.click('[data-md="test"]'); await g.waitForTimeout(150); await g.click('#tgStart'); await g.waitForTimeout(300);
         for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テスト：' + m);
-        for (let i = 0; i < 10; i++) { await g.click('#tgOpts button:nth-child(' + (1 + i % 4) + ')'); await g.waitForTimeout(1600); }
+        for (let i = 0; i < 10; i++) {   // 次の問題が出るまで待って答える（まちがえると解説を読む間がある）
+          await g.waitForSelector('#tgOpts button:not([disabled]), #tgQuiz .tg-res', { timeout: 8000 });
+          if (await g.$('#tgQuiz .tg-res')) break;
+          await g.click('#tgOpts button:nth-child(' + (1 + i % 4) + ')');
+        }
+        await g.waitForSelector('#tgQuiz .tg-res', { timeout: 8000 }).catch(() => {});
         if (!(await g.$('#tgQuiz .tg-res'))) bad.push(gt + 'テストの結果が出ない');
         for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テストの結果：' + m);
         await g.click('#tgRClose'); await g.waitForTimeout(200);

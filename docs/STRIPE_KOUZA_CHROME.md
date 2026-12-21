@@ -1,7 +1,6 @@
 # 家勉部の本入部・講座の支払いリンクを Stripe に作る指示書（Claude in Chrome 用）
 
-> **塾長の OK が出るまで、この指示書は実行しない。**（お金にかかわるため。`AGENTS.md` の 2.）
-> OK が出たら、塾長が「この指示書のとおりに、まずテスト環境で作って」と Claude in Chrome に渡す。
+> 2026/12/21 塾長が案A（この形）に決めた。**実行するのは、塾長が Claude in Chrome に「この指示書のとおりに、まずテスト環境で作って」と渡した時だけ。** 本番の環境で作るのは、そのあと塾長が「本番も作って」と言ってから。
 
 この文書は、ブラウザを操作できるAI（Claude in Chrome など）に渡す指示書です。Stripe の管理画面（dashboard.stripe.com）で、家勉部の**本入部と4つの講座**の「商品・値段・支払いリンク」を作ります。
 しくみの正は `docs/SYSTEM_MAP.md`（5. の 2026/12/21「家勉部の有料講座のページ」）。講座のページは `https://thinking-online.com/app/ippan/kouza/`、講座の中身と名前は `app/ippan/kouza.js` の `LIST`。
@@ -89,7 +88,8 @@ Stripe → 今ある Webhook（共通テスト講座と同じ受け口）→ 申
 
 ## 5. Webhook（塾長の OK の後だけ）
 
-- 今ある Webhook の宛先（`https://thinking-online.com/.netlify/functions/stripe-kyotsu`）は**そのまま使う**。新しい宛先は作らない。
+- **本番の環境**：今ある Webhook の宛先（`https://thinking-online.com/.netlify/functions/stripe-kyotsu`）は**そのまま使う**。新しい宛先は作らない。受け取るイベントに `checkout.session.completed` が入っていることを見るだけ。
+- **テスト環境**：同じ宛先に、テスト環境の Webhook を1つ作る（イベントは `checkout.session.completed` と `checkout.session.async_payment_succeeded`）。署名のシークレットは画面に出さず、塾長に「Netlify の環境変数 `STRIPE_WEBHOOK_SECRET_TEST` に入れてください」と伝える（塾長が自分で入れる）。
 - 今「受け取るイベント」に入っている物は消さない。本入部を**毎月**にした時だけ、次の2つを足す：
   `customer.subscription.deleted`（やめた）・`invoice.paid`（次の月の支払い）。
 - 署名のシークレット（`whsec_…`）は表示しない・コピーしない。
@@ -109,6 +109,8 @@ Stripe → 今ある Webhook（共通テスト講座と同じ受け口）→ 申
 
 | 講座の名前 | 商品の番号（prod_…） | 値段の番号（price_…） | 支払いリンク（https://buy.stripe.com/…） | 支払いリンクの番号（plink_…） | テスト環境 or 本番 |
 |---|---|---|---|---|---|
+
+- 家勉部の担当のチャットは、受け取ったリンクを settings の `kouza_pay` に入れる（テスト環境は `test`、本番は `live`）。`live` に入れた講座から「受付中」になる。
 
 - あわせて：6. の試し払いが通ったか、移った先の URL、迷った所・止めた所。
 - 支払いリンクは、家勉部の担当のチャットがサーバーの設定（データベースの settings）に入れる。**リポジトリのファイルには書かない。**

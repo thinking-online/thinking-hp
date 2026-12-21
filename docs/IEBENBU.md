@@ -70,11 +70,12 @@
 - 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみと、合宿の画面の入口 `Tango.section`／`Tango.mount` だけ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&book=h3`・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 
 ### 有料講座（本入部・講座）のページ
-- 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。受付を始める講座は `open: true`。
+- 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。`open` は受付中かどうか（サーバーの `kouza_pay.live` から自動で入る。手で書かない）。
 - 形は `app/ippan/kouza.css`（`.kz-`）。ページは `app/ippan/kouza/index.html`（`?c=講座の名前`）と `tokushoho.html`（値段を変えたら、ここもそろえる）。
 - 家勉部の index.html には、読みこみ・ホームの入口（`#hmKouza`）・`?kouza=` の受け取りだけ。申込の画面は `Kouza.open(講座の名前)`。
 - 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=daigaku`・`?pv=home&kz=1`。
-- お金（Stripe）の作り方は `docs/SYSTEM_MAP.md` の 5.（2026/12/21）と `docs/STRIPE_KOUZA_CHROME.md`。
+- お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。
+- 申込の画面の見本：`?pv=kouza&c=講座&st=none/open/applied/paid`（`&test=1` でテスト環境の札）。
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。index.html の `paintCamp` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 
 ### 準備中の物

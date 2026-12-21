@@ -5,7 +5,8 @@
     2. 家勉部 /app/ippan/ の中（ホームの入口・申込の画面 s-kouza）。index.html は読みこみと入口だけ
   申込の入口：/app/ippan/?kouza=講座の名前（ログイン → 申込の画面）。家勉部の中からは Kouza.open('講座の名前')。
   講座の名前（id）：honnyubu（本入部）・daigaku（大学・学部別）・kobun（古典）・sugaku（数学）・rika（理科）
-  お金（Stripe）の作り方は塾長の答え待ち。答えが来るまで open は false（「受付準備中」で見せる）。
+  お金は案A（2026/12/21）：申込と支払いはサーバーの netlify/lib/kouza.mjs。open（受付中）は settings の kouza_pay.live に支払いリンクがある講座で、
+  講座のページはサーバー（op: kouza_open）から読んで描き直す。ここの open: false は読みこむ前の初めの値。
   中身の文で決まっていない物は an に書く（案）。ふだんは出さず、?an=1 の時だけ「案」の札つきで出す（まだ全体に伝えていない決まりは画面に出さない）。
   決まったら an から外へ出す（fix に書く）。
   色は var(--名前) だけ。この画面だけの形は kouza.css の .kz-。
@@ -175,6 +176,7 @@
     medal: '<circle cx="12" cy="14" r="6"/><path d="M8.5 9L6 3h4l2 4 2-4h4l-2.5 6"/>',
     live: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 16.2a6 6 0 0 0 0-8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 19.1a10 10 0 0 0 0-14.2"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     back: '<path d="M15 5l-7 7 7 7"/>'
   };
@@ -295,16 +297,39 @@
 
   /* ---------- 家勉部の中：申込の画面（s-kouza） ----------
      いまは「受付準備中」。お金の作り方が決まったら、ここに支払いの流れを足す */
-  function applyHTML(c) {
-    var bu = c.kind === 'bu';
-    return topbar('', 'もどる', true) +
+  /* v … サーバーの申込の中身（netlify/lib/kouza.mjs の view）。無い間は「確かめています」
+     st … 'load'（読みこみ中）・'check'（払い終わって戻ってきた・開くのを待っている）・'err' */
+  function applyHTML(c, v, st) {
+    var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
+    var h = topbar('', 'もどる', true) +
       '<section class="kz-hero kz-hero-c" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow((bu ? 'JOIN' : 'ENTRY') + ' ／ ' + esc(c.tag)) +
-      '<h1><span>' + (bu ? '本入部の申込' : 'お申込み') + '</span></h1><p class="kz-lead">' + esc(c.name) + '</p></section>' +
-      '<div class="kz-close"><p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') +
-      (c.open ? '' : '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>') +
-      '<button class="t-btn" type="button" disabled>受付準備中</button></div>' +
-      '<div class="kz-after"><a class="t-btn line" href="' + pageUrl(c) + '">' + esc(c.name) + 'の紹介を見る</a>' +
+      '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : 'お申込み') + '</span></h1><p class="kz-lead">' + esc(c.name) + '</p></section>';
+    h += '<div class="kz-close">';
+    if (v && v.test) h += '<p class="kz-test">テスト環境（確かめる人だけ・本物のお金は動きません）</p>';
+    if (paid) {
+      h += '<span class="kz-done">' + ic('check') + '</span><p class="h">お支払いを確かめました</p>' +
+        (v.appNo ? '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>' : '') +
+        '<small>' + (bu ? '本入部の中身は、家勉部のあちこちで開いていきます' : '講座の中身は、できた物から家勉部の中に入ります') + '</small>';
+    } else if (st === 'check') {
+      h += '<p class="k">CHECKING</p><p class="h">お支払いを確かめています</p><img class="t-ou kz-chk-ou" src="/app/img/aad78bcbbc.webp" alt="">' +
+        '<small>ふつうは数秒で開きます。この画面のままお待ちください</small>';
+    } else {
+      h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg');
+      if (!v || st === 'load') h += '<button class="t-btn" type="button" disabled>確かめています…</button>';
+      else if (!v.open) h += '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>' +
+        '<button class="t-btn" type="button" disabled>受付準備中</button>';
+      else {
+        if (applied && v.appNo) h += '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>';
+        h += '<button class="t-btn" type="button" data-kz-pay>' + ic('card') + 'カードで支払う</button>' +
+          '<small>Stripe の安全な画面が開きます。払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます') + '</small>';
+      }
+      if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
+    }
+    h += '</div>';
+    h += '<div class="kz-after">' + (paid ? '' : '<a class="t-btn line" href="' + pageUrl(c) + '">' + esc(c.name) + 'の紹介を見る</a>') +
       '<button class="t-btn ghost" type="button" data-kz-home>ホームへもどる</button></div>';
+    if (!paid && v && v.open) h += '<p class="kz-tail"><a href="' + PAGE + 'tokushoho.html">特定商取引法に基づく表記</a></p>';
+    return h;
   }
 
   /* ---------- 家勉部のホームの入口 ----------
@@ -321,17 +346,43 @@
   /* ---------- 外から使う所 ---------- */
   var Kouza = {
     list: LIST, find: find, pageUrl: pageUrl, applyUrl: applyUrl,
-    ctx: null,   // 家勉部の index.html が入れる { go(name), home() }
+    ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) { if (el) el.innerHTML = homeHTML(me, force); },
-    open: function (id) {   // 家勉部の中で申込の画面を開く（本入部は Kouza.open('honnyubu')）
-      var c = find(id); if (!c || !Kouza.ctx) return false;
+    /* 家勉部の中で申込の画面を開く（本入部は Kouza.open('honnyubu')）。paid=true は Stripe から戻ってきた時 */
+    open: function (id, paid) {
+      var c = find(id), X = Kouza.ctx; if (!c || !X) return false;
       var s = document.getElementById('s-kouza');
       if (!s) { s = document.createElement('div'); s.className = 't-wrap ip-scr kz kz-paper'; s.id = 's-kouza'; var tb = document.getElementById('tabbar'); document.body.insertBefore(s, tb || null); }
-      s.innerHTML = applyHTML(c);
-      s.querySelectorAll('[data-kz-home]').forEach(function (b) { b.onclick = function () { Kouza.ctx.home(); }; });
-      Kouza.ctx.go('kouza');
+      var v = null, tries = 0, token = {};
+      Kouza._t = token;
+      function draw(st) {
+        if (Kouza._t !== token) return;
+        s.innerHTML = applyHTML(c, v, st);
+        s.querySelectorAll('[data-kz-home]').forEach(function (b) { b.onclick = function () { Kouza._t = null; X.home(); }; });
+        var pay = s.querySelector('[data-kz-pay]');
+        if (pay) pay.onclick = function () {
+          pay.disabled = true; pay.lastChild.textContent = 'ひらいています…';
+          X.api('kouza_apply', { kouza: c.id }).then(function (r) {
+            v = r.kouza;
+            if (v.cardUrl) location.href = v.cardUrl; else draw('err');
+          }).catch(function () { draw('err'); });
+        };
+      }
+      function load(st) {
+        if (!X.api) { draw(); return; }   // 見本（?pv=）は読みこまない
+        X.api('kouza', { kouza: c.id }).then(function (r) {
+          v = r.kouza;
+          if (v.status === 'paid') { if (X.paid) X.paid(c.id); return draw(); }
+          if (st === 'check' && ++tries < 20) { draw('check'); return setTimeout(function () { load('check'); }, 3000); }   // 1分まで待つ
+          draw();
+        }).catch(function () { draw('err'); });
+      }
+      if (X.pv) { v = X.pv(c); draw(); } else { draw(paid ? 'check' : 'load'); load(paid ? 'check' : ''); }
+      X.go('kouza');
       return true;
-    }
+    },
+    /* 講座のページ：受付中かをサーバーから読んで描き直す */
+    _open: function (map) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); }); }
   };
   window.Kouza = Kouza;
 
@@ -342,5 +393,10 @@
     root.innerHTML = c ? detailHTML(c, an) : listHTML(an);
     root.classList.toggle('has-bar', !!c);
     document.title = c ? c.name + '｜家勉部' : '講座｜家勉部';
+    fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.open || !LIST.some(function (x) { return !!d.open[x.id] !== !!x.open; })) return;
+        Kouza._open(d.open); root.innerHTML = c ? detailHTML(c, an) : listHTML(an);   // 受付中が変わった時だけ描き直す
+      }).catch(function () {});
   }
 })();

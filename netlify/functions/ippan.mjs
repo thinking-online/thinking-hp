@@ -14,6 +14,8 @@
  *     role・level … どんな人か・学年の番号（保護者はお子さまの）。level_year（答えた年度）はサーバーが入れる
  *     answers … はじめのアンケートの答え（選べる言葉は ANSWERS）。done の時は入れかえ、そうでなければ前の答えに重ねる
  *
+ *   { op: 'kouza', kouza }                    → { kouza }  有料講座の申込の画面（受付中か・申込番号・状態・支払いリンク）。netlify/lib/kouza.mjs の view
+ *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
  *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
@@ -26,9 +28,10 @@
  *   { op: 'print_token' }                     → { token }  計画の印刷ページ（LINE の外で開く）の30分の通行証。買った人だけ（netlify/lib/camp-print.mjs）
  *   { op: 'print_view' }                      → { plan, pen, code, lv }  印刷ページの中身（買った人だけ）
  * だれでも
+ *   { op: 'kouza_open' } → { open: { 講座: true/false } }  受付中の講座（講座のページ。ログインなし）
  *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
  *
- * me = { nickname, lineName, picture, grade, role, level, target, onboarded, juku, tester, camp: { can, open, joined, code } }
+ * me = { nickname, lineName, picture, grade, role, level, target, onboarded, juku, tester, camp: { can, open, joined, code }, kouza: { 払い済みの講座: true } }
  *   tester … 確かめる人（塾長の LINE）。camp.can … 合宿の画面を出してよいか（全員に開いた後・確かめる人・申し込んだ人）
  *   grade = 今の学年の言葉（4月1日に自動で1つ上がる。保護者は「保護者（お子さま 高2）」）・role・level も今の年度のもの
  */
@@ -41,6 +44,7 @@ import * as Words from '../lib/words.mjs';
 import * as Mission from '../lib/camp-mission.mjs';
 import * as Print from '../lib/camp-print.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
+import * as Kouza from '../lib/kouza.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -186,8 +190,9 @@ export default async (req) => {
       if (!r) throw new Error('upsert');
       if (r.stopped) return json({ status: 'stopped' });
       const s = issueIppanSession(r.id);
-      return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r) } });
+      return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
     }
+    if (b.op === 'kouza_open') return json({ open: await Kouza.openMap() });   // 受付中の講座（講座のページ。ログインなし）
     if (b.op === 'zoomcap') {   // Zoom の契約で1つの会議に入れる人数（人数だけ。1時間ためる）
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
@@ -195,7 +200,9 @@ export default async (req) => {
     const who = verifyIppanSession(req.headers.get('authorization'));
     const r = await readMe(who.id);
     if (!r || r.stopped) return json({ error: 'relogin' }, 401);
-    if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r) } });
+    if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
+    if (b.op === 'kouza') return json({ kouza: await Kouza.view(r, String(b.kouza || '')) });          // 有料講座の申込の画面
+    if (b.op === 'kouza_apply') return json({ kouza: await Kouza.apply(r, String(b.kouza || '')) });   // 申し込む（申込番号・支払いリンク）
     if (b.op === 'camp') {
       const c = await campMe(r);
       if (!c.can) return json({ error: 'not_open' }, 403);

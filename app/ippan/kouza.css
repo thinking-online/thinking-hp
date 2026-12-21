@@ -194,6 +194,20 @@
 .kz-after .t-btn.line { background: transparent; color: var(--on-brand); box-shadow: inset 0 0 0 1.5px var(--line); }
 .kz-after .t-btn.ghost { background: transparent; color: var(--ink2); }
 
+/* 申込の画面：支払い（テスト環境の印・申込番号・済んだ印・確かめ中・うまくいかない時） */
+.kz-close .t-btn svg { width: 20px; height: 20px; }
+.kz-test { width: 100%; margin: 0 0 14px !important; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--yellow) 30%, var(--on-brand)); color: var(--brand); font-size: 12px; font-weight: 700; }
+.kz-no { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 14px; }
+.kz-no dt { font-size: 12px; font-weight: 700; color: var(--brand2); }
+.kz-no dd { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .06em; }
+.kz-close .kz-price + .kz-no { margin-top: -4px; }
+.kz-done { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: 4px; border-radius: 50%; background: var(--good); color: var(--good-soft); }
+.kz-done svg { width: 30px; height: 30px; stroke-width: 3; }
+.kz-done + .h { margin-top: 6px !important; margin-bottom: 12px !important; }
+.kz-chk-ou { width: 72px; height: 72px; margin: 12px 0 4px; }
+.kz-err { margin: 10px 0 0 !important; font-size: 12px; font-weight: 700; color: var(--crit); }
+.kz-tail a { color: var(--muted); }
+
 /* 王様の一言（まだ中身を出していない時・申込の画面） */
 .kz-wait { display: flex; align-items: center; gap: 12px; margin-top: 24px; text-align: left; }
 .kz-wait img { width: 64px; height: 64px; flex: none; }

@@ -22,7 +22,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。kouza は &c=講座の名前（申込の画面）。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -844,9 +844,9 @@
   if (params.get('ev')) ls(K.ev, { ev: String(params.get('ev')).slice(0, 40), t: Date.now() });
   function fromEv() { var e = ls(K.ev); return e && Date.now() - e.t < 3600e3 ? e.ev : ''; }
   /* 講座の申込から来た人（?kouza=名前。講座のページの「申し込む」）：ログインの後に申込の画面を開く */
-  if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now() });
+  if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now(), paid: params.get('paid') === '1' });   // paid=1 は Stripe で払い終わって戻ってきた時
   function fromKz() { var e = ls(K.kz); return e && Date.now() - e.t < 3600e3 ? e.id : ''; }
-  function openKz() { var id = fromKz(); if (!id || !window.Kouza) return false; ls(K.kz, null); return Kouza.open(id); }
+  function openKz() { var id = fromKz(); if (!id || !window.Kouza) return false; var e = ls(K.kz); ls(K.kz, null); return Kouza.open(id, !!(e && e.paid)); }
 
   /* ---------- 受け口 ---------- */
   function post(body, session) {
@@ -1752,7 +1752,14 @@
   };
 
   if (window.IPPlan) IPPlan.init({ api: api, go: go, toast: toast, st: st, PV: PV, params: params, showTab: showTab });   // 計画ツール（plan.js）
-  if (window.Kouza) Kouza.ctx = { go: go, home: function () { showTab('home'); } };   // 講座の申込の画面（s-kouza）から使う
+  if (window.Kouza) Kouza.ctx = {   // 講座の申込の画面（s-kouza）から使う
+    go: go, home: function () { showTab('home'); }, api: PV ? null : api,
+    paid: function (id) { if (st.me) { st.me.kouza = st.me.kouza || {}; st.me.kouza[id] = true; } },
+    pv: PV ? function (c) {   // 見本：&st=none（受付準備中）・open・applied・paid、&test=1 でテスト環境
+      var x = params.get('st') || 'none';
+      return { id: c.id, price: c.price, open: x !== 'none', test: params.get('test') === '1', status: x === 'applied' || x === 'paid' ? x : 'none', appNo: x === 'applied' || x === 'paid' ? 'K482915' : '', cardUrl: '' };
+    } : null
+  };
   window.IPB = { api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う
 
   /* ---------- 見本の中身（?pv=）。ログインもデータベースも使わない ---------- */

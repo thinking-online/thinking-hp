@@ -11,11 +11,16 @@
  * Stripe のカード払いは、共通テスト講座以外（ほかの講座・個別の請求など）もここに届く。
  * 申込番号がなく、金額も講座の値段（price / priceLate）と違う時は、講座の話にせず「クレジット決済がありました」とだけ知らせる。
  * 家勉部の冬休み合宿の計画の印刷（client_reference_id が campprint_W番号）は、講座の話にせず netlify/lib/camp-print.mjs へ渡す（2026/12/21）。
+ *
+ * 家勉部の有料講座（2026/12/21）：client_reference_id が「kz-講座-申込番号」の支払いは netlify/lib/kouza.mjs の paid() へ渡す（共通テスト講座の処理は通らない）。
+ * テスト環境の支払い：STRIPE_WEBHOOK_SECRET_TEST（テスト環境の Webhook の署名シークレット）があれば受ける。家勉部の講座の分だけで、
+ *   それも確かめる人（塾長の LINE）の申込だけを開く。共通テスト講座はテストの支払いでは何もしない。
  */
 import crypto from 'node:crypto';
 import { db, setting } from '../lib/db.mjs';
 import { kyotsuOpened, slackSales, cardPaidOther } from '../lib/kyotsu-notify.mjs';
 import * as CampPrint from '../lib/camp-print.mjs';
+import * as Kouza from '../lib/kouza.mjs';
 
 const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -52,12 +57,21 @@ export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
   const raw = await req.text();
   if (!env('STRIPE_WEBHOOK_SECRET')) { console.error('stripe-kyotsu: STRIPE_WEBHOOK_SECRET がない'); return new Response('no secret', { status: 503 }); }   // 鍵がない時は「偽物」と見分けがつくように別の返事
-  if (!verifyStripe(raw, req.headers.get('stripe-signature'), env('STRIPE_WEBHOOK_SECRET'))) return new Response('bad signature', { status: 400 });
+  const sig = req.headers.get('stripe-signature');
+  const live = verifyStripe(raw, sig, env('STRIPE_WEBHOOK_SECRET'));
+  const test = !live && !!env('STRIPE_WEBHOOK_SECRET_TEST') && verifyStripe(raw, sig, env('STRIPE_WEBHOOK_SECRET_TEST'));
+  if (!live && !test) return new Response('bad signature', { status: 400 });
   let ev;
   try { ev = JSON.parse(raw); } catch { return new Response('bad json', { status: 400 }); }
   if (ev.type !== 'checkout.session.completed' && ev.type !== 'checkout.session.async_payment_succeeded') return Response.json({ ok: true, skip: ev.type });
   const s = ev.data && ev.data.object || {};
   if (s.payment_status !== 'paid') return Response.json({ ok: true, skip: 'not_paid' });
+  // 家勉部の有料講座（kz-…）。本番の鍵で確かめた支払いでも ev.livemode が false ならテストとして扱う
+  if (String(s.client_reference_id || '').startsWith('kz-')) {
+    try { return Response.json(await Kouza.paid(s, live && ev.livemode !== false)); }
+    catch (e) { console.error('stripe kouza', e.message); return new Response('error', { status: 500 }); }   // Stripe がしばらくして送り直す
+  }
+  if (!live || ev.livemode === false) return Response.json({ ok: true, skip: 'test' });   // 共通テスト講座はテストの支払いでは何もしない
   if (CampPrint.REF.test(String(s.client_reference_id || ''))) {   // 家勉部：冬休み合宿の計画の印刷（300円）
     try { return Response.json(await CampPrint.paid(s)); } catch (e) { console.error('stripe camp print', e.message); return new Response('error', { status: 500 }); }
   }

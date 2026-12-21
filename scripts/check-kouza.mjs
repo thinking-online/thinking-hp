@@ -1,0 +1,60 @@
+// 家勉部の有料講座：申込・支払いリンク・Stripe の Webhook（kz-…）・Slack の売上通知を、にせのデータベースと本物の署名で確かめる。
+// 使い方：node scripts/check-kouza.mjs（データベース・Stripe・Slack には何も送らない）
+import crypto from 'node:crypto';
+process.env.SUPABASE_URL = 'https://db.test'; process.env.SUPABASE_SECRET_KEY = 'x';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_live'; process.env.STRIPE_WEBHOOK_SECRET_TEST = 'whsec_test';
+const orders = [], slack = [];
+const members = { m1: { nickname: 'てすと', line_name: 'T', tester: true }, m2: { nickname: 'ふつう', line_name: 'U', tester: false } };
+let pay = { live: {}, test: { kobun: 'https://buy.stripe.com/test_abc' } };
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url), path = u.pathname.replace('/rest/v1/', ''), q = u.searchParams, m = init.method || 'GET';
+  const R = (d, st = 200) => new Response(d == null ? '' : JSON.stringify(d), { status: st });
+  if (url.startsWith('https://hooks')) { slack.push(JSON.parse(init.body).text); return R({}); }
+  if (path === 'settings') return R([{ value: pay }]);
+  if (path === 'kouza_orders') {
+    const eq = k => (q.get(k) || '').replace(/^eq\./, '');
+    let rows = orders.filter(o => (!q.get('member_id') || o.member_id === eq('member_id')) && (!q.get('app_no') || o.app_no === eq('app_no')) && (!q.get('id') || o.id === eq('id')) && (!q.get('status') || (q.get('status').startsWith('neq.') ? o.status !== q.get('status').slice(4) : o.status === eq('status'))));
+    if (m === 'GET') return R(rows.map(o => ({ ...o, ippan_members: members[o.member_id] })));
+    if (m === 'POST') { const b = JSON.parse(init.body); orders.push({ id: 'o' + orders.length, status: 'applied', ...b }); return R(null, 201); }
+    if (m === 'PATCH') { const b = JSON.parse(init.body); rows.forEach(o => Object.assign(o, b)); return R(rows); }
+  }
+  throw new Error('unexpected ' + url);
+};
+process.env.SLACK_SALES_WEBHOOK_URL = 'https://hooks.slack.com/services/x';
+const K = await import(new URL('../netlify/lib/kouza.mjs', import.meta.url).href);
+const H = (await import(new URL('../netlify/functions/stripe-kyotsu.mjs', import.meta.url).href)).default;
+const ok = (c, msg) => { if (!c) { console.log('NG', msg); process.exitCode = 1; } else console.log('OK', msg); };
+const t1 = { id: 'm1', tester: true }, t2 = { id: 'm2', tester: false };
+// 受付前（本番のリンク無し）：ふつうの人は申し込めない・確かめる人はテストのリンク
+ok(!(await K.view(t2, 'kobun')).open, 'ふつうの人：受付準備中');
+let e = null; try { await K.apply(t2, 'kobun'); } catch (x) { e = x; } ok(e && e.code === 'not_open', 'ふつうの人は申し込めない');
+const v = await K.apply(t1, 'kobun'); ok(v.open && v.test && /^K\d{6}$/.test(v.appNo), '確かめる人：テストで申し込める ' + v.appNo);
+ok(v.cardUrl === 'https://buy.stripe.com/test_abc?client_reference_id=kz-kobun-' + v.appNo, '支払いリンクに kz-講座-申込番号');
+const v2 = await K.apply(t1, 'kobun'); ok(v2.appNo === v.appNo && orders.length === 1, '2回押しても同じ番号');
+// Webhook：テストの鍵で署名・テストの支払い
+const send = async (secret, obj) => {
+  const raw = JSON.stringify(obj), t = Math.floor(Date.now() / 1000);
+  const sig = 't=' + t + ',v1=' + crypto.createHmac('sha256', secret).update(t + '.' + raw).digest('hex');
+  const r = await H(new Request('https://x/', { method: 'POST', body: raw, headers: { 'stripe-signature': sig } }));
+  return [r.status, await r.json().catch(() => null)];
+};
+const ev = (ref, yen, id, live) => ({ type: 'checkout.session.completed', livemode: live, data: { object: { id, client_reference_id: ref, payment_status: 'paid', amount_total: yen, customer_details: { email: 'a@example.com' } } } });
+let r = await send('whsec_bad', ev('kz-kobun-' + v.appNo, 4980, 'cs_1', false)); ok(r[0] === 400, 'にせの署名は断る');
+r = await send('whsec_test', ev('kz-kobun-' + v.appNo, 4980, 'cs_1', false)); ok(r[0] === 200 && r[1].ok && !r[1].skip, 'テストの支払いで、確かめる人の講座が開く');
+ok(orders[0].status === 'paid' && orders[0].test === true && orders[0].yen === 4980 && orders[0].pay_method === 'card', '記録：払い済み・テスト・金額・カード');
+ok((await K.paidMap('m1')).kobun === true, 'me.kouza.kobun が true');
+ok(slack.some(x => x.includes('+4,980円') && x.includes('テスト')), 'Slack の売上通知（テストと書く）');
+r = await send('whsec_test', ev('kz-kobun-' + v.appNo, 4980, 'cs_1', false)); ok(r[1].already, '同じ知らせが2回来ても1回だけ');
+// 本番：ふつうの人
+pay = { live: { kobun: 'https://buy.stripe.com/live_x' }, test: {} };
+await new Promise(res => setTimeout(res, 10));
+const K2 = K; // payCfg は1分ためるので、ためた物を消す
+// （ためた物は時間で消える作り。ここでは新しく読み直すために import を分けない代わりに、view の前に時間を進めない）
+// テストの支払いで、ふつうの人の講座は開かない
+orders.push({ id: 'o9', member_id: 'm2', kouza: 'rika', app_no: 'K111111', status: 'applied' });
+r = await send('whsec_test', ev('kz-rika-K111111', 4980, 'cs_2', false)); ok(r[1].skip === 'test_not_tester' && orders[1].status === 'applied', 'テストの支払いでは、ふつうの人の講座は開かない');
+r = await send('whsec_live', ev('kz-rika-K111111', 4980, 'cs_3', true)); ok(orders[1].status === 'paid' && orders[1].test === false, '本番の支払いで開く');
+ok(slack.some(x => x.includes('理科講座') && !x.includes('テスト')), '本番の売上通知');
+const s = await K.sales('2000-01-01T00:00:00Z', '2100-01-01T00:00:00Z'); ok(s.n >= 0, '売上のまとめが読める');
+// 共通テスト講座はテストの支払いでは何もしない
+r = await send('whsec_test', ev('12345', 19800, 'cs_4', false)); ok(r[1].skip === 'test', '共通テスト講座：テストの支払いは何もしない');

@@ -1,0 +1,144 @@
+/**
+ * 家勉部の有料講座（本入部・講座）の申込と支払い。2026/12/21（お金の作り方は案A：共通テスト講座と同じ形）。
+ *
+ * 流れ：家勉部の申込の画面 → apply（申込番号 K＋6けた を決める）→ Stripe の支払いリンクを
+ *       client_reference_id=kz-講座-申込番号 を付けて開く → 払い終わると Stripe が今ある Webhook（stripe-kyotsu）へ
+ *       → 「kz-」で始まる支払いは paid()（ここ）→ 講座が開く・Slack の売上通知（arc_売上通知）に知らせる
+ * 表：kouza_orders（supabase/migrations/0059_kouza.sql）。支払いリンク：settings の kouza_pay { live: {講座: URL}, test: {講座: URL} }
+ *   live にリンクがある講座が「受付中」。test のリンクは確かめる人（ippan_members.tester）だけに出し、テストの支払いも確かめる人の分だけ受ける。
+ * 売上の報告：paid_at・yen・pay_method・test を残す。日ごと・月ごとの報告は sales()（test は数えない）。
+ * 値段・名前は画面の app/ippan/kouza.js の LIST と同じにする（変えたら両方）。
+ */
+import crypto from 'node:crypto';
+import { db, setting } from './db.mjs';
+import { slackSales } from './kyotsu-notify.mjs';
+
+export const COURSES = {
+  honnyubu: { name: '家勉部 本入部', price: 980 },
+  daigaku: { name: '大学・学部別講座', price: 39800 },
+  kobun: { name: '古典講座', price: 4980 },
+  sugaku: { name: '数学講座', price: 4980 },
+  rika: { name: '理科講座', price: 4980 },
+};
+const IDS = Object.keys(COURSES);
+const yenStr = n => Number(n || 0).toLocaleString('ja-JP');
+const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const err = code => Object.assign(new Error(code), { code });   // 受け口が { error: code } で返す
+const STRIPE = u => /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(String(u || ''));
+
+/* 支払いリンク（1分ためる） */
+let cfgCache = null;
+export async function payCfg() {
+  if (!cfgCache || Date.now() - cfgCache.at > 60e3) {
+    const v = await setting('kouza_pay', {}).catch(() => ({}));
+    cfgCache = { at: Date.now(), v: { live: (v && v.live) || {}, test: (v && v.test) || {} } };
+  }
+  return cfgCache.v;
+}
+/* その人に出す支払いリンク：確かめる人はテストのリンクがあればそちら、ほかの人は本番のリンクだけ */
+function linkFor(c, id, tester) {
+  if (tester && STRIPE(c.test[id])) return { url: c.test[id], test: true };
+  if (STRIPE(c.live[id])) return { url: c.live[id], test: false };
+  return null;
+}
+/* ログインなしで見られる「受付中」の講座（講座のページが使う） */
+export async function openMap() {
+  const c = await payCfg(), o = {};
+  for (const id of IDS) o[id] = STRIPE(c.live[id]);
+  return o;
+}
+
+async function ordersOf(memberId) {
+  return (await db('kouza_orders?select=*&member_id=eq.' + encodeURIComponent(memberId))) || [];
+}
+/* me.kouza：払い済みの講座 { honnyubu: true, … }。表がまだ無い時なども、ログインを止めないよう {} を返す */
+export async function paidMap(memberId) {
+  try {
+    const o = {};
+    for (const r of await ordersOf(memberId)) if (r.status === 'paid') o[r.kouza] = true;
+    return o;
+  } catch (e) { console.error('kouza paidMap', e.message); return {}; }
+}
+
+/* 申込の画面の中身（講座ごと） */
+export async function view(member, id) {
+  if (!COURSES[id]) throw err('bad_kouza');
+  const [c, rows] = await Promise.all([payCfg(), ordersOf(member.id)]);
+  const o = rows.find(r => r.kouza === id) || null;
+  const l = linkFor(c, id, !!member.tester);
+  return {
+    id, name: COURSES[id].name, price: COURSES[id].price,
+    open: !!l, test: !!(l && l.test),
+    status: o ? o.status : 'none', appNo: o ? o.app_no : '', paidAt: o && o.status === 'paid' ? o.paid_at : null,
+    cardUrl: l && o && o.status === 'applied' ? l.url + (l.url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent('kz-' + id + '-' + o.app_no) : '',
+  };
+}
+
+/* 申し込む（申込番号を決める）。受付中の講座だけ。2回押しても同じ番号 */
+export async function apply(member, id) {
+  if (!COURSES[id]) throw err('bad_kouza');
+  const c = await payCfg();
+  if (!linkFor(c, id, !!member.tester)) throw err('not_open');
+  const rows = await ordersOf(member.id);
+  const o = rows.find(r => r.kouza === id);
+  if (o && o.status === 'canceled') await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'applied', updated_at: new Date().toISOString() }) });
+  if (!o) {
+    for (let i = 0; i < 6; i++) {
+      const no = 'K' + String(crypto.randomInt(100000, 1000000));
+      try {
+        await db('kouza_orders', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ member_id: member.id, kouza: id, app_no: no }) });
+        break;
+      } catch (e) {
+        if (!/409|23505/.test(e.message)) throw e;
+        if ((await ordersOf(member.id)).some(r => r.kouza === id)) break;   // 同時に2回押した
+      }
+    }
+  }
+  return view(member, id);
+}
+
+/* ---------- Stripe の支払い（stripe-kyotsu.mjs が「kz-」で始まる支払いをここへ渡す） ----------
+   s … checkout.session、live … 本番の支払いか（テストの支払いは確かめる人の分だけ受ける） */
+export function refOf(s) {
+  const m = /^kz-([a-z]+)-(K\d{6})$/.exec(String(s.client_reference_id || ''));
+  return m && COURSES[m[1]] ? { kouza: m[1], appNo: m[2] } : null;
+}
+export async function paid(s, live) {
+  const ref = refOf(s), yen = s.amount_total, who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
+  if (!ref) {
+    await slackSales(`:warning: *家勉部の講座：申込番号の読めないカード払い　+${yenStr(yen)}円*${live ? '' : '（テスト）'}\n名前・メール：${esc(who || 'なし')}\nStripe の入金一覧で確かめてください。`);
+    return { ok: true, unknown: true };
+  }
+  const rows = await db('kouza_orders?select=*,ippan_members(nickname,line_name,tester)&app_no=eq.' + ref.appNo);
+  const o = rows && rows[0];
+  if (!o || o.kouza !== ref.kouza) {
+    await slackSales(`:warning: *家勉部の講座：申込の見つからないカード払い　+${yenStr(yen)}円*${live ? '' : '（テスト）'}\n申込番号 ${ref.appNo}（${ref.kouza}）　名前・メール：${esc(who || 'なし')}\nStripe の入金一覧で確かめてください。`);
+    return { ok: true, unknown: true };
+  }
+  const mem = o.ippan_members || {};
+  if (!live && !mem.tester) return { ok: true, skip: 'test_not_tester' };   // テストの支払いで、本物の人の講座は開かない
+  if (o.status === 'paid') {
+    if (o.stripe_session !== s.id) await slackSales(`:warning: *家勉部の講座：もう開いている人から、もう1回カード払いがありました（2回払いの可能性）*\n申込番号 *${o.app_no}*　${esc(COURSES[o.kouza].name)}　金額：${yenStr(yen)}円\nStripe の入金一覧で確かめて、2回目の分を返金してください。`);
+    return { ok: true, already: true };
+  }
+  const at = new Date().toISOString();
+  const r = await db('kouza_orders?id=eq.' + o.id + '&status=neq.paid', { method: 'PATCH', headers: { Prefer: 'return=representation' },
+    body: JSON.stringify({ status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, paid_at: at, updated_at: at }) });
+  if (!r || !r[0]) return { ok: true, already: true };
+  const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '';
+  await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
+    + `${esc(c.name)}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
+    + (Number(yen) !== c.price ? `\n:warning: 金額が値段（${yenStr(c.price)}円）と違います。Stripe の値段の設定を確かめてください。` : ''));
+  return { ok: true };
+}
+
+/* ---------- 売上の報告（これから Slack に日ごと・月ごとで出す時に使う） ----------
+   from・to は ISO の日時（to はふくまない）。テストの支払いは数えない */
+export async function sales(from, to) {
+  const rows = (await db('kouza_orders?select=kouza,yen,pay_method,paid_at&status=eq.paid&test=eq.false'
+    + '&paid_at=gte.' + encodeURIComponent(from) + '&paid_at=lt.' + encodeURIComponent(to))) || [];
+  const by = {};
+  let total = 0;
+  for (const r of rows) { const k = r.kouza; by[k] = by[k] || { n: 0, yen: 0 }; by[k].n++; by[k].yen += r.yen || 0; total += r.yen || 0; }
+  return { n: rows.length, yen: total, by };
+}

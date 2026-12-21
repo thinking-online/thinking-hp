@@ -369,13 +369,19 @@ function hardColors(file) {
         for (const i of [0, 1, 2, 3, 4, 5]) await g.click('[data-off="' + i + '"]');
         await g.click('#plNext'); await pt('mats-empty', '#s-plan');
         if (!(await g.isDisabled('#plNext'))) bad.push(gt + '教材が0なのに、計画を作るが押せる');
-        await g.click('[data-addmat]'); await pt('mat-sheet', '#plSheet');
-        if (!(await g.isDisabled('#plMgo'))) bad.push(gt + '範囲の終わりを入れていないのに、足すが押せる');
-        await g.fill('#plMn', 'ターゲット1900'); await g.fill('#plMf', '1'); await g.fill('#plMt', '200'); await g.click('[data-mu="w"]');
+        await g.click('[data-addmat]'); await pt('find', '#plSheet');   // さがす：候補（全員に出す一覧）から
+        await g.fill('#plQ2', 'シス単'); await g.waitForTimeout(150);
+        if (!/システム英単語/.test(await g.textContent('#plRes'))) bad.push(gt + '「シス単」でさがしても、システム英単語が出ない');
+        await g.fill('#plQ2', 'ターゲット1900'); await g.waitForTimeout(150); await g.click('#plRes [data-r="0"]'); await pt('mat-sheet', '#plSheet');
+        if ((await g.inputValue('#plMt')) !== '1900') bad.push(gt + 'ターゲット1900 を選んでも、範囲が 1〜1900 にならない');
+        await g.fill('#plMt', '200');
         if (!/13日/.test(await g.textContent('#plMp'))) bad.push(gt + '教材の画面に「13日で1日◯語」が出ない');
         await g.click('#plMgo'); await g.waitForTimeout(350);
-        await g.click('[data-sug="2"]'); await g.waitForTimeout(350); await g.fill('#plMf', '1'); await g.fill('#plMt', '120'); await g.click('#plMgo'); await g.waitForTimeout(350);   // よく使う教材から（ネクステージ・問）
-        await g.click('[data-addmat]'); await g.waitForTimeout(350); await g.fill('#plMn', '学校の宿題'); await g.click('[data-mh="once"]'); await g.selectOption('#plMa', '3'); await g.click('#plMgo'); await g.waitForTimeout(350);
+        await g.click('[data-sug="0"]'); await g.waitForTimeout(350);   // よく使う教材から（押すだけ。システム英単語は全部の数が無いので、範囲は自分で）
+        if (!(await g.isDisabled('#plMgo'))) bad.push(gt + '範囲の終わりを入れていないのに、足すが押せる');
+        await g.fill('#plMt', '120'); await g.click('#plMgo'); await g.waitForTimeout(350);
+        await g.click('[data-addmat]'); await g.waitForTimeout(350); await g.fill('#plQ2', '学校の宿題プリント'); await g.waitForTimeout(150);   // 候補に無い物は、自分の教材として足す
+        await g.click('#plRes [data-own]'); await g.waitForTimeout(250); await g.click('[data-mh="once"]'); await g.selectOption('#plMa', '3'); await g.click('#plMgo'); await g.waitForTimeout(350);
         if ((await g.$$('#plMats .pl-mat')).length !== 3) bad.push(gt + '足した教材が3つ並ばない');
         if (await g.$('#plFill')) { await g.click('#plFill'); await g.waitForTimeout(200); } else bad.push(gt + 'のこりの時間を「自由な勉強」にするボタンが出ない');
         await pt('mats', '#s-plan');
@@ -384,10 +390,11 @@ function hardColors(file) {
         let P = (await g.evaluate(() => IPPlan.current())).plan;
         try {
           const c = PLAN.cleanPlan(P);
-          const tg = c.mats.find(m => m.name === 'ターゲット1900');
+          const tg = c.mats.find(m => /ターゲット1900/.test(m.name));
           if (!tg || units(c, tg.id) !== 200) bad.push(gt + 'ターゲット1900 の範囲（200語）が、ぴったり割られていない');
           if (c.days[8].length || c.days[9].length) bad.push(gt + '休みの日に予定が入っている');
-          const hw = c.mats.find(m => m.name === '学校の宿題');
+          if (!(c.mine || []).some(x => x.name === '学校の宿題プリント')) bad.push(gt + '自分で足した教材が、その人の候補（mine）に残らない');
+          const hw = c.mats.find(m => m.name === '学校の宿題プリント');
           if (!hw || !c.days[3].some(x => x.id === hw.id)) bad.push(gt + '1回だけの教材が、その日に入っていない');
           if (!c.mats.some(m => m.name === '自由な勉強' && m.how === 'daily')) bad.push(gt + '「自由な勉強」が入っていない');
         } catch (e) { bad.push(gt + '画面が作った計画を、受け口が断る（' + e.message + ' ' + (e.fields || '') + '）'); }
@@ -398,7 +405,7 @@ function hardColors(file) {
         if ((await g.$$('.pl-mcard')).length !== 4) bad.push(gt + '教材ごとの見方に、教材が4つ並ばない');
         await g.click('.pl-mcard'); await g.waitForTimeout(400); await g.fill('#plMt', '300'); await g.click('#plMgo'); await g.waitForTimeout(500);   // 教材を直す：範囲を 300語 に
         P = (await g.evaluate(() => IPPlan.current())).plan;
-        if (units(P, P.mats.find(m => m.name === 'ターゲット1900').id) !== 300) bad.push(gt + '教材の範囲を直しても、割り直されない');
+        if (units(P, P.mats.find(m => /ターゲット1900/.test(m.name)).id) !== 300) bad.push(gt + '教材の範囲を直しても、割り直されない');
         await g.click('[data-ptab="day"]'); await g.waitForTimeout(200);
         await g.click('[data-day="2"]'); await pt('day-sheet', '#plSheet');
         await g.click('#plSheet [data-next="0"]'); await g.waitForTimeout(500);   // 次の日へ
@@ -407,12 +414,26 @@ function hardColors(file) {
         if (P.days[2].some(x => x.id === t1) || !P.days[3].some(x => x.id === t1)) bad.push(gt + '「次の日へ」で、次の日に回らない');
         await g.click('[data-day="5"]'); await g.waitForTimeout(400); await g.click('#plSheet .pl-rest'); await g.waitForTimeout(200); await g.click('#plShGo'); await g.waitForTimeout(500);   // 休みにする
         P = (await g.evaluate(() => IPPlan.current())).plan;
-        if (P.days[5].length || units(P, P.mats.find(m => m.name === 'ターゲット1900').id) !== 300) bad.push(gt + '1日を休みにすると、範囲の教材が割り直されない');
+        if (P.days[5].length || units(P, P.mats.find(m => /ターゲット1900/.test(m.name)).id) !== 300) bad.push(gt + '1日を休みにすると、範囲の教材が割り直されない');
         try { PLAN.cleanPlan(P); } catch (e) { bad.push(gt + '直したあとの計画を、受け口が断る（' + e.message + '）'); }
         await g.click('#plvBack'); await g.waitForTimeout(300);
         if (!(await g.$('#s-win.on #plToday .pl-card'))) bad.push(gt + '計画を作ったあと、合宿の画面に今日の計画が出ない');
       }
       if (pv === 'planv' && !(await g.$('#s-planv.on'))) bad.push(gt + '15日間の計画が出ていない');
+      if (pv === 'planv') {   // 下から出る画面：つまみを下にスワイプで閉じる（短いと元にもどる）・× で閉じる
+        await g.click('[data-day="2"]'); await g.waitForTimeout(400);
+        const sw = dy => g.evaluate(async dy => {
+          if (typeof Touch === 'undefined') return null;
+          const S = document.getElementById('plSheet'), el = S.querySelector('.pl-grab'), r = el.getBoundingClientRect(), x = r.left + 60, y = r.top + 10;
+          const T = yy => new Touch({ identifier: 1, target: el, clientX: x, clientY: yy }), ev = (n, yy, on) => el.dispatchEvent(new TouchEvent(n, { bubbles: true, cancelable: true, touches: on ? [T(yy)] : [], targetTouches: on ? [T(yy)] : [], changedTouches: [T(yy)] }));
+          ev('touchstart', y, 1); for (let k = 1; k <= 10; k++) { ev('touchmove', y + dy * k / 10, 1); await new Promise(r => setTimeout(r, 30)); } ev('touchend', y + dy, 0);
+          await new Promise(r => setTimeout(r, 400)); return S.classList.contains('on');
+        }, dy);
+        const a1 = await sw(40), a2 = await sw(240);
+        if (a1 !== null && (a1 !== true || a2 !== false)) bad.push(gt + '下から出る画面が、スワイプで閉じない（短いと元にもどる）');
+        await g.click('[data-day="2"]'); await g.waitForTimeout(400); await g.click('#plSheet [data-x]'); await g.waitForTimeout(400);
+        if (await g.$('#plSheet.on')) bad.push(gt + '下から出る画面が、× で閉じない');
+      }
       if (pv === 'planv&print=buy') {   // 印刷を買う前：その人の計画で作った見本（透かし）→ 大きく → 300円のボタン
         await g.click('#plPrint'); await g.waitForTimeout(700);
         for (const m of await g.evaluate(LOOKS, '#plSheet')) bad.push(gt + '印刷（買う前）：' + m);

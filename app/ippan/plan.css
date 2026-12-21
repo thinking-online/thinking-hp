@@ -345,3 +345,57 @@
 .pl-acts svg { width: 15px; height: 15px; }
 .pl-pickm { margin: 12px 0 0; padding: 12px; border-radius: 14px; background: var(--canvas); }
 .pl-pickm p { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; color: var(--ink2); }
+
+/* ── 教材をさがす（候補の一覧・自分の教材）2026/12/21 ── */
+.pl-find { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; margin: 12px 0 0; padding: 14px 14px 14px 12px; border: 0; border-radius: var(--r-lg); background: var(--accent); color: var(--on-accent); text-align: left; box-shadow: 0 6px 16px rgba(20, 20, 40, .14); }
+.pl-find > svg { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: color-mix(in srgb, var(--on-accent) 16%, transparent); }
+.pl-find span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pl-find b { font-size: 16px; font-weight: 900; }
+.pl-find small { font-size: 11.5px; font-weight: 700; line-height: 1.5; color: color-mix(in srgb, var(--on-accent) 80%, transparent); }
+.pl-sug button.mine em { display: inline-flex; align-items: center; min-height: 16px; padding: 0 5px; border-radius: 6px; background: var(--sunken); font-size: 10px; font-style: normal; font-weight: 800; color: var(--ink2); }
+.pl-sh-h .pl-back { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; padding: 0 12px 0 6px; border: 0; border-radius: 999px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.pl-sh-h .pl-back svg { width: 18px; height: 18px; }
+.pl-search { position: relative; margin: 6px 0 0; }
+.pl-search > svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.pl-search .t-input { min-height: 50px; padding-left: 44px; font-size: 16px; border-radius: 14px; }
+.pl-fk { display: flex; gap: 6px; margin: 10px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.pl-fk::-webkit-scrollbar { display: none; }
+.pl-fk button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--sunken); color: var(--ink2); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.pl-fk button > i { width: 7px; height: 7px; border-radius: 50%; background: var(--k); }
+.pl-fk button[aria-checked="true"] { background: var(--ink); color: var(--surface); }
+.pl-hits { margin: 8px 0 0; padding: 0; list-style: none; }
+.pl-hits li.pl-rh { margin: 12px 2px 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--muted); }
+.pl-hits button { display: grid; grid-template-columns: 8px minmax(0, 1fr) 20px; gap: 10px; align-items: center; width: 100%; min-height: 56px; padding: 8px 6px 8px 4px; border: 0; border-bottom: 1px solid var(--hair); background: none; color: var(--ink); text-align: left; }
+.pl-hits button > i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); }
+.pl-hits button > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-hits b { overflow: hidden; text-overflow: ellipsis; font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+.pl-hits small { overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pl-hits button > svg { width: 20px; height: 20px; color: var(--accent); }
+.pl-own { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; margin: 12px 0 0; padding: 12px; border: 1.5px dashed var(--accent); border-radius: 14px; background: var(--accent-soft); color: var(--ink); text-align: left; }
+.pl-own > svg { width: 22px; height: 22px; color: var(--accent); }
+.pl-own span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-own b { overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.pl-own small { font-size: 11.5px; color: var(--ink2); }
+.pl-none { margin: 16px 2px 0; font-size: 13px; line-height: 1.7; color: var(--muted); text-align: center; }
+.pl-more { display: block; width: 100%; min-height: 46px; margin: 10px 0 4px; border: 0; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 13.5px; font-weight: 800; }
+/* 教材のくわしく */
+.pl-mhead { display: grid; grid-template-columns: 6px minmax(0, 1fr); gap: 12px; align-items: stretch; margin: 6px 0 4px; }
+.pl-mhead > i { border-radius: 3px; background: var(--k); }
+.pl-mhead > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pl-mname { width: 100%; min-height: 36px; padding: 0; border: 0; border-bottom: 1.5px dashed var(--line); border-radius: 0; background: none; color: var(--ink); font: 900 19px/1.35 var(--f-disp); }
+.pl-mname:focus { outline: none; border-bottom-color: var(--accent); }
+.pl-mhead small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pl-rng { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+.pl-rng > em { font-size: 12.5px; font-style: normal; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+.pl-more2 { margin: 14px 0 0; border-top: 1px solid var(--hair); }
+.pl-more2-b { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 2px; border: 0; background: none; color: var(--ink2); font-size: 13.5px; font-weight: 800; }
+.pl-more2-b::after { content: "＋"; font-size: 16px; color: var(--muted); }
+.pl-more2.open .pl-more2-b::after { content: "−"; }
+.pl-more2 .pl-f:first-of-type { margin-top: 2px; }
+
+/* ── 下から出る画面の上：つまみ（下にスワイプで閉じる）と × ── */
+.pl-sheet { padding-top: 0; touch-action: pan-y; }
+.pl-grab { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; height: 34px; margin: 0 -16px 6px; background: var(--surface); cursor: grab; }
+.pl-grab > i { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+.pl-x { position: absolute; right: 10px; top: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink2); }
+.pl-x svg { width: 16px; height: 16px; }

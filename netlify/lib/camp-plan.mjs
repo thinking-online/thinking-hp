@@ -8,7 +8,8 @@
  *   v: 2, goal: 目標の時間（5〜180）, off: [休む日の番号 0〜14],
  *   mats: [{ id, k: 教科, name: 教材の名前, how: 'range'（範囲を終わらせる）|'daily'（毎日つづける）|'once'（1回だけ）,
  *            unit: 'p'|'q'|'w'|'u'|'c'|'t'|''（ページ・問・語・講・章・回）, from, to: 範囲, min: 1日の時間（分）, a, b: 期間（日の番号）, note: メモ }]（30こまで）,
- *   days: 15日分の [{ id: 教材, min: 分（15分きざみ）, from?, to?: その日の範囲 }]（1日 24時間まで。12時間をこえる計画も作れる・画面が声かけ）
+ *   days: 15日分の [{ id: 教材, min: 分（15分きざみ）, from?, to?: その日の範囲 }],
+ *   mine: [{ k, name, unit, total, how, min }]（自分で足した教材。その人の候補にだけ出る。50こまで）（1日 24時間まで。12時間をこえる計画も作れる・画面が声かけ）
  * }
  * done = { "日の番号": [教材の id, …] }  今日やることの「やった」の印。今日と前の日だけ付けられる。
  * 1/7 からは鍵（locked）：見えるが直せない。本入部の印ができたら、本入部した人だけ外す（本入部を作るチャットで）。
@@ -62,7 +63,15 @@ export function cleanPlan(p) {
     if (out.reduce((a, x) => a + x.min, 0) > DAYMAX) throw bad('day');
     days.push(out);
   }
-  return { v: 2, goal, off, mats, days };
+  // 自分の教材（その人の候補にだけ出す。全員の候補は app/ippan/plan-books.js）
+  const mine = [], names = new Set();
+  for (const x of (Array.isArray(p.mine) ? p.mine : []).slice(-50)) {
+    const k = String(x && x.k), name = clean(x && x.name, 30);
+    if (!SUBJ.includes(k) || !name || names.has(name)) continue;
+    names.add(name);
+    mine.push({ k, name, unit: UNITS.includes(x.unit) ? x.unit : '', total: int(x.total, 1, 99999), how: HOW.includes(x.how) ? x.how : 'range', min: int(x.min, 15, DAYMAX) || 60 });
+  }
+  return { v: 2, goal, off, mats, days, mine };
 }
 
 const inDay = (day, k) => (day || []).some(x => (x.id || x.k) === k);

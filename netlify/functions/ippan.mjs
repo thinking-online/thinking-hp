@@ -18,6 +18,8 @@
  *   { op: 'camp_apply', pen, level, pref, family, given, familyKana, givenKana } → { camp }  合宿の申込（W番号・自習室の専用リンクを作る）
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
  *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
+ *   { op: 'words' }                           → { words }  学年別 英単語1000語の印と今日の数（netlify/lib/words.mjs の summary）
+ *   { op: 'words_save', book, changes, tested, correct, cards, secs } → { words }  印を直して今日の数を足す
  * だれでも
  *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
  *
@@ -30,6 +32,7 @@ import { verifyIppanLineToken, issueIppanSession, verifyIppanSession } from '../
 import { db, setting } from '../lib/db.mjs';
 import * as Camp from '../lib/camp.mjs';
 import * as Plan from '../lib/camp-plan.mjs';
+import * as Words from '../lib/words.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -203,6 +206,16 @@ export default async (req) => {
       const cm = await Camp.memberOf(r.id);
       if (!cm) return json({ error: 'not_joined' }, 403);
       return json({ plan: b.op === 'plan_save' ? await Plan.save(cm.member_id, b) : await Plan.setDone(cm.member_id, b) });
+    }
+    if (b.op === 'words' || b.op === 'words_save') {   // 学年別 英単語1000語（申し込んだ人と、確かめる人）
+      const cm = await Camp.memberOf(r.id).catch(() => null);
+      if (!cm && !r.tester) return json({ error: 'not_open' }, 403);
+      const lv = cm ? cm.level : meOf(r).level;
+      if (b.op === 'words_save') {
+        if (!(await Words.canUse(r, lv, b.book))) return json({ error: 'locked' }, 403);
+        await Words.save(r, b);
+      }
+      return json({ words: await Words.summary(r, lv) });
     }
     if (b.op === 'profile') {
       const p = profilePatch(b);

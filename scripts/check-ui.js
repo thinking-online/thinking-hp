@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -56,7 +56,7 @@ function hardColors(file) {
     await p.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
     await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await p.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
@@ -82,7 +82,7 @@ function hardColors(file) {
     await q.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
     await q.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await q.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
@@ -121,7 +121,7 @@ function hardColors(file) {
     await z.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
     await z.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await z.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
@@ -151,7 +151,7 @@ function hardColors(file) {
     await d.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
     });
     await d.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await d.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
@@ -173,7 +173,7 @@ function hardColors(file) {
       await g.route('https://thinking-online.com/**', r => {
         const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
         if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
+        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
       });
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
       // outside：LINE の外のブラウザでログイン前（入口を出す）。そうでなければ LINE の中（そのまま入る）
@@ -261,13 +261,13 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
         const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
         if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
+        r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
       });
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
@@ -277,6 +277,22 @@ function hardColors(file) {
       if (pv === 'camp&day=5') {   // 合宿：ランキングの3つの切りかえ
         for (const t of ['pref', 'ew']) { await g.click('[data-rk="' + t + '"]'); await g.waitForTimeout(150); for (const m of await g.evaluate(LOOKS, '#cRank')) bad.push(gt + 'ランキング（' + t + '）：' + m); }
         if (!(await g.$('#winBody .c-stamps li.on')) || !(await g.$('#winBody .c-go a.t-btn'))) bad.push(gt + '合宿の画面に、スタンプか自習室のボタンが出ていない');
+      }
+      if (pv === 'tango&free=c1') {   // 単語帳：カード → 赤シート → テスト10問 → 結果 → ほかの学年（鍵）
+        await g.click('#tgShow'); await g.waitForTimeout(350);
+        for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + 'カードの裏：' + m);
+        await g.click('#tgYes'); await g.waitForTimeout(100);
+        await g.click('[data-md="sheet"]'); await g.waitForTimeout(150); await g.click('#tgSheet li:nth-child(2)');
+        for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + '赤シート：' + m);
+        await g.click('[data-md="test"]'); await g.waitForTimeout(150); await g.click('#tgStart'); await g.waitForTimeout(300);
+        for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テスト：' + m);
+        for (let i = 0; i < 10; i++) { await g.click('#tgOpts button:nth-child(' + (1 + i % 4) + ')'); await g.waitForTimeout(1600); }
+        if (!(await g.$('#tgQuiz .tg-res'))) bad.push(gt + 'テストの結果が出ない');
+        for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テストの結果：' + m);
+        await g.click('#tgRClose'); await g.waitForTimeout(200);
+        await g.click('[data-tgbk="h3"]'); await g.waitForTimeout(200);
+        if (!(await g.$('#tgBody .tg-lock'))) bad.push(gt + 'ほかの学年に鍵が出ない');
+        for (const m of await g.evaluate(LOOKS, '#s-tango')) bad.push(gt + 'ほかの学年：' + m);
       }
       if (pv === 'apply') {   // 申込：4つ答えると押せる → W番号の画面 → 合宿の画面
         if (!(await g.isDisabled('#apGo'))) bad.push(gt + '何も入れていないのに、申込のボタンが押せる');

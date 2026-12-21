@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
 <link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/tango.css">
 <!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
 <link rel="icon" href="/app/img/a5ef55144d.webp">
 <link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
@@ -795,6 +796,7 @@
 
 <script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
 <script src="/app/ippan/kouza.js"></script><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
+<script src="/app/ippan/tango.js"></script><!-- 学年別 英単語1000語（合宿の画面から開く） -->
 <script>
 (function () {
   'use strict';
@@ -1589,6 +1591,7 @@
     html += '<section class="w-ch"><header><span class="w-no">MISSION</span><h3>今日のミッション</h3></header><p>クリアするとメダルがもらえます。ミッションは、合宿のあいだに次々に届きます。</p>' +
       '<div class="c-ms' + (mDone ? ' done' : '') + '">' + medalHtml('first', mDone) + '<div><span class="c-ms-k">MISSION 01</span><h4>自習室で、30分勉強する</h4><div class="c-bar"><i style="width:' + mPct.toFixed(0) + '%"></i></div>' +
       '<p>' + (mDone ? 'クリア！ メダル「はじめの一歩」をもらいました' : pre ? '12/23 から数えます' : 'あと ' + Math.max(1, 30 - me.total) + '分') + '</p></div></div></section>';
+    if (window.Tango) html += Tango.section(me.lv);   // 学年別 英単語1000語（tango.js）
     // 3. スタンプカード
     var cells = '';
     for (var i = 0; i < c.days; i++) {
@@ -1626,6 +1629,7 @@
     $('winBody').querySelectorAll('[data-rk]').forEach(function (b) { b.onclick = function () { rkTab = b.dataset.rk; $('winBody').querySelectorAll('[data-rk]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); paintRank(); }; });
     paintRank();
     if (window.IPPlan) IPPlan.bind($('winBody'));
+    if (window.Tango) Tango.mount();
     $('wFab').classList.remove('show'); $('wFab').setAttribute('href', '#');
     void teamE;
   }
@@ -1753,6 +1757,7 @@
 
   if (window.IPPlan) IPPlan.init({ api: api, go: go, toast: toast, st: st, PV: PV, params: params, showTab: showTab });   // 計画ツール（plan.js）
   if (window.Kouza) Kouza.ctx = { go: go, home: function () { showTab('home'); } };   // 講座の申込の画面（s-kouza）から使う
+  window.IPB = { api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う
 
   /* ---------- 見本の中身（?pv=）。ログインもデータベースも使わない ---------- */
   if (PV) {
@@ -1764,13 +1769,14 @@
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1', tester: params.get('kz') === '1' }; drawHome(); }
     else if (['ev', 'win', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
-    else if (PV === 'apply' || PV === 'campjoin' || PV === 'camp' || PV === 'plan' || PV === 'planv') {   // plan・planv は計画ツール（&plan=1 で合宿の画面に計画あり）
-      var joined = PV === 'camp' || PV === 'plan' || PV === 'planv';
+    else if (PV === 'apply' || PV === 'campjoin' || PV === 'camp' || PV === 'plan' || PV === 'planv' || PV === 'tango') {   // plan・planv は計画ツール（&plan=1 で合宿の画面に計画あり）・tango は英単語帳
+      var joined = PV === 'camp' || PV === 'plan' || PV === 'planv' || PV === 'tango';
       st.me = { nickname: 'みほん', lineName: 'みほんのLINE', grade: '高2', role: '高校生', level: 11, target: '', onboarded: true, juku: false, camp: { can: true, open: false, joined: joined, code: '' } };
       if (joined) st.camp = pvCamp();
       if (joined && (params.get('plan') || PV === 'planv')) st.camp.plan = IPPlan.sample(st.camp);
       st.campN = 1284; drawHome();
       if (PV === 'apply') openApply(); else if (PV === 'plan') IPPlan.make(0); else if (PV === 'planv') IPPlan.view(); else showTab('win');
+      if (PV === 'tango' && window.Tango) Tango.open();
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; drawHome(); Kouza.open(params.get('c') || 'honnyubu'); }
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');

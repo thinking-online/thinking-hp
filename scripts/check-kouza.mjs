@@ -14,6 +14,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (path === 'kouza_orders') {
     const eq = k => (q.get(k) || '').replace(/^eq\./, '');
     let rows = orders.filter(o => (!q.get('member_id') || o.member_id === eq('member_id')) && (!q.get('app_no') || o.app_no === eq('app_no')) && (!q.get('id') || o.id === eq('id')) && (!q.get('status') || (q.get('status').startsWith('neq.') ? o.status !== q.get('status').slice(4) : o.status === eq('status'))));
+    if (q.get('stripe_sub')) rows = orders.filter(o => o.stripe_sub === eq('stripe_sub'));
     if (m === 'GET') return R(rows.map(o => ({ ...o, ippan_members: members[o.member_id] })));
     if (m === 'POST') { const b = JSON.parse(init.body); orders.push({ id: 'o' + orders.length, status: 'applied', ...b }); return R(null, 201); }
     if (m === 'PATCH') { const b = JSON.parse(init.body); rows.forEach(o => Object.assign(o, b)); return R(rows); }
@@ -58,3 +59,11 @@ ok(slack.some(x => x.includes('理科講座') && !x.includes('テスト')), '本
 const s = await K.sales('2000-01-01T00:00:00Z', '2100-01-01T00:00:00Z'); ok(s.n >= 0, '売上のまとめが読める');
 // 共通テスト講座はテストの支払いでは何もしない
 r = await send('whsec_test', ev('12345', 19800, 'cs_4', false)); ok(r[1].skip === 'test', '共通テスト講座：テストの支払いは何もしない');
+// 本入部（毎月払い）：最初の支払いで開き、やめた知らせで取り消し
+orders.push({ id: 'o10', member_id: 'm2', kouza: 'honnyubu', app_no: 'K222222', status: 'applied' });
+const evs = ev('kz-honnyubu-K222222', 980, 'cs_5', true); evs.data.object.subscription = 'sub_1';
+r = await send('whsec_live', evs); ok(orders[2].status === 'paid' && orders[2].stripe_sub === 'sub_1', '本入部：最初の支払いで開く（継続の番号を残す）');
+ok((await K.paidMap('m2')).honnyubu === true, 'me.kouza.honnyubu が true');
+r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_1' } } }); ok(orders[2].status === 'canceled', '本入部：やめた知らせで取り消し');
+ok(!(await K.paidMap('m2')).honnyubu, 'me.kouza.honnyubu が外れる');
+r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_other' } } }); ok(r[1].skip === 'not_kouza', 'ほかの継続は何もしない');

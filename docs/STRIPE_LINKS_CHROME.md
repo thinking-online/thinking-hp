@@ -27,11 +27,11 @@
 |---|---|---|---|---|
 | 1 | 家勉部 冬休み合宿 計画の印刷 | 300円 | 1回だけ | `https://thinking-online.com/app/ippan/` |
 | 2 | 家勉部 英単語帳（1冊） | 500円 | 1回だけ | `https://thinking-online.com/app/ippan/` |
-| 3 | 家勉部 本入部 | 980円 | **毎月（くり返し・月ごと）** | `https://thinking-online.com/app/ippan/?kouza=honnyubu` |
-| 4 | 家勉部 大学・学部別講座 | 39,800円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=daigaku` |
-| 5 | 家勉部 古典講座 | 4,980円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=kobun` |
-| 6 | 家勉部 数学講座 | 4,980円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=sugaku` |
-| 7 | 家勉部 理科講座 | 4,980円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=rika` |
+| 3 | 家勉部 本入部 | 980円 | **毎月（くり返し・月ごと）** | `https://thinking-online.com/app/ippan/?kouza=honnyubu&paid=1` |
+| 4 | 家勉部 大学・学部別講座 | 39,800円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=daigaku&paid=1` |
+| 5 | 家勉部 古典講座 | 4,980円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=kobun&paid=1` |
+| 6 | 家勉部 数学講座 | 4,980円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=sugaku&paid=1` |
+| 7 | 家勉部 理科講座 | 4,980円 | 1回だけ | `https://thinking-online.com/app/ippan/?kouza=rika&paid=1` |
 
 ### それぞれのリンクの設定（7本とも同じ）
 

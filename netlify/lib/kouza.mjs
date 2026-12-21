@@ -6,6 +6,8 @@
  *       → 「kz-」で始まる支払いは paid()（ここ）→ 講座が開く・Slack の売上通知（arc_売上通知）に知らせる
  * 表：kouza_orders（supabase/migrations/0059_kouza.sql）。支払いリンク：settings の kouza_pay { live: {講座: URL}, test: {講座: URL} }
  *   live にリンクがある講座が「受付中」。test のリンクは確かめる人（ippan_members.tester）だけに出し、テストの支払いも確かめる人の分だけ受ける。
+ * 本入部は毎月払い（2026/12/21 塾長）：最初の支払いで開き、やめた知らせ（customer.subscription.deleted）で subEnded() が「取り消し」にする。
+ *   次の月からの支払い（invoice.paid）は、何もしなくても開いたまま。売上の報告で毎月分も数えるなら、その時に invoice.paid を足す。
  * 売上の報告：paid_at・yen・pay_method・test を残す。日ごと・月ごとの報告は sales()（test は数えない）。
  * 値段・名前は画面の app/ippan/kouza.js の LIST と同じにする（変えたら両方）。
  */
@@ -123,12 +125,26 @@ export async function paid(s, live) {
   }
   const at = new Date().toISOString();
   const r = await db('kouza_orders?id=eq.' + o.id + '&status=neq.paid', { method: 'PATCH', headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, paid_at: at, updated_at: at }) });
+    body: JSON.stringify({ status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, stripe_sub: s.subscription || null, paid_at: at, updated_at: at }) });
   if (!r || !r[0]) return { ok: true, already: true };
   const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '';
   await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
     + `${esc(c.name)}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
     + (Number(yen) !== c.price ? `\n:warning: 金額が値段（${yenStr(c.price)}円）と違います。Stripe の値段の設定を確かめてください。` : ''));
+  return { ok: true };
+}
+
+/* 毎月払い（本入部）をやめた：Stripe の customer.subscription.deleted。その継続の申込を「取り消し」にする（記録は消さない） */
+export async function subEnded(sub, live) {
+  if (!sub || !sub.id) return { ok: true, skip: 'no_sub' };
+  const rows = await db('kouza_orders?select=*&stripe_sub=eq.' + encodeURIComponent(sub.id));
+  const o = rows && rows[0];
+  if (!o) return { ok: true, skip: 'not_kouza' };   // 家勉部の講座ではない継続（ほかの物）は何もしない
+  if (o.status !== 'paid') return { ok: true, already: true };
+  if (!live && !o.test) return { ok: true, skip: 'test_for_live' };
+  const at = new Date().toISOString();
+  await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'canceled', updated_at: at }) });
+  await slackSales(`:wave: *家勉部の講座：毎月払いが終わりました*${live ? '' : '（テスト）'}\n${esc(COURSES[o.kouza].name)}　申込番号 *${o.app_no}*`);
   return { ok: true };
 }
 

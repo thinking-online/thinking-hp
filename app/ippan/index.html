@@ -844,7 +844,7 @@
   if (params.get('ev')) ls(K.ev, { ev: String(params.get('ev')).slice(0, 40), t: Date.now() });
   function fromEv() { var e = ls(K.ev); return e && Date.now() - e.t < 3600e3 ? e.ev : ''; }
   /* 講座の申込から来た人（?kouza=名前。講座のページの「申し込む」）：ログインの後に申込の画面を開く */
-  if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now(), paid: params.get('paid') === '1' });   // paid=1 は Stripe で払い終わって戻ってきた時
+  if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now(), paid: params.get('paid') === '1' || /(^|\.)stripe\.com\//.test(document.referrer.replace(/^https?:\/\//, '')) });   // Stripe で払い終わって戻ってきた時（paid=1 か、Stripe の画面から来た）
   function fromKz() { var e = ls(K.kz); return e && Date.now() - e.t < 3600e3 ? e.id : ''; }
   function openKz() { var id = fromKz(); if (!id || !window.Kouza) return false; var e = ls(K.kz); ls(K.kz, null); return Kouza.open(id, !!(e && e.paid)); }
 

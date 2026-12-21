@@ -30,7 +30,7 @@
 | camp_plans | 冬休み合宿の計画ツール（1人1行）。plan（目標の時間・休む日・教科と教材・15日分の予定）と done（今日やることの「やった」の印）。形の確かめは `netlify/lib/camp-plan.mjs`、読み書きは `netlify/functions/ippan.mjs` だけ。0055 |
 | camp_marks（と camp_members の invite・ref_by） | 冬休み合宿のミッションの記録（宣言・Instagram の自己申告・課題・感想。status は ok・check（確かめ待ち）・ng（取り消し）・wip）と、友だち紹介のコード・だれの紹介か。計算は `netlify/lib/camp-mission.mjs`。0057 |
 | camp_members.print_paid_at・print_stripe | 冬休み合宿の計画の印刷（300円）を買った時と、その Stripe の支払いの番号。書くのは Stripe の知らせの受け口（`stripe-kyotsu.mjs` → `netlify/lib/camp-print.mjs`）だけ。0058 |
-| kouza_orders | 家勉部の有料講座（本入部・大学・学部別・古典・数学・理科）の申込と支払い（1人1講座1行。申込番号 K＋6けた・状態・金額・払い方・テストか・Stripe の番号・払った日時）。Slack の売上報告もここから数える。支払いリンクは settings の `kouza_pay`。読み書きは `netlify/lib/kouza.mjs`（`ippan.mjs`・`stripe-kyotsu.mjs` から）だけ。お金の記録なので人の行を消しても消えない。0059 |
+| kouza_orders | 家勉部の有料講座（本入部・大学・学部別・古典・数学・理科）の申込と支払い（1人1講座1行。申込番号 K＋6けた・状態・金額・払い方・テストか・Stripe の番号・払った日時）。Slack の売上報告もここから数える。支払いリンクは settings の `kouza_pay`。読み書きは `netlify/lib/kouza.mjs`（`ippan.mjs`・`stripe-kyotsu.mjs` から）だけ。お金の記録なので人の行を消しても消えない。0059、本入部の毎月払いの番号 `stripe_sub` は 0060 |
 | tb_people / tb_tasks / tb_events | 社内のタスクボード（/app/tasks/）。塾生ポータルとは別の話。ログインも別（`netlify/functions/taskboard-auth.mjs`）で、この通行証では上の表は読めない。0038 |
 
 ## 見られる範囲（行の守り・RLS）

@@ -1,5 +1,8 @@
 # 家勉部の本入部・講座の支払いリンクを Stripe に作る指示書（Claude in Chrome 用）
 
+> **2026/12/21：本番のリンクを作るのは、合宿のチャットの `docs/STRIPE_LINKS_CHROME.md`（家勉部の有料の物7本をまとめて）に変わった。** そちらで作る時は、講座の「支払い後に開くページ」の最後に `&paid=1` を付ける（例 `…/app/ippan/?kouza=kobun&paid=1`）。
+> この文書は、**テスト環境で確かめる時**（6.）と、**本入部の毎月払いの Webhook のイベントを足す時**（5.）にだけ使う。
+
 > 2026/12/21 塾長が案A（この形）に決めた。**実行するのは、塾長が Claude in Chrome に「この指示書のとおりに、まずテスト環境で作って」と渡した時だけ。** 本番の環境で作るのは、そのあと塾長が「本番も作って」と言ってから。
 
 この文書は、ブラウザを操作できるAI（Claude in Chrome など）に渡す指示書です。Stripe の管理画面（dashboard.stripe.com）で、家勉部の**本入部と4つの講座**の「商品・値段・支払いリンク」を作ります。
@@ -91,7 +94,7 @@ Stripe → 今ある Webhook（共通テスト講座と同じ受け口）→ 申
 - **本番の環境**：今ある Webhook の宛先（`https://thinking-online.com/.netlify/functions/stripe-kyotsu`）は**そのまま使う**。新しい宛先は作らない。受け取るイベントに `checkout.session.completed` が入っていることを見るだけ。
 - **テスト環境**：同じ宛先に、テスト環境の Webhook を1つ作る（イベントは `checkout.session.completed` と `checkout.session.async_payment_succeeded`）。署名のシークレットは画面に出さず、塾長に「Netlify の環境変数 `STRIPE_WEBHOOK_SECRET_TEST` に入れてください」と伝える（塾長が自分で入れる）。
 - 今「受け取るイベント」に入っている物は消さない。本入部を**毎月**にした時だけ、次の2つを足す：
-  `customer.subscription.deleted`（やめた）・`invoice.paid`（次の月の支払い）。
+  `customer.subscription.deleted`（やめた。家勉部が本入部を自動で取り消す）。`invoice.paid`（次の月の支払い）は、毎月の売上を Slack で数える時に足す。
 - 署名のシークレット（`whsec_…`）は表示しない・コピーしない。
 
 ---

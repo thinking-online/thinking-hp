@@ -40,7 +40,7 @@
 
 /* 次に届くミッション（鍵） */
 .cm-next { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1.5px dashed var(--line); color: var(--ink2); }
-.cm-next > svg { justify-self: center; width: 26px; height: 26px; color: var(--muted); }
+.cm-next > img { justify-self: center; display: block; width: 64px; height: 64px; filter: drop-shadow(0 0 1.5px rgba(214, 224, 240, .38));   /* 合宿の画面は昼も紺の地なので、いつもふちを付ける */ }
 .cm-next b { display: block; margin: 6px 0 2px; font: 900 15px/1.4 var(--f-disp); color: var(--ink); }
 .cm-next small { font-size: 12px; color: var(--muted); }
 .cm-next .c-ms-k { color: var(--yellow); }
@@ -142,3 +142,7 @@
 .cm-pmd .c-md b { font-size: 13px; }
 .cm-pmd .c-md small { font-size: 8px; }
 .cm-chart { padding-bottom: 20px; }
+
+/* 合宿が終わった後（1/7 から）のおつかれさまの帯：王様（camp-thanks）を上にまん中 */
+.c-lockbar.cm-thxbar { text-align: center; padding-top: 8px; }
+.cm-thx { display: block; width: 120px; height: 120px; margin: 0 auto 4px; }

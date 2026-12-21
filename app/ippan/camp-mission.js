@@ -13,7 +13,7 @@
   'use strict';
   var IG = 'king_of_juken';   // 受験の王様の Instagram（メンションしてもらう先）
   var START = Date.parse('2026-12-23T00:00:00+09:00'), DOW = ['日', '月', '火', '水', '木', '金', '土'];
-  var IMG = { logo: '/app/img/854d3e1439.webp', medal: '/app/img/5a94c9ff5e.webp' };
+  var IMG = { thanks: '/app/img/80a0d810d3.webp', logo: '/app/img/854d3e1439.webp', medal: '/app/img/5a94c9ff5e.webp' };
   /* 達成の絵（王様が、その達成をしている絵）。docs/OUSAMA_CHARA.md の「I. 合宿の達成の絵」で作る。
      絵が入ったら ART に '/app/img/<名前>.webp' を書くだけで、メダルの画像のまん中が絵になる（メダルは右下の小さな印に）。空の間はメダル */
   var ART = { study: '/app/img/77e4baaf32.webp', streak: '/app/img/754e3e60f2.webp', goal: '/app/img/17c6e5a31e.webp', friends: '/app/img/65a105c399.webp', words: '/app/img/28349c4c37.webp', share: '/app/img/1c306263ee.webp', task: '/app/img/96fc0e7715.webp', newyear: '/app/img/13d544234f.webp', finish: '/app/img/a7fe7fb155.webp' };
@@ -140,7 +140,7 @@
       '<ol class="cm-tl">' + tl + '</ol>' +
       (me.bonus ? '<p class="cm-bonus">ミッションでもらった王冠 <b>' + CROWN + comma(me.bonus) + '個</b></p>' : '');
     html += open.concat(keep).map(function (s) { return card(s, c); }).join('');
-    if (next) html += '<div class="cm-next">' + LOCK + '<div><span class="c-ms-k">NEXT ・ MISSION ' + no(next.id) + '</span><b>' + dayLabel(next.day) + ' に届きます</b><small>何が届くかは、その日のお楽しみ</small></div></div>';
+    if (next) html += '<div class="cm-next"><img src="/app/img/573ad535ba.webp" alt="" width="64" height="64"><div><span class="c-ms-k">NEXT ・ MISSION ' + no(next.id) + '</span><b>' + dayLabel(next.day) + ' に届きます</b><small>何が届くかは、その日のお楽しみ</small></div></div>';
     if (fin.length) html += '<div class="cm-fin"><button type="button" data-cm="fin" aria-expanded="' + finOpen + '">' + (finOpen ? 'たたむ' : '終わったミッションを見る（' + fin.length + '）') + '</button><div' + (finOpen ? '' : ' hidden') + '>' + fin.map(function (s) { return card(s, c); }).join('') + '</div></div>';
     if (me.tester) html += '<div class="cm-adm"><button class="t-btn ghost" type="button" data-cm="checks">Instagram の報告を確かめる（運営だけ）</button></div>';
     return html + '</section>';
@@ -226,7 +226,7 @@
 
   function inviteText() {
     var code = c0().me.invite || '';
-    return { text: '冬休み、いっしょに勉強しよう！ 家勉部の「全国対抗！冬休み追い込み合宿」（無料・12/23〜1/6）。申し込む時に、紹介コード ' + code + ' を入れてね', url: location.origin + '/app/ippan/?ref=' + code };
+    return { text: '冬休み、いっしょに勉強しよう！ 家勉部の「全国対抗！冬休み追い込み合宿」（無料・12/23〜1/6）。申し込む時に、紹介コード ' + code + ' を入れてね', url: location.origin + '/app/ippan/camp/?ref=' + code };   // 紹介の入口（LINE で送ると、合宿の絵と題が出る）
   }
   function invite() {
     var t = inviteText();
@@ -474,5 +474,5 @@
     return c;
   }
 
-  window.CampM = { person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
+  window.CampM = { thanks: IMG.thanks, person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
 })();

@@ -75,6 +75,9 @@
 | camp-goal（合宿の達成の絵・本の山に旗） | `docs/chara/camp-goal.png` | `/app/img/17c6e5a31e.webp`（768px・王様の高さを84%にそろえ、まん中に置き直した） |
 | camp-friends（合宿の達成の絵・招待状2通） | `docs/chara/camp-friends.png` | `/app/img/65a105c399.webp`（768px・王様の高さを84%にそろえ、まん中に置き直した） |
 | camp-newyear（合宿の達成の絵・鏡もちと本） | `docs/chara/camp-newyear.png` | `/app/img/13d544234f.webp`（768px・王様の高さを84%にそろえ、まん中に置き直した） |
+| camp-letter（ミッションが届いた・封筒） | `docs/chara/camp-letter.png` | `/app/img/573ad535ba.webp`（384px・合宿の「次に届くミッション」のカード） |
+| camp-thanks（15日間おつかれさま） | `docs/chara/camp-thanks.png` | `/app/img/80a0d810d3.webp`（384px・1/7 からの合宿の画面のいちばん上） |
+| camp-invite-ogp（紹介のリンクの絵・横長） | `docs/chara/camp-invite-ogp.png`（文字なしの元） | `/app/img/a1b656cd5b.jpg`（1200×630・左に家勉部のロゴと「冬休み合宿、いっしょにやろう」を重ねた。紹介の入口 `/app/ippan/camp/` の og:image） |
 | item-ticket（チケット） | `docs/chara/item-ticket.png` | `/app/img/a336321858.webp`（256px） |
 | item-book（本） | `docs/chara/item-book.png` | `/app/img/64f91e37eb.webp`（256px） |
 | item-calendar（カレンダー） | `docs/chara/item-calendar.png` | `/app/img/535b5e0818.webp`（256px） |
@@ -285,8 +288,6 @@ ousama-app は平たい絵（ほかは立体）。ホーム画面の小さいア
 
 | ファイル名 | 使う所 | 足す1行 |
 |---|---|---|
-| `camp-letter` | ミッションが届いた（「NEXT」のカード・届いた日のお知らせ） | 赤い封ろうでとじた白い封筒を、両手で胸の前に持って「届いたよ」とこちらに見せている。わくわくした顔。 |
-| `camp-thanks` | 合宿が終わった後（1/7 から）の「15日間おつかれさまでした」 | 目を閉じてやさしく笑い、片手を胸にあてて小さくおじぎしている。足もとに小さなランプ（灯りは消えかけ）。 |
 
 **共有用（横長）**：友だちに紹介のリンクを LINE で送った時に出る絵。
 
@@ -298,6 +299,8 @@ ousama-app は平たい絵（ほかは立体）。ホーム画面の小さいア
 - 文字・ロゴ・数字は入れない。グロー・キラキラ・光の筋は入れない。王冠は1つ、マットな金。
 ```
 ファイル名は `camp-invite-ogp`。
+
+**2026/12/21：I-2 の3枚（camp-letter・camp-thanks・camp-invite-ogp）も入れた**（上の「できた絵」の表）。
 
 できたら、こちらで確かめること：前の6枚と並べて同じシリーズに見えるか、240px で何をしているか分かるか、紺の地の上でとけないか、文字が入っていないか。
 

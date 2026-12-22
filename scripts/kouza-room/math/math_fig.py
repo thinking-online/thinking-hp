@@ -175,6 +175,11 @@ def graph(o):
             if lo > x0: path(x0, lo, 'out')
             if hi < x1: path(hi, x1, 'out')
         path(max(lo, x0), min(hi, x1), cls)
+    # 面積の色：fill=[(上の式, 下の式, はじめ, 終わり[, 色 f1〜f4])]。x 軸との間なら、片方を 0 に
+    for up, dn, a, b, *c in o.get('fill', []):
+        U, D_ = (sp.lambdify(x, fx(str(q)) + 0 * x, 'math') for q in (up, dn)); a, b = fl(a), fl(b); T = [a + (b - a) * i / 80 for i in range(81)]
+        cl = lambda v: min(max(v, y0), y1); P_ = [(sx(t), sy(cl(U(t)))) for t in T] + [(sx(t), sy(cl(D_(t)))) for t in reversed(T)]
+        back.insert(0, f'<path class="kf-{(c or ["f1"])[0]}" d="M' + 'L'.join(f'{p:.2f} {q:.2f}' for p, q in P_) + 'Z"/>')
     # 点線
     for v, t in o.get('vl', []): back.append(f'<path class="kf-d" d="M{n1(sx(v))} 4V{H - 4}"/>'); L.seg(sx(v), 4, sx(v), H - 4, .6)
     for a, b in o.get('drop', []):

@@ -300,6 +300,7 @@
 .rm-tx.ps p { font-size: 15px; font-weight: 400; word-break: normal; line-break: strict; text-wrap: wrap; }
 .rm-fig { margin-bottom: 14px; text-align: center; }
 .rm-fig img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+.rm-nw { white-space: nowrap; }
 .rm-fr { display: inline-flex; flex-direction: column; align-items: center; margin: 0 3px; vertical-align: middle; font-size: .86em; line-height: 1.35; }
 .rm-fr i { padding: 0 3px; font-style: normal; white-space: nowrap; }
 .rm-fr i + i { border-top: 1.5px solid currentColor; }

@@ -266,7 +266,9 @@
   function paper(x, alt) { return '<img class="rm-img" src="' + esc(x[0]) + '" width="340" height="' + x[1] + '" alt="' + esc(alt) + '">'; }
   /* 文字の問題：{誤→正} の所を、答える前は誤りのまま、答えた後は「どこがどう違うか」を文の中に出す */
   /* 文の中の印：<br>＝改行、[[1/2]]＝分数、__語__＝傍線（中学生の講座で使う） */
-  function mx(t) { return esc(t).replace(/&lt;br&gt;/g, '<br>').replace(/\[\[([^\[\]\/]+)\/([^\[\]\/]+)\]\]/g, '<span class="rm-fr" role="img" aria-label="$2分の$1"><i>$1</i><i>$2</i></span>').replace(/__([^_]+)__/g, '<u>$1</u>'); }
+  function mx(t) { return esc(t).replace(/&lt;br&gt;/g, '<br>')
+    .replace(/(?:[A-Za-z0-9²³°＋−×÷＝.]|\[\[[^\[\]]+\]\])+|何[A-Za-z%°]+/g, function (x) { return x.length < 22 && /[＋−×÷＝何]/.test(x) ? '<span class="rm-nw">' + x + '</span>' : x; })   // 短い式と「何g」は、途中で折らない
+   .replace(/\[\[([^\[\]\/]+)\/([^\[\]\/]+)\]\]/g, '<span class="rm-fr" role="img" aria-label="$2分の$1"><i>$1</i><i>$2</i></span>').replace(/__([^_]+)__/g, '<u>$1</u>'); }
   function textHTML(it, open) {
     return '<p>' + mx(it.s).replace(/\{([^{}→]+)→([^{}→]+)\}/g, function (_, a, b) { return open ? '<del>' + a + '</del><ins>' + b + '</ins>' : a; }) + '</p>';
   }

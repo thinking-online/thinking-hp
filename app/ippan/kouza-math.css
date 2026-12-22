@@ -116,6 +116,8 @@
 /* 数字の入力（スマホのキーボードを出さない。−と数字だけ） */
 .km-pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 608px; margin: 0 auto 10px; }
 .km-pad.op { grid-template-columns: repeat(4, 1fr); }
+.km-pad.dec { grid-template-columns: repeat(7, 1fr); }   /* 小数も打てる箱（理科） */
+.rm .km-pad.dec button:last-child { grid-column: span 2; }
 .km-pad[hidden] { display: none; }
 .rm .km-pad button { display: flex; align-items: center; justify-content: center; height: 46px; padding: 0; border: 0; border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--line); color: var(--ink); font: 700 20px/1 var(--f-ja); cursor: pointer; touch-action: manipulation; }
 .rm .km-pad button:active { background: var(--accent-soft); }
@@ -139,3 +141,48 @@
 .km-eq .katex { font-size: 1.05em; }
 @media (max-width: 359px) { .km-s { padding: 18px 14px; } .km-eq .katex { font-size: 1em; } }   /* 小さい画面：式の変形は、まわりの文と同じ大きさ（16px）。これより小さくしない */
 @media (min-width: 720px) { .km { font-size: 17px; } .km-s { padding: 24px 28px; } .rm .kf { width: 300px; } }
+
+/* 理科の図の部品（scripts/kouza-room/rika/rika_fig.py が描く）。線・物・力の矢印・粒子・水・グラフ。色は4つ（1 青・2 赤・3 緑・4 金）。名前を必ず付け、色だけで区別させない */
+.kr-ln { stroke: var(--ink); stroke-width: 1.6; }
+.kr-th, .kr-hat { stroke: var(--ink2); stroke-width: 1; }
+.kr-bt { stroke: var(--ink); stroke-width: 3.6; }
+.kr-gr { stroke: var(--line); stroke-width: .8; }
+.kr-da { stroke-dasharray: 5 4; }
+.kr-obj, .kr path.kr-obj { fill: var(--sunken); stroke: var(--ink); stroke-width: 1.6; }
+.kr path.kr-ob2, .kr-ob2 { fill: var(--sunken); stroke: none; }
+.kr path.kr-soft, .kr-soft { fill: var(--accent-soft); stroke: none; }
+.kr path.kr-sof2, .kr-sof2 { fill: var(--crit-soft); stroke: none; }
+.kr path.kr-sof3, .kr-sof3 { fill: var(--good-soft); stroke: none; }
+.kr path.kr-sof4, .kr-sof4 { fill: var(--gold-soft); stroke: none; }
+.kr path.kr-wat, .kr-wat { fill: var(--accent-soft); stroke: none; }
+.kr-wl { stroke: var(--accent); stroke-width: 1.4; }
+.kr-pt { fill: var(--ink); stroke: none; }
+.kr .kr-f1, .kr .kr-c1 { stroke: var(--accent); }
+.kr .kr-f2, .kr .kr-c2 { stroke: var(--crit); }
+.kr .kr-f3, .kr .kr-c3 { stroke: var(--good); }
+.kr .kr-f4, .kr .kr-c4 { stroke: var(--gold); }
+.kr path[class*="kr-f"] { stroke-width: 2.6; }
+.kr .kr-v0 { stroke: var(--ink2); }
+.kr .kr-v1 { stroke: var(--accent); }
+.kr .kr-v2 { stroke: var(--crit); }
+.kr .kr-v3 { stroke: var(--good); }
+.kr path[class*="kr-v"] { stroke-width: 1.5; }
+.kr path.kr-hd, .kr-dt { stroke: none; fill: var(--ink2); }
+.kr path.kr-hd.kr-f1, .kr path.kr-hd.kr-v1, .kr .kr-dt.kr-f1 { stroke: none; fill: var(--accent); }
+.kr path.kr-hd.kr-f2, .kr path.kr-hd.kr-v2, .kr .kr-dt.kr-f2 { stroke: none; fill: var(--crit); }
+.kr path.kr-hd.kr-f3, .kr path.kr-hd.kr-v3, .kr .kr-dt.kr-f3 { stroke: none; fill: var(--good); }
+.kr path.kr-hd.kr-f4, .kr .kr-dt.kr-f4 { stroke: none; fill: var(--gold); }
+.kr .kr-t1 text { fill: var(--accent); }
+.kr .kr-t2 text { fill: var(--crit); }
+.kr .kr-t3 text { fill: var(--good); }
+.kr .kr-t4 text { fill: var(--gold); }
+.kr-core { fill: var(--crit-soft); stroke: var(--crit); stroke-width: 1.4; }
+.kr-sh { fill: none; stroke: var(--ink2); stroke-width: 1; }
+.kr-sh.hot { stroke: var(--crit); stroke-width: 2; }
+.kr-el { fill: var(--accent); stroke: none; }
+.kr-b1 { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.kr-b2 { fill: var(--crit-soft); stroke: var(--crit); stroke-width: 1.4; }
+.kr-b3 { fill: var(--good-soft); stroke: var(--good); stroke-width: 1.4; }
+.kr-b4 { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 1.4; }
+.kr .s2 { font-size: 9.8px; }
+.kr .j.s2 { font-size: 8.8px; }

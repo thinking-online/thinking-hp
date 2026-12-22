@@ -4,7 +4,7 @@
   数式は KaTeX（/app/vendor/katex-0.16.22/ に置いた物。外の CDN は使わない。版を変える時は、フォルダごと足して HERE を直し、check-math.mjs を流す）
   中身の形（unit.json の1問の m）：q 問題・r 答える所・h ヒント・w ことばの意味 [言葉, 意味]・see まず何を見る・sol 解き方・ans 答え・miss [まちがい, なぜ]・key 覚える
     文は「折ってよい所」に U+200B が入っている（scripts/kouza-room/math/math_build.py が文節で入れる）。その間は折らない。$…$ が数式、U+0001〜U+0002 が太字
-  答え：b の v と同じか。n … 整数の箱・o … 不等号の箱・c … 選ぶ（b の並びと、r の [[番号]]・i が対応する）
+  答え：b の v と同じか。n … 数の箱（d が付くと小数も打てる。2.0 と 2 は同じ数として正解にし、有効数字の書き方を見せる）・o … 不等号の箱・c … 選ぶ（b の並びと、r の [[番号]]・i が対応する）
   ★このファイル（公開）に問題の中身を書かない
 */
 (function () {
@@ -85,7 +85,8 @@
     var s = c.show(h, 'rm-play'), A = s.querySelector('#kmA'), pad = s.querySelector('#kmPad'), foot = s.querySelector('#rmFoot'), res = s.querySelector('#rmRes'), hb = s.querySelector('#kmHb');
     s.querySelector('[data-quit]').onclick = c.quit;
 
-    function good(k) { var b = bs[k]; return ans[k] !== '' && String(+ans[k] === +ans[k] && b.n ? +ans[k] : ans[k]) === b.v; }
+    function good(k) { var b = bs[k]; return ans[k] !== '' && (b.n ? +ans[k] === +b.v : ans[k] === b.v); }
+    function rough(k) { return bs[k].d && good(k) && ans[k] !== bs[k].v; }   // 数は合っているが、有効数字の書き方がちがう（2 と 2.0）
     function drawHint() { hb.hidden = done || hint >= m.h.length; hb.innerHTML = '<span>ヒントを見る</span><small class="t-num">' + (hint + 1) + ' / ' + m.h.length + '</small>'; }
     hb.onclick = function () { var d = document.createElement('div'); d.className = 'km-hc'; d.innerHTML = '<b>ヒント' + (hint + 1) + '</b>' + block(m.h[hint]); s.querySelector('#kmHs').appendChild(d); hint++; drawHint(); };
 
@@ -95,7 +96,8 @@
         if (r.x) {
           ks = (r.x.join('').match(/\[\[\d+\]\]/g) || []).map(function (x) { return +x.slice(2, -2); }); ng = done && done !== 'gave' && ks.some(function (k) { return !good(k); });
           t += line(r, function (k) { return done === 'gave' ? bs[k].v : ans[k]; }, function (k) { return done ? (done === 'gave' ? ' on' : good(k) ? ' ok' : ' ng') : k === at ? ' at' : ans[k] ? ' on' : ''; });
-          if (ng) t += '<div class="km-right"><small>正解</small>' + line(r, function (k) { return bs[k].v; }, function () { return ' ok'; }) + '</div>';
+          var rf = done && !ng && done !== 'gave' && ks.some(rough);
+          if (ng || rf) t += '<div class="km-right"><small>' + (rf ? '正解です。有効数字に合わせて書くと' : '正解') + '</small>' + line(r, function (k) { return bs[k].v; }, function () { return ' ok'; }) + '</div>';
         } else t += '<div class="km-cs' + (r.w ? ' w' : '') + '">' + r.o.map(function (o, z) {
           var v = String(z + 1), p = ans[r.i] === v, R = bs[r.i].v === v;
           return '<button type="button" class="km-c' + (done ? (R ? ' ok' : p ? ' ng' : '') : '') + '" data-c="' + r.i + '" data-v="' + v + '" aria-pressed="' + p + '"' + (done ? ' disabled' : '') + '>' + (done && R ? c.ic(c.I.check) : done && p ? c.ic(c.I.x) : '') + '<span>' + txt(o) + '</span></button>'; }).join('') + '</div>';
@@ -108,7 +110,7 @@
         var b = null, d = 1e9; t.querySelectorAll('[data-box]').forEach(function (x) { var r = x.querySelector('.fbox').getBoundingClientRect(), w = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (w < d) { d = w; b = x; } });
         if (b) pick(+b.dataset.box); }; });
     }
-    function left() { for (var i = 0; i < bs.length; i++) { var k = (Math.max(at, -1) + 1 + i) % bs.length; if (ans[k] === '' || ans[k] === '-') return k; } return -1; }
+    function left() { for (var i = 0; i < bs.length; i++) { var k = (Math.max(at, -1) + 1 + i) % bs.length; if (/^-?$/.test(ans[k])) return k; } return -1; }
     function pick(k) {
       if (done) return; at = bs[k].c ? -1 : k; draw();
       var e = A.querySelector(bs[k].c ? '[data-c="' + k + '"]' : '[data-box="' + k + '"]'), y = e && e.getBoundingClientRect(), lim = s.querySelector('.rm-foot').getBoundingClientRect().top;
@@ -118,14 +120,14 @@
     function key(v) {
       if (done || at < 0) return; var a = ans[at];
       if (bs[at].o) a = v === 'del' ? '' : v;
-      else if (v === 'del') a = a.slice(0, -1); else if (v === '-') a = a[0] === '-' ? a.slice(1) : '-' + a; else if (a.replace('-', '').length < 5) a = a === '0' ? v : a === '-0' ? '-' + v : a + v;
+      else if (v === 'del') a = a.slice(0, -1); else if (v === '-') a = a[0] === '-' ? a.slice(1) : '-' + a; else if (v === '.') a = a.indexOf('.') >= 0 ? a : a === '' || a === '-' ? a + '0.' : a + '.'; else if (a.replace(/[-.]/g, '').length < (bs[at].d ? 6 : 5)) a = a === '0' ? v : a === '-0' ? '-' + v : a + v;
       ans[at] = a; draw();
     }
     function drawPad() {
       var o = at >= 0 && bs[at].o; pad.hidden = done || at < 0; s.classList.toggle('km-open', !pad.hidden); if (pad.hidden) return;
-      var K = o ? [['<', '＜'], ['<=', '≦'], ['>', '＞'], ['>=', '≧']] : ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '-'].map(function (k) { return [k, k === '-' ? '−' : k]; });
-      pad.className = 'km-pad' + (o ? ' op' : '');
-      pad.innerHTML = K.map(function (k) { return '<button type="button" data-k="' + k[0] + '"' + (k[0] === 'del' ? ' aria-label="1文字消す"' : k[0] === '-' ? ' aria-label="マイナス"' : '') + '>' + (k[0] === 'del' ? c.ic('<path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>') : k[1]) + '</button>'; }).join('');
+      var K = o ? [['<', '＜'], ['<=', '≦'], ['>', '＞'], ['>=', '≧']] : (bs[at].d ? ['1', '2', '3', '4', '5', '.', 'del', '6', '7', '8', '9', '0', '-'] : ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '-']).map(function (k) { return [k, k === '-' ? '−' : k]; });
+      pad.className = 'km-pad' + (o ? ' op' : bs[at].d ? ' dec' : '');
+      pad.innerHTML = K.map(function (k) { return '<button type="button" data-k="' + k[0] + '"' + (k[0] === 'del' ? ' aria-label="1文字消す"' : k[0] === '-' ? ' aria-label="マイナス"' : k[0] === '.' ? ' aria-label="小数点"' : '') + '>' + (k[0] === '.' ? '．' : k[0] === 'del' ? c.ic('<path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>') : k[1]) + '</button>'; }).join('');
       pad.querySelectorAll('button').forEach(function (b) { b.onclick = function () { key(b.dataset.k); }; });
     }
     function drawFoot() {
@@ -141,7 +143,7 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-box]') : null;
       if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return pick(+b.dataset.box); }
       if (at < 0) return;
-      if (/^[0-9]$/.test(e.key) && bs[at].n || e.key === '-' && bs[at].n || (e.key === '<' || e.key === '>') && bs[at].o) { e.preventDefault(); key(e.key); }
+      if (/^[0-9]$/.test(e.key) && bs[at].n || e.key === '.' && bs[at].d || e.key === '-' && bs[at].n || (e.key === '<' || e.key === '>') && bs[at].o) { e.preventDefault(); key(e.key); }
       else if (e.key === 'Backspace') { e.preventDefault(); key('del'); }
       else if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); var l = left(); if (l < 0) check('yes'); else pick(l); }
     }

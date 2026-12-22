@@ -1,0 +1,109 @@
+r"""理科の原稿 → 確かめ → 部屋の形（index.json・番号/unit.json）。2026/12/22
+使い方：python3 rika_build.py 出す所/講座 原稿の置き場 [単元の番号,…]
+  原稿の置き場に units.py：UNITS = [('単元の名前', '区分', 'ファイル名')…]。ファイル（.py）に ITEMS。番号をしぼると、その単元だけを作り直す
+  1つでも合わなければ、その単元は書かずに止まる。できた物は有料の中身。このリポジトリ（公開）に入れない"""
+import sys, os, json, re, importlib.util, multiprocessing, math
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '../math')]
+import numpy as np
+import math_build as MB, rika_tex as X, rika_src
+MB.ONE = tuple(set(MB.ONE) | set('等加速度 加速度 運動方程式 作用反作用 つり合い 垂直抗力 静止摩擦力 動摩擦力 摩擦力 弾性力 物質量 質量数 質量パーセント濃度 モル濃度 モル質量 原子量 分子量 式量 化学反応式 標準状態 アボガドロ定数 電子配置 価電子 共有結合 イオン結合 金属結合 酸化数 酸化剤 還元剤 中和滴定 力学的エネルギー 運動エネルギー 位置エネルギー 熱容量 比熱 気柱 定常波 半減期 直列 並列 細胞 遺伝子 染色体 塩基配列 体細胞分裂 減数分裂 自然免疫 獲得免疫 適応免疫 生態系 地震波 震源 火成岩 堆積岩 変成岩 示準化石 示相化石 太陽系 恒星 銀河 有効数字 右向き 左向き 上向き 下向き 同じ 大きさ 向き 左右 上下 1つ目 2つ目 3つ目'.split()))
+seg = lambda t, lim=14.5: MB.seg(X.showtext(t), lim)
+bad, look = [], []; stat = {}
+def cnt(k, n=1): stat[k] = stat.get(k, 0) + n
+def inline(t, env, w, miss=False):
+    for m in re.finditer(r'\$([^$]*)\$', t):
+        try: r = X.check_inline(m[1], env)
+        except X.NG as e: r = str(e)
+        if r is True: cnt('文の中の式')
+        elif r is None:
+            if re.search(r'[=<>]|fallingdotseq', m[1]): look.append((w, m[1]))
+        elif miss: look.append((w, 'わざとまちがいの式？ ' + m[1]))
+        else: bad.append(f'{w}：文の中の式 {m[1]} … {r}')
+    if re.search(r'(?<![\\$])\\(un|ce)\{', re.sub(r'\$[^$]*\$', '', t)): bad.append(f'{w}：\\un・\\ce は $…$ の中に書く：{t[:30]}')
+def P(t, env, w, miss=False): inline(t, env, w, miss); return seg(t)
+def block(b, env, w, miss=False):
+    if isinstance(b, str): return {'k': 'p', 't': P(b, env, w, miss)}
+    k = b['k']
+    if k == 'h': return {'k': 'h', 't': seg(b['t'])}
+    if k == 'opt': return {'k': 'opt', 'o': [P(t, env, w, True) for t in b['o']]}
+    if k == 'm': inline('$' + b['x'].replace('|', '') + '$', env, w, miss); return {'k': 'm', 'x': [X.show(x) for x in b['x'].split('|')]}
+    if k == 'ce':
+        try: X.balance(b['x']); cnt('反応式')
+        except X.NG as e: bad.append(f'{w}：{e}')
+        t = X.ce_tex(b['x']); return {'k': 'm', 'x': [t] if MB.em('$' + t.replace('\\longrightarrow', '→→') + '$') < 13 else X.ce_tex(b['x'], True)}
+    if k == 'tb': return {'k': 'tb', 'r': [[P(r[0], env, w), MB.seg(X.showtext(r[1]), 8)] for r in b['r'] if inline(r[1], env, w, miss) is None]}
+    if k == 'eq':
+        c = dict(b['chk']); wide = c.pop('wide', 0); e = X.mkenv({**env[2], **c.pop('env', {})}); 
+        for ln, ok, why in X.check_lines(b['l'], e):
+            cnt('式の行')
+            if not ok: (look if miss else bad).append(f'{w}：式 {ln} … {why}' if not miss else (w, ln))
+        L = []
+        for ln in b['l']:
+            if ln.startswith('>'): L.append({'n': P(ln[1:], (*e, env[2]), w)}); continue
+            m = re.match(r'(.*?)\s*#(\S+)$', ln); tag = m[2] if m else ''; ln = m[1] if m else ln; a, r = ln.split('&', 1); L.append({'a': X.show(a.strip()), 'r': X.show(r.strip()), **({'g': tag} if tag else {})})
+        return {'k': 'eq', 'l': L, **({'w': 1} if wide else {})}
+    if k == 'svg':
+        cnt('図'); bad.extend(f'{w}：{x}' for x in b['ng']); return {'k': 'fig', 'v': b['v'], **({'c': P(b['cap'], env, w)} if b.get('cap') else {})}
+    if k == 'st': F = [block(x, env, w) for x in b['f']]; return {'k': 'st', 'f': [{'v': x['v'], 'c': x.get('c', '')} for x in F]}
+    if k == 'mv': F = [block(x, env, w) for x in b['f']]; return {'k': 'mv', 'n': X.show(b['var']), 'v': [X.show(v) for v in b['v']], 'f': [x['v'] for x in F], 'm': [seg(m) for m in b['m']], 'i': b['i'], **({'c': seg(b['cap'])} if b.get('cap') else {})}
+    raise X.NG('知らない物 ' + k)
+def rows(a, w, env):
+    B, R = [], []
+    for r in a:
+        if r['k'] == 'T':
+            def put(m):
+                v = m[1]
+                if not re.fullmatch(r'-?\d+(\.\d+)?', v) or len(v.lstrip('-')) > 6: bad.append(f'{w}：箱の答えは6文字までの整数か小数 {v}')
+                B.append({'k': '', 'v': v, 'n': 1, **({'d': 1} if any('.' in z for z in re.findall(r'\[\[([^\]]+)\]\]', ''.join(q['x'] for q in a if q['k'] == 'T'))) else {})}); return '[[%d]]' % (len(B) - 1)
+            t = re.sub(r'\[\[([^\]]+)\]\]', r'\1', r['x']).replace('|', '')
+            if '->' in t: 
+                try: X.balance(re.sub(r'\\ce\{|\}', '', t)); cnt('反応式')
+                except X.NG as e: bad.append(f'{w}：{e}')
+            else: inline('$' + t + '$', env, w)
+            R.append({'l': seg(r['l']), 'x': re.sub(r'\[\[([^\]]+)\]\]', put, X.show(r['x'])).split('|')})
+        else:
+            n = len(r['o']) if r['k'] == 'C' else r['n']; B.append({'k': '', 'v': str(r['v']), 'c': n})
+            if r['k'] == 'C': [inline(t, env, w, True) for t in r['o']]
+            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > 4 else 0})
+    return B, R
+def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
+def one(i, q, tag):
+    bad.clear(); look.clear(); stat.clear(); MB.bad.clear(); MB.SEGS.clear(); w = f'{tag}問{i + 1}'
+    try:
+        n, z = X.mkenv(q['env']); env = (n, z, q['env']); bl = lambda L, m=False: [block(b, env, w, m) for b in L]
+        B, R = rows(q['a'], w, (n, z)); cnt('答えの箱', len(B)); E2 = env
+        for f in q['facts']:
+            cnt('別の計算')
+            try: ok = bool(eval(f, {'math': math, 'np': np, 'close': close, **{k: v for k, v in n.items() if k.isidentifier()}, 'E': n}))
+            except Exception as e: ok = False; f += ' ' + repr(e)
+            if not ok: bad.append(f'{w}：別の計算が合わない {f}')
+        if q['lv'] not in ('やさしい', '標準', '入試の入口'): bad.append(f'{w}：難しさの名前 {q["lv"]}')
+        if not q['facts'] and any(r['k'] == 'T' for r in q['a']): bad.append(f'{w}：数の答えがあるのに、別の計算（facts）が無い')
+        m = {'q': bl(q['s']), 'r': R, 'h': bl(q['h']), 'see': bl(q['see']), 'sol': bl(q['sol']), 'ans': bl(q['ans']), 'miss': [[P(a, env, w, True), P(b, env, w, True)] for a, b in q['miss']], 'key': [P(t, env, w) for t in q['key']], 'w': [[a, P(b, env, w)] for a, b in q['w']]}
+    except (X.NG, KeyError, ValueError, SyntaxError) as e: return None, dict(stat), bad + [f'{w}：{e!r}'], []
+    return {'t': q['t'], 'lv': q['lv'], 'b': B, 'alt': '', 'm': m}, dict(stat), bad + [f'{w}：{x}' for x in MB.bad], list(look)
+def load(p, n='ITEMS'):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(p))); s = importlib.util.spec_from_file_location('u_' + re.sub(r'\W', '_', p), p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return getattr(m, n)
+def main():
+    out, src = sys.argv[1], sys.argv[2]; U = load(src + '/units.py', 'UNITS'); only = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else range(len(U)); ng = 0
+    for u in only:
+        t, part, f = U[u][:3]
+        if not os.path.exists(f'{src}/{f}.py'): print(u, t, '（原稿がまだ無い）'); continue
+        I = load(f'{src}/{f}.py')
+        with multiprocessing.Pool() as p: R = p.starmap(one, [(i, q, '') for i, q in enumerate(I)], chunksize=1)
+        st = {}; [st.__setitem__(k, st.get(k, 0) + v) for r in R for k, v in r[1].items()]; B = [x for r in R for x in r[2]]
+        print(u, t, len(I), '問', st)
+        if os.environ.get('LOOK'): [print('  見る', *x) for r in R for x in r[3]]
+        if B: ng = 1; print(f'  直す所 {len(B)}'); [print('   -', x) for x in B]; continue
+        os.makedirs(f'{out}/{u}', exist_ok=True); json.dump([r[0] for r in R], open(f'{out}/{u}/unit.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+        # 1単元だけの形（check_math.mjs・math_pdf.mjs にそのまま渡せる）
+        one_ = f'{out}/_one/{u}'; os.makedirs(one_ + '/0', exist_ok=True); json.dump([r[0] for r in R], open(one_ + '/0/unit.json', 'w'), ensure_ascii=False); json.dump({'units': [{'t': t, 'part': part, 'n': len(I)}]}, open(one_ + '/index.json', 'w'), ensure_ascii=False)
+        json.dump([{'問': i + 1, '題': q['t'], '問題': q['s_txt']} for i, q in enumerate(plain(I))], open(f'{one_}/toku.json', 'w'), ensure_ascii=False, indent=1)
+    done = [(U[i], f'{out}/{i}/unit.json') for i in range(len(U)) if os.path.exists(f'{out}/{i}/unit.json')]
+    if len(done) == len(U): json.dump({'units': [{'t': x[0], 'part': x[1], 'n': len(json.load(open(p)))} for x, p in done]}, open(out + '/index.json', 'w'), ensure_ascii=False)
+    sys.exit(ng)
+def plain(I):
+    """答えと解説を消した紙（答えを見ない担当に渡す）。図は写真で見る"""
+    tx = lambda b: b if isinstance(b, str) else ' / '.join(f'{MB.CIR[i]}{t}' for i, t in enumerate(b['o'])) if b['k'] == 'opt' else '式：' + b['x'] if b['k'] in ('m', 'ce') else '表：' + '／'.join('｜'.join(r) for r in b['r']) if b['k'] == 'tb' else '（図あり：写真を見る）' + (b.get('cap') or '')
+    for q in I: yield {'t': q['t'], 's_txt': [tx(b) for b in q['s']] + ['答える所：' + (r['l'] + ' ' + re.sub(r'\[\[[^\]]+\]\]', '□', r['x']) if r['k'] == 'T' else r['l'] + ' 選ぶ：' + ' / '.join(r['o'] if r['k'] == 'C' else MB.CIR[:r['n']])) for r in q['a']]}
+if __name__ == '__main__': main()

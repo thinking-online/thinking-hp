@@ -35,7 +35,7 @@ const TYPE = { '.css': 'text/css', '.js': 'text/javascript', '.json': 'applicati
   const code = fs.readdirSync(path.join(ROOT, 'app/ippan')).filter(f => /\.(js|html)$/.test(f)).map(f => fs.readFileSync(path.join(ROOT, 'app/ippan', f), 'utf8')).join('\n');
   const listed = new Set(all.map(l => (/[?&]pv=(\w+)/.exec(l[2]) || [])[1]).filter(Boolean));
   // look は見本ではなく、スタッフ用リンクから開く本物（REAL）
-  for (const pv of new Set([...code.matchAll(/\bPV === '(\w+)'/g)].map(m => m[1]))) if (!listed.has(pv) && pv !== 'look') bad.push('見本 ?pv=' + pv + ' が確認ページに無い（kakunin-data.js の more に足す）');
+  for (const pv of new Set([...code.matchAll(/\bPV === '(\w+)'/g)].map(m => m[1]))) if (!listed.has(pv) && pv !== 'look' && pv !== 'try') bad.push('見本 ?pv=' + pv + ' が確認ページに無い（kakunin-data.js の more に足す）');
 
   try {   // 画面のほうが新しい時は知らせる
     const c = execSync('git log -1 --format=%cI -- app/ippan', { cwd: ROOT }).toString().trim(), cd = new Date(Date.parse(c) + 9 * 3600e3).toISOString().slice(0, 10);

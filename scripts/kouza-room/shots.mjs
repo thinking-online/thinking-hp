@@ -68,11 +68,6 @@ async function paper(p, t) {   // 本物の解説の紙と同じ組み方（幅3
 fs.mkdirSync(OUT, { recursive: true });
 for (const id of ONLY.length ? ONLY : Object.keys(DEMO)) {
   const d = DEMO[id], p = await cx.newPage(), [q, x] = d.s ? [] : [await paper(p, d.q), await paper(p, d.x)], b = d.b.map((z, i) => ({ k: 'アイウ'[i], ...z }));
-  if (process.env.TRY) {   // 「1問ためす」の材料：TRY=app/ippan/kouza（try.json と try/講座-q.webp・-x.webp）。見本問題だけ
-    const J = path.join(process.env.TRY, 'try.json'), o = fs.existsSync(J) ? JSON.parse(fs.readFileSync(J)) : {}; fs.mkdirSync(path.join(process.env.TRY, 'try'), { recursive: true });
-    if (!d.id || d.s) { o[id] = { b, ...(d.s ? { s: d.s, e: d.e, p: d.p, ...(d.fg ? { fg: d.fg } : {}) } : { q: q[1], x: x[1] }) }; fs.writeFileSync(J, JSON.stringify(o)); if (!d.s) for (const [k, v] of [['q', q], ['x', x]]) { const f = path.join(process.env.TRY, 'try', id + '-' + k); fs.writeFileSync(f + '.png', Buffer.from(v[0].split(',')[1], 'base64')); execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],quality=86,method=6)', f + '.png', f + '.webp']); fs.unlinkSync(f + '.png'); } }
-    await p.close(); console.log('try', id); continue;
-  }
   await cx.clearCookies(); const pg = await cx.newPage(); pg.on('pageerror', e => console.log('ERR', id, e.message));
   await pg.addInitScript(o => { window.KouzaDemo = o; }, { u: d.u, ts: d.ts, k: d.k, item: d.s ? { t: d.t, lv: '標準', s: d.s, e: d.e, p: d.p, fg: d.fg, b, alt: '' } : { t: d.t, lv: '基礎', q, x, b, alt: '見本の問題' } });
   const shot = async (step, name, then) => {

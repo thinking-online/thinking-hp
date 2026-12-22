@@ -16,6 +16,7 @@
  *
  *   { op: 'kouza', kouza }                    → { kouza }  有料講座の申込の画面（受付中か・申込番号・状態・支払いリンク）。netlify/lib/kouza.mjs の view
  *   { op: 'honbu' } / { op: 'honbu_cancel', reason, note } / { op: 'honbu_uncancel' } → { honbu }  本入部の管理と解約（netlify/lib/honbu.mjs）
+ *   { op: 'try', kouza } → { try }（ログインなし）・{ op: 'try_log', kouza, step }・{ op: 'try_stats' }（確かめる人）  講座のお試し3問
  *   { op: 'room_mine' }                       → { mine: { 講座: 進み具合 } }  買った講座のカード（完成度・つぎにやる所・今日の復習）
  *   { op: 'room', kouza } / { op: 'room_unit', kouza, u } / { op: 'room_words', kouza } / { op: 'room_pdf', kouza, u, kind } / { op: 'room_save', kouza, u, q, ok }  買った講座の部屋（netlify/lib/kouza-room.mjs）
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
@@ -209,6 +210,8 @@ export default async (req) => {
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
     }
+    if (b.op === 'try') return json({ try: await Room.trial(String(b.kouza || ''), b.sk ? await Room.staffLook(b.sk).catch(() => null) : null) });   // 講座のお試し（ログインなし・選んだ問題だけ）
+    if (b.op === 'try_log') return json(await Room.trialLog(String(b.kouza || ''), String(b.step || '')));
     if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
       const m = await Room.staffLook(b.sk), k = String(b.kouza || '');
       if (b.op === 'room') return json({ room: await Room.home(m, k) });
@@ -229,6 +232,7 @@ export default async (req) => {
       if (origin && !/^https:\/\/((www\.)?thinking-online\.com|main--thinking-hp\.netlify\.app)$/.test(origin)) return json({ error: 'bad_origin' }, 403);
       return json({ honbu: b.op === 'honbu_cancel' ? await Honbu.cancel(r, b) : await Honbu.uncancel(r, b) });
     }          // 有料講座の申込の画面
+    if (b.op === 'try_stats') return json({ stats: await Room.trialStats(r) });   // 確かめる人だけ
     if (b.op === 'room_mine') return json({ mine: await Room.mine(r) });   // 「あなたの講座」のカードの進み具合
     if (b.op === 'room') return json({ room: await Room.home(r, String(b.kouza || '')) });   // 買った講座の部屋（ずっと見られる。本入部は見ない）
     if (b.op === 'room_unit') return json({ unit: await Room.unit(r, String(b.kouza || ''), b.u) });

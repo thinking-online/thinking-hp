@@ -104,9 +104,10 @@ export function sum(ix, rows, today, chu) {
   for (const r of rows) {
     const c = C[r.unit]; if (r.unit !== WORD_UNIT && !c) continue;
     if (r.step) t.d++; else if (c) t.x++;
-    if (c) { c.a++; if (r.step) c.d++; else c.x++; if (r.q <= HALF) c.b++; if (r.step && r.step < 4 && r.due && r.due <= today) t.due++; if (!last || r.updated_at > last.updated_at) last = r; }
+    if (c) { if (r.q === 1) c.s = 1; c.a++; if (r.step) c.d++; else c.x++; if (r.q <= HALF) c.b++; if (r.step && r.step < 4 && r.due && r.due <= today) t.due++; if (!last || r.updated_at > last.updated_at) last = r; }
     if (r.updated_at > at) at = r.updated_at;
   }
+  if (last && !C[last.unit].s) last = null;   // お試しで解いただけの単元は、「続き」にしない
   const n = C.length, N = C.reduce((s, c) => s + c.n, 0) + (ix.words || 0), pos = (i, kind) => ({ u: i, t: ix.units[i].t, kind, q: kind === 'redo' ? C[i].x : C[i].a + 1, of: chu && C[i].a < HALF ? HALF : C[i].n });
   let next = null;
   if (chu) {
@@ -118,6 +119,39 @@ export function sum(ix, rows, today, chu) {
   return { d: t.d, n: N, x: t.x, due: t.due, fin: C.filter(c => c.d >= c.n).length, un: n, at, next };
 }
 
+/* お試し（塾長 2026/12/22：1科目3問・登録もカードもなし・解説まで全部）：講座/try.json に選んだ問題（{ q: [[単元, 問], …] } か、古文単語は { w: [番号, …] }、見本は { s: [問題, …] }）だけを返す。
+   ★ 番号は受け取らない（変えても、ほかの問題・解説・プリントは取れない）。数を変える時は try.json だけを直す。まだ隠している講座は、確かめる人とスタッフだけ */
+export async function trial(id, member) {
+  if (!rooms.includes(id) || (COURSES[id].hidden && !(member && member.tester))) throw err('bad_kouza');
+  const [t, ix] = await Promise.all([file(id + '/try.json'), file(id + '/index.json')]);
+  if (t.w) {
+    const all = await file(id + '/words.json'), u = await sign(t.w.map(n => id + '/w/' + n + '.webp')), img = {};
+    for (const n of t.w) img[n] = u[id + '/w/' + n + '.webp'];
+    return { id, words: { list: t.w.map(n => all.find(w => w[0] === n)), img } };
+  }
+  if (t.s) {   // 紹介のために書いた見本（オリジナルの作り直しができるまでの数学・理科。塾長 2026/12/22）。絵は 講座/try/番号q.webp・x.webp
+    const p = id + '/try/', url = await sign(t.s.flatMap((q, i) => ['q', 'x'].filter(k => q[k]).map(k => p + (i + 1) + k + '.webp')));
+    return { id, own: true, items: t.s.map((q, i) => ({ u: 0, q: i + 1, t: q.t, it: out(q, url, p + (i + 1)) })) };
+  }
+  return { id, items: await Promise.all(t.q.map(async ([u, q]) => ({ u, q, t: ix.units[u].t, it: out((await file(id + '/' + u + '/unit.json'))[q - 1], {}, '') }))) };
+}
+/* お試しの数（だれかは残さない）：start 始めた・done 終えた・apply 申込へ進んだ */
+export async function trialLog(id, step) {
+  if (!rooms.includes(id) || COURSES[id].hidden || !['start', 'done', 'apply'].includes(step)) throw err('bad_input');
+  await db('rpc/kouza_try_add', { method: 'POST', body: JSON.stringify({ p_kouza: id, p_step: step }) });
+  return { ok: true };
+}
+export async function trialStats(member) {
+  if (!member.tester) throw err('bad_input');
+  return (await db('kouza_try?select=kouza,step,n&day=gte.' + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) + '&limit=2000')) || [];
+}
+function out(q, url, p) {   // 1問を画面に渡す形
+  const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
+  for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）
+  for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + k + '.webp'], q[k]];   // [リンク, 高さ]
+  return o;
+}
+
 /* 1単元：問題・答え・絵のリンクと、自分の結果 */
 export async function unit(member, id, u) {
   await enter(member, id);
@@ -127,12 +161,16 @@ export async function unit(member, id, u) {
   qs.forEach((q, i) => { for (const k of ['q', 'x', 'a']) if (q[k]) paths.push(p + (i + 1) + k + '.webp'); });
   const url = await sign(paths), my = {};
   for (const r of rows) my[r.q] = cell(r);
+<<<<<<< HEAD
   return { id, u, t: ix.units[u].t, part: ix.units[u].part, k: ix.units[u].k, my, items: qs.map((q, i) => {
     const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
     for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg', 'm']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）。m … 数学（文字と数式。形は app/ippan/kouza-math.js）
     for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + (i + 1) + k + '.webp'], q[k]];   // [リンク, 高さ]
     return o;
   }) };
+=======
+  return { id, u, t: ix.units[u].t, part: ix.units[u].part, k: ix.units[u].k, my, items: qs.map((q, i) => out(q, url, p + (i + 1))) };
+>>>>>>> d47a9b1e (講座のお試しを正式に：登録もカードもなしで、買った人と同じ部屋で解ける（塾長 2026/12/22）)
 }
 
 /* 1問の結果を残す */

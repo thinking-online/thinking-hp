@@ -359,3 +359,23 @@
 .rm-cta { grid-template-columns: minmax(0, 1fr); }
 .rm-cta .t-btn { max-width: 100%; }
 .rm-cta .t-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* お試しの終わり */
+.rm-try-l { margin: 4px 0 0; font-size: 14px; line-height: 1.8; text-align: center; }
+.rm-try-c { margin-top: 26px; padding: 22px var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.rm-try-c h2, .rm-try-s h2 { margin: 0; font: 900 18px/1.5 var(--f-disp); }
+.rm-try-c dl { display: flex; gap: 26px; margin: 16px 0 0; }
+.rm-try-c dt { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.rm-try-c dd { margin: 2px 0 0; white-space: nowrap; }
+.rm-try-c > p { margin: 16px 0 0; font-size: 14px; line-height: 1.85; }
+.rm-try-p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin: 20px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.rm-try-p span { font-size: 13px; color: var(--ink2); }
+.rm-try-p strong { font-size: 15px; white-space: nowrap; }
+.rm-try-p b { margin-right: 2px; font-size: 28px; }
+.rm-try-p small { margin-left: 6px; font-size: 12px; font-weight: 400; }
+.rm-try-c > .t-btn { width: 100%; }
+.rm-try-c > small { display: block; margin-top: 12px; font-size: 12px; line-height: 1.8; color: var(--ink2); }
+.rm-try-w { padding: 14px 16px; border-radius: var(--r-md); background: var(--sunken); }
+.rm-try-s { margin-top: 40px; }
+.rm-try-s div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.rm-try-s a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; text-decoration: none; }

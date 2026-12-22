@@ -831,7 +831,8 @@
   var st = { session: '', me: null, friend: null };
   var params = new URLSearchParams(location.search);
   var LOOK = params.get('look');                 // スタッフの確認（?look=sugaku1a）：買った講座の部屋を、ログインなしで本物の中身のまま見る。合いことばは確認ページ（kakunin.html）がこの端末に置く
-  var PV = LOOK ? 'look' : params.get('pv');
+  var TRY = params.get('try');                   // 講座のお試し（?try=nihonshi）：ログインなしで、選んだ問題だけ
+  var PV = LOOK ? 'look' : TRY ? 'try' : params.get('pv');
 
   var TABS = ['home', 'ev', 'win', 'kai', 'me', 'shelf'];   // shelf（本棚）は下のタブに出さないが、タブの画面として開く
   function go(name) {
@@ -1706,6 +1707,8 @@
         record: z ? { words: {} } : { studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; own(); drawHome(); Kouza.open(params.get('c') || 'honnyubu', params.get('back') === '1'); }
+    else if (PV === 'try') { st.me = { nickname: '', lineName: '', grade: '', role: '', onboarded: true, juku: false }; drawHome(); if (!KouzaRoom.tryOpen(TRY)) location.replace('/app/ippan/kouza/'); }
+    else if (PV === 'tryv') { st.me = { nickname: 'みほん', onboarded: true }; drawHome(); KouzaRoom.trySample(params.get('c') || 'nihonshi', params.get('step'), params.get('open') === '1'); }   // お試しの見本（&step=end・&open=1 受付中）
     else if (PV === 'look') {
       st.me = { nickname: 'スタッフ', lineName: '', grade: '高3', role: '高校生', level: 12, onboarded: true, juku: false }; drawHome();
       IPB.look = function (op, body) {

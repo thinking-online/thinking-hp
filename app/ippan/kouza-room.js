@@ -49,7 +49,7 @@
     var s = show(top('もどる', '') + '<div class="t-empty rm-empty"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><b>' + (sk ? 'スタッフ用のリンクから開いてください' : nr ? 'この講座は、いま準備中です' : 'うまく開けませんでした') + '</b><p>' + (sk ? '塾長から届いたリンクを一度開くと、このスマホで見られるようになります' : nr ? 'お申込みは済んでいます。開いたら、公式LINEでお知らせします' : '通信を確かめて、もう一度開いてください') + '</p>' + (nr || sk ? '' : '<button type="button" class="t-btn" data-again>もう一度開く</button>') + '</div>');
     on(s, '[data-back]', leave); on(s, '[data-again]', function () { again(); });
   }
-  function leave() { S = null; tok++; if (X().look) { location.href = '/app/ui/kakunin.html'; return; } window.Kouza.ctx.home(); }
+  function leave() { if (S && S.try) { location.href = '/app/ippan/kouza/?c=' + S.id; return; } S = null; tok++; if (X().look) { location.href = '/app/ui/kakunin.html'; return; } window.Kouza.ctx.home(); }
 
   /* ---------- 結果を残す（送れない時はスマホに置いて、あとで送る） ---------- */
   function flush() {
@@ -61,6 +61,7 @@
     });
   }
   function save(u, q, ok) {
+    if (S.try) { if (S.t.own) return; var k = ls('kz_try_' + S.id) || []; k.push([u, q, ok ? 1 : 0]); ls('kz_try_' + S.id, k.slice(-30)); return; }   // お試し：この端末に。申し込んだ後、記録に入れる
     if (X().look) return lookKeep();
     if (X().PV) return;   // 見本では残さない
     var w = ls(KQ) || []; w.push({ kouza: S.id, u: u, q: q, ok: ok }); ls(KQ, w.slice(-500)); flush();
@@ -124,6 +125,7 @@
       for (var h = 0; h < us.length; h++) if (!based(h)) return { u: h, kind: C[h].a ? 'go' : 'new', c: C[h] };
       l = null;
     }
+    if (l && !(S.home.my[l.u] || {})[1]) l = null;   // お試しで解いただけの単元は、「続き」にしない（1問目から始めた単元だけ）
     if (l && us[l.u] && C[l.u].a < us[l.u].n) return { u: l.u, kind: 'go', c: C[l.u] };
     for (var i = 0; i < us.length; i++) { var k = l ? (l.u + 1 + i) % us.length : i; if (C[k].a < us[k].n) return { u: k, kind: C[k].a ? 'go' : 'new', c: C[k] }; }
     for (i = 0; i < us.length; i++) if (C[i].x) return { u: i, kind: 'redo', c: C[i] };
@@ -295,7 +297,7 @@
     var auto = bs.length > 0 && bs.every(function (b) { return b.c || b.n; });
     var nx = nq && (rev ? S.units[nq.u].items[nq.q - 1] : v.items[nq - 1]); [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
     var h = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + ic(I.x) + '</button><span class="rm-pbar"><i style="width:' + ((i + 1) / qs.length * 100) + '%"></i></span><span class="rm-pn t-num">' + (i + 1) + ' / ' + qs.length + '</span></div>' +
-      '<div class="rm-qh"><h1><b>' + (rev ? esc(v.t) + ' ' : '問題 ') + '<span class="t-num">' + q + '</span></b><span id="rmTh">' + esc(it.s ? (rev ? '' : v.t) : it.t) + '</span></h1>' + (rev ? '<span class="t-badge gold">復習</span>' : it.lv ? '<span class="t-badge">' + esc(it.lv) + '</span>' : '') + '</div>' +
+      '<div class="rm-qh"><h1><b>' + (S.try ? '問題 ' : rev ? esc(v.t) + ' ' : '問題 ') + '<span class="t-num">' + (S.try ? i + 1 : q) + '</span></b><span id="rmTh">' + esc(it.s ? (S.try ? v.t : rev ? '' : v.t) : it.t) + '</span></h1>' + (S.try ? '<span class="t-badge gold">お試し</span>' : rev ? '<span class="t-badge gold">復習</span>' : it.lv ? '<span class="t-badge">' + esc(it.lv) + '</span>' : '') + '</div>' +
       (it.ps ? '<div class="rm-tx ps"><p>' + mx(it.ps) + '</p></div>' : '') + (it.fg ? '<div class="rm-paper rm-fig"><img src="data:image/svg+xml,' + encodeURIComponent(it.fg) + '" alt="問題の図"></div>' : '') +
       (it.s ? '<div class="rm-tx" id="rmTx">' + textHTML(it, false) + '</div>' : '<div class="rm-paper">' + paper(it.q, it.alt) + '</div>');
     h += '<section class="rm-ans' + (bs.length > 1 && bs.every(function (b) { return b.n && !b.c && !b.un && b.k.length < 3; }) ? ' two' : '') + '" aria-label="答えを入れる">';
@@ -309,7 +311,7 @@
     else h += '<p class="rm-write">紙に答えを書いてから、答え合わせをします</p>';
     h += '</section><div class="rm-res" id="rmRes" aria-live="polite"></div><div class="rm-foot"><div class="rm-foot-in" id="rmFoot"></div></div>';
     var s = show(h, 'rm-play'), foot = s.querySelector('#rmFoot'), res = s.querySelector('#rmRes');
-    on(s, '[data-quit]', function () { if (rev) drawHome(); else drawUnit(u); });
+    on(s, '[data-quit]', function () { if (S.try) leave(); else if (rev) drawHome(); else drawUnit(u); });
     function filled() { return auto && bs.every(function (b, k) { return ans[k] && ans[k].length; }); }
     function drawFoot() {
       foot.innerHTML = auto ? '<button type="button" class="t-btn ghost rm-see" data-see>わからない</button><button type="button" class="t-btn" data-chk' + (filled() ? '' : ' disabled') + '>答え合わせ</button>' : '<button type="button" class="t-btn" data-see>答え合わせ</button>';
@@ -349,7 +351,7 @@
       function fin(r) {
         log.push([q, r, u]); mark(u, q, r);
         foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (i + 1 < qs.length ? '次の問題へ' : '結果を見る') + '</button>';
-        on(foot, '[data-nx]', function () { if (i + 1 < qs.length) play(u, qs, i + 1, rd, log); else { log.rev = rev; end(u, log, rd); } });
+        on(foot, '[data-nx]', function () { if (i + 1 < qs.length) play(u, qs, i + 1, rd, log); else if (S.try) tryEnd(log.map(function (x) { return x[1]; })); else { log.rev = rev; end(u, log, rd); } });
       }
       if (auto) fin(ok);
       else {
@@ -427,7 +429,7 @@
     var w = g[i], t = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単語帳にもどる">' + ic(I.x) + '</button><span class="rm-pbar"><i style="width:' + ((i + 1) / g.length * 100) + '%"></i></span><span class="rm-pn t-num">' + (i + 1) + ' / ' + g.length + '</span></div>' +
       '<div class="rm-card"><button type="button" class="rm-card-w" data-open><span class="rm-card-n t-num">' + w[0] + '</span><b>' + esc(w[1]) + '</b>' + (w[2] ? '<small>' + esc(w[2]) + '</small>' : '') + '<em>意味を思い出してから、押します</em></button><div class="rm-card-a"><div data-pic></div><p class="rm-core"><small>コアイメージ</small><strong>' + esc(w[4]) + '</strong></p>' + means(w) + more(w) + '</div></div><div class="rm-foot"><div class="rm-foot-in" id="rmFoot"><button type="button" class="t-btn" data-open>意味を見る</button></div></div>';
     var s = show(t, 'rm-play'), foot = s.querySelector('#rmFoot');
-    on(s, '[data-quit]', drawWords);
+    on(s, '[data-quit]', S.try ? leave : drawWords);
     var my = tok, ready = pics(g, i).then(function () { if (my !== tok) return; [g[i], g[i + 1]].forEach(function (x) { if (x && S.words.img && S.words.img[x[0]]) { var im = new Image(); im.src = S.words.img[x[0]]; } }); });
     function open() {
       ready.then(function () { if (my === tok) s.querySelector('[data-pic]').innerHTML = pic(w); });
@@ -435,7 +437,7 @@
       foot.innerHTML = '<button type="button" class="t-btn rm-no" data-s="0"><span>まだ</span></button><button type="button" class="t-btn rm-yes" data-s="1"><span>おぼえた</span></button>';
       on(foot, '[data-s]', function (b) {
         var ok = b.dataset.s === '1'; mark(WORD, w[0], ok); log.push([w, ok]);
-        if (i + 1 < g.length) card(g, i + 1, log); else cardEnd(log);
+        if (i + 1 < g.length) card(g, i + 1, log); else if (S.try) tryEnd(log.map(function (x) { return x[1]; })); else cardEnd(log);
       });
     }
     on(s, '[data-open]', open);
@@ -501,8 +503,51 @@
     if (step === 'self') el().querySelector('[data-see]').click();
   }
 
+  /* ---------- お試し（塾長 2026/12/22）：/app/ippan/?try=講座。登録もカードもなしで、買った人と同じ部屋で3問。問題はサーバーが選んだ物だけ（op try） ---------- */
+  function tryPost(b) { return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'http'); return d; }); }); }
+  function tryLog(step) { if (!S.sample) tryPost({ op: 'try_log', kouza: S.id, step: step }).catch(function () {}); }
+  function tryOpen(id, sample) {
+    var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
+    S = { id: id, c: c, units: {}, home: { units: [], my: {}, days: [], last: null, words: 0 }, words: null, try: true, sample: !!sample }; wait('お試しを開いています'); var t = tok, k = ''; try { k = localStorage.getItem('kk_staff') || ''; } catch (e) {}
+    (sample ? Promise.resolve({ try: sample }) : tryPost({ op: 'try', kouza: id, sk: k || undefined })).then(function (r) { if (t !== tok) return; S.t = r.try; tryStart(); }).catch(function () { if (t === tok) fail('', function () { tryOpen(id); }); });
+    if (!sample) tryPost({ op: 'kouza_open' }).then(function (r) { window.Kouza._open(r.open, r.room); }).catch(function () {});
+    return true;
+  }
+  function tryStart() {
+    ls('kz_try_' + S.id, null); S.home.my = {}; S.home.days = []; tryLog('start');
+    if (S.t.words) { S.home.words = S.t.words.list.length; S.words = { list: S.t.words.list, my: myOf(WORD), img: S.t.words.img, wimg: true, video: '' }; return card(S.words.list, 0, []); }
+    S.t.items.forEach(function (x) { S.home.units[x.u] = { t: x.t, part: '', n: 0 }; var v = S.units[x.u] = S.units[x.u] || { t: x.t, part: '', items: [] }; v.items[x.q - 1] = x.it; });
+    for (var i = 0; i < S.home.units.length; i++) if (!S.home.units[i]) S.home.units[i] = { t: '', part: '', n: 0 };
+    play(S.t.items[0].u, S.t.items.map(function (x) { return { u: x.u, q: x.q }; }), 0, true);
+  }
+  function tryEnd(R) {
+    var c = window.Kouza.find(S.id), n = R.length, ok = R.filter(Boolean).length, w = !!S.t.words, U = (c.units || []).reduce(function (a, g) { return a.concat(g[1]); }, []), N = U.reduce(function (a, u) { return a + u[1]; }, 0), P = window.Kouza.find(c.group || c.id), sib = (P.subs || []).filter(function (x) { return x.id !== S.id && window.Kouza.canTry(window.Kouza.find(x.id)); });
+    tryLog('done');
+    var s = show(top('講座の紹介', '') + '<section class="rm-end fin"><img class="t-ou" src="/app/img/962a635b18.webp" alt=""><p>' + esc(c.name) + 'のお試し</p><h1>' + n + (w ? '語' : '問') + '、できました</h1></section>' +
+      '<p class="rm-try-l">' + (ok === n ? (w ? '全部、絵でおぼえられました。' : '全部、正解です。') : (w ? '講座では、「まだ」の語が、日をおいてもう一度出てきます。' : '講座では、まちがえた問題が、日をおいてもう一度出てきます。')) + '</p>' +
+      '<section class="rm-try-c"><h2>' + esc(c.name) + 'に入っている物</h2><dl><div><dt>単元</dt><dd>' + num(U.length, '') + '</dd></div><div><dt>問題</dt><dd>' + num(N, '問') + '</dd></div>' + (c.words ? '<div><dt>古文単語</dt><dd>' + num(c.words, '語') + '</dd></div>' : '') + '</dl><p>全部の問題に、解説がつきます。答えたその場で、1問ずつ確かめられます。完成度・復習・印刷用のプリントも使えます。</p>' +
+      '<div class="rm-try-p"><span>1回だけのお支払いで、ずっと</span><strong><b class="t-num">' + Number(c.price).toLocaleString('ja-JP') + '</b>円<small>税込</small></strong></div>' +
+      (c.open ? '<button type="button" class="t-btn" data-apply>続きをやる</button><small>家勉部にログインして、お申込みへ進みます' + (S.t.own ? '' : '。いま解いた' + n + (w ? '語' : '問') + 'は、記録に入ります') + '</small>' : '<p class="rm-try-w">受付は準備中です。始まったら、公式LINEでお知らせします</p>') + '</section>' +
+      '<div class="rm-cta"><button type="button" class="t-btn ghost" data-again>' + ic(I.redo) + '<span>もう一度 解く</span></button></div>' +
+      (sib.length ? '<section class="rm-try-s"><h2>ほかの' + (P.set ? '学年' : '科目') + 'をためす</h2><div>' + sib.map(function (x) { return '<a href="/app/ippan/?try=' + x.id + '">' + esc(x.name) + '</a>'; }).join('') + '</div></section>' : '') + '<p class="rm-rule">問題・解説の複製・配布・転載・SNSへの投稿は禁止です。</p>');
+    on(s, '[data-back]', leave); on(s, '[data-again]', tryStart);
+    on(s, '[data-apply]', function () { tryLog('apply'); setTimeout(function () { location.href = '/app/ippan/?kouza=' + S.id; }, 150); });
+  }
+  function tryMerge(id) {   // 買った後：お試しで解いた分を、まだ解いていない所にだけ入れる
+    var k = ls('kz_try_' + id), l = S.home.last; if (!k || !k.length || X().look) return;
+    ls('kz_try_' + id, null); k.forEach(function (x) { if (!myOf(x[0])[x[1]]) mark(x[0], x[1], !!x[2]); }); S.home.last = l;
+  }
+
+  function sampleTextItems() { var h = S, L; S = { home: { units: [{ t: '見本', part: '', n: 4 }] } }; L = sampleText(0).items; S = h; return L; }
+
   /* ---------- 外から使う所 ---------- */
   window.KouzaRoom = {
+    tryOpen: tryOpen,
+    trySample: function (id, step, open) {   // 見本（?pv=tryv）：中身は見本の問題
+      var c = window.Kouza.find(id), w = id === 'kobun', a = sampleTextItems(), T = w ? { words: { list: [[1, 'みほん', '見本', ['見本の意味', '二つ目の意味'], '見本のコアイメージ', ['見本の解説です。'], 0], [2, 'たんごのれい', '', ['見本の意味'], '見本のコアイメージ', ['見本の解説です。'], 0]], img: { 1: '/app/img/5a594d48d9.webp', 2: '/app/img/5a594d48d9.webp' } } } : { items: [{ u: 1, q: 2, t: '見本の単元', it: a[0] }, { u: 1, q: 3, t: '見本の単元', it: a[3] }, { u: 2, q: 4, t: '見本の単元2', it: a[1] }] };
+      if (open) window.Kouza._open({ shakai: true, kobun: true, chugaku: true }, {});
+      tryOpen(id, T); if (step === 'end') setTimeout(function () { tryEnd(w ? [true, false] : [true, false, true]); }, 60);
+    },
     open: function (id, back, go) {   // go … 'next'（つぎにやる所へまっすぐ）・'rev'（今日の復習へ）   // 講座の部屋を開く（id … sugaku1a など）
       var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
       S = { id: id, c: c, units: {}, home: null, words: null, back: back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム') };
@@ -512,6 +557,7 @@
       api('room', { kouza: id }).then(function (r) { if (t !== tok) return; S.home = r.room;
         if (X().look) { var k = ls('kz_look_' + id); if (k && k.my) { S.home.my = k.my; S.home.days = k.days || []; S.home.last = k.last; } }
         else (ls(KQ) || []).forEach(function (w) { if (w.kouza === id) { var my = myOf(w.u); my[w.q] = upd(my[w.q], w.ok); } });   // まだ送れていない分
+        tryMerge(id);
         var nx = go === 'next' && nextOf(), rv = go === 'rev' && total(true).due; drawHome();
         if (rv) review(); else if (nx) { if (nx.kind === 'redo') redo(nx.u); else openUnit(nx.u, 'go'); } }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back, go); }); });
       return true;

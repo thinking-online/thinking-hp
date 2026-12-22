@@ -90,14 +90,24 @@ ok((await Room.home(z, 'sugaku1a')).units[0].t === 'B', '払った科目の部�
 ok((await K.view(z, 'sugaku')).id === 'sugaku1a', '支払いから戻ると、その科目の画面');
 const om = await K.openMap(); ok(om.sugaku && !('sugaku1a' in om), '受付中の一覧は、今までの名前のまま');
 const h0 = await Room.home(st, 'kobun'); ok(!Object.keys(h0.my).length && !h0.days.length, 'スタッフには、だれの記録も渡さない');
+// お試し（ログインなし）：選んだ問題だけ。番号は受け取らない
+{ files['kobun/try.json'] = { w: [files['kobun/words.json'][0][0]] };
+  const w = await Room.trial('kobun', null); ok(w.words.list.length === 1 && Object.keys(w.words.img).length === 1 && Object.keys(w).sort().join() === 'id,words', 'お試し：選んだ単語と、その絵だけ');
+  files['kagaku/try.json'] = { s: [{ t: '見本', b: [], q: 90, x: 80 }] }; files['kagaku/index.json'] = { units: [] }; const g = await Room.trial('kagaku', null); ok(g.own && g.items.length === 1 && /kagaku\/try\/1q\.webp/.test(g.items[0].it.q[0]), 'お試し：見本の1問（数学・理科）');
+  ok(Room.trial.length === 2, 'お試しは、問題の番号を受け取らない'); await no(() => Room.trial('nihonshi', null), 'bad_kouza', '隠している講座のお試しは、ふつうの人には出ない'); await no(() => Room.trial('sugaku1a', null), 'not_ready', 'お試しを選んでいない講座は出ない'); await no(() => Room.trial('../kobun', null), 'bad_kouza', '変な名前は受けない');
+  files['nihonshi/try.json'] = { q: [[0, 1]] }; const q = await Room.trial('nihonshi', t); ok(q.items.length === 1 && q.items[0].it.e === 'e', 'お試し：解説まで全部（確かめる人）'); await no(() => Room.trialLog('nihonshi', 'start'), 'bad_input', '隠している講座の数は数えない'); await no(() => Room.trialLog('kobun', 'x'), 'bad_input', '決まった3つのほかは数えない'); await no(() => Room.trialStats(a), 'bad_input', '数は、確かめる人だけ'); }
 // 「あなたの講座」のカードの進み具合（room_mine）
 { const D = '2026-12-22', I = { units: [{ t: 'A', n: 2 }, { t: 'B', n: 10 }] }, R = (unit, q, step, due, at) => ({ unit, q, step, due, updated_at: at });
   const e = Room.sum(I, [], D, false); ok(e.d === 0 && e.n === 12 && !e.at && e.next.kind === 'new' && e.next.t === 'A' && e.next.q === 1, 'はじめての人：最初の単元の1問目');
   const g = Room.sum(I, [R(0, 1, 1, D, '1'), R(0, 2, 0, null, '2'), R(1, 1, 2, '2026-12-30', '3')], D, false); ok(g.d === 2 && g.x === 1 && g.due === 1 && g.fin === 0 && g.next.u === 1 && g.next.q === 2, 'とちゅうの人：最後にやった単元の続き・今日の復習・やり直し');
   const w = Room.sum(I, [R(0, 1, 1, '2027-01-01', '1'), R(0, 2, 0, null, '2'), ...Array.from({ length: 10 }, (_, i) => R(1, i + 1, 1, '2027-01-01', '3'))], D, false); ok(w.next.kind === 'redo' && w.next.u === 0 && w.next.q === 1, '全部解いて×が残る人：やり直し');
-  const f = Room.sum({ units: [I.units[0]] }, [R(0, 1, 4, null, '1'), R(0, 2, 4, null, '1')], D, false); ok(!f.next && f.fin === 1, '全部できた人：つぎは無い');
+  const y = Room.sum(I, [R(1, 4, 1, '2027-01-01', '9')], D, false); ok(y.next.u === 0 && y.d === 1, 'お試しで解いただけの単元は「続き」にしない'); const f = Room.sum({ units: [I.units[0]] }, [R(0, 1, 4, null, '1'), R(0, 2, 4, null, '1')], D, false); ok(!f.next && f.fin === 1, '全部できた人：つぎは無い');
   const c = Room.sum({ units: [{ t: 'A', n: 10 }, { t: 'B', n: 10 }] }, Array.from({ length: 5 }, (_, i) => R(0, i + 1, 1, '2027-01-01', '1')), D, true); ok(c.next.u === 1 && c.next.of === 5, '中学生：きほん5問が済んだら、次の単元のきほんへ');
   ok(Object.keys(await Room.mine({ id: 'none' })).length === 0, '買っていない人には、何も返さない'); const m = await Room.mine(a); ok(m.kobun && !m.sugaku1a, '買った講座の分だけ返す'); }
+// 売り出す時の外し忘れ：隠す印（hidden）は、サーバー（kouza.mjs）と画面（kouza.js）で同じ・まとめと中の科目で同じ
+{ const js = (await import('node:fs')).readFileSync(new URL('../app/ippan/kouza.js', import.meta.url), 'utf8'), C = K.COURSES;
+  for (const [g, ids] of [['shakai', ['nihonshi', 'sekaishi', 'chiri', 'seikei', 'rinri']], ['chugaku', ['chu1', 'chu2', 'chu3', 'chuset']]]) {
+    const f = new RegExp("id: '" + g + "',[^\\n]*hidden: true").test(js), all = [g, ...ids].map(k => !!C[k].hidden); ok(all.every(x => x === f), '隠す印がそろっている：' + g + '（いま ' + (f ? '隠している' : '出している') + '）'); } }
 // 中学生：学年ごと（4,980円）と 3学年セット（9,800円）
 await no(() => K.apply(z, 'chu1'), 'bad_kouza', '売り出す前は、中学生の講座を申し込めない'); ok(!('chugaku' in await K.openMap()) && !('chuset' in await K.openMap()), '売り出す前の名前は、受付の一覧に出ない');
 { const ids = ['chugaku', 'chu1', 'chu2', 'chu3', 'chuset'], j = { id: 'j' }; ids.forEach(k => { K.COURSES[k].hidden = false; });

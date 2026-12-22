@@ -651,7 +651,7 @@
 @media (prefers-reduced-motion: reduce) { .kz-ul * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 .kz-yet { margin: 0 0 14px !important; font-size: 13px; font-weight: 700; color: var(--wood); }
 .kz-lk { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-@media (max-width: 359px) { .kz-ul-b { padding-inline: 14px; } .kz-ul-b .r { gap: 8px; } .kz-own-h { grid-template-columns: 64px minmax(0, 1fr) 18px; gap: 12px; } .kz-own-h .kz-ring { --w: 64px; } .kz-own-h .m b { font-size: 20px; } .kz-ownr { gap: 10px; padding: 12px; } .kz-ul-t h1 { font-size: 24px; } }
+@media (max-width: 359px) { .kz-ul-b .r { gap: 8px; } .kz-own-h { grid-template-columns: 64px minmax(0, 1fr) 18px; gap: 12px; } .kz-own-h .kz-ring { --w: 64px; } .kz-own-h .m b { font-size: 20px; } .kz-ownr { gap: 10px; padding: 12px; } .kz-ul-t h1 { font-size: 24px; } }
 @media (min-width: 720px) { .kz-ownrs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kz-ul-c { max-width: 460px; margin-inline: auto; } }
 .kz-ring.lock svg { width: calc(var(--w) * .36); height: calc(var(--w) * .36); }
 .kz-own-h .kz-chev, .kz-ownr .kz-chev { color: var(--on-brand2); }

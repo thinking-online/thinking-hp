@@ -222,6 +222,7 @@
      画面は /app/ippan/kouza/shots/ の写真：本物の部屋に、紹介のために書いた見本問題を入れて撮った物（scripts/kouza-room/shots.mjs）。
      有料の問題・解説は載せない（古文単語の2枚だけは、塾オリジナルの本物の単語）。
      ★ 書いてよいのは、部屋に本当にある物だけ（中身にない「時間配分」「記述対策」などは書かない）。問題はどれも「基礎」 */
+  function homeOf(c) { return (/^chu[123]$/.test(c.id) ? c.id : c.id === 'chuset' ? 'chu1' : shotsOf(c)) + '-home'; }   // ホームの写真は学年の名前が写るので、中学生は学年ごと（chu1-home など）
   function shotsOf(c) { return (c.group || c.id) === 'chugaku' ? 'chugaku' : c.group || c.id === 'kobun' ? c.id : { sugaku: 'sugaku1a', rika: 'kagaku', shakai: 'nihonshi' }[c.id]; }
   var SCENE = {
     unit: { s: 'unit', v: 'やり直す', t: ['やり直すのは、', '×だけでいい'], d: '初回の結果が、1問ずつ残ります。できなかった問題だけを、できるまで。全部できると、単元に王冠がつきます。' },
@@ -428,12 +429,12 @@
     var h = c.group ? topbar(pageUrl(find(c.group), an), find(c.group).name) : topbar(pageUrl(null, an), '講座の一覧');
     h += (c.kv || p.kv ? kvHTML(c.kv || p.kv) : '') + '<section class="kz-lp-h" style="--kz-c:' + c.color + '">' + '<p class="kz-lp-n">' + nm(c, an) + nmAn(c, an) + '</p><h1>' + p.h.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</h1><p class="kz-lead">' + esc(p.lead) + '</p>';
     h += got ? '<div class="kl-first">' + openBtn('') + '</div>' : c.open ? '<div class="kl-first">' + goBtn(c, '') + '</div>' : tryA ? '<div class="kl-first">' + tryA + '<small>登録もカードもいりません。解説も、全部見られます</small></div>' : '';
-    h += '<div class="kz-duo">' + phone(sh + '-home', c.name + 'のホームの画面', 'back') + phone(p.front || sh + '-ans', '問題を解いて、解説を読む画面', 'hero') + '</div></section><p class="kz-shot-n">実際の画面です。' + (p.mihon || '問題は、紹介のための見本です') + '</p>';
+    h += '<div class="kz-duo">' + phone(homeOf(c), c.name + 'のホームの画面', 'back') + phone(p.front || sh + '-ans', '問題を解いて、解説を読む画面', 'hero') + '</div></section><p class="kz-shot-n">実際の画面です。' + (p.mihon || '問題は、紹介のための見本です') + '</p>';
     h += '<dl class="kz-facts"><div><dt>' + one + '</dt><dd>' + (got ? 'お支払い済み' : priceHTML(c, an, 'sm')) + '</dd></div><div><dt>支払い</dt><dd>1回だけ</dd></div><div><dt>見られる期間</dt><dd>ずっと</dd></div></dl>';
     h += '<nav class="kl-chi"><a href="#oya">保護者の方へ</a><a href="' + PAGE + 'pamphlet/">パンフレット</a></nav>';
     // 見せる所（kouza-lp.js）：声 → 場面（途中に、さわれる図）→ 量
     var base = c.group ? c.id : c.subs ? (c.id === 'chugaku' ? 'chu1' : shotsOf(c)) : c.id, U = c.units ? c : find(c.members ? 'chu1' : base);   // まとめの講座では、例にする科目
-    h += '<div style="--kz-c:' + c.color + '">' + L.koe(p) + L.bunkai(c, base) + L.bamen(p, function (x) { return phone(x.img || sh + '-' + x.s, x.t.join('') + 'の画面', x.s === 'play' && !p.mihon && c.id !== 'kobun' ? 'short' : ''); }, L.sawaru(c)) + L.dekiru(p) + L.susumi(U, U !== c, un(U), qn(U)) + '</div>';
+    h += '<div style="--kz-c:' + c.color + '">' + L.koe(p) + L.bunkai(c, base) + L.bamen(p, function (x) { return phone(x.img || (x.s === 'home' ? homeOf(c) : sh + '-' + x.s), x.t.join('') + 'の画面', x.s === 'play' && !p.mihon && c.id !== 'kobun' ? 'short' : ''); }, L.sawaru(c)) + L.dekiru(p) + L.susumi(U, U !== c, un(U), qn(U)) + '</div>';
     if (c.units) h += unitsHTML(c, an);
     h += '<p class="kz-print">' + ic('doc') + '<span><b>紙で解きたい日は、プリントで</b>問題と、解答・解説を、単元ごとに印刷できます</span></p>';
     if (!got) h += tryHTML(c);
@@ -716,7 +717,7 @@
   var SAMPLE_OYA = { n: 'K482915', k: '00000000000000000000000000000000' };   // 見本だけ（本物の鍵ではない）
   var Kouza = {
     un: un, qn: qn, list: LIST,
-    face: function (c) { var p = lpOf(c) || {}; return { kv: c.kv || p.kv || '', art: c.art, done: c.kind === 'bu' ? DONE_ART : SCENE_ART.kansei, ng: SCENE_ART.nayami, shot: PAGE + 'shots/' + shotsOf(c), oya: p.oya || '' }; },   /* 保護者のお支払いページ（shiharai/oya.js）：紹介ページと同じ絵と写真 */
+    face: function (c) { var p = lpOf(c) || {}; return { kv: c.kv || p.kv || '', art: c.art, done: c.kind === 'bu' ? DONE_ART : SCENE_ART.kansei, ng: SCENE_ART.nayami, shot: PAGE + 'shots/' + shotsOf(c), home: PAGE + 'shots/' + homeOf(c), oya: p.oya || '' }; },   /* 保護者のお支払いページ（shiharai/oya.js）：紹介ページと同じ絵と写真 */
     testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     groups: groups, canTry: canTry, me: null, ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む

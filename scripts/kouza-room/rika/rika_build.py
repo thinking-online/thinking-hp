@@ -76,20 +76,24 @@ def tochu(q, nd):
     if 'fallingdotseq' in s or any(keta(n) > nd for n in re.findall(r'\d+(?:\.\d+)?', s)): return True
     return any(float(b) and abs(float(f'{float(a) / float(b):.{nd - 1}e}') - float(a) / float(b)) > 1e-9 * float(a) / float(b) for a, b in re.findall(r'frac\{(\d+(?:\.\d+)?)[^{}]*?(?:\{[^{}]*\})?\}\{(\d+(?:\.\d+)?)', s))
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
+SCI = r'\[\[(-?[\d.]+)\]\]\s*\\times\s*10\^\{?\[\['   # 位の数も答えさせる箱
+def kakezu(q, yk):
+    """途中の桁と、□×10^□ の書き方の一言を、問題文に足す（1回だけ）。画面と、解き直し用の紙の両方で使う"""
+    if yk and any(r['k'] == 'T' for r in q['a']):   # 途中まで2桁に丸めると答えが変わる問題がある（物理基礎の総点検で24問）。途中の桁を、問題文でいつも決めておく
+        n3 = int(yk[1]) + 1; i = max(j for j, x in enumerate(q['s']) if isinstance(x, str) and '有効数字' in x)
+        if '途中' not in ''.join(x for x in q['s'] if isinstance(x, str)) and tochu(q, int(yk[1])): q['s'] = list(q['s']); q['s'][i] += f'途中は{n3}桁で計算します。'
+    if any(r['k'] == 'T' and re.search(SCI, r['x']) for r in q['a']) and '1以上10未満' not in str(q['s']): q['s'] = list(q['s']) + [r'$\square\times10^{\square}$ の形では、はじめの $\square$ に、1以上10未満の数を入れます。']
 def one(i, q, tag):
     bad.clear(); look.clear(); stat.clear(); MB.bad.clear(); MB.SEGS.clear(); w = f'{tag}問{i + 1}'
     for m in re.finditer(r'.{0,8}[\x00-\x1f].{0,8}', re.sub(r'<svg.*?</svg>', '', flat(q), flags=re.S), re.S): bad.append(f'{w}：見えない文字がまじっている（r を付けない文字列の \\times・\\frac など） {m.group()!r}')
     yk = re.search(r'有効数字(\d)桁', ' '.join(x for x in q['s'] if isinstance(x, str)))
-    if yk and any(r['k'] == 'T' for r in q['a']):   # 途中まで2桁に丸めると答えが変わる問題がある（物理基礎の総点検で24問）。途中の桁を、問題文でいつも決めておく
-        n3 = int(yk[1]) + 1; i = max(j for j, x in enumerate(q['s']) if isinstance(x, str) and '有効数字' in x)
-        if '途中' not in ''.join(x for x in q['s'] if isinstance(x, str)) and tochu(q, int(yk[1])): q['s'] = list(q['s']); q['s'][i] += f'途中は{n3}桁で計算します。'
+    kakezu(q, yk)
     if yk and not any('有効数字' in x[0] for x in q['w']): q['w'].append(('有効数字' + yk[1] + '桁', YK[yk[1]]))   # どの問題を1つだけ開いても読めるように
     try:
         n, z = X.mkenv(q['env']); env = (n, z, q['env']); bl = lambda L, m=False: [block(b, env, w, m) for b in L]
-        sci = [m[1] for r in q['a'] if r['k'] == 'T' for m in re.finditer(r'\[\[(-?[\d.]+)\]\]\s*\\times\s*10\^\{?\[\[', r['x'])]   # 位の数も答えさせる時は、書き方を1つに決める（16×10^-4 と 1.6×10^-3）
+        sci = [m[1] for r in q['a'] if r['k'] == 'T' for m in re.finditer(SCI, r['x'])]   # 位の数も答えさせる時は、書き方を1つに決める（16×10^-4 と 1.6×10^-3）
         if sci:
             if any(not 1 <= abs(float(v)) < 10 for v in sci): bad.append(f'{w}：□×10^□ の、はじめの数は1以上10未満に')
-            if '1以上10未満' not in str(q['s']): q['s'] = list(q['s']) + [r'$\square\times10^{\square}$ の形では、はじめの $\square$ に、1以上10未満の数を入れます。']
         B, R = rows(q['a'], w, (n, z)); cnt('答えの箱', len(B)); E2 = env
         for a, _ in q['w']:
             if re.search(r'[$\\*]', a): bad.append(f'{w}：ことばの意味の言葉（左）には、数式や ** を書けない {a}')
@@ -130,5 +134,5 @@ def main():
 def plain(I):
     """答えと解説を消した紙（答えを見ない担当に渡す）。図は写真で見る"""
     tx = lambda b: b if isinstance(b, str) else ' / '.join(f'{MB.CIR[i]}{t}' for i, t in enumerate(b['o'])) if b['k'] == 'opt' else '式：' + b['x'] if b['k'] in ('m', 'ce') else '表：' + '／'.join('｜'.join(r) for r in b['r']) if b['k'] in ('tb', 'tab') else '（図あり：写真を見る）' + (b.get('cap') or '')
-    for q in I: yield {'t': q['t'], 's_txt': [tx(b) for b in q['s']] + ['答える所：' + (r['l'] + ' ' + re.sub(r'\[\[[^\]]+\]\]', '□', r['x']) if r['k'] == 'T' else r['l'] + ' 選ぶ：' + ' / '.join(r['o'] if r['k'] == 'C' else MB.CIR[:r['n']])) for r in q['a']]}
+    for q in I: kakezu(q, re.search(r'有効数字(\d)桁', ' '.join(x for x in q['s'] if isinstance(x, str)))); yield {'t': q['t'], 's_txt': [tx(b) for b in q['s']] + ['答える所：' + (r['l'] + ' ' + re.sub(r'\[\[[^\]]+\]\]', '□', r['x']) if r['k'] == 'T' else r['l'] + ' 選ぶ：' + ' / '.join(r['o'] if r['k'] == 'C' else MB.CIR[:r['n']])) for r in q['a']]}
 if __name__ == '__main__': main()

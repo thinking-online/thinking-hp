@@ -15,19 +15,30 @@
   }
   function kid() { return D.nick ? esc(D.nick) + 'さん' : 'お子さま'; }
   function bu() { return D.kouza === 'honnyubu'; }
-  function what() { return bu() ? '家勉部の本入部' : '「' + esc(D.name) + '」'; }
+  function nmQ() { return '<span class="t-nw">「' + esc(D.name) + '」</span>'; }   // 講座の名前を途中で改行しない
+  function what() { return bu() ? '家勉部の本入部' : nmQ(); }
   function money(n, u) { return '<span class="oy-yen"><b>' + yen(n) + '</b>円' + (u ? '／' + u : '') + '</span>'; }
   function ymd(t) { var d = new Date((typeof t === 'number' ? t : Date.parse(t)) + 9 * 3600e3); return d.getUTCFullYear() + '年' + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
   function next(p) {   // 今日払った時の、次の支払いの日（日本時間。31日などは、次の月の最後の日に合わせる＝Stripe と同じ）
     var n = new Date(Date.now() + 9 * 3600e3), m = p === 'year' ? 12 : 1, last = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + m + 1, 0)).getUTCDate();
     return ymd(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + m, Math.min(n.getUTCDate(), last)) - 9 * 3600e3);
   }
-  function head(h, l) { $('oyH').textContent = h; $('oyL').innerHTML = l; }
+  function C() { return D && window.Kouza ? Kouza.find(D.kouza) : null; }
+  function face() { return window.Kouza ? Kouza.face(C() || Kouza.find('sugaku1a')) : {}; }
+  /* 上の絵：講座の紹介ページの最初と同じ物。done … 払い終わった、ng … 使えないリンク */
+  function head(h, l, kind) {
+    $('oyH').textContent = h; $('oyL').innerHTML = l;
+    var f = face(), src = kind === 'ng' ? f.ng : kind === 'done' ? f.done : f.kv || f.art, cut = kind !== 'ng' && D && bu(), old = $('oyArt').firstChild;
+    if (src && !(old && old.getAttribute('src') === src)) $('oyArt').innerHTML = '<img src="' + src + '" width="1080" height="662" alt=""' + (cut ? ' class="cut"' : '') + '>';
+  }
+  var PM = '/app/ippan/kouza/pamphlet/';
+  function pamph() { return '<a class="oy-pm" href="' + PM + '?from=oya"><img src="' + PM + 'cover.webp" width="420" height="594" alt=""><span><b>講座案内を見る</b><small>なぜ基礎なのか、毎日の進み方、保護者の方へ。16ページ</small></span></a>'; }
+  function shots(L) { return '<div class="oy-ph">' + L.map(function (x) { return '<figure><img src="' + x[0] + '" width="600" height="980" loading="lazy" alt="' + x[1] + 'の画面"><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>'; }
   function put(h) { $('oy').innerHTML = h; }
   function row(k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
   function testNote() { return D.test ? '<p class="oy-test">テスト環境です。本物のお金は動きません</p>' : D.pre ? '<p class="oy-test">確かめる人だけに出しています。本物のお金が動きます</p>' : ''; }
 
-  function sorry(h, t, again) { clearTimeout(T); head(h, ''); put('<div class="oy-card oy-big"><p>' + t + '</p>' + (again ? '<button class="t-btn sub" type="button" id="oyAg">もう一度 開く</button>' : '') + '</div>'); if (again) $('oyAg').onclick = load; }
+  function sorry(h, t, again) { clearTimeout(T); head(h, '', 'ng'); put('<div class="oy-card oy-big"><p>' + t + '</p>' + (again ? '<button class="t-btn sub" type="button" id="oyAg">もう一度 開く</button>' : '') + '</div>'); if (again) $('oyAg').onclick = load; }
   function badLink() { sorry('このリンクは使えません', 'リンクが途中で切れているか、古くなっています。お子さまに、もう一度リンクを送ってもらってください。'); }
 
   /* お支払いの前 */
@@ -37,11 +48,12 @@
     if (D.status !== 'applied') return sorry('このお申込みは取り消されています', 'お支払いが必要な時は、お子さまに、もう一度リンクを送ってもらってください。');
     var c = window.Kouza ? Kouza.find(D.kouza) : null, L = c && c.members ? c.members : c ? [c] : [], un = 0, qn = 0;
     L.forEach(function (x) { un += Kouza.un(x); qn += Kouza.qn(x); });
-    head('お支払いのご案内', kid() + 'が、' + (bu() ? '家勉部の本入部' : '家勉部の「' + esc(D.name) + '」') + 'を申し込みました。内容を確かめて、お支払いをお願いします。');
+    head('お支払いのご案内', kid() + 'が、' + (bu() ? '家勉部の本入部' : '家勉部の' + nmQ()) + 'を申し込みました。内容を確かめて、お支払いをお願いします。');
     var h = testNote();
     if (D.open && D.going) h += '<div class="oy-note"><b>お子さまの画面でも、お支払いの途中かもしれません</b>二重のお支払いを防ぐため、お子さまに確かめてから進んでください。</div>';
     if (D.has && D.has.length) h += '<div class="oy-note"><b>' + esc(D.has.join('・')) + 'は、もうお支払い済みです</b>残りの学年だけを申し込むこともできます。このまま進んでよいか、お子さまに確かめてください。</div>';
-    h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問。全部の問題に解説が付いています</p>' : '');
+    if (!bu()) h += pamph();
+    h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問' + (c.words ? '、イラスト古文単語' + c.words + '語' : '') + '。全部の問題に解説が付いています</p>' : '');
     if (bu()) {
       if (D.plans.length && !D.plans.some(function (p) { return p.plan === plan; })) plan = D.plans[0].plan;
       if (D.plans.length) h += '<fieldset class="oy-pl"><legend>お支払い方法を選んでください（税込）</legend>' + D.plans.map(function (p) { var y = p.plan === 'year'; return '<label><input type="radio" name="p" value="' + p.plan + '"' + (p.plan === plan ? ' checked' : '') + '><span>' + esc(p.label) + '<small>' + (y ? '1年ごと' : '1か月ごと') + '</small></span>' + money(p.price, y ? '年' : '月') + '</label>'; }).join('') + '</fieldset>';
@@ -52,8 +64,11 @@
       h += '<div class="oy-must"><b>お支払いの前に、お読みください</b><ul id="oyMust"></ul></div><button class="t-btn oy-go" type="button" id="oyGo"></button><p id="oyErr">カード払い専門の会社「Stripe」の画面に移ります。カード番号は、家勉部には見えず、残りません。</p></section>';
       h += '<section class="oy-sec"><h2>お支払いのあと</h2><ol><li>お支払いが済むと、この画面でお知らせします。</li><li>' + kid() + 'の画面で、自動で' + (bu() ? '本入部になります' : '講座がひらきます') + '（ふつうは数分以内）。</li><li>ご連絡や、申込番号の入力はいりません。</li></ol></section>';
     }
+    var f = face();
+    h += bu() ? '<section class="oy-sec"><h2>本入部で使えるもの</h2>' + shots([['/app/ippan/kouza/shots/honnyubu-keikaku.webp', '勉強の計画と記録'], ['/app/ippan/kouza/shots/honnyubu-tango.webp', '英単語帳']]) + '<ul style="margin-top:20px"><li><b>勉強の計画を、ずっと続けられます</b>1週間から、テストの日まで。終わったら、つづきの計画を作れます。</li><li><b>英単語帳が、6冊とも使えます</b>中1から高3まで。忘れかけた単語が、ちょうどいい日にもう一度出ます。</li><li><b>24時間の自習室に入れます</b>Zoom の自習室です。勉強した時間が記録に残ります。</li></ul></section>'
+      : '<section class="oy-sec"><h2>どんな講座か</h2>' + (f.oya ? '<p class="oy-lead">' + esc(f.oya) + '</p>' : '') + '<dl class="oy-cnt"><div><dt>単元</dt><dd><b>' + un + '</b></dd></div><div><dt>問題</dt><dd><b>' + yen(qn) + '</b>問</dd></div><div><dt>解説</dt><dd class="w">全問に</dd></div></dl>' + shots([[f.shot + '-ans.webp', '答え合わせと解説'], [f.shot + '-home.webp', '進み具合']]) + '</section>';
     if (!bu()) h += '<section class="oy-sec"><h2>この講座でできること</h2><ul><li><b>1問ずつ解いて、その場で答え合わせ</b>まちがえた問題だけを、もう一度解けます。</li><li><b>進み具合が、数字で見えます</b>完成した単元や、残りの問題の数を、一緒に確かめられます。</li><li><b>プリントも印刷できます</b>問題と解答・解説を、単元ごとに紙で使えます。</li></ul></section>' +
-      '<nav class="oy-sec oy-links"><h2>くわしく見る</h2>' + (c ? '<a href="' + Kouza.pageUrl(c.members ? Kouza.find(c.group) : c) + '#oya">講座の紹介（保護者の方向けの説明）</a>' : '') + '<a href="/app/ippan/kouza/pamphlet/">パンフレット</a>' + (c && !c.members && Kouza.canTry(c) ? '<a href="/app/ippan/?try=' + c.id + '">お試しの問題を解いてみる</a>' : '') + '</nav>';
+      '<nav class="oy-sec oy-links"><h2>くわしく見る</h2>' + (c ? '<a href="' + Kouza.pageUrl(c.members ? Kouza.find(c.group) : c) + '#oya">講座の紹介（保護者の方向けの説明）</a>' : '') + '<a href="' + PM + 'iebenbu-kouza.pdf" target="_blank" rel="noopener">講座案内のPDF</a>' + (c && !c.members && Kouza.canTry(c) ? '<a href="/app/ippan/?try=' + c.id + '">お試しの問題を解いてみる</a>' : '') + '</nav>';
     put(h);
     if (!D.open) return;
     must(); $('oyGo').onclick = go;
@@ -77,7 +92,7 @@
 
   /* 支払いの画面からもどって来た時：もう一度払わせないように、先に確かめる */
   function wait(slow) {
-    head('お支払いを確かめています', kid() + 'の' + (bu() ? '本入部' : '「' + esc(D.name) + '」') + 'のお支払い');
+    head('お支払いを確かめています', kid() + 'の' + (bu() ? '本入部' : nmQ()) + 'のお支払い');
     put(testNote() + '<div class="oy-card oy-big">' + '<h2>' + (slow ? 'まだ確かめられていません' : '少しお待ちください') + '</h2><p>' + (slow ? 'カードのお支払いが済んでいれば、確かめられしだい、自動でひらきます。<b>もう一度お支払いにならないでください。</b>' : 'ふつうは数秒で終わります。') + '</p>' +
       (slow ? '<button class="t-btn" type="button" id="oyRe">もう一度 確かめる</button>' : '') + '<button class="t-btn sub" type="button" id="oyNo">まだ払っていない</button></div>');
     if (slow) $('oyRe').onclick = function () { tries = 0; wait(); poll(); };
@@ -90,7 +105,7 @@
 
   function done() {
     var now = PV ? PV === 'thanks' : !!mark(), c = window.Kouza ? Kouza.find(D.kouza) : null; clearTimeout(T);
-    head(now ? 'お支払いできました' : 'お支払いは済んでいます', now ? 'ありがとうございます。' + what() + 'のお支払いを確かめました。' : what() + 'のお支払いを確かめています。あらためてのお支払いはいりません。');
+    head(now ? 'お支払いできました' : 'お支払いは済んでいます', now ? 'ありがとうございます。' + what() + 'のお支払いを確かめました。' : what() + 'のお支払いを確かめています。あらためてのお支払いはいりません。', 'done');
     var url = location.origin + '/app/ippan/' + (bu() || (c && c.members) ? '' : '?room=' + D.kouza), t = (bu() ? '本入部' : '「' + D.name + '」') + 'のお支払いが済んだよ。家勉部をひらくと使えます。\n' + url;
     put(testNote() + '<div class="oy-card oy-big"><span class="oy-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>' + (now ? 'お子さまの画面でひらきます' : 'お子さまの画面でひらいています') + '</h2><p>' + kid() + 'のスマホで家勉部をひらくと、' + (bu() ? '本入部の機能が使えます。' : 'すぐに始められます。') + 'このページは、閉じて大丈夫です。</p>' +
       '<a class="t-btn" target="_blank" rel="noopener" href="https://line.me/R/share?text=' + encodeURIComponent(t) + '">LINEで、お子さまに知らせる</a></div>' +
@@ -104,6 +119,10 @@
     call('oya').then(function (r) { D = r.oya; if (D.status === 'applied' && mark()) { tries = 0; wait(); poll(); } else draw(); })
       .catch(function (e) { if (e.message === 'bad_link') badLink(); else sorry('読み込めませんでした', '通信を確かめて、もう一度開いてください。', true); });
   }
+  function back() {   // 講座案内や支払いの画面からもどった時：読んでいた所のまま、変わっていた時だけ描き直す
+    if (mark() || !D || !$('oyGo')) return load();
+    call('oya').then(function (r) { var a = JSON.stringify(D), b = JSON.stringify(r.oya); D = r.oya; if (a !== b) draw(); else { $('oyGo').disabled = false; must(); } }).catch(load);
+  }
   function sample() {
     var id = Q.get('c') || 'sugaku1a', c = window.Kouza && Kouza.find(id), b = id === 'honnyubu';
     if (PV === 'bad') return badLink();
@@ -114,6 +133,6 @@
   }
   if (PV) return sample();
   window.addEventListener('hashchange', load);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });   // 支払いの画面から「もどる」で来た時は、前の画面のままにしない
+  window.addEventListener('pageshow', function (e) { if (e.persisted) back(); });   // 支払いの画面から「もどる」で来た時は、前の画面のままにしない
   load();
 })();

@@ -589,7 +589,7 @@
   function oyaUrl(o) { return (/^https:/.test(location.origin) ? location.origin : 'https://thinking-online.com') + PORTAL + 'shiharai/#' + o.n + '-' + o.k; }
   function oyaText(c, o) {
     var bu = c.kind === 'bu';
-    return (bu ? '家勉部に本入部したいです。' : '家勉部の「' + c.name + '」を受けたいです。') + '\n下のページで、内容と料金（' + (bu ? '月払い ' + yen(c.price) + '円か、年払い ' + yen(c.year) + '円' : yen(c.price) + '円・1回だけ') + '）を見て、お支払いをお願いします。\n' + oyaUrl(o) + '\n申込番号 ' + o.n;
+    return (bu ? '家勉部に本入部したいです。' : '家勉部の「' + c.name + '」を受けたいです。') + '\n下のページで、内容と料金（' + (bu ? '月払い ' + yen(c.price) + '円か、年払い ' + yen(c.year) + '円' : yen(c.price) + '円・1回だけ') + '）を見て、お支払いをお願いします。' + (bu ? '' : '講座案内（パンフレット）も見られます。') + '\n' + oyaUrl(o) + '\n申込番号 ' + o.n;
   }
   function oyaHTML(c, v) {
     var t = oyaText(c, v.oya);
@@ -715,7 +715,9 @@
   /* ---------- 外から使う所 ---------- */
   var SAMPLE_OYA = { n: 'K482915', k: '00000000000000000000000000000000' };   // 見本だけ（本物の鍵ではない）
   var Kouza = {
-    un: un, qn: qn, list: LIST, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
+    un: un, qn: qn, list: LIST,
+    face: function (c) { var p = lpOf(c) || {}; return { kv: c.kv || p.kv || '', art: c.art, done: c.kind === 'bu' ? DONE_ART : SCENE_ART.kansei, ng: SCENE_ART.nayami, shot: PAGE + 'shots/' + shotsOf(c), oya: p.oya || '' }; },   /* 保護者のお支払いページ（shiharai/oya.js）：紹介ページと同じ絵と写真 */
+    testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     groups: groups, canTry: canTry, me: null, ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
       if (!el) return;

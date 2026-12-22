@@ -83,9 +83,9 @@
       ['chart', '進み具合が、数字で見えます', 'お子さまの画面に、完成度・初回の正答率・残りの×の数が出ます。どこまで進んだかを、一緒に確かめられます。'],
       ['pen', '申し込む前に、本物で確かめられます', '同じ画面で、問題も解説も試せます。登録もカードもいりません。お支払いのあとの返金はできないため、先にお試しください。'],
       ['lock', '支払いは1回だけです', per + yen + '円（税込）。月々の支払いや、自動の更新はありません。見られる期限もありません。']];
-    return '<section class="kl-oya kl-in" id="oya"><h2>保護者の方へ</h2><p class="d">むずかしい問題集を増やす前に、基礎の抜けをなくすための講座です。</p><ul>' + L.map(function (x) { return '<li>' + ic(x[0]) + '<div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></li>'; }).join('') + '</ul>' +
+    return '<section class="kl-oya kl-in" id="oya"><h2>保護者の方へ</h2><p class="d">むずかしい問題集を増やす前に、基礎の抜けをなくすための講座です。</p>' + pamph() + '<ul>' + L.map(function (x) { return '<li>' + ic(x[0]) + '<div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></li>'; }).join('') + '</ul>' +
       '<div class="no"><b>この講座に入っていないもの</b><p>難問や過去問の演習、個別の質問への回答や添削は入っていません。学校や塾の勉強の、土台を固める物としてお使いください。</p></div>' +
-      pamph() + '<a class="t-btn" href="https://line.me/R/share?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">LINEで、保護者の方に送る</a><a class="tk" href="' + toku + '">運営者と、お支払いの決まり</a></section>';
+      '<a class="t-btn" href="https://line.me/R/share?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">LINEで、保護者の方に送る</a><a class="tk" href="' + toku + '">運営者と、お支払いの決まり</a></section>';
   }
 
   /* ---------- さわれる図 ---------- */

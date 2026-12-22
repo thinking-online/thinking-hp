@@ -1,8 +1,13 @@
 /* 保護者の方のお支払いページだけの形。落ちついた紙面：紺の頭 → お申込みの内容（白い1枚）→ 線で区切った説明。色は var(--名前) だけ */
 .oy-body { background: var(--bg); }
 .oy-top { background: var(--brand); color: var(--on-brand); }
-.oy-in { max-width: var(--page, 560px); margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter, 16px) 26px; box-sizing: border-box; }
-.oy-in img { display: block; width: 88px; height: auto; margin-bottom: 26px; }
+.oy-logo { display: block; width: 88px; height: auto; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter, 16px) 0; box-sizing: content-box; }
+/* 講座の紹介ページの最初と同じ絵（ふちを紺にとかす）。本入部は、王様の立ち姿 */
+.oy-art { max-width: 640px; margin: 10px auto 0; }
+.oy-art img { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 662; object-fit: cover; mix-blend-mode: lighten; -webkit-mask-image: linear-gradient(transparent, black 10%, black 82%, transparent), linear-gradient(90deg, transparent, black 8%, black 92%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, black 10%, black 82%, transparent), linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-composite: intersect; }
+.oy-art img.cut { width: 220px; margin: 0 auto; aspect-ratio: 1; object-fit: contain; mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; }
+.oy-art:empty { display: none; }
+.oy-in { max-width: var(--page, 560px); margin: 0 auto; padding: 14px var(--gutter, 16px) 28px; box-sizing: border-box; text-align: center; text-wrap: balance; }
 .oy-in p { margin: 0; font-size: 14px; font-weight: 700; color: var(--on-brand2); }
 .oy-in h1 { margin: 6px 0 0; font: 900 clamp(25px, 7.4vw, 32px)/1.35 var(--f-disp); }
 .oy-in .l { margin-top: 12px; font-size: 15px; line-height: 1.8; }
@@ -50,6 +55,27 @@ main.oy { padding-top: 20px; padding-bottom: 8px; min-height: 40vh; }
 .oy-go + p { margin: 12px 0 0; font-size: 13px; line-height: 1.75; color: var(--ink2); }
 .oy-test { margin: 0 0 14px; padding: 9px 14px; border-radius: var(--r-sm); background: var(--gold-soft); color: var(--ink); font-size: 13px; font-weight: 700; line-height: 1.6; }
 
+/* 講座案内（パンフレット）の入口：表紙つき。支払いのカードのすぐ上 */
+.oy-pm { display: grid; grid-template-columns: 84px minmax(0, 1fr) 10px; align-items: center; gap: 16px; margin: 0 0 14px; padding: 16px 18px 16px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); color: var(--ink); text-decoration: none; }
+.oy-pm img { display: block; width: 100%; height: auto; box-shadow: 0 5px 14px rgba(20, 20, 40, .28); }
+.oy-pm b { display: block; font: 900 18px/1.45 var(--f-disp); }
+.oy-pm small { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.65; color: var(--ink2); }
+.oy-pm::after { content: ''; width: 9px; height: 9px; border: solid var(--ink); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+
+/* 本物の画面の写真（2枚） */
+.oy-ph { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 0; }
+.oy-ph figure { margin: 0; min-width: 0; }
+.oy-ph img { display: block; width: 100%; height: auto; aspect-ratio: 600 / 900; object-fit: cover; object-position: top; border-radius: 16px; border: 5px solid var(--brand); border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-sizing: border-box; box-shadow: 0 0 0 1px var(--line); }
+.oy-ph figcaption { padding: 12px 2px 0; border-top: 1px solid var(--line); font-size: 13.5px; font-weight: 700; line-height: 1.6; text-align: center; color: var(--ink); }
+.oy-lead { margin: 0; font-size: 14.5px; line-height: 1.9; color: var(--ink2); }
+.oy-cnt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0 18px; border: solid var(--line); border-width: 1px 0; }
+.oy-cnt div { padding: 14px 4px; text-align: center; }
+.oy-cnt div + div { border-left: 1px solid var(--line); }
+.oy-cnt dt { font-size: 12.5px; font-weight: 700; color: var(--ink2); }
+.oy-cnt dd { display: flex; align-items: baseline; justify-content: center; gap: 2px; margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.oy-cnt dd b { font: 800 24px/1.2 var(--f-num); }
+.oy-cnt dd.w { min-height: 29px; align-items: center; font-size: 15px; }
+
 /* 説明（箱に入れず、線で区切る） */
 .oy-sec { margin-top: 34px; }
 .oy-sec h2 { margin: 0 0 8px; font: 900 18px/1.5 var(--f-disp); color: var(--ink); }
@@ -72,6 +98,7 @@ main.oy { padding-top: 20px; padding-bottom: 8px; min-height: 40vh; }
 .oy-ok { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--good); color: var(--surface); }
 .oy-ok svg { width: 30px; height: 30px; }
 .oy-foot { margin-top: 38px; padding-top: 22px; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.oy-foot h2 { margin: 0 0 8px; font: 900 18px/1.5 var(--f-disp); color: var(--ink); }
+.oy-foot .oy-dl { margin: 0 0 18px; border-bottom: 1px solid var(--hair); }
 .oy-foot p { margin: 0 0 12px; font-size: 13px; line-height: 1.8; color: var(--ink2); }
-.oy-foot p b { display: block; color: var(--ink); }
 .oy-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink2); font-size: 13px; font-weight: 700; text-underline-offset: 4px; }

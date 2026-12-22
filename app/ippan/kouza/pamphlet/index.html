@@ -25,5 +25,12 @@
 <script src="/app/ippan/kouza-lp.js"></script>
 <script src="/app/ippan/kouza.js"></script>
 <script src="/app/ippan/kouza/pamphlet/pamphlet.js"></script>
+<script>
+  /* 保護者のお支払いページ（/app/ippan/shiharai/）から来た人（?from=oya）：左のボタンを「お支払いのページへもどる」に。リンクの鍵はここへ渡さず、来た所へもどるだけ */
+  if (/[?&]from=oya\b/.test(location.search) && history.length > 1) (function () {
+    var a = document.querySelector('.pm-bar a'), n = history.length; a.textContent = 'お支払いへもどる'; a.href = '#';
+    a.onclick = function (e) { e.preventDefault(); history.go(-(history.length - n + 1)); };   // 目次を押して進んだ分も、まとめてもどる
+  })();
+</script>
 </body>
 </html>

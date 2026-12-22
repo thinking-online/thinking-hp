@@ -120,7 +120,7 @@
           ['自分で丸つけする問題', '', '/app/ippan/?pv=room&c=sugaku1a&step=self', '買った講座の中'],
           ['単元の結果', '', '/app/ippan/?pv=room&c=sugaku1a&step=end', '買った講座の中'],
           ['数学の新しい形（問題）', '文字と数式・ヒント・数字のボタン（問題は見本）', '/app/ippan/?pv=room&c=sugaku-orig&step=play', '買った講座の中'],
-          ['数学の新しい形（解説）', '（中身は見本）', '/app/ippan/?pv=room&c=sugaku-orig&step=ans', '買った講座の中'],
+          ['数学の新しい形（解説）', 'いちばん下に「ここ、まちがいかも？」（全部の講座に付く。中身は見本）', '/app/ippan/?pv=room&c=sugaku-orig&step=ans', '買った講座の中'],
           ['古典の講座', '古文単語帳つき', '/app/ippan/?pv=room&c=kobun', '買った講座の中'],
           ['古文単語帳', '', '/app/ippan/?pv=room&c=kobun&step=words', '買った講座の中'],
           ['古文単語のカード', '絵とコアイメージが出る（中身は見本）', '/app/ippan/?pv=room&c=kobun&step=card&open=1', '買った講座の中'],

@@ -3,7 +3,7 @@
 process.env.SUPABASE_URL = 'https://db.test'; process.env.SUPABASE_SECRET_KEY = 'x';
 import crypto from 'node:crypto';
 const SK = 'staff-key-for-test-0123456789';
-let orders = [], ans = new Map(), signed = 0, open = {};
+const reports = [], slack = []; let orders = [], ans = new Map(), signed = 0, open = {};
 const pay = { live: { honnyubu: 'https://buy.stripe.com/h', sugaku: 'https://buy.stripe.com/s', rika: 'https://buy.stripe.com/r', kobun: 'https://buy.stripe.com/k', chugaku: 'https://buy.stripe.com/c', chuset: 'https://buy.stripe.com/cs' } };
 const files = { 'sugaku-orig/index.json': { units: [{ t: 'M', part: 'P', n: 1 }] }, 'sugaku-orig/0/unit.json': [{ t: 't', lv: '', b: [{ k: '', v: '3', n: 1 }], alt: '', m: { q: [], r: [] } }], 'nihonshi/index.json': { units: [{ t: 'N', part: 'P', n: 1 }] }, 'nihonshi/0/unit.json': [{ t: 't', lv: '', s: '{a→b}', e: 'e', p: 'p', b: [{ k: '答え', v: '2', c: 2 }], alt: '' }], 'kobun/index.json': { units: [{ t: 'A', part: 'P', n: 2 }], words: 3, wimg: true, video: 'v' }, 'kobun/0/unit.json': [{ t: 't', lv: '基礎', q: 10, x: 20, b: [{ k: 'ア', v: '1', c: 3 }], alt: '' }, { t: 't', lv: '', q: 10, x: 20, a: 5, alt: '' }], 'kobun/words.json': [[1, 'a', 'b', 'c'], [2, 'a', 'b', 'c'], [3, 'a', 'b', 'c']], 'sugaku1a/index.json': { units: [{ t: 'B', part: '数学1', n: 1 }] } };
 const R = (d, st = 200) => new Response(d == null ? '' : JSON.stringify(d), { status: st });
@@ -18,6 +18,8 @@ globalThis.fetch = async (url, init = {}) => {
     const step = !b.p_ok ? 0 : !o || !o.step ? 1 : up ? o.step + 1 : o.step, due = !b.p_ok ? null : !o || !o.step ? D(3) : up ? [0, 0, D(7), D(30), null][step] : o.due;
     ans.set(k, { m: b.p_member, kouza: b.p_kouza, unit: b.p_unit, q: b.p_q, first: o ? o.first : b.p_ok, last: b.p_ok, step, due, updated_at: new Date().toISOString() }); return R(null, 200);
   }
+  if (u.host === 'hooks.slack.com') { slack.push(b.text); return R(null, 200); }
+  if (t === 'kouza_reports') { if (m === 'POST') { reports.push(b); return R(null, 201); } return R(reports.filter(r => r.member_id === eq('member_id'))); }
   if (t === 'kouza_days') return R([{ day: '2026-12-22', n: 3, ok: 1 }]);
   if (t === 'kouza_answers') return R([...ans.values()].filter(r => r.m === eq('member_id') && r.kouza === eq('kouza') && (!q.get('unit') || String(r.unit) === eq('unit'))));
   if (t === 'kouza_orders') {
@@ -71,6 +73,10 @@ open = { kobun: true, sugaku1a: true };
 ok(Object.keys((await Room.unit(t, 'kobun', 0)).my).length === 0, '人の記録は見えない');
 for (const [b, m] of [[{ u: 0, q: 3, ok: true }, '無い問題'], [{ u: 5, q: 1, ok: true }, '無い単元'], [{ u: 0, q: 1, ok: 'x' }, '○×でない'], [{ u: '0/../x', q: 1, ok: true }, '変な単元の名前']]) await no(() => Room.save(a, { kouza: 'kobun', ...b }), 'bad_input', m + 'は断る');
 await no(() => Room.home(t, '../kyotsu'), 'bad_kouza', '講座の名前でない物は断る'); await no(() => Room.home(t, 'honnyubu'), 'bad_kouza', '本入部に部屋は無い');
+// 「まちがいかも、と知らせる」：買った人とスタッフだけ・問の番号と種類を確かめる・同じ物は1回・Slack に名前を出さない
+const { report } = await import('../netlify/lib/kouza-naoshi.mjs'); process.env.SLACK_SALES_WEBHOOK_URL = 'https://hooks.slack.com/services/T/B/x'; const rp = { kouza: 'kobun', u: 0, q: 1, kind: 'ans', note: '<b>答え</b>', mine: '3' };
+ok((await report(a, rp)).ok && (await report(a, rp)).ok && reports.length === 1 && slack.length === 1 && /問1/.test(slack[0]) && !/<b>/.test(slack[0]), 'まちがいの知らせ：1回だけ残り、Slack に届く');
+await no(() => report(z, rp), 'not_paid', 'まちがいの知らせ：買っていない人は送れない'); await no(() => report(a, { ...rp, q: 99 }), 'bad_input', 'まちがいの知らせ：無い問題は断る'); await no(() => report(a, { ...rp, kind: 'x' }), 'bad_input', 'まちがいの知らせ：変な種類は断る');
 // スタッフの確認（ログインなし・合いことば）：見るだけ
 await no(() => Room.staffLook('x'.repeat(30)), 'bad_staff_key', 'ちがう合いことばでは見られない'); await no(() => Room.staffLook(undefined), 'bad_staff_key', '合いことば無しでは見られない');
 const st = await Room.staffLook(SK), before = ans.size; await Room.save(st, { kouza: 'kobun', u: 0, q: 1, ok: true });

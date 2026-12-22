@@ -23,7 +23,7 @@ const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + pa
   ...opt, headers: { apikey: env('SUPABASE_SECRET_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SECRET_KEY'), 'Content-Type': 'application/json' },
 });
 const cache = new Map();   // 一覧・答えは変わらないので、10分ためる
-async function file(path) {
+export async function file(path) {
   const c = cache.get(path);
   if (c && Date.now() - c.at < 600e3) return c.v;
   const r = await st('authenticated/kouza/' + path);
@@ -52,7 +52,7 @@ export async function staffLook(sk) {
 }
 
 /* 入ってよいか。だめな時は止める */
-async function enter(member, id) {
+export async function enter(member, id) {
   if (!rooms.includes(id)) throw err('bad_kouza');
   if (member.tester) return;
   const [paid, cfg] = await Promise.all([paidMap(member.id), setting('kouza_room', {}).catch(() => ({}))]);

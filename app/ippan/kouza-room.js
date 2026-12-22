@@ -288,11 +288,13 @@
   function textHTML(it, open) {
     return '<p>' + mx(it.s).replace(/\{([^{}→]+)→([^{}→]+)\}/g, function (_, a, b) { return open ? '<del>' + a + '</del><ins>' + b + '</ins>' : a; }) + '</p>';
   }
+  /* 解説の下に「ここ、まちがいかも？」（kouza-naoshi.js）。お試しには出さない。見本では送らない */
+  function naoshi(u, q) { return function (el, mine) { if (S.try || !window.KouzaNaoshi) return; window.KouzaNaoshi.mount(el, { kouza: S.id, u: u, q: q, mine: mine, send: function (b) { return pv() ? Promise.resolve() : api('room_naoshi', b); } }); }; }
   function play(u, qs, i, rd, log) {
     var at = qs[i], rev = !!at.u || at.u === 0; if (rev) u = at.u;   // 復習は {u, q} の並び（単元をまたぐ）
     var v = S.units[u], q = rev ? at.q : at, it = v.items[q - 1], bs = it.b || [], ans = {}, done = false, was = myOf(u)[q]; if (!log) { log = []; log.p0 = total(true); log.u0 = count(u); }
     var nq = qs[i + 1];
-    if (it.m) return window.KouzaMath.play({ it: it, q: q, name: v.t, rev: rev, was: was, pos: i + 1, all: qs.length, show: show, ic: ic, I: I, LV: LV, day: day,   // 数学（文字と数式）：1問の画面は kouza-math.js
+    if (it.m) return window.KouzaMath.play({ it: it, q: q, name: v.t, rev: rev, was: was, pos: i + 1, all: qs.length, show: show, ic: ic, I: I, LV: LV, day: day, naoshi: naoshi(u, q),   // 数学（文字と数式）：1問の画面は kouza-math.js
       quit: function () { if (rev) drawHome(); else drawUnit(u); }, mark: function (r) { log.push([q, r, u]); mark(u, q, r); }, next: function () { if (i + 1 < qs.length) play(u, qs, i + 1, rd, log); else { log.rev = rev; end(u, log, rd); } } });
     var auto = bs.length > 0 && bs.every(function (b) { return b.c || b.n; });
     var nx = nq && (rev ? S.units[nq.u].items[nq.q - 1] : v.items[nq - 1]); [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
@@ -347,7 +349,7 @@
       if (!bs.some(function (b) { return b.c || b.n; }) && bs.length) t += '<h2 class="rm-h">正解</h2><dl class="rm-key">' + bs.map(function (b) { return '<div><dt>' + esc(b.k) + '</dt><dd>' + esc(b.v) + '</dd></div>'; }).join('') + '</dl>';
       if (it.e) t += '<h2 class="rm-h">解説</h2><div class="rm-tx ex"><p>' + mx(it.e) + '</p></div>' + (it.p ? '<div class="rm-pt"><small>ここを覚える</small><p>' + mx(it.p) + '</p></div>' : '');
       if (it.x) t += '<h2 class="rm-h">解説</h2><div class="rm-paper">' + paper(it.x, '解説') + '</div>';
-      res.innerHTML = t;
+      res.innerHTML = t; naoshi(u, q)(res, bs.map(function (b, k) { return (ans[k] || []).join('・'); }).join(' , '));
       function fin(r) {
         log.push([q, r, u]); mark(u, q, r);
         foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (i + 1 < qs.length ? '次の問題へ' : '結果を見る') + '</button>';

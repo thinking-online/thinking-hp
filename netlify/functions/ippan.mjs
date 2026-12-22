@@ -19,6 +19,7 @@
  *   { op: 'try', kouza } → { try }（ログインなし）・{ op: 'try_log', kouza, step }・{ op: 'try_stats' }（確かめる人）  講座のお試し3問
  *   { op: 'room_mine' }                       → { mine: { 講座: 進み具合 } }  買った講座のカード（完成度・つぎにやる所・今日の復習）
  *   { op: 'room', kouza } / { op: 'room_unit', kouza, u } / { op: 'room_words', kouza } / { op: 'room_pdf', kouza, u, kind } / { op: 'room_save', kouza, u, q, ok }  買った講座の部屋（netlify/lib/kouza-room.mjs）
+ *   { op: 'room_naoshi', kouza, u, q, kind, note, mine } → { ok }  「まちがいかも、と知らせる」（netlify/lib/kouza-naoshi.mjs → Slack）
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
@@ -55,6 +56,7 @@ import * as Kouza from '../lib/kouza.mjs';
 import * as Honbu from '../lib/honbu.mjs';
 import * as HPlan from '../lib/honbu-plan.mjs';
 import * as Room from '../lib/kouza-room.mjs';
+import { report as naoshi } from '../lib/kouza-naoshi.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -212,12 +214,13 @@ export default async (req) => {
     }
     if (b.op === 'try') return json({ try: await Room.trial(String(b.kouza || ''), b.sk ? await Room.staffLook(b.sk).catch(() => null) : null) });   // 講座のお試し（ログインなし・選んだ問題だけ）
     if (b.op === 'try_log') return json(await Room.trialLog(String(b.kouza || ''), String(b.step || '')));
-    if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
+    if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save', 'room_naoshi'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
       const m = await Room.staffLook(b.sk), k = String(b.kouza || '');
       if (b.op === 'room') return json({ room: await Room.home(m, k) });
       if (b.op === 'room_unit') return json({ unit: await Room.unit(m, k, b.u) });
       if (b.op === 'room_words') return json({ words: await Room.words(m, b) });
       if (b.op === 'room_pdf') return json({ pdf: await Room.pdf(m, b) });
+      if (b.op === 'room_naoshi') return json(await naoshi(m, b));
       return json(await Room.save(m, b));
     }
     const who = verifyIppanSession(req.headers.get('authorization'));
@@ -239,6 +242,7 @@ export default async (req) => {
     if (b.op === 'room_words') return json({ words: await Room.words(r, b) });
     if (b.op === 'room_pdf') return json({ pdf: await Room.pdf(r, b) });
     if (b.op === 'room_save') return json(await Room.save(r, b));
+    if (b.op === 'room_naoshi') return json(await naoshi(r, b));   // 1問ごとの「まちがいかも、と知らせる」
     if (b.op === 'kouza_apply') return json({ kouza: await Kouza.apply(r, String(b.kouza || '')) });   // 申し込む（申込番号・支払いリンク）
     if (b.op === 'camp') {
       const c = await campMe(r);

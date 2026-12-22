@@ -1,0 +1,13 @@
+/* 講座の「まちがいかも、と知らせる」（kouza-naoshi.js）。ふだんは目立たせず、押すと開く */
+.nk { margin-top: 20px; text-align: center; }
+.rm .nk-open { min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--ink2); font: 700 14px/1 var(--f-ja); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.nk-h { margin: 0 0 10px; font-size: 15px; font-weight: 900; line-height: 1.6; }
+.nk-ks { display: grid; gap: 8px; }
+.rm .nk-ks button { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 700 14px/1.4 var(--f-ja); cursor: pointer; }
+.rm .nk-ks button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.nk-l { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 700; line-height: 1.6; text-align: left; }
+.nk textarea { width: 100%; min-height: 72px; padding: 10px 12px; font-size: 16px; line-height: 1.6; resize: vertical; }
+.nk-e { margin: 8px 0 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--crit); }
+.nk-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.nk-ok { display: grid; gap: 2px; margin: 0; padding: 14px; border-radius: var(--r-md); background: var(--good-soft); color: var(--ink); font-size: 14px; line-height: 1.7; }
+@media (min-width: 480px) { .nk-ks { grid-template-columns: 1fr 1fr; } }

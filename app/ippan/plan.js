@@ -271,7 +271,7 @@
     foot.disabled = !D.mats.length || hv === 4;
   }
   function go(d) {
-    if (step + d < 0) { if (plan()) view(); else IP.showTab('win'); return; }
+    if (step + d < 0) { if (plan()) view(); else if (!(window.CampShell && CampShell.back())) IP.showTab('win'); return; }   // まだの人は、来たタブへ
     if (step + d > 2) return build();
     step += d; drawStep(d);
   }

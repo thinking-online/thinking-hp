@@ -61,14 +61,15 @@
 - `winterCard`（中身）と `WINTER`（始まり・終わり・参加方法の発表の日時）。終わったら自動で消える。中身の正は `docs/SYSTEM_MAP.md` の 5.（2026/12/16）。
 
 ### 冬休み合宿（2026/12/23〜1/6）
-- 画面：冬イベのタブ（`drawWin`）。申し込んだ人は `drawCamp`（合宿の画面）、申し込める人は `campJoin`（申込のカード）→ `openApply`（G36 申込）→ G37（W番号）。点の呼び名は `CAMP_UNIT`。
+- **合宿生（申し込んだ人）の画面は `app/ippan/camp-shell.js`・`camp-shell.css`**（2026/12/22〜）：下の5つのタブ `#campbar`（自習室 `s-win`・英単語 `s-tango`・ランキング `s-crank`・計画 `s-planv`／まだの人は `s-cplan`・＋α強化 `s-cplus`）、自習室の中の切りかえ（今日・ミッション・メダル）、右上の「メニュー」。タブを開くのは `CampShell.tab('room'|'words'|'rank'|'plan'|'plus')`。`go(名前)` の終わりの `CampShell.onGo` が、画面の名前（表 `OF`）だけを見て、合宿のタブか家勉部のタブかを切りかえる（合宿のタブに画面を足す時は `OF` に1つ足す）。見本は `?pv=camp` に `&tab=words`・`rank`・`plan`・`plus`・`ms`（ミッション）・`md`（メダル）。
+- 画面：冬イベのタブ（`drawWin`）。申し込んだ人は `drawCamp` → `CampShell.paint`（自習室）、申し込める人は `campJoin`（申込のカード）→ `openApply`（G36 申込）→ G37（W番号）。点の呼び名は `CAMP_UNIT`。
 - サーバー：受け口 `ippan.mjs` の `camp`・`camp_apply`、計算は `netlify/lib/camp.mjs`（数え方の数字は `CAMP`）、見回りは `netlify/functions/camp-hourly.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 - 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。
 - 確かめ：`?pv=apply`・`?pv=campjoin`・`?pv=camp`（`&day=0〜14`・`&zero=1`・`&nolink=1`）。
-- 計画ツール（教材ごと。範囲を終える・毎日つづける・1回だけ）：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`・`paintCamp` の3か所のつなぎだけ。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画。`&print=buy` で買える前・`&print=paid` で買ったあと）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
+- 計画ツール（教材ごと。範囲を終える・毎日つづける・1回だけ）：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`、合宿の画面とのつなぎは `camp-shell.js`。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画。`&print=buy` で買える前・`&print=paid` で買ったあと）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
 - 計画ツールの教材の候補（全員に出す）：`app/ippan/plan-books.js` だけを直す（1行の書き方はファイルの頭）。生徒が自分で足した教材はその人だけ（`plan.mine`）。
 - 計画の印刷（300円）：買うのは `netlify/lib/camp-print.mjs`（Stripe の知らせは `stripe-kyotsu.mjs` から渡る）、印刷ページは `app/ippan/print.html`（見本は `print.html#t=pv&k=day|range|all`）。支払いリンクは settings の `camp.printUrl`（空なら「準備中」）。
-- 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみと、合宿の画面の入口 `Tango.section`／`Tango.mount` だけ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&book=h3`・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
+- 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみだけ。合宿の「英単語」のタブが `Tango.open` を呼ぶ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&book=h3`・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 
 ### 有料講座（本入部・講座）のページ
 - 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。`open` は受付中かどうか（サーバーの `kouza_pay.live` から自動で入る。手で書かない）。
@@ -78,7 +79,7 @@
 - お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。`kouza_pay.pre` は本番のリンクを確かめる人だけに出す段階、`test` はテスト環境のリンク（確かめる人だけ）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。
 - 申込の画面の見本：`?pv=kouza&c=講座&st=none/open/applied/paid`（`&test=1` でテスト環境の札）。
 - 本入部の管理と解約：`app/ippan/honbu.js`（入口はマイページの `#meHonbu`）。理由ごとの一言は `KEEP`。見本は `?pv=honbu&step=home|reason|keep|confirm|done`（`&reason=0〜5`・`&cancel=1`・`&zero=1`・`&plan=year`）。
-- ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。index.html の `paintCamp` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
+- ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。`camp-shell.js` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 - 友だち紹介の入口：`app/ippan/camp/index.html`（LINE に出る絵と題だけのページ。開くと `/app/ippan/?ref=…` へ進む）。絵を変える時は og:image のアドレスを変える（LINE は同じアドレスの絵をしばらく覚えている）。
 
 ### 合宿のミッションを足す（塾長の方針：これからも足していく）

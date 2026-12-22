@@ -190,7 +190,7 @@
     var u = val(c, 'unit', an);
     return '<span class="kz-price' + (size ? ' ' + size : '') + '"><b class="t-num">' + yen(c.price) + '</b><span class="u">円' + (u ? '<em>／' + esc(u.v) + '</em>' : '') + '</span><small>税込</small></span>';
   }
-  function stateHTML(c) { return c.open ? '<span class="kz-st on"><i></i>受付中</span>' : '<span class="kz-st"><i></i>受付準備中</span>'; }
+  function stateHTML(c, have) { return have && have[c.id] ? '<span class="kz-st on"><i></i>申込ずみ</span>' : c.open ? '<span class="kz-st on"><i></i>受付中</span>' : '<span class="kz-st"><i></i>受付準備中</span>'; }
   function eyebrow(t, c) { return t ? '<p class="kz-eye"' + (c ? ' style="--kz-c:' + c.color + '"' : '') + '><i></i>' + t + '</p>' : ''; }
   // 章の見出し（冬イベと同じ：番号・英字・見出し）
   function chap(no, en, t, an) { return '<header class="kz-ch"><h2>' + esc(t) + (an ? AN : '') + '</h2></header>'; }   // 番号・英字は出さない（2026/12/21：テンプレートに見えるため）
@@ -201,17 +201,22 @@
 
   /* ---------- 一覧 ---------- */
   function listHTML(an) {
-    var bu = LIST.filter(function (c) { return c.kind === 'bu'; })[0], ks = LIST.filter(function (c) { return c.kind === 'kouza'; });
-    var big = ks[0], small = ks.slice(1);
     var h = topbar(PORTAL, '家勉部');
     h += '<section class="kz-hero">' +
       '<h1><span>目的で選ぶ、</span><span>家勉部の講座</span></h1>' +
       '<p class="kz-lead">部室での毎日に、もう一歩。<br>本入部と、目的別の4つの講座。</p>' +
       '<img class="t-ou kz-hero-ou" src="/app/img/0ec1a7d67f.webp" alt=""></section>';
     if (an) h += anNote();
+    return h + itemsHTML(an) + footHTML(an);
+  }
+  function itemsHTML(an, have) {   // 本入部のカードと講座の一覧（講座のページと、合宿の「＋α強化」のタブの両方で使う）。have … 払い済みの講座 { honnyubu: true, … }（本入部のカードを出さない・「申込ずみ」の札）
+    have = have || {};
+    var bu = LIST.filter(function (c) { return c.kind === 'bu'; })[0], ks = LIST.filter(function (c) { return c.kind === 'kouza'; });
+    var big = ks[0], small = ks.slice(1);
+    var h = '';
     // 本入部（クリーム色の1枚）
     var one = val(bu, 'one', an);
-    h += '<a class="kz-member" href="' + pageUrl(bu, an) + '">' +
+    if (!have.honnyubu) h += '<a class="kz-member" href="' + pageUrl(bu, an) + '">' +
       (bu.item ? '<img class="kz-member-art" src="' + bu.item + '" alt="">' : '') +
       '<span class="kz-member-k">部員証</span>' +
       '<span class="kz-member-t">家勉部 <b>' + esc(bu.name) + '</b></span>' +
@@ -224,18 +229,17 @@
       '<span class="kz-cover-tag"><i></i>' + esc(big.tag) + '</span>' +
       '<span class="kz-cover-t">' + nm(big, an) + nmAn(big, an) + '</span>' +
       (bo ? '<span class="kz-cover-d">' + esc(bo.v) + '</span>' : '') +
-      '<span class="kz-cover-f">' + priceHTML(big, an) + stateHTML(big) + '</span></a>';
+      '<span class="kz-cover-f">' + priceHTML(big, an) + stateHTML(big, have) + '</span></a>';
     h += '<div class="kz-rows">' + small.map(function (c) {
       var o = val(c, 'one', an);
       return '<a class="kz-rowc" href="' + pageUrl(c, an) + '" style="--kz-c:' + c.color + '">' +
         thumb(c) +
         '<span class="kz-rowc-m"><span class="kz-rowc-tag">' + esc(c.tag) + '</span><span class="kz-rowc-t">' + nm(c, an) + nmAn(c, an) + '</span>' +
         (o ? '<span class="kz-rowc-d">' + esc(o.v) + '</span>' : '') +
-        '<span class="kz-rowc-f">' + priceHTML(c, an, 'sm') + stateHTML(c) + '</span></span>' +
+        '<span class="kz-rowc-f">' + priceHTML(c, an, 'sm') + stateHTML(c, have) + '</span></span>' +
         '<span class="kz-chev">' + ic('chev') + '</span></a>';
     }).join('') + '</div>';
     if (!LIST.some(function (c) { return c.open; })) h += '<p class="kz-tail">お申込みの受付は準備中です。始まったら、公式LINEでお知らせします</p>';
-    h += footHTML(an);
     return h;
   }
 
@@ -355,7 +359,7 @@
     }
     h += '</div>';
     h += '<div class="kz-after">' + (paid ? '' : '<a class="t-btn line" href="' + pageUrl(c) + '">' + esc(c.name) + 'の紹介を見る</a>') +
-      '<button class="t-btn ghost" type="button" data-kz-home>ホームへもどる</button></div>';
+      '<button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div>';
     if (!paid && v && v.open) h += '<p class="kz-tail"><a href="' + PAGE + 'tokushoho.html">特定商取引法に基づく表記</a></p>';
     return h;
   }
@@ -380,6 +384,12 @@
       el.innerHTML = homeHTML(me, force);
       if (!Kouza._openP) Kouza._openP = openFetch().catch(function () {});
       Kouza._openP.then(function () { el.innerHTML = homeHTML(me, force); });
+    },
+    shelf: function (el, have) {   // 合宿の「＋α強化」のタブ（camp-shell.js）：本入部のカードと講座の一覧
+      var draw = function () { el.innerHTML = itemsHTML(false, have) + '<nav class="kz-foot"><a href="' + PAGE + 'tokushoho.html">特定商取引法に基づく表記</a></nav>'; };
+      draw();
+      if (!Kouza._openP) Kouza._openP = openFetch().catch(function () {});
+      Kouza._openP.then(draw);
     },
     /* 家勉部の中で申込の画面を開く（本入部は Kouza.open('honnyubu')）。paid=true は Stripe から戻ってきた時 */
     open: function (id, paid) {

@@ -399,3 +399,9 @@
 .pl-grab > i { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
 .pl-x { position: absolute; right: 10px; top: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink2); }
 .pl-x svg { width: 16px; height: 16px; }
+@media (max-width: 359px) {   /* 320px：日が進んだ計画（やり残し・自習室の時間）が、折れたり箱からはみ出したりしないように */
+  .pl-behind { flex-direction: column; align-items: stretch; }
+  .pl-behind .t-btn { width: 100%; }
+  .pl-dh { flex-wrap: wrap; row-gap: 4px; }
+  .pl-dh .pl-res:not(.good) { margin-left: 0; }
+}

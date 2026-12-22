@@ -118,7 +118,7 @@
     if (done) h += '<div class="hb-keep sm"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><p class="d">ここまで、ありがとうございました。記録はそのまま残しておきます。いつでも戻ってきてください。</p></div>';
     h += '<section class="kz-sec">' + chap('01', 'RECORD', '家勉部で積み上げたもの') + recordHTML(r) + '</section>';
     if (!cc && !done) h += '<div class="hb-out"><button type="button" data-hb="reason">本入部をやめる</button></div>';
-    else h += '<div class="kz-after"><button class="t-btn ghost" type="button" data-hb="back">ホームへもどる</button></div>';
+    else h += '<div class="kz-after"><button class="t-btn ghost" type="button" data-hb="back">' + ((X() && X().homeLabel && X().homeLabel()) || 'ホームへもどる') + '</button></div>';
     return h;
   }
 

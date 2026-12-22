@@ -28,7 +28,7 @@
     first: { t: '自習室で、30分勉強する', d: '自習室（Zoom）に入るだけ。時間は自動で記録されます。' },
     decl: { t: '15日間の目標時間を宣言する', d: '15日間で何時間勉強するか決めよう。全部できたら「目標達成」のメダルも。' },
     invite: { t: '友だちを合宿に誘う', d: '紹介コードで友だちが申し込んだらクリア。1人誘うごとに王冠10個（何人でも）。' },
-    words: { t: '英単語を50語覚える', d: 'このページの「英単語1000語」で、覚えた語が50語になったらクリア。' },
+    words: { t: '英単語を50語覚える', d: '下のタブの「英単語」で、覚えた語が50語になったらクリア。' },
     h3: { t: '1日で3時間勉強する', d: 'どの日でもOK。1日の自習が3時間になったらクリア。' },
     insta: { t: 'メダルをストーリーに載せる', d: 'メダルの画像をストーリーに載せて、@' + IG + ' をメンション。公開のアカウント（鍵なし）で、24時間消さずに載せておくのが条件です。' },
     week: { t: '1週目で15時間勉強する', d: '12/23〜12/29 の7日間で、自習の合計が15時間になったらクリア。' },
@@ -116,6 +116,11 @@
       '<div><span class="c-ms-k">MISSION ' + no(s.id) + (isNew && !done(s) ? ' <em class="cm-new">NEW</em>' : '') + '</span><h4>' + esc(MS[s.id].t) + '</h4>' +
       '<p class="cm-d">' + esc(MS[s.id].d) + '</p>' + progress(s) + (status ? '<p class="cm-st">' + status + '</p>' : '') +
       (s.state === 'miss' || s.state === 'ng' || (done(s) && s.id !== 'invite' && s.id !== 'decl' && s.id !== 'review') ? '' : action(s, c)) + '</div></div>';
+  }
+  /* いま挑戦できるミッションのあらまし（合宿の「今日」に1行で出す。camp-shell.js）：いちばん新しい物と、のこりの数 */
+  function brief(c) {
+    var o = (c.me.missions || []).filter(function (s) { return s.state !== 'lock' && s.state !== 'miss' && s.state !== 'ng' && !done(s); }).sort(function (a, b) { return b.day - a.day; });
+    return o.length ? { id: o[0].id, no: no(o[0].id), t: MS[o[0].id].t, n: o.length, isNew: o[0].day === c.today || (c.today < 0 && o[0].day < 0) } : null;
   }
   var finOpen = false;
   function missions(c) {
@@ -474,5 +479,5 @@
     return c;
   }
 
-  window.CampM = { thanks: IMG.thanks, person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
+  window.CampM = { brief: brief, thanks: IMG.thanks, person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
 })();

@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -51,6 +51,7 @@ function hardColors(file) {
   const IP = await import(path.join(ROOT, 'netlify/functions/ippan.mjs'));   // はじめのアンケートの保存を本物の計算で確かめる
   const PLAN = await import(path.join(ROOT, 'netlify/lib/camp-plan.mjs'));   // 合宿の計画：画面が作った計画を、本物の受け口の確かめに通す
   for (const width of [390, 320]) for (const theme of ['light', 'dark']) {
+    if (process.env.ONLY && process.env.ONLY !== width + '-' + theme) continue;   // 分けて同時に流す時：ONLY=390-light など4つ（何も付けなければ全部）
     const p = await b.newPage({ viewport: { width, height: 7000 } });
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.route('https://thinking-online.com/**', r => {
@@ -261,7 +262,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open', 'honbu', 'honbu&step=reason', 'honbu&step=keep&reason=2', 'honbu&step=keep&reason=5', 'honbu&step=confirm', 'honbu&step=done&cancel=1&zero=1', 'me']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'camp&plan=1&day=5&tab=words', 'camp&plan=1&day=5&tab=plan', 'camp&day=5&tab=plan', 'camp&day=5&tab=plus', 'camp&zero=1&tab=rank', 'camp&plan=1&lock=1&day=14&tab=plan', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open', 'honbu', 'honbu&step=reason', 'honbu&step=keep&reason=2', 'honbu&step=keep&reason=5', 'honbu&step=confirm', 'honbu&step=done&cancel=1&zero=1', 'me']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -274,8 +275,41 @@ function hardColors(file) {
       await g.goto('https://thinking-online.com/app/ippan/?pv=' + pv); await g.waitForTimeout(150);
       const gt = '一般生ポータル（' + pv + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       for (const m of await g.evaluate(LOOKS, '.ip-scr.on')) bad.push(gt + m);
+      const bar = await g.evaluate(() => { const c = document.querySelector('#campbar'), t = document.querySelector('#tabbar'); return { camp: !!c && !c.hidden, ie: !t.hidden }; });
+      if (/^(camp(&|$)|planv|tango)/.test(pv)) {   // 合宿生：下のタブは合宿の5つだけ（2026/12/22）
+        if (!bar.camp || bar.ie) bad.push(gt + '合宿の画面なのに、下が合宿の5つのタブになっていない');
+        for (const m of await g.evaluate(LOOKS, '#campbar')) bad.push(gt + '合宿のタブ：' + m);
+        if (!(await g.isVisible('.ip-scr.on .cs-menu'))) bad.push(gt + '合宿の画面に「メニュー」が出ていない');
+        const sx = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (sx > 0) bad.push(gt + '画面が横に ' + sx + 'px はみ出している');
+        const want = { words: 's-tango', rank: 's-crank', plus: 's-cplus', plan: /plan=1/.test(pv) && !/lock=1/.test(pv) ? 's-planv' : 's-cplan' }[(/tab=(\w+)/.exec(pv) || [])[1]];
+        if (want && !(await g.$('#' + want + '.on'))) bad.push(gt + '合宿のタブで、#' + want + ' が開かない');
+      } else if (bar.camp) bad.push(gt + '合宿のタブが、ほかの画面に出ている');
+      if (pv === 'camp') {   // 5つのタブを順に押す → メニューから家勉部へ → まん中の「合宿」で戻る → 申込の画面から来たタブへ戻る
+        for (const [t, s] of [['words', 's-tango'], ['rank', 's-crank'], ['plan', 's-cplan'], ['plus', 's-cplus'], ['room', 's-win']]) {
+          await g.click('#campbar [data-ct="' + t + '"]'); await g.waitForTimeout(200);
+          if (!(await g.$('#' + s + '.on')) || (await g.getAttribute('#campbar [data-ct="' + t + '"]', 'aria-current')) !== 'page') bad.push(gt + '合宿のタブ「' + t + '」を押しても開かない・今いる所の印が付かない');
+          for (const m of await g.evaluate(LOOKS, '.ip-scr.on')) bad.push(gt + '合宿のタブ（' + t + '）：' + m);
+        }
+        await g.click('#s-win [data-csmenu]'); await g.waitForTimeout(400);
+        for (const m of await g.evaluate(LOOKS, '.cs-sheet')) bad.push(gt + 'メニュー：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-menu-' + width + '-' + theme + '.png') });
+        await g.click('.cs-sheet [data-cstab="me"]'); await g.waitForTimeout(400);
+        if (!(await g.$('#s-me.on')) || (await g.isVisible('#campbar')) || !(await g.isVisible('#tabbar'))) bad.push(gt + 'メニューのマイページで、家勉部の側に切りかわらない');
+        if (!/合宿/.test(await g.textContent('#tabbar [data-tab="win"]'))) bad.push(gt + '合宿生なのに、家勉部のまん中のタブが「合宿」になっていない');
+        await g.click('#tabbar [data-tab="win"]'); await g.waitForTimeout(200);
+        if (!(await g.$('#s-win.on .c-hero')) || !(await g.isVisible('#campbar'))) bad.push(gt + '家勉部の「合宿」を押しても、合宿に戻らない');
+        await g.click('#campbar [data-ct="plus"]'); await g.evaluate(() => Kouza.open('honnyubu')); await g.waitForTimeout(150);
+        if (await g.isVisible('#campbar')) bad.push(gt + '申込の画面に、合宿のタブが重なっている');
+        await g.click('#s-kouza .kz-after [data-kz-home]'); await g.waitForTimeout(150);
+        if (!(await g.$('#s-cplus.on'))) bad.push(gt + '申込の画面から、来たタブ（＋α強化）に戻らない');
+        await g.click('#campbar [data-ct="room"]'); await g.waitForTimeout(150);
+      }
+      if (pv === 'campjoin' && (await g.textContent('#tabbar [data-tab="win"]')).trim() !== '冬イベ') bad.push(gt + '申し込んでいない人のタブが「冬イベ」でない');
       if (pv === 'camp&day=5') {   // 合宿：ランキングの3つの切りかえ
+        await g.click('#campbar [data-ct="rank"]'); await g.waitForTimeout(150);
         for (const t of ['pref', 'ew']) { await g.click('[data-rk="' + t + '"]'); await g.waitForTimeout(150); for (const m of await g.evaluate(LOOKS, '#cRank')) bad.push(gt + 'ランキング（' + t + '）：' + m); }
+        const pane = async k => { await g.click('[data-cspane="' + k + '"]'); await g.waitForTimeout(150); for (const m of await g.evaluate(LOOKS, '#s-win')) bad.push(gt + '自習室（' + k + '）：' + m); if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-pane-' + k + '-' + width + '-' + theme + '.png'), fullPage: true }); };
+        await g.click('#campbar [data-ct="room"]'); await g.waitForTimeout(150); await pane('ms');
         if (!(await g.$('#winBody .c-stamps li.on')) || !(await g.$('#winBody .c-go a.t-btn'))) bad.push(gt + '合宿の画面に、スタンプか自習室のボタンが出ていない');
         // ミッション（camp-mission.js）：届いた物・次に届く物・届く日の帯。下から出る画面（宣言・課題・メダルの画像）
         if ((await g.$$('#cMission .cm-card')).length < 3 || !(await g.$('#cMission .cm-next')) || (await g.$$('#cMission .cm-tl li')).length !== 12) bad.push(gt + 'ミッションが出ていない（カード・次に届く物・12の帯）');
@@ -287,23 +321,26 @@ function hardColors(file) {
         };
         await sheet('#cMission [data-cm="task"]', 'task');
         // ランキングの人を押すと詳細（王冠の内訳・日ごとの自習・英単語・メダル）
-        await g.click('[data-rk="me"]'); await g.waitForTimeout(150);
+        await g.click('#campbar [data-ct="rank"]'); await g.waitForTimeout(150); await g.click('[data-rk="me"]'); await g.waitForTimeout(150);
         await g.click('#cRank .c-rk li[data-cmp]'); await g.waitForTimeout(500);
         if (!(await g.$('.cm-sheet.on .cm-bars button')) || !(await g.$('.cm-sheet.on .cm-pc'))) bad.push(gt + 'ランキングの人を押しても、詳細が出ない');
         for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'ランキングの人の詳細：' + m);
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-person-' + width + '-' + theme + '.png') });
         await g.click('.cm-sheet [data-close]'); await g.waitForTimeout(350);
+        await g.click('#campbar [data-ct="room"]'); await g.waitForTimeout(150); await pane('md');
         await g.click('#cMedal [data-cm="share"]'); await g.waitForTimeout(1500);
         if (!(await g.evaluate(() => { const i = document.querySelector('#cmImg'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1920; }))) bad.push(gt + 'メダルの画像（1080×1920）ができていない');
         for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'メダルの画像：' + m);
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-share-' + width + '-' + theme + '.png') });
         await g.click('.cm-sheet [data-close]'); await g.waitForTimeout(350);
+        await pane('ms');
         await g.click('#cMission [data-cm="task"]'); await g.waitForTimeout(400); await g.fill('#cmTx', '数学の問題集 3章まで'); await g.click('#cmOk'); await g.waitForTimeout(400);
         if (!(await g.$('#cMission [data-cm="taskdone"]'))) bad.push(gt + '課題を決めても、「やり切った」のボタンが出ない');
         for (const m of await g.evaluate(LOOKS, '#cMission')) bad.push(gt + 'ミッション（課題を決めた後）：' + m);
       }
       if (pv === 'camp&day=-1&tester=1') {   // 始まる前：最初の3つが届いている・運営の確かめの画面
         if ((await g.$$('#cMission .cm-tl li.lock')).length !== 9) bad.push(gt + '始まる前なのに、届いているミッションの数がちがう');
+        await g.click('[data-cspane="ms"]'); await g.waitForTimeout(150);
         await g.click('#cMission [data-cm="decl"]'); await g.waitForTimeout(450);
         for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + '宣言：' + m);
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-decl-' + width + '-' + theme + '.png') });
@@ -416,7 +453,7 @@ function hardColors(file) {
         P = (await g.evaluate(() => IPPlan.current())).plan;
         if (P.days[5].length || units(P, P.mats.find(m => /ターゲット1900/.test(m.name)).id) !== 300) bad.push(gt + '1日を休みにすると、範囲の教材が割り直されない');
         try { PLAN.cleanPlan(P); } catch (e) { bad.push(gt + '直したあとの計画を、受け口が断る（' + e.message + '）'); }
-        await g.click('#plvBack'); await g.waitForTimeout(300);
+        await g.click('#campbar [data-ct="room"]'); await g.waitForTimeout(300);
         if (!(await g.$('#s-win.on #plToday .pl-card'))) bad.push(gt + '計画を作ったあと、合宿の画面に今日の計画が出ない');
       }
       if (pv === 'planv' && !(await g.$('#s-planv.on'))) bad.push(gt + '15日間の計画が出ていない');

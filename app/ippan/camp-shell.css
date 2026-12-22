@@ -1,0 +1,84 @@
+/* 冬休み合宿：合宿生専用の画面（camp-shell.js）の形。.cs- で始める。中身の形は index.html の .c-・.w-、camp-mission.css・plan.css・tango.css・kouza.css。
+   5つのタブで、帯（ロゴ・メニュー・見出し・一言）の形と高さをそろえる。自習室・ランキング・＋α強化・計画の入口は紺の紙面、英単語・できた計画は紙の地。 */
+
+/* 帯：左にロゴ・右にメニュー */
+.cs-band { display: none; }
+.cs-on .cs-band { display: block; }
+.cs-on #s-win > .t-band:not(.cs-band) { display: none; }   /* 申し込む前の大きな題は、合宿生には出さない */
+.cs-on .t-band .t-brandline { min-height: 40px; }
+.cs-on .ip-scr .t-band h1, .cs-on #s-win .cs-band h1 { margin: 10px 0 0; font: 900 24px/1.3 var(--f-disp); letter-spacing: -.01em; }
+.cs-on .ip-scr .t-band .t-sub, .cs-on #s-win .cs-band .t-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.6; font-weight: 700; color: var(--on-brand2); }
+.cs-on .ip-scr .t-band, .cs-on #s-win .cs-band { border-bottom: 6px solid var(--wood); padding: calc(env(safe-area-inset-top, 0px) + 14px) var(--gutter) 18px; }
+.cs-on .t-band .ap-back, .cs-on .tg-band .tg-eye { display: none; }   /* 「合宿へ」もどるは、下のタブがあるので要らない */
+.cs-menu { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: var(--on-brand); font: 700 13px/1 var(--f-ja); letter-spacing: 0; white-space: nowrap; }
+.cs-menu svg { width: 16px; height: 16px; flex: none; }
+.cs-menu:active { background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
+
+/* 紺の紙面（冬イベと同じ。昼も夜も紺） */
+.cs-navy.on { min-height: 100vh; min-height: 100svh; background: var(--brand); color: var(--on-brand);
+  --ink: var(--on-brand); --ink2: var(--on-brand2); --muted: color-mix(in srgb, var(--on-brand) 62%, var(--brand));
+  --hair: color-mix(in srgb, var(--on-brand) 14%, transparent); --line: color-mix(in srgb, var(--on-brand) 26%, transparent); --sunken: color-mix(in srgb, var(--on-brand) 7%, transparent); }
+.cs-on #s-win.on { min-height: 100vh; min-height: 100svh; }
+.cs-on .ip-scr.on { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.cs-on .ip-scr .w-end { margin: 24px 0 0; }
+.cs-on .w-ch > header { display: block; }
+.cs-on .w-ch > header + .c-card { margin-top: 14px; }
+.cs-on .w-ch > header .w-no { display: none; }   /* 英字の小さな札は出さない（見出しだけで分かる） */
+
+/* 下の5つのタブ：紺の地に、今いる所だけ金。家勉部のタブ（紙の色）と見分ける */
+.cs-bar { background: var(--brand); border-top: 1px solid color-mix(in srgb, var(--on-brand) 16%, var(--brand)); box-shadow: 0 -6px 18px rgba(10, 10, 30, .22); padding-left: 0; padding-right: 0; grid-auto-columns: minmax(0, 1fr); }
+.cs-bar button { position: relative; gap: 5px; min-height: 50px; padding: 0; color: color-mix(in srgb, var(--on-brand) 66%, var(--brand)); font-size: 11px; line-height: 1; }
+.cs-bar button svg { width: 24px; height: 24px; }
+.cs-bar button[aria-current="page"] { color: var(--yellow); }
+.cs-bar button[aria-current="page"]::before { content: ""; position: absolute; top: -7px; left: 50%; width: 28px; height: 3px; margin-left: -14px; border-radius: 0 0 3px 3px; background: var(--yellow); }
+
+/* 自習室の中の切りかえ（今日・ミッション・メダル）。上にとまる */
+.cs-seg { position: sticky; top: 0; z-index: 5; margin: 22px calc(var(--gutter) * -1) 0; padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--gutter) 8px; background: var(--brand); }
+.cs-seg .c-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; }
+.cs-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+.cs-seg [aria-selected="true"] .cs-dot { display: none; }
+.cs-p > .w-ch { margin-top: 12px; }
+.cs-p > .w-ch > header { display: none; }   /* 名前は切りかえに出ている */
+.cs-p .cm-card { scroll-margin-top: 76px; }
+/* いま挑戦できるミッション（1行） */
+.cs-ms { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 12px; align-items: center; width: 100%; margin: 12px 0 0; padding: 12px 14px 12px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--sunken); color: var(--ink); text-align: left; }
+.cs-ms img { display: block; width: 48px; height: 48px; object-fit: contain; }
+.cs-ms span { min-width: 0; }
+.cs-ms small { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--ink2); white-space: nowrap; }
+.cs-ms small em { display: inline-flex; align-items: center; justify-content: center; min-height: 18px; padding: 0 7px; border-radius: 999px; background: var(--yellow); color: var(--on-yellow); font: 800 10px/1 var(--f-num); font-style: normal; }
+.cs-ms b { display: block; margin-top: 3px; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.cs-ms > svg { width: 20px; height: 20px; color: var(--muted); }
+.cs-ms + .w-ch { margin-top: 32px; }
+
+/* ランキング：切りかえがいちばん上 */
+.cs-on .cs-first { margin-top: 18px; }
+.cs-on .cs-first > p { margin: 14px 2px 0; }
+
+/* 計画がまだの人 */
+.cs-start { padding: 26px 0 0; text-align: center; }
+.cs-start img { display: block; width: 176px; height: 176px; margin: 0 auto; object-fit: contain; }
+.cs-start h2 { margin: 14px 0 0; font: 900 22px/1.4 var(--f-disp); }
+.cs-start p { margin: 8px 0 0; font-size: 14px; line-height: 1.8; color: var(--ink2); text-wrap: balance; }
+.cs-start ol { margin: 22px 0 24px; padding: 0; list-style: none; border-top: 1px solid var(--line); text-align: left; }
+.cs-start li { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--hair); font-size: 15px; font-weight: 700; }
+.cs-start li b { width: 18px; font: 800 17px/1 var(--f-num); color: var(--yellow); text-align: center; }
+.cs-start .t-btn { min-height: 58px; font-size: 17px; border-radius: 16px; }
+#csPlan > .w-ch { margin-top: 22px; }
+#csPlan > .w-ch > header { padding-top: 0; border-top: 0; }
+
+/* ＋α強化 */
+#s-cplus .t-sec { color: var(--ink); }
+#s-cplus .kz-member { margin-top: 22px; }
+
+/* メニュー（下から出る） */
+.cs-who { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 4px 0 14px; }
+.cs-who .av { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); font: 900 20px/1 var(--f-disp); }
+.cs-who > div { min-width: 0; }
+.cs-who b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 16px; line-height: 1.4; white-space: nowrap; }
+.cs-who small { display: block; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--muted); white-space: nowrap; }
+.cs-who .no { text-align: right; }
+.cs-who .no b { font: 800 16px/1.4 var(--f-num); }
+.cs-back { margin: 14px 2px; font-size: 13px; line-height: 1.7; color: var(--ink2); text-align: center; text-wrap: balance; }
+.cs-back b { color: var(--ink); }
+
+@media (max-width: 359px) { .cs-p .c-mds .c-md { width: 50px; height: 50px; } .cs-p .c-mds .c-md small { font-size: 9px; } }   /* 320px でメダルどうしが重ならないように */

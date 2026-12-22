@@ -246,13 +246,13 @@
     }
     var e = c.ew.e, w = c.ew.w, sum = e.avg + w.avg, eP = sum ? e.avg / sum * 100 : 50, mS = e.medalAvg + w.medalAvg, mP = mS ? e.medalAvg / mS * 100 : 50;
     var mt = X.teamOf(me.pref, c.ew), lead = e.avg === w.avg ? '同点' : (e.avg > w.avg ? '東日本' : '西日本') + 'がリード';
-    el.innerHTML = '<div class="c-vs"><div class="w-tug-h"><span class="e">東日本</span><span class="vs">VS</span><span class="w">西日本</span></div>' + (window.Tozai ? Tozai.html(eP) : '') +
+    el.innerHTML = '<div class="c-vs"><div class="w-tug-h"><span class="w">西日本</span><span class="vs">VS</span><span class="e">東日本</span></div>' + (window.Tozai ? Tozai.html(eP) : '') +
       '<div class="w-tug-bar"><i style="width:' + eP.toFixed(1) + '%"></i><u></u></div>' +
-      '<div class="w-tug-n"><span><b>' + e.avg.toFixed(1) + '</b><small>個</small></span><span class="c-vs-l">1人あたりの' + X.unit + '<b>' + lead + '</b></span><span><b>' + w.avg.toFixed(1) + '</b><small>個</small></span></div></div>' +
-      '<div class="c-vs"><div class="c-vs-k"><span>メダルの数（1人あたり）</span><span>合計 ' + X.comma(e.medals) + ' 対 ' + X.comma(w.medals) + '</span></div>' +
+      '<div class="w-tug-n"><span><b>' + w.avg.toFixed(1) + '</b><small>個</small></span><span class="c-vs-l">1人あたりの' + X.unit + '<b>' + lead + '</b></span><span><b>' + e.avg.toFixed(1) + '</b><small>個</small></span></div></div>' +
+      '<div class="c-vs"><div class="c-vs-k"><span>メダルの数（1人あたり）</span><span>合計 ' + X.comma(w.medals) + ' 対 ' + X.comma(e.medals) + '</span></div>' +
       '<div class="w-tug-bar" style="margin-top:0"><i style="width:' + mP.toFixed(1) + '%"></i><u></u></div>' +
-      '<div class="w-tug-n"><span><b>' + e.medalAvg.toFixed(2) + '</b><small>個</small></span><span><b>' + w.medalAvg.toFixed(2) + '</b><small>個</small></span></div></div>' +
-      '<div class="c-vs"><div class="c-vs-k"><span>申し込んだ人数</span><span></span></div><div class="w-tug-n"><span><b>' + X.comma(e.n) + '</b><small>人</small></span><span><b>' + X.comma(w.n) + '</b><small>人</small></span></div></div>' +
+      '<div class="w-tug-n"><span><b>' + w.medalAvg.toFixed(2) + '</b><small>個</small></span><span><b>' + e.medalAvg.toFixed(2) + '</b><small>個</small></span></div></div>' +
+      '<div class="c-vs"><div class="c-vs-k"><span>申し込んだ人数</span><span></span></div><div class="w-tug-n"><span><b>' + X.comma(w.n) + '</b><small>人</small></span><span><b>' + X.comma(e.n) + '</b><small>人</small></span></div></div>' +
       '<p class="c-mine">' + (mt ? 'あなたは <span class="c-team ' + mt + '">' + (mt === 'e' ? '東日本' : '西日本') + '</span> チーム。' : '') +
       '東日本は北海道〜' + esc(c.ew.eastLast) + '、西日本は' + esc(c.ew.westFirst) + '〜沖縄' + (c.ew.fixed ? '' : '（人数がほぼ半分ずつになる所で分けています。12/24 0時に決まります）') + '</p>';
   }

@@ -248,10 +248,10 @@
   .w-top3 small, .w-tug-n small, .w-kpi small { font: 700 10.5px var(--f-ja); color: var(--muted); }
   /* 02 東西 */
   .w-tug-h { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 16px; font-weight: 900; }
-  .w-tug-h .e { color: var(--east); } .w-tug-h .w { color: var(--west); text-align: right; }
+  .w-tug-h .e { color: var(--east); } .w-tug-h .w { color: var(--west); } .w-tug-h .e { text-align: right; }   /* 左が西・右が東（地図と同じ。塾長 2026/12/22） */
   .w-tug-h .vs { font: 800 12px/1 var(--f-num); letter-spacing: .16em; color: var(--muted); }
   .w-tug-bar { position: relative; display: flex; height: 14px; margin: 12px 0 10px; border-radius: var(--r-xs); overflow: hidden; background: var(--west); }
-  .w-tug-bar i { display: block; width: 50%; height: 100%; background: var(--east); transition: width 1s cubic-bezier(.2, .8, .2, 1); }
+  .w-tug-bar i { display: block; margin-left: auto; width: 50%; height: 100%; background: var(--east); transition: width 1s cubic-bezier(.2, .8, .2, 1); }
   .w-tug-bar u { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--on-brand); opacity: .75; }
   .w-tug-n { display: flex; justify-content: space-between; }
   .w-tug-n b { font: 800 24px/1 var(--f-num); }
@@ -1324,6 +1324,7 @@
     $('wTop3').innerHTML = top.map(function (i, k) { var p = PREF[i][0]; return '<li><i>' + (k + 1) + '位</i><b>' + (FULL[p] || p) + '</b><span class="v">' + comma(W.ps[i]) + '<small>時間</small></span></li>'; }).join('');
     $('wEh').textContent = comma(e); $('wWh').textContent = comma(w);
     $('wTugE').style.width = (e / (e + w) * 100).toFixed(1) + '%';
+    if (window.Tozai) Tozai.set(document.querySelector('#s-win .tz'), e / (e + w) * 100);
     $('wLead').innerHTML = 'いま <b>' + (e >= w ? '東日本' : '西日本') + '</b> がリード（' + comma(Math.abs(e - w)) + '時間差）';
   }
   function wPulse(i) {
@@ -1416,9 +1417,9 @@
         var x = p[1] * 24, y = p[2] * 24;
         return '<rect class="' + (p[3] ? 'e' : 'w') + '" x="' + x + '" y="' + y + '" width="22" height="22"/><text x="' + (x + 11) + '" y="' + (y + 14) + '">' + p[0] + '</text>';
       }).join('') + '<g id="wPul"></g></svg><ol class="w-top3" id="wTop3"></ol>';
-    var vs = '<div class="w-tug-h"><span class="e">東日本</span><span class="vs">VS</span><span class="w">西日本</span></div>' +
+    var vs = '<div class="w-tug-h"><span class="w">西日本</span><span class="vs">VS</span><span class="e">東日本</span></div>' + (window.Tozai ? Tozai.html(50, 1) : '') +
       '<div class="w-tug-bar"><i id="wTugE"></i><u></u></div>' +
-      '<div class="w-tug-n"><span><b id="wEh">0</b><small>時間</small></span><span><b id="wWh">0</b><small>時間</small></span></div><p class="w-tug-lead" id="wLead"></p>';
+      '<div class="w-tug-n"><span><b id="wWh">0</b><small>時間</small></span><span><b id="wEh">0</b><small>時間</small></span></div><p class="w-tug-lead" id="wLead"></p>';
     var rank = '<ol class="w-rk" id="wRk">' + [1, 2, 3, 4, 5].map(function (n) { return '<li><i>' + n + '</i><span class="av"></span><span class="nm"><b></b><small></small></span><span class="tm"></span></li>'; }).join('') +
       '<li class="me"><i>-</i><span class="av"></span><span class="nm"><b>あなた</b><small>' + (on ? '申し込むと参加できます' : '12/23から参加できます') + '</small></span><span class="tm">-:--:--</span></li></ol>';
     var bars = ''; for (var k = 0; k < 15; k++) bars += '<i' + (k === 6 ? ' class="t"' : k > 6 ? ' class="f"' : '') + '></i>';
@@ -1452,7 +1453,7 @@
       '<p class="w-lead">冬休みは、ミッションと勉強会を次々に実施。<br><b>一気に「基準値」を引き上げます。</b><br>24時間ひらいている自習室で、全国のライバルと追い込み。<br>中学生も高校生も、学年は関係ありません。<br>全日参加しなくて大丈夫。行ける日に、行ける時間だけ。</p>' +
       (can ? campJoin() : on ? winSoon() : winJoin(yoyaku)) +
       wch('01', '都道府県対抗', '自習室で勉強した時間が、そのまま都道府県の得点に。日本地図が、リアルタイムで塗り変わります。', map, 1) +
-      wch('02', '東日本 vs 西日本', '東と西、どっちが勉強したか。全員の時間を合計して競います。', vs, 1) +
+      wch('02', '東西対決', '東と西、どっちが勉強したか。全員の時間を合計して競います。', vs, 1) +
       wch('03', '個人戦ランキング', '全国の部員と、勉強時間で順位を競います。順位はリアルタイムで入れ替わります。', rank, 1) +
       wch('04', 'あなたの勉強時間', '自習室で勉強した時間が、毎日ここに記録されます。積み上げはグラフになり、15時間・30時間…とメダルが増えていきます。', rec, 1) +
       wch('05', '学年別 英単語1000語', '学年ごとの1000語を、カード・赤シート・時間内テストで。正解した語は、忘れかけるころにもう一度。記憶の階段を1段ずつ上っていきます。', app, 'app') +
@@ -1481,7 +1482,7 @@
     W = { f: 0, up: null, ps: PREF.map(function (p) { return Math.round(rnd(140, 520) + (BIG.indexOf(p[0]) >= 0 ? 700 : 0)); }),
       rk: [['そうま', '東京', 66431, 0], ['ひなた', '大阪', 66402, 1], ['ゆい', '福岡', 66378, 2], ['れん', '北海道', 66351, 3], ['あおい', '愛知', 66320, 4]],
       today: 6128, past: [3.2, 4.5, 2.8, 5.1, 4.0, 3.6], L: 230, V: 140, td: 24, k: 1, set: 0, tt: 30 };
-    wMapPaint(); wRkPaint(-1); wRecPaint(true); wAppPaint(true);
+    wMapPaint(); wRkPaint(-1); wRecPaint(true); wAppPaint(true); if (window.Tozai) Tozai.watch(document.querySelector('#s-win .tz'));
     $('wFab').setAttribute('href', can ? '#apply' : yoyaku && !on ? yoyaku : '#'); winFab();
     $('wFab').querySelector('.w-fab-t').lastChild.textContent = can ? '参加無料・1分で完了' : '先行会は即満員';
     $('wFab').querySelector('.w-fab-b').firstChild.textContent = can ? '合宿に申し込む' : '勉強会を予約する';

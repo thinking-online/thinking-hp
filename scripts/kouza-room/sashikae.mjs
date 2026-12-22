@@ -16,6 +16,7 @@ ix.units.forEach((u, i) => {
   (q || []).forEach((x, k) => { if (!(x.b || []).length) ng.push(u.t + ' 問' + (k + 1) + '：答えの欄が無い'); for (const y of ['q', 'x', 'a']) if (x[y] && !has(i + '/' + (k + 1) + y + '.webp')) ng.push(u.t + ' 問' + (k + 1) + '：絵 ' + y + ' が無い'); });
   for (const k of ['q', 'a']) if (!has(i + '/' + k + '.pdf')) ng.push(u.t + '：プリント ' + k + '.pdf が無い');
 });
+if (id === 'kobun' && (!ix.wimg || !ix.video)) ng.push('古典：index.json に wimg（単語の絵）と video（授業動画）が無い。無いと、部屋に絵と動画が出ない');
 if (id === 'kobun' && (words !== 300 || !has('words.json'))) ng.push('古典：イラスト古文単語300語（index.json の words と words.json）が無い。入れかえで消さない');
 const n = !tr ? 0 : tr.w ? tr.w.length : tr.q ? tr.q.length : 0;
 if (tr && !n) ng.push('try.json が見本（s）のまま。本物の問題から [単元, 問] で3問えらぶ');

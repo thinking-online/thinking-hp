@@ -13,7 +13,7 @@
 7. 320px と 390px の写真を**全問、目で見る**。
 8. 別の担当に見せる（5. を見る）。直したら 4〜8 をもう一度。「止まる」「誤り」が0件になるまで。
 9. `node koten/koten_pdf.mjs 出す所/kobun 講座の名前` … A4 のプリント。「ことばの意味」は各問の下に「注」として付く。問題は1問が1つの段に収まる（長い問だけ自動で少し小さくなる）。全ページ見る。
-10. 非公開バケット `kouza` の `kobun/` へ（`番号/unit.json`・`q.pdf`・`a.pdf`。`index.json` は `"words": 300` を付ける。`words.*`・`w/` はさわらない）。原稿・原文の一覧は `kobun-orig/_genkou/genkou.json` に残す（作業する機械は消えるため）。
+10. 非公開バケット `kouza` の `kobun/` へ（`番号/unit.json`・`q.pdf`・`a.pdf`。`index.json` は `"words": 300`・`"wimg": true`・`"video"`（前の控えと同じ物）を付ける。`words.*`・`w/` はさわらない）。原稿・原文の一覧は `kobun-orig/_genkou/genkou.json` に残す（作業する機械は消えるため）。
 11. お試しの問題（`kobun/try.json`）を直した時は `node koten/koten_shots.mjs 出す所/kobun 写真を置く所 375 320 1280` … お試しを最後まで通し、紹介ページの写真も撮る。
 
 要る物：Python の `sympy`・`budoux`・`janome`、Playwright。

@@ -96,7 +96,7 @@
   function play(c) {
     var it = c.it, m = it.m, bs = it.b, ans = bs.map(function () { return ''; }), at = -1, done = false, hint = 0;
     var h = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + c.ic(c.I.x) + '</button><span class="rm-pbar"><i style="width:' + (c.pos / c.all * 100) + '%"></i></span><span class="rm-pn t-num">' + c.pos + ' / ' + c.all + '</span></div>' +
-      '<div class="rm-qh"><h1><b>' + (c.rev ? esc(c.name) + ' ' : '問題 ') + '<span class="t-num">' + c.q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (c.rev ? '<span class="t-badge gold">復習</span>' : '<span class="t-badge">' + esc(it.lv) + '</span>') + '</div>' +
+      '<div class="rm-qh"><h1><b>' + (c.rev ? esc(c.name) + ' ' : '問題 ') + '<span class="t-num">' + c.q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (c.trial ? '<span class="t-badge gold">お試し</span>' : c.rev ? '<span class="t-badge gold">復習</span>' : '<span class="t-badge">' + esc(it.lv) + '</span>') + '</div>' +
       '<div class="km km-s km-q">' + blocks(m.q) + '</div>' +
       (m.w && m.w.length ? words(m.w) : '') +
       '<section class="km km-hs" aria-label="ヒント"><div id="kmHs" aria-live="polite"></div><div class="km-hg"><img class="t-ou" src="/app/img/8b62c44ecf.webp" width="60" height="60" alt=""><button type="button" class="km-hb" id="kmHb"></button></div></section>' +

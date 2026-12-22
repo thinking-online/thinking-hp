@@ -1,5 +1,5 @@
 /* 古文法・漢文の印刷用プリント（A4）：問題 q.pdf（書きこむ所つき）と、解答・解説 a.pdf。2026/12/22
-   使い方：node koten_pdf.mjs 出す所/kobun-orig 講座の名前   （index.json・番号/unit.json → 番号/q.pdf・a.pdf）★ できた物は有料の中身。リポジトリには入れない
+   使い方：node koten_pdf.mjs 出す所/kobun 講座の名前   （index.json・番号/unit.json → 番号/q.pdf・a.pdf）★ できた物は有料の中身。リポジトリには入れない
    画面と同じ作り（app/ippan/kouza-koten.js・css と、箱の形は kouza-math.css）で組む。a.pdf は、スマホと同じ幅の2段 */
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright'), [d, name] = process.argv.slice(2), ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '../../..'), HOST = 'https://print.test';

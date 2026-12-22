@@ -122,7 +122,7 @@
   function play(c) {
     var it = c.it, m = it.m, bs = it.b, ans = bs.map(function () { return ''; }), done = false, hint = 0;
     var h = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + c.ic(c.I.x) + '</button><span class="rm-pbar"><i style="width:' + (c.pos / c.all * 100) + '%"></i></span><span class="rm-pn t-num">' + c.pos + ' / ' + c.all + '</span></div>' +
-      '<div class="rm-qh"><h1><b>' + (c.rev ? esc(c.name) + ' ' : '問題 ') + '<span class="t-num">' + c.q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (c.rev ? '<span class="t-badge gold">復習</span>' : '<span class="t-badge">' + esc(it.lv) + '</span>') + '</div>' +
+      '<div class="rm-qh"><h1><b>' + (c.rev ? esc(c.name) + ' ' : '問題 ') + '<span class="t-num">' + c.q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (c.trial ? '<span class="t-badge gold">お試し</span>' : c.rev ? '<span class="t-badge gold">復習</span>' : '<span class="t-badge">' + esc(it.lv) + '</span>') + '</div>' +
       '<div class="km km-s km-q kt">' + blocks(m.q) + '</div>' + (m.w && m.w.length ? words(m.w) : '') +
       '<section class="km km-hs" aria-label="ヒント"><div id="kmHs" aria-live="polite"></div><button type="button" class="km-hb" id="kmHb"></button></section>' +
       '<section class="km km-a kt" id="kmA" aria-label="答えを入れる"></section><div class="km kt" id="rmRes" aria-live="polite"></div>' +
@@ -185,7 +185,7 @@
     return '<article class="km kt"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + (m.w && m.w.length ? '<p class="kt-chu"><b>注</b>' + m.w.map(function (x) { return '<span><b>' + ruby(x[0]) + '</b>…' + txt(x[1]) + '</span>'; }).join('') + '</p>' : '') + '</div><div class="km-a">' + box + '</div>' + (a ? explain(m, 1) : '') + '</article>';
   }
 
-  /* 見本（?pv=room&c=kobun-orig）：この画面のために作った物。講座の中身ではない（文字は組み方を見るための数字・記号の言葉） */
+  /* 見本（?pv=room&c=kobun）：この画面のために作った物。講座の中身ではない（文字は組み方を見るための数字・記号の言葉） */
   function sample(n) {
     var Z = '\u200b', L = [], K = [[{ t: '一', f: 'いち', o: 'ノ' }, { t: '二', f: 'に', o: 'ヲ', r: 'レ', l: 'ず' }, { t: '三', f: 'さん', o: 'シテ', r: '二' }], [{ t: '四', f: 'し' }, { t: '五', f: 'ご', o: 'ニ', r: '一', p: '。' }]];
     var kan = { k: 'kan', c: K, d: [0, 1, 3, 4, 2, 1], a: '見本の漢文', s: '組み方の見本' }, ko = { k: 'ko', c: [[['見本', 'みほん'], ['の文を、'], ['縦', '', 'ア'], ['に']], [['組んだ', '', 1], ['ところ。']]], s: '組み方の見本' };

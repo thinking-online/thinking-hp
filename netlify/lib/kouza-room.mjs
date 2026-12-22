@@ -9,7 +9,7 @@
  * 記録：kouza_answers（1問1行。初回の○×・できるようになったか）。古文単語帳は unit = 100
  */
 import crypto from 'node:crypto';
-import { db, setting } from './db.mjs';
+import { db, dbAll, setting } from './db.mjs';
 import { paidMap, COURSES } from './kouza.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
@@ -143,7 +143,7 @@ export async function trialLog(id, step) {
 }
 export async function trialStats(member) {
   if (!member.tester) throw err('bad_input');
-  return (await db('kouza_try?select=kouza,step,n&day=gte.' + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) + '&limit=2000')) || [];
+  return dbAll('kouza_try?select=kouza,step,n&day=gte.' + new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) + '&order=day,kouza,step');
 }
 function out(q, url, p) {   // 1問を画面に渡す形
   const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };

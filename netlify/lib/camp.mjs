@@ -17,7 +17,7 @@
  * - 1/7 からの鍵（本入部していない人）は画面の側。記録は消さない。
  */
 import * as Z from './zoom.mjs';
-import { db, dbAll, rpc, setting } from './db.mjs';
+import { db, rpc, setting } from './db.mjs';
 import * as M from './camp-mission.mjs';
 import { createHash } from 'node:crypto';
 
@@ -83,69 +83,90 @@ export function autoSplit(counts) {   // counts[i] = その県の人数。前か
   return best;
 }
 
-/* ---------- みんなの記録（60秒ためておく） ---------- */
-let boardCache = null;
-export async function board({ fresh = false, now = Date.now() } = {}) {
-  if (!fresh && boardCache && now - boardCache.at < 60e3) return boardCache;
-  const [members, days, live, cfg, marks, words] = await Promise.all([
-    dbAll('camp_members?select=member_id,code,pen_name,level,pref,created_at,ref_by&order=created_at,member_id'),
-    rpc('camp_days_all', { p_from: CAMP.start, p_to: CAMP.end }),   // 行で受け取ると1000行で切れる（人数×日数）。{ member_id: { 日付: 分 } } の1つの値で受け取る（0076）
-    rpc('camp_live').catch(() => ({ all: 0, camp: 0 })),
-    setting('camp', {}),
-    M.allMarks(),
-    M.allWords(),
-  ]);
-  const today = dayIndex(now);
-  const by = new Map(members.map(m => [m.member_id, new Array(CAMP.days).fill(0)]));
-  for (const [id, ds] of Object.entries(days || {})) {
-    const a = by.get(id); if (!a) continue;   // 合宿に申し込んでいない本入部の人の時間は、ランキングに入れない
-    for (const [day, min] of Object.entries(ds)) { const i = Math.round((Date.parse(day + 'T00:00:00+09:00') - startMs()) / 86400e3); if (i >= 0 && i < CAMP.days) a[i] += min; }
-  }
-  const refs = new Map();
-  for (const m of members) if (m.ref_by) refs.set(m.ref_by, (refs.get(m.ref_by) || 0) + 1);
-  const people = members.map(m => ({ id: m.member_id, k: keyOf(m.member_id), code: m.code, pen: m.pen_name, lv: m.level, pref: m.pref,
-    ...personStats(by.get(m.member_id), today, { marks: marks.get(m.member_id), refs: refs.get(m.member_id) || 0, words: words.get(m.member_id) || 0 }) }));
+/* ---------- みんなの記録 ----------
+   合宿2,000人・同時に開く人500人でも止まらない作り（2026/12/22。supabase/migrations/0077_camp_board.sql）：
+   - 要る物は camp_source が1回・同じ時点でまとめて返す（1000行で切れない・途中で失敗したら、欠けた順位を出さずに前の結果のまま）
+   - 計算した結果はデータベースに1つ。60秒たったら、印を取れた1台だけが作り直す。ほかの台は、待たずに前の結果を返す
+   - 1人が見るのは、みんなで同じ物（上位・都道府県・東西）と自分の行だけ。自分のミッション・英単語・申込は、いつもその場の値 */
+const FRESH = 60;   // 秒
+const dayAt = day => Math.round((Date.parse(day + 'T00:00:00+09:00') - startMs()) / 86400e3);
+
+/** 計算だけ（データベースに触らない）。src = camp_source の形 → { shared, people: [{ id, k, body }], full（確かめ用：全員の細かい値） } */
+export function compute(src, now = Date.now()) {
+  const today = dayIndex(now), refs = new Map();
+  for (const m of src.members) if (m.ref) refs.set(m.ref, (refs.get(m.ref) || 0) + 1);
+  const people = src.members.map(m => {
+    const mins = new Array(CAMP.days).fill(0);
+    for (const [day, min] of Object.entries((src.days || {})[m.id] || {})) { const i = dayAt(day); if (i >= 0 && i < CAMP.days) mins[i] += min; }
+    const marks = {};
+    for (const [id, x] of Object.entries((src.marks || {})[m.id] || {})) marks[id] = { status: x.status, value: { hours: x.hours } };
+    return { id: m.id, k: keyOf(m.id), pen: m.pen, lv: m.lv, pref: m.pref, ...personStats(mins, today, { marks, refs: refs.get(m.id) || 0, words: (src.words || {})[m.id] || 0 }) };
+  });
   // 個人の順位（王冠 → 時間 → 申し込んだ順）。同じ王冠は同じ順位
   const ranked = people.slice().sort((a, b) => b.crowns - a.crowns || b.total - a.total);
   ranked.forEach((p, i) => { p.rank = i && ranked[i - 1].crowns === p.crowns ? ranked[i - 1].rank : i + 1; });
   // 都道府県
-  const counts = PREFS.map(p => people.filter(x => x.pref === p).length);
-  const prefs = PREFS.map((p, i) => {
-    const xs = people.filter(x => x.pref === p), sum = xs.reduce((a, x) => a + x.crowns, 0);
-    return { p, i, n: xs.length, avg: xs.length ? Math.round(sum / xs.length * 10) / 10 : 0, medals: xs.reduce((a, x) => a + x.medals.length, 0) };
+  const of = new Map(PREFS.map(p => [p, []]));
+  for (const x of people) if (of.has(x.pref)) of.get(x.pref).push(x);
+  const counts = PREFS.map(p => of.get(p).length);
+  const prefs = PREFS.map(p => {
+    const xs = of.get(p), sum = xs.reduce((a, x) => a + x.crowns, 0);
+    return { p, n: xs.length, avg: xs.length ? Math.round(sum / xs.length * 10) / 10 : 0, r: null, medals: xs.reduce((a, x) => a + x.medals.length, 0) };
   });
   const rp = prefs.filter(x => x.n >= CAMP.prefMin).sort((a, b) => b.avg - a.avg);
-  rp.forEach((x, i) => { x.rank = i && rp[i - 1].avg === x.avg ? rp[i - 1].rank : i + 1; });
+  rp.forEach((x, i) => { x.r = i && rp[i - 1].avg === x.avg ? rp[i - 1].r : i + 1; });
   // 東西
-  const fixed = Number.isInteger(cfg && cfg.split) ? cfg.split : null;
-  const split = fixed || autoSplit(counts);
-  const side = k => {
-    const xs = people.filter(x => { const i = PREFS.indexOf(x.pref); return i >= 0 && (k === 'e' ? i < split : i >= split); });
-    const c = xs.reduce((a, x) => a + x.crowns, 0), md = xs.reduce((a, x) => a + x.medals.length, 0);
+  const cfg = src.cfg || {}, fixed = Number.isInteger(cfg.split) ? cfg.split : null, split = fixed || autoSplit(counts);
+  const side = (a, z) => {
+    const xs = PREFS.slice(a, z).flatMap(p => of.get(p)), c = xs.reduce((t, x) => t + x.crowns, 0), md = xs.reduce((t, x) => t + x.medals.length, 0);
     return { n: xs.length, crowns: c, avg: xs.length ? Math.round(c / xs.length * 10) / 10 : 0, medals: md, medalAvg: xs.length ? Math.round(md / xs.length * 100) / 100 : 0 };
   };
-  boardCache = { at: now, today, people, ranked, prefs, ew: { e: side('e'), w: side('w'), split, fixed: fixed != null, eastLast: PREFS[split - 1], westFirst: PREFS[split] },
-    live: live || { all: 0, camp: 0 }, n: people.length };
-  return boardCache;
+  const row = p => ({ k: p.k, r: p.rank, pen: p.pen, lv: p.lv, crowns: p.crowns, min: p.total });
+  return {
+    shared: { n: people.length, live: src.live || { all: 0, camp: 0 }, top: ranked.slice(0, 10).map(row), prefs,
+      ew: { e: side(0, split), w: side(split, PREFS.length), split, fixed: fixed != null, eastLast: PREFS[split - 1], westFirst: PREFS[split] } },
+    people: ranked.map((p, i) => ({ id: p.id, k: p.k, body: { mins: p.mins, refs: p.refs, rank: p.rank, near: i >= 10 ? ranked.slice(Math.max(10, i - 1), i + 2).map(row) : [] } })),
+    full: ranked, counts,
+  };
 }
-export const forgetBoard = () => { boardCache = null; };
+/** みんなの記録を作り直して、データベースに置く */
+export async function rebuild(now = Date.now()) {
+  const src = await rpc('camp_source', { p_from: CAMP.start, p_to: CAMP.end });
+  if (!src || !Array.isArray(src.members)) throw new Error('camp_source');
+  const b = compute(src, now);
+  await rpc('camp_board_put', { p_shared: b.shared, p_people: b.people });
+  return b;
+}
+/** 1人が見る分：{ shared, person }。memberId … 本人、k … ランキングで押した人。古くなっていて、印を取れた時だけ作り直す */
+export async function read(memberId = null, k = null) {
+  const get = () => rpc('camp_board_get', { p_member: memberId, p_k: k, p_secs: FRESH });
+  let r = await get();
+  if (r.claim) {
+    try { await rebuild(); r = await get(); }
+    catch (e) { console.error('camp board', e.message); }   // 作り直しに失敗：前の結果のまま（30秒後に、ほかの台がやり直す）
+  }
+  for (let i = 0; !r.shared && i < 8; i++) { await new Promise(ok => setTimeout(ok, 700)); r = await get(); if (r.claim) await rebuild().catch(e => console.error('camp board', e.message)); }   // いちばん初めの1回だけ：できるのを待つ
+  if (!r.shared) throw new Error('camp board empty');
+  return r;
+}
+/** その人の細かい値（いまの日にち・本人の印で計算） */
+export function personOf(x, now = Date.now()) {
+  if (!x) return null;
+  return { code: x.code, pen: x.pen, lv: x.lv, pref: x.pref, k: x.k, rank: x.rank || null, near: x.near || [],
+    ...personStats(x.mins || new Array(CAMP.days).fill(0), dayIndex(now), { marks: x.marks, refs: x.refs || 0, words: Number(x.words) || 0 }) };
+}
 
 /** 画面に返す形（その人の分＋上位＋都道府県＋東西） */
-export function view(b, memberId, extra = {}) {
-  const me = b.people.find(p => p.id === memberId);
-  const row = p => ({ k: p.k, r: p.rank, pen: p.pen, lv: p.lv, crowns: p.crowns, min: p.total, me: p.id === memberId || undefined });
-  const top = b.ranked.slice(0, 10).map(row);
-  let near = [];
-  if (me && me.rank > 10) { const i = b.ranked.indexOf(me); near = b.ranked.slice(Math.max(10, i - 1), i + 2).map(row); }
+export function view(b, memberId, extra = {}, now = Date.now()) {
+  const s = b.shared, me = personOf(b.person, now), mine = memberId ? keyOf(memberId) : '', mark = p => p.k === mine ? { ...p, me: true } : p;
   return {
-    today: b.today, days: CAMP.days, start: CAMP.start, end: CAMP.end, n: b.n, live: b.live,
+    today: dayIndex(now), days: CAMP.days, start: CAMP.start, end: CAMP.end, n: s.n, live: s.live,
     rules: { capMin: CAMP.capMin, minPerCrown: CAMP.minPerCrown, stampMin: CAMP.stampMin, prefMin: CAMP.prefMin },
     me: me ? { code: me.code, pen: me.pen, lv: me.lv, pref: me.pref, mins: me.mins, total: me.total, crowns: me.crowns, stamp: me.stamp,
-      streak: me.streak, best: me.best, stamps: me.stamps, medals: me.medals, rank: me.rank,
+      streak: me.streak, best: me.best, stamps: me.stamps, medals: me.medals, rank: me.rank || s.n,
       study: me.study, bonus: me.bonus, missions: me.missions, refs: me.refs, ...extra } : null,
-    top, near,
-    prefs: b.prefs.map(x => ({ p: x.p, n: x.n, avg: x.avg, r: x.rank || null, medals: x.medals })),
-    ew: b.ew,
+    top: s.top.map(mark), near: me ? me.near.map(mark) : [],
+    prefs: s.prefs, ew: s.ew,
     medals: MEDALS,
     mission: { bonus: M.BONUS, refMax: null, words: M.WORDS },   // refMax：null は上限なし
   };
@@ -156,11 +177,11 @@ export const keyOf = id => createHash('sha256').update('camp-person:' + id).dige
 
 /** ランキングの人を押した時の詳細（だれでも見てよい物だけ：ペンネーム・学年・順位・王冠の内訳・日ごとの時間・連続・英単語・メダル）。
     都道府県・紹介した人数・W番号は出さない（塾長 2026/12/21） */
-export function personView(b, k) {
-  const p = b.people.find(x => x.k === k);
+export function personView(b, k, now = Date.now()) {
+  const p = personOf(b.person, now);
   if (!p) return null;
-  return { k: p.k, pen: p.pen, lv: p.lv, r: p.total || p.crowns ? p.rank : null, n: b.n, crowns: p.crowns, study: p.study, bonus: p.bonus,
-    min: p.total, mins: p.mins, today: b.today, start: CAMP.start, stamps: p.stamps, streak: p.streak, best: p.best, words: p.words || 0, medals: p.medals };
+  return { k, pen: p.pen, lv: p.lv, r: p.total || p.crowns ? p.rank : null, n: b.shared.n, crowns: p.crowns, study: p.study, bonus: p.bonus,
+    min: p.total, mins: p.mins, today: dayIndex(now), start: CAMP.start, stamps: p.stamps, streak: p.streak, best: p.best, words: p.words || 0, medals: p.medals };
 }
 
 /* ---------- 申込 ---------- */
@@ -202,7 +223,6 @@ export async function apply(member, body) {
         method: 'POST', headers: { Prefer: 'return=representation' },
         body: JSON.stringify({ member_id: member.id, code: newCode(), invite: M.newInvite(), line_name: clean(member.line_name, 100), ...p }),
       });
-      forgetBoard();
       return rows[0];
     } catch (e) {
       if (/camp_members_pkey/.test(e.message)) return memberOf(member.id);   // 2回押した
@@ -213,7 +233,20 @@ export async function apply(member, body) {
 }
 
 /* ---------- 自習室の専用リンク ---------- */
-const activeRooms = () => db('zoom_rooms?select=meeting_id,first_day,last_day&active=is.true&last_day=gte.' + jstDay() + '&order=first_day');
+let roomCache = null;
+const activeRooms = async () => {   // 会議はめったに変わらないので、1分ためる
+  if (!roomCache || Date.now() - roomCache.at > 60e3) roomCache = { at: Date.now(), v: await db('zoom_rooms?select=meeting_id,first_day,last_day&active=is.true&last_day=gte.' + jstDay() + '&order=first_day') };
+  return roomCache.v;
+};
+
+/* 塾生の席を残す（塾長の自習室は塾生と同じ Zoom）：いま入っている人が「契約の人数 − 残す席」になったら、合宿・本入部の人には新しく入るボタンを出さない。
+   契約の人数は settings の camp.zoom.capacity（見回りが10分ごとに読み直す）、残す席は camp.reserve（無ければ50）。人数が読めない時は止めない。塾生のリンク・入り方には触らない */
+let cfgCache = null;
+export async function seats(live) {
+  if (!cfgCache || Date.now() - cfgCache.at > 60e3) cfgCache = { at: Date.now(), v: (await setting('camp', {}).catch(() => null)) || {} };
+  const cap = cfgCache.v.zoom && cfgCache.v.zoom.capacity, keep = Number.isInteger(cfgCache.v.reserve) ? cfgCache.v.reserve : 50;
+  return { full: !!cap && live != null && live >= cap - keep };
+}
 
 /** その人のリンク（無ければ、使える会議に登録して作る）。返すのは今使うリンク（いちばん古い会議）か null。
     who = { id, code, given }、table = camp_links（合宿の人）・honbu_links（合宿に申し込まずに本入部した人。honbu-room.mjs）。
@@ -226,7 +259,7 @@ export async function linkFor(who, table = 'camp_links') {
     if (have.has(Number(r.meeting_id))) continue;
     try {
       const old = row.get(Number(r.meeting_id));
-      const z = await Z.registerCamper(r.meeting_id, { code: who.code, given: who.given, again: old ? Date.parse(old.revoked_at) : 0 });
+      const z = await Z.registerCamper(r.meeting_id, { code: who.code, given: who.given, again: old ? Date.parse(old.revoked_at) : 0, quick: true });   // 混んでいる時は待たない：申込は通し、リンクは見回りと次の読みこみで取り直す
       await db(table + '?on_conflict=member_id,meeting_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
         body: JSON.stringify({ member_id: who.id, meeting_id: r.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl, revoked_at: null }) });
       have.set(Number(r.meeting_id), z.joinUrl);
@@ -239,38 +272,31 @@ export const ensureLink = cm => linkFor({ id: cm.member_id, code: cm.code, given
 /** 冬休み（1/6 まで）は合宿の人に開放、1/7 からは本入部した人だけ（塾長 2026/12/22） */
 export const roomFree = (now = Date.now()) => now < Date.parse(CAMP.end);
 
-/** 1時間ごと：まだリンクの無い人・新しい会議を、まとめて登録する。12/24 0時を過ぎたら東西の境目を決める */
-export async function hourly({ budgetMs = 20000 } = {}) {
+/** 見回り（5分ごと）：リンクの無い人を登録する（残りがあれば次の回でつづき）。12/24 0時を過ぎたら東西の境目を決める。Zoom の契約の人数は10分ごとに読み直す */
+export async function patrol({ budgetMs = 20000 } = {}) {
   const deadline = Date.now() + budgetMs, log = { added: 0, failed: 0 };
-  const rooms = await activeRooms();
-  const members = await dbAll('camp_members?select=member_id,code,given_name&order=created_at,member_id');
-  for (const r of rooms) {
-    const links = await dbAll('camp_links?select=member_id&order=member_id&meeting_id=eq.' + r.meeting_id);
-    const have = new Set(links.map(l => l.member_id));
-    for (const m of members) {
-      if (have.has(m.member_id)) continue;
-      if (Date.now() > deadline) { log.unfinished = true; break; }
-      try {
-        const z = await Z.registerCamper(r.meeting_id, { code: m.code, given: m.given_name });
-        await db('camp_links', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ member_id: m.member_id, meeting_id: r.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl }) });
-        log.added++;
-      } catch (e) { log.failed++; console.error('camp hourly', m.code, e.message); }
-    }
-  }
   const cfg = await setting('camp', {});
-  if (!Number.isInteger(cfg.split) && Date.now() >= Date.parse('2026-12-24T00:00:00+09:00')) {
-    const b = await board({ fresh: true });
-    const counts = PREFS.map(p => b.people.filter(x => x.pref === p).length);
-    const split = autoSplit(counts);
-    await db('settings?key=eq.camp', { method: 'PATCH', body: JSON.stringify({ value: { ...cfg, split } }) });
-    log.split = split;
-  }
-  if (!cfg.zoom || Date.now() - Date.parse(cfg.zoom.at || 0) > 86400e3) {   // Zoom の契約の人数（1日1回）
+  if (!cfg.zoom || Date.now() - Date.parse(cfg.zoom.at || 0) > 600e3) {
     const cap = await Z.meetingCapacity();
-    const now = await setting('camp', {});
-    await db('settings?key=eq.camp', { method: 'PATCH', body: JSON.stringify({ value: { ...now, zoom: { ...cap, at: new Date().toISOString() } } }) });
-    log.zoom = cap;
+    if (cap.capacity) { await rpc('camp_setting', { p_patch: { zoom: { ...cap, at: new Date().toISOString() } } }); log.zoom = cap.capacity; }   // 読めなかった時は、前の値のまま
   }
+  if (!Number.isInteger(cfg.split) && Date.now() >= Date.parse('2026-12-24T00:00:00+09:00')) {
+    log.split = autoSplit((await rebuild()).counts);
+    await rpc('camp_setting', { p_patch: { split: log.split } });
+  }
+  const todo = await rpc('camp_unlinked', { p_limit: 400 });
+  log.left = todo.length;
+  const work = async () => {
+    for (let m; Date.now() < deadline && (m = todo.shift());) {
+      try {
+        const z = await Z.registerCamper(m.meeting_id, { code: m.code, given: m.given_name });
+        await db('camp_links?on_conflict=member_id,meeting_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+          body: JSON.stringify({ member_id: m.member_id, meeting_id: m.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl }) });
+        log.added++;
+      } catch (e) { log.failed++; console.error('camp patrol', m.code, e.message); }
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  log.left -= log.added;
   return log;
 }

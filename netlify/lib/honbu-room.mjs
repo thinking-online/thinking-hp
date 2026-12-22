@@ -41,7 +41,8 @@ export async function view(member, now = Date.now()) {
     rpc('camp_days_of', { p_member: w.id, p_from: from + 'T00:00:00+09:00' }).catch(() => null),
   ]);
   const cap = m => Math.min(m || 0, Camp.CAMP.capMin), d = days || {};
-  return { link, code: w.code, name: w.code + ' ' + (w.given || '部員'), live: live ? live.all : null,
+  const { full } = await Camp.seats(live && live.all);
+  return { link: full ? null : link, full: full || undefined, code: w.code, name: w.code + ' ' + (w.given || '部員'), live: live ? live.all : null,
     today: days ? cap(d[Camp.jstDay(now)]) : null, week: days ? Object.values(d).reduce((a, m) => a + cap(m), 0) : null };
 }
 

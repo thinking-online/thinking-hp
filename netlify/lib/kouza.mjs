@@ -235,8 +235,8 @@ export async function subUpdated(sub, live) {
 /* ---------- 売上の報告（これから Slack に日ごと・月ごとで出す時に使う） ----------
    from・to は ISO の日時（to はふくまない）。テストの支払いは数えない */
 export async function sales(from, to) {
-  const rows = (await db('kouza_orders?select=kouza,plan,yen,pay_method,paid_at&status=eq.paid&test=eq.false'
-    + '&paid_at=gte.' + encodeURIComponent(from) + '&paid_at=lt.' + encodeURIComponent(to))) || [];
+  const rows = (await dbAll('kouza_orders?select=id,kouza,plan,yen,pay_method,paid_at&status=eq.paid&test=eq.false'
+    + '&paid_at=gte.' + encodeURIComponent(from) + '&paid_at=lt.' + encodeURIComponent(to) + '&order=paid_at,id')) || [];
   const by = {};
   let total = 0;
   for (const r of rows) { const k = r.kouza + (r.plan === 'year' ? '_year' : ''); by[k] = by[k] || { n: 0, yen: 0 }; by[k].n++; by[k].yen += r.yen || 0; total += r.yen || 0; }

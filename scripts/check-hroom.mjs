@@ -41,8 +41,16 @@ let refuse = false; try { await Z.stopCampers(11, [{ id: 'juku', email: 't0001@s
 ok((await H.closeLinks({ now: JAN })).stopped === 0, '次の回：同じ人を2回止めない');
 hon(U(1)); const v1 = await H.view({ id: U(1) }, JAN); ok(v1.link && regs.find(r => v1.link.endsWith('/' + r.id)).status === 'approved' && v1.name === 'W10001 g1', 'あとから本入部した人：新しいリンクで入れる（番号は同じ）'); ok((await H.closeLinks({ now: JAN })).stopped === 0, 'その後の見回りでも、止まらない');
 days[U(3)] = { [Camp.jstDay(JAN)]: 95, '2027-01-06': 800 }; const t3 = await H.view({ id: U(3), nickname: 'ゆい' }, JAN); ok(t3.today === 95 && t3.week === 95 + 720, '今日とこの7日の時間（1日12時間まで）');
-// 人数が多い時（1200人 × 15日）：1000行で切れない
-T.camp_members = Array.from({ length: 1200 }, (_, i) => ({ member_id: U(10000 + i), code: 'W' + (20000 + i), pen_name: 'x', level: 10, pref: '東京', created_at: '2026-12-22' })); days = Object.fromEntries(T.camp_members.map(m => [m.member_id, Object.fromEntries(Array.from({ length: 15 }, (_, d) => [Camp.jstDay(Date.parse(Camp.CAMP.start) + d * 864e5 + 1), 60]))])); days[U(3)] = { '2026-12-25': 999 };
-T.word_books = T.camp_members.map(m => ({ member_id: m.member_id, book: 'h1', mastered: 60 }));
-const bd = await Camp.board({ fresh: true, now: Date.parse('2027-01-06T12:00:00+09:00') }); ok(bd.n === 1200 && bd.people.every(p => p.total === 900 && p.words === 60), '1200人いても、全員の時間と英単語がそろう（本入部だけの人は、ランキングに混ざらない）');
+// 人数が多い時（2,000人 × 15日）：みんなの記録の計算（camp.mjs の compute）を、別に書いた数え方と比べる
+const N = 2000, dy = d => Camp.jstDay(Date.parse(Camp.CAMP.start) + d * 864e5 + 1), rnd = (i, d) => (i * 7919 + d * 104729) % 9 === 0 ? 0 : (i * 31 + d * 97) % 840, PF = ['北海道', '東京', '大阪', '福岡', '沖縄', '海外', '長野'];
+const src = { members: Array.from({ length: N }, (_, i) => ({ id: U(10000 + i), pen: 'p' + i, lv: 7 + i % 7, pref: PF[i % 7], ref: i % 50 === 1 ? U(10000) : null })), days: {}, marks: {}, words: {}, live: { all: 300, camp: 280 }, cfg: { split: 22 } };
+src.members.forEach((m, i) => { src.days[m.id] = Object.fromEntries(Array.from({ length: 15 }, (_, d) => [dy(d), rnd(i, d)])); src.words[m.id] = i % 100; if (i % 3 === 0) src.marks[m.id] = { decl: { status: 'ok', hours: 60 }, insta: { status: i % 2 ? 'ng' : 'check' } }; });
+const b = Camp.compute(src, Date.parse('2027-01-06T12:00:00+09:00')), want = src.members.map((m, i) => { const a = Array.from({ length: 15 }, (_, d) => Math.min(rnd(i, d), 720)), t = a.reduce((x, y) => x + y, 0), refs = i === 0 ? 40 : 0;
+  const c = [t >= 30, Math.max(...a) >= 180, a.slice(0, 7).reduce((x, y) => x + y, 0) >= 900, a[8] >= 30 && a[9] >= 30, a.slice(12).every(x => x >= 30), i % 100 >= 50, i % 3 === 0, i % 3 === 0 && t >= 1800, i % 6 === 0].filter(Boolean).length;
+  return { id: m.id, pref: m.pref, t, crowns: Math.floor(t / 6) + c * 10 + refs * 10 }; });
+const by = new Map(b.full.map(p => [p.id, p])), avg = x => Math.round(x.reduce((a, w) => a + w.crowns, 0) / x.length * 10) / 10, sorted = want.map(w => w.crowns).sort((x, y) => y - x);
+ok(b.shared.n === N && want.every(w => by.get(w.id).total === w.t && by.get(w.id).crowns === w.crowns), '2,000人×15日：全員の時間と王冠が、別に数えた値と一致');
+ok(want.every(w => by.get(w.id).rank === sorted.indexOf(w.crowns) + 1), '順位も全員一致（同じ王冠は同じ順位）');
+ok(PF.filter(p => p !== '海外').every(p => { const x = b.shared.prefs.find(y => y.p === p), w = want.filter(y => y.pref === p); return x.n === w.length && x.avg === avg(w); }) && b.shared.ew.e.avg === avg(want.filter(w => ['北海道', '東京', '長野'].includes(w.pref))) && b.shared.ew.w.avg === avg(want.filter(w => ['大阪', '福岡', '沖縄'].includes(w.pref))), '都道府県・東西の平均も一致（海外は入らない）');
+const shown = JSON.stringify(b.shared); ok(!/W\d{5}|00000000-/.test(shown + JSON.stringify(b.people.map(p => p.body))), 'みんなに見せる所に、番号や台帳の番号が入っていない');
 console.log(ng ? 'NG ' + ng : '全部 OK');

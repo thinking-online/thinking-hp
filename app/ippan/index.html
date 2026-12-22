@@ -1648,16 +1648,24 @@
   var campT = 0;
   function loadCamp() {
     if (PV) return Promise.resolve(st.camp);
-    return api('camp').then(function (d) { if (d.camp) st.camp = d.camp; st.campN = d.n || (d.camp && d.camp.n) || st.campN; return st.camp; });
+    var had = st.camp && 'plan' in st.camp;   // 2回目からは、変わる所（時間・順位・人数・リンク）だけを読む
+    return api('camp', had ? { lite: true } : {}).then(function (d) { if (d.camp) st.camp = d.camp.lite && had ? Object.assign({}, st.camp, d.camp) : d.camp; st.campN = d.n || (d.camp && d.camp.n) || st.campN; return st.camp; });
   }
   function drawCamp() {
     if (st.camp) paintCamp(); else $('winBody').innerHTML = '<div class="ip-skel tall"></div><div class="ip-skel"></div><div class="ip-skel"></div>';
     loadCamp().then(function () { if (st.camp && window.CampShell && CampShell.live()) paintCamp(true); }).catch(function () { if (!st.camp) $('winBody').innerHTML = '<p class="c-empty">うまく読みこめませんでした。少し時間をおいて、もう一度開いてください</p>'; });
     clearInterval(winT); winT = 0;
-    clearInterval(campT); campT = setInterval(function () {   // 開いている間は1分ごとに新しくする（今日の時間・いま自習中の人数）
-      if (!(window.CampShell && CampShell.live()) || !(st.me && st.me.camp && st.me.camp.joined)) { clearInterval(campT); campT = 0; return; }
-      if (!document.hidden) loadCamp().then(function () { paintCamp(true); }).catch(function () {});
-    }, 60e3);
+    campTick(0);
+  }
+  /* 開いている間は、1分〜1分半ごとに新しくする（みんなが同じ秒に来ないように、間をばらす）。リンクの準備待ちは10〜20秒。失敗した時は、だんだん間をあける（5分まで） */
+  function campTick(bad) {
+    clearTimeout(campT);
+    var me = st.camp && st.camp.me, wait = bad ? Math.min(300, 60 * Math.pow(2, bad)) : me && !me.link && !me.full && CampShell.needLink() ? 10 : 60;
+    campT = setTimeout(function () {
+      if (!(window.CampShell && CampShell.live()) || !(st.me && st.me.camp && st.me.camp.joined)) { campT = 0; return; }
+      if (document.hidden) return campTick(bad);
+      loadCamp().then(function () { paintCamp(true); campTick(0); }).catch(function () { campTick(bad + 1); });
+    }, wait * (1 + Math.random() * (wait === 10 ? 1 : .5)) * 1000);
   }
   function paintCamp(quiet) { if (window.CampShell) CampShell.paint(quiet); }   // 合宿生の画面（5つのタブ）は camp-shell.js
 
@@ -1682,7 +1690,7 @@
       medals: ['h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }) };
   }
   var pvCamp0 = pvCamp;
-  pvCamp = function (a) { var c = pvCamp0(a); if (params.get('honbu') === '1') c.me.honbu = true; return window.CampM ? CampM.pv(c, params) : c; };   // ミッションの見本（camp-mission.js）
+  pvCamp = function (a) { var c = pvCamp0(a); if (params.get('honbu') === '1') c.me.honbu = true; if (params.get('full')) { c.me.full = true; c.me.link = null; } return window.CampM ? CampM.pv(c, params) : c; };   // ミッションの見本（camp-mission.js）
 
   function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }
   function drawNext() {

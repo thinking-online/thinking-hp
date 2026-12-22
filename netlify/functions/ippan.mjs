@@ -188,12 +188,13 @@ async function campMe(r) {
 }
 // 本入部しているか（有料講座の印 me.kouza.honnyubu）。1/7 からの鍵（計画・英単語帳・合宿）を、本入部した人だけ外す
 async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
-async function campView(r, cm) {
-  const hb = await honbuOf(r);
-  const [link, plan, invite, pm] = await Promise.all([Camp.roomFree() || hb || r.tester ? Camp.ensureLink(cm).catch(() => null) : null,   // 自習室：冬休みは開放・1/7 からは本入部した人だけ
-     Plan.get(cm.member_id, hb).catch(() => null), Mission.ensureInvite(cm).catch(() => null), Print.memberPrint(cm.member_id).catch(() => null)]);
-  const b = await Camp.board();
-  return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined }), plan, print: pm ? await Print.info(pm) : null };
+async function campView(r, cm, lite) {   // lite … 開いている間の読み直し（時間・順位・人数・リンクだけ。計画・紹介コード・印刷は、画面が持っている物をそのまま使う）
+  const hb = await honbuOf(r), may = Camp.roomFree() || hb || !!r.tester;   // 自習室：冬休みは開放・1/7 からは本入部した人だけ
+  const [b, link, plan, invite, pm] = await Promise.all([Camp.read(cm.member_id), may ? Camp.ensureLink(cm).catch(() => null) : null,
+    lite ? null : Plan.get(cm.member_id, hb).catch(() => null), lite ? cm.invite || null : Mission.ensureInvite(cm).catch(() => null), lite ? null : Print.memberPrint(cm.member_id).catch(() => null)]);
+  const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
+  const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined });
+  return lite ? { ...v, lite: true } : { ...v, plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;
 
@@ -255,8 +256,8 @@ export default async (req) => {
     if (b.op === 'camp') {
       const c = await campMe(r);
       if (!c.can) return json({ error: 'not_open' }, 403);
-      if (!c.joined) return json({ camp: null, n: (await Camp.board()).n });
-      return json({ camp: await campView(r, await Camp.memberOf(r.id)) });
+      if (!c.joined) return json({ camp: null, n: (await Camp.read()).shared.n });
+      return json({ camp: await campView(r, await Camp.memberOf(r.id), !!b.lite) });
     }
     if (b.op === 'camp_apply') {
       const c = await campMe(r);
@@ -314,20 +315,19 @@ export default async (req) => {
       if (!cm) return json({ error: 'not_joined' }, 403);
       const today = Camp.dayIndex();
       if (today >= Camp.CAMP.days) return json({ error: 'closed' }, 400);
-      const have = (await Mission.allMarks()).get(cm.member_id) || {};
+      const have = await Mission.marksOf(cm.member_id);
       await Mission.submit(cm.member_id, String(b.id || ''), b, today, have);
-      Camp.forgetBoard();
       return json({ camp: await campView(r, cm) });
     }
     if (b.op === 'camp_person') {
       const c = await campMe(r);
       if (!c.can) return json({ error: 'not_open' }, 403);
-      const person = Camp.personView(await Camp.board(), String(b.k || '').slice(0, 12));
+      const k = String(b.k || '').slice(0, 12), person = Camp.personView(await Camp.read(null, k), k);
       return person ? json({ person }) : json({ error: 'not_found' }, 404);
     }
     if (b.op === 'camp_checks' || b.op === 'camp_judge') {
       if (!r.tester) return json({ error: 'not_tester' }, 403);
-      if (b.op === 'camp_judge') { await Mission.judge(b.code, b.mission, b.status); Camp.forgetBoard(); }
+      if (b.op === 'camp_judge') { await Mission.judge(b.code, b.mission, b.status); }
       return json({ checks: await Mission.checks() });
     }
     if (b.op === 'profile') {

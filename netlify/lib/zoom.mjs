@@ -54,17 +54,17 @@ export class ZoomError extends Error {
 }
 
 /* Zoom への問い合わせ。混み合い（429）と一時的な不調（5xx）は、少し待って3回までやり直す */
-export async function call(method, path, body) {
+export async function call(method, path, body, { quick } = {}) {   // quick … 画面を開いた人を待たせない時：やり直さず、4秒で切り上げる
   for (let i = 0; ; i++) {
     const r = await fetch(API + path, {
       method,
       headers: { Authorization: 'Bearer ' + (await getToken()), ...(body ? { 'Content-Type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? JSON.stringify(body) : undefined, ...(quick ? { signal: AbortSignal.timeout(4000) } : {}),
     });
     if (r.status === 204) return null;
     const d = await r.json().catch(() => ({}));
     if (r.ok) return d;
-    if ((r.status === 429 || r.status >= 500) && i < 3) { await sleep((i + 1) * 1500); continue; }
+    if (!quick && (r.status === 429 || r.status >= 500) && i < 3) { await sleep((i + 1) * 1500); continue; }
     if (r.status === 401 && i === 0) { tokenCache = null; continue; }
     throw new ZoomError(method + ' ' + path + ' に失敗しました', r.status, d);
   }
@@ -184,12 +184,12 @@ export async function unregisterCoach(meetingId, { pid, registrantId }) {
  * Zoom の名前は「W12345 下の名前」。メールは番号から作る（実在しない・メールは出さない設定）。
  * 会議の後のレポートでは登録番号が消えるので、名前の頭の W番号で見分ける（supabase/migrations/0054_camp.sql の camp_who）。
  */
-export async function registerCamper(meetingId, { code, given, again }) {   // again … 前に止めたリンクを出し直す時（止めた時刻）。別のメールにして、新しい登録にする
+export async function registerCamper(meetingId, { code, given, again, quick }) {   // again … 前に止めたリンクを出し直す時（止めた時刻）。別のメールにして、新しい登録にする
   if (!/^W\d{5}$/.test(code || '')) throw new Error('合宿の番号は W12345 の形で');
   const r = await call('POST', '/meetings/' + meetingId + '/registrants', {
     first_name: code, last_name: String(given || '').slice(0, 30) || '部員',
     email: camperEmail(again ? code + '.' + Math.floor(again / 1000) : code), auto_approve: true,
-  });
+  }, { quick });
   return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url };
 }
 export const camperEmail = code => code.toLowerCase() + '@camp.thinking-online.com';

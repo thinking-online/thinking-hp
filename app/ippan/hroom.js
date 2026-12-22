@@ -14,7 +14,7 @@
     if (err) return h + '<p class="hr-n">うまく読みこめませんでした</p><button class="t-btn line" type="button" data-hr="again">もう一度 読みこむ</button></div>';
     if (!d) return h + '<div class="ip-skel"></div></div>';
     h += '<div class="hr-h"><b>24時間の自習室</b>' + (d.live != null ? '<span>いま <b class="t-num">' + d.live + '</b>人が自習中</span>' : '') + '</div>' +
-      (d.link ? '<a class="t-btn go" href="' + esc(d.link) + '" target="_blank" rel="noopener">自習室に入る</a>' : '<button class="t-btn line" type="button" data-hr="again">リンクを準備しています（もう一度 確かめる）</button>') +
+      (d.full ? '<button class="t-btn line" type="button" data-hr="again">いま満員です（もう一度 確かめる）</button>' : d.link ? '<a class="t-btn go" href="' + esc(d.link) + '" target="_blank" rel="noopener">自習室に入る</a>' : '<button class="t-btn line" type="button" data-hr="again">リンクを準備しています（もう一度 確かめる）</button>') +
       '<p class="hr-n">Zoom の名前は <b>' + esc(d.name) + '</b>。変えないでください（この番号で、時間を記録します）</p>';
     if (d.today != null) h += '<dl class="hr-t"><div><dt>今日の自習</dt><dd>' + hm(d.today) + '</dd></div><div><dt>この7日の合計</dt><dd>' + hm(d.week) + '</dd></div></dl>';
     return h + '</div>';

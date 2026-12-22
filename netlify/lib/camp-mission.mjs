@@ -96,19 +96,10 @@ export function missionMedals(states, p) {
 }
 
 /* ---------- 記録の読み書き ---------- */
-/** みんなの記録（board でまとめて読む）。表がまだ無い時も止めない */
-export async function allMarks() {
-  const rows = await dbAll('camp_marks?select=member_id,mission,status,value,updated_at&order=member_id,mission').catch(e => { console.error('camp_marks', e.message); return []; });
-  const by = new Map();
-  for (const r of rows || []) { if (!by.has(r.member_id)) by.set(r.member_id, {}); by.get(r.member_id)[r.mission] = r; }
-  return by;
-}
-
-/** 英単語帳で覚えた語の数（全部の本の合計）。表がまだ無い時も止めない */
-export async function allWords() {
-  const rows = await dbAll('word_books?select=member_id,mastered&order=member_id,book').catch(() => []);
-  const by = new Map();
-  for (const r of rows || []) by.set(r.member_id, (by.get(r.member_id) || 0) + (r.mastered || 0));
+/** 本人の印だけ（報告する時の確かめ用）。みんなの分は camp.mjs の camp_source がまとめて読む */
+export async function marksOf(memberId) {
+  const by = {};
+  for (const r of (await db('camp_marks?select=mission,status,value,updated_at&member_id=eq.' + memberId)) || []) by[r.mission] = r;
   return by;
 }
 
@@ -172,12 +163,9 @@ export async function submit(memberId, id, body, today, have) {
 /* ---------- 確かめる人（塾長）：自己申告の確かめ ---------- */
 /** 確かめ待ち・取り消した Instagram の報告（新しい順） */
 export async function checks() {
-  const rows = await db('camp_marks?select=member_id,mission,status,value,updated_at&mission=eq.insta&status=in.(check,ng,ok)&order=updated_at.desc&limit=300');
-  if (!rows.length) return [];
-  const ids = [...new Set(rows.map(r => r.member_id))];
-  const ms = await db('camp_members?select=member_id,code,pen_name,level&member_id=in.(' + ids.join(',') + ')');
-  const by = new Map(ms.map(m => [m.member_id, m]));
-  return rows.map(r => { const m = by.get(r.member_id) || {}; return { code: m.code, pen: m.pen_name, lv: m.level, ig: r.value && r.value.ig, status: r.status, at: r.updated_at }; });
+  const sel = 'camp_marks?select=status,value,updated_at,camp_members(code,pen_name,level)&mission=eq.insta&order=updated_at.desc,member_id&status=';   // 確かめ待ちは全部、済んだ物は新しい300人
+  const [wait, past] = await Promise.all([dbAll(sel + 'eq.check'), db(sel + 'in.(ng,ok)&limit=300')]);
+  return [...wait, ...past].map(r => { const m = r.camp_members || {}; return { code: m.code, pen: m.pen_name, lv: m.level, ig: r.value && r.value.ig, status: r.status, at: r.updated_at }; });
 }
 /** 確かめた結果：ok（確かめた）・ng（取り消す）・check（確かめ待ちに戻す） */
 export async function judge(code, mission, status) {

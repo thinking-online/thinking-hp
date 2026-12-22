@@ -6,11 +6,11 @@
  *
  * - 冊：c1 中1・c2 中2・c3 中3・h1 高1・h2 高2・h3 高3既卒。各1000語。
  * - 印は1語1文字：'0' まだ・'1' うろ覚え・'2' 定着。番号は単語のファイルの並び（出した後で並びを変えない）。
- * - 無料は「合宿の申込の学年」の1冊。ほかの冊は500円（paid_at。Stripe はあとで。今は鍵で見せるだけ）。
+ * - 合宿のあいだ使えるのは「合宿の申込の学年」の1冊だけ（無料）。1冊500円の販売は 2026/12/22 にやめた（塾長：安すぎる単語帳になる。単語は本入部にそろえる）。
  * - 1/7（合宿の終わり）からは、本入部していない人は鍵（記録は消さない・見える）。本入部の印はまだ無いので、作るチャットが honbu() を直す。
  * - ミッション（英単語）は word_days を読む：today() の { learned, tested, correct, tests } が「今日」の数。
  */
-import { db, rpc, setting } from './db.mjs';
+import { db, rpc } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 import { CAMP, jstDay } from './camp.mjs';
 
@@ -35,7 +35,7 @@ export async function today(memberId, day = jstDay()) {
 }
 
 /** 画面に返す形：無料の冊・各冊の印・買った冊・今日の数・鍵 */
-export async function summary(member, freeLevel, code = '') {
+export async function summary(member, freeLevel) {
   const [rows, t, due, st, sp] = await Promise.all([
     db('word_books?select=book,marks,mastered,unsure,paid_at&member_id=eq.' + member.id),
     today(member.id),
@@ -50,11 +50,7 @@ export async function summary(member, freeLevel, code = '') {
   // 記憶の階段：1語1文字の復習の段（'0'〜'6'・まだ答えていない語は '-'。0065 の word_steps）。「覚えた語」は印 '2' の数（＝mastered）
   for (const r of sp || []) if (books[r.book]) books[r.book].steps = String(r.steps || '').replace(/-+$/, '');
   const free = bookOf(freeLevel), lk = locked(member);
-  // ほかの学年を買うリンク（合宿の番号がある人だけ。鍵の間は出さない）
-  const base = code && !lk ? await buyBase() : '';
-  const buy = {};
-  if (base) for (const b of BOOKS) if (b !== free && !(books[b] && books[b].paid)) buy[b] = base + (base.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=wordbook_' + code + '_' + b;
-  return { free, books, today: t, stats: st, locked: lk, honbu: honbu(member), end: CAMP.end, size: SIZE, yen: WORD_YEN, buy };
+  return { free, books, today: t, stats: st, locked: lk, honbu: honbu(member), end: CAMP.end, size: SIZE };
 }
 
 /** 積み上げの記録：勉強した日数・続けた日数・覚えた語・正解・時間と、この14日の毎日の数（冊を合わせて） */
@@ -115,20 +111,11 @@ export async function save(member, b) {
   return { marks: row ? row.marks : '', learned: row ? row.learned : 0 };
 }
 
-/* ---------- ほかの学年の1冊を買う（500円・2026/12/21 塾長） ----------
-   Stripe の支払いリンクは settings の camp.wordUrl（公開リポジトリに書かない。塾長・親チャットが入れる。無い間は「準備中」）。
-   リンクに client_reference_id=wordbook_W番号_冊 をつけて開く。払い終わると Stripe の知らせが netlify/functions/stripe-kyotsu.mjs に届き、
-   ここの paid() がその冊の word_books.paid_at を入れる（1冊ずつ）。 */
+/* ---------- ほかの学年の1冊（500円）：2026/12/22 に売るのをやめた（塾長） ----------
+   画面にもサーバーにも、買うリンクは出さない（リンクは settings の camp.wordUrlStopped に控えだけ）。
+   もし前のリンクで払った人がいた時だけ、Stripe の知らせ（stripe-kyotsu.mjs）から paid() がその冊を開き、Slack に知らせる。売れた物は0冊。 */
 export const WORD_YEN = 500;
 export const REF = /^wordbook_(W\d{5})_(c1|c2|c3|h1|h2|h3)$/;
-let urlCache = null;
-async function buyBase() {
-  if (!urlCache || Date.now() - urlCache.at > 60e3) {
-    const cfg = await setting('camp', {}).catch(() => ({}));
-    urlCache = { at: Date.now(), v: String(cfg && cfg.wordUrl || '') };
-  }
-  return /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(urlCache.v) ? urlCache.v : '';
-}
 const NAMES = { c1: '中1', c2: '中2', c3: '中3', h1: '高1', h2: '高2', h3: '高3・既卒' };
 const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

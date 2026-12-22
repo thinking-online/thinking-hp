@@ -283,7 +283,7 @@ export default async (req) => {
         if (!(await Words.canUse(r, lv, b.book))) return json({ error: 'locked' }, 403);
         await Words.save(r, b);
       }
-      const words = await Words.summary(r, lv, cm ? cm.code : '');
+      const words = await Words.summary(r, lv);
       if (b.list && Words.BOOKS.includes(b.book)) words.list = { book: b.book, kind: b.list === 'weak' ? 'weak' : 'due', items: await Words.list(r.id, b.book, b.list) };
       return json({ words });
     }

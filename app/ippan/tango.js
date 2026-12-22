@@ -6,7 +6,7 @@
  * - 印：'0' まだ・'1' 見た（カードの「わかる」）・'2' 覚えた（テストで正解。word_books.mastered＝覚えた語の数）。
  *     カード：「わかる」で '1' 以上・「まだ」で '0'（テストで覚えた '2' は下げない）。時間内テスト：正解で '2'・まちがい／時間切れで1つ下がる。
  * - 記憶の階段（2026/12/22）：覚えた語を、復習の段（サーバーの steps。word_reviews.step）で 覚えたて・3日後もOK・1週間後もOK・1か月後もOK に分ける。
- * - 1マス＝10語（100マス）。地図は100語ずつ10本。無料は合宿の申込の学年の1冊。ほかは500円。1/7 からは本入部していない人は鍵。
+ * - 1マス＝10語（100マス）。地図は100語ずつ10本。合宿のあいだは、合宿の申込の学年の1冊だけ（無料。ほかの学年は出さない・売らない。塾長 2026/12/22）。1/7 からは本入部していない人は鍵。
  * - index.html の window.IPB（api・go・st・PV・params・toast・showTab）を使う。見本は ?pv=tango（&free=h1・&zero=1・&lock=1・&after=1・&cell=3）。
  */
 (function () {
@@ -54,7 +54,6 @@
     var x = T.sum.books[b] = T.sum.books[b] || { marks: '' }, m = steps(b), c = m.charAt(i), k = c === '-' ? 0 : +c, n = !ok ? 0 : !k || due ? Math.min(6, k + 1) : k;
     x.steps = (m.slice(0, i) + n + m.slice(i + 1)).replace(/-+$/, '');
   }
-  function canUse(b) { var s = T.sum; if (!s || s.locked) return false; return b === s.free || !!(s.books[b] && s.books[b].paid); }
   function setMark(b, i, v) {
     var m = marks(b), old = +m.charAt(i); if (old === v) return;
     m = m.slice(0, i) + v + m.slice(i + 1);
@@ -100,7 +99,7 @@
     var st = zero ? { days: 0, streak: 0, first: '', learned: 0, tested: 0, correct: 0, secs: 0, series: [] } : { days: 9, streak: 5, first: '2026-12-23', learned: 236, tested: 410, correct: 338, secs: 18600, series: [] };
     for (var k = 13; k >= 0; k--) { var dd = new Date(Date.now() - k * 864e5 + 9 * 36e5).toISOString().slice(0, 10); st.series.push({ d: dd, learned: zero || k > 8 ? 0 : [12, 30, 0, 18, 26, 41, 22, 35, 18][8 - k] || 0, correct: 0 }); }
     if (!zero) { books[free].due = 23; books[free].dueNext = 12; books[free].studied = 320; }
-    return { stats: st, honbu: false, end: '2027-01-07T00:00:00+09:00', free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE, yen: 500, buy: q.get('lock') ? {} : { c1: '#', c2: '#', c3: '#', h1: '#', h2: '#', h3: '#' } };
+    return { stats: st, honbu: false, end: '2027-01-07T00:00:00+09:00', free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE };
   }
 
   function pvReview(b, answers) {   // 見本：復習の数をそれらしく減らす
@@ -157,18 +156,18 @@
     }).catch(function () { $('tgBody').innerHTML = '<p class="tg-empty">うまく読みこめませんでした。少し時間をおいて、もう一度開いてください</p>'; });
   }
   function choose(b) {
-    if (BOOKS.every(function (x) { return x[0] !== b; })) b = T.sum.free;
+    var own = BOOKS.filter(function (x) { return x[0] === T.sum.free || (T.sum.books[x[0]] && T.sum.books[x[0]].paid); });   // その人が使える冊だけ
+    if (own.every(function (x) { return x[0] !== b; })) b = T.sum.free;
     if (T.book && T.book !== b) flush();
     T.book = b; T.mode = 'card'; T.ci = 0; T.flip = false;
-    $('tgBooks').innerHTML = BOOKS.map(function (x) {
-      var mine = x[0] === T.sum.free, own = mine || (T.sum.books[x[0]] && T.sum.books[x[0]].paid);
-      return '<button type="button" data-tgbk="' + x[0] + '" aria-pressed="' + (x[0] === b) + '">' + (own ? '' : LOCK) + x[1] + (mine ? '<span class="free">無料</span>' : '') + '</button>';
+    $('tgBooks').hidden = own.length < 2;   // 1冊だけの人に、選ぶ所は出さない
+    $('tgBooks').innerHTML = own.map(function (x) {
+      return '<button type="button" data-tgbk="' + x[0] + '" aria-pressed="' + (x[0] === b) + '">' + x[1] + '</button>';
     }).join('');
     $('tgBooks').querySelectorAll('[data-tgbk]').forEach(function (x) { x.onclick = function () { choose(x.dataset.tgbk); }; });
     var on = $('tgBooks').querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
     $('tgTitle').textContent = nameOf(b) + ' 英単語1000語';
     sub();
-    if (b !== T.sum.free && !canUse(b)) return paintBuy(b);
     book(b).then(function () {
       if (T.book !== b) return;
       var q = P().PV ? P().params.get('cell') : null, mem = ls('tg_cell_' + b);
@@ -276,7 +275,7 @@
     html += '<div class="tg-h"><b>02</b><h2>1000語の地図</h2><span>押すと、そこから覚える</span></div>' + paintRows(b, true);
     html += '<div class="tg-h"><b>03</b><h2>あなたの記録</h2><span>ぜんぶの学年を合わせて</span></div>' + paintRecord();
     html += '<div id="tgWeak"></div>';
-    html += '<p class="tg-note">' + 'テストで正解すると、階段の1段目に乗ります。' + '<br>ほかの学年の単語帳は、1冊500円で買えます</p>';
+    html += '<p class="tg-note">' + 'テストで正解すると、階段の1段目に乗ります。' + '</p>';
     $('tgBody').innerHTML = html;
     if ($('tgRows')) $('tgRows').querySelectorAll('[data-row]').forEach(function (x) { x.onclick = function () { pickRow(+x.dataset.row); }; });
     if ($('tgRev')) $('tgRev').onclick = function () { listTest('due'); };
@@ -530,25 +529,6 @@
     if ($('tgRAgain')) $('tgRAgain').onclick = function () { startTest(); };
     if ($('tgRNext')) $('tgRNext').onclick = function () { closeQuiz(); refresh(); pick(cell + 1, true); };
     $('tgRClose').onclick = function () { closeQuiz(); refresh(); };
-  }
-
-  /* ほかの学年（500円・準備中） */
-  function paintBuy(b) {
-    var fake = '', demo = [[0, 8, 22, 40, 20], [0, 40, 30, 20, 0], [0, 60, 10, 0, 0], [0, 25, 0, 0, 0], [0, 6, 0, 0, 0]];   // 見せるだけの地図（買った人の記録ではない）
-    for (var r = 0; r < 5; r++) fake += '<button type="button" tabindex="-1"><span class="k">' + (r * 100 + 1) + '<small>〜</small>' + (r * 100 + 100) + '</span><span class="bar">' + lvBar(demo[r], 100) + '</span><span class="v">' + demo[r].reduce(function (a, x) { return a + x; }, 0) + '<small>/100</small></span></button>';
-    $('tgBody').innerHTML = '<div class="tg-lock"><span>' + LOCK.replace('<svg ', '<svg class="k" ') + '</span><b>' + esc(nameOf(b)) + ' 英単語1000語</b>' +
-      '<p>あなたの学年（' + esc(nameOf(T.sum.free)) + '）の1冊は無料です。<br>ほかの学年の単語帳は、1冊ずつ買えます</p>' +
-      '<span class="pr">' + (T.sum.yen || 500) + '<small>円</small></span>' + (T.sum.buy && T.sum.buy[b]
-        ? '<button class="t-btn go" type="button" id="tgBuy">' + (T.sum.yen || 500) + '円で買う</button><p class="tg-buy-n">カードで払う画面（Stripe）が開きます。<br>払い終わったら、「英単語」のタブですぐ使えます</p>'
-        : '<button class="t-btn go" type="button" disabled>準備中</button>') + '</div>' +
-      '<div class="tg-h"><b>MAP</b><h2>1000語の地図</h2><span>買うと使えます</span></div><div class="tg-ghost" aria-hidden="true"><div class="tg-rows">' + fake + '</div></div>' +
-      '<p class="tg-note"><button class="t-btn line" type="button" id="tgMine">' + esc(nameOf(T.sum.free)) + 'の単語帳にもどる</button></p>';
-    $('tgMine').onclick = function () { choose(T.sum.free); };
-    if ($('tgBuy')) $('tgBuy').onclick = function () {
-      if (P().PV) return P().toast('見本では買えません');
-      var u = T.sum.buy[b]; this.disabled = true; this.textContent = '支払いの画面を開いています…';
-      flush().then(function () { location.href = u; });   // 払い終わると Stripe が家勉部へ戻す
-    };
   }
 
   window.Tango = { section: section, mount: mount, open: open, flush: flush };

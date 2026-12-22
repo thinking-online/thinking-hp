@@ -16,7 +16,7 @@ const env = k => (globalThis.process && process.env[k]) || '';
 export const WORD_UNIT = 100;
 const HOURS = 6;   // 絵のリンクの期限（1単元を解き終わるのに十分な長さ）
 const err = code => Object.assign(new Error(code), { code });
-const MIHON = ['sugaku-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig', 'kobun-orig'];   // 見本の部屋（一から作っている数学・理科・古文法と漢文。塾長 2026/12/22）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
+const MIHON = ['sugaku-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig'];   // 見本の部屋（一から作っている数学・理科。塾長 2026/12/22。古典は、できて本物の部屋 kobun に入れたので外した）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
 const rooms = Object.keys(COURSES).filter(k => COURSES[k].room).concat(MIHON);
 
 const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + path, {
@@ -119,21 +119,22 @@ export function sum(ix, rows, today, chu) {
   return { d: t.d, n: N, x: t.x, due: t.due, fin: C.filter(c => c.d >= c.n).length, un: n, at, next };
 }
 
-/* お試し（塾長 2026/12/22：1科目3問・登録もカードもなし・解説まで全部）：講座/try.json に選んだ問題（{ q: [[単元, 問], …] } か、古文単語は { w: [番号, …] }、見本は { s: [問題, …] }）だけを返す。
+/* お試し（塾長 2026/12/22：1科目3問・登録もカードもなし・解説まで全部）：講座/try.json に選んだ問題（{ q: [[単元, 問], …] }、古文単語は { w: [番号, …] }（両方あれば、単語 → 問題の順）、見本は { s: [問題, …] }）だけを返す。
    ★ 番号は受け取らない（変えても、ほかの問題・解説・プリントは取れない）。数を変える時は try.json だけを直す。まだ隠している講座は、確かめる人とスタッフだけ */
 export async function trial(id, member) {
   if (!rooms.includes(id) || (COURSES[id].hidden && !(member && member.tester))) throw err('bad_kouza');
   const [t, ix] = await Promise.all([file(id + '/try.json'), file(id + '/index.json')]);
+  const pick = async () => Promise.all(t.q.map(async ([u, q]) => ({ u, q, t: ix.units[u].t, it: out((await file(id + '/' + u + '/unit.json'))[q - 1], {}, '') })));
   if (t.w) {
     const all = await file(id + '/words.json'), u = await sign(t.w.map(n => id + '/w/' + n + '.webp')), img = {};
     for (const n of t.w) img[n] = u[id + '/w/' + n + '.webp'];
-    return { id, words: { list: t.w.map(n => all.find(w => w[0] === n)), img } };
+    return { id, words: { list: t.w.map(n => all.find(w => w[0] === n)), img }, ...(t.q ? { items: await pick() } : {}) };
   }
   if (t.s) {   // 紹介のために書いた見本（オリジナルの作り直しができるまでの数学・理科。塾長 2026/12/22）。絵は 講座/try/番号q.webp・x.webp
     const p = id + '/try/', url = await sign(t.s.flatMap((q, i) => ['q', 'x'].filter(k => q[k]).map(k => p + (i + 1) + k + '.webp')));
     return { id, own: true, items: t.s.map((q, i) => ({ u: 0, q: i + 1, t: q.t, it: out(q, url, p + (i + 1)) })) };
   }
-  return { id, items: await Promise.all(t.q.map(async ([u, q]) => ({ u, q, t: ix.units[u].t, it: out((await file(id + '/' + u + '/unit.json'))[q - 1], {}, '') }))) };
+  return { id, items: await pick() };
 }
 /* お試しの数（だれかは残さない）：start 始めた・done 終えた・apply 申込へ進んだ */
 export async function trialLog(id, step) {

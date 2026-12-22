@@ -8,12 +8,13 @@
 2. **原文を照らす**（2. を見る）。照らせた文だけで問題を作る。
 3. 原稿を書く（リポジトリの外の `.py`。書く形は `koten/koten_src.py`）。
 4. `python3 koten/koten_hon.py 本文のフォルダ genbun.py genbun.md` … 使う文と、版の本文を照らす。
-5. `python3 koten/koten_build.py 出す所/kobun-orig genbun.py 単元….py` … 1つでも合わなければ、何も出さずに止まる。答えを消した紙（`toku.txt`）・校閲の紙（`kouetsu.txt`）・先生に見てほしい所（`sensei.md`）も出る。
-6. `node koten/check_koten.mjs 出す所/kobun-orig 写真を置く所` … 320・360・390・430・1280px × 昼夜 × 全問・全ヒント・全解説。`U=0`（単元）・`ONLY=`・`W=` でしぼる。
+5. `python3 koten/koten_build.py 出す所/kobun genbun.py 単元….py` … 1つでも合わなければ、何も出さずに止まる。答えを消した紙（`toku.txt`）・校閲の紙（`kouetsu.txt`）・先生に見てほしい所（`sensei.md`）も出る。
+6. `node koten/check_koten.mjs 出す所/kobun 写真を置く所` … 320・360・390・430・1280px × 昼夜 × 全問・全ヒント・全解説。`U=0`（単元）・`ONLY=`・`W=` でしぼる。
 7. 320px と 390px の写真を**全問、目で見る**。
 8. 別の担当に見せる（5. を見る）。直したら 4〜8 をもう一度。「止まる」「誤り」が0件になるまで。
-9. `node koten/koten_pdf.mjs 出す所/kobun-orig 講座の名前` … A4 のプリント。「ことばの意味」は各問の下に「注」として付く。問題は1問が1つの段に収まる（長い問だけ自動で少し小さくなる）。全ページ見る。
-10. `upload.py` で非公開バケット `kouza` の `kobun-orig/` へ。原稿・原文の一覧も `kobun-orig/_genkou/` に残す（作業する機械は消えるため）。
+9. `node koten/koten_pdf.mjs 出す所/kobun 講座の名前` … A4 のプリント。「ことばの意味」は各問の下に「注」として付く。問題は1問が1つの段に収まる（長い問だけ自動で少し小さくなる）。全ページ見る。
+10. 非公開バケット `kouza` の `kobun/` へ（`番号/unit.json`・`q.pdf`・`a.pdf`。`index.json` は `"words": 300` を付ける。`words.*`・`w/` はさわらない）。原稿・原文の一覧は `kobun-orig/_genkou/genkou.json` に残す（作業する機械は消えるため）。
+11. お試しの問題（`kobun/try.json`）を直した時は `node koten/koten_shots.mjs 出す所/kobun 写真を置く所 375 320 1280` … お試しを最後まで通し、紹介ページの写真も撮る。
 
 要る物：Python の `sympy`・`budoux`・`janome`、Playwright。
 

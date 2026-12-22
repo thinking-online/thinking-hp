@@ -59,25 +59,25 @@ async function enter(member, id) {
 }
 const int = (v, a, z) => { const n = Number(v); if (!Number.isInteger(n) || n < a || n > z) throw err('bad_input'); return n; };
 const rowsOf = async (m, id, unit) => {
+  if (m.look) return [];   // スタッフの確認：記録はその端末の中だけ（画面の側で重ねる）
   const out = [];
   for (let from = 0; ; from += 1000) {   // PostgREST は1回に1000行まで
-    const r = (await db('kouza_answers?select=unit,q,first,last,done,updated_at&member_id=eq.' + m.id + '&kouza=eq.' + id + (unit == null ? '' : '&unit=eq.' + unit) + '&order=unit,q&limit=1000&offset=' + from)) || [];
+    const r = (await db('kouza_answers?select=unit,q,first,last,step,due,updated_at&member_id=eq.' + m.id + '&kouza=eq.' + id + (unit == null ? '' : '&unit=eq.' + unit) + '&order=unit,q&limit=1000&offset=' + from)) || [];
     out.push(...r);
     if (r.length < 1000) return out;
   }
 };
+/* 1問の記録を画面に渡す形：[初回, いま, 段, つぎに解き直す日]。段の決まりは supabase/migrations/0069_kouza_steps.sql（画面の kouza-room.js の upd と同じ） */
+const cell = r => [r.first ? 1 : 0, r.last ? 1 : 0, r.step || 0, r.due || ''];
 
-/* 講座のホーム：単元の一覧と、自分の進み具合 */
+/* 講座のホーム：単元の一覧と、自分の記録（全部の問題の分。1講座で多くて600ほど） */
 export async function home(member, id) {
   await enter(member, id);
-  const [ix, rows] = await Promise.all([file(id + '/index.json'), rowsOf(member, id)]);
-  const units = ix.units.map((u, i) => {
-    const r = rows.filter(x => x.unit === i);
-    return { t: u.t, part: u.part, n: u.n, a: r.length, f: r.filter(x => x.first).length, d: r.filter(x => x.done).length };
-  });
-  const w = rows.filter(x => x.unit === WORD_UNIT);
+  const [ix, rows, days] = await Promise.all([file(id + '/index.json'), rowsOf(member, id), member.look ? [] : db('kouza_days?select=day,n,ok&member_id=eq.' + member.id + '&kouza=eq.' + id + '&order=day&limit=1000')]);
+  const my = {};
+  for (const r of rows) (my[r.unit] = my[r.unit] || {})[r.q] = cell(r);
   const last = rows.filter(x => x.unit < WORD_UNIT).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0];
-  return { id, units, last: last ? { u: last.unit, q: last.q } : null, words: ix.words ? { n: ix.words, a: w.length, d: w.filter(x => x.last).length } : null };
+  return { id, units: ix.units.map(u => ({ t: u.t, part: u.part, n: u.n })), my, days: (days || []).map(d => [d.day, d.n, d.ok]), last: last ? { u: last.unit, q: last.q } : null, words: ix.words || 0 };
 }
 
 /* 1単元：問題・答え・絵のリンクと、自分の結果 */
@@ -88,9 +88,10 @@ export async function unit(member, id, u) {
   const paths = [];
   qs.forEach((q, i) => { for (const k of ['q', 'x', 'a']) if (q[k]) paths.push(p + (i + 1) + k + '.webp'); });
   const url = await sign(paths), my = {};
-  for (const r of rows) my[r.q] = [r.first ? 1 : 0, r.last ? 1 : 0, r.done ? 1 : 0];
+  for (const r of rows) my[r.q] = cell(r);
   return { id, u, t: ix.units[u].t, part: ix.units[u].part, my, items: qs.map((q, i) => {
     const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
+    for (const k of ['s', 'cs', 'e', 'p']) if (q[k]) o[k] = q[k];   // 文字の問題（社会）：文・選択肢・解説・覚えるポイント
     for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + (i + 1) + k + '.webp'], q[k]];   // [リンク, 高さ]
     return o;
   }) };
@@ -131,6 +132,6 @@ export async function words(member, b) {
     return { img };
   }
   const [list, rows] = await Promise.all([file(id + '/words.json'), rowsOf(member, id, WORD_UNIT)]), my = {};
-  for (const r of rows) my[r.q] = r.last ? 1 : 0;
+  for (const r of rows) my[r.q] = cell(r);
   return { list, my, video: ix.video || '', wimg: !!ix.wimg };
 }

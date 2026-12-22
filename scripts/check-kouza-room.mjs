@@ -13,7 +13,12 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname.endsWith('/object/sign/kouza')) { signed++; return R(b.paths.map(p => ({ path: p, signedURL: '/object/sign/kouza/' + p + '?token=t' }))); }
   const t = u.pathname.replace('/rest/v1/', '');
   if (t === 'settings') return R([{ value: eq('key') === 'kouza_room' ? { open, staffHash: crypto.createHash('sha256').update(SK).digest('hex') } : pay }]);
-  if (t === 'rpc/kouza_answer') { const k = [b.p_member, b.p_kouza, b.p_unit, b.p_q].join(), o = ans.get(k); ans.set(k, o ? { ...o, last: b.p_ok, done: o.done || b.p_ok } : { m: b.p_member, kouza: b.p_kouza, unit: b.p_unit, q: b.p_q, first: b.p_ok, last: b.p_ok, done: b.p_ok, updated_at: String(ans.size) }); return R(null); }
+  if (t === 'rpc/kouza_answer') {   // 0069_kouza_steps.sql と同じ決まり
+    const k = [b.p_member, b.p_kouza, b.p_unit, b.p_q].join(), o = ans.get(k), D = n => new Date(Date.now() + 9 * 3600e3 + n * 864e5).toISOString().slice(0, 10), up = o && o.step && o.step < 4 && o.due <= D(0);
+    const step = !b.p_ok ? 0 : !o || !o.step ? 1 : up ? o.step + 1 : o.step, due = !b.p_ok ? null : !o || !o.step ? D(3) : up ? [0, 0, D(7), D(30), null][step] : o.due;
+    ans.set(k, { m: b.p_member, kouza: b.p_kouza, unit: b.p_unit, q: b.p_q, first: o ? o.first : b.p_ok, last: b.p_ok, step, due, updated_at: new Date().toISOString() }); return R(null, 200);
+  }
+  if (t === 'kouza_days') return R([{ day: '2026-12-22', n: 3, ok: 1 }]);
   if (t === 'kouza_answers') return R([...ans.values()].filter(r => r.m === eq('member_id') && r.kouza === eq('kouza') && (!q.get('unit') || String(r.unit) === eq('unit'))));
   if (t === 'kouza_orders') {
     const rows = orders.filter(o => ['member_id', 'app_no', 'id'].every(k => !q.get(k) || String(o[k]) === eq(k)) && !(q.get('status') === 'neq.paid' && o.status === 'paid'));
@@ -49,10 +54,12 @@ for (const [s, m] of [[{ status: 'canceled' }, '本入部をやめた'], [{ stat
 }
 // 記録：初回の○×は変わらない・○になったら「できた」のまま
 await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: false }); await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: true }); await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: false });
-const un = await Room.unit(a, 'kobun', 0); ok(JSON.stringify(un.my) === '{"1":[0,0,1]}', '初回×・いま×・一度できた');
+const un = await Room.unit(a, 'kobun', 0); ok(JSON.stringify(un.my) === '{"1":[0,0,0,""]}', '初回×・いま×は、段が0にもどる');
 ok(/^https:\/\/db\.test\/storage\/v1\/object\/sign\/kouza\/kobun\/0\/1q\.webp\?token=/.test(un.items[0].q[0]) && un.items[1].a, '絵は期限つきのリンク');
-const h = await Room.home(a, 'kobun'); ok(h.units[0].a === 1 && h.units[0].f === 0 && h.units[0].d === 1 && h.last.q === 1, 'ホームの数字');
-await Room.save(a, { kouza: 'kobun', u: 100, q: 3, ok: true }); ok((await Room.words(a, { kouza: 'kobun' })).my[3] === 1 && (await Room.home(a, 'kobun')).words.d === 1 && (await Room.home(a, 'kobun')).units[0].a === 1, '古文単語は、問題の数に混ざらない');
+await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: true });
+const h = await Room.home(a, 'kobun'); ok(h.my[0][1][0] === 0 && h.my[0][1][2] === 1 && /^\d{4}-\d\d-\d\d$/.test(h.my[0][1][3]) && h.last.q === 1 && h.days[0][1] === 3, 'ホーム：初回の○×は変わらない・できたら1段目・つぎの日が決まる');
+await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: true }); ok((await Room.home(a, 'kobun')).my[0][1][2] === 1, '同じ日に何回正解しても、段は上がらない');
+await Room.save(a, { kouza: 'kobun', u: 100, q: 3, ok: true }); ok((await Room.words(a, { kouza: 'kobun' })).my[3][2] === 1 && (await Room.home(a, 'kobun')).my[100][3][2] === 1 && Object.keys((await Room.home(a, 'kobun')).my[0]).length === 1, '古文単語は、問題の数に混ざらない');
 ok(/w\/2\.webp\?token/.test((await Room.words(a, { kouza: 'kobun', ns: [2] })).img[2]), '単語の絵は、使う分だけリンクを渡す');
 await no(() => Room.words(z, { kouza: 'kobun', ns: [2] }), 'not_paid', '買っていない人に、単語の絵を渡さない'); await no(() => Room.words(a, { kouza: 'kobun', ns: ['../x'] }), 'bad_input', '変な番号の絵は断る');
 ok(Object.keys((await Room.unit(t, 'kobun', 0)).my).length === 0, '人の記録は見えない');
@@ -76,5 +83,7 @@ const pm = await K.paidMap('z'); ok(pm.sugaku1a && !pm.sugaku3 && !pm.sugaku2bc,
 ok((await Room.home(z, 'sugaku1a')).units[0].t === 'B', '払った科目の部屋に入れる');
 ok((await K.view(z, 'sugaku')).id === 'sugaku1a', '支払いから戻ると、その科目の画面');
 const om = await K.openMap(); ok(om.sugaku && !('sugaku1a' in om), '受付中の一覧は、今までの名前のまま');
+const h0 = await Room.home(st, 'kobun'); ok(!Object.keys(h0.my).length && !h0.days.length, 'スタッフには、だれの記録も渡さない');
+await no(() => K.apply(z, 'nihonshi'), 'bad_kouza', '隠している講座（日本史）は申し込めない'); await no(() => K.apply(z, 'daigaku'), 'bad_kouza', '隠している講座（大学・学部別）は申し込めない'); ok(om.daigaku === false && !('shakai' in om), '隠している講座は、受付中にならない');
 ok(JSON.stringify(await K.roomMap()) === '{"kobun":true,"sugaku1a":true}', '部屋を開いた講座の一覧');
 console.log(ng ? 'NG ' + ng : '全部 OK');

@@ -95,6 +95,8 @@
 - 中身の置き場：Supabase の非公開バケット `kouza`。`講座/index.json`（単元）・`講座/単元の番号/unit.json`（1問ごとの答え）・`1q.webp`（問題）・`1x.webp`（解説）・`q.pdf`・`a.pdf`、古典は `words.json`・`w/番号.webp`・`words.pdf`。
 - 中身の作り方（`scripts/kouza-room/`。もとの PDF の一覧・できた物は、公開リポジトリに入れない）：`reflow.py`（A4 の解説 PDF を、1問ずつ・スマホの幅で読める大きさに組み直す）→ `print_pdf.py`（下の帯を消して「THINKING｜単元の名前｜ページ」に）→ `kobun_words.py`・`words_pdf.js`（古文単語）→ `upload.py`。Python は `pymupdf`・`opencv-python-headless` を使う。
 - 答え方：選択肢は押す・数字は打つ → 自動で○×。文字で答える問題は、答えを見てから自分で○×。
+- 進み具合：記録は `S.home.my[単元][問題] = [初回, いま, 段, つぎの日]`。段の決まりは画面の `upd()` とサーバーの `kouza_answer`（`0069_kouza_steps.sql`）の2か所（変えたら両方と check-kouza-room の見本も）。階段・記録の形は `tango.css` の `.tg-` をそのまま使う（英単語帳を直すと、ここも変わる）。見本：`?pv=room&prog=zero|half|near|full`・`&step=end&fin=1`（単元の完成）。
+- 文字の問題（社会）：`unit.json` の1問は `s`（文。誤りは `{誤→正}`）・`cs`（4択）・`b`・`e`（解説）・`p`（ここを覚える）。答えた後、文の中に「どこがどう違うか」を出す。プリントは `scripts/kouza-room/text_pdf.mjs`。見本：`?pv=room&c=nihonshi&text=1`。
 - 確かめ：`node scripts/check-kouza-room.mjs`（入れる人・記録・科目分け・支払い。外に何も送らない）と `check-ui.js` の `room&…`。
 - 本入部の管理と解約：`app/ippan/honbu.js`（入口はマイページの `#meHonbu`）。理由ごとの一言は `KEEP`。見本は `?pv=honbu&step=home|reason|keep|confirm|done`（`&reason=0〜5`・`&cancel=1`・`&zero=1`・`&plan=year`）。
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。`camp-shell.js` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。

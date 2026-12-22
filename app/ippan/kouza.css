@@ -489,3 +489,15 @@
 .kz-print span { font-size: 13px; line-height: 1.7; color: var(--ink2); }
 .kz-print b { display: block; font-size: 15px; color: var(--on-brand); }
 @media (min-width: 720px) { .kz-scenes, .kz-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 場面の絵（横長。ふちを紺の紙面に溶かす）：紹介のいちばん上・「こんな方に」・申込のすぐ上 */
+.kz-kv { margin: 6px calc(var(--gutter) * -1) 0; overflow: hidden; }
+.kz-kv img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, black 9%, black 78%, transparent), linear-gradient(90deg, transparent, black 9%, black 91%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, black 9%, black 78%, transparent), linear-gradient(90deg, transparent, black 9%, black 91%, transparent); mask-composite: intersect; }
+.kz-kv + .kz-lp-h { position: relative; margin-top: -26px; padding-top: 0; }
+.kz-kv + .kz-list-h { margin-top: -30px; padding-top: 0; text-align: center; }
+.kz-hero.kz-list-h > * { padding-right: 0 !important; }
+.kz-kv.in { margin-top: -6px; margin-bottom: 4px; }
+.kz-kv.end { margin-top: 36px; }
+.kz-kv.end + .kz-close { position: relative; margin-top: -24px; }
+@media (min-width: 720px) { .kz-kv img { max-height: 460px; object-fit: cover; } }
+

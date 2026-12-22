@@ -414,6 +414,8 @@ ousama-app は平たい絵（ほかは立体）。ホーム画面の小さいア
 | `kouza-kansei` | 申込のすぐ上（買った後の自分） | 同じ勉強机の朝。山だった問題集がきれいに1つに積まれ、その上に金の小さな旗（無地）が立っている。王様は椅子の背にもたれて両手を上げ、のびをしながら満足そうに笑っている。片手に無地のスマホ（画面は淡いクリーム色だけ）。窓からやわらかい朝の光。 |
 | `kouza-kv-list` | 講座の一覧のいちばん上・LINEで送る時の絵 | 夜の部室の木の長机。左から順に、半分ほどいた巻物・金のコンパスと白い三角定規・白い丸いフラスコが、ていねいに並んでいる。まん中の後ろに王様が立ち、両手を広げて「どれから始める？」と誘う笑顔。明かりは、机の上のランプ1つ。 |
 
+**2026/12/22 に6枚すべて入れた**（元は `docs/chara/kouza-kv-*.webp`・`kouza-nayami.webp`・`kouza-kansei.webp`）：kouza-kansei＝`/app/img/4e12d660b3.webp`・kouza-kv-sugaku＝`/app/img/20ad90c553.webp`・kouza-kv-rika＝`/app/img/7cfef9fad5.webp`・kouza-kv-kobun＝`/app/img/963ab58226.webp`・kouza-nayami＝`/app/img/0b6137891b.webp`・kouza-kv-list＝`/app/img/943d31c3b4.webp`。一覧の絵を切った共有の絵（og:image）＝`/app/img/cc71b9a03f.jpg`。
+
 ## 使う時の決まり
 
 - 立体の小物は、大事な瞬間（申し込めた・メダル）と空っぽの時だけに、大きく1つ（`t-item`）。一覧の小さな印は線のアイコンのまま（立体と線を混ぜると散らかる）。

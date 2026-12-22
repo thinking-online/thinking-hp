@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css"><link rel="stylesheet" href="/app/ippan/shoukai.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
@@ -845,6 +845,7 @@
 <script src="/app/ippan/kinou.js"></script><!-- きのうのがんばり（合宿生が、その日の最初に自習室を開いた時に1回） -->
 <script src="/app/ippan/mikata.js"></script><!-- 確かめる人（塾長の LINE）だけ：いまの画面／生徒の見本 の切りかえ -->
 <script src="/app/ippan/gotochi-kata.js"></script><script src="/app/ippan/gotochi.js"></script><!-- ご当地の王様（都道府県の対決。camp-shell.js が使う） -->
+<script src="/app/ippan/shoukai.js"></script><!-- 合宿のくわしい紹介（冬イベの中身。drawWin が使う） -->
 <script src="/app/ippan/dan.js"></script><!-- 王冠の塔（個人のランキング。camp-shell.js・camp-mission.js が使う） -->
 <script src="/app/ippan/tozai.js"></script><!-- 東西対決の絵（赤と青の王様。camp-shell.js が使う） -->
 <script src="/app/ippan/hroom.js"></script><!-- 本入部した人の自習室（1/7 から） -->
@@ -1259,7 +1260,7 @@
   // 冬休みイベント2026（12/23〜1/6）。参加方法は 12/22 の勉強会で発表（docs/SYSTEM_MAP.md の 5. 2026/12/16）
   // video：YouTube の動画ID か mp4 のURL（空の間は poster の絵と「紹介動画は近日公開」）
   var WINTER = { start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', open: '2026-12-22T21:00:00+09:00',
-    video: '/app/img/27c3c33415.mp4', poster: '/app/img/4ab80af7b4.webp' };   // 紹介動画（塾長 2026/12/17）。自動で音なしで流れ、「音を出す」で音が出る
+    video: '/app/img/shoukai/douga.mp4', poster: '/app/img/shoukai/douga.webp' };   // 紹介動画（約1分。塾長 2026/12/22 に新しい物へ）。自動で音なしで流れ、「音を出す」で音が出る
   var DOW = ['日', '月', '火', '水', '木', '金', '土'];
   function md(t) { var d = new Date(t + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + DOW[d.getUTCDay()] + '）'; }
   function book(id) { return BOOKS.filter(function (b) { return b.id === id; })[0]; }
@@ -1348,13 +1349,6 @@
   var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   var SND = ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>音を出す',
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>音を消す'];
-  // 章：番号・見出し・説明・中身。lock の時は「動く見本」に鍵をかけ、押しても開かない（'app' は単語アプリの形）
-  function wch(no, title, text, body, lock) {
-    return '<section class="w-ch"><header><span class="w-no">' + no + '</span><h3>' + title + '</h3>' + (lock ? '<span class="w-open">' + LOCK + '12.23 OPEN</span>' : '') + '</header>' +
-      (text ? '<p>' + text + '</p>' : '') +
-      (lock ? '<div class="w-demo' + (lock === 'app' ? ' app' : '') + '"><div class="w-demo-in" aria-hidden="true">' + body + '</div><button class="w-lk" type="button" aria-label="12/23から、参加した人だけ開けます">' + LOCK + '</button></div>' +
-        '<p class="w-lkcap">' + LOCK + '<span>参加した人だけ、12/23から見られます</span></p>' : body) + '</section>';
-  }
   document.addEventListener('click', function (e) {   // 鍵：押すと揺れるだけ（開かない）
     var b = e.target.closest && e.target.closest('.w-lk'); if (!b) return;
     var d = b.parentElement; d.classList.remove('no'); void d.offsetWidth; d.classList.add('no');
@@ -1374,84 +1368,12 @@
       '<small>始まったら、ここに申込のボタンが出ます</small></div>';
   }
 
-  // 動く見本の中身（数字は見本。12/23 からは参加した人の本物になる）
   var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);   // 動きを減らす設定なら、止めた絵だけ
-  var FULL = { '北海': '北海道', '神奈': '神奈川', '和歌': '和歌山', '鹿児': '鹿児島' }, BIG = ['東京', '大阪', '神奈', '愛知', '埼玉', '福岡', '北海', '千葉', '兵庫'];
-  var WORDS = [['abandon', '捨てる'], ['acquire', '手に入れる'], ['adapt', '適応する'], ['afford', '余裕がある'], ['annual', '毎年の'],
-    ['approach', '近づく'], ['assume', '思い込む'], ['attempt', '試みる'], ['available', '手に入る'], ['aware', '気づいている'],
-    ['benefit', '利益'], ['budget', '予算'], ['candidate', '候補者'], ['capable', '能力がある'], ['contrast', '対照']];
+  var FULL = { '北海': '北海道', '神奈': '神奈川', '和歌': '和歌山', '鹿児': '鹿児島' };
   var sndAsked = false;   // 最初のタッチで音を出すのは、1回だけ
-  var MEDAL = [15, 30, 50, 100, 150, 200], C1 = 2 * Math.PI * 30, C2 = 2 * Math.PI * 54, winT = 0, W = null;
+  var winT = 0;
   function n2(x) { return ('0' + x).slice(-2); }
-  function hms(s) { s = Math.floor(s); return Math.floor(s / 3600) + ':' + n2(Math.floor(s % 3600 / 60)) + ':' + n2(s % 60); }
   function comma(x) { return Math.round(x).toLocaleString('ja-JP'); }
-  function rnd(a, b) { return a + Math.random() * (b - a); }
-  function wMapPaint() {
-    var mx = Math.max.apply(null, W.ps), rs = $('wMap').querySelectorAll('rect'), e = 0, w = 0;
-    W.ps.forEach(function (v, i) { rs[i].style.opacity = (.28 + .72 * v / mx).toFixed(2); if (PREF[i][3]) e += v; else w += v; });
-    var top = W.ps.map(function (v, i) { return i; }).sort(function (a, b) { return W.ps[b] - W.ps[a]; }).slice(0, 3);
-    $('wTop3').innerHTML = top.map(function (i, k) { var p = PREF[i][0]; return '<li><i>' + (k + 1) + '位</i><b>' + (FULL[p] || p) + '</b><span class="v">' + comma(W.ps[i]) + '<small>時間</small></span></li>'; }).join('');
-    $('wEh').textContent = comma(e); $('wWh').textContent = comma(w);
-    $('wTugE').style.width = (e / (e + w) * 100).toFixed(1) + '%';
-    if (window.Tozai) Tozai.set(document.querySelector('#s-win .tz'), e / (e + w) * 100);
-    $('wLead').innerHTML = 'いま <b>' + (e >= w ? '東日本' : '西日本') + '</b> がリード（' + comma(Math.abs(e - w)) + '時間差）';
-  }
-  function wPulse(i) {
-    var g = $('wPul'), p = PREF[i]; if (!g) return;
-    var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    c.setAttribute('class', 'pl'); c.setAttribute('cx', p[1] * 24 + 11); c.setAttribute('cy', p[2] * 24 + 11); c.setAttribute('r', 11);
-    g.appendChild(c); requestAnimationFrame(function () { c.classList.add('go'); });
-    setTimeout(function () { c.remove(); }, 1300);
-  }
-  function wRkPaint(up) {
-    $('wRk').querySelectorAll('li:not(.me)').forEach(function (li, k) {
-      var r = W.rk[k]; li.querySelector('.nm b').textContent = r[0]; li.querySelector('.nm small').textContent = r[1];
-      li.querySelector('.tm').textContent = hms(r[2]); li.querySelector('.av').className = 'av c' + r[3]; li.classList.toggle('up', k === up);
-    });
-  }
-  function wRecPaint(first) {
-    var t = W.today, hs = W.past.concat([t / 3600]), sum = hs.reduce(function (a, b) { return a + b; }, 0);
-    $('wRecT').textContent = hms(t);
-    $('wRecRing').setAttribute('stroke-dasharray', (C2 * Math.min(1, t / 10800)).toFixed(1) + ' ' + C2.toFixed(1));
-    $('wRecSum').textContent = sum.toFixed(1);
-    var bars = $('wBars').children, set = function () { for (var i = 0; i < hs.length; i++) bars[i].style.height = Math.max(4, hs[i] / 6 * 100).toFixed(1) + '%'; };
-    if (first && !RM) setTimeout(set, 120); else set();
-    $('wMd').querySelectorAll('span').forEach(function (m, k) {
-      var got = sum >= MEDAL[k]; if (got === m.classList.contains('got')) return;
-      var on = function () { m.classList.add('got', 'pop'); setTimeout(function () { m.classList.remove('pop'); }, 450); };
-      if (!got) m.classList.remove('got'); else if (first && !RM) setTimeout(on, 700 + k * 320); else on();
-    });
-    var nx = MEDAL.filter(function (n) { return n > sum; })[0];
-    $('wNext').innerHTML = nx ? '<b>' + nx + '時間</b>のメダルまで、あと ' + (nx - sum).toFixed(1) + '時間' : '';
-  }
-  function wAppPaint(rebuild) {
-    var ul = $('wSheet'), red = $('wRed');
-    if (rebuild) ul.innerHTML = WORDS.slice(W.set * 5, W.set * 5 + 5).map(function (w) { return '<li><i></i><b>' + w[0] + '</b><span>' + w[1] + '</span></li>'; }).join('');
-    var lis = ul.children;
-    for (var k = 0; k < lis.length; k++) lis[k].querySelector('i').classList.toggle('ok', k < W.k);
-    red.style.top = (W.k < lis.length ? lis[W.k].offsetTop : ul.offsetHeight) + 'px';
-    $('wRA').setAttribute('stroke-dasharray', (C1 * W.L / 1000).toFixed(1) + ' ' + C1.toFixed(1));
-    $('wRB').setAttribute('stroke-dasharray', (C1 * (W.L + W.V) / 1000).toFixed(1) + ' ' + C1.toFixed(1));
-    $('wPct').textContent = Math.round(W.L / 10) + '%';
-    $('wNa').textContent = W.L; $('wNb').textContent = W.V; $('wNc').textContent = 1000 - W.L - W.V; $('wToday').textContent = W.td;
-    var cs = $('wHeat').children;
-    for (var q = 0; q < cs.length; q++) cs[q].className = q < W.L / 10 ? 'a' : q < (W.L + W.V) / 10 ? 'b' : '';
-    $('wTest').style.width = (W.tt / 30 * 100) + '%'; $('wTestS').textContent = '0:' + n2(W.tt);
-  }
-  function winAnim() {
-    if (!$('wMap')) return;
-    var f = ++W.f;
-    for (var j = 0; j < 3; j++) { var i = Math.floor(Math.random() * PREF.length); W.ps[i] += rnd(1, 6); if (!j) wPulse(i); }
-    wMapPaint(); $('wDot').classList.toggle('on');
-    W.rk.forEach(function (r, k) { r[2] += 1 + (Math.random() < .3 + k * .08 ? 2 : 0); });
-    for (var k = 1; k < 5; k++) if (W.rk[k][2] > W.rk[k - 1][2]) { var s = W.rk[k]; W.rk[k] = W.rk[k - 1]; W.rk[k - 1] = s; W.up = [k - 1, f + 2]; }
-    wRkPaint(W.up && f < W.up[1] ? W.up[0] : -1);
-    W.today++; wRecPaint(); $('wRecDot').classList.toggle('off');
-    W.tt = W.tt > 0 ? W.tt - 1 : 30;
-    var re = false;
-    if (f % 2 === 0) { if (W.k < 5) { W.k++; W.L++; W.td++; if (Math.random() < .5) W.V++; } else { W.k = 0; W.set = (W.set + 1) % 3; re = true; } }
-    wAppPaint(re);
-  }
   function winFab() {   // 上の予約カードを過ぎたら出し、下の予約カードが見えたらかくす
     var f = $('wFab'); if (!f) return;
     var js = document.querySelectorAll('#winBody .w-join, #winBody .c-join'), on = $('s-win').classList.contains('on') && js.length && f.getAttribute('href') !== '#';
@@ -1468,7 +1390,6 @@
       el.querySelectorAll('b').forEach(function (b, i) { b.textContent = i ? n2(v[i]) : v[i]; });
     }
     if ($('wFab').classList.contains('show') && !RM) $('wFabDot').classList.toggle('on');
-    if (W && !RM && !document.hidden) winAnim();
   }
   function drawWin() {
     var cm = st.me && st.me.camp;
@@ -1482,54 +1403,13 @@
       ? (/\.mp4$/.test(WINTER.video) ? '<video id="wVid" src="' + WINTER.video + '" poster="' + WINTER.poster + '" autoplay muted loop playsinline preload="metadata"></video><button class="w-snd" type="button" id="wSnd">' + SND[0] + '</button>'
         : '<iframe src="https://www.youtube-nocookie.com/embed/' + WINTER.video + '?rel=0&playsinline=1" title="全国対抗！冬休み追い込み合宿 の紹介動画" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>')
       : '<img src="' + WINTER.poster + '" alt="全国対抗！冬休み追い込み合宿">';
-    var map = '<div class="w-live"><i class="w-dot" id="wDot"></i>LIVE<span>いま勉強している都道府県</span></div>' +
-      '<svg class="w-map" id="wMap" viewBox="0 0 312 340">' + PREF.map(function (p) {
-        var x = p[1] * 24, y = p[2] * 24;
-        return '<rect class="' + (p[3] ? 'e' : 'w') + '" x="' + x + '" y="' + y + '" width="22" height="22"/><text x="' + (x + 11) + '" y="' + (y + 14) + '">' + p[0] + '</text>';
-      }).join('') + '<g id="wPul"></g></svg><ol class="w-top3" id="wTop3"></ol>';
-    var vs = '<div class="w-tug-h"><span class="w">西日本</span><span class="vs">VS</span><span class="e">東日本</span></div>' + (window.Tozai ? Tozai.html(50, 1) : '') +
-      '<div class="w-tug-bar"><i id="wTugE"></i><u></u></div>' +
-      '<div class="w-tug-n"><span><b id="wWh">0</b><small>時間</small></span><span><b id="wEh">0</b><small>時間</small></span></div><p class="w-tug-lead" id="wLead"></p>';
-    var rank = '<ol class="w-rk" id="wRk">' + [1, 2, 3, 4, 5].map(function (n) { return '<li><i>' + n + '</i><span class="av"></span><span class="nm"><b></b><small></small></span><span class="tm"></span></li>'; }).join('') +
-      '<li class="me"><i>-</i><span class="av"></span><span class="nm"><b>あなた</b><small>' + (on ? '申し込むと参加できます' : '12/23から参加できます') + '</small></span><span class="tm">-:--:--</span></li></ol>';
-    var bars = ''; for (var k = 0; k < 15; k++) bars += '<i' + (k === 6 ? ' class="t"' : k > 6 ? ' class="f"' : '') + '></i>';
-    var rec = '<div class="w-rec-top"><div class="w-rec-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="wRecRing" cx="60" cy="60" r="54" stroke-dasharray="0 ' + C2.toFixed(1) + '"/></svg>' +
-        '<div><span class="w-st"><i id="wRecDot"></i>自習中</span><b id="wRecT">0:00:00</b><small>今日／目標3時間</small></div></div>' +
-        '<dl class="w-kpi"><div><dt>合計</dt><dd><span id="wRecSum">0</span><small>時間</small></dd></div><div><dt>連続</dt><dd>7<small>日</small></dd></div><div><dt>全国の順位</dt><dd>128<small>位</small></dd></div></dl></div>' +
-      '<div class="w-bars" id="wBars">' + bars + '</div><div class="w-bars-x"><span>12/23</span><span>12/30</span><span>1/6</span></div>' +
-      '<div class="w-md" id="wMd">' + MEDAL.map(function (n) { return '<span><b>' + n + '</b>時間</span>'; }).join('') + '</div><p class="w-next" id="wNext"></p>';
-    var heat = ''; for (var q = 0; q < 100; q++) heat += '<i></i>';
-    var app = '<div class="w-grades">' + ['中1', '中2', '中3', '高1', '高2', '高3・既卒'].map(function (g) { return '<span' + (g === '高2' ? ' class="on"' : '') + '>' + g + '</span>'; }).join('') + '</div>' +
-      '<div class="w-phone"><div class="w-scr"><div class="w-isl"></div>' +
-        '<div class="w-app-h"><b>高2 英単語1000語</b><small>今日 +<span id="wToday">0</span>語</small></div>' +
-        '<div class="w-ring"><svg viewBox="0 0 74 74" aria-hidden="true"><circle class="bg" cx="37" cy="37" r="30"/>' +
-          '<circle class="b" id="wRB" cx="37" cy="37" r="30" stroke-dasharray="0 ' + C1.toFixed(1) + '" transform="rotate(-90 37 37)"/>' +
-          '<circle class="a" id="wRA" cx="37" cy="37" r="30" stroke-dasharray="0 ' + C1.toFixed(1) + '" transform="rotate(-90 37 37)"/><text x="37" y="42" id="wPct">0%</text></svg>' +
-          '<ul><li><i style="background:var(--good)"></i>覚えた <span id="wNa"></span>語</li><li><i style="background:var(--yellow)"></i>うろ覚え <span id="wNb"></span>語</li><li><i style="background:var(--sunken)"></i>まだ <span id="wNc"></span>語</li></ul></div>' +
-        '<div class="w-seg"><span>カード</span><span class="on">赤シート</span><span>テスト</span></div>' +
-        '<div class="w-sheet"><ul id="wSheet"></ul><div class="w-red" id="wRed"></div></div>' +
-        '<div class="w-test"><span>時間内テスト</span><u><i id="wTest"></i></u><b id="wTestS">0:30</b></div>' +
-      '</div></div>' +
-      '<div class="w-heat" id="wHeat">' + heat + '</div>' +
-      '<div class="w-heat-k"><span><i style="background:var(--good)"></i>覚えた</span><span><i style="background:var(--yellow)"></i>うろ覚え</span><span><i style="background:var(--sunken)"></i>まだ</span><span>1マス＝10語</span></div>';
-    var sp = '<ul class="w-sp">' +
-      '<li><span>24H</span><div><b>24時間ひらいている自習室</b><small>全国のライバルと、好きな時間に追い込める</small></div></li>' +
-      '<li><span>MISSION</span><div><b>ミッション</b><small>家勉部に届く課題で、一気に基準を引き上げる</small></div></li>' +
-      '<li><span>LIVE</span><div><b>勉強会</b><small>英文法を丸暗記しないで理解する回・おすすめ勉強法の会 など</small></div></li></ul>';
+    var join = can ? campJoin() : on ? winSoon() : winJoin(yoyaku);
     $('winBody').innerHTML =
       '<div class="w-vid">' + vid + '</div>' +
       '<dl class="w-facts"><div><dt>参加費</dt><dd>無料</dd></div><div><dt>対象</dt><dd><span class="t-nw">中高生</span><span class="t-nw">全学年</span></dd></div><div><dt>自習室</dt><dd>24時間</dd></div></dl>' +
       (on ? '' : '<div class="w-cd" id="wCd"><p>スタートまで</p><ol><li><b>0</b><span>日</span></li><li><b>00</b><span>時間</span></li><li><b>00</b><span>分</span></li><li><b>00</b><span>秒</span></li></ol></div>') +
-      '<p class="w-lead">冬休みは、ミッションと勉強会を次々に実施。<br><b>一気に「基準値」を引き上げます。</b><br>24時間ひらいている自習室で、全国のライバルと追い込み。<br>中学生も高校生も、学年は関係ありません。<br>全日参加しなくて大丈夫。行ける日に、行ける時間だけ。</p>' +
-      (can ? campJoin() : on ? winSoon() : winJoin(yoyaku)) +
-      wch('01', '都道府県対抗', '自習室で勉強した時間が、そのまま都道府県の得点に。日本地図が、リアルタイムで塗り変わります。', map, 1) +
-      wch('02', '東西対決', '東と西、どっちが勉強したか。全員の時間を合計して競います。', vs, 1) +
-      wch('03', '個人戦ランキング', '全国の部員と、勉強時間で順位を競います。順位はリアルタイムで入れ替わります。', rank, 1) +
-      wch('04', 'あなたの勉強時間', '自習室で勉強した時間が、毎日ここに記録されます。積み上げはグラフになり、15時間・30時間…とメダルが増えていきます。', rec, 1) +
-      wch('05', '学年別 英単語1000語', '学年ごとの1000語を、カード・赤シート・時間内テストで。正解した語は、忘れかけるころにもう一度。記憶の階段を1段ずつ上っていきます。', app, 'app') +
-      wch('06', 'ミッションと勉強会', '', sp, 0) +
-      (can ? '<div class="w-end">' + campJoin() + '</div>' : on ? '<div class="w-end">' + winSoon() + '</div>' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
-    if (can || on) $('winBody').querySelectorAll('.w-lkcap span').forEach(function (s) { s.textContent = on ? '申し込むと見られます' : '申し込むと、12/23から見られます'; });
+      Shoukai.html({ join: join });   // くわしい紹介（shoukai.js）
+    Shoukai.run($('winBody'));
     if (can && !PV && st.me && st.campN == null) api('camp').then(function (d) {   // 申し込んだ人数（「いま◯人が申し込んでいます」）
       st.campN = d.n || 0;
       if (d.camp) { st.camp = d.camp; st.me.camp.joined = true; if ($('s-win').classList.contains('on')) drawWin(); return; }
@@ -1549,10 +1429,6 @@
       };
       ['pointerup', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, first, true); });
     }
-    W = { f: 0, up: null, ps: PREF.map(function (p) { return Math.round(rnd(140, 520) + (BIG.indexOf(p[0]) >= 0 ? 700 : 0)); }),
-      rk: [['そうま', '東京', 66431, 0], ['ひなた', '大阪', 66402, 1], ['ゆい', '福岡', 66378, 2], ['れん', '北海道', 66351, 3], ['あおい', '愛知', 66320, 4]],
-      today: 6128, past: [3.2, 4.5, 2.8, 5.1, 4.0, 3.6], L: 230, V: 140, td: 24, k: 1, set: 0, tt: 30 };
-    wMapPaint(); wRkPaint(-1); wRecPaint(true); wAppPaint(true); if (window.Tozai) Tozai.watch(document.querySelector('#s-win .tz'));
     $('wFab').setAttribute('href', st.iri ? '#' : can ? '#apply' : yoyaku && !on ? yoyaku : '#'); winFab();
     $('wFab').querySelector('.w-fab-t').lastChild.textContent = can ? '参加無料・1分で完了' : '先行会は即満員';
     $('wFab').querySelector('.w-fab-b').firstChild.textContent = can ? '合宿に申し込む' : '勉強会を予約する';

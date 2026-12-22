@@ -147,69 +147,105 @@
     return out;
   }
 
-  /* ---------- s-plan：作る（目標 → 休む日 → 教材） ---------- */
-  var D = null, step = 0, custom = false;
+  /* ---------- s-plan：作る。はじめに → ①何時間 → ②休む日 → ③どの教科 → ④何を使って（押して選ぶだけ・時間は自動で割り振る）
+     塾長 2026/12/22：計画を立てたことがない・勉強が苦手な生徒でも離脱しないように。1画面で1つ決めるだけ・ページ数はあとでOK・あとから直せる ---------- */
+  var D = null, step = 0, custom = false, NSTEP = 4;
+  function lv() { var c = IP.st.camp; return (c && c.me && c.me.lv) || (IP.st.me && IP.st.me.level) || 11; }
+  function recGoal() { return lv() >= 12 ? 100 : 50; }   // 高3・既卒は100時間、それ以外は50時間がおすすめ
   function make(at) {
     var p = plan();
-    D = p ? { goal: p.plan.goal, off: p.plan.off.slice(), mats: clone(p.plan.mats), mine: clone(p.plan.mine || []), days: [] } : { goal: 0, off: [], mats: [], mine: [], days: [] };
-    step = at || 0; custom = !!(D.goal && GOALS.every(function (g) { return g[0] !== D.goal; }));
+    if (p) {
+      var ks = []; p.plan.mats.forEach(function (m) { if (ks.indexOf(m.k) < 0) ks.push(m.k); });
+      D = { goal: p.plan.goal, off: p.plan.off.slice(), mats: clone(p.plan.mats), mine: clone(p.plan.mine || []), subs: ks, auto: false };
+    } else D = { goal: 0, off: [], mats: [], mine: [], subs: lv() <= 9 ? ['en', 'ma', 'ja', 'sc', 'so'] : ['en', 'ma', 'ja'], auto: true };
+    step = at != null ? at : (p ? 0 : -1);
+    custom = !!(D.goal && GOALS.every(function (g) { return g[0] !== D.goal; }));
     drawStep(0); IP.go('plan');
   }
   function onDays() { return DAYS - D.off.length; }
   function perDay() { var n = onDays(); return n ? D.goal * 60 / n : 0; }
-  function draftPerDay() {   // 教材で置いた、勉強する日の1日あたり
-    var p = spreadAll({ goal: D.goal, off: D.off, mats: D.mats, days: [] }), on = p.days.filter(function (d) { return d.length; }).length;
-    return on ? sum(p.days.map(dayMin)) / on : 0;
+  function q15(m) { return Math.max(15, Math.round(m / 15) * 15); }
+  function alloc() {   // 目標の1日あたりを、選んだ教科で同じくらいに分け、教科の中の教材で同じくらいに分ける
+    var T = Math.min(DAYMAX, perDay()), subs = D.subs.filter(function (k) { return true; });
+    if (!subs.length || !T) return;
+    subs.forEach(function (k) {
+      var ms = D.mats.filter(function (m) { return m.k === k; }); if (!ms.length) return;
+      var each = q15(T / subs.length / ms.length); ms.forEach(function (m) { m.min = Math.min(DAYMAX, each); });
+    });
   }
+  function draftTotal() { var t = 0; D.subs.forEach(function (k) { var ms = D.mats.filter(function (m) { return m.k === k; }); t += ms.length ? sum(ms.map(function (m) { return m.how === 'once' ? 0 : m.min; })) : perDay() / D.subs.length; }); return t; }
   function drawStep(dir) {
-    var el = $('plQ'), foot = $('plNext');
-    $('plProg').style.width = ((step + 1) / 3 * 100) + '%';
-    $('plNo').textContent = step + 1;
+    var el = $('plQ'), foot = $('plNext'), y = dir === 'stay' ? window.scrollY : 0;
+    $('plProg').style.width = (step < 0 ? 4 : (step + 1) / NSTEP * 100) + '%';
+    $('plNo').textContent = Math.max(1, step + 1); $('plCount').hidden = step < 0;
     var t = '', hint = '', body = '';
-    if (step === 0) {
-      t = 'この冬休み、何時間やる？'; hint = '15日間の合計です。12/17 の配信で決めた時間を選ぼう';
+    if (step === -1) {
+      t = '冬休みの計画を立てよう'; hint = '';
+      body = '<div class="pl-intro"><ol class="pl-steps">' +
+        [['何時間やるか', '目安があるので、選ぶだけ'], ['休む日', 'なくてもOK'], ['やる教科', '押して選ぶだけ'], ['使う教材', '時間は自動で割り振ります']].map(function (x, i) { return '<li><b>' + (i + 1) + '</b><span><strong>' + x[0] + '</strong><small>' + x[1] + '</small></span></li>'; }).join('') + '</ol>' +
+        '<div class="pl-intro-out"><span class="pl-io-k">できあがると、毎日こうなります</span><div class="pl-io-card"><div class="pl-io-h"><b>12/26（土）の予定</b><span>計画 5時間</span></div>' +
+          [['en', '英単語ターゲット1900', 'No.187–248', '1時間', 1], ['ma', '青チャート 数学I＋A', 'p.153–163', '2時間', 0], ['ot', '学校の冬休みの宿題', '毎日つづける', '1時間', 0]].map(function (r) { return '<div class="pl-io-r pl-k-' + r[0] + (r[4] ? ' did' : '') + '"><i class="ck">' + (r[4] ? CK : '') + '</i><span><b>' + r[1] + '</b><small>' + r[2] + '</small></span><em>' + r[3] + '</em></div>'; }).join('') +
+        '</div></div><p class="pl-intro-tip">あとから、いつでも直せます。まずは<b>ざっくりでOK</b></p></div>';
+      foot.textContent = 'はじめる（3分）';
+    } else if (step === 0) {
+      t = 'この冬休み、何時間やる？'; hint = '15日間の合計です。迷ったら「おすすめ」を選ぼう';
       body = '<div class="t-choices pl-goals" role="group" aria-labelledby="plTitle">' + GOALS.map(function (g) {
-        var on = !custom && D.goal === g[0];
-        return '<button class="t-choice" type="button" data-goal="' + g[0] + '" aria-pressed="' + on + '"><span class="pl-gl"><b>' + g[0] + '</b><small>時間</small></span><span class="pl-gt"><b>' + g[1] + '</b><small>1日 約' + jt(round10(g[0] * 60 / DAYS)) + '</small></span>' + meter(GOALS.indexOf(g) + 1) + '</button>';
+        var on = !custom && D.goal === g[0], rec = g[0] === recGoal();
+        return '<button class="t-choice' + (rec ? ' rec' : '') + '" type="button" data-goal="' + g[0] + '" aria-pressed="' + on + '">' + (rec ? '<em class="pl-rec">おすすめ</em>' : '') + '<span class="pl-gl"><b>' + g[0] + '</b><small>時間</small></span><span class="pl-gt"><b>' + g[1] + '</b><small>1日 約' + jt(round10(g[0] * 60 / DAYS)) + '</small></span>' + meter(GOALS.indexOf(g) + 1) + '</button>';
       }).join('') +
         '<button class="t-choice" type="button" data-goal="c" aria-pressed="' + custom + '"><span class="pl-gl"><b>?</b><small>時間</small></span><span class="pl-gt"><b>自分で決める</b><small id="plCustomD">5時間ずつ えらべます</small></span><span class="pl-meter"></span></button></div>' +
-        '<div class="pl-step" id="plCustom"' + (custom ? '' : ' hidden') + '><button type="button" data-st="-5" aria-label="5時間へらす">−</button><output id="plCustomV">' + jtH((D.goal || 60) * 60) + '</output><button type="button" data-st="5" aria-label="5時間ふやす">＋</button></div>';
+        '<div class="pl-step" id="plCustom"' + (custom ? '' : ' hidden') + '><button type="button" data-st="-5" aria-label="5時間へらす">−</button><output id="plCustomV">' + jtH((D.goal || 60) * 60) + '</output><button type="button" data-st="5" aria-label="5時間ふやす">＋</button></div>' +
+        '<p class="pl-note">' + (recGoal() === 100 ? '受験生は100時間がおすすめ。部活や学校の宿題が多い人は50時間から' : '部活や学校の宿題がある人は、50時間がおすすめ。受験生は100時間') + '</p>';
       foot.textContent = '次へ';
     } else if (step === 1) {
-      t = '勉強しない日は ある？'; hint = '押すと「休み」。ない人は、そのまま次へ';
-      var cells = '';
+      t = '勉強しない日は ある？'; hint = '押すと「休み」になります。なければ、そのまま次へ';
+      var cells = '', nye = D.off.indexOf(8) >= 0 && D.off.indexOf(9) >= 0;
       for (var i = 0; i < DAYS; i++) {
         var a = dayAt(i), off = D.off.indexOf(i) >= 0;
-        cells += '<button type="button" data-off="' + i + '" aria-pressed="' + off + '" class="' + (a.wd === 0 ? 'sun' : a.wd === 6 ? 'sat' : '') + '"><b>' + a.m + '/' + a.d + '</b><span>' + (off ? '休み' : a.w) + '</span></button>';
+        cells += '<button type="button" data-off="' + i + '" aria-pressed="' + off + '" class="' + (a.wd === 0 ? 'sun' : a.wd === 6 ? 'sat' : '') + '"><b>' + a.m + '/' + a.d + '</b><span>' + (off ? '休み' : i === 8 ? '大みそか' : i === 9 ? '元日' : a.w) + '</span></button>';
       }
-      body = '<div class="pl-cal">' + cells + '</div><div class="pl-sum" id="plSum"></div>';
+      body = '<button type="button" class="pl-quick" data-nye aria-pressed="' + nye + '"><i>' + (nye ? CK : '') + '</i>大みそか・元日を休みにする</button><div class="pl-cal">' + cells + '</div><div class="pl-sum" id="plSum"></div>';
+      foot.textContent = '次へ';
+    } else if (step === 2) {
+      t = 'どの教科をやる？'; hint = 'やる教科を、ぜんぶ押してください（あとから足せます）';
+      body = '<div class="pl-subs" role="group" aria-label="やる教科">' + SUBJ.map(function (x) {
+        return '<button type="button" class="pl-k-' + x.k + '" data-sub="' + x.k + '" aria-pressed="' + (D.subs.indexOf(x.k) >= 0) + '"><i class="dot"></i><span><b>' + x.n + '</b>' + (x.k === 'ot' ? '<small>宿題・過去問・検定など</small>' : '') + '</span><i class="mk">' + CK + '</i></button>';
+      }).join('') + '</div>';
       foot.textContent = '次へ';
     } else {
-      t = '何を進める？'; hint = '使う教材を足すと、ページや問題を1日ずつに分けます。あとからも足せます';
-      body = '<div class="pl-sum" id="plSum"></div><ul class="pl-mats" id="plMats"></ul>' +
-        '<button class="pl-find" type="button" data-addmat>' + SEARCH + '<span><b>教材をさがして足す</b><small>参考書・問題集・単語帳・学校の教材 ' + books().length + '冊から。無ければ自分で足せます</small></span></button>' +
-        '<p class="pl-sugk">よく使う教材（押すだけで足せます）</p><div class="pl-sug" id="plSug"></div>';
+      t = '何を使ってやる？'; hint = '押して選ぶだけ。ページ数は、あとで入れてもOKです';
+      body = '<div class="pl-sum" id="plSum"></div><div id="plSecs"></div><div id="plPicked"></div>';
       foot.textContent = plan() ? 'この形で作り直す' : '計画を作る';
     }
-    $('plTitle').textContent = t; $('plHint').textContent = hint; $('plOpts').innerHTML = body;
-    $('plFace').src = step === 2 ? FACE.cheer : FACE.calm;
-    if (dir) { el.classList.remove('ip-fwd', 'ip-back'); void el.offsetWidth; el.classList.add(dir > 0 ? 'ip-fwd' : 'ip-back'); }
+    $('plTitle').textContent = t; $('plHint').textContent = hint; $('plHint').hidden = !hint; $('plOpts').innerHTML = body;
+    $('plFace').src = step === 3 ? FACE.cheer : step === -1 ? FACE.smile : FACE.calm;
+    if (dir && dir !== 'stay') { el.classList.remove('ip-fwd', 'ip-back'); void el.offsetWidth; el.classList.add(dir > 0 ? 'ip-fwd' : 'ip-back'); }
     bindStep(); check();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, y);
   }
   function books() { return window.IPBooks || []; }
-  function grade() { var c = IP.st.camp, lv = (c && c.me && c.me.lv) || (IP.st.me && IP.st.me.level) || 11; return lv <= 9 ? 'j' : 'h'; }
+  function grade() { return lv() <= 9 ? 'j' : 'h'; }
   function fitGrade(b) { return b[7] === 'a' || b[7] === grade(); }
-  function suggestions(src) {   // 押すだけで足せる札：自分の教材（新しい順）→ 学年でよく使う物（8つまで）。もう足した物は出さない
-    var have = src.mats.map(function (m) { return m.name; }), out = [];
-    (src.mine || []).slice().reverse().forEach(function (x) { if (have.indexOf(x.name) < 0) out.push({ mine: 1, k: x.k, name: x.name, unit: x.unit, total: x.total, how: x.how || 'range', min: x.min || 60 }); });
-    var pop = books().filter(function (b) { return b[8] && fitGrade(b) && have.indexOf(b[2]) < 0; }), by = {}, mix = [];
-    pop.forEach(function (b) { (by[b[0]] = by[b[0]] || []).push(b); });
-    for (var r = 0; mix.length < pop.length; r++) SUBJ.forEach(function (x) { if (by[x.k] && by[x.k][r]) mix.push(by[x.k][r]); });   // 教科を順番に（英・数・国・理・社・その他）
-    mix.slice(0, 8).forEach(function (b) { out.push(fromRow(b)); });
-    return out.slice(0, 12);
-  }
   function fromRow(b) { return { k: b[0], name: b[2], unit: b[3], total: b[4], how: b[5], min: b[6], group: b[1] }; }
+  function subChips(k) {   // ④で教科ごとに出す札：基本 → その学年でよく使う本（4つまで）→ 自分の教材 → 選んだ物
+    var out = [], names = {};
+    var add = function (x) { if (names[x.name]) return; names[x.name] = 1; out.push(x); };
+    books().filter(function (b) { return b[0] === k && b[8] === 2 && fitGrade(b); }).forEach(function (b) { add(fromRow(b)); });
+    books().filter(function (b) { return b[0] === k && b[8] === 1 && fitGrade(b); }).slice(0, 4).forEach(function (b) { add(fromRow(b)); });
+    (D.mine || []).filter(function (x) { return x.k === k; }).forEach(function (x) { add({ k: k, name: x.name, unit: x.unit, total: x.total, how: x.how, min: x.min, mine: 1 }); });
+    D.mats.filter(function (m) { return m.k === k && m.name; }).forEach(function (m) { add({ k: k, name: m.name, unit: m.unit, how: m.how, min: m.min, picked: 1 }); });
+    return out;
+  }
+  function picked(k, name) { return D.mats.filter(function (m) { return m.k === k && m.name === name; })[0]; }
+  function pick(x, on) {   // 札を押す：教材を足す（はじめは「毎日つづける」。範囲はあとで）／外す
+    var have = picked(x.k, x.name);
+    if (have && !on) D.mats = D.mats.filter(function (m) { return m !== have; });
+    if (!have && on) {
+      D.mats.push({ id: newId(D), k: x.k, name: x.name, how: 'daily', unit: x.unit || '', min: x.min || 30, a: 0, b: DAYS - 1, note: '' });
+      if (D.subs.indexOf(x.k) < 0) D.subs.push(x.k);
+    }
+    if (D.auto) alloc();
+  }
   function bindStep() {
     var o = $('plOpts');
     o.querySelectorAll('[data-goal]').forEach(function (b) {
@@ -227,29 +263,53 @@
       b.onclick = function () {
         var i = +b.dataset.off, k = D.off.indexOf(i);
         if (k >= 0) D.off.splice(k, 1); else if (onDays() > 1) D.off.push(i); else return IP.toast('1日は勉強する日を残してください');
-        var off = D.off.indexOf(i) >= 0; b.setAttribute('aria-pressed', String(off)); b.querySelector('span').textContent = off ? '休み' : dayAt(i).w; check();
+        drawStep('stay');
       };
     });
-    var add = o.querySelector('[data-addmat]'); if (add) add.onclick = function () { matSheet(null, null, 'draft'); };
-    drawSug();
+    var nye = o.querySelector('[data-nye]');
+    if (nye) nye.onclick = function () {
+      var on = D.off.indexOf(8) >= 0 && D.off.indexOf(9) >= 0;
+      D.off = D.off.filter(function (x) { return x !== 8 && x !== 9; }); if (!on) D.off.push(8, 9);
+      if (onDays() < 1) { D.off = D.off.filter(function (x) { return x !== 8 && x !== 9; }); return IP.toast('1日は勉強する日を残してください'); }
+      drawStep('stay');
+    };
+    o.querySelectorAll('[data-sub]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.sub, i = D.subs.indexOf(k);
+        if (i >= 0) D.subs.splice(i, 1); else D.subs.push(k);
+        D.subs.sort(function (a, c) { return SUBJ.map(function (x) { return x.k; }).indexOf(a) - SUBJ.map(function (x) { return x.k; }).indexOf(c); });
+        b.setAttribute('aria-pressed', String(i < 0)); check();
+      };
+    });
   }
-  function drawSug() {
-    if (!$('plSug')) return;
-    var list = suggestions(D);
-    $('plSug').innerHTML = list.map(function (s, i) { return '<button type="button" class="pl-k-' + s.k + (s.mine ? ' mine' : '') + '" data-sug="' + i + '"><i></i>' + esc(s.name) + (s.mine ? '<em>自分</em>' : '') + '</button>'; }).join('');
-    $('plSug').querySelectorAll('[data-sug]').forEach(function (b) { b.onclick = function () { matSheet(null, list[+b.dataset.sug], 'draft'); }; });
-  }
-  function drawMats() {   // 3問目の教材の並び
-    var ul = $('plMats'); if (!ul) return;
-    ul.innerHTML = D.mats.length ? D.mats.map(function (m) {
-      return '<li><button type="button" class="pl-mat pl-k-' + m.k + '" data-edit="' + m.id + '"><i></i><span><b>' + esc(matName(m)) + '</b><small>' + esc(matLine(m)) + '</small></span><em>' + HOW.filter(function (h) { return h[0] === m.how; })[0][1].replace('範囲を終える', '範囲') + '</em></button></li>';
-    }).join('') : '<li class="pl-mats-empty">まだありません。下の「足す」か、よく使う教材から選んでください</li>';
-    ul.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { matSheet(b.dataset.edit, null, 'draft'); }; });
+  function drawMatsStep() {   // ④：教科ごとの札・選んだ教材と1日の時間
+    var secs = D.subs.map(function (k) {
+      var ms = D.mats.filter(function (m) { return m.k === k; }), mins = ms.length ? sum(ms.map(function (m) { return m.how === 'once' ? 0 : m.min; })) : q15(perDay() / D.subs.length);
+      return '<section class="pl-ss pl-k-' + k + '"><h4><i></i>' + SN[k] + '<span>1日 約' + jt(mins) + '</span></h4><div class="pl-chips2">' + subChips(k).map(function (x, j) {
+        var on = !!picked(k, x.name);
+        return '<button type="button" data-chip="' + k + ':' + j + '" aria-pressed="' + on + '"><i>' + (on ? CK : PLUS) + '</i><span class="t">' + esc(x.name) + '</span>' + (x.mine ? '<em>自分</em>' : '') + '</button>';
+      }).join('') + '<button type="button" class="more" data-chipfind="' + k + '">' + SEARCH + 'ほかの教材</button></div>' +
+        (ms.length ? '' : '<p class="pl-ss-n">選ばなければ「' + SN[k] + 'の勉強」として入ります</p>') + '</section>';
+    }).join('');
+    $('plSecs').innerHTML = secs;
+    var list = D.mats.filter(function (m) { return D.subs.indexOf(m.k) >= 0; });
+    $('plPicked').innerHTML = list.length ? '<h3 class="pl-pk-h">選んだ教材と、1日にかける時間<small>時間は目標から自動で割り振っています。−／＋ で直せます</small></h3><ul class="pl-plist">' + list.map(function (m) {
+      return '<li class="pl-k-' + m.k + '"><button type="button" class="nm" data-edit="' + m.id + '"><i></i><span><b>' + esc(matName(m)) + '</b><small>' + esc(matLine(m)) + '<em>ページ数・期間を決める' + CHEV + '</em></small></span></button>' +
+        '<div class="pl-ctl"><span>' + (m.how === 'once' ? 'かける時間' : '1日にかける時間') + '</span>' +
+        (m.how === 'once' ? '<span class="pl-once">' + jt(m.min) + '</span>' : '<span class="pl-w"><button type="button" data-pm="' + m.id + '" data-d="-15" aria-label="15分へらす"' + (m.min <= 15 ? ' disabled' : '') + '>−</button><output>' + jt(m.min) + '</output><button type="button" data-pm="' + m.id + '" data-d="15" aria-label="15分ふやす">＋</button></span>') + '</div></li>';
+    }).join('') + '</ul>' : '';
+    var S = $('plOpts');
+    S.querySelectorAll('[data-chip]').forEach(function (b) {
+      b.onclick = function () { var k = b.dataset.chip.split(':')[0], x = subChips(k)[+b.dataset.chip.split(':')[1]]; pick(x, b.getAttribute('aria-pressed') !== 'true'); check(); };
+    });
+    S.querySelectorAll('[data-chipfind]').forEach(function (b) { b.onclick = function () { matSheet(null, null, 'draft', null, b.dataset.chipfind); }; });
+    S.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { matSheet(b.dataset.edit, null, 'draft'); }; });
+    S.querySelectorAll('[data-pm]').forEach(function (b) { b.onclick = function () { var m = matOf(D, b.dataset.pm); m.min = Math.max(15, Math.min(DAYMAX, m.min + +b.dataset.d)); D.auto = false; check(); }; });
   }
   function check() {
-    var foot = $('plNext');
+    var foot = $('plNext'), pd, hv;
+    if (step === -1) { foot.disabled = false; return; }
     if (step === 0) { if (custom) $('plCustomD').textContent = '1日 約' + jt(round10(D.goal * 60 / DAYS)); foot.disabled = !D.goal; return; }
-    var pd, hv;
     if (step === 1) {
       pd = perDay(); hv = heavy(pd);
       $('plSum').innerHTML = '<div class="pl-sum-h"><span>1日あたり</span><b class="hv' + hv + '">' + jtH(round10(pd)) + '</b></div>' +
@@ -258,25 +318,29 @@
         (hv ? '<p class="hv' + hv + '">' + HEAVY[hv] + '</p>' : '');
       foot.disabled = hv === 4; return;
     }
-    drawMats(); drawSug();
-    var want = perDay(); pd = draftPerDay(); hv = heavy(pd);
-    var left = Math.round((want - pd) / 15) * 15;
-    $('plSum').innerHTML = '<div class="pl-sum-h"><span>教材で置いた1日あたり</span><b class="hv' + hv + '">' + jtH(round10(pd)) + '</b></div>' +
+    if (step === 2) { foot.disabled = !D.subs.length; return; }
+    drawMatsStep();
+    var want = perDay(); pd = draftTotal(); hv = heavy(pd);
+    var diff = Math.round((want - pd) / 15) * 15;
+    $('plSum').innerHTML = '<div class="pl-sum-h"><span>1日にやる時間</span><b class="hv' + hv + '">' + jtH(round10(pd)) + '</b></div>' +
       '<div class="pl-gauge hv' + hv + '"><i style="width:' + (want ? Math.min(100, pd / want * 100) : 0).toFixed(1) + '%"></i></div>' +
-      '<div class="pl-sum-f"><span>目標の1日あたり <b>' + jt(round10(want)) + '</b></span><span>' + (left >= 15 ? 'のこり ' + jt(left) : left <= -15 ? jt(-left) + ' 多い' : 'ぴったり') + '</span></div>' +
-      (hv ? '<p class="hv' + hv + '">' + HEAVY[hv] + '</p>' : left >= 30 && D.mats.length ? '<button class="pl-fill" type="button" id="plFill">のこりの ' + jt(left) + ' を「自由な勉強」にする</button>' : '');
-    if ($('plFill')) $('plFill').onclick = function () {
-      D.mats.push({ id: newId(D), k: 'ot', name: '自由な勉強', how: 'daily', unit: '', min: Math.min(DAYMAX, left), a: 0, b: DAYS - 1, note: '' }); check();
-    };
-    foot.disabled = !D.mats.length || hv === 4;
+      '<div class="pl-sum-f"><span>目標の1日あたり <b>' + jt(round10(want)) + '</b></span><span>' + (Math.abs(diff) < 15 ? 'ぴったり' : diff > 0 ? 'あと ' + jt(diff) : jt(-diff) + ' 多い') + '</span></div>' +
+      (hv ? '<p class="hv' + hv + '">' + HEAVY[hv] + '</p>' : '') +
+      (!D.auto && Math.abs(diff) >= 15 ? '<button class="pl-fill" type="button" id="plFit">目標に合わせて、時間をそろえる</button>' : '');
+    if ($('plFit')) $('plFit').onclick = function () { D.auto = true; alloc(); check(); IP.toast('目標の時間に合わせて、そろえました'); };
+    foot.disabled = !D.subs.length || hv === 4;
   }
   function go(d) {
-    if (step + d < 0) { if (plan()) view(); else if (!(window.CampShell && CampShell.back())) IP.showTab('win'); return; }   // まだの人は、来たタブへ
-    if (step + d > 2) return build();
+    if (step + d < (plan() ? 0 : -1)) { if (plan()) view(); else if (!(window.CampShell && CampShell.back())) IP.showTab('win'); return; }   // まだの人は、来たタブへ
+    if (step + d >= NSTEP) return build();
     step += d; drawStep(d);
   }
   function build() {
-    var p = spreadAll({ v: 2, goal: D.goal, off: D.off.slice().sort(function (a, b) { return a - b; }), mats: clone(D.mats), mine: clone(D.mine || []), days: [] });
+    var mats = clone(D.mats.filter(function (m) { return D.subs.indexOf(m.k) >= 0; }));
+    D.subs.forEach(function (k) {   // 教材を選ばなかった教科は「◯◯の勉強」
+      if (!mats.some(function (m) { return m.k === k; })) mats.push({ id: newId({ mats: mats }), k: k, name: '', how: 'daily', unit: '', min: q15(perDay() / D.subs.length), a: 0, b: DAYS - 1, note: '' });
+    });
+    var p = spreadAll({ v: 2, goal: D.goal, off: D.off.slice().sort(function (a, b) { return a - b; }), mats: mats, mine: clone(D.mine || []), days: [] });
     var b = $('plNext'); b.disabled = true; b.textContent = '作っています…';
     save(p).then(function () { b.disabled = false; view(true); }).catch(function (e) { b.disabled = false; check(); b.textContent = plan() ? 'この形で作り直す' : '計画を作る'; IP.toast(e.message === 'locked' ? '1/7からは、計画を直せません' : '保存できませんでした。もう一度押してください'); });
   }
@@ -292,9 +356,9 @@
   /* ---------- 教材を足す・直す（下から出る画面）：さがす → くわしく（進め方・範囲・時間）。期間とメモは「くわしく」にたたむ ---------- */
   var MS = null;   // { stage: 'find'|'form', m, id（直す時の元の id）, where: 'draft'|'plan', day（その日に1回だけ足す時）, q, fk, more }
   function srcOf(where) { return where === 'draft' ? D : plan().plan; }
-  function matSheet(id, preset, where, day) {
+  function matSheet(id, preset, where, day, fk) {   // fk … ④の「ほかの教材」：その教科でしぼり、押すだけで足す（quick）
     var src = srcOf(where);
-    MS = { stage: 'find', m: null, id: id || null, where: where, day: day == null ? null : day, q: '', fk: '', more: false };
+    MS = { stage: 'find', m: null, id: id || null, where: where, day: day == null ? null : day, q: '', fk: fk || '', more: false, quick: where === 'draft' && fk != null };
     if (id) { MS.m = clone(matOf(src, id)); MS.stage = 'form'; }
     else if (preset) { MS.m = newMat(preset); MS.stage = 'form'; }
     if (MS.stage === 'find') drawFind(); else drawForm();
@@ -348,8 +412,16 @@
     }
     $('plRes').innerHTML = h;
     var R = $('plRes');
-    R.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { MS.m = newMat(shown[+b.dataset.r]); MS.stage = 'form'; drawForm(); $('plSheet').scrollTop = 0; }; });
-    if (R.querySelector('[data-own]')) R.querySelector('[data-own]').onclick = function () { MS.m = newMat({ k: MS.fk || 'ot', name: q.slice(0, 30), custom: true }); MS.stage = 'form'; drawForm(); $('plSheet').scrollTop = 0; };
+    var quickAdd = function (x, own) {   // ④から：押すだけで足す（はじめは「毎日つづける」）
+      if (picked(x.k, x.name)) { closeSheet(); return IP.toast('「' + x.name + '」はもう入っています'); }
+      pick(x, true); if (own) remember(D, { custom: true, k: x.k, name: x.name, unit: x.unit, how: 'daily', min: x.min });
+      closeSheet(); check(); IP.toast('「' + x.name + '」を足しました');
+    };
+    R.querySelectorAll('[data-r]').forEach(function (b) { b.onclick = function () { var r = shown[+b.dataset.r]; if (MS.quick) return quickAdd(r); MS.m = newMat(r); MS.stage = 'form'; drawForm(); $('plSheet').scrollTop = 0; }; });
+    if (R.querySelector('[data-own]')) R.querySelector('[data-own]').onclick = function () {
+      if (MS.quick) return quickAdd({ k: MS.fk || 'ot', name: q.slice(0, 30), unit: 'p', how: 'daily', min: 30 }, true);
+      MS.m = newMat({ k: MS.fk || 'ot', name: q.slice(0, 30), custom: true }); MS.stage = 'form'; drawForm(); $('plSheet').scrollTop = 0;
+    };
     if (R.querySelector('[data-more]')) R.querySelector('[data-more]').onclick = function () { MS.more = true; drawRes(); };
   }
   function num(v) { v = String(v == null ? '' : v).normalize('NFKC').replace(/[^\d]/g, ''); return v === '' ? null : Math.min(99999, +v); }
@@ -360,6 +432,7 @@
     h += '<div class="pl-mhead pl-k-' + m.k + '"><i></i><div><label class="t-sr" for="plMn">教材の名前</label><input class="pl-mname" id="plMn" maxlength="30" autocomplete="off" value="' + esc(m.name) + '" placeholder="教材の名前"><small>' + SN[m.k] + (m.custom ? '・自分の教材' : '') + '</small></div></div>';
     if (free) h += '<div class="pl-chips sm" role="radiogroup" aria-label="教科">' + SUBJ.map(function (s) { return '<button type="button" role="radio" class="pl-k-' + s.k + '" data-mk="' + s.k + '" aria-checked="' + (m.k === s.k) + '"><i></i>' + s.n + '</button>'; }).join('') + '</div>';
     h += '<div class="pl-f"><span class="pl-fl">進め方</span><div class="pl-seg3" role="radiogroup" aria-label="進め方">' + HOW.map(function (x) { return '<button type="button" role="radio" data-mh="' + x[0] + '" aria-checked="' + (m.how === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+    if (m.how === 'daily' && m.unit) h += '<p class="pl-tip">「範囲を終える」にして' + (UN[m.unit] || '') + 'の数を入れると、毎日やる所（例：p.1–12）が出ます</p>';
     if (m.how !== 'daily') {
       h += '<div class="pl-f"><span class="pl-fl">' + (m.how === 'range' ? 'どこからどこまで' : '範囲<small>なくてもOK</small>') + '</span><div class="pl-rng"><input class="t-input" id="plMf" inputmode="numeric" placeholder="1" value="' + (m.from == null ? '' : m.from) + '" aria-label="どこから"><span>〜</span><input class="t-input" id="plMt" inputmode="numeric" placeholder="' + (m.how === 'range' ? '例 200' : '') + '" value="' + (m.to == null ? '' : m.to) + '" aria-label="どこまで"><em>' + (UN[m.unit] || '') + '</em></div>' +
         (free || !m.unit ? '<div class="pl-chips sm" role="radiogroup" aria-label="単位">' + UNITS.map(function (u) { return '<button type="button" role="radio" data-mu="' + u[0] + '" aria-checked="' + (m.unit === u[0]) + '">' + u[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
@@ -464,7 +537,7 @@
     var h = '';
     if (lock) h += '<div class="pl-lockbar">' + LOCK + '<div><b>1/7からは、見るだけになります</b>計画と記録は消えずに残っています。本入部すると、また直せるようになります<button class="t-btn sm" type="button" data-honnyubu="1">本入部について</button></div></div>';
     if (heavy(perMin)) h += '<p class="pl-hv hv' + heavy(perMin) + '">' + HEAVY[heavy(perMin)] + '</p>';
-    if (fresh) h += '<div class="t-say pl-say"><img class="t-ou t-pop" src="' + FACE.smile + '" alt=""><div class="t-bubble">できた！ 今日やることは、合宿の画面にいつも出ているぞ。教材はあとから足せる</div></div>';
+    if (fresh) h += '<div class="t-say pl-say"><img class="t-ou t-pop" src="' + FACE.smile + '" alt=""><div class="t-bubble">できた！ 今日やることは、合宿の画面に毎日出るぞ。教材を押すと、ページ数も決められる</div></div>';
     var all = total || 1, R = 52, C = 2 * Math.PI * R, acc = 0;
     var arcs = ks.map(function (k) { var len = C * tot[k] / all, a = '<circle class="pl-k-' + k + '" cx="66" cy="66" r="' + R + '" stroke-dasharray="' + Math.max(0, len - 3).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-acc).toFixed(1) + '"/>'; acc += len; return a; }).join('');
     h += '<div class="pl-hero"><div class="pl-donut"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="bg" cx="66" cy="66" r="' + R + '"/>' + arcs + '</svg><div><small>計画</small><b>' + Math.round(total / 60) + '</b><small>時間</small></div></div>' +
@@ -527,6 +600,7 @@
       var pr = matProgress(P, m);
       return '<li><button type="button" class="pl-mcard pl-k-' + m.k + '" data-medit="' + m.id + '"><span class="pl-mc-h"><i></i><b>' + esc(matName(m)) + '</b><em>' + SN[m.k] + '</em></span>' +
         '<span class="pl-mc-l">' + esc(matLine(m)) + '</span>' + (m.note ? '<span class="pl-mc-n">' + esc(m.note) + '</span>' : '') +
+        (m.how === 'daily' && m.unit && !lock ? '<span class="pl-mc-nudge">' + (UN[m.unit] || '') + 'の数を決めると、毎日の範囲が出ます</span>' : '') +
         '<span class="pl-mc-p"><span class="pl-bar"><i style="width:' + Math.min(100, pr.pct).toFixed(0) + '%"></i></span><small>' + esc(pr.text) + '</small></span><span class="pl-chev">' + (lock ? LOCK : CHEV) + '</span></button></li>';
     }).join('') + '</ul>';
     if (!lock) h += '<button class="pl-add" type="button" id="plAddMat">' + PLUS + '教材・やることを足す</button><p class="pl-addk">足すと、今日から先の日に割ります。終わった日はそのままです</p>';
@@ -778,7 +852,7 @@
     root.querySelectorAll('[data-plan]').forEach(function (b) {
       b.onclick = function () {
         if (b.dataset.plan === 'lock') { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); IP.toast('本入部すると、また開けます'); if (window.Kouza) setTimeout(function () { Kouza.open('honnyubu'); }, 600); return; }
-        if (b.dataset.plan === 'make') make(0); else view();
+        if (b.dataset.plan === 'make') make(); else view();
       };
     });
     root.querySelectorAll('[data-ck]').forEach(function (b) {
@@ -826,7 +900,7 @@
     var s = document.createElement('div');
     s.innerHTML =
       '<div class="ip-scr ip-q pl-q" id="s-plan"><div class="t-deco" aria-hidden="true"></div><div class="t-wrap ip-qwrap">' +
-        '<div class="ip-qtop"><button class="ip-qback" type="button" id="plBack" aria-label="もどる">' + BACK + '</button><div class="ip-qprog" aria-hidden="true"><i id="plProg"></i></div><b class="ip-qcount"><span id="plNo">1</span> / <span>3</span></b></div>' +
+        '<div class="ip-qtop"><button class="ip-qback" type="button" id="plBack" aria-label="もどる">' + BACK + '</button><div class="ip-qprog" aria-hidden="true"><i id="plProg"></i></div><b class="ip-qcount" id="plCount"><span id="plNo">1</span> / <span>4</span></b></div>' +
         '<div class="ip-qbody" id="plQ"><div class="ip-qsay"><img class="t-ou" id="plFace" src="' + FACE.calm + '" alt=""><div class="ip-qbubble"><span class="ip-qeye">冬休みの計画</span><h1 id="plTitle"></h1></div></div>' +
         '<p class="ip-qhint" id="plHint"></p><div id="plOpts"></div></div></div>' +
         '<div class="ip-qfoot"><button class="t-btn" type="button" id="plNext" disabled>次へ</button></div></div>' +
@@ -844,12 +918,12 @@
   window.IPPlan = {
     init: function (ip) {
       IP = ip; if (!$('s-plan')) markup();
-      if (!window.IPBooks) { var sc = document.createElement('script'); sc.src = '/app/ippan/plan-books.js'; sc.async = true; sc.onload = function () { if ($('plSug')) { drawSug(); var f = document.querySelector('.pl-find small'); if (f) f.textContent = '参考書・問題集・単語帳・学校の教材 ' + books().length + '冊から。無ければ自分で足せます'; } if (MS && MS.stage === 'find' && $('plRes')) drawRes(); }; document.head.appendChild(sc); }   // 教材の候補（全員に出す一覧）
+      if (!window.IPBooks) { var sc = document.createElement('script'); sc.src = '/app/ippan/plan-books.js'; sc.async = true; sc.onload = function () { if ($('plSecs') && $('s-plan').classList.contains('on')) check(); if (MS && MS.stage === 'find' && $('plRes')) drawRes(); }; document.head.appendChild(sc); }   // 教材の候補（全員に出す一覧）
       var t0 = 0; try { t0 = +localStorage.getItem('ip_print_buy') || 0; } catch (e) {}
       if (!ip.PV && (ip.params.get('paid') === 'print' || Date.now() - t0 < 3600e3)) afterBuy(ip.params.get('paid') !== 'print');
     },
     section: section, bind: bind, goal: goal, sample: sample, current: plan,
-    open: function () { if (plan()) view(); else make(0); }, make: make, view: view,
+    open: function () { if (plan()) view(); else make(); }, make: make, view: view,
     // 印刷ページ（print.html）が使う
     matOf: matOf, matName: matName, rangeText: rangeText, SN: SN, spreadAll: spreadAll
   };

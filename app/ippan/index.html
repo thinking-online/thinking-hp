@@ -1670,7 +1670,7 @@
       if (joined) st.camp = pvCamp();
       if (joined && (params.get('plan') || PV === 'planv')) st.camp.plan = IPPlan.sample(st.camp);
       st.campN = 1284; drawHome();
-      if (PV === 'apply') openApply(); else if (PV === 'plan') IPPlan.make(0); else if (PV === 'planv') IPPlan.view(); else showTab('win');
+      if (PV === 'apply') openApply(); else if (PV === 'plan') IPPlan.make(); else if (PV === 'planv') IPPlan.view(); else showTab('win');
       if (PV === 'tango' && window.Tango) Tango.open();
       if (PV === 'camp' && window.CampShell) CampShell.deep();   // 見本：&tab=words・rank・plan・plus・ms（ミッション）・md（メダル）
     }

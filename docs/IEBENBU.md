@@ -67,6 +67,7 @@
 - 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。
 - 確かめ：`?pv=apply`・`?pv=campjoin`・`?pv=camp`（`&day=0〜14`・`&zero=1`・`&nolink=1`）。
 - 計画ツール（教材ごと。範囲を終える・毎日つづける・1回だけ）：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`、合宿の画面とのつなぎは `camp-shell.js`。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画。`&print=buy` で買える前・`&print=paid` で買ったあと）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
+- 計画ツールの作る流れ：はじめに → ①何時間 → ②休む日 → ③どの教科 → ④何を使って（`?pv=plan` で頭から見られる。計画がある人の「作り直す」は①から）。
 - 計画ツールの教材の候補（全員に出す）：`app/ippan/plan-books.js` だけを直す（1行の書き方はファイルの頭）。生徒が自分で足した教材はその人だけ（`plan.mine`）。
 - 計画の印刷（300円）：買うのは `netlify/lib/camp-print.mjs`（Stripe の知らせは `stripe-kyotsu.mjs` から渡る）、印刷ページは `app/ippan/print.html`（見本は `print.html#t=pv&k=day|range|all`）。支払いリンクは settings の `camp.printUrl`（空なら「準備中」）。
 - 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみだけ。合宿の「英単語」のタブが `Tango.open` を呼ぶ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&book=h3`・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。

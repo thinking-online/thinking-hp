@@ -405,3 +405,99 @@
   .pl-dh { flex-wrap: wrap; row-gap: 4px; }
   .pl-dh .pl-res:not(.good) { margin-left: 0; }
 }
+
+/* ── はじめに・③どの教科・④何を使って（2026/12/22。はじめての人が迷わないように）── */
+.pl-intro { display: flex; flex-direction: column; gap: 16px; }
+.pl-steps { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 4px 16px; list-style: none; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.pl-steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 56px; border-bottom: 1px solid var(--hair); }
+.pl-steps li:last-child { border-bottom: 0; }
+.pl-steps b { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 800 14px/1 var(--f-num); }
+.pl-steps span { display: flex; flex-direction: column; gap: 2px; }
+.pl-steps strong { font-size: 15px; font-weight: 900; }
+.pl-steps small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.pl-intro-out { padding: 14px; border-radius: var(--r-lg); background: var(--brand); color: var(--on-brand); }
+.pl-io-k { display: block; margin: 0 2px 10px; font-size: 12px; font-weight: 800; color: var(--on-brand2); }
+.pl-io-card { padding: 10px 12px 4px; border-radius: 14px; background: var(--on-brand); color: var(--brand); }
+.pl-io-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 12%, var(--on-brand)); font-size: 12.5px; }
+.pl-io-h b { font-weight: 900; } .pl-io-h span { font-weight: 800; color: var(--brand2); white-space: nowrap; }
+.pl-io-r { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 46px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 10%, var(--on-brand)); }
+.pl-io-r:last-child { border-bottom: 0; }
+.pl-io-r .ck { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand) 35%, var(--on-brand)); }
+.pl-io-r.did .ck { background: var(--good); box-shadow: none; color: var(--good-soft); }
+.pl-io-r .ck svg { width: 14px; height: 14px; }
+.pl-io-r span { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding-left: 8px; border-left: 3px solid var(--k); }
+.pl-io-r b { overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.pl-io-r small { font-size: 11px; font-weight: 700; color: var(--brand2); }
+.pl-io-r em { font-size: 12.5px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.pl-io-r.did b { text-decoration: line-through; color: color-mix(in srgb, var(--brand) 60%, var(--on-brand)); }
+.pl-intro-tip { margin: 0; font-size: 14px; font-weight: 700; text-align: center; color: var(--ink2); }
+.pl-intro-tip b { color: var(--ink); }
+.pl-goals .t-choice.rec { box-shadow: inset 0 0 0 2px var(--gold), var(--sh); }
+.pl-gt small em { display: inline-flex; align-items: center; justify-content: center; min-height: 18px; margin-right: 6px; padding: 0 7px; border-radius: 999px; background: var(--gold); color: var(--surface); font-size: 10.5px; font-style: normal; font-weight: 800; vertical-align: 1px; }
+.pl-note { margin: 14px 2px 0; font-size: 12.5px; font-weight: 700; line-height: 1.7; color: var(--muted); }
+.pl-quick { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 12px; border: 0; border-radius: 14px; background: var(--surface); box-shadow: var(--sh); color: var(--ink); font-size: 14px; font-weight: 800; }
+.pl-quick i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--line); }
+.pl-quick i svg { width: 15px; height: 15px; }
+.pl-quick[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.pl-quick[aria-pressed="true"] i { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.pl-subs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pl-subs button { display: grid; grid-template-columns: 12px minmax(0, 1fr) 24px; gap: 10px; align-items: center; min-height: 72px; padding: 10px 12px 10px 14px; border: 0; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh), 0 2px 6px rgba(20, 20, 40, .05); color: var(--ink); text-align: left; }
+.pl-subs .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--k); }
+.pl-subs span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-subs b { font-size: 17px; font-weight: 900; }
+.pl-subs small { font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.pl-subs .mk { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px; box-shadow: inset 0 0 0 2px var(--line); color: transparent; }
+.pl-subs .mk svg { width: 16px; height: 16px; }
+.pl-subs button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.pl-subs button[aria-pressed="true"] .mk { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.pl-subs button:nth-child(6) { grid-column: 1 / -1; min-height: 60px; }
+.pl-ss { margin: 16px 0 0; padding: 14px 12px 12px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.pl-ss h4 { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; font: 900 16px/1.3 var(--f-disp); }
+.pl-ss h4 > i { width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+.pl-ss h4 span { margin-left: auto; font: 700 12px var(--f-ja); color: var(--muted); white-space: nowrap; }
+.pl-chips2 { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-chips2 button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; max-width: 100%; padding: 0 12px 0 8px; border: 0; border-radius: 999px; background: var(--canvas); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); font-size: 13px; font-weight: 700; text-align: left; }
+.pl-chips2 button > i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: var(--muted); }
+.pl-chips2 button > i svg { width: 14px; height: 14px; }
+.pl-chips2 button[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 800; }
+.pl-chips2 button[aria-pressed="true"] > i { background: var(--accent); color: var(--on-accent); }
+.pl-chips2 button em { padding: 0 5px; border-radius: 6px; background: var(--sunken); font-size: 10px; font-style: normal; font-weight: 800; color: var(--ink2); }
+.pl-chips2 button.more { padding: 0 12px; background: none; box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 800; }
+.pl-chips2 button.more svg { width: 15px; height: 15px; }
+.pl-ss-n { margin: 10px 2px 0; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.pl-pk-h { display: flex; flex-direction: column; gap: 2px; margin: 22px 2px 8px; font-size: 14px; font-weight: 900; }
+.pl-pk-h small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.pl-plist { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.pl-plist li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--hair); }
+.pl-plist li:last-child { border-bottom: 0; }
+.pl-plist .nm { display: grid; grid-template-columns: 5px minmax(0, 1fr); gap: 10px; align-items: center; flex: 1; min-width: 0; min-height: 48px; padding: 0 0 0 10px; border: 0; background: none; color: var(--ink); text-align: left; }
+.pl-plist .nm > i { align-self: stretch; border-radius: 3px; background: var(--k); }
+.pl-plist .nm span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pl-plist .nm b { overflow: hidden; text-overflow: ellipsis; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.pl-plist .nm small { overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pl-plist .pl-w button { width: 34px; height: 34px; font-size: 18px; }
+.pl-plist output { min-width: 66px; font-size: 13px; font-weight: 800; text-align: center; white-space: nowrap; }
+.pl-once { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.pl-mc-nudge { display: inline-flex; align-self: flex-start; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 11.5px; font-weight: 800; }
+.pl-tip { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--sunken); font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--ink2); }
+@media (max-width: 359px) { .pl-plist output { min-width: 56px; font-size: 12px; } .pl-plist .pl-w button { width: 30px; } .pl-subs b { font-size: 15px; } }
+.pl-goals .t-choice.rec { position: relative; overflow: visible; }
+.pl-rec { position: absolute; top: -9px; right: 14px; display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 9px; border-radius: 999px; background: var(--gold); color: var(--surface); font-size: 11px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.pl-goals { padding-top: 4px; }
+/* 札が2行になる時：丸みを固定（1行はまるい札・2行は角の丸い四角）・行の長さをそろえる・印は上下のまん中 */
+.pl-chips2 button { min-height: 40px; padding: 7px 14px 7px 8px; border-radius: 20px; line-height: 1.35; }
+.pl-chips2 button .t { min-width: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.pl-chips2 button.more { padding: 7px 14px; }
+.pl-plist .nm b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; line-height: 1.35; text-wrap: balance; }
+/* 選んだ教材：名前は横いっぱい（2行まで・言葉の切れ目で折る）、下の段に「1日にかける時間」と −／＋ */
+.pl-plist li { display: block; padding: 4px 12px 10px 0; }
+.pl-plist .nm { width: 100%; min-height: 52px; padding-right: 0; }
+.pl-plist .nm small { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; white-space: normal; overflow: visible; }
+.pl-plist .nm small em { display: inline-flex; align-items: center; gap: 1px; font-style: normal; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.pl-plist .nm small em svg { width: 13px; height: 13px; }
+.pl-ctl { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 0 25px; padding-top: 8px; border-top: 1px dashed var(--hair); }
+.pl-ctl > span:first-child { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pl-chips2 button .t, .pl-plist .nm b, .pl-mcard b, .pl-mat b, .pl-hits b { word-break: auto-phrase; }
+/* 短い説明は行の長さをそろえ、最後の行に1語だけ残さない */
+#s-plan .ip-qhint, .pl-pk-h small, .pl-ss-n, .pl-mats-empty, .pl-intro-tip, .pl-sum-f span { text-wrap: balance; }
+.pl-note, .pl-tip, .pl-hv, .pl-sum p, .pl-pr-lead, .pl-pr-note, .pl-preview, .pl-lockbar, .pl-behind small, .ip-tail { text-wrap: pretty; }

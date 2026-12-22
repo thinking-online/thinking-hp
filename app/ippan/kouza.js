@@ -408,6 +408,7 @@
     });
     h += '</div>';
     });
+    if (document.getElementById('kz')) h += '<a class="kz-pm" href="' + PAGE + 'pamphlet/"><b>講座案内（パンフレット）</b><span>16ページ。保護者の方にも、このままお見せできます</span></a>';
     if (!LIST.some(function (c) { return c.open; })) h += '<p class="kz-tail">お申込みの受付は準備中です。始まったら、公式LINEでお知らせします</p>';
     return h;
   }

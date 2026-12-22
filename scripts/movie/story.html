@@ -1,0 +1,88 @@
+<!doctype html><html lang="ja" data-theme="light"><meta charset="utf-8"><title>冬休み合宿のストーリー動画（縦長 9:16・約41秒。リンクのスタンプは、最後の場面の「申込は、ここから」の下（上から 66〜76%）に貼る）</title>
+<!-- 作り方は scripts/movie/README.md。R(t) が t 秒の1枚をかく。場面の始まり AT は oto_story.py と同じ小節。Instagram の部品が重なる所（上 14%・下 20%）には、大事な文字を置かない -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css">
+<style>
+html, body { margin: 0; }
+#m { position: relative; width: 540px; height: 960px; overflow: hidden; background: var(--brand); color: var(--on-brand); font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; line-height: 1.3; }
+.s { position: absolute; inset: 0; overflow: hidden; } .a { position: absolute; } .c { left: 0; right: 0; text-align: center; } .nw { white-space: nowrap; }
+.n { font-family: Inter, sans-serif; font-weight: 900; letter-spacing: -.04em; } .g { color: var(--yellow); } .d { color: var(--on-brand2); }
+.sun { position: absolute; left: 50%; top: 58%; width: 2600px; height: 2600px; margin: -1300px; border-radius: 50%; }
+.sun.y { background: repeating-conic-gradient(var(--yellow) 0 8deg, color-mix(in srgb, var(--yellow) 90%, var(--wood)) 8deg 16deg); } .sun.b { background: repeating-conic-gradient(var(--brand) 0 8deg, color-mix(in srgb, var(--brand) 91%, var(--on-brand)) 8deg 16deg); }
+.k { position: absolute; } .k .gk { width: 100%; }
+.half { position: absolute; left: 0; right: 0; height: 480px; overflow: hidden; } .ht { top: 0; background: color-mix(in srgb, var(--brand) 78%, black); } .hb { top: 480px; background: color-mix(in srgb, var(--west) 26%, var(--brand)); }
+.tag { position: absolute; display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; border-radius: 20px; font-size: 21px; line-height: 1; white-space: nowrap; }
+.t1 { background: color-mix(in srgb, var(--on-brand) 26%, var(--brand)); color: var(--on-brand); } .t2 { background: var(--yellow); color: var(--on-yellow); }
+.bub { position: absolute; padding: 15px 24px 17px; border-radius: 26px; background: var(--on-brand); color: var(--brand); font-size: 28px; line-height: 1.35; white-space: nowrap; }
+.clk { position: absolute; left: 0; right: 0; top: 446px; z-index: 5; display: flex; justify-content: center; } .clk span { display: flex; align-items: center; justify-content: center; height: 68px; padding: 0 28px; border-radius: 34px; background: var(--on-brand); color: var(--brand); font: 900 44px/1 Inter; letter-spacing: -.03em; }
+.ph { position: absolute; border-radius: 34px; padding: 8px; box-sizing: border-box; background: color-mix(in srgb, var(--brand) 40%, black); box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 60%, var(--on-brand)), 0 24px 50px color-mix(in srgb, black 45%, transparent); } .ph > div { position: relative; width: 100%; height: 100%; border-radius: 27px; overflow: hidden; background: var(--brand); } .ph img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.gr { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--brand) 86%, var(--on-brand)); }
+.dim { filter: saturate(.45) brightness(.72); }
+</style>
+<div id="m" data-world="ippan"></div>
+<script src="/app/ippan/gotochi-kata.js"></script><script src="/app/ippan/gotochi.js"></script><script src="/app/ippan/dan.js"></script>
+<script>
+'use strict';
+const BAR = 1.875, B = BAR / 4, M = document.getElementById('m'), $ = s => M.querySelector(s), $$ = s => [...M.querySelectorAll(s)], K = Gotochi.king;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), p = (t, a, d) => cl((t - a) / d), mix = (a, b, x) => a + (b - a) * x;
+const out = x => 1 - Math.pow(1 - x, 3), io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, back = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const el = (e, t, o) => { if (typeof e === 'string') e = $(e); if (!e) return; if (t != null) e.style.transform = t; if (o != null) e.style.opacity = o; };
+const pop = (e, t, a, d = .3, from = 1.7) => { const x = p(t, a, d); el(e, `scale(${mix(from, 1, back(x)).toFixed(4)})`, cl(x * 4)); };
+const up = (e, t, a, d = .38, y = 34) => { const x = out(p(t, a, d)); el(e, `translateY(${((1 - x) * y).toFixed(2)}px)`, x); };
+const hop = (t, ph = 0) => Math.abs(Math.sin((t / B + ph) * Math.PI));
+const Q = new URLSearchParams(location.search).get('scr') || '/scr/', PH = (id, img, l, t, w, h) => `<div class="ph" id="${id}" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px"><div><img src="${Q}${img}.png"></div></div>`, sc = (id, y, w) => { $('#' + id + ' img').style.transform = `translateY(${-y * (w - 16) / 390}px)`; };
+const A = '/docs/chara/ousama-worry.png', C = '/docs/chara/ousama-calm.png';
+const scene = (n, time, a, ab, b, bh, extra) => `<div class="s"><div class="half ht"><div class="tag t1" style="left:28px;top:138px">いつもの冬</div><img class="a dim" id="${n}a" src="${a}" style="right:-6px;bottom:-60px;width:270px"><div class="bub" id="${n}ab" style="left:28px;top:200px">${ab}</div></div><div class="half hb"><div class="tag t2" style="left:28px;top:66px">合宿の冬</div><div class="a nw" id="${n}bh" style="left:28px;top:124px;font-size:35px;line-height:1.35">${bh}</div>${b}${extra || ''}</div><div class="clk"><span id="${n}t">${time}</span></div></div>`;
+M.innerHTML = `
+<div class="s"><div class="a c nw" id="a1" style="top:150px;font-size:40px;line-height:1.5">冬休みの初日。<br>同じ力の、2人がいた。</div><div class="k" id="aa" style="left:36px;bottom:200px;width:220px"></div><div class="k" id="ab" style="right:36px;bottom:200px;width:220px"></div><div class="gr" style="height:216px"></div><div class="a c nw" id="a2" style="top:292px;font-size:42px;line-height:1.35">15日後、差は<span class="n g" style="font-size:104px;letter-spacing:-.05em;margin:0 4px 0 12px;vertical-align:-.12em">75</span><span class="g">時間。</span></div><div class="a c nw d" id="a3" style="bottom:150px;font-size:13px;line-height:1;font-weight:700">1日5時間勉強した場合の例</div></div>
+${scene('b', '7:30', A, 'あと5分だけ…', PH('bp', 'plan', 286, 58, 236, 480), '起きたら、<br>今日やる事が<br><span class="g">決まってる。</span>')}
+${scene('c', '13:00', A, 'ちょっとだけ<br>スマホ…', PH('cp', 'room6', 286, 58, 236, 480), '押すだけで、<br>全国の仲間が<br><span class="g">いる部屋へ。</span>')}
+${scene('d', '17:00', C, 'もう、明日から<br>やろう。', PH('dp', 'ken', 286, 58, 236, 480), 'あと少しで、<br>県の順位が<br><span class="g">上がる。</span>')}
+<div class="s"><div id="gl"></div><div class="gr" style="height:216px"></div><div class="a c nw" id="g1" style="top:140px;font-size:38px;line-height:1.4">だから、もう1時間。</div><div class="a c nw" id="g2" style="top:196px"><span style="font-size:42px">青森</span><span class="n g" id="g2n" style="display:inline-block;min-width:130px;font-size:170px;line-height:1.1">4</span><span style="font-size:42px">位</span></div><div class="a c g nw" id="g3" style="top:392px;font-size:27px"></div><div id="gv"></div><div class="k" id="gm" style="left:165px;bottom:184px;width:210px"></div></div>
+<div class="s"><div class="sun y" id="h0"></div><div id="hf"></div><div class="a c nw" id="h1" style="top:128px;color:var(--on-yellow)"><span style="font-size:58px">青森</span><span class="n" style="font-size:200px;line-height:1;margin:0 8px 0 14px">1</span><span style="font-size:64px">位</span></div><div class="a c nw" id="h2" style="top:350px;font-size:33px;color:var(--on-yellow)">君の1時間が、県を1位にした。</div><div class="k" id="hm" style="left:140px;bottom:96px;width:260px"></div></div>
+<div class="s"><div class="a c nw" id="p1" style="top:132px;font-size:27px"><span class="n g" id="pd" style="font-size:78px;line-height:1">1</span><span style="margin-left:8px">日目</span></div><div class="a" style="left:270px;top:246px;bottom:196px;width:2px;background:color-mix(in srgb, var(--on-brand) 22%, transparent)"></div><div class="tag t1" style="left:64px;top:250px">いつもの冬</div><div class="tag t2" style="right:70px;top:250px">合宿の冬</div><div class="a nw" style="left:0;width:270px;top:306px;text-align:center"><span class="n" id="pa" style="font-size:66px;line-height:1.1">0</span><span style="font-size:22px;margin-left:5px">時間</span></div><div class="a nw" style="right:0;width:270px;top:306px;text-align:center"><span class="n g" id="pb" style="font-size:66px;line-height:1.1">0</span><span class="g" style="font-size:22px;margin-left:5px">時間</span></div><div class="gr" style="height:196px"></div><div class="k dim" id="pk" style="left:45px;bottom:176px;width:180px"></div><div class="k" id="pl" style="right:45px;bottom:176px;width:180px"></div><div class="a c nw d" style="bottom:150px;font-size:13px;line-height:1;font-weight:700">1日5時間勉強した場合の例。王冠は自習6分で1個</div></div>
+<div class="s"><div class="a c nw" id="q1" style="top:270px;font-size:46px"><span class="n" style="font-size:92px;line-height:1">1/7</span>の朝。</div><div class="a c nw" id="q2" style="top:420px;font-size:44px;line-height:1.55">ちがいは、<br>才能じゃない。</div><div class="a c nw g" id="q3" style="top:578px;font-size:58px;line-height:1.4">いた場所だけ。</div></div>
+<div class="s"><div class="sun b" style="top:70%"></div><img class="a" id="r0" src="/docs/chara/logo-iebenbu-white.png" style="left:195px;top:124px;width:150px"><div class="a c nw g" id="r1" style="top:200px;font-size:50px">全国対抗！</div><div class="a c nw" id="r2" style="top:264px;font-size:54px">冬休み追い込み合宿</div><div class="a c nw" id="r3" style="top:352px"><span style="display:inline-flex;align-items:center;height:58px;padding:0 26px;border-radius:29px;background:var(--yellow);color:var(--on-yellow);font-size:26px">12/23〜1/6・家から参加</span></div><div class="a c nw" id="r4" style="top:416px;font-size:36px;line-height:1.2">参加費<span class="n g" style="font-size:118px;line-height:1;margin:0 6px 0 16px;vertical-align:-.1em">0</span><span class="g" style="font-size:50px">円</span></div><div id="rk"></div><div class="a c nw" id="r5" style="top:556px;font-size:29px;line-height:1.3">申込は、ここから<br><svg width="40" height="30" viewBox="0 0 40 30"><path d="M6 7 20 22 34 7" fill="none" stroke="var(--yellow)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<div class="a" id="wp" style="left:-60px;right:-60px;top:0;height:1500px;background:linear-gradient(180deg, var(--yellow) 0 62%, var(--on-brand) 62% 74%, var(--yellow) 74%);transform:translateY(-3000px)"></div><div class="s" id="fl" style="background:var(--on-brand);opacity:0;pointer-events:none"></div>`;
+const T = window.Dan; $('#aa').innerHTML = T.king(0, 'A'); $('#ab').innerHTML = T.king(0, 'B'); $('#pk').innerHTML = T.king(0, 'A'); $('#pl').innerHTML = T.king(750, 'B'); $('#gm').innerHTML = K('青森', 500); $('#hm').innerHTML = K('青森', 520);
+$('#gl').innerHTML = Array.from({ length: 16 }, (_, i) => `<i class="a ln" style="top:${440 + i * 19}px;left:0;width:${100 + i * 47 % 210}px;height:4px;border-radius:4px;background:color-mix(in srgb, var(--brand) 72%, var(--on-brand))"></i>`).join('');
+const RV = [['大阪', 3], ['沖縄', 2]]; $('#gv').innerHTML = RV.map(x => `<div class="k v" style="left:560px;bottom:206px;width:140px">${K(x[0], 430)}</div>`).join('');
+$('#hf').innerHTML = Array.from({ length: 70 }, (_, i) => `<i class="a cf" style="left:${i * 61 % 100}%;top:-26px;width:12px;height:19px;border-radius:3px;background:var(--${['brand', 'on-brand', 'west', 'east'][i % 4]})"></i>`).join('');
+$('#rk').innerHTML = [['広島', 88, 116, 62], ['福岡', 88, 336, 62], ['北海道', 104, 14, 14], ['大阪', 104, 422, 14], ['青森', 118, 211, 4]].map(x => `<div class="k y" style="left:${x[2]}px;bottom:${x[3]}px;width:${x[1]}px">${K(x[0], 420)}</div>`).join('');
+
+const AT = [0, 3, 5, 7, 9, 11, 13, 16, 18.5, 22].map(x => x * BAR); window.DUR = 22 * BAR;
+const SEC = $$('#m > .s').filter(e => e.id !== 'fl'), CR = [...$('#pl').querySelectorAll('.cr')];
+window.R = t => {
+  const s = Math.max(0, AT.findIndex((a, i) => t >= a && t < AT[i + 1])), u = t - AT[s], S = SEC[s];
+  SEC.forEach((e, i) => { e.style.display = i === s ? 'block' : 'none'; }); el('#fl', null, 0); M.style.transform = 'none';
+  const flash = (a, k = .85) => { if (u >= a) $('#fl').style.opacity = Math.max(+$('#fl').style.opacity, k * (1 - p(u, a, .22))); };
+  const shake = (a, k = 8) => { const q = 1 - p(u, a, .28); if (u >= a && q > 0) M.style.transform = `translate(${Math.sin(u * 91) * k * q}px,${Math.cos(u * 79) * k * q}px)`; };
+  let wy = -3000; [1, 4, 6].forEach(i => { const q = p(t, AT[i] - .2, .46); if (q > 0 && q < 1) wy = mix(1000, -1560, q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2); }); $('#wp').style.transform = `translateY(${wy}px) skewY(-6deg)`;
+  if (s === 0) {   // 同じ力の2人 → 差は75時間
+    up('#a1', u, 0, .4, 26); ['#aa', '#ab'].forEach((e, i) => { const x = out(p(u, .08 + i * .12, .42)); el(e, `translateY(${(1 - x) * 460 - (u > .7 && u < BAR + B ? hop(u, i * .5) * 9 : 0)}px)`); });
+    const c = BAR + B; pop('#a2', u, c, .3, 2.2); el('#a3', null, p(u, c + .3, .3)); if (u >= c) { shake(c, 9); flash(c, .5); const z = out(p(u, c, .5)); $('#aa').style.transform = `translate(${-z * 14}px,0) scale(${1 - z * .16})`; $('#ab').style.transform = `translateY(${-hop(u) * 12}px) scale(${1 + z * .1})`; $('#aa').style.filter = `saturate(${1 - z * .55}) brightness(${1 - z * .3})`; $('#aa').style.transformOrigin = $('#ab').style.transformOrigin = '50% 100%'; } else $('#aa').style.filter = '';
+  }
+  if (s >= 1 && s <= 3) {
+    const n = 'bcd'[s - 1], w = [['plan', 150, 760], ['room6', 0, 380], ['ken', 236, 236]][s - 1], prev = [390, 450, 780][s - 1], to = [450, 780, 1020][s - 1], z = Math.round(mix(prev, to, io(p(u, 0, .5))) / 5) * 5;
+    $('#' + n + 't').textContent = Math.floor(z / 60) + ':' + ('0' + z % 60).slice(-2); pop('#' + n + 't', u, 0, .28, 1.4);
+    el('#' + n + 'a', `translateY(${(1 - out(p(u, .05, .4))) * 240}px) rotate(${Math.sin(u * 2.1) * 1.6}deg)`); pop('#' + n + 'ab', u, B * 1.2, .28, .4);
+    up('#' + n + 'bh', u, B * 3, .36, 26); const x = out(p(u, B * 2.5, .45)); el('#' + n + 'p', `translateY(${(1 - x) * 460}px) rotate(${3 + (1 - x) * 8}deg)`); sc(n + 'p', mix(w[1], w[2], io(p(u, B * 4.5, 1.5))), 236);
+    if (s > 1) { flash(0, .28); }
+  }
+  if (s === 4) {
+    const D = B * 3; let k = 4, w = ''; up('#g1', u, .05, .3); $$('.ln').forEach((e, i) => el(e, `translateX(${620 - (u * 1700 + i * 331) % 960}px)`)); $$('.v').forEach((e, i) => { const x = (u - .35 - i * D) / (D * 1.1); el(e, `translateX(${-x * 760}px) rotate(${-cl(x) * 8}deg)`, x > 0 && x < 1 ? 1 : 0); });
+    RV.forEach((r, i) => { if (u >= .35 + i * D + D * .5) { k = r[1]; w = r[0]; } }); $('#g2n').textContent = k; $('#g3').textContent = w ? w + 'を抜いた！' : 'あと少しで、抜ける'; const q = w ? u - (.35 + (3 - k) * D + D * .5) : 9;
+    el('#g2n', `scale(${1 + .4 * Math.pow(1 - cl(q / .22), 2)})`); $('#gm').style.transform = `translateY(${-hop(u) * 14}px) rotate(${Math.sin(u * 7) * 3}deg)`; $('#gm .hat').style.transform = `scale(${mix(.5, .9, u / (BAR * 2)) + .13 * Math.pow(1 - cl(q / .25), 2)})`;
+  }
+  if (s === 5) { flash(0, 1); shake(0, 12); $('#h0').style.rotate = u * 13 + 'deg'; const y = p(u, 0, .5), q = p(u, .5, .22), z = q > 0 && q < 1 ? Math.sin(q * Math.PI) * .1 : 0; $('#hm').style.transformOrigin = '50% 100%'; el('#hm', `translateY(${-Math.sin(y * Math.PI) * 80 - (u > 1 ? hop(u) * 12 : 0)}px) scale(${1 + z},${1 - z * 1.4})`); $('#hm .hat').style.transform = `scale(${mix(.7, 1.12, back(p(u, .1, .5)))})`; pop('#h1', u, 0, .28, 2.2); up('#h2', u, B * 2, .35); $$('.cf').forEach((e, i) => { const a = p(u, .1 + i % 9 * .05, 1.7 + i % 7 * .2); el(e, `translate(${(i * 37 % 120 - 60) * a}px,${1020 * a}px) rotate(${i * 97 % 900 * a}deg)`, a > 0 ? 1 : 0); }); }
+  if (s === 6) {   // 15日を早送り：王冠が積み上がる
+    const z = p(u, B * 1.5, BAR * 2.2), d = Math.round(mix(1, 15, z)), h = Math.round(75 * z); up('#p1', u, 0, .3); $('#pd').textContent = d; $('#pb').textContent = h; $('#pa').textContent = 0;
+    [['#pk', 0], ['#pl', .1]].forEach(([e, a]) => { const x = out(p(u, a, .4)); el(e, `translateY(${(1 - x) * 420 - (e === '#pl' && z > 0 && z < 1 ? hop(u) * 5 : 0)}px)`); });
+    CR.forEach((g, i) => { const a = B * 1.5 + BAR * 2.2 * (i / CR.length), x = p(u, a, .26), im = g.firstChild; im.style.opacity = x > 0 ? 1 : 0; im.style.transform = `translateY(${-(1 - x * x) * 700}px)`; });
+    if (z >= 1) { const c = B * 1.5 + BAR * 2.2; flash(c, .4); $('#pb').style.display = 'inline-block'; el('#pb', `scale(${1 + .35 * Math.pow(1 - p(u, c, .3), 2)})`); } else el('#pb', 'none');
+  }
+  if (s === 7) { up('#q1', u, .1, .5, 16); up('#q2', u, B * 3, .4, 18); pop('#q3', u, B * 6, .3, 1.6); el(S, `scale(${1 + u * .012})`, 1 - p(u, BAR * 2.5 - .12, .12)); }
+  if (s === 8) { flash(0, 1); shake(0, 10); S.querySelector('.sun').style.rotate = u * 7 + 'deg'; el('#r0', null, p(u, .3, .3)); pop('#r1', u, 0, .28, 2.2); pop('#r2', u, B, .28, 1.8); up('#r3', u, B * 2, .3); pop('#r4', u, B * 4, .3, 2); if (u >= B * 4) shake(B * 4, 7); up('#r5', u, B * 6, .35); if (u > B * 7) $('#r5').lastElementChild.style.transform = `translateY(${hop(u) * 9}px)`; $$('.y').forEach((e, i) => { const x = out(p(u, B * 2 + i * .07, .4)); el(e, `translateY(${(1 - x) * 420 - (x >= 1 ? hop(u, i % 2 * .5) * 10 : 0)}px)`); }); }
+};
+window.READY = Promise.all([document.fonts.ready, ...$$('img').map(i => i.decode().catch(() => console.log('絵なし', i.src))), ...$$('image').map(i => new Promise(r => { const x = new Image(); x.onload = x.onerror = r; x.src = i.getAttribute('href'); }))]);
+</script></html>

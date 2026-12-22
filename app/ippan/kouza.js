@@ -108,7 +108,7 @@
         ],
         faq: [
           { q: 'いつから見られますか？', a: 'お支払いが済むと、すぐに家勉部の中で開けます。' },
-          { q: 'いつまで見られますか？', a: '期限はありません。本入部をしていなくても、ずっと見られます。' },
+          { q: 'いつまで見られますか？', a: '期限はありません。ずっと見られます。' },
           { q: '何年生向けですか？', a: '高1から既卒生まで使えます。' }
         ]
       }
@@ -138,7 +138,7 @@
         ],
         faq: [
           { q: 'いつから見られますか？', a: 'お支払いが済むと、すぐに家勉部の中で開けます。' },
-          { q: 'いつまで見られますか？', a: '期限はありません。本入部をしていなくても、ずっと見られます。' },
+          { q: 'いつまで見られますか？', a: '期限はありません。ずっと見られます。' },
           { q: 'どの範囲ですか？', a: '数学1A・数学2BC・数学3 に分かれています。必要な範囲だけを選べます。' },
           { q: '2つ以上の範囲を申し込めますか？', a: '申し込めます。範囲ごとに、それぞれお申込みください。' }
         ]
@@ -173,7 +173,7 @@
         ],
         faq: [
           { q: 'いつから見られますか？', a: 'お支払いが済むと、すぐに家勉部の中で開けます。' },
-          { q: 'いつまで見られますか？', a: '期限はありません。本入部をしていなくても、ずっと見られます。' },
+          { q: 'いつまで見られますか？', a: '期限はありません。ずっと見られます。' },
           { q: 'どの科目ですか？', a: '物理基礎・化学基礎・生物基礎・地学基礎・物理・化学・生物です。必要な科目だけを選べます。' }
         ]
       }
@@ -280,12 +280,17 @@
       '<img class="kz-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div>';
   }
 
+  /* 本入部の案内は 1/7 から（塾長 2026/12/22：合宿のあいだは「このあとお金がかかる」と思わせず、どんどんやってもらう。続けたい人には、終わってから）。
+     それまでは一覧・＋α強化・英単語・マイページ・メニューのどこにも出さない。見本は &lock=1 で 1/7 からの形。もう本入部した人の管理は、いつも出す */
+  var BU_FROM = Date.parse('2027-01-07T00:00:00+09:00');   // camp.mjs の CAMP.end と同じ日
+  function buShow() { var q = new URLSearchParams(location.search); return Date.now() >= BU_FROM || (!!q.get('pv') && q.get('lock') === '1'); }
+
   /* ---------- 一覧 ---------- */
   function listHTML(an) {
     var h = topbar(PORTAL, '家勉部');
     h += kvHTML(SCENE_ART.list) + '<section class="kz-hero kz-list-h">' +
       '<h1><span>どれから始める？</span><span>家勉部の講座</span></h1>' +
-      '<p class="kz-lead">部室での毎日に、もう一歩。<br>本入部と、教科ごとの講座。</p></section>';
+      '<p class="kz-lead">部室での毎日に、もう一歩。<br>' + (an || buShow() ? '本入部と、教科ごとの講座。' : '教科ごとの講座。') + '</p></section>';
     if (an) h += anNote();
     return h + itemsHTML(an) + footHTML(an);
   }
@@ -295,7 +300,7 @@
     var h = '';
     // 本入部（クリーム色の1枚）
     var one = val(bu, 'one', an);
-    if (!have.honnyubu) h += '<a class="kz-member" href="' + pageUrl(bu, an) + '">' +
+    if (!have.honnyubu && (an || buShow())) h += '<a class="kz-member" href="' + pageUrl(bu, an) + '">' +
       (bu.item ? '<img class="kz-member-art" src="' + bu.item + '" alt="">' : '') +
       '<span class="kz-member-k">部員証</span>' +
       '<span class="kz-member-t">家勉部 <b>' + esc(bu.name) + '</b></span>' +
@@ -337,7 +342,7 @@
     h += '<section class="kz-sec">' + chap('', '', 'よくある質問') + faqHTML(faq) + '</section>';
     h += kvHTML(SCENE_ART.kansei, 'in end') + '<div class="kz-close"><p class="k">' + (c.subs ? one + 'の受講料' : '受講料') + '</p><p class="h">' + nm(c, an) + '</p>' + priceHTML(c, an, 'lg') + goBtn(c, '') +
       '<small>' + (c.open ? '家勉部にログインして、お申込みへ進みます' : '受付が始まったら、公式LINEでお知らせします') + '</small>' +
-      '<ul class="kz-trust"><li>' + ic('check') + '<span>支払いは1回だけ。月々の支払いはありません</span></li><li>' + ic('check') + '<span>期限なし。買った講座は、ずっと見られます</span></li><li>' + ic('check') + '<span>本入部をしていなくても使えます</span></li></ul></div>' + footHTML(an);
+      '<ul class="kz-trust"><li>' + ic('check') + '<span>支払いは1回だけ。月々の支払いはありません</span></li><li>' + ic('check') + '<span>期限なし。買った講座は、ずっと見られます</span></li>' + (buShow() ? '<li>' + ic('check') + '<span>本入部をしていなくても使えます</span></li>' : '') + '</ul></div>' + footHTML(an);
     return h + '<div class="kz-bar"><div class="kz-bar-in"><div class="kz-bar-p"><span>' + nm(c, an) + '</span>' + priceHTML(c, an, 'sm') + '</div>' + goBtn(c, ' go') + '</div></div>';
   }
   function faqHTML(L) {
@@ -451,7 +456,7 @@
     if (paid) {
       h += '<span class="kz-done">' + ic('check') + '</span><p class="h">お支払いを確かめました</p>' +
         (v.appNo ? '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>' : '') +
-        (c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、本入部をしていなくても、ずっと見られます</small>' : '<small>' + (bu ? '本入部の中身は、家勉部のあちこちで開いていきます' : '講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます') + '</small>');
+        (c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、ずっと見られます</small>' : '<small>' + (bu ? '本入部の中身は、家勉部のあちこちで開いていきます' : '講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます') + '</small>');
     } else if (st === 'check') {
       h += '<p class="k">少しお待ちください</p><p class="h">お支払いを確かめています</p>' +
         '<small>ふつうは数秒で開きます。この画面のままお待ちください</small>';
@@ -497,14 +502,14 @@
     if (!(force || (me && me.tester) || LIST.some(function (c) { return c.open; }))) return mineHTML(me && me.kouza);   // 受付中の講座があれば全員に
     var an = !LIST.some(function (c) { return c.open; });   // 受付前は、確かめる人に案つきで見せる
     return mineHTML(me && me.kouza) + testHTML(me) + '<h2 class="t-sec"><span>講座' + (an ? '<span class="t-badge gold ip-sec-badge">確かめる人だけ</span>' : '') + '</span><a class="t-more" href="' + pageUrl(null, an) + '">すべて見る</a></h2>' +
-      '<div class="t-list">' + LIST.map(function (c) {
+      '<div class="t-list">' + LIST.filter(function (c) { return c.kind !== 'bu' || an || buShow(); }).map(function (c) {
         return '<a class="t-row" href="' + pageUrl(c, an) + '" style="--kz-c:' + c.color + '">' + thumb(c, true) + '<div class="t-main"><div class="t-title">' + esc(c.name) + '</div><div class="t-meta"><span class="t-num">' + yen(c.price) + '</span>円・' + (c.open ? '受付中' : '受付準備中') + '</div></div><div class="t-end"><span class="kz-chev">' + ic('chev') + '</span></div></a>';
       }).join('') + '</div>';
   }
 
   /* ---------- 外から使う所 ---------- */
   var Kouza = {
-    list: LIST, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
+    list: LIST, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
       if (!el) return;

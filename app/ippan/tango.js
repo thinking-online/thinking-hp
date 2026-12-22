@@ -262,8 +262,6 @@
       '<div class="tg-chart" aria-hidden="true">' + bars + '</div>' +
       '<div class="tg-chart-x"><span>' + md(ser[0] && ser[0].d) + '</span><span>今日</span></div>' +
       '<p class="tg-rec-f">' + (r.first ? md(r.first) + ' から続けて、' : '') + 'これまでに' + '覚えた語' + ' <b>' + comma(all) + '語</b></p>';
-    if (!T.sum.locked && !T.sum.honbu && Date.now() < Date.parse(T.sum.end || '2027-01-07T00:00:00+09:00'))
-      h += '<div class="tg-keep"><p><b>1/7 からは、本入部の人だけ</b>がこの記録と復習を続けられます。記録は消えません。</p><button class="t-btn sm line" type="button" data-honnyubu="1">本入部について</button></div>';
     return h + '</div>';
   }
   function paint() {

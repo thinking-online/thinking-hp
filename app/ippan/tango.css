@@ -147,9 +147,6 @@
 .tg-chart-x { display: flex; justify-content: space-between; margin: 6px 2px 0; font: 700 10.5px/1 var(--f-num); color: var(--muted); }
 .tg-rec-f { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.7; color: var(--ink2); text-align: center; }
 .tg-rec-f b { font-family: var(--f-num); color: var(--ink); white-space: nowrap; }
-.tg-keep { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--hair); }
-.tg-keep p { margin: 0; font-size: 12px; line-height: 1.65; color: var(--ink2); }
-.tg-keep p b { color: var(--ink); }
 
 /* 苦手な語 */
 .tg-weak { margin: 0; padding: 6px var(--pad); list-style: none; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }

@@ -31,6 +31,7 @@
   function n2(n) { return ('0' + n).slice(-2); }
   function hm(min) { min = Math.max(0, Math.round(min)); return Math.floor(min / 60) + ':' + n2(min % 60); }
   function hrs(min) { return (Math.floor(min / 6) / 10).toFixed(1); }
+  function buOn() { return !!(window.Kouza && Kouza.buShow()); }   // 本入部の案内を出してよいか（1/7 から。塾長 2026/12/22）
   function honbu() { var c = X.st.camp, m = X.st.me; return !!((c && c.me && c.me.honbu) || (m && m.kouza && m.kouza.honnyubu)); }   // 本入部した人は、1/7 からも鍵なし
 
   /* ---------- 画面の入れもの ---------- */
@@ -47,7 +48,7 @@
     while (d.firstChild) bar.parentNode.insertBefore(d.firstChild, bar);
     var w = document.createElement('div'); w.innerHTML = band('csRoomSub', '自習室');
     $('s-win').insertBefore(w.firstChild, $('winBody'));
-    $('csPlusSub').textContent = '合宿の勉強に、もう一歩。本入部と講座';
+    $('csPlusSub').textContent = '合宿の勉強に、もう一歩。' + (buOn() ? '本入部と講座' : '教科ごとの講座');
     $('csPlanSub').textContent = '12/23（水）〜1/6（水）の15日間';
     $('campbar').querySelectorAll('[data-ct]').forEach(function (b) {
       b.onclick = function () { if (b.dataset.ct === cur) return window.scrollTo({ top: 0, behavior: 'smooth' }); tab(b.dataset.ct); };   // 今いるタブをもう一度押したら、いちばん上へ
@@ -267,7 +268,7 @@
     var row = function (t, ic, a, b) { return '<button class="t-row" type="button" data-cstab="' + t + '"><span class="ip-ic">' + svg(ic) + '</span><div class="t-main"><div class="t-title">' + a + '</div><div class="t-meta">' + b + '</div></div><div class="t-end"><span class="ip-chev">' + CHEV + '</span></div></button>'; };
     sheet.innerHTML = '<div class="t-grab"></div>' + (me ? '<div class="cs-who"><span class="av">' + esc(Array.from(me.pen || '')[0] || '') + '</span><div><b>' + esc(me.pen) + '</b><small>' + esc([X.lvName(me.lv), me.pref].filter(Boolean).join('・')) + '</small></div><div class="no"><small>合宿番号</small><b>' + esc(me.code) + '</b></div></div>' : '') +
       '<div class="t-list">' +
-      row('me', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', 'マイページ', '学年・志望校・本入部') +
+      row('me', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', 'マイページ', buOn() || honbu() ? '学年・志望校・本入部' : '学年・志望校') +
       row('home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', '家勉部のホーム', 'イベント・特典の本棚') +
       row('kai', '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>', '過去問の解説', '大学・学部・年度別') +
       '</div><p class="cs-back">合宿には、下のまん中の<b>「合宿」</b>でいつでも戻れます</p><button class="t-btn ghost" type="button" data-csx>閉じる</button>';

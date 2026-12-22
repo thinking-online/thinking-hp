@@ -162,8 +162,9 @@
     /* マイページの入口。本入部している人は「本入部の管理」、していない人は「本入部する」 */
     entry: function (el, me) {
       if (!el) return;
-      var on = !!(me && me.kouza && me.kouza.honnyubu);
-      el.innerHTML = '<h2 class="t-sec">本入部</h2><div class="t-list"><button class="t-row" type="button" data-hb-open="' + (on ? 'manage' : 'join') + '">' +
+      var on = !!(me && me.kouza && me.kouza.honnyubu), early = !on && !K.buShow();
+      if (early && !(me && me.tester)) { el.innerHTML = ''; return; }   // 1/7 までは案内しない（確かめる人だけ、申込と解約を試せるように出す）
+      el.innerHTML = '<h2 class="t-sec"><span>本入部' + (early ? '<span class="t-badge gold ip-sec-badge">確かめる人だけ</span>' : '') + '</span></h2><div class="t-list"><button class="t-row" type="button" data-hb-open="' + (on ? 'manage' : 'join') + '">' +
         K.thumb(K.find('honnyubu'), true) + '<div class="t-main"><div class="t-title">' + (on ? '本入部の管理' : '本入部する') + '</div><div class="t-meta">' + (on ? 'プラン・更新日・積み上げた記録' : '自習室と記録の続きが使えます') + '</div></div><div class="t-end"><span class="kz-chev">' + ic('chev') + '</span></div></button></div>';
       el.querySelector('[data-hb-open]').onclick = function () { if (on) Honbu.open(); else K.open('honnyubu'); };
     },

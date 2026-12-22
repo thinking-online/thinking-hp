@@ -282,6 +282,8 @@ function hardColors(file) {
       const gt = '一般生ポータル（' + pv + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       await g.evaluate(() => document.querySelectorAll('.ip-scr.on details').forEach(d => { d.open = true; }));   // 開閉の欄は開いて調べる（閉じた中身を重なりと数えないように）
       for (const m of await g.evaluate(LOOKS, '.ip-scr.on')) bad.push(gt + m);
+      // 1/7 までは、本入部の案内をどこにも出さない（塾長 2026/12/22）。1/7 からの形（&lock=1）では出る
+      if (/^(camp|tango|plan|home|apply)/.test(pv) && !/lock=1|kz=1/.test(pv) && Date.now() < Date.parse('2027-01-07T00:00:00+09:00') && /本入部|980円/.test(await g.evaluate(() => [...document.querySelectorAll('.ip-scr.on, #hmKouza, #meHonbu')].map(e => e.innerText).join(' ')))) bad.push(gt + '1/7 の前なのに、本入部の案内が出ている');
       const bar = await g.evaluate(() => { const c = document.querySelector('#campbar'), t = document.querySelector('#tabbar'); return { camp: !!c && !c.hidden, ie: !t.hidden }; });
       if (/^(camp(&|$)|planv|tango)/.test(pv)) {   // 合宿生：下のタブは合宿の5つだけ（2026/12/22）
         if (!bar.camp || bar.ie) bad.push(gt + '合宿の画面なのに、下が合宿の5つのタブになっていない');

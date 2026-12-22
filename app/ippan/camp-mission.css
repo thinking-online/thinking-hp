@@ -20,7 +20,7 @@
 .cm-card + .cm-card, .cm-card + .cm-next, .cm-next + .cm-fin { margin-top: var(--gap); }
 .cm-card .c-md { margin-top: 2px; }
 .cm-card h4 { margin: 6px 0 4px; }
-.cm-new { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; margin-left: 6px; padding: 0 9px; border-radius: 999px; background: var(--brand); color: var(--yellow); font: 800 10px/1 var(--f-num); font-style: normal; letter-spacing: .08em; vertical-align: 1px; }
+.cm-new { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; margin-left: 6px; padding: 0 9px; border-radius: var(--r-xs); background: var(--brand); color: var(--yellow); font: 800 10px/1 var(--f-num); font-style: normal; letter-spacing: .08em; vertical-align: 1px; }
 .cm-d { margin: 0 0 12px !important; font-size: 12.5px !important; font-weight: 500 !important; line-height: 1.65; color: var(--brand2) !important; }
 .cm-pg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
 .cm-pg span { font: 800 12px/1 var(--f-num); color: var(--brand); white-space: nowrap; }
@@ -34,12 +34,12 @@
 .c-ms .cm-b.ghost { box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand); background: transparent; }
 .cm-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .cm-2 .cm-b { margin-top: 14px; }
-.cm-code { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 16px 12px; border-radius: 12px; border: 1.5px dashed var(--brand); text-align: center; }
+.cm-code { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; padding: 16px 12px; border-radius: var(--r-md); border: 1.5px dashed var(--brand); text-align: center; }
 .cm-code span { font-size: 11px; font-weight: 700; line-height: 1; color: var(--brand2); white-space: nowrap; }
 .cm-code b { font: 800 22px/1 var(--f-num); letter-spacing: .12em; margin-right: -.12em; color: var(--brand); white-space: nowrap; }
 
 /* 次に届くミッション（鍵） */
-.cm-next { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: var(--pad-y) var(--pad); border-radius: 18px; border: 1.5px dashed var(--line); color: var(--ink2); }
+.cm-next { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: center; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); border: 1.5px dashed var(--line); color: var(--ink2); }
 .cm-next > img { justify-self: center; display: block; width: 64px; height: 64px; filter: drop-shadow(0 0 1.5px rgba(214, 224, 240, .38));   /* 合宿の画面は昼も紺の地なので、いつもふちを付ける */ }
 .cm-next b { display: block; margin: 6px 0 2px; font: 900 15px/1.4 var(--f-disp); color: var(--ink); }
 .cm-next small { font-size: 12px; color: var(--muted); }
@@ -47,7 +47,7 @@
 
 /* 終わったミッション（たたむ） */
 .cm-fin { margin-top: var(--gap); }
-.cm-fin > button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--sunken); font-size: 13px; font-weight: 700; color: var(--ink2); }
+.cm-fin > button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 12px; border: 0; border-radius: var(--r-md); background: var(--sunken); font-size: 13px; font-weight: 700; color: var(--ink2); }
 .cm-fin > div { margin-top: var(--gap); }
 .cm-fin > div[hidden] { display: none; }
 .cm-adm { margin-top: 16px; }
@@ -68,14 +68,14 @@
 .cm-full { width: 100%; min-height: 50px; margin-top: 16px; }
 .cm-full svg { width: 20px; height: 20px; }
 .cm-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
-.cm-pick button { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.cm-pick button { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 0; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); }
 .cm-pick button span { display: inline-flex; align-items: baseline; gap: 2px; }
 .cm-pick button b { font: 800 20px/1 var(--f-num); }
 .cm-pick button small { font-size: 12px; font-weight: 700; color: var(--ink2); }
 .cm-pick button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .cm-ok { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; font-size: 13px; font-weight: 700; }
 .cm-ok input { width: 20px; height: 20px; accent-color: var(--accent); }
-.cm-prev { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 260px); aspect-ratio: 9 / 16; margin: 4px auto 14px; border-radius: 14px; background: var(--brand); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.cm-prev { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 260px); aspect-ratio: 9 / 16; margin: 4px auto 14px; border-radius: var(--r-md); background: var(--brand); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
 .cm-prev img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-touch-callout: default; }
 .cm-prev img:not([src]) { visibility: hidden; }
 .cm-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--on-brand); }
@@ -91,7 +91,7 @@
 .cm-chk li b { font-size: 15px; }
 .cm-chk li small { display: block; font-size: 12px; color: var(--muted); }
 .cm-chk .cm-b { margin-top: 4px; }
-.cm-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 4px; border-radius: 12px; background: var(--sunken); font-size: 13px; font-weight: 700; font-style: normal; }
+.cm-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 4px; border-radius: var(--r-md); background: var(--sunken); font-size: 13px; font-weight: 700; font-style: normal; }
 .cm-tag.ng { color: var(--crit); }
 
 /* 申込のフォームの紹介コード */
@@ -110,9 +110,9 @@
 .cm-ph .av { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); font: 900 24px/1 var(--f-disp); }
 .cm-ph b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 20px/1.3 var(--f-disp); }
 .cm-ph span { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink2); }
-.cm-ph em { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 8px; border-radius: 999px; background: var(--sunken); font-style: normal; font-size: 11.5px; color: var(--ink); white-space: nowrap; }
+.cm-ph em { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 8px; border-radius: var(--r-xs); background: var(--sunken); font-style: normal; font-size: 11.5px; color: var(--ink); white-space: nowrap; }
 .cm-ph strong { font: 800 15px/1 var(--f-num); color: var(--ink); }
-.cm-pc { display: grid; justify-items: center; gap: 10px; padding: 22px var(--pad); border-radius: 16px; background: var(--brand); color: var(--on-brand); text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
+.cm-pc { display: grid; justify-items: center; gap: 10px; padding: 22px var(--pad); border-radius: var(--r-lg); background: var(--brand); color: var(--on-brand); text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
 .cm-pc .k { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--on-brand2); }
 .cm-pc .k .c-crown { color: var(--yellow); }
 .cm-pc b { display: inline-flex; align-items: baseline; gap: 3px; font: 800 40px/1 var(--f-num); color: var(--yellow); white-space: nowrap; }

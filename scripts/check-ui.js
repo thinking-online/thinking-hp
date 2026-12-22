@@ -33,6 +33,7 @@ function hardColors(file) {
   }
   for (const p of parts) {
     const css = p.replace(/\/\*[\s\S]*?\*\//g, '');
+    if (/^app\/ippan\/(index\.html|[\w-]+\.css)$/.test(file)) for (const m of css.matchAll(/([^{}]*)\{[^{}]*?border-radius: *([\d.]+)px *[;}]/g)) if (+m[2] > 6 && !/w-phone|w-scr|w-isl|pl-rest i/.test(m[1])) out.push(file + '：角の丸みを直接書いている ' + m[2] + 'px（' + m[1].trim().slice(-30) + '）。--r-xl・lg・md・sm・xs にする');
     for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)) {
       const v = m[0];
       if (/^rgba\(/.test(v)) { const a = parseFloat(v.split(',')[3]); if (a < 1) continue; }   // 半透明の影・幕は許す
@@ -416,6 +417,9 @@ function hardColors(file) {
           await g.setViewportSize({ width, height: 1400 }); if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-plan-' + name + '-' + width + '-' + theme + '.png'), fullPage: true }); };
         const units = (P, id) => P.days.reduce((a, d) => a + d.filter(x => x.id === id && x.from != null).reduce((b, x) => b + x.to - x.from + 1, 0), 0);
         await pt('intro', '#s-plan');   // はじめに（できあがりの見本）→ ①何時間 → ②休む日 → ③どの教科 → ④何を使って
+        await g.click('#s-plan [data-guide]'); await g.waitForTimeout(350); await pt('guide', '#plSheet');   // 使い方：3つの絵と「こまった時は」
+        for (let i = 0; i < await g.$$eval('[data-hq]', x => x.length); i++) { await g.click('[data-hq="' + i + '"]'); for (const m of await g.evaluate(LOOKS, '#plSheet')) bad.push(gt + '使い方の答え' + (i + 1) + '：' + m); }
+        await g.click('#plSheet [data-x]'); await g.waitForTimeout(400);
         if (!/はじめる/.test(await g.textContent('#plNext'))) bad.push(gt + 'はじめにの画面が出ない');
         await g.click('#plNext'); await g.waitForTimeout(400);
         if (!(await g.isDisabled('#plNext'))) bad.push(gt + '目標を選ぶ前に、次へが押せる');
@@ -442,9 +446,15 @@ function hardColors(file) {
         await g.click('#plRes [data-own]'); await g.waitForTimeout(450);
         if ((await g.$$('#plPicked .pl-plist li')).length !== 3) bad.push(gt + '選んだ教材が3つ並ばない');
         await pt('mats', '#s-plan');
-        await g.click('#plPicked [data-edit]'); await pt('mat-sheet', '#plSheet');   // 名前を押す → 範囲を決める
+        await g.click('#plPicked [data-edit]'); await pt('mat-sheet', '#plSheet');   // 名前を押す → 範囲を決める（候補の本は、名前・教科・数え方を出さない）
+        if (await g.$('#plMn, #plSheet [data-mk]')) bad.push(gt + '候補の本なのに、名前や教科を直す所が出ている');
         await g.click('[data-mh="range"]'); await g.waitForTimeout(150);
-        if (!(await g.isDisabled('#plMgo'))) bad.push(gt + '範囲の終わりを入れていないのに、保存が押せる');
+        if ((await g.inputValue('#plMt')) !== '1900') bad.push(gt + '全部の数がわかる本なのに、おわりに 1900 が入らない');
+        await g.fill('#plMt', '');
+        if (!(await g.isDisabled('#plMgo')) || !/おわり/.test(await g.textContent('#plMgo'))) bad.push(gt + '範囲の終わりを入れていないのに保存が押せる・何を入れるかがボタンに出ない');
+        await g.click('[data-qf="1"][data-qt="950"]'); await g.waitForTimeout(100);   // 前半：1900語の本は 1〜950
+        if (!/12\/23/.test(await g.textContent('#plMp')) || !/No\.1/.test(await g.textContent('#plMp'))) bad.push(gt + '「こうなります」に、はじめの日にやる所が出ない');
+        await pt('mat-range', '#plSheet');
         await g.fill('#plMt', '200');
         if (!/13日/.test(await g.textContent('#plMp'))) bad.push(gt + '教材の画面に「13日で1日◯語」が出ない');
         await g.click('#plMgo'); await g.waitForTimeout(350);

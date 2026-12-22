@@ -77,7 +77,7 @@
 
 /* 一覧：本入部（クリーム色の1枚） */
 .kz-member + .kz-ch { margin-top: 44px; }
-.kz-member { display: flex; flex-direction: column; gap: 6px; margin: 28px 0 0; padding: 24px var(--pad) 22px; border-radius: 20px; background: var(--on-brand); color: var(--brand); text-decoration: none; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
+.kz-member { display: flex; flex-direction: column; gap: 6px; margin: 28px 0 0; padding: 24px var(--pad) 22px; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); text-decoration: none; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
 .kz-member-k { font: 700 12px/1 var(--f-num); letter-spacing: .24em; color: var(--wood); }
 .kz-member-t { margin-top: 4px; font: 900 18px/1.3 var(--f-disp); color: var(--brand2); }
 .kz-member-t b { display: block; font-size: 34px; line-height: 1.15; color: var(--brand); }
@@ -89,7 +89,7 @@
 .kz-go svg { width: 16px; height: 16px; }
 
 /* 一覧：大きな表紙（大学・学部別） */
-.kz-cover { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 236px; padding: var(--pad-y) var(--pad); border-radius: 20px; overflow: hidden; color: var(--on-brand); text-decoration: none;
+.kz-cover { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 236px; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); overflow: hidden; color: var(--on-brand); text-decoration: none;
   background: linear-gradient(150deg, color-mix(in srgb, var(--kz-c) 34%, var(--brand)) 0%, var(--brand2) 58%, var(--brand) 100%); box-shadow: inset 0 0 0 1px var(--hair), 0 18px 40px rgba(0, 0, 0, .25); }
 .kz-cover::before { content: attr(data-g); position: absolute; right: -6px; top: 4px; font: 900 150px/1 var(--f-disp); color: var(--on-brand); opacity: .07; pointer-events: none; }
 .kz-cover > * { position: relative; }
@@ -109,10 +109,10 @@
 .kz-rowc-d { font-size: 12px; line-height: 1.6; color: var(--ink2); }
 .kz-rowc-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 /* 小さな表紙（講座の字を1つ） */
-.kz-thumb { position: relative; flex: none; width: 76px; height: 96px; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--kz-c) 42%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair), 0 8px 18px rgba(0, 0, 0, .25); }
+.kz-thumb { position: relative; flex: none; width: 76px; height: 96px; border-radius: var(--r-md); overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--kz-c) 42%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair), 0 8px 18px rgba(0, 0, 0, .25); }
 .kz-thumb::before { content: attr(data-g); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 40px/1 var(--f-disp); color: var(--on-brand); }
 .kz-thumb::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 10px; height: 3px; border-radius: 2px; background: var(--kz-c); }
-.kz-thumb.sm { width: 40px; height: 48px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hair); }
+.kz-thumb.sm { width: 40px; height: 48px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--hair); }
 .kz-thumb.sm::before { font-size: 21px; color: var(--on-brand); }
 .kz-thumb.sm::after { left: 7px; right: 7px; bottom: 6px; height: 2px; }
 .kz-chev { display: inline-flex; color: var(--muted); }
@@ -139,12 +139,12 @@
 .kz-cmp-h, .kz-cmp-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px 76px; align-items: center; }
 .kz-cmp-h span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 2px 10px; font-size: 13px; font-weight: 900; white-space: nowrap; }
 .kz-cmp-h small { font: 700 12px/1 var(--f-num); color: var(--muted); }
-.kz-cmp-h .b { border-radius: 14px 14px 0 0; background: var(--yellow); color: var(--on-yellow); }
+.kz-cmp-h .b { border-radius: var(--r-md) var(--r-md) 0 0; background: var(--yellow); color: var(--on-yellow); }
 .kz-cmp-h .b small { color: var(--on-yellow); }
 .kz-cmp-r > span { display: flex; align-items: center; min-height: 48px; padding: 8px 2px; border-top: 1px solid var(--hair); font-size: 13px; font-weight: 700; line-height: 1.5; }
 .kz-cmp-r > span:not(:first-child) { justify-content: center; }
 .kz-cmp-r > .b { background: color-mix(in srgb, var(--yellow) 12%, var(--brand)); box-shadow: inset 1.5px 0 0 var(--yellow), inset -1.5px 0 0 var(--yellow); }
-.kz-cmp-r:last-child > .b { border-radius: 0 0 14px 14px; box-shadow: inset 1.5px 0 0 var(--yellow), inset -1.5px 0 0 var(--yellow), inset 0 -1.5px 0 var(--yellow); }
+.kz-cmp-r:last-child > .b { border-radius: 0 0 var(--r-md) var(--r-md); box-shadow: inset 1.5px 0 0 var(--yellow), inset -1.5px 0 0 var(--yellow), inset 0 -1.5px 0 var(--yellow); }
 .kz-cmp .ok { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); }
 .kz-cmp .ok svg { width: 14px; height: 14px; stroke-width: 3; }
 .kz-cmp span:not(.b) > .ok { background: transparent; color: var(--on-brand); box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -158,8 +158,8 @@
 .kz-toc div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kz-toc strong { font-size: 15px; line-height: 1.5; }
 .kz-toc div span { font-size: 12px; line-height: 1.6; color: var(--ink2); }
-.kz-toc em { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 12px; font-weight: 700; font-style: normal; color: var(--ink2); }
-.kz-ic { width: 40px; height: 40px; border-radius: 12px; background: var(--sunken); color: var(--yellow); display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--hair); }
+.kz-toc em { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-xs); font-size: 12px; font-weight: 700; font-style: normal; color: var(--ink2); }
+.kz-ic { width: 40px; height: 40px; border-radius: var(--r-md); background: var(--sunken); color: var(--yellow); display: inline-flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--hair); }
 .kz-ic svg { width: 20px; height: 20px; }
 .kz-help { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
 
@@ -181,7 +181,7 @@
 .kz-faq p { margin: 0; padding: 0 2px 16px 40px; font-size: 14px; line-height: 1.8; color: var(--ink2); }
 
 /* 終わりの申込（クリーム色の1枚。値段を大きく） */
-.kz-close { display: flex; flex-direction: column; align-items: center; margin: 48px 0 0; padding: 28px var(--pad) 26px; border-radius: 20px; background: var(--on-brand); color: var(--brand); text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
+.kz-close { display: flex; flex-direction: column; align-items: center; margin: 48px 0 0; padding: 28px var(--pad) 26px; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
 .kz-close p { margin: 0; }
 .kz-close .k { font: 700 12px/1 var(--f-num); letter-spacing: .24em; color: var(--wood); }
 .kz-close .h { margin-top: 8px; font: 900 20px/1.4 var(--f-disp); }
@@ -196,7 +196,7 @@
 
 /* 申込の画面：支払い（テスト環境の印・申込番号・済んだ印・確かめ中・うまくいかない時） */
 .kz-close .t-btn svg { width: 20px; height: 20px; flex: none; }
-.kz-test { width: 100%; margin: 0 0 14px !important; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--yellow) 30%, var(--on-brand)); color: var(--brand); font-size: 12px; font-weight: 700; }
+.kz-test { width: 100%; margin: 0 0 14px !important; padding: 8px 12px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--yellow) 30%, var(--on-brand)); color: var(--brand); font-size: 12px; font-weight: 700; }
 .kz-no { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 14px; }
 .kz-no dt { font-size: 12px; font-weight: 700; color: var(--brand2); }
 .kz-no dd { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .06em; }
@@ -210,10 +210,10 @@
 
 /* 本入部の払い方（月払い・年払い）。2枚のカードを横に並べ、選んだ方を紺の枠と丸い印で。年払いは上に金の札「いちばんおトク」 */
 .kz-plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; margin: 18px 0 18px; }
-.kz-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 128px; padding: 28px 16px 18px; border: 0; border-radius: 16px; background: var(--on-brand); color: var(--brand); text-align: left; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 16%, var(--on-brand)); transition: box-shadow .15s, transform .15s; }
+.kz-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 128px; padding: 28px 16px 18px; border: 0; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); text-align: left; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 16%, var(--on-brand)); transition: box-shadow .15s, transform .15s; }
 .kz-plan:active { transform: scale(.98); }
 .kz-plan.on { box-shadow: inset 0 0 0 2.5px var(--brand), 0 8px 20px rgba(20, 20, 40, .12); }
-.kz-plan-top { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 10px; border-radius: var(--r-pill); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 6px rgba(20, 20, 40, .15); }
+.kz-plan-top { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 10px; border-radius: var(--r-xs); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; white-space: nowrap; box-shadow: 0 2px 6px rgba(20, 20, 40, .15); }
 .kz-plan-l { font-size: 13px; font-weight: 900; color: var(--brand2); }
 .kz-plan .kz-price { margin: 4px 0 0 !important; color: var(--brand); }
 .kz-plan .kz-price b { font-size: 26px; }
@@ -228,7 +228,7 @@
 .kz-trust svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--brand); }
 .kz-year { margin: -6px 0 16px !important; font-size: 13px; font-weight: 700; color: var(--brand2); }
 .kz-year b { font-size: 16px; color: var(--brand); }
-.kz-year em { margin-left: 8px; display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: var(--r-pill); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; font-style: normal; }
+.kz-year em { margin-left: 8px; display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: var(--r-xs); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; font-style: normal; }
 @media (max-width: 359px) { .kz-plans { gap: 8px; } .kz-plan { padding: 26px 10px 12px; } .kz-plan .kz-price b { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .kz-plan, .kz-plan-r { transition: none; } }
 
@@ -238,7 +238,7 @@
 .kz-wait div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kz-wait b { font-size: 15px; line-height: 1.5; }
 .kz-wait span { font-size: 13px; line-height: 1.65; color: var(--ink2); }
-.kz-wait.in { width: 100%; margin: 0 0 16px; padding: 16px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); }
+.kz-wait.in { width: 100%; margin: 0 0 16px; padding: 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); }
 .kz-wait.in b { color: var(--brand); }
 .kz-wait.in span { color: var(--brand2); }
 
@@ -268,7 +268,7 @@
 .hb-hero h1 { font-size: clamp(26px, 8vw, 32px); }
 .hb-hero .kz-lead { font-size: 14px; }
 /* プランのカード（クリーム色） */
-.hb-card { margin-top: 18px; padding: 10px var(--pad) 20px; border-radius: 20px; background: var(--on-brand); color: var(--brand); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
+.hb-card { margin-top: 18px; padding: 10px var(--pad) 20px; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); box-shadow: 0 18px 40px rgba(0, 0, 0, .28); }
 .hb-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 10%, var(--on-brand)); }
 .hb-row:last-of-type { border-bottom: 0; }
 .hb-row .k { font-size: 13px; font-weight: 700; color: var(--brand2); white-space: nowrap; }
@@ -278,7 +278,7 @@
 .hb-cnote { margin: 10px 0 12px; font-size: 13px; line-height: 1.7; color: var(--brand2); }
 .hb-card .t-btn { background: var(--brand); color: var(--on-brand); }
 /* 積み上げたもの：いちばん大きな数字（勉強に変えた時間） */
-.hb-big { padding: var(--pad-y) var(--pad); border-radius: 20px; background: linear-gradient(150deg, color-mix(in srgb, var(--yellow) 18%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-big { padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: linear-gradient(150deg, color-mix(in srgb, var(--yellow) 18%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair); }
 .hb-big-k { margin: 0; font-size: 13px; font-weight: 700; color: var(--yellow); }
 .hb-big-v { display: flex; align-items: baseline; gap: 2px; margin: 6px 0 0; white-space: nowrap; }
 .hb-big-v b { font: 800 44px/1 var(--f-num); letter-spacing: -.02em; }
@@ -289,13 +289,13 @@
 .hb-chips b { font-size: 15px; color: var(--yellow); }
 /* 4つの数字 */
 .hb-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.hb-tile { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 92px; padding: 16px 18px; border-radius: 16px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-tile { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 92px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
 .hb-tile .k { font-size: 12px; font-weight: 700; color: var(--muted); }
 .hb-tile .v { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
 .hb-tile .v b { font: 800 28px/1 var(--f-num); }
 .hb-tile .v span { font-size: 13px; font-weight: 900; }
 /* 英単語：定着・うろ覚え・まだ の帯 */
-.hb-words { margin-top: var(--gap); padding: var(--pad-y) var(--pad); border-radius: 20px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-words { margin-top: var(--gap); padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
 .hb-words-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hb-words-h .k { font-size: 13px; font-weight: 900; }
 .hb-words-h .v { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
@@ -316,7 +316,7 @@
 .hb-bars i { display: block; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
 .hb-bars i.now { background: var(--yellow); }
 .hb-bars-k { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
-.hb-empty { display: flex; align-items: center; gap: 12px; padding: var(--pad-y) var(--pad); border-radius: 20px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-empty { display: flex; align-items: center; gap: 12px; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
 .hb-empty > i { width: 48px; height: 48px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--yellow) 16%, transparent); color: var(--yellow); }
 .hb-empty > i svg { width: 24px; height: 24px; }
 .hb-empty div { display: flex; flex-direction: column; gap: 4px; }
@@ -327,7 +327,7 @@
 .hb-out button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 /* やめる理由（押すとすぐ次へ） */
 .hb-reasons { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
-.hb-reason { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 20px; border: 0; border-radius: 16px; background: var(--sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 700; text-align: left; }
+.hb-reason { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 0 20px; border: 0; border-radius: var(--r-lg); background: var(--sunken); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 700; text-align: left; }
 .hb-reason:active { background: color-mix(in srgb, var(--on-brand) 12%, transparent); }
 .hb-reason svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
 /* 理由ごとの一言（王様） */
@@ -349,7 +349,7 @@
 .hb-lose svg { width: 22px; height: 22px; flex: none; margin-top: 2px; color: var(--brand); }
 .hb-lose span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.6; color: var(--brand2); }
 .hb-lose b { font-size: 15px; color: var(--brand); }
-.hb-keepnote { display: flex; align-items: flex-start; gap: 10px; width: 100%; margin: 14px 0 16px !important; padding: 14px 18px; border-radius: 12px; background: color-mix(in srgb, var(--yellow) 24%, var(--on-brand)); text-align: left; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--brand); }
+.hb-keepnote { display: flex; align-items: flex-start; gap: 10px; width: 100%; margin: 14px 0 16px !important; padding: 14px 18px; border-radius: var(--r-md); background: color-mix(in srgb, var(--yellow) 24%, var(--on-brand)); text-align: left; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--brand); }
 .hb-keepnote svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
 .hb-quit { width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--brand); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 30%, var(--on-brand)); font-size: 15px; font-weight: 700; }
 .hb-quit:disabled { opacity: .5; }

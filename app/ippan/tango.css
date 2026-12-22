@@ -27,11 +27,11 @@
 
 .tg-books { display: flex; gap: 8px; overflow-x: auto; margin: 16px calc(var(--gutter) * -1) 0; padding: 2px var(--gutter); scrollbar-width: none; }
 .tg-books::-webkit-scrollbar { display: none; }
-.tg-books button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--sh); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+.tg-books button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--sh); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
 .tg-books button svg { width: 13px; height: 13px; color: var(--muted); }
 .tg-books button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
 .tg-books button[aria-pressed="true"] svg { color: var(--on-brand); }
-.tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; font-size: 10px; font-weight: 800; opacity: .85; }
+.tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: var(--r-xs); background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; font-size: 10px; font-weight: 800; opacity: .85; }
 
 /* まとめ（輪・3つの数・今日） */
 .tg-sum { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: center; margin: 16px 0 0; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
@@ -81,28 +81,28 @@
 .tg-cell-h b small { margin-left: 6px; font: 700 12px var(--f-ja); color: var(--muted); }
 .tg-dots { display: flex; gap: 4px; }
 .tg-dots i { width: 9px; height: 9px; border-radius: 50%; }
-.tg-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 14px 0 0; padding: 3px; border-radius: 12px; background: var(--sunken); }
-.tg-seg button { display: flex; align-items: center; justify-content: center; min-height: 38px; border: 0; border-radius: 9px; background: none; color: var(--ink2); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.tg-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; margin: 14px 0 0; padding: 3px; border-radius: var(--r-md); background: var(--sunken); }
+.tg-seg button { display: flex; align-items: center; justify-content: center; min-height: 38px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink2); font-size: 14px; font-weight: 800; white-space: nowrap; }
 .tg-seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20, 20, 40, .16); }
 .tg-pane { margin: 14px 0 0; }
 .tg-hint { margin: 10px 2px 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; }
 
 /* カード */
-.tg-flash { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 228px; padding: 46px 20px 26px; border: 0; border-radius: 18px; background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 9%, var(--brand)), var(--brand) 70%); color: var(--on-brand); text-align: center; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 14%, transparent), 0 12px 28px rgba(10, 10, 30, .22); -webkit-tap-highlight-color: transparent; }
+.tg-flash { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 228px; padding: 46px 20px 26px; border: 0; border-radius: var(--r-lg); background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 9%, var(--brand)), var(--brand) 70%); color: var(--on-brand); text-align: center; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 14%, transparent), 0 12px 28px rgba(10, 10, 30, .22); -webkit-tap-highlight-color: transparent; }
 .tg-flash .n { position: absolute; left: 20px; top: 18px; font: 700 12px/1 var(--f-num); color: var(--on-brand2); white-space: nowrap; }
 .tg-flash .st { position: absolute; right: 20px; top: 16px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .tg-flash .st i { width: 8px; height: 8px; border-radius: 50%; }
 .tg-en { display: block; max-width: 100%; font: 800 34px/1.15 var(--f-num); letter-spacing: -.01em; white-space: nowrap; }
 .tg-en.long { font-size: 27px; }
-.tg-pos { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 16%, transparent); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.tg-pos { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 9px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--on-brand) 16%, transparent); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .tg-ja { font: 900 22px/1.4 var(--f-disp); color: var(--yellow); }
-.tg-tip { display: block; width: 100%; margin: 2px 0 0; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--on-brand) 8%, transparent); font-size: 13.5px; font-weight: 700; line-height: 1.7; text-align: left; color: var(--on-brand); }
+.tg-tip { display: block; width: 100%; margin: 2px 0 0; padding: 14px 18px; border-radius: var(--r-md); background: color-mix(in srgb, var(--on-brand) 8%, transparent); font-size: 13.5px; font-weight: 700; line-height: 1.7; text-align: left; color: var(--on-brand); }
 .tg-tip b { display: block; margin-bottom: 2px; font: 800 10.5px/1.4 var(--f-num); letter-spacing: .2em; color: var(--on-brand2); }
 .tg-ex { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--on-brand); }
 .tg-ex b { color: var(--on-brand); font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--on-brand) 45%, transparent); }
 .tg-exj { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--on-brand2); }
 .tg-tap { font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
-.tg-say { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--on-brand) 30%, transparent); border-radius: 999px; background: none; color: var(--on-brand); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.tg-say { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--on-brand) 30%, transparent); border-radius: var(--r-pill); background: none; color: var(--on-brand); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .tg-say svg { width: 15px; height: 15px; }
 .tg-flash.flip { animation: tg-flip .28s cubic-bezier(.2, .8, .2, 1); }
 @keyframes tg-flip { from { transform: perspective(600px) rotateY(-70deg); opacity: .3; } to { transform: none; opacity: 1; } }
@@ -114,7 +114,7 @@
 .tg-done p { margin: 0 0 8px; font-size: 13px; line-height: 1.7; color: var(--ink2); }
 
 /* 赤シート（右の意味の列だけを赤い板でかくす。板は下にずらせる・行を押すとその行だけ見える） */
-.tg-sheet { position: relative; margin: 0; padding: 0; list-style: none; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+.tg-sheet { position: relative; margin: 0; padding: 0; list-style: none; border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
 .tg-sheet li { position: relative; display: grid; grid-template-columns: 10px minmax(0, 46%) minmax(0, 1fr); gap: 12px; align-items: center; min-height: 58px; padding: 14px 16px; border-bottom: 1px solid var(--hair); cursor: pointer; }
 .tg-sheet li:last-child { border-bottom: 0; }
 .tg-sheet li > i { width: 9px; height: 9px; border-radius: 50%; }
@@ -129,7 +129,7 @@
 .tg-sheet li.peek .m { padding: 4px 6px; margin: -4px -6px; border-radius: 6px; background: var(--surface); }
 
 .tg-sheet-ctl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 0; }
-.tg-sheet-ctl button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: 0; border-radius: 12px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.tg-sheet-ctl button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; border: 0; border-radius: var(--r-md); background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .tg-sheet-ctl button svg { width: 16px; height: 16px; flex: none; }
 .tg-sheet-ctl button:disabled { opacity: .4; }
 .tg-buy-n { margin: 10px 0 0 !important; font-size: 12px !important; line-height: 1.7; color: var(--on-brand2); }
@@ -142,7 +142,7 @@
 .tg-go .t-btn { min-height: 54px; font-size: 16px; }
 
 /* 今日の復習（紺の札。押すボタンだけ金） */
-.tg-rev { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; margin: 16px 0 0; padding: var(--pad-y) var(--pad); border-radius: 20px; background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 8%, var(--brand)), var(--brand) 75%); color: var(--on-brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 12%, transparent), 0 12px 28px rgba(10, 10, 30, .18); }
+.tg-rev { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; margin: 16px 0 0; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 8%, var(--brand)), var(--brand) 75%); color: var(--on-brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 12%, transparent), 0 12px 28px rgba(10, 10, 30, .18); }
 .tg-rev .k { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--f-num); letter-spacing: .24em; color: var(--on-brand2); }
 .tg-rev .k svg { width: 13px; height: 13px; }
 .tg-rev .h { grid-column: 1; grid-row: 2; align-self: end; font: 900 20px/1.35 var(--f-disp); white-space: nowrap; }
@@ -202,7 +202,7 @@
 .tg-map-k i { width: 10px; height: 10px; border-radius: 3px; }
 
 /* 鍵（ほかの学年・1/7 から） */
-.tg-lock { margin: 16px 0 0; padding: 26px var(--pad); border-radius: 18px; background: var(--brand); color: var(--on-brand); text-align: center; }
+.tg-lock { margin: 16px 0 0; padding: 26px var(--pad); border-radius: var(--r-lg); background: var(--brand); color: var(--on-brand); text-align: center; }
 .tg-lock svg.k { width: 30px; height: 30px; color: var(--yellow); }
 .tg-lock b { display: block; margin-top: 8px; font: 900 18px/1.4 var(--f-disp); }
 .tg-lock p { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--on-brand2); }
@@ -228,12 +228,12 @@
 .tg-q-prog i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
 .tg-q-prog i.ok { background: var(--qg); } .tg-q-prog i.ng { background: var(--crit); } .tg-q-prog i.now { background: var(--on-brand); }
 .tg-q-n { font: 700 13px/1 var(--f-num); color: var(--on-brand2); white-space: nowrap; }
-.tg-q-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 210px; max-height: 340px; margin: 18px 0 0; padding: 20px; border-radius: 24px; background: color-mix(in srgb, var(--on-brand) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 10%, transparent); transition: background-color .25s, box-shadow .25s; }
+.tg-q-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 210px; max-height: 340px; margin: 18px 0 0; padding: 20px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--on-brand) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 10%, transparent); transition: background-color .25s, box-shadow .25s; }
 .tg-q-stage.ok { background: color-mix(in srgb, var(--qg) 16%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--qg) 70%, transparent); }
 .tg-q-stage.ng { animation: tg-shake .36s cubic-bezier(.36, .07, .19, .97); }
 .tg-q-eye { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
 .tg-q-eye > span:first-child { font: 700 11px/1 var(--f-num); letter-spacing: .22em; color: var(--on-brand2); white-space: nowrap; }
-.tg-combo { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--yellow); color: var(--on-yellow); font-size: 11.5px; font-weight: 800; white-space: nowrap; animation: t-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+.tg-combo { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 10px; border-radius: var(--r-xs); background: var(--yellow); color: var(--on-yellow); font-size: 11.5px; font-weight: 800; white-space: nowrap; animation: t-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; }
 .tg-q-w { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; flex: 1; padding: 10px 0; text-align: center; }
 .tg-q-w .tg-en { font-size: 44px; letter-spacing: -.02em; }
 .tg-q-w .tg-en.long { font-size: 32px; }
@@ -248,7 +248,7 @@
 @keyframes tg-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
 @keyframes tg-ok { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
 .tg-opts { display: grid; gap: 10px; }
-.tg-opts button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 14px 20px; border: 0; border-radius: 16px; background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 800; line-height: 1.4; text-align: left; transition: transform .1s; -webkit-tap-highlight-color: transparent; }
+.tg-opts button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 14px 20px; border: 0; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 800; line-height: 1.4; text-align: left; transition: transform .1s; -webkit-tap-highlight-color: transparent; }
 .tg-opts button:active { transform: scale(.98); }
 .tg-opts button span.k { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 10%, var(--on-brand)); font: 800 12px/1 var(--f-num); }
 .tg-opts button.ok { background: var(--qg); color: var(--brand); animation: tg-ok .32s ease-out; }
@@ -332,7 +332,7 @@
 .tg-stair b { font-size: 11px; font-weight: 800; line-height: 1.3; text-align: center; white-space: nowrap; }
 .tg-st-f { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.7; color: var(--muted); }
 .tg-rows { display: grid; gap: 4px; padding: 8px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.tg-rows button { display: grid; grid-template-columns: 74px minmax(0, 1fr) 58px; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-align: left; -webkit-tap-highlight-color: transparent; }
+.tg-rows button { display: grid; grid-template-columns: 74px minmax(0, 1fr) 58px; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); text-align: left; -webkit-tap-highlight-color: transparent; }
 .tg-rows button.cur { box-shadow: inset 0 0 0 2px var(--brand); }
 .tg-rows .k { display: inline-flex; align-items: baseline; font: 700 12px/1 var(--f-num); color: var(--ink2); white-space: nowrap; }
 .tg-rows .k small { margin: 0 1px; font-size: 10px; }

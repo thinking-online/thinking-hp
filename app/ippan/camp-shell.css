@@ -10,7 +10,7 @@
 .cs-on .ip-scr .t-band .t-sub, .cs-on #s-win .cs-band .t-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.6; font-weight: 700; color: var(--on-brand2); }
 .cs-on .ip-scr .t-band, .cs-on #s-win .cs-band { border-bottom: 6px solid var(--wood); padding: calc(env(safe-area-inset-top, 0px) + 14px) var(--gutter) 18px; }
 .cs-on .t-band .ap-back, .cs-on .tg-band .tg-eye { display: none; }   /* 「合宿へ」もどるは、下のタブがあるので要らない */
-.cs-menu { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: var(--on-brand); font: 700 13px/1 var(--f-ja); letter-spacing: 0; white-space: nowrap; }
+.cs-menu { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px 0 12px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: var(--on-brand); font: 700 13px/1 var(--f-ja); letter-spacing: 0; white-space: nowrap; }
 .cs-menu svg { width: 16px; height: 16px; flex: none; }
 .cs-menu:active { background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
 
@@ -41,11 +41,11 @@
 .cs-p > .w-ch > header { display: none; }   /* 名前は切りかえに出ている */
 .cs-p .cm-card { scroll-margin-top: 76px; }
 /* いま挑戦できるミッション（1行） */
-.cs-ms { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 14px; align-items: center; width: 100%; margin: 12px 0 0; padding: 16px var(--pad); border: 1px solid var(--line); border-radius: 18px; background: var(--sunken); color: var(--ink); text-align: left; }
+.cs-ms { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 14px; align-items: center; width: 100%; margin: 12px 0 0; padding: 16px var(--pad); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--sunken); color: var(--ink); text-align: left; }
 .cs-ms img { display: block; width: 48px; height: 48px; object-fit: contain; }
 .cs-ms span { min-width: 0; }
 .cs-ms small { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--ink2); white-space: nowrap; }
-.cs-ms small em { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 9px; border-radius: 999px; background: var(--yellow); color: var(--on-yellow); font: 800 10px/1 var(--f-num); font-style: normal; }
+.cs-ms small em { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 9px; border-radius: var(--r-xs); background: var(--yellow); color: var(--on-yellow); font: 800 10px/1 var(--f-num); font-style: normal; }
 .cs-ms b { display: block; margin-top: 3px; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 .cs-ms > svg { width: 20px; height: 20px; color: var(--muted); }
 .cs-ms + .w-ch { margin-top: 32px; }
@@ -62,7 +62,7 @@
 .cs-start ol { margin: 22px 0 24px; padding: 0; list-style: none; border-top: 1px solid var(--line); text-align: left; }
 .cs-start li { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0 4px; border-bottom: 1px solid var(--hair); font-size: 15px; font-weight: 700; }
 .cs-start li b { width: 18px; font: 800 17px/1 var(--f-num); color: var(--yellow); text-align: center; }
-.cs-start .t-btn { min-height: 58px; font-size: 17px; border-radius: 16px; }
+.cs-start .t-btn { min-height: 58px; font-size: 17px; border-radius: var(--r-lg); }
 #csPlan > .w-ch { margin-top: 22px; }
 #csPlan > .w-ch > header { padding-top: 0; border-top: 0; }
 

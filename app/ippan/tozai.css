@@ -1,6 +1,7 @@
 /* 東西対決の絵（tozai.js）。左＝西日本（青）・右＝東日本（赤）。地図と同じ向き。足はメーターの上にそろえる */
-.tz { position: relative; max-width: 440px; margin: 6px auto 0; padding: 0 2px; }
-.tz-in { position: relative; aspect-ratio: 100 / 56; transform: translateX(var(--s, 0%)); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+/* 踏みこむ時に画面の外から入るので、画面のはしで切る（切らないと、動く間だけページが横に広がる） */
+.tz { position: relative; margin: 6px calc(-1 * var(--gutter)) 0; padding: 0 calc(var(--gutter) + 2px); overflow-x: clip; }
+.tz-in { position: relative; max-width: 440px; margin: 0 auto; aspect-ratio: 100 / 56; transform: translateX(var(--s, 0%)); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
 .tz-k { position: absolute; bottom: -1px; width: 54%; transform-origin: 50% 100%; }
 .tz-k img { display: block; width: 100%; height: auto; }
 .tz-k.l { left: 5%; } .tz-k.r { right: 5%; }

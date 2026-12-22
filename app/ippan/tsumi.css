@@ -26,8 +26,10 @@
 .ts .ts-n1 { margin: 14px 0 0; font-size: 12.5px; line-height: 1.85; color: var(--on-brand2); text-align: center; }
 .ts-n1 b { color: var(--yellow); white-space: nowrap; }
 .ts-re { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 2px auto 0; padding: 0 12px; border: 0; background: none; color: var(--on-brand); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.ts.go .ts-b { opacity: 0; transform: translateY(-300px); }
-.ts.go .ts-b.in { opacity: 1; transform: none; animation: ts-drop .32s linear both; transform-box: fill-box; transform-origin: 50% 100%; }
+.ts.go .ts-b { opacity: 0; visibility: hidden; transform: translateY(-300px); }   /* 待っている本は、上の文字に重ねない */
+.ts.go .ts-b.in { opacity: 1; visibility: visible; transform: none; animation: ts-drop .32s linear both; transform-box: fill-box; transform-origin: 50% 100%; }
+.ts.go .ts-b.in .tx { animation: ts-tx .32s step-end both; }   /* 本の文字は、着地してから出す（落ちる間は上の文字と重なるため） */
+@keyframes ts-tx { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes ts-drop { 0% { opacity: 0; transform: translateY(-300px); animation-timing-function: cubic-bezier(.55, 0, .95, .55); } 12% { opacity: 1; } 65% { transform: scale(1.012, .9); } 84% { transform: translateY(-2px); } 100% { transform: none; } }
 .ts.go .ts-king { transition: transform .2s cubic-bezier(.2, 1.6, .4, 1); }
 .ts-pile.hit { animation: ts-hit .18s ease-out; }

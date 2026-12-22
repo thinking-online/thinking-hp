@@ -22,9 +22,9 @@ export const COURSES = {
   sugaku: { name: '数学講座', price: 4980, group: true },   // まとめの名前。申込は下の科目ごと（塾長 2026/12/21：それぞれ 4,980円）
   rika: { name: '理科講座', price: 4980, group: true },
   // link … 支払いリンク（settings の kouza_pay の名前）。値段が同じなので、数学・理科で1本ずつを科目で共用。どの科目かは申込番号でわかる
-  sugaku1a: { name: '数学1A', price: 4980, link: 'sugaku', room: true, okke: true },
-  sugaku2bc: { name: '数学2BC', price: 4980, link: 'sugaku', room: true, okke: true },
-  sugaku3: { name: '数学3', price: 4980, link: 'sugaku', room: true, okke: true },
+  sugaku1a: { name: '数学1A', price: 4980, link: 'sugaku', room: true },
+  sugaku2bc: { name: '数学2BC', price: 4980, link: 'sugaku', room: true },
+  sugaku3: { name: '数学3', price: 4980, link: 'sugaku', room: true },
   butsurik: { name: '物理基礎', price: 4980, link: 'rika', room: true, okke: true },
   kagakuk: { name: '化学基礎', price: 4980, link: 'rika', room: true, okke: true },
   seibutsuk: { name: '生物基礎', price: 4980, link: 'rika', room: true, okke: true },

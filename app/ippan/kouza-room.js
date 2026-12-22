@@ -228,7 +228,7 @@
   /* ---------- 単元 ---------- */
   function eng(x) { return x.m.koten ? window.KouzaKoten : window.KouzaMath; }   // 1問の画面：数学（文字と数式）は kouza-math.js・古文法と漢文は kouza-koten.js
   function loadUnit(u) {
-    if (pv() && (S.c.math || S.c.koten) && !S.units[u]) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
+    if (pv() && (S.c.math || S.c.koten) && !S.units[u] && !(window.KouzaDemo && window.KouzaDemo.ts)) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
     if (S.units[u] && Date.now() - S.units[u].at < 5 * 3600e3) return Promise.resolve(S.units[u]);   // 絵のリンクは6時間で切れる
     var p = pv() ? Promise.resolve(sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
     return p.then(function (v) { var x = v.items.filter(function (x) { return x.m; })[0]; return x ? eng(x).load().then(function () { return v; }) : v; }).then(function (v) { v.at = Date.now(); S.units[u] = v; return v; });
@@ -499,7 +499,7 @@
     var D = window.KouzaDemo, u = Math.min(D ? D.u : S.home.last ? S.home.last.u : 1, S.home.units.length - 1);
     if (step === 'home') return drawHome();
     if (step === 'words' || step === 'card' || step === 'list') { S.words = sampleWords(); if (step === 'words') return drawWords(); if (step === 'list') { list(0); el().querySelector('.rm-wl li:nth-child(2) .rm-wt').click(); return; } card(S.words.list.slice(0, 25), 3, []); if (X().params.get('open') === '1') el().querySelector('.rm-card-w').click(); return; }
-    if (S.c.math || S.c.koten) return loadUnit(u).then(function () { if (step === 'unit') return drawUnit(u); play(u, all(S.units[u]), +X().params.get('q') || 0); if (step === 'ans') el().querySelector('[data-see]').click(); });
+    if ((S.c.math || S.c.koten) && step !== 'end' && !(D && D.ts)) return loadUnit(u).then(function () { if (step === 'unit') return drawUnit(u); play(u, all(S.units[u]), +X().params.get('q') || 0); if (step === 'ans') el().querySelector('[data-see]').click(); });
     S.units[u] = sampleUnit(u);
     if (step === 'unit') return drawUnit(u);
     if (step === 'end') { var lg = [[1, true, u], [2, true, u], [3, false, u], [4, true, u]], my = myOf(u), n = S.home.units[u].n; if (X().params.get('fin') === '1') for (var q = 1; q <= n; q++) my[q] = [1, 1, 1, day(3)]; lg.u0 = count(u); lg.p0 = total(true); lg.u0.d = Math.max(0, lg.u0.d - 4); lg.p0.d -= 4; return end(u, lg); }

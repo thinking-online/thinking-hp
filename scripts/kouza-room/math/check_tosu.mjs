@@ -11,7 +11,7 @@ function answer(r) {
   const x = new URL(r.request().url()); if (x.origin !== HOST) return r.abort();
   if (x.pathname.includes('/.netlify/')) {
     const q = JSON.parse(r.request().postData() || '{}');
-    if (q.op === 'room') return r.fulfill({ json: { room: { id: 'sugaku-orig', units: ix.units, my: {}, days: [], last: null, words: 0 } } });
+    if (q.op === 'room') return r.fulfill({ json: { room: { id: 'sugaku1a', units: ix.units, my: {}, days: [], last: null, words: 0 } } });
     if (q.op === 'room_unit') return r.fulfill({ json: { unit: { ...ix.units[q.u], my: {}, items: read(`${dir}/${q.u}/unit.json`) } } });
     return r.fulfill({ json: {} });
   }
@@ -42,7 +42,7 @@ async function unit(u) {
     for (const x of await p.$$('.km-st .nx, .km-mv [data-d="1"]')) while (await x.isEnabled()) await x.tap();
   };
   try {
-    await p.goto(HOST + '/app/ippan/?look=sugaku-orig', { waitUntil: 'domcontentloaded' }); await p.tap(`[data-u="${u}"]`); await p.waitForSelector('.rm-nums'); await p.tap('[data-go]'); const ng = [];
+    await p.goto(HOST + '/app/ippan/?look=sugaku1a', { waitUntil: 'domcontentloaded' }); await p.tap(`[data-u="${u}"]`); await p.waitForSelector('.rm-nums'); await p.tap('[data-go]'); const ng = [];
     for (let q = 1; q <= items.length; q++) {
       const how = q === 2 ? 'gave' : q % 3 === 0 ? 'ng' : 'ok'; if (how !== 'ok') ng.push(q); await solve(q, how);
       if ((await p.textContent('[data-nx]')) !== (q < items.length ? '次の問題へ' : '結果を見る')) bad.push(`${T} 問${q} の後のボタン`);

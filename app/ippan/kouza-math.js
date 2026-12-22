@@ -199,7 +199,7 @@
     var seen = {}, L = []; Q.forEach(function (it) { ((it.m && it.m.w) || []).forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; L.push(x); } }); });
     return L.length ? '<section class="km km-gl"><h2>ことばの意味</h2><dl>' + L.map(function (x) { return '<div><dt>' + txt(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></section>' : '';
   }
-  /* 見本（?pv=room&c=sugaku-orig）：この画面のために作った問題。講座の中身ではない */
+  /* 見本（?pv=room&c=sugaku1a&step=play）：この画面のために作った問題。講座の中身ではない */
   function sample(n) {
     var Z = '\u200b', L = [], svg = '<svg class="kf" viewBox="0 0 250 120" width="250" height="120" role="img" aria-label="見本のグラフ"><path class="kf-ax" d="M4 90H246"/><path class="kf-ax" d="M80 116V4"/><path class="kf-c main" d="M50 110L170 10"/><g class="kf-t"><text x="176" y="24"><tspan class="m">y</tspan><tspan class="r">=2</tspan><tspan class="m">x</tspan><tspan class="r">+1</tspan></text></g></svg>';
     for (var i = 0; i < n; i++) L.push({ t: ['見本の題', '見本の題2', '見本の題3'][Math.floor(i / 5) % 3], lv: ['やさしい', '標準', '入試の入口'][i % 3], alt: '',

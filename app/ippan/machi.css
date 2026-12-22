@@ -5,10 +5,10 @@
 #winBody [class^="mc-"] h2, #winBody [class^="mc-"] h3 { margin: 0; font-family: var(--f-disp); font-weight: 900; }
 #winBody [class^="mc-"] h2 { font-size: clamp(25px, 7.4vw, 32px); line-height: 1.45; }
 .mc-top, .mc-ima, .mc-sora, .mc-text, .mc-san, .mc-jun, .mc-yobu { position: relative; margin: 0 calc(var(--gutter) * -1); padding: 56px var(--gutter); text-align: center; }
-/* 1. 県の王様：冬の光の前に立つ */
+/* 1. 県の王様：静かな地に立つ。放射状の光は使わない（塾長 2026/12/22） */
 .mc-top { overflow: hidden; padding: 34px var(--gutter) 0; background: var(--ice); color: var(--brand); }
 .mc-top > * { position: relative; }
-.mc-ray { position: absolute !important; left: 50%; top: 66%; width: 1600px; height: 1600px; margin: -800px; border-radius: 50%; background: repeating-conic-gradient(var(--on-brand) 0 9deg, var(--ice2) 9deg 18deg); }
+.mc-ken { position: absolute !important; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(transparent 0 324px, var(--ice2) 324px); }   /* 床 */
 #winBody .mc-top h2 { font-size: clamp(38px, 11.6vw, 52px); line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
 .mc-dai { margin: 10px 0 0; font: 900 clamp(18px, 5.2vw, 22px)/1.4 var(--f-disp); } .mc-dai b { font-size: 1.36em; }
 .mc-king { display: flex; align-items: flex-end; justify-content: center; width: min(66%, 270px); min-height: 380px; margin: 6px auto 0; padding-bottom: 74px; }

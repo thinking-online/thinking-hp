@@ -22,7 +22,7 @@
   }
   function html(c) {
     var x = c.applied, g = got(), url = /^https:\/\//.test(c.text || '') ? c.text : '', K = window.Gotochi;
-    return '<section class="mc-top"><div class="mc-ray" aria-hidden="true"></div><h2>申込、完了！</h2><p class="mc-dai">' + nw(['君は、', '<b>' + esc(x.pref) + '</b>代表。']) + '</p>' +
+    return '<section class="mc-top"><div class="mc-ken" aria-hidden="true"></div><h2>申込、完了！</h2><p class="mc-dai">' + nw(['君は、', '<b>' + esc(x.pref) + '</b>代表。']) + '</p>' +
         '<div class="mc-king">' + (K ? K.king(x.pref, 470) : '') + '</div></section>' +
       '<section class="mc-tk" aria-label="参加証"><div class="mc-tk-a"><span>参加証</span><b>全国対抗！冬休み追い込み合宿</b></div><dl><div class="w"><dt>ペンネーム</dt><dd>' + esc(x.pen) + '</dd></div><div><dt>合宿番号</dt><dd class="num">' + esc(x.code) + '</dd></div><div><dt>期間</dt><dd class="num">12/23–1/6</dd></div></dl></section>' +
       '<section class="mc-ima sk-in"><h2>' + nw(['想像以上の', '申し込みを、']) + '<br>' + nw(['ありがとう。']) + '</h2>' +

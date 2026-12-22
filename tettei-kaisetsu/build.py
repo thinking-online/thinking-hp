@@ -701,7 +701,7 @@ def render_summary(b) -> str:
     rows = []
     for p, q in all_questions(b):
         rows.append(f'<tr><td class="key nowrap">大問{md(p["no"])}</td><td class="c">{md(q["id"])}</td>'
-                    f'<td>{md(q["type"])}</td><td class="c">{md(self_points(q.get("points", "—"), official))}</td>'
+                    f'<td>{md(q["type"])}</td><td class="c nowrap">{md(self_points(q.get("points", "—"), official))}</td>'
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')
     total = self_points(s.get("total_points", ""), official) if s.get("total_points") else ""

@@ -17,6 +17,7 @@ for (const w of [780, 390]) {
   bad.push(...await p.evaluate(w => { const o = []; document.querySelectorAll('.pg').forEach((g, i) => { const R = g.getBoundingClientRect(), nb = g.querySelector('.nb'), lim = nb ? nb.getBoundingClientRect().top : R.bottom;
     g.querySelectorAll('h1,h2,h3,p,td,th,dd,dt,li,small,b,.f,.memo,.no').forEach(e => { if (nb && nb.contains(e)) return; const z = e.getBoundingClientRect(); if (!z.width) return; const t = (i + 1) + 'ページ（' + w + 'px）：' + (e.textContent || '').trim().slice(0, 16); if (z.bottom > lim - 2) o.push(t + ' が下にはみ出し ' + Math.round(z.bottom - lim)); if (z.right > R.right - R.width * .05 || z.left < R.left) o.push(t + ' が横にはみ出し'); if (e.scrollWidth > e.clientWidth + 2 && !e.matches('.f') && getComputedStyle(e).display !== 'inline' && e.clientWidth) o.push(t + ' の中身が箱より広い'); }); }); if (document.documentElement.scrollWidth > innerWidth) o.push('画面が横にはみ出し ' + w); return o; }, w));
 }
+// 表紙の小さな絵（講座のページの入口）は、1ページ目の写真を cover.webp（幅420）にした物。表紙を変えたら作り直す
 if (SHOTS) { await p.setViewportSize({ width: 780, height: 1103 }); for (let i = 0; i < N; i++) await p.locator('.pg').nth(i).screenshot({ path: path.join(SHOTS, 'pm-' + String(i + 1).padStart(2, '0') + '.png'), style: '.pm-bar{display:none}' }); }
 await p.pdf({ path: OUT, preferCSSPageSize: true, printBackground: true, tagged: true, outline: false });
 const n = (fs.readFileSync(OUT, 'latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; if (n !== 16) bad.push('PDF が ' + n + ' ページ');

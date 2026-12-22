@@ -97,4 +97,5 @@
 
   h += pg('p-ura', '<img src="' + I + 'shoukai/tobira.webp" alt=""><div>' + h2(['まずは、', '同じ画面で3問。']) + '<div class="x"><p>読むより、解いてみるのがいちばん早くわかります。登録も、カードもいりません。講座のページから、お試しください。</p><a class="qr" href="https://thinking-online.com/app/ippan/kouza/">' + document.getElementById('qr').innerHTML + '</a></div><div class="ft"><img src="' + I + '854d3e1439.webp" alt="家勉部"><span>thinking-online.com/app/ippan/kouza/<br>受付の状況は、講座のページをご覧ください</span></div></div>');
   document.getElementById('pm').innerHTML = h;
+  var to = location.hash && document.getElementById(location.hash.slice(1)); if (to) to.scrollIntoView();
 })();

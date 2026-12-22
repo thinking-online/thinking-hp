@@ -408,7 +408,7 @@
     });
     h += '</div>';
     });
-    if (document.getElementById('kz')) h += '<a class="kz-pm" href="' + PAGE + 'pamphlet/"><b>講座案内（パンフレット）</b><span>16ページ。保護者の方にも、このままお見せできます</span></a>';
+    if (document.getElementById('kz')) h += KouzaLP.pamph();   // 講座のページだけ（家勉部の中では出さない）
     if (!LIST.some(function (c) { return c.open; })) h += '<p class="kz-tail">お申込みの受付は準備中です。始まったら、公式LINEでお知らせします</p>';
     return h;
   }
@@ -430,6 +430,7 @@
     h += got ? '<div class="kl-first">' + openBtn('') + '</div>' : c.open ? '<div class="kl-first">' + goBtn(c, '') + '</div>' : tryA ? '<div class="kl-first">' + tryA + '<small>登録もカードもいりません。解説も、全部見られます</small></div>' : '';
     h += '<div class="kz-duo">' + phone(sh + '-home', c.name + 'のホームの画面', 'back') + phone(p.front || sh + '-ans', '問題を解いて、解説を読む画面', 'hero') + '</div></section><p class="kz-shot-n">実際の画面です。' + (p.mihon || '問題は、紹介のための見本です') + '</p>';
     h += '<dl class="kz-facts"><div><dt>' + one + '</dt><dd>' + (got ? 'お支払い済み' : priceHTML(c, an, 'sm')) + '</dd></div><div><dt>支払い</dt><dd>1回だけ</dd></div><div><dt>見られる期間</dt><dd>ずっと</dd></div></dl>';
+    h += '<nav class="kl-chi"><a href="#oya">保護者の方へ</a><a href="' + PAGE + 'pamphlet/">パンフレット</a></nav>';
     // 見せる所（kouza-lp.js）：声 → 場面（途中に、さわれる図）→ 量
     var base = c.group ? c.id : c.subs ? (c.id === 'chugaku' ? 'chu1' : shotsOf(c)) : c.id, U = c.units ? c : find(c.members ? 'chu1' : base);   // まとめの講座では、例にする科目
     h += '<div style="--kz-c:' + c.color + '">' + L.koe(p) + L.bunkai(c, base) + L.bamen(p, function (x) { return phone(x.img || sh + '-' + x.s, x.t.join('') + 'の画面', x.s === 'play' && !p.mihon && c.id !== 'kobun' ? 'short' : ''); }, L.sawaru(c)) + L.dekiru(p) + L.susumi(U, U !== c, un(U), qn(U)) + '</div>';

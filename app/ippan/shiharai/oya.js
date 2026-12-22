@@ -27,18 +27,30 @@
   function face() { return window.Kouza ? Kouza.face(C() || Kouza.find('sugaku1a')) : {}; }
   /* 上の絵：講座の紹介ページの最初と同じ物。done … 払い終わった、ng … 使えないリンク */
   function head(h, l, kind) {
-    $('oyH').textContent = h; $('oyL').innerHTML = l;
+    $('oyH').textContent = h; $('oyP').textContent = '保護者の方へ'; $('oyL').innerHTML = l;
     var f = face(), src = kind === 'ng' ? f.ng : kind === 'done' ? f.done : f.kv || f.art, cut = kind !== 'ng' && D && bu(), old = $('oyArt').firstChild;
-    if (src && !(old && old.getAttribute('src') === src)) $('oyArt').innerHTML = '<img src="' + src + '" width="1080" height="662" alt=""' + (cut ? ' class="cut"' : '') + '>';
+    if (src && !(old && old.getAttribute('src') === src)) $('oyArt').innerHTML = '<img src="' + src + '" fetchpriority="high" width="1080" height="662" alt=""' + (cut ? ' class="cut"' : '') + '>';
   }
-  var PM = '/app/ippan/kouza/pamphlet/';
-  function pamph() { return '<a class="oy-pm" href="' + PM + '?from=oya" data-pamphlet="' + (bu() ? '' : esc(D.kouza)) + '" rel="noreferrer"><img src="' + PM + 'cover.webp" width="420" height="594" alt=""><span><b>講座案内を見る</b><small>なぜ基礎なのか、毎日の進み方、保護者の方へ。16ページ</small></span></a>'; }
-  function shots(L) { return '<div class="oy-ph">' + L.map(function (x) { return '<figure><img src="' + x[0] + '" width="600" height="980" loading="lazy" alt="' + x[1] + 'の画面"><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>'; }
+  /* 紹介（oya-lp.js）を出す・消す。to … 下の帯のボタンの行き先（お支払いの所） */
+  function lp(on, c, un, qn, to, label, price) {
+    $('oyLp').innerHTML = on ? OyaLP.html({ kouza: D.kouza, name: D.name, un: un, qn: qn }, face(), c, c && !c.members && Kouza.canTry(c) ? '/app/ippan/?try=' + c.id : '') : '';
+    var cta = $('oyCta'), bar = $('oyBar'); cta.hidden = !on; bar.className = 'ol-bar off'; document.body.classList.toggle('has-ol', !!on);
+    if (!on) { cta.innerHTML = bar.innerHTML = ''; return; }
+    cta.innerHTML = '<a class="go" href="' + to + '" data-go>' + label + '</a>' + (bu() ? '' : '<a href="/app/ippan/kouza/pamphlet/?from=oya" data-pamphlet="' + esc(D.kouza) + '" rel="noreferrer">講座案内を見る</a>');
+    bar.innerHTML = '<div><span>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '<b>' + price + '</b></span><a href="' + to + '" data-go>' + label + '</a></div>';
+    document.querySelectorAll('[data-go]').forEach(function (a) { if (/^#/.test(to)) a.onclick = function (e) { e.preventDefault(); $('oyPay').scrollIntoView(); }; });   // アドレスの # には鍵があるので、書きかえない
+    see();
+  }
+  function see() {   // 下の帯：上のボタンが見えなくなってから、お支払いの所に着くまで
+    if (!document.body.classList.contains('has-ol')) return;
+    var p = $('oyPay'), t = $('oyCta').getBoundingClientRect().bottom, y = p ? p.getBoundingClientRect().top : 1e5; $('oyBar').classList.toggle('off', t > 0 || y < innerHeight - 90);
+  }
+  window.addEventListener('scroll', see, { passive: true });
   function put(h) { $('oy').innerHTML = h; }
   function row(k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
   function testNote() { return D.test ? '<p class="oy-test">テスト環境です。本物のお金は動きません</p>' : D.pre ? '<p class="oy-test">確かめる人だけに出しています。本物のお金が動きます</p>' : ''; }
 
-  function sorry(h, t, again) { clearTimeout(T); head(h, '', 'ng'); put('<div class="oy-card oy-big"><p>' + t + '</p>' + (again ? '<button class="t-btn sub" type="button" id="oyAg">もう一度 開く</button>' : '') + '</div>'); if (again) $('oyAg').onclick = load; }
+  function sorry(h, t, again) { clearTimeout(T); lp(false); head(h, '', 'ng'); put('<div class="oy-card oy-big"><p>' + t + '</p>' + (again ? '<button class="t-btn sub" type="button" id="oyAg">もう一度 開く</button>' : '') + '</div>'); if (again) $('oyAg').onclick = load; }
   function badLink() { sorry('このリンクは使えません', 'リンクが途中で切れているか、古くなっています。お子さまに、もう一度リンクを送ってもらってください。'); }
 
   /* お支払いの前 */
@@ -48,11 +60,19 @@
     if (D.status !== 'applied') return sorry('このお申込みは取り消されています', 'お支払いが必要な時は、お子さまに、もう一度リンクを送ってもらってください。');
     var c = window.Kouza ? Kouza.find(D.kouza) : null, L = c && c.members ? c.members : c ? [c] : [], un = 0, qn = 0;
     L.forEach(function (x) { un += Kouza.un(x); qn += Kouza.qn(x); });
-    head('お支払いのご案内', kid() + 'が、' + (bu() ? '家勉部の本入部' : '家勉部の' + nmQ()) + 'を申し込みました。内容を確かめて、お支払いをお願いします。');
-    var h = testNote();
+    var intro = !!D.intro, f = face();
+    head(bu() ? '「家だと、できない」を、「続けられる」に' : (f.p.ben || ['お支払いの', 'ご案内']).join(''), intro ? '家勉部の' + (bu() ? '本入部' : nmQ()) + 'を、保護者の方むけにご紹介します。' : kid() + 'が、家勉部の' + (bu() ? '本入部' : nmQ()) + 'を申し込みました。');
+    $('oyH').innerHTML = (bu() ? ['「家だと、できない」を、', '「続けられる」に'] : f.p.ben).map(function (x) { return '<span>' + x + '</span>'; }).join('');
+    $('oyP').textContent = intro ? '保護者の方へ' : '保護者の方へ・お支払いのご案内';
+    var pr = bu() ? '月払い 980円から' : yen(D.price) + '円<small>（税込）</small>';
+    if (intro) {   // 紹介だけのページ（/app/ippan/hogosha/）：お支払いは、お子さまの画面から送られたリンクで
+      var u = '/app/ippan/kouza/?c=' + (c.members ? c.group : c.id);
+      put('<section class="oy-card oy-big" id="oyPay"><h2>お申込みは、お子さまの画面から</h2><p>お子さまが家勉部で申込をすると、「保護者の方に送る」が選べます。届いたリンクから、保護者の方のスマホでお支払いいただけます。</p>' + (Kouza.canTry(c) && !c.members ? '<a class="t-btn" href="/app/ippan/?try=' + c.id + '">先に、お試しの問題を見る</a>' : '') + (bu() ? '' : '<a class="t-btn sub" href="' + u + '">講座のくわしい紹介</a>') + '</section>');
+      return lp(true, c, un, qn, '#oyPay', 'お申込みの方法', pr);
+    }
+    var h = '<div id="oyPay">' + testNote();
     if (D.open && D.going) h += '<div class="oy-note"><b>お子さまの画面でも、お支払いの途中かもしれません</b>二重のお支払いを防ぐため、お子さまに確かめてから進んでください。</div>';
     if (D.has && D.has.length) h += '<div class="oy-note"><b>' + esc(D.has.join('・')) + 'は、もうお支払い済みです</b>残りの学年だけを申し込むこともできます。このまま進んでよいか、お子さまに確かめてください。</div>';
-    if (!bu()) h += pamph();
     h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問' + (c.words ? '、イラスト古文単語' + c.words + '語' : '') + '。全部の問題に解説が付いています</p>' : '');
     if (bu()) {
       if (D.plans.length && !D.plans.some(function (p) { return p.plan === plan; })) plan = D.plans[0].plan;
@@ -64,12 +84,8 @@
       h += '<div class="oy-must"><b>お支払いの前に、お読みください</b><ul id="oyMust"></ul></div><button class="t-btn oy-go" type="button" id="oyGo"></button><p id="oyErr">カード払い専門の会社「Stripe」の画面に移ります。カード番号は、家勉部には見えず、残りません。</p></section>';
       h += '<section class="oy-sec"><h2>お支払いのあと</h2><ol><li>お支払いが済むと、この画面でお知らせします。</li><li>' + kid() + 'の画面で、自動で' + (bu() ? '本入部になります' : '講座がひらきます') + '（ふつうは数分以内）。</li><li>ご連絡や、申込番号の入力はいりません。</li></ol></section>';
     }
-    var f = face();
-    h += bu() ? '<section class="oy-sec"><h2>本入部で使えるもの</h2>' + shots([['/app/ippan/kouza/shots/honnyubu-keikaku.webp', '勉強の計画と記録'], ['/app/ippan/kouza/shots/honnyubu-tango.webp', '英単語帳']]) + '<ul style="margin-top:20px"><li><b>勉強の計画を、ずっと続けられます</b>1週間から、テストの日まで。終わったら、つづきの計画を作れます。</li><li><b>英単語帳が、6冊とも使えます</b>中1から高3まで。忘れかけた単語が、ちょうどいい日にもう一度出ます。</li><li><b>24時間の自習室に入れます</b>Zoom の自習室です。勉強した時間が記録に残ります。</li></ul></section>'
-      : '<section class="oy-sec"><h2>どんな講座か</h2>' + (f.oya ? '<p class="oy-lead">' + esc(f.oya) + '</p>' : '') + '<dl class="oy-cnt"><div><dt>単元</dt><dd><b>' + un + '</b></dd></div><div><dt>問題</dt><dd><b>' + yen(qn) + '</b>問</dd></div><div><dt>解説</dt><dd class="w">全問に</dd></div></dl>' + shots([[f.shot + '-ans.webp', '答え合わせと解説'], [f.home + '.webp', D.kouza === 'chuset' ? '進み具合（中1の例）' : '進み具合']]) + '</section>';
-    if (!bu()) h += '<section class="oy-sec"><h2>この講座でできること</h2><ul><li><b>1問ずつ解いて、その場で答え合わせ</b>まちがえた問題だけを、もう一度解けます。</li><li><b>進み具合が、数字で見えます</b>完成した単元や、残りの問題の数を、一緒に確かめられます。</li><li><b>プリントも印刷できます</b>問題と解答・解説を、単元ごとに紙で使えます。</li></ul></section>' +
-      '<nav class="oy-sec oy-links"><h2>くわしく見る</h2>' + (c ? '<a href="' + Kouza.pageUrl(c.members ? Kouza.find(c.group) : c) + '#oya">講座の紹介（保護者の方向けの説明）</a>' : '') + '<a href="' + PM + 'iebenbu-kouza.pdf" target="_blank" rel="noopener">講座案内のPDF</a>' + (c && !c.members && Kouza.canTry(c) ? '<a href="/app/ippan/?try=' + c.id + '">お試しの問題を解いてみる</a>' : '') + '</nav>';
-    put(h);
+    h += '</div>';
+    put(h); lp(true, c, un, qn, '#oyPay', D.open ? 'お支払いへ進む' : 'お申込みの内容', pr);
     if (!D.open) return;
     must(); $('oyGo').onclick = go;
     document.querySelectorAll('[name="p"]').forEach(function (r) { r.onchange = function () { plan = r.value; must(); }; });
@@ -92,6 +108,7 @@
 
   /* 支払いの画面からもどって来た時：もう一度払わせないように、先に確かめる */
   function wait(slow) {
+    lp(false);
     head('お支払いを確かめています', kid() + 'の' + (bu() ? '本入部' : nmQ()) + 'のお支払い');
     put(testNote() + '<div class="oy-card oy-big">' + '<h2>' + (slow ? 'まだ確かめられていません' : '少しお待ちください') + '</h2><p>' + (slow ? 'カードのお支払いが済んでいれば、確かめられしだい、自動でひらきます。<b>もう一度お支払いにならないでください。</b>' : 'ふつうは数秒で終わります。') + '</p>' +
       (slow ? '<button class="t-btn" type="button" id="oyRe">もう一度 確かめる</button>' : '') + '<button class="t-btn sub" type="button" id="oyNo">まだ払っていない</button></div>');
@@ -104,6 +121,7 @@
   }
 
   function done() {
+    lp(false);
     var now = PV ? PV === 'thanks' : !!mark(), c = window.Kouza ? Kouza.find(D.kouza) : null; clearTimeout(T);
     head(now ? 'お支払いできました' : 'お支払いは済んでいます', now ? 'ありがとうございます。' + what() + 'のお支払いを確かめました。' : what() + 'のお支払いを確かめています。あらためてのお支払いはいりません。', 'done');
     var url = location.origin + '/app/ippan/' + (bu() || (c && c.members) ? '' : '?room=' + D.kouza), t = (bu() ? '本入部' : '「' + D.name + '」') + 'のお支払いが済んだよ。家勉部をひらくと使えます。\n' + url;
@@ -130,6 +148,10 @@
       plans: b ? [{ plan: 'month', label: '月払い', price: 980 }, { plan: 'year', label: '年払い', price: 9800 }] : [], going: PV === 'going', has: Q.get('has') ? ['中1講座'] : [], plan: b ? 'month' : '', renewAt: b ? '2027-02-07T03:00:00Z' : null };
     if (PV === 'wait' || PV === 'slow') return wait(PV === 'slow');
     draw();
+  }
+  if (document.body.dataset.intro) {   // 紹介だけのページ（/app/ippan/hogosha/?c=講座）
+    var ic = Kouza.find(Q.get('c') || 'sugaku1a'); if (!ic || ic.hidden || ic.subs) { location.replace('/app/ippan/kouza/' + (ic && ic.subs ? '?c=' + ic.id + '#oya' : '')); return; }
+    D = { intro: true, kouza: ic.id, name: ic.name, price: ic.price, status: 'applied', plans: [], has: [] }; document.title = ic.name + '｜保護者の方へ｜家勉部'; return draw();
   }
   if (PV) return sample();
   window.addEventListener('hashchange', load);

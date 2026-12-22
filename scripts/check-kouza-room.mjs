@@ -112,8 +112,8 @@ const h0 = await Room.home(st, 'kobun'); ok(!Object.keys(h0.my).length && !h0.da
 { files['kobun/try.json'] = { w: [files['kobun/words.json'][0][0]] };
   const w = await Room.trial('kobun', null); ok(w.words.list.length === 1 && Object.keys(w.words.img).length === 1 && Object.keys(w).sort().join() === 'id,words', 'お試し：選んだ単語と、その絵だけ');
   files['kagaku/try.json'] = { s: [{ t: '見本', b: [], q: 90, x: 80 }] }; files['kagaku/index.json'] = { units: [] }; const g = await Room.trial('kagaku', null); ok(g.own && g.items.length === 1 && /kagaku\/try\/1q\.webp/.test(g.items[0].it.q[0]), 'お試し：見本の1問（数学・理科）');
-  ok(Room.trial.length === 2, 'お試しは、問題の番号を受け取らない'); await no(() => Room.trial('nihonshi', null), 'bad_kouza', '隠している講座のお試しは、ふつうの人には出ない'); await no(() => Room.trial('sugaku1a', null), 'not_ready', 'お試しを選んでいない講座は出ない'); await no(() => Room.trial('../kobun', null), 'bad_kouza', '変な名前は受けない');
-  files['nihonshi/try.json'] = { q: [[0, 1]] }; const q = await Room.trial('nihonshi', t); ok(q.items.length === 1 && q.items[0].it.e === 'e', 'お試し：解説まで全部（確かめる人）'); await no(() => Room.trialLog('nihonshi', 'start'), 'bad_input', '隠している講座の数は数えない'); await no(() => Room.trialLog('kobun', 'x'), 'bad_input', '決まった3つのほかは数えない'); await no(() => Room.trialStats(a), 'bad_input', '数は、確かめる人だけ'); }
+  ok(Room.trial.length === 2, 'お試しは、問題の番号を受け取らない'); K.COURSES.nihonshi.hidden = true; await no(() => Room.trial('nihonshi', null), 'bad_kouza', '隠している講座のお試しは、ふつうの人には出ない'); await no(() => Room.trial('sugaku1a', null), 'not_ready', 'お試しを選んでいない講座は出ない'); await no(() => Room.trial('../kobun', null), 'bad_kouza', '変な名前は受けない');
+  files['nihonshi/try.json'] = { q: [[0, 1]] }; const q = await Room.trial('nihonshi', t); ok(q.items.length === 1 && q.items[0].it.e === 'e', 'お試し：解説まで全部（確かめる人）'); await no(() => Room.trialLog('nihonshi', 'start'), 'bad_input', '隠している講座の数は数えない'); delete K.COURSES.nihonshi.hidden; ok((await Room.trial('nihonshi', null)).items.length === 1, '一覧に並べた社会は、だれでもお試しができる'); await no(() => Room.trialLog('kobun', 'x'), 'bad_input', '決まった3つのほかは数えない'); await no(() => Room.trialStats(a), 'bad_input', '数は、確かめる人だけ'); }
 // 「あなたの講座」のカードの進み具合（room_mine）
 { const D = '2026-12-22', I = { units: [{ t: 'A', n: 2 }, { t: 'B', n: 10 }] }, R = (unit, q, step, due, at) => ({ unit, q, step, due, updated_at: at });
   const e = Room.sum(I, [], D, false); ok(e.d === 0 && e.n === 12 && !e.at && e.next.kind === 'new' && e.next.t === 'A' && e.next.q === 1, 'はじめての人：最初の単元の1問目');
@@ -127,8 +127,8 @@ const h0 = await Room.home(st, 'kobun'); ok(!Object.keys(h0.my).length && !h0.da
   for (const [g, ids] of [['shakai', ['nihonshi', 'sekaishi', 'chiri', 'seikei', 'rinri']], ['chugaku', ['chu1', 'chu2', 'chu3', 'chuset']]]) {
     const f = new RegExp("id: '" + g + "',[^\\n]*hidden: true").test(js), all = [g, ...ids].map(k => !!C[k].hidden); ok(all.every(x => x === f), '隠す印がそろっている：' + g + '（いま ' + (f ? '隠している' : '出している') + '）'); } }
 // 中学生：学年ごと（4,980円）と 3学年セット（9,800円）
-await no(() => K.apply(z, 'chu1'), 'bad_kouza', '売り出す前は、中学生の講座を申し込めない'); ok(!('chugaku' in await K.openMap()) && !('chuset' in await K.openMap()), '売り出す前の名前は、受付の一覧に出ない');
-{ const ids = ['chugaku', 'chu1', 'chu2', 'chu3', 'chuset'], j = { id: 'j' }; ids.forEach(k => { K.COURSES[k].hidden = false; });
+{ const c = await K.payCfg(), L = c.live; c.live = {}; const m0 = await K.openMap(); for (const k of ['chu1', 'chuset', 'nihonshi']) await no(() => K.apply(z, k), 'not_open', '一覧に並べても、支払いリンクを開けるまで申し込めない：' + k); ok(!m0.shakai && !m0.chugaku && !m0.chuset, '支払いリンクを開けるまで、社会・中学生は受付中にならない'); c.live = L; }
+{ const ids = ['chugaku', 'chu1', 'chu2', 'chu3', 'chuset'], j = { id: 'j' }; 
   const v1 = await K.apply(j, 'chu1'); ok(v1.open && v1.price === 4980 && v1.cardUrl.startsWith('https://buy.stripe.com/c?client_reference_id=kz-chu1-K'), '中1講座：4,980円・学年のリンク');
   const v = await K.apply(j, 'chuset'); ok(v.open && v.price === 9800 && v.cardUrl.startsWith('https://buy.stripe.com/cs?client_reference_id=kz-chuset-K'), '3学年セット：9,800円・セットのリンク');
   await K.paid({ id: 'cs_set', client_reference_id: 'kz-chuset-' + v.appNo, amount_total: 9800, customer_details: {} }, true);
@@ -137,7 +137,7 @@ await no(() => K.apply(z, 'chu1'), 'bad_kouza', '売り出す前は、中学生�
   await no(() => K.apply(j, 'chugaku'), 'bad_kouza', '学年を選ばないと申し込めない');
   const q1 = { id: 'j1' }, x = await K.apply(q1, 'chu3'); await K.paid({ id: 'cs_1', client_reference_id: 'kz-chu3-' + x.appNo, amount_total: 4980, customer_details: {} }, true); const q2 = await K.paidMap('j1'); ok(q2.chu3 && !q2.chu1 && !q2.chu2, '中3だけ買った人は、中3だけ');
   ok((await K.view(q1, 'chugaku')).id === 'chu3', '支払いから戻った時、どの学年かがわかる');
-  ids.forEach(k => { K.COURSES[k].hidden = true; }); }
-await no(() => K.apply(z, 'nihonshi'), 'bad_kouza', '隠している講座（日本史）は申し込めない'); await no(() => K.apply(z, 'daigaku'), 'bad_kouza', '隠している講座（大学・学部別）は申し込めない'); ok(om.daigaku === false && !('shakai' in om), '隠している講座は、受付中にならない');
+  }
+await no(() => K.apply(z, 'daigaku'), 'bad_kouza', '隠している講座（大学・学部別）は申し込めない'); ok(om.daigaku === false, '隠している講座は、受付中にならない');
 ok(JSON.stringify(await K.roomMap()) === '{"kobun":true,"sugaku1a":true}', '部屋を開いた講座の一覧');
 console.log(ng ? 'NG ' + ng : '全部 OK');

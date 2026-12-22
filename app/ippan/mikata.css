@@ -1,0 +1,8 @@
+/* 見え方の切りかえ（mikata.js。確かめる人だけ）。画面のいちばん上に1本。生徒の画面の帯と見分けるため、地は紙の色 */
+.mk { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--hair); }
+.mk[hidden] { display: none; }
+.mk-in { max-width: var(--page, 520px); margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 8px) var(--gutter, 16px) 8px; }
+.mk .mk-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; margin: 6px 0 0; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; text-align: left; }
+.mk .mk-who b { flex: none; color: var(--accent); white-space: nowrap; }
+.mk-sheet .t-row { width: 100%; text-align: left; }
+.mk-note { margin: 14px 0; font-size: 12.5px; line-height: 1.7; color: var(--ink2); }

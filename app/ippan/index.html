@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
@@ -807,6 +807,7 @@
 <script src="/app/ippan/honbu.js"></script><!-- 本入部の管理と解約（s-honbu。入口はマイページ） --><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
 <script src="/app/ippan/tango.js"></script><!-- 学年別 英単語1000語（合宿の画面から開く） -->
 <script src="/app/ippan/camp-mission.js"></script>
+<script src="/app/ippan/mikata.js"></script><!-- 確かめる人（塾長の LINE）だけ：いまの画面／生徒の見本 の切りかえ -->
 <script src="/app/ippan/camp-shell.js"></script><!-- 合宿生（申し込んだ人）の画面：下の5つのタブ・自習室・ランキング・＋α強化・メニュー -->
 <script>
 (function () {
@@ -840,6 +841,7 @@
       $('tabbar').querySelectorAll('button').forEach(function (b) { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     }
     if (window.CampShell) CampShell.onGo(name);   // 合宿生は、合宿の画面の下のタブが合宿の5つになる（camp-shell.js）
+    if (window.Mikata) Mikata.onGo(name);   // 確かめる人だけ：いまの画面／生徒の見本 の切りかえ（mikata.js）
     window.scrollTo(0, 0);
   }
   var toastT = 0;
@@ -868,7 +870,7 @@
   }
   function api(op, body) {
     return post(Object.assign({ op: op }, body || {}), st.session).then(function (d) {
-      if (d._status === 401) { ls(K.s, null); throw new Error('relogin'); }
+      if (d._status === 401) { if (!PV) ls(K.s, null); throw new Error('relogin'); }
       if (d._status >= 400) throw new Error(d.error || 'http');
       return d;
     });
@@ -1649,8 +1651,8 @@
   $('hmAskBtn').onclick = function () { startQ(1); };
   document.querySelectorAll('[data-fix]').forEach(function (b) { b.onclick = function () { startQ(+b.dataset.fix); }; });
   $('logoutBtn').onclick = function () {
+    if (PV) return toast('見本ではログアウトしません');   // 見本から、本物のログインを消さない
     ls(K.s, null); st.session = ''; st.me = null;
-    if (PV) return showLogin();
     // このチャネル（受験の王様ポータル）の分だけ出る。塾生ポータルのログインには関係しない
     liffReady().then(function () { if (liff.isLoggedIn() && !(liff.isInClient && liff.isInClient())) liff.logout(); }).catch(function () {}).then(function () { showLogin(); });
   };

@@ -16,7 +16,8 @@ const env = k => (globalThis.process && process.env[k]) || '';
 export const WORD_UNIT = 100;
 const HOURS = 6;   // 絵のリンクの期限（1単元を解き終わるのに十分な長さ）
 const err = code => Object.assign(new Error(code), { code });
-const rooms = Object.keys(COURSES).filter(k => COURSES[k].room);
+const MIHON = ['sugaku-orig'];   // 見本の部屋（一から作った数学。塾長 2026/12/22）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
+const rooms = Object.keys(COURSES).filter(k => COURSES[k].room).concat(MIHON);
 
 const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + path, {
   ...opt, headers: { apikey: env('SUPABASE_SECRET_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SECRET_KEY'), 'Content-Type': 'application/json' },
@@ -128,7 +129,7 @@ export async function unit(member, id, u) {
   for (const r of rows) my[r.q] = cell(r);
   return { id, u, t: ix.units[u].t, part: ix.units[u].part, k: ix.units[u].k, my, items: qs.map((q, i) => {
     const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
-    for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）
+    for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg', 'm']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）。m … 数学（文字と数式。形は app/ippan/kouza-math.js）
     for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + (i + 1) + k + '.webp'], q[k]];   // [リンク, 高さ]
     return o;
   }) };

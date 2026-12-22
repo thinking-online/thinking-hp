@@ -57,7 +57,8 @@ const LOOKS = (root) => {
   page.querySelectorAll('*').forEach(e => {
     if (!vis(e) || !e.children.length && !(e.textContent || '').trim()) return;
     const c = getComputedStyle(e); if (c.whiteSpace !== 'nowrap' || c.textOverflow === 'ellipsis') return;
-    if (e.scrollWidth > e.clientWidth + 1 && c.overflowX === 'visible') out.push('文字が箱からはみ出している ' + name(e));
+    if (e.scrollWidth > e.clientWidth + 1 && c.overflowX === 'visible' && !e.closest('.km-m'))   /* 数式（KaTeX）の中には見えない2pxがある。見えるはみ出しは kouza-room/math/check_math.mjs が調べる */
+      out.push('文字が箱からはみ出している ' + name(e));
   });
   // 5. 箱（色や枠のある四角・丸）の中の文字が、上下の真ん中にない（上や下に寄っている）
   page.querySelectorAll('*').forEach(e => {

@@ -214,6 +214,8 @@
       ] }
     }
   ];
+  // 見本：問題も解説も一から作った数学（塾長 2026/12/22）。売る物ではない（サーバーの COURSES に無い）。確かめる人とスタッフの確認（?look=）だけが中を見られる
+  ALL.push({ id: 'sugaku-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '数', tag: '数学', name: '数学の見本', color: 'var(--s-ma)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'sugaku'; })[0].art, units: [['数学I', [['二次関数', 26]]]] });
   var LIST = ALL.filter(function (c) { return !c.hidden; });   // 画面に出す講座
 
   /* ---------- 紹介のページ（古典・数学・理科）の言葉と画面 ----------

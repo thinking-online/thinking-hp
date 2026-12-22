@@ -101,6 +101,7 @@
 - 買った講座の見せ方：`kouza.js` の `mineHTML`・`other`・`unlockHTML`・`Kouza.load`。見本：`?pv=camp&day=5&plan=1&tab=plus&own=none|one|part|all|many`（`&ready=0` 部屋が準備中・`&prog=0` 読みこみ中）、`?pv=kouza&c=sugaku1a&st=paid&back=1`（払い終わった直後）・`&st=applied&wait=check|slow`。
 - 「1問ためす」（案）：`app/ippan/kouza/try.json`・`try/`（`TRY=app/ippan/kouza node scripts/kouza-room/shots.mjs …` で作る。紹介のために書いた見本問題だけ）。
 - 講座の一覧の出し分け（中学生／高校生から上／まだ分からない人）：`kouza.js` の `band()`・`groups()`。
+- 数学の問題（文字と数式。2026/12/22 の見本 `sugaku-orig`）：1問の画面は `app/ippan/kouza-math.js`・`kouza-math.css`（`.km-`・図は `.kf-`）。`unit.json` の1問に `m` があると、部屋の `play()` がこちらへ渡す。数式は KaTeX（`app/vendor/katex-0.16.22/`。自分のサイトに置いた物）。書き方・作り方・確かめ方は `scripts/kouza-room/SUGAKU_GUIDE.md`。見本：`?pv=room&c=sugaku-orig&step=play|ans`（問題は画面用の見本）。`sugaku-orig` は売る講座の表（`COURSES`）に無く、入れるのは確かめる人とスタッフの確認だけ。
 - 確かめ：`node scripts/check-kouza-room.mjs`（入れる人・記録・科目分け・支払い。外に何も送らない）と `check-ui.js` の `room&…`。
 - 本入部の管理と解約：`app/ippan/honbu.js`（入口はマイページの `#meHonbu`）。理由ごとの一言は `KEEP`。見本は `?pv=honbu&step=home|reason|keep|confirm|done`（`&reason=0〜5`・`&cancel=1`・`&zero=1`・`&plan=year`）。
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。`camp-shell.js` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。

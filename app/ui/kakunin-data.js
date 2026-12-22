@@ -17,6 +17,7 @@
     REAL: [
       ['古典', '古文法・漢文・イラスト古文単語300', 'kobun'],
       ['数学1A', '9単元・197問', 'sugaku1a'], ['数学2BC', '13単元・203問', 'sugaku2bc'], ['数学3', '3単元・68問', 'sugaku3'],
+      ['数学1A（新しい見本：二次関数）', '問題も解説も一から作った26問。解説は絵ではなく本物の文字と数式', 'sugaku-orig'],
       ['物理基礎', '9単元・53問', 'butsurik'], ['化学基礎', '4単元・67問', 'kagakuk'], ['生物基礎', '7単元・58問', 'seibutsuk'], ['地学基礎', '13単元・66問', 'chigakuk'],
       ['物理', '22単元・181問', 'butsuri'], ['化学', '16単元・200問', 'kagaku'], ['生物', '17単元・173問', 'seibutsu'],
       ['日本史（新しく作った物）', '37単元・296問。まだ売り出していない', 'nihonshi'],
@@ -117,6 +118,8 @@
           ['答え合わせ（まちがえた時）', '', '/app/ippan/?pv=room&c=sugaku1a&step=ans', '買った講座の中'],
           ['自分で丸つけする問題', '', '/app/ippan/?pv=room&c=sugaku1a&step=self', '買った講座の中'],
           ['単元の結果', '', '/app/ippan/?pv=room&c=sugaku1a&step=end', '買った講座の中'],
+          ['数学の新しい形（問題）', '文字と数式・ヒント・数字のボタン（問題は見本）', '/app/ippan/?pv=room&c=sugaku-orig&step=play', '買った講座の中'],
+          ['数学の新しい形（解説）', '（中身は見本）', '/app/ippan/?pv=room&c=sugaku-orig&step=ans', '買った講座の中'],
           ['古典の講座', '古文単語帳つき', '/app/ippan/?pv=room&c=kobun', '買った講座の中'],
           ['古文単語帳', '', '/app/ippan/?pv=room&c=kobun&step=words', '買った講座の中'],
           ['古文単語のカード', '絵とコアイメージが出る（中身は見本）', '/app/ippan/?pv=room&c=kobun&step=card&open=1', '買った講座の中'],

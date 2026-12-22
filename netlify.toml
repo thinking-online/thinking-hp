@@ -660,6 +660,10 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 [[headers]]
+  for = "/app/vendor/*"   # 版の番号つきのフォルダ（KaTeX など）。中身は変えない
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
   for = "/app/img/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

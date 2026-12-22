@@ -276,7 +276,7 @@ LINE は、プロバイダーが違うと同じ人でも別の番号（userId）
       - だれの購読かは、通行証の本人 → 台帳の申込 → 支払いの時に署名つきの知らせから残した購読とお客さんの番号（`stripe_sub`・`stripe_customer`）で決める。ブラウザから来た番号・メールは使わない。
       - Stripe から購読を取り直し、番号・お客さん・本番か・状態・項目（1つだけ・Price ID・Product ID・円・毎月・980円・数量1）を確かめる。1つでも違う時・混ざっている時・分からない時は、**Stripe に書かずに**スタッフの確認に回す（Slack と監査ログ `kouza_audit`）。
       - 書くのは、その購読の `cancel_at_period_end` だけ。即時の解約・返金・お客さん単位や一括の更新はしない。共通のカスタマーポータルの公開リンクは無効のまま。
-      - **スイッチ**：settings の `kouza_pay.cancel` が `true` の時だけ Stripe に書く。**今はオフ**（全部スタッフの確認に回る）。入れるのは塾長の OK の後：`update settings set value = value || '{"cancel": true}' where key = 'kouza_pay';`
+      - **スイッチ**：settings の `kouza_pay.cancel` が `true` の時だけ Stripe に書く。初めはオフ（全部スタッフの確認に回る）→ **2026/12/22 にオンにした（塾長の OK）**。入れるのは塾長の OK の後：`update settings set value = value || '{"cancel": true}' where key = 'kouza_pay';`
       - 終わる日を過ぎたら、Webhook が来なくても日付で鍵がかかる（`kouza.mjs` の `ended`）。もう一度本入部すると、前の解約の印は消える。
       - Webhook の `customer.subscription.updated`・`deleted` を受ける作りはある（台帳にある購読だけ。ほかの購読は何もしない）。**Webhook の設定にイベントを足すのは塾長の確認の後。**
       - 表は `0064_kouza_cancel_safe.sql`（足しただけ・データベースに入れた）。確かめは `node scripts/check-honbu-cancel.mjs`（にせの Stripe に届いた書きこみの回数を数える。**この所を直したら必ず流す**）。

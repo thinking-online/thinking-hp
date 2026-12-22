@@ -147,7 +147,7 @@ export async function trialStats(member) {
 }
 function out(q, url, p) {   // 1問を画面に渡す形
   const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
-  for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）
+  for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg', 'm']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）。m … 数学（文字と数式。形は app/ippan/kouza-math.js）
   for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + k + '.webp'], q[k]];   // [リンク, 高さ]
   return o;
 }
@@ -161,16 +161,7 @@ export async function unit(member, id, u) {
   qs.forEach((q, i) => { for (const k of ['q', 'x', 'a']) if (q[k]) paths.push(p + (i + 1) + k + '.webp'); });
   const url = await sign(paths), my = {};
   for (const r of rows) my[r.q] = cell(r);
-<<<<<<< HEAD
-  return { id, u, t: ix.units[u].t, part: ix.units[u].part, k: ix.units[u].k, my, items: qs.map((q, i) => {
-    const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
-    for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg', 'm']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）。m … 数学（文字と数式。形は app/ippan/kouza-math.js）
-    for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + (i + 1) + k + '.webp'], q[k]];   // [リンク, 高さ]
-    return o;
-  }) };
-=======
   return { id, u, t: ix.units[u].t, part: ix.units[u].part, k: ix.units[u].k, my, items: qs.map((q, i) => out(q, url, p + (i + 1))) };
->>>>>>> d47a9b1e (講座のお試しを正式に：登録もカードもなしで、買った人と同じ部屋で解ける（塾長 2026/12/22）)
 }
 
 /* 1問の結果を残す */

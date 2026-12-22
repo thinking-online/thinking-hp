@@ -99,7 +99,7 @@
 .rm-ans { display: grid; gap: 14px; margin-top: 18px; }
 .rm-ans.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 .rm-ans.two .rm-a { gap: 6px 8px; }
-.rm-a { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; gap: 8px 12px; }
+.rm-a { display: grid; grid-template-columns: minmax(34px, auto) minmax(0, 1fr); align-items: start; gap: 8px 12px; }
 .rm-k { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); font-size: 15px; font-weight: 900; }
 .rm-cs { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
 .rm-cs small { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--ink2); }
@@ -292,6 +292,21 @@
 .rm-tx.ex p { font-size: 15px; font-weight: 400; line-height: 1.95; word-break: normal; line-break: strict; text-wrap: wrap; }   /* 長い解説は、文節で折ると右がガタガタになるので、ふつうに詰める */
 .rm-tx del { color: var(--crit); text-decoration-thickness: 2px; }
 .rm-tx ins { margin-left: 6px; padding: 2px 8px; border-radius: var(--r-xs); background: var(--good-soft); color: var(--good); text-decoration: none; }
+/* 中学生の講座：本文・図・分数・傍線・単位 */
+.rm-key3 { margin-top: 18px; padding: 18px var(--pad); border-radius: var(--r-lg); background: var(--gold-soft); color: var(--ink); }
+.rm-key3 small { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.rm-key3 p { margin: 8px 0 0; font-size: 15px; line-height: 1.95; word-break: normal; line-break: strict; text-wrap: wrap; }
+.rm-tx.ps { margin-bottom: 14px; }
+.rm-tx.ps p { font-size: 15px; font-weight: 400; word-break: normal; line-break: strict; text-wrap: wrap; }
+.rm-fig { margin-bottom: 14px; text-align: center; }
+.rm-fig img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+.rm-fr { display: inline-flex; flex-direction: column; align-items: center; margin: 0 3px; vertical-align: middle; font-size: .86em; line-height: 1.35; }
+.rm-fr i { padding: 0 3px; font-style: normal; white-space: nowrap; }
+.rm-fr i + i { border-top: 1.5px solid currentColor; }
+.rm-tx u, .rm-a u { text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.rm-a:has(.rm-un) { grid-template-columns: minmax(34px, auto) minmax(0, 180px) auto; justify-content: start; align-items: center; }
+.rm-k { padding: 0 8px; white-space: nowrap; }
+.rm-un { flex: none; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .rm-a.tx { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 10px; }
 .rm-a.tx .rm-c { width: 100%; height: auto; min-height: 56px; justify-content: flex-start; gap: 12px; padding: 12px 16px; border-radius: var(--r-md); text-align: left; }
 .rm-a.tx .rm-c .t-num { flex: none; width: 20px; text-align: center; }

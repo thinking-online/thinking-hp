@@ -38,6 +38,7 @@ export const COURSES = {
   chiri: { name: '地理', price: 4980, link: 'shakai', room: true, hidden: true },
   seikei: { name: '政治経済', price: 4980, link: 'shakai', room: true, hidden: true },
   rinri: { name: '倫理', price: 4980, link: 'shakai', room: true, hidden: true },
+  chugaku: { name: '中学生 冬の15日間 集中講座', price: 4980, room: true, hidden: true },   // 値段は仮（塾長の返事待ち）
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
 const IDS = Object.keys(COURSES);
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）

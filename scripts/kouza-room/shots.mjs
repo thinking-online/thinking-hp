@@ -48,6 +48,10 @@ const DEMO = {
   chiri: { ts: ['経度と時差', '緯度と季節'], u: 0, t: '経度と時差', b: [C(2, 2)], s: '日本の標準時は、{東経140度→東経135度}の経線を基準に決められている。', e: '経度15度で1時間の差ができるので、135÷15＝9。日本は、本初子午線の標準時より9時間早い。', p: '経度15度＝1時間、東経135度＝＋9時間' },
   seikei: { ts: ['選挙権と被選挙権', '選挙のしくみ'], u: 11, t: '選挙権と被選挙権', b: [C(2, 2)], s: '衆議院議員の選挙に立候補できるのは、満{20歳→25歳}以上の日本国民である。', e: '投票できる年齢（選挙権）は満18歳以上。立候補できる年齢は、衆議院が満25歳以上、参議院と都道府県知事が満30歳以上。', p: '選挙権 18歳／被選挙権 25歳（衆議院）・30歳（参議院・知事）' },
   rinri: { ts: ['近代の哲学', '考えることと存在'], u: 13, t: '近代の哲学', b: [C(2, 2)], s: '「われ思う、ゆえにわれあり」という言葉で知られる哲学者は、{カント→デカルト}である。', e: 'デカルトは、すべてを疑っても、疑っている自分の存在だけは確かだと考えた。カントは、18世紀のドイツの哲学者で、『純粋理性批判』を書いた。', p: 'デカルト＝方法的懐疑・合理論、カント＝批判哲学' },
+  // 中学生（文字の問題＋図・ポイント）：fg … 図、k … はじめに読むポイント
+  chugaku: { ts: ['角の大きさ'], u: 61, lv: '標準', k: '図形の角は、「等しい角」と「180°」をさがします。<br>・三角形の3つの角をたすと180°<br>・二等辺三角形の2つの底角は等しい<br>・まっすぐな線の角は180°', t: '三角形の角', b: [{ v: '70', n: 1, k: '答え', un: '度' }], s: '図の三角形は、AB＝ACの二等辺三角形です。角Bの大きさを求めなさい。',
+    fg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" font-family="sans-serif" font-size="15" fill="#111a2b"><path d="M150 26L100 163H200Z" fill="none" stroke="#111a2b" stroke-width="2"/><path d="M119 91l12 5M181 91l-12 5" stroke="#111a2b" stroke-width="2"/><path d="M143 45A20 20 0 0 0 157 45" fill="none" stroke="#c43a2b" stroke-width="2"/><text x="145" y="17">A</text><text x="82" y="172">B</text><text x="207" y="172">C</text><text x="136" y="66" fill="#c43a2b">40°</text></svg>',
+    e: 'AB＝ACなので、角Bと角Cは同じ大きさ。3つの角をたすと180°だから、角Bと角Cを合わせて 180−40＝140（度）。その半分なので、140÷2＝70（度）。', p: '底角＝（180°−頂角）÷2' },
   // 古典の2枚目（漢文の句法）。id … 部屋の講座の名前
   'kobun-kanbun': { id: 'kobun', ts: ['部分否定', '二重否定', '不可能・禁止'], u: 9, t: '二重否定', b: [C(2, 4)], q: '次の漢文の意味は [[ア]] である。<p class="ko">不可不知。</p><p>① 知ることができない<br>② 知らなければならない<br>③ 知ってはいけない<br>④ 知らなくてもよい</p>',
     x: '「不」が2つあるので、<b>二重否定</b>。下から順に読もう。<table><tr><th>形</th><th>不可不〜</th></tr><tr><td>読み</td><td class="r">〜ざるべからず</td></tr><tr><td>意味</td><td class="r">〜しなければならない</td></tr></table><b>書き下し文</b>：知らざるべからず。<p>「知らない」ことが「できない」＝知らなければならない、と考える。</p>' }
@@ -65,7 +69,7 @@ fs.mkdirSync(OUT, { recursive: true });
 for (const id of ONLY.length ? ONLY : Object.keys(DEMO)) {
   const d = DEMO[id], p = await cx.newPage(), [q, x] = d.s ? [] : [await paper(p, d.q), await paper(p, d.x)], b = d.b.map((z, i) => ({ k: 'アイウ'[i], ...z }));
   await cx.clearCookies(); const pg = await cx.newPage(); pg.on('pageerror', e => console.log('ERR', id, e.message));
-  await pg.addInitScript(o => { window.KouzaDemo = o; }, { u: d.u, ts: d.ts, item: d.s ? { t: d.t, lv: '標準', s: d.s, e: d.e, p: d.p, b, alt: '' } : { t: d.t, lv: '基礎', q, x, b, alt: '見本の問題' } });
+  await pg.addInitScript(o => { window.KouzaDemo = o; }, { u: d.u, ts: d.ts, k: d.k, item: d.s ? { t: d.t, lv: '標準', s: d.s, e: d.e, p: d.p, fg: d.fg, b, alt: '' } : { t: d.t, lv: '基礎', q, x, b, alt: '見本の問題' } });
   const shot = async (step, name, then) => {
     await pg.goto(B + '/app/ippan/?pv=room&c=' + (d.id || id) + '&step=' + step); await pg.waitForSelector('#s-room > *'); if (then) await then(); await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); }); await pg.waitForTimeout(700);
     const f = path.join(OUT, id + '-' + name); await pg.screenshot({ path: f + '.png' });

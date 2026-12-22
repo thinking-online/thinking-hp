@@ -209,7 +209,8 @@
     var t; wait(); t = tok;
     return loadUnit(u).then(function (v) {
       if (t !== tok) return;
-      if (go === 'go') { var my = myOf(u); for (var q = 1; q <= v.items.length; q++) if (!my[q]) return play(u, all(v), q - 1); }
+      if (go === 'go' && !(v.k && !count(u).a)) {   // はじめての単元にポイントがある時は、先にそれを見せる
+        var my = myOf(u); for (var q = 1; q <= v.items.length; q++) if (!my[q]) return play(u, all(v), q - 1); }
       drawUnit(u);
     }).catch(function (e) { if (t === tok) fail(e, function () { openUnit(u, go); }); });
   }
@@ -222,6 +223,7 @@
     var t = top(S.c.name, '') + '<header class="rm-uh"><p>' + esc(v.part || S.c.name) + '</p><h1>' + esc(v.t) + '</h1></header>' +
       '<section class="rm-up' + (p === 100 ? ' fin' : '') + '"><div class="rm-up-h"><p class="rm-pc"><small>この単元の完成度</small><b class="t-num">' + p + '</b><span>％</span></p>' + (p === 100 ? '<span class="cr">' + CROWN + '</span>' : '<p class="rm-up-l">' + (a ? 'あと<b class="t-num">' + (n - C.d) + '</b>問で完成' : '全部で<b class="t-num">' + n + '</b>問') + '</p>') + '</div><span class="rm-seg">' + segs(C, n) + '</span>' +
       '<dl class="rm-facts"><div><dt>できた</dt><dd>' + num(C.d, '/ ' + n + '問') + '</dd></div><div><dt>初回の正答率</dt><dd>' + (a ? num(pct(C.f, a), '%') : '<span class="none">まだ</span>') + '</dd></div><div><dt>やり直し</dt><dd>' + num(w.length, '問') + '</dd></div></dl></section>';
+    if (v.k) t += '<section class="rm-key3"><small>はじめに、ここだけ読む</small><p>' + mx(v.k) + '</p></section>';
     t += '<div class="rm-cta">' + (a < n ? '<button type="button" class="t-btn" data-go>' + (a ? 'つづきから（問題 ' + k.filter(function (q) { return !my[q]; })[0] + '）' : 'はじめの1問から') + '</button>' : '') +
       (w.length ? '<button type="button" class="t-btn' + (a < n ? ' ghost' : '') + '" data-redo>' + ic(I.redo) + '<span>×の ' + w.length + '問をやり直す</span></button>' : a >= n ? '<div class="rm-all sm"><img class="t-ou" src="/app/img/962a635b18.webp" alt=""><div><b>この単元は完成です</b><span>テストの前に、もう一度解いてみましょう</span></div></div>' : '') + '</div>';
     t += '<h2 class="t-sec"><span>問題</span></h2><div class="rm-topics">';
@@ -252,8 +254,10 @@
      qs … 解く問題の番号の並び、i … 何番目、rd … やり直しか */
   function paper(x, alt) { return '<img class="rm-img" src="' + esc(x[0]) + '" width="340" height="' + x[1] + '" alt="' + esc(alt) + '">'; }
   /* 文字の問題：{誤→正} の所を、答える前は誤りのまま、答えた後は「どこがどう違うか」を文の中に出す */
+  /* 文の中の印：<br>＝改行、[[1/2]]＝分数、__語__＝傍線（中学生の講座で使う） */
+  function mx(t) { return esc(t).replace(/&lt;br&gt;/g, '<br>').replace(/\[\[([^\[\]\/]+)\/([^\[\]\/]+)\]\]/g, '<span class="rm-fr" role="img" aria-label="$2分の$1"><i>$1</i><i>$2</i></span>').replace(/__([^_]+)__/g, '<u>$1</u>'); }
   function textHTML(it, open) {
-    return '<p>' + esc(it.s).replace(/&lt;br&gt;/g, '<br>').replace(/\{([^{}→]+)→([^{}→]+)\}/g, function (_, a, b) { return open ? '<del>' + a + '</del><ins>' + b + '</ins>' : a; }) + '</p>';
+    return '<p>' + mx(it.s).replace(/\{([^{}→]+)→([^{}→]+)\}/g, function (_, a, b) { return open ? '<del>' + a + '</del><ins>' + b + '</ins>' : a; }) + '</p>';
   }
   function play(u, qs, i, rd, log) {
     var at = qs[i], rev = !!at.u || at.u === 0; if (rev) u = at.u;   // 復習は {u, q} の並び（単元をまたぐ）
@@ -263,13 +267,14 @@
     var nx = nq && (rev ? S.units[nq.u].items[nq.q - 1] : v.items[nq - 1]); [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
     var h = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + ic(I.x) + '</button><span class="rm-pbar"><i style="width:' + ((i + 1) / qs.length * 100) + '%"></i></span><span class="rm-pn t-num">' + (i + 1) + ' / ' + qs.length + '</span></div>' +
       '<div class="rm-qh"><h1><b>' + (rev ? esc(v.t) + ' ' : '問題 ') + '<span class="t-num">' + q + '</span></b><span id="rmTh">' + esc(it.s ? (rev ? '' : v.t) : it.t) + '</span></h1>' + (rev ? '<span class="t-badge gold">復習</span>' : it.lv ? '<span class="t-badge">' + esc(it.lv) + '</span>' : '') + '</div>' +
+      (it.ps ? '<div class="rm-tx ps"><p>' + mx(it.ps) + '</p></div>' : '') + (it.fg ? '<div class="rm-paper rm-fig"><img src="data:image/svg+xml,' + encodeURIComponent(it.fg) + '" alt="問題の図"></div>' : '') +
       (it.s ? '<div class="rm-tx" id="rmTx">' + textHTML(it, false) + '</div>' : '<div class="rm-paper">' + paper(it.q, it.alt) + '</div>');
-    h += '<section class="rm-ans' + (bs.length > 1 && bs.every(function (b) { return b.n && !b.c; }) ? ' two' : '') + '" aria-label="答えを入れる">';
-    if (it.s) h += '<div class="rm-a tx' + (it.cs ? '' : ' ox') + '" data-row="0">' + (it.cs || ['○', '×']).map(function (x, z) { return '<button type="button" class="rm-c" data-k="0" data-v="' + (z + 1) + '" aria-pressed="false">' + (it.cs ? '<span class="t-num">' + (z + 1) + '</span><span class="w">' + esc(x) + '</span>' : ic(z ? I.x : I.o) + '<span class="w">' + (z ? '誤り' : '正しい') + '</span>') + '</button>'; }).join('') + '</div>';
+    h += '<section class="rm-ans' + (bs.length > 1 && bs.every(function (b) { return b.n && !b.c && !b.un && b.k.length < 3; }) ? ' two' : '') + '" aria-label="答えを入れる">';
+    if (it.s && !(bs[0] && bs[0].n)) h += '<div class="rm-a tx' + (it.cs ? '' : ' ox') + '" data-row="0">' + (it.cs || ['○', '×']).map(function (x, z) { return '<button type="button" class="rm-c" data-k="0" data-v="' + (z + 1) + '" aria-pressed="false">' + (it.cs ? '<span class="t-num">' + (z + 1) + '</span><span class="w">' + mx(x) + '</span>' : ic(z ? I.x : I.o) + '<span class="w">' + (z ? '誤り' : '正しい') + '</span>') + '</button>'; }).join('') + '</div>';
     else if (auto || bs.some(function (b) { return b.c || b.n; })) h += bs.map(function (b, k) {
       var multi = b.v.indexOf(',') > 0;
       if (b.c) { var o = ''; for (var z = 1; z <= b.c; z++) o += '<button type="button" class="rm-c" data-k="' + k + '" data-v="' + z + '" aria-pressed="false"><span class="t-num">' + z + '</span></button>'; return '<div class="rm-a" data-row="' + k + '"><span class="rm-k">' + esc(b.k) + '</span><div class="rm-cs">' + o + (multi ? '<small>あてはまる物を全部</small>' : '') + '</div></div>'; }
-      if (b.n) return '<div class="rm-a" data-row="' + k + '"><label class="rm-k" for="rmA' + k + '">' + esc(b.k) + '</label><input class="t-input rm-in t-num" id="rmA' + k + '" data-in="' + k + '" inputmode="' + (/[-]/.test(b.v) ? 'text' : 'decimal') + '" autocomplete="off" placeholder="数字" maxlength="12"></div>';
+      if (b.n) return '<div class="rm-a" data-row="' + k + '"><label class="rm-k" for="rmA' + k + '">' + esc(b.k) + '</label><input class="t-input rm-in t-num" id="rmA' + k + '" data-in="' + k + '" inputmode="' + (/[-]/.test(b.v) ? 'text' : 'decimal') + '" autocomplete="off" placeholder="数字" maxlength="12">' + (b.un ? '<span class="rm-un">' + esc(b.un) + '</span>' : '') + '</div>';
       return '<div class="rm-a" data-row="' + k + '"><span class="rm-k">' + esc(b.k) + '</span><span class="rm-own">紙に書いて、あとで見くらべます</span></div>';
     }).join('');
     else h += '<p class="rm-write">紙に答えを書いてから、答え合わせをします</p>';
@@ -299,7 +304,7 @@
         var good = (b.c || b.n) && ans[k] && ans[k].length ? hit(b, ans[k]) : null, r = document.createElement('span');
         row.classList.add(good === null ? 'n' : good ? 'o' : 'x');
         if (b.c) { var vs = b.v.split(','); row.querySelectorAll('.rm-c').forEach(function (y) { if (vs.indexOf(y.dataset.v) >= 0) y.classList.add('ok'); }); }
-        if (it.s) { if (!it.cs) s.querySelector('#rmTx').innerHTML = textHTML(it, true); return; }
+        if (it.s && !b.n) { if (!it.cs) s.querySelector('#rmTx').innerHTML = textHTML(it, true); return; }
         if (good === true) return;   // 合っていれば、選んだ所が緑になるだけ（小さな○を足さない）
         r.className = 'rm-r'; r.innerHTML = (good === false ? ic(I.x) : '') + '<span>正解 <b>' + esc(b.v.replace(/,/g, '・')) + '</b></span>'; row.appendChild(r);
         var own = row.querySelector('.rm-own'); if (own) own.remove();
@@ -309,7 +314,7 @@
       if (it.s) s.querySelector('#rmTh').textContent = it.t;   // 文字の問題：テーマの名前が答えになることがあるので、答えた後に出す
       if (it.a) t += '<h2 class="rm-h">正解</h2><div class="rm-paper">' + paper(it.a, '正解') + '</div>';
       if (!bs.some(function (b) { return b.c || b.n; }) && bs.length) t += '<h2 class="rm-h">正解</h2><dl class="rm-key">' + bs.map(function (b) { return '<div><dt>' + esc(b.k) + '</dt><dd>' + esc(b.v) + '</dd></div>'; }).join('') + '</dl>';
-      if (it.e) t += '<h2 class="rm-h">解説</h2><div class="rm-tx ex"><p>' + esc(it.e) + '</p></div>' + (it.p ? '<div class="rm-pt"><small>ここを覚える</small><p>' + esc(it.p) + '</p></div>' : '');
+      if (it.e) t += '<h2 class="rm-h">解説</h2><div class="rm-tx ex"><p>' + mx(it.e) + '</p></div>' + (it.p ? '<div class="rm-pt"><small>ここを覚える</small><p>' + mx(it.p) + '</p></div>' : '');
       if (it.x) t += '<h2 class="rm-h">解説</h2><div class="rm-paper">' + paper(it.x, '解説') + '</div>';
       res.innerHTML = t;
       function fin(r) {
@@ -429,9 +434,13 @@
     for (var i = 0; i < n; i++) L.push({ t: ['計算のきほん', '式の見方', '文章の問題'][Math.floor(i / 5) % 3], lv: i % 5 === 4 ? '応用' : '基礎', q: i % 2 ? c : q, x: x, b: i % 2 ? [{ k: 'ア', v: '2', c: 4 }] : [{ k: 'ア', v: '7', n: 1 }, { k: 'イ', v: '7', n: 1 }], alt: '見本の問題' });
     if (n > 2) L[2].b = [{ k: 'ア', v: '見本の答え' }, { k: 'イ', v: '7' }];
     if (D) { L.forEach(function (x, k) { x.t = D.ts[Math.floor(k / 5) % D.ts.length]; }); L[Math.min(9, n - 1)] = D.item; }
-    return { t: S.home.units[u].t, part: S.home.units[u].part, items: L };
+    return { t: S.home.units[u].t, part: S.home.units[u].part, k: D && D.k, items: L };
   }
   function sampleText(u) {   // 文字の問題（社会）の見本
+    if (X().params.get('mix') === '1') { var M = [];   // 中学生の講座の見本：文章・図・分数・数字の打ちこみ
+      for (var j = 0; j < S.home.units[u].n; j++) M.push(j % 2 ? { t: '見本のテーマ', ps: '見本の文章です。朝、窓を開けると、庭が白くなっていた。__それ__を見た弟は、くつもはかずに外へ飛び出した。', s: '__それ__が指す物を、1つ選びなさい。', cs: ['開けた窓', '白くなった庭', '弟のくつ', '朝の空'], b: [{ k: '答え', v: '2', c: 4 }], e: '「それ」のすぐ前に「庭が白くなっていた」とある。', p: '指示語は、まず直前を見る' }
+        : { t: '見本のテーマ', fg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" font-family="sans-serif" font-size="14"><path d="M40 120H220V40Z" fill="none" stroke="#111a2b" stroke-width="2"/><text x="120" y="140">6 cm</text><text x="228" y="86">4 cm</text></svg>', s: '図の三角形の面積を求めなさい。また、[[1/2]]＋[[1/3]]の分子を、分母を6として答えなさい。', b: [{ k: '面積', v: '12', n: 1, un: 'cm²' }, { k: '分子', v: '5', n: 1 }], e: '面積は 6×4×[[1/2]]＝12。[[1/2]]＋[[1/3]]＝[[5/6]]。', p: '三角形の面積＝底辺×高さ×[[1/2]]' });
+      return { t: S.home.units[u].t, part: S.home.units[u].part, k: '見本のポイントです。<br>・三角形の面積＝底辺×高さ×[[1/2]]<br>・指示語は、まず直前を見る', items: M }; }
     var L = []; for (var i = 0; i < S.home.units[u].n; i++) L.push(i % 4 === 3 ? { t: '見本のテーマ', s: '見本の都市と、その場所の組合せとして正しいものを、1つ選びなさい。', cs: ['札幌 ― 九州地方', '福岡 ― 北海道地方', '仙台 ― 東北地方', '高松 ― 関東地方'], b: [{ k: '答え', v: '3', c: 4 }], e: '仙台は宮城県、札幌は北海道、福岡は九州地方、高松は四国地方の都市。', p: '仙台＝東北、高松＝四国' } : { t: '見本のテーマ', s: '日本でいちばん高い山は、標高3,776メートルの{北岳→富士山}である。', b: [{ k: '答え', v: '2', c: 2 }], e: '北岳は、富士山のつぎに高い、日本で2番目の山。山梨県にある。', p: '1位 富士山 → 2位 北岳' });
     return { t: S.home.units[u].t, part: S.home.units[u].part, items: L };
   }

@@ -90,9 +90,9 @@ export async function unit(member, id, u) {
   qs.forEach((q, i) => { for (const k of ['q', 'x', 'a']) if (q[k]) paths.push(p + (i + 1) + k + '.webp'); });
   const url = await sign(paths), my = {};
   for (const r of rows) my[r.q] = cell(r);
-  return { id, u, t: ix.units[u].t, part: ix.units[u].part, my, items: qs.map((q, i) => {
+  return { id, u, t: ix.units[u].t, part: ix.units[u].part, k: ix.units[u].k, my, items: qs.map((q, i) => {
     const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
-    for (const k of ['s', 'cs', 'e', 'p']) if (q[k]) o[k] = q[k];   // 文字の問題（社会）：文・選択肢・解説・覚えるポイント
+    for (const k of ['s', 'cs', 'e', 'p', 'ps', 'fg']) if (q[k]) o[k] = q[k];   // 文字の問題：文・選択肢・解説・覚えるポイント・本文・図（SVG）
     for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + (i + 1) + k + '.webp'], q[k]];   // [リンク, 高さ]
     return o;
   }) };

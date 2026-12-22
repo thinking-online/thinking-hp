@@ -26,6 +26,8 @@ def em(t):   # だいたいの幅（文字いくつ分か）
             q = re.sub(r'\\d?frac\{([^{}]*)\}\{([^{}]*)\}', r'\1', p); q = re.sub(r'\\(quad|times|leqq|geqq|neq|pm)', 'xx', q); q = re.sub(r'\\[a-z]+|[{}^\\ ]', '', q); w += len(q) * .62
         else: w += sum(.55 if ord(c) < 256 else 1 for c in p)
     return w
+def emc(t):   # 選択肢を横に並べるか縦にするかを決める幅。sin・log・θ なども数える（em は文の折り方に使っていて、変えると今ある単元の折り目が全部動くので分ける）
+    return em(re.sub(r'\\(sin|cos|tan|log|lim)(?![a-z])', 'xxx', re.sub(r'\\(sqrt|vec|alpha|beta|gamma|theta|omega|pi|infty|cdot|div|to)(?![a-z])', 'x', t)))
 def seg(t, lim=14.5):
     """文を、途中で折ってはいけない固まり（文節）に切る。数式は1つの固まり。最後の行に短い言葉だけが残らないように、終わりの固まりをくっつける"""
     ms = []; s = re.sub(r'\$[^$]*\$', lambda m: ms.append(m.group()) or 'Ｘ', t); bold = False; s2 = ''; flags = []
@@ -138,7 +140,7 @@ def rows(a, where):
             R.append({'l': seg(r['l']), 'x': re.sub(r'\[\[([^\]]+)\]\]', put, r['x']).split('|')})
         else:
             n = len(r['o']) if r['k'] == 'C' else r['n']; B.append({'k': '', 'v': str(r['v']), 'c': n})
-            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(CIR[:n]), 'w': 1 if r['k'] == 'C' and max(em(t) for t in r['o']) > 4 else 0, **({'g': 1} if r.get('gate') else {})})
+            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(CIR[:n]), 'w': 1 if r['k'] == 'C' and max(emc(t) for t in r['o']) > 4 else 0, **({'g': 1} if r.get('gate') else {})})
     return B, R
 
 def one(i, q):

@@ -93,6 +93,7 @@
 - サーバー：`netlify/lib/kouza-room.mjs`（`ippan.mjs` の op `room`・`room_unit`・`room_words`・`room_pdf`・`room_save`）。入れるのは、その講座を払い終わった人と、確かめる人（`tester`）だけ。**本入部の状態は見ない**（買った講座はずっと見られる）。
 - 開く・閉じる：settings の `kouza_room` の `{ "open": { "sugaku1a": true } }`。入れるまでは、買った人には「準備中」。
 - 見本（ログインなし・中身は見本の問題）：`?pv=room&c=sugaku1a&step=home|unit|play|ans|self|end`、古典は `&c=kobun&step=words|card|list`（`&open=1` で意味を開く・`&zero=1` ではじめての人）。
+- 全部のプリントを見る（スタッフだけ）：確認ページの「プリントを開く」。講座ごとに全単元を1冊にまとめた PDF（置き場の `_kakunin/`）。**プリントを直した時は `python3 scripts/kouza-room/matome.py 講座…` で作り直す**（自動では変わらない）。買った人には出ない。1つだけ送る時のリンク：スタッフ用リンクのうしろに `&c=講座`（中に入る）・`&q=講座`（問題）・`&a=講座`（解答）・`&w=kobun`（単語300）。
 - 本物の中身を見る：スタッフは確認ページの「買った人の画面（本物）」（ログインなし）。確かめる人は、本番に出た後に家勉部のホームの「講座の中身を見る」か `/app/ippan/?room=sugaku1a`（LINE ログインが要るので、確認用のページでは使えない）。
 - 中身の置き場：Supabase の非公開バケット `kouza`。`講座/index.json`（単元）・`講座/単元の番号/unit.json`（1問ごとの答え）・`1q.webp`（問題）・`1x.webp`（解説）・`q.pdf`・`a.pdf`、古典は `words.json`・`w/番号.webp`・`words.pdf`。
 - 中身の作り方（`scripts/kouza-room/`。もとの PDF の一覧・できた物は、公開リポジトリに入れない）：`reflow.py`（A4 の解説 PDF を、1問ずつ・スマホの幅で読める大きさに組み直す）→ `print_pdf.py`（下の帯を消して「THINKING｜単元の名前｜ページ」に）→ `kobun_words.py`・`words_pdf.js`（古文単語）→ `upload.py`。Python は `pymupdf`・`opencv-python-headless` を使う。

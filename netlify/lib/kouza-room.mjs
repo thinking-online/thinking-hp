@@ -180,7 +180,9 @@ export async function save(member, b) {
 export async function pdf(member, b) {
   const id = String(b.kouza || ''); await enter(member, id);
   const ix = await file(id + '/index.json');
-  const p = b.kind === 'w' && ix.words ? id + '/words.pdf' : id + '/' + int(b.u, 0, ix.units.length - 1) + '/' + (b.kind === 'a' ? 'a' : 'q') + '.pdf';
+  const all = b.kind === 'allq' || b.kind === 'alla';   // スタッフの確認だけ：全単元を1冊にまとめたプリント（scripts/kouza-room/matome.py が作る）
+  if (all && !member.look) throw err('bad_input');
+  const p = all ? '_kakunin/' + id + '-' + b.kind.slice(3) + '.pdf' : b.kind === 'w' && ix.words ? id + '/words.pdf' : id + '/' + int(b.u, 0, ix.units.length - 1) + '/' + (b.kind === 'a' ? 'a' : 'q') + '.pdf';
   const url = (await sign([p]))[p];
   if (!url) throw err('not_ready');
   return { url };

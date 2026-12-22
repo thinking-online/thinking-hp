@@ -52,6 +52,8 @@
   details[open] > summary > .kk-ch svg { transform: rotate(90deg); }
   .kk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 56px; padding: 10px 16px; border-top: 1px solid var(--hair); color: inherit; text-decoration: none; }
   .kk-row:first-child { border-top: 0; }
+  .kk-pdf > b { white-space: nowrap; }
+  .kk-pdf > span { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   .kk-row b { display: block; font-size: 15px; line-height: 1.5; }
   .kk-more { border-top: 1px solid var(--hair); }
   .kk-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 16px; font-size: 14px; font-weight: 700; color: var(--accent); }
@@ -145,13 +147,23 @@
   }).join('');
   /* 買った人の画面（本物の中身）：塾長が送るスタッフ用リンク（#k=合いことば）を一度開いた端末だけ。合いことばは # の後ろなので、サーバーの記録にも残らない。
      ここ（公開）にもデータベースにも、合いことばそのものは置かない */
-  var K = 'kk_staff', hk = /^#k=([\w-]{24,80})$/.exec(location.hash), sk = '';
+  var K = 'kk_staff', hk = /^#k=([\w-]{24,80})(?:&(c|q|a|w)=([a-z0-9]+))?$/.exec(location.hash), sk = '';   // &c=講座 … その講座の中へ、&q= / &a= / &w= … そのプリントへ、まっすぐ行く（チャットで1つずつ送る用）
   try { if (hk) localStorage.setItem(K, hk[1]); sk = localStorage.getItem(K) || ''; } catch (e) {}
   if (hk) history.replaceState(null, '', location.pathname + location.search);   // 画面の写真やアドレスのコピーで広まらないように
   $('kkReal').innerHTML = sk
-    ? '<details class="kk-area" id="kkRealBox"' + (hk ? ' open' : '') + '><summary><span><b>講座を選んで中に入る</b><small>問題・解説・進み具合まで、買った人と同じ動き</small></span>' + CH + '</summary>' + D.REAL.map(function (r) { return row([r[0], r[1], '/app/ippan/?look=' + r[2]]); }).join('') + '</details><div class="kk-area" style="margin-top:10px">' + row(['まちがいの知らせの一覧', '買った人からの「ここ、まちがいかも？」（本物）', '/app/ippan/?naoshi=staff']) + '</div><p class="kk-foot">有料の中身です。画面の写真やリンクを、スタッフ以外に送らないでください。解いた記録は、この端末の中だけに残ります（生徒の記録やランキングには入りません）。</p>'
+    ? '<details class="kk-area" id="kkRealBox"' + (hk ? ' open' : '') + '><summary><span><b>講座を選んで中に入る</b><small>問題・解説・進み具合まで、買った人と同じ動き</small></span>' + CH + '</summary>' + D.REAL.map(function (r) { return row([r[0], r[1], '/app/ippan/?look=' + r[2]]); }).join('') + '</details><details class="kk-area" id="kkPdfBox"' + (hk ? ' open' : '') + '><summary><span><b>プリントを開く</b><small>講座ごとに、全部の単元を1冊にまとめたPDF</small></span>' + CH + '</summary>' + D.REAL.map(function (r) {
+      return '<div class="kk-row kk-pdf"><b>' + esc(r[0].replace(/（.*/, '')) + '</b><span>' + [['allq', '問題'], ['alla', '解答・解説']].concat(r[2] === 'kobun' ? [['w', '単語300']] : []).map(function (k) { return '<button type="button" class="t-btn ghost sm" data-pdf="' + r[2] + '" data-kind="' + k[0] + '" aria-label="' + esc(r[0].replace(/（.*/, '') + 'の' + k[1]) + '">' + k[1] + '</button>'; }).join('') + '</span></div>'; }).join('') + '</details><div class="kk-area" style="margin-top:10px">' + row(['まちがいの知らせの一覧', '買った人からの「ここ、まちがいかも？」（本物）', '/app/ippan/?naoshi=staff']) + '</div><p class="kk-foot">有料の中身です。画面の写真やリンクを、スタッフ以外に送らないでください。解いた記録は、この端末の中だけに残ります（生徒の記録やランキングには入りません）。</p>'
     : '<div class="t-list"><div class="kk-none">塾長から届いた「スタッフ用リンク」を一度開くと、ここに講座が並びます</div></div>';
-  if (hk) $('kkRealBox').scrollIntoView();
+  function pdf(id, kind) { return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op: 'room_pdf', kouza: id, kind: kind, u: 0, sk: sk }) }).then(function (r) { return r.json(); }).then(function (r) { return r.pdf.url; }); }
+  if (hk && hk[2] === 'c') return location.replace('/app/ippan/?look=' + hk[3]);
+  if (hk && hk[2]) { toast('プリントを開いています'); pdf(hk[3], { q: 'allq', a: 'alla', w: 'w' }[hk[2]]).then(function (u) { location.replace(u); }).catch(function () { toast('開けませんでした。下の「プリントを開く」から押してください'); }); }
+  if (hk) $(hk[2] ? 'kkPdfBox' : 'kkRealBox').scrollIntoView();
+  $('kkReal').addEventListener('click', function (e) {   // プリント：押した時に窓を開いておく（あとからだと止められる）
+    var b = e.target.closest('[data-pdf]'); if (!b) return;
+    var win = window.open('', '_blank'); b.disabled = true;
+    pdf(b.dataset.pdf, b.dataset.kind).then(function (u) { b.disabled = false; if (win) win.location.href = u; else location.href = u; })
+      .catch(function () { b.disabled = false; if (win) win.close(); toast('開けませんでした。もう一度押してください'); });
+  });
   // さがす：名前・見どころ・小見出し・分野のどれかに、入れた言葉が全部入っている物
   $('kkQ').oninput = function () {
     var w = this.value.trim().toLowerCase().split(/[\s　]+/).filter(Boolean);
@@ -167,7 +179,7 @@
     last = { n: a.dataset.n, u: a.getAttribute('href') }; if (a.dataset.k) seen[a.dataset.k] = 1;
     keep(); setTimeout(function () { drawNews(); drawLast(); }, 0);
   });
-  var tT = 0;
+  var tT;
   function toast(m) { var t = $('toastEl'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2200); }
   $('kkCopy').onclick = function () {
     var ua = navigator.userAgent, dev = /iPhone|iPad/.test(ua) ? 'iPhone・iPad' : /Android/.test(ua) ? 'Android' : 'パソコン';

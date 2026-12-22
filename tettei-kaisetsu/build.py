@@ -696,6 +696,7 @@ def render_summary(b) -> str:
     out.append('<table class="review"><thead><tr><th>失点の型</th><th>該当設問（大問別）</th><th>足りないもの</th>'
                '<th>次にやること</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
 
+    # 配点（「2【推定】」など）は短い言葉なので折らない（塾長の決まり：短い言葉を途中で改行しない）
     # 表は 1 ページに収まらないので nobreak で包まない（包むと前のページ末が大きく空く）。見出しは break-after: avoid
     out.append('<div><h2 id="sum-self">自己採点表</h2>')
     rows = []

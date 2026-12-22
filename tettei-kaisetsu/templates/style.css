@@ -95,7 +95,7 @@ u { text-decoration: underline; text-decoration-color: var(--verm); text-underli
   text-align: left;
 }
 /* 札：inline の色付き太字（背景・枠なし） */
-.tag { font-weight: 700; }
+.tag { font-weight: 700; white-space: nowrap; }  /* 【推定】などの札は短い言葉なので途中で改行させない */
 .tag.t-navy { color: var(--navy); }
 .tag.t-gold { color: var(--gold-d); }
 .tag.t-teal { color: var(--teal); }

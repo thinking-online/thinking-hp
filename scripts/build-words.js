@@ -33,6 +33,7 @@ function hasWord(ex, en) {
   return stems.some(s => s.length >= 3 && e.includes(s));
 }
 
+const tipKey = en => en === 'May' ? 'May' : en.toLowerCase();   // 5月の May と助動詞の may の解説を混ぜない
 const bad = [], warn = [], seen = new Map(), all = {};
 for (const b of Object.keys(BOOKS)) {
   const rows = read(b); if (!rows) continue;
@@ -49,7 +50,7 @@ for (const b of Object.keys(BOOKS)) {
     if (!/[.?!]["']?$/.test(ex)) bad.push(at + '：例文の終わりに . ? ! がない');
     if (!hasWord(ex, en)) warn.push(at + '：例文に見出し語が見つからない ' + ex);
     if (/[A-Za-z]{3,}/.test(exj)) warn.push(at + '：訳に英語が残っている');
-    const k = en.toLowerCase();
+    const k = en === 'May' ? 'May（5月）' : en.toLowerCase();   // 5月の May だけは、助動詞の may と重なってよい（塾長 2026/12/22）
     if (seen.has(k)) bad.push(at + '：' + seen.get(k) + ' と重なっている'); else seen.set(k, b + ' ' + (i + 1) + '行目');
   });
   if (!mine) { bad.length = bad0; warn.length = warn0; }   // 指定した冊だけを調べる（重なりは、前の冊と比べる）
@@ -58,8 +59,8 @@ for (const b of (want.length ? want : Object.keys(all))) {
   if (!all[b]) { bad.push(b + '：元の表（src/' + b + '.tsv）がない'); continue; }
   if (checkOnly) continue;
   const tf = path.join(DIR, 'src', b + '.tips.tsv'), tips = new Map();
-  if (fs.existsSync(tf)) for (const l of fs.readFileSync(tf, 'utf8').split(/\r?\n/)) { const [en, t] = l.split('\t'); if (en && t && t.trim()) tips.set(en.trim().toLowerCase(), t.trim()); }
-  const out = { book: b, name: BOOKS[b], v: 1, words: all[b].map(r => tips.has(r[0].toLowerCase()) ? r.concat(tips.get(r[0].toLowerCase())) : r) };
+  if (fs.existsSync(tf)) for (const l of fs.readFileSync(tf, 'utf8').split(/\r?\n/)) { const [en, t] = l.split('\t'); if (en && t && t.trim()) tips.set(tipKey(en.trim()), t.trim()); }
+  const out = { book: b, name: BOOKS[b], v: 1, words: all[b].map(r => tips.has(tipKey(r[0])) ? r.concat(tips.get(tipKey(r[0]))) : r) };
   if (tips.size) console.log(' ' + b + '：覚え方の解説 ' + out.words.filter(r => r[5]).length + '語');
   fs.writeFileSync(path.join(DIR, b + '.json'), JSON.stringify(out).replace(/\],\[/g, '],\n['));
 }

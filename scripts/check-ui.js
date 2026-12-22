@@ -278,7 +278,7 @@ function hardColors(file) {
       });
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
-      await g.goto('https://thinking-online.com/app/ippan/?pv=' + pv); await g.waitForTimeout(150);
+      await g.goto('https://thinking-online.com/app/ippan/?pv=' + pv); await g.waitForTimeout(/^matu/.test(pv) ? 2200 : 150);   // matu … 文字が下から出る動きが終わってから調べる（途中を写すと、重なりとまちがえる）
       const gt = '一般生ポータル（' + pv + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       await g.evaluate(() => document.querySelectorAll('.ip-scr.on details').forEach(d => { d.open = true; }));   // 開閉の欄は開いて調べる（閉じた中身を重なりと数えないように）
       // 下に固定したボタンがある画面（講座の1問）：長いとボタンの裏に続きが来るので、全部入る高さにして最後まで調べる

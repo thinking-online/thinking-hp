@@ -539,7 +539,7 @@
     $('tgBody').innerHTML = '<div class="tg-lock"><span>' + LOCK.replace('<svg ', '<svg class="k" ') + '</span><b>' + esc(nameOf(b)) + ' 英単語1000語</b>' +
       '<p>あなたの学年（' + esc(nameOf(T.sum.free)) + '）の1冊は無料です。<br>ほかの学年の単語帳は、1冊ずつ買えます</p>' +
       '<span class="pr">' + (T.sum.yen || 500) + '<small>円</small></span>' + (T.sum.buy && T.sum.buy[b]
-        ? '<button class="t-btn go" type="button" id="tgBuy">' + (T.sum.yen || 500) + '円で買う</button><p class="tg-buy-n">カードで払う画面（Stripe）が開きます。<br>払い終わったら、合宿の画面から単語帳をひらくと使えます</p>'
+        ? '<button class="t-btn go" type="button" id="tgBuy">' + (T.sum.yen || 500) + '円で買う</button><p class="tg-buy-n">カードで払う画面（Stripe）が開きます。<br>払い終わったら、「英単語」のタブですぐ使えます</p>'
         : '<button class="t-btn go" type="button" disabled>準備中</button>') + '</div>' +
       '<div class="tg-h"><b>MAP</b><h2>1000語の地図</h2><span>買うと使えます</span></div><div class="tg-ghost" aria-hidden="true"><div class="tg-rows">' + fake + '</div></div>' +
       '<p class="tg-note"><button class="t-btn line" type="button" id="tgMine">' + esc(nameOf(T.sum.free)) + 'の単語帳にもどる</button></p>';

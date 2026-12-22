@@ -328,6 +328,7 @@ piano	名	ピアノ	She plays the piano well.	彼女はピアノが上手です�
 guitar	名	ギター	I play the guitar.	私はギターをひきます。
 weather	名	天気	How is the weather today?	今日の天気はどうですか。
 rain	名	雨	We had a lot of rain.	雨がたくさん降りました。
+set	動	置く、（時計などを）合わせる	I set my alarm for six.	私は目覚ましを6時に合わせます。
 snow	名	雪	The snow is white.	雪は白いです。
 sun	名	太陽	The sun is hot.	太陽は熱いです。
 sunny	形	晴れた	It is sunny today.	今日は晴れです。
@@ -417,6 +418,7 @@ most	形	いちばん多くの、ほとんどの	Most students like lunch time.	
 better	形	もっとよい	This one is better.	こちらのほうがよいです。
 best	形	いちばんよい	He is my best friend.	彼は私の親友です。
 glad	形	（〜して）うれしい	I am glad to see you.	あなたに会えてうれしいです。
+bit	名	少し（a bit）	I'm a bit tired today.	今日は少し疲れています。
 welcome	形	歓迎される	You are welcome.	どういたしまして。
 excuse	動	許す	Excuse me, Ms. Brown.	すみません、ブラウン先生。
 oh	間	おお、まあ	Oh, I see.	ああ、なるほど。
@@ -739,7 +741,6 @@ point	動	指さす	Don't point at people.	人を指さしてはいけません�
 shake	動	ふる、ゆれる	Let's shake hands.	握手しよう。
 plant	動	植える	We plant flowers in spring.	私たちは春に花を植えます。
 camp	名	キャンプ（場）	We go to a summer camp.	私たちは夏のキャンプに行きます。
-jog	動	ジョギングする	I jog every morning.	私は毎朝ジョギングします。
 able	形	できる（be able to）	I am able to swim.	私は泳ぐことができます。
 alone	形	ひとりで、ひとりの	I live alone.	私はひとりで住んでいます。
 careful	形	注意深い	Be careful, Mika!	気をつけて、ミカ！
@@ -933,7 +934,6 @@ fork	名	フォーク	I need a fork.	フォークが必要です。
 knife	名	ナイフ	Be careful with the knife.	ナイフに気をつけて。
 chopsticks	名	はし（食事用）	Can you use chopsticks?	はしを使えますか。
 bowl	名	おわん、どんぶり	I eat a bowl of rice.	私はご飯を1杯食べます。
-napkin	名	ナプキン	Here is a napkin.	ナプキンをどうぞ。
 pot	名	（深い）なべ	Put water in the pot.	なべに水を入れて。
 pan	名	フライパン	Heat the pan.	フライパンを温めて。
 oven	名	オーブン	The cake is in the oven.	ケーキはオーブンの中です。

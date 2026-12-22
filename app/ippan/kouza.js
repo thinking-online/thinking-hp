@@ -57,7 +57,7 @@
         ],
         faq: [
           { q: '本入部しないと、合宿の記録は消えますか？', a: '消えません。1/7 からは鍵がかかりますが、本入部をすると、そのまま続きから使えます。' },
-          { q: 'やめたい時は、どうすればいいですか？', a: 'マイページから、いつでもやめられます。お支払い済みの月の終わりまでは使えます。' },
+          { q: 'やめたい時は、どうすればいいですか？', a: 'マイページから、いつでもやめられます。払った期間の終わりまでは、そのまま使えます（例：月払いで1月7日に始めて、1月17日にやめたら、2月7日まで）。' },
           { q: 'THINKING の塾生も、本入部が必要ですか？', a: '塾生の方は、本入部しなくても使えます。' }
         ]
       }
@@ -488,15 +488,23 @@
         '<i class="kz-plan-r" aria-hidden="true"></i></button>';
     }).join('') + '</div>';
   }
-  function trustHTML(bu) {
-    return '<ul class="kz-trust">' +
-      '<li>' + ic('lock') + '<span>Stripe の安全な画面で、カードで支払います</span></li>' +
-      '<li>' + ic('check') + '<span>払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます') + '</span></li>' +
-      (bu ? '<li>' + ic('clock') + '<span>自動で更新。途中でやめても返金はなく、払った期間の終わりまで使えます</span></li>' : '') + '</ul>';
+  /* 支払いの前の安心（塾長 2026/12/22）：Stripe が何の会社か・カード番号がどこへ行くか・本入部は、選んだ払い方の日付の例 */
+  function trustHTML(bu, plan) {
+    var li = function (t) { return '<li>' + ic('check') + '<span>' + t + '</span></li>'; };
+    return '<div class="kz-safe"><div class="kz-safe-h">' + ic('lock') + '<div><b>カード払いは「Stripe」が代行します</b><span>Stripe（ストライプ）は、世界中の会社やお店が使っている、ネットのカード払い専門の会社です</span></div></div><ul>' +
+      li('カード番号は Stripe に直接送られます。<b>家勉部には見えず、残りません</b>') +
+      li('ボタンを押すと、Stripe の支払い画面に移ります') +
+      li('払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます')) + '</ul></div>' + (bu ? exampleHTML(plan === 'year') : '');
   }
-
-  /* v … サーバーの申込の中身（netlify/lib/kouza.mjs の view）。無い間は「確かめています」
-     st … 'load'（読みこみ中）・'check'（払い終わって戻ってきた・開くのを待っている）・'err' */
+  function exampleHTML(yr) {   // 例の日付：今日はじめて、少し後にやめた時（日本時間。31日などは、次の月の最後の日に合わせる＝Stripe と同じ）
+    var n = new Date(Date.now() + 9 * 3600e3), Y = n.getUTCFullYear(), M = n.getUTCMonth(), D = n.getUTCDate();
+    var add = function (m, d) { var t = new Date(Date.UTC(Y, M + m, 1)), last = new Date(Date.UTC(Y, M + m + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(D, last)); return new Date(t.getTime() + (d || 0) * 864e5); };
+    var f = function (t) { return (yr ? t.getUTCFullYear() + '年' : '') + (t.getUTCMonth() + 1) + '月' + t.getUTCDate() + '日'; };
+    var a = f(add(0)), b = f(yr ? add(3) : add(0, 10)), e = f(add(yr ? 12 : 1));
+    return '<div class="kz-exm' + (yr ? ' yr' : '') + '"><p class="kz-exm-h">' + (yr ? '年払い' : '月払い') + 'の例<span>途中でやめても、払った分は最後まで使えます</span></p>' +
+      '<ol><li><b>' + a + '</b><span>本入部（' + (yr ? '9,800円' : '980円') + '）</span></li><li><b>' + b + '</b><span>やめる手続きをする</span></li><li class="e"><b>' + e + '</b><span><strong>この日まで使えます</strong>次の支払いはありません</span></li></ol>' +
+      '<p class="kz-exm-n">やめるまでは、' + (yr ? '1年' : '1か月') + 'ごとに自動で更新されます。途中でやめた時の返金はありません。やめる手続きは、マイページから自分でできます</p></div>';
+  }
   function applyHTML(c, v, st, sel) {
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     var h = topbar('', 'もどる', true) +
@@ -524,7 +532,7 @@
       else {
         if (applied && v.appNo) h += '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>';
         var sp = many ? v.plans.filter(function (p) { return p.plan === sel; })[0] : null;
-        h += '<button class="t-btn" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>カードで支払う</span>') + '</button>' + trustHTML(bu);
+        h += '<button class="t-btn" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>カードで支払う</span>') + '</button>' + trustHTML(bu, sp ? sp.plan : (v.plans && v.plans[0] ? v.plans[0].plan : 'month'));
       }
       if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
     }

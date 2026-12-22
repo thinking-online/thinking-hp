@@ -1096,7 +1096,7 @@
     if (PS.k === 'month') h += '<div class="pl-pick"><label for="plPm">どの月</label><select class="t-input" id="plPm">' + months().map(function (m) { return '<option value="' + m + '"' + (m === PS.ym ? ' selected' : '') + '>' + m.slice(0, 4) + '年' + ymName(m) + '</option>'; }).join('') + '</select></div>';
     if (lock) h += '<button class="t-btn" type="button" disabled>' + LOCK + (HON ? '本入部すると印刷できます' : '1/7からは印刷できません') + '</button>';
     else if (pi.paid) h += '<button class="t-btn" type="button" id="plGoPrint">印刷ページを開く</button><p class="pl-pr-note">LINE の外のブラウザで開きます。「印刷・PDFで保存」を押してください</p>';
-    else if (pi.url) h += '<button class="t-btn" type="button" id="plBuy">' + (pi.yen || 300) + '円で印刷できるようにする</button><p class="pl-pr-note">カードで払う画面（Stripe）が開きます。払い終わると、すぐ印刷できます</p>';
+    else if (pi.url) h += '<button class="t-btn" type="button" id="plBuy">' + (pi.yen || 300) + '円で印刷できるようにする</button><p class="pl-pr-note">カード払い専門の会社「Stripe（ストライプ）」の画面が開きます。カード番号は家勉部には見えず、残りません。払い終わると、すぐ印刷できます</p>';
     else h += '<button class="t-btn" type="button" id="plBuy" disabled>' + LOCK + '300円で印刷できるようにする</button><p class="pl-pr-note">お支払いは準備中です。できたら、ここから買えるようになります</p>';
     $('plSheet').innerHTML = h;
     $('plSheet').querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { PS.k = b.dataset.pk; drawPrint(); }; });

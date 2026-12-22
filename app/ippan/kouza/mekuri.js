@@ -124,14 +124,16 @@
         if (still) { D0.on = 1; D0.d = dx < 0 ? 1 : -1; return; }
         var d = dx < 0 ? 1 : -1; if (!start(d, D0.p.y < H * .4)) { D0 = null; return; } D0.on = 1; D0.d = d; T.drag = true; try { st.setPointerCapture(e.pointerId); } catch (x) {}
       }
-      if (!T) return; D0.last.push(p); if (D0.last.length > 5) D0.last.shift();
+      if (!T) return; D0.max = Math.max(D0.max || 0, -dx * D0.d); D0.last.push(p); if (D0.last.length > 5) D0.last.shift();
       // 角は、つまんだ所からの動きに合わせて指へ。1ページで戻す時は、折り目が指についてくる
       T.tx = T.m ? -p.x : !two && T.d < 0 ? 2 * p.x - W : p.x; T.ty = T.cy + dy; if (!raf) raf = requestAnimationFrame(follow);
     });
     function up(e) {
       if (!D0 || e.pointerId !== D0.id) return; var g = D0; D0 = null; if (e.type === 'pointercancel') { if (T && T.drag) run(false, 320); return; }
       if (still && g.on) return turn(g.d);
-      if (T && T.drag) { var a = g.last[0], b = g.last[g.last.length - 1], v = e.timeStamp - b.t > 90 ? 0 : (b.x - a.x) / Math.max(8, b.t - a.t), far = T.m || T.d > 0 ? T.tx < W * .46 : T.tx > -W * .3, yes = v * g.d < -.25 ? true : v * g.d > .25 ? false : far; T.x = T.x * .4 + T.tx * .6; T.y = T.y * .4 + T.ty * .6; return run(yes, yes ? 420 : 320); }
+      if (T && T.drag) {   // めくる：軽くはらった（40px から）か、幅の3割まで引いた時。戻す：途中で引き返した時か、少しだけ動かした時
+        var b = g.last[g.last.length - 1], far = (g.p.x - b.x) * g.d, back = g.max - far, fast = far / Math.max(16, b.t - g.p.t) > .13, yes = back < Math.max(24, g.max * .25) && far >= (fast ? 40 : W * .3);
+        T.x = T.x * .4 + T.tx * .6; T.y = T.y * .4 + T.ty * .6; return run(yes, yes ? 420 : 320); }
       if (g.mv || g.a) return; var w = E.clientWidth; if (e.clientX > w * .62) turn(1); else if (e.clientX < w * .38) turn(-1);
     }
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);

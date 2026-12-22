@@ -30,7 +30,7 @@ const AUDIT = () => {
       const fs = parseFloat(getComputedStyle(pe).fontSize), sl = Math.max(0, (r.height - fs) / 2);
       if (r.left - R.left < a.l) a.x = n.data.trim().slice(0, 14);
       a.l = Math.min(a.l, r.left - R.left); a.r = Math.min(a.r, R.right - r.right); a.t = Math.min(a.t, r.top + sl - R.top); a.b = Math.min(a.b, R.bottom - r.bottom + sl); agg.set(b, a); } }
-  for (const [b, a] of agg) { const R = b.getBoundingClientRect(); if (R.width >= innerWidth - 2) { if (a.l < 15 || a.r < 15) out.push('画面のふち ' + nm(b) + ' 左' + a.l.toFixed(0) + ' 右' + a.r.toFixed(0) + '「' + a.x + '」'); continue; }
+  for (const [b, a] of agg) { const R = b.getBoundingClientRect(); if (/auto|scroll/.test(getComputedStyle(b).overflowY) && b.scrollHeight > b.clientHeight + 1) a.b = 1e3;   /* 中でスクロールする箱の下は、切れていてよい */ if (R.width >= innerWidth - 2) { if (a.l < 15 || a.r < 15) out.push('画面のふち ' + nm(b) + ' 左' + a.l.toFixed(0) + ' 右' + a.r.toFixed(0) + '「' + a.x + '」'); continue; }
     const round = R.width < 72 && Math.abs(R.width - R.height) < 6, big = R.width >= 140 && R.height >= 60; if (round) { if (Math.min(a.l, a.r) < 4) out.push('丸 ' + nm(b) + ' ' + R.width.toFixed(0) + 'px 左' + a.l.toFixed(0) + ' 右' + a.r.toFixed(0) + '「' + a.x + '」'); continue; }
     const H = big ? 16 : 8, V = big ? 14 : 4; const bad = []; if (a.l < H - .6) bad.push('左' + a.l.toFixed(0)); if (a.r < H - .6) bad.push('右' + a.r.toFixed(0)); if (a.t < V - .6) bad.push('上' + a.t.toFixed(0)); if (a.b < V - .6) bad.push('下' + a.b.toFixed(0));
     if (bad.length) out.push((big ? '箱 ' : '札 ') + nm(b) + ' ' + R.width.toFixed(0) + 'x' + R.height.toFixed(0) + ' ' + bad.join(' ') + '「' + a.x + '」'); }

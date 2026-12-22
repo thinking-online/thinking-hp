@@ -293,4 +293,4 @@
 .tg-rows .v small { margin-left: 1px; font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .tg-map-k .tg-lv1, .tg-map-k .tg-lv2, .tg-map-k .tg-lv3, .tg-map-k .tg-lv4 { display: inline-block; }
 .tg-rows + .tg-map-k { justify-content: flex-start; gap: 6px 14px; }
-@media (max-width: 360px) { .tg-rows button { grid-template-columns: 64px minmax(0, 1fr) 50px; gap: 8px; padding: 0 6px; } .tg-stair b { font-size: 10px; } .tg-st-h b { font-size: 32px; } }
+@media (max-width: 360px) { .tg-rows button { grid-template-columns: 64px minmax(0, 1fr) 50px; gap: 6px; padding: 0 8px; } .tg-stair b { font-size: 10px; } .tg-st-h b { font-size: 32px; } }

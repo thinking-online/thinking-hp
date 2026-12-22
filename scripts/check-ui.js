@@ -265,7 +265,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'camp&plan=1&day=5&tab=words', 'camp&plan=1&day=5&tab=plan', 'camp&day=5&tab=plan', 'camp&day=5&tab=plus', 'camp&zero=1&tab=rank', 'camp&plan=1&lock=1&day=14&tab=plan', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open', 'honbu', 'honbu&step=reason', 'honbu&step=keep&reason=2', 'honbu&step=keep&reason=5', 'honbu&step=confirm', 'honbu&step=done&cancel=1&zero=1', 'honbu&step=done&cancel=1&admin=1', 'honbu&cancel=1&admin=1', 'me']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'camp&plan=1&day=5&tab=words', 'camp&plan=1&day=5&tab=plan', 'camp&day=5&tab=plan', 'camp&day=5&tab=plus', 'camp&zero=1&tab=rank', 'camp&plan=1&lock=1&day=14&tab=plan', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&free=c2', 'tango&free=c3', 'tango&free=h1', 'tango&free=h2', 'tango&free=h3', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open', 'honbu', 'honbu&step=reason', 'honbu&step=keep&reason=2', 'honbu&step=keep&reason=5', 'honbu&step=confirm', 'honbu&step=done&cancel=1&zero=1', 'honbu&step=done&cancel=1&admin=1', 'honbu&cancel=1&admin=1', 'me']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -352,6 +352,17 @@ function hardColors(file) {
         await g.click('#cMission [data-cm="checks"]'); await g.waitForTimeout(450);
         for (const m of await g.evaluate(LOOKS, '.cm-sheet')) bad.push(gt + 'Instagram の確かめ：' + m);
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-camp-checks-' + width + '-' + theme + '.png') });
+      }
+      if (/^tango&free=(c2|c3|h1|h2|h3)$/.test(pv)) {   // ほかの5冊：その冊が開き、カードの裏（長い語）とテストの4択が崩れない（2026/12/22）
+        const bk = pv.slice(-2);
+        if ((await g.getAttribute('#tgBooks [aria-pressed="true"]', 'data-tgbk')) !== bk) bad.push(gt + bk + 'の単語帳が開いていない');
+        await g.click('#tgShow'); await g.waitForTimeout(350);
+        for (const m of await g.evaluate(LOOKS, '#tgStudy')) bad.push(gt + 'カードの裏：' + m);
+        await g.click('[data-md="test"]'); await g.waitForTimeout(150); await g.click('#tgStart'); await g.waitForTimeout(300);
+        const opts = await g.$$eval('#tgOpts button', l => l.map(x => x.textContent.trim()));
+        if (opts.length !== 4 || new Set(opts).size !== 4) bad.push(gt + '4択がそろわない');
+        for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テスト：' + m);
+        await g.click('#tgQx'); await g.waitForTimeout(150);
       }
       if (pv === 'tango&free=c1') {   // 単語帳：カード → 赤シート → テスト10問 → 結果 → ほかの学年（鍵）
         if (!(await g.$('#tgRev'))) bad.push(gt + '今日の復習のボタンが出ていない');

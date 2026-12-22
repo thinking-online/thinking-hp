@@ -410,16 +410,23 @@
   }
   var Q = null;
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // 意味を「、」で分けた言葉（かっこと〜を取る）。正解と1つでも同じ言葉がある訳は、選択肢に入れない（正解が2つに見えないように）
+  function senses(ja) {
+    return String(ja).replace(/（[^）]*）|\([^)]*\)/g, '').split(/[、,・；;]/).map(function (s) { return s.replace(/^〜|〜$/g, '').trim(); }).filter(Boolean);
+  }
   function choicesFor(w) {
-    var all = T.data[T.book].words, used = {}, out = [w.ja]; used[w.ja] = 1;
+    var all = T.data[T.book].words, used = {}, out = [w.ja], mine = {}; used[w.ja] = 1;
+    senses(w.ja).forEach(function (s) { mine[s] = 1; });
+    var near = function (x) { return senses(x[2]).some(function (s) { return mine[s]; }); };
     var p1 = String(w.pos).charAt(0), tries = 0;
     while (out.length < 4 && tries < 400) {
       tries++;
       var x = all[Math.floor(Math.random() * all.length)];
-      if (!x || used[x[2]] || x[0] === w.en) continue;
+      if (!x || used[x[2]] || x[0] === w.en || near(x)) continue;
       if (tries < 200 && String(x[1]).charAt(0) !== p1) continue;   // はじめは同じ品詞から選ぶ
       used[x[2]] = 1; out.push(x[2]);
     }
+    for (var i = 0; out.length < 4 && i < all.length; i++) if (!used[all[i][2]] && all[i][0] !== w.en && !near(all[i])) { used[all[i][2]] = 1; out.push(all[i][2]); }
     return shuffle(out);
   }
   function startTest(list, mode) {

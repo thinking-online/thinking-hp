@@ -10,6 +10,7 @@ class NG(Exception): pass
 def unit(s):
     """'m/s^2'・'g/mol'・'J/(g·K)'・'N·s' → pint の単位"""
     if s in ('', '1'): return U.dimensionless
+    if s.startswith('/'): s = '個' + s                       # \un{/mol}
     t = s.replace('・', '·').replace('⋅', '·').replace('\\cdot', '·').replace(' ', ''); out = ''; 
     for m in re.finditer(r'\^\{?(-?\d+)\}?|([()/·])|([^\d()/·^{}]+)', t):
         if m[1]: out += '**(' + m[1] + ')'
@@ -200,7 +201,7 @@ def split(toks):
     return out + [cur], ops
 def chain(parts, ops, env, q, first=None, soft=False):
     """a=b=c… を左から。first … 前の行から続く値。戻り値：最後の (値, 単位の合う量)"""
-    bad = []; prev = first
+    bad = []; prev = first; pu = None
     for i, t in enumerate(parts):
         if not t:
             if i == 0 and first is not None: continue
@@ -211,7 +212,11 @@ def chain(parts, ops, env, q, first=None, soft=False):
         except pint.DimensionalityError as e:
             if not any(isinstance(z, str) and z[0].isdigit() for z in t): raise NG('単位が足し引きできない ' + str(e))   # 数だけの項がまざる行は、値だけを見る
         if prev is not None:
-            o = ops[i - 1 if first is None or parts[0] else i - 1]
+            o = ops[i - 1]
+            if u and pu and u != pu:
+                try: f = U.Quantity(1.0, unit(pu)).to(unit(u)).magnitude
+                except pint.DimensionalityError: f = 1
+                if f != 1: prev = (prev[0] * f, prev[1])
             if soft and o == '=' and len(parts[0]) < 6 and ends(t): o = '~'      # 文の中の 'a=3.9' は、丸めた答えとして書いてよい
             if not close(prev[0], o, v, ends(t) if o == '~' else None): bad.append(f'{prev[0]:.6g} {o} {v:.6g} が合わない')
             W = Q if Q is not None else prev[1]
@@ -220,7 +225,7 @@ def chain(parts, ops, env, q, first=None, soft=False):
                     w = float(prev[1].to(unit(u)).magnitude); same = o in '=~'
                     if same and not close(w, '~', v, max(ends(t) or 0, abs(v) * 1e-9) * (1 if o == '~' else 1)): bad.append(f'単位まで計算すると {w:.6g} {u}。書いた数は {v:.6g} {u}')
                 except pint.DimensionalityError: bad.append(f'単位がちがう：式からは {prev[1].units:~}、書いたのは {u}')
-        prev = (v, Q if Q is not None else prev[1] if prev else None)
+        prev = (v, Q if Q is not None else prev[1] if prev else None); pu = u
     return prev, bad
 def check_lines(lines, env):
     """EQ の行。'左辺&=右辺'・'&=右辺'・'>何をしたか'。戻り値 [(行, ok, 理由)]"""

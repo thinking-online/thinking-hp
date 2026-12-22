@@ -6,7 +6,7 @@ import sys, os, json, re, importlib.util, multiprocessing, math
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '../math')]
 import numpy as np
 import math_build as MB, rika_tex as X, rika_src
-MB.ONE = tuple(set(MB.ONE) | set('等加速度 加速度 運動方程式 作用反作用 つり合い 垂直抗力 静止摩擦力 動摩擦力 摩擦力 弾性力 物質量 質量数 質量パーセント濃度 モル濃度 モル質量 原子量 分子量 式量 化学反応式 標準状態 アボガドロ定数 電子配置 価電子 共有結合 イオン結合 金属結合 酸化数 酸化剤 還元剤 中和滴定 力学的エネルギー 運動エネルギー 位置エネルギー 熱容量 比熱 気柱 定常波 半減期 直列 並列 細胞 遺伝子 染色体 塩基配列 体細胞分裂 減数分裂 自然免疫 獲得免疫 適応免疫 生態系 地震波 震源 火成岩 堆積岩 変成岩 示準化石 示相化石 太陽系 恒星 銀河 有効数字 右向き 左向き 上向き 下向き 同じ 大きさ 向き 左右 上下 1つ目 2つ目 3つ目'.split()))
+MB.ONE = tuple(set(MB.ONE) | set('等加速度 加速度 運動方程式 作用反作用 つり合い 垂直抗力 静止摩擦力 動摩擦力 摩擦力 弾性力 物質量 質量数 質量パーセント濃度 モル濃度 モル質量 原子量 分子量 式量 化学反応式 標準状態 アボガドロ定数 電子配置 価電子 共有結合 イオン結合 金属結合 酸化数 酸化剤 還元剤 中和滴定 力学的エネルギー 運動エネルギー 位置エネルギー 熱容量 比熱 気柱 定常波 半減期 直列 並列 細胞 遺伝子 染色体 塩基配列 体細胞分裂 減数分裂 自然免疫 獲得免疫 適応免疫 生態系 地震波 震源 火成岩 堆積岩 変成岩 示準化石 示相化石 太陽系 恒星 銀河 有効数字 右向き 左向き 上向き 下向き 同じ 大きさ 向き 左右 上下 1つ目 2つ目 3つ目 10分の1 4分の1 5分の1 2分の1 半分 粒の数 気体の体積 右下の数 溶液の質量 溶質の質量 溶液の体積 アボガドロ数 水溶液 電子 陽子 中性子 原子核 炭酸水素ナトリウム 水酸化ナトリウム 二酸化炭素 向かい側'.split()))
 seg = lambda t, lim=14.5: MB.seg(X.showtext(t), lim)
 bad, look = [], []; stat = {}
 def cnt(k, n=1): stat[k] = stat.get(k, 0) + n
@@ -66,9 +66,12 @@ def rows(a, w, env):
             if r['k'] == 'C': [inline(t, env, w, True) for t in r['o']]
             R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > (4 if len(r['o']) < 3 else 2.5) else 0})
     return B, R
+YK = {'2': r'上から2つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.0$、$0.4$ → $0.40$', '3': r'上から3つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.00$、$0.4$ → $0.400$'}
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
 def one(i, q, tag):
     bad.clear(); look.clear(); stat.clear(); MB.bad.clear(); MB.SEGS.clear(); w = f'{tag}問{i + 1}'
+    yk = re.search(r'有効数字(\d)桁', ' '.join(x for x in q['s'] if isinstance(x, str)))
+    if yk and not any('有効数字' in x[0] for x in q['w']): q['w'].append(('有効数字' + yk[1] + '桁', YK[yk[1]]))   # どの問題を1つだけ開いても読めるように
     try:
         n, z = X.mkenv(q['env']); env = (n, z, q['env']); bl = lambda L, m=False: [block(b, env, w, m) for b in L]
         B, R = rows(q['a'], w, (n, z)); cnt('答えの箱', len(B)); E2 = env

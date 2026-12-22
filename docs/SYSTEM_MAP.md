@@ -272,7 +272,7 @@ LINE は、プロバイダーが違うと同じ人でも別の番号（userId）
     - Stripe：環境変数 `STRIPE_KOUZA_KEY`（制限付きの鍵・自動払いの書き込みだけ）があれば、その場で「期間の終わりにやめる」にする（取り消しも）。無い間は Slack（arc_売上通知）に「Stripe の管理画面で止めてください」と届く。終わる日に Stripe の `customer.subscription.deleted` で鍵がかかる。**この2つの設定の指示書は `docs/STRIPE_HONBU_CANCEL_CHROME.md`（塾長の OK の後）。**
     - 受け口：`ippan.mjs` の `honbu`・`honbu_cancel`・`honbu_uncancel`（`netlify/lib/honbu.mjs`）。確かめは `node scripts/check-kouza.mjs`（38項目）と、家勉部の `?pv=honbu&step=…`。
     - **2026/12/22 解約の安全を作り直した（塾長：オンライン塾THINKINGの契約に絶対に影響させないことが最優先）**。上の「Stripe」の行の作りは、これに置きかえ：
-      - 対象は Stripe の「家勉部 本入部」の**月額980円だけ**（Price ID・Product ID は `netlify/lib/honbu.mjs` の `ALLOWED`）。年払いは塾長の確認まで、スタッフの確認に回す。**→ 2026/12/22 に変更（塾長の OK）：年額9,800円も対象に足した（同じ商品の年払いの値段だけ）。申込の払い方と Stripe の値段が食いちがう時は、書かずにスタッフの確認へ。** スイッチ（`kouza_pay.cancel`）と鍵（`STRIPE_KOUZA_KEY`）は、まだ入れていない。
+      - 対象は Stripe の「家勉部 本入部」の**月額980円だけ**（Price ID・Product ID は `netlify/lib/honbu.mjs` の `ALLOWED`）。年払いは塾長の確認まで、スタッフの確認に回す。**→ 2026/12/22 に変更（塾長の OK）：年額9,800円も対象に足した（同じ商品の年払いの値段だけ）。申込の払い方と Stripe の値段が食いちがう時は、書かずにスタッフの確認へ。** スイッチ（`kouza_pay.cancel`）と鍵（`STRIPE_KOUZA_KEY`）は、まだ入れていない。**→ 2026/12/22 塾長の OK で、鍵（Netlify・Functions だけ）・Webhook の `customer.subscription.deleted`・スイッチ（`kouza_pay.cancel` を true）を入れた。** 止める時は `kouza_pay.cancel` を false に（すぐ効く。出し直しはいらない）。本物の Stripe での解約は、まだ一度も試していない。
       - だれの購読かは、通行証の本人 → 台帳の申込 → 支払いの時に署名つきの知らせから残した購読とお客さんの番号（`stripe_sub`・`stripe_customer`）で決める。ブラウザから来た番号・メールは使わない。
       - Stripe から購読を取り直し、番号・お客さん・本番か・状態・項目（1つだけ・Price ID・Product ID・円・毎月・980円・数量1）を確かめる。1つでも違う時・混ざっている時・分からない時は、**Stripe に書かずに**スタッフの確認に回す（Slack と監査ログ `kouza_audit`）。
       - 書くのは、その購読の `cancel_at_period_end` だけ。即時の解約・返金・お客さん単位や一括の更新はしない。共通のカスタマーポータルの公開リンクは無効のまま。

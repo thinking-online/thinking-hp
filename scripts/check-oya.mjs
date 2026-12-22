@@ -1,0 +1,88 @@
+// 家勉部の有料講座：「保護者の方に送る」と、保護者のお支払いページ（/app/ippan/shiharai/）の確かめ。2026/12/23
+// 使い方：node scripts/check-oya.mjs（にせのデータベース・にせの Stripe。外には何も送らない。1分以内）
+// ①受け口（受付前・申込ずみ・払い済み・鍵ちがい・別の人・月と年・セット・止めた人・二重払い） ②画面の通し（送る→開く→払う→もどる→お礼） ③見た目（320・390 × 昼・夜）
+import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), jwk = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ format: 'jwk' });
+Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', SUPABASE_JWT_PRIVATE_KEY: JSON.stringify({ ...jwk, kid: 't', alg: 'ES256' }), STRIPE_WEBHOOK_SECRET: 'whsec_live', SLACK_SALES_WEBHOOK_URL: 'https://hooks.slack.com/services/x' });
+let ng = 0; const ok = (c, m) => { if (!c) { ng++; console.log('NG', m); } else console.log('OK', m); };
+const orders = [], slack = [], audit = [], reads = [];
+const members = {}; for (const [id, x] of Object.entries({ m1: {}, m2: { nickname: '' }, t1: { tester: true }, s1: { stopped: true } })) members[id] = { id, nickname: 'てすと', line_name: 'ラインの名前', grade: '高2', role: '高校生', stopped: false, tester: false, ...x };
+const S = n => 'https://buy.stripe.com/' + n;
+let pay = { live: { sugaku: S('su'), chugaku: S('ch'), chuset: S('se'), honnyubu: S('m'), honnyubu_year: S('y') }, pre: {}, test: { kobun: S('test_k') } };
+const real = globalThis.fetch;
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url), p = u.pathname.replace('/rest/v1/', ''), m = init.method || 'GET', R = (d, st = 200) => new Response(d == null ? '' : JSON.stringify(d), { status: st });
+  if (u.host === 'hooks.slack.com') { slack.push(JSON.parse(init.body).text); return R({}); }
+  if (u.host !== 'db.test') throw new Error('外へ出ようとした ' + u.host);
+  if (p === 'settings') return R([{ value: pay }]);
+  if (p === 'kouza_audit') { audit.push(JSON.parse(init.body)); return R(null, 201); }
+  const f = o => [...u.searchParams].every(([k, v]) => /^(select|order|limit|offset)$/.test(k) || (v.startsWith('eq.') ? String(o[k]) === v.slice(3) : v.startsWith('neq.') ? String(o[k]) !== v.slice(4) : true));
+  if (p === 'ippan_members') return R(Object.values(members).filter(f));
+  if (p === 'kouza_orders') {
+    reads.push(u.search); const rows = orders.filter(f);
+    if (m === 'POST') { orders.push({ id: 'o' + orders.length, status: 'applied', updated_at: new Date().toISOString(), ...JSON.parse(init.body) }); return R(null, 201); }
+    if (m === 'PATCH') { rows.forEach(o => Object.assign(o, JSON.parse(init.body))); return R(rows); }
+    return R(rows.map(o => ({ ...o, ippan_members: members[o.member_id] })));
+  }
+  return R([]);
+};
+const L = f => import(new URL('../netlify/' + f, import.meta.url).href), API = (await L('functions/ippan.mjs')).default, WH = (await L('functions/stripe-kyotsu.mjs')).default, { issueIppanSession } = await L('lib/ippan-session.mjs');
+const call = async (b, who) => { const r = await API(new Request('https://x/', { method: 'POST', body: JSON.stringify(b), headers: who ? { authorization: 'Bearer ' + issueIppanSession(who).token } : {} })); return { st: r.status, ...(await r.json()) }; };
+let sid = 0; const paidBy = async (ref, yen, sub) => { const raw = JSON.stringify({ type: 'checkout.session.completed', livemode: true, data: { object: { id: 'cs_' + ++sid, client_reference_id: ref, payment_status: 'paid', amount_total: yen, subscription: sub || null, customer: sub ? 'cus_1' : null, customer_details: { email: 'oya@example.com' } } } }), t = Math.floor(Date.now() / 1000); return (await WH(new Request('https://x/', { method: 'POST', body: raw, headers: { 'stripe-signature': 't=' + t + ',v1=' + crypto.createHmac('sha256', 'whsec_live').update(t + '.' + raw).digest('hex') } }))).status; };
+
+/* ① 受け口 */
+let a = await call({ op: 'kouza_apply', kouza: 'sugaku1a', how: 'oya' }, 'm1'); const k1 = a.oya, o1 = orders[0];
+ok(k1 && /^K\d{6}$/.test(k1.n) && /^[0-9a-f]{32}$/.test(k1.k) && o1.oya_at && !o1.go_at, '子ども：送るリンク（申込番号＋鍵）ができて、送った日時が残る');
+ok(!JSON.stringify(orders).includes(k1.k), '鍵はデータベースに残らない');
+let v = await call({ op: 'oya', ...k1 }); ok(v.oya && v.oya.open && v.oya.price === 4980 && v.oya.nick === 'てすと' && v.oya.name === '数学1A', '保護者：ログインなしで、講座・値段・呼び名');
+ok(!/stripe\.com|ラインの名前|高2|m1|member/.test(JSON.stringify(v)), '保護者のページに、支払いの URL・LINE の名前・学年・中の番号を入れない');
+reads.length = 0; const bad = []; for (const x of [{ n: k1.n, k: '0'.repeat(32) }, { n: 'K999999', k: k1.k }, { n: k1.n }, { n: k1.n, k: k1.k.toUpperCase() }, { n: "K1' or 1", k: k1.k }]) for (const op of ['oya', 'oya_go']) bad.push((await call({ op, ...x })).error);
+ok(bad.every(x => x === 'bad_link') && !reads.length, '鍵ちがい・別の人の番号は断る（データベースも見ない）');
+let g = await call({ op: 'oya_go', ...k1 }); ok(g.url === S('su') + '?client_reference_id=kz-sugaku1a-' + k1.n && o1.go_by === 'oya', '払うボタン：子どもの申込番号つきの支払い先');
+ok((await call({ op: 'kouza', kouza: 'sugaku1a' }, 'm1')).kouza.going === true, '子ども：「保護者の方が、いま支払いの画面を…」');
+await call({ op: 'kouza_apply', kouza: 'sugaku1a' }, 'm1'); ok((await call({ op: 'oya', ...k1 })).oya.going === true, '保護者：「お子さまの画面でも、お支払いの途中かも…」');
+o1.go_at = new Date(Date.now() - 31 * 60e3).toISOString(); ok(!(await call({ op: 'oya', ...k1 })).oya.going, '30分たつと、知らせは消える');
+await call({ op: 'oya_go', ...k1 }); await paidBy('kz-sugaku1a-' + k1.n, 4980);
+ok(o1.status === 'paid' && (await call({ op: 'me' }, 'm1')).me.kouza.sugaku1a === true, '払うと、子どもの講座がひらく'); ok(slack.at(-1).includes('保護者のお支払いページから'), 'Slack：保護者のページから、とわかる');
+v = await call({ op: 'oya', ...k1 }); g = await call({ op: 'oya_go', ...k1 }); ok(v.oya.status === 'paid' && !v.oya.open && !g.url && g.oya.status === 'paid', '払い済み：支払い先を渡さない');
+ok(!(await call({ op: 'kouza_apply', kouza: 'sugaku1a', how: 'oya' }, 'm1')).oya, '払い済み：送るリンクも作らない');
+await paidBy('kz-sugaku1a-' + k1.n, 4980); ok(/2回払い/.test(slack.at(-1)) && audit.at(-1).action === 'paid_twice', '残っていた画面から2回払った時：Slack と記録に残る');
+a = await call({ op: 'kouza_apply', kouza: 'honnyubu', how: 'oya' }, 'm2'); const kb = a.oya, ob = orders.at(-1); v = await call({ op: 'oya', ...kb });
+ok(v.oya.plans.map(p => p.price).join() === '980,9800' && v.oya.nick === '', '本入部：月払いと年払いを選べる・呼び名が無くても開く');
+ok((await call({ op: 'oya_go', ...kb, plan: 'month' })).url === S('m') + '?client_reference_id=kz-honnyubu-' + kb.n && (await call({ op: 'oya_go', ...kb, plan: 'year' })).url === S('y') + '?client_reference_id=kz-honnyubu-' + kb.n + '-y', '本入部：月と年で、支払い先がちがう');
+ok(!(await call({ op: 'oya_go', ...kb, plan: 'xx' })).url && !(await call({ op: 'oya_go', ...kb })).url, '本入部：払い方がおかしい時は渡さない');
+await paidBy('kz-honnyubu-' + kb.n + '-y', 9800, 'sub_1'); v = await call({ op: 'oya', ...kb }); ok(v.oya.plan === 'year' && Date.parse(v.oya.renewAt) > Date.now() + 360 * 864e5, '本入部：払ったあと、次の支払いの日');
+await paidBy('kz-honnyubu-' + kb.n, 980, 'sub_2'); ok(/自動更新の契約も2つ/.test(slack.at(-1)) && ob.stripe_sub === 'sub_1', '本入部の2回払い：2つ目の契約も止めるように知らせる・台帳は1つ目のまま');
+ob.status = 'canceled'; ok((await call({ op: 'oya', ...kb })).oya.open === false && !(await call({ op: 'oya_go', ...kb, plan: 'month' })).url, '取り消し：支払い先を渡さない');
+const kc = (await call({ op: 'kouza_apply', kouza: 'chu1', how: 'oya' }, 'm1')).oya, ks = (await call({ op: 'kouza_apply', kouza: 'chuset', how: 'oya' }, 'm1')).oya;
+ok((await call({ op: 'oya_go', ...ks })).url === S('se') + '?client_reference_id=kz-chuset-' + ks.n, 'セット：支払い先'); await paidBy('kz-chu1-' + kc.n, 4980); ok((await call({ op: 'oya', ...ks })).oya.has.join() === '中1講座', 'セット：もう持っている学年を知らせる');
+await paidBy('kz-chuset-' + ks.n, 9800); ok(/重ねて払った/.test(slack.at(-1)), 'セットと学年を重ねて払った時：Slack に知らせる');
+const kd = (await call({ op: 'kouza_apply', kouza: 'chu2', how: 'oya' }, 'm1')); ok(!kd.oya && kd.kouza.status === 'paid', 'セットを持っている人は、学年のリンクを作れない');
+ok((await call({ op: 'kouza_apply', kouza: 'kobun', how: 'oya' }, 'm2')).error === 'not_open', '受付前：ふつうの人は、リンクを作れない');
+const kt = (await call({ op: 'kouza_apply', kouza: 'kobun', how: 'oya' }, 't1')).oya; v = await call({ op: 'oya', ...kt }); ok(v.oya.open && v.oya.test, '確かめる人：受付前でもテストのリンクで通せる');
+members.t1.tester = false; v = await call({ op: 'oya', ...kt }); ok(!v.oya.open && !(await call({ op: 'oya_go', ...kt })).url, '受付前（閉じた後）：支払い先を渡さない'); members.t1.tester = true;
+members.t1.stopped = true; ok((await call({ op: 'oya', ...kt })).error === 'bad_link', '止めた人のリンクは開かない');
+globalThis.fetch = real;
+
+/* ② 画面の通し ③ 見た目 */
+const { chromium } = createRequire(import.meta.url)('playwright'), b = await chromium.launch(), H = 'https://thinking-online.com', T = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json' };
+const src = fs.readFileSync(path.join(ROOT, 'scripts/check-app.js'), 'utf8'), LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 14, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
+const open = async (o, api) => { const x = await b.newContext(o), p = await x.newPage(); p.setDefaultTimeout(8000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await x.route('**/*', r => { const u = new URL(r.request().url()); if (u.host === 'buy.stripe.com') return r.fulfill({ contentType: 'text/html', body: 'stripe' }); if (u.origin !== H) return r.abort(); if (u.pathname.startsWith('/.netlify')) { const d = api(JSON.parse(r.request().postData() || '{}')); return r.fulfill({ status: d.error ? 400 : 200, json: d }); } let f = ROOT + decodeURIComponent(u.pathname); if (f.endsWith('/')) f += 'index.html'; fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[path.extname(f)] || 'text/html' }) : r.fulfill({ status: 404, body: '' }); }); return p; };
+{ const D = { kouza: 'sugaku1a', name: '数学1A', appNo: 'K123456', nick: 'てすと', price: 4980, status: 'applied', open: true, plans: [], has: [] }, ops = []; let on = true;
+  const p = await open({ viewport: { width: 390, height: 844 } }, q => { ops.push(q); if (q.op === 'oya') return { oya: { ...D } }; if (q.op === 'oya_go') return on ? { url: S('su') + '?client_reference_id=kz-sugaku1a-K123456' } : { oya: { ...D, status: 'paid', open: false } }; return {}; });
+  const U = H + '/app/ippan/shiharai/#K123456-' + 'a'.repeat(32), h1 = t => p.waitForFunction(t => document.querySelector('#oyH').textContent === t, t).then(() => true, () => false);
+  await p.goto(U); ok(await h1('お支払いのご案内'), '画面：リンクを開くと、ご案内'); ok(ops[0].n === 'K123456' && ops[0].k === 'a'.repeat(32), '画面：番号と鍵を、中だけで渡す（アドレスの記録に残らない # の後ろ）');
+  await p.click('#oyGo'); await p.waitForURL(/buy\.stripe\.com/); ok(/client_reference_id=kz-sugaku1a-K123456/.test(p.url()), '画面：払うボタンで支払いの画面へ');
+  await p.goto(U); ok(await h1('お支払いを確かめています') && !(await p.$('#oyGo')), '画面：支払いの画面からもどると、先に確かめる（払うボタンは出ない）');
+  await p.goto('about:blank'); D.status = 'paid'; D.open = false; await p.goto(H + '/app/ippan/?kouza=sugaku&paid=1'); await p.waitForURL(/shiharai/); ok(await h1('お支払いできました'), '画面：Stripe の戻り先（子どもの画面）から、保護者のお礼へ');
+  ok(!(await p.$('#oyGo')), '画面：お礼に払うボタンは無い'); ok(!p.errs.length, '画面：エラーなし ' + p.errs.join());
+  D.status = 'applied'; D.open = true; on = false; await p.evaluate(() => localStorage.clear()); await p.goto('about:blank'); await p.goto(U); await p.waitForSelector('#oyGo'); await p.click('#oyGo'); ok(await h1('お支払いは済んでいます'), '画面：開いている間に払い済みになった時、押しても支払いへ進まない');
+  await p.goto(H + '/app/ippan/?kouza=sugaku&paid=1'); await p.waitForTimeout(600); ok(!/shiharai/.test(p.url()), '画面：印の無い端末（子ども）は、今までどおり家勉部'); await p.context().close(); }
+const PG = ['open', 'open&c=honnyubu', 'open&c=kobun&nick=0', 'going&c=chuset&has=1', 'junbi', 'wait', 'slow&test=1', 'thanks', 'paid&c=honnyubu', 'cancel', 'bad'].map(x => 'shiharai/?pv=' + x).concat(['st=open', 'st=applied&wait=oya', 'c=honnyubu&st=applied&sent=1', 'c=honnyubu&st=open&wait=oya', 'c=chuset&st=applied&going=1'].map(x => '?pv=kouza&' + (/c=/.test(x) ? '' : 'c=sugaku1a&') + x)), J = [];
+for (const width of [320, 390]) for (const colorScheme of ['light', 'dark']) for (const u of PG) J.push([width, colorScheme, u]);
+const out = new Set(); await Promise.all(Array.from({ length: 6 }, async () => { while (J.length) { const [width, colorScheme, u] = J.shift(), p = await open({ viewport: { width, height: 2600 }, colorScheme, reducedMotion: 'reduce' }, () => ({})), t = u + ' ' + width + 'px ' + colorScheme + '：';
+  await p.goto(H + '/app/ippan/' + u); await p.waitForTimeout(250); for (const m of await p.evaluate(LOOKS, /^sh/.test(u) ? 'body' : '.ip-scr.on')) out.add(t + m); const x = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (x > 0) out.add(t + '横に ' + x + 'px はみ出し'); for (const e of p.errs) out.add(t + 'エラー ' + e);
+  const bt = await p.evaluate(() => { const e = document.querySelector('#oyGo'); if (!e) return true; const n = c => c.match(/[\d.]+/g).slice(0, 3).reduce((a, v) => a + +v, 0) / 3; return Math.abs(n(getComputedStyle(e).backgroundColor) - n(getComputedStyle(document.querySelector('.oy-card')).backgroundColor)) > 90; }); if (!bt) out.add(t + '払うボタンが、カードの地とまざって見えない');
+  if (/pv=open/.test(u) && !/返金/.test(await p.textContent('#oyMust'))) out.add(t + '返金の決まりが、払うボタンの前に無い'); await p.context().close(); } }));
+for (const m of out) console.log(' -', m); ok(!out.size, '見た目（' + PG.length + '画面 × 320・390 × 昼・夜）'); await b.close();
+console.log(ng ? '直す所 ' + ng : '全部 OK'); process.exit(ng ? 1 : 0);

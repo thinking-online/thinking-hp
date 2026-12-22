@@ -584,6 +584,22 @@
           (on ? L.map(function (x) { var f = first(x); return '<button class="kz-own-go" type="button" data-kz-first="' + x.id + '"><span><small>' + (L.length > 1 ? esc(x.name) + 'を はじめる' : 'はじめる') + '</small><strong>' + esc(f ? f.t : x.name) + '</strong>' + (f ? '<em>' + (c.band === 'chu' ? 'きほん5問から' : f.n + '問') + '</em>' : '') + '</span><i>' + ic('chev') + '</i></button>'; }).join('') : '<p class="kz-ul-n"><b>部屋は、いま準備中です</b>ひらいたら、公式LINEでお知らせします</p>')) +
       '<p class="kz-ul-f">' + (bu ? '' : 'この講座は、ずっと見られます') + (v.appNo ? (bu ? '' : '<br>') + '申込番号 <span class="t-num">' + esc(v.appNo) + '</span>' : '') + '</p><button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div></section>';
   }
+  /* 保護者の方に送る（塾長 2026/12/23）：保護者が、自分のスマホでログインなしに払えるページのリンク（/app/ippan/shiharai/。鍵は # の後ろ）。だれが払っても、開くのはこの人の講座 */
+  function young() { var m = Kouza.me || (window.IPB && IPB.st && IPB.st.me); return !!(m && /^(中学生|高校生|小学生)$/.test(m.role || '')); }
+  function oyaUrl(o) { return (/^https:/.test(location.origin) ? location.origin : 'https://thinking-online.com') + PORTAL + 'shiharai/#' + o.n + '-' + o.k; }
+  function oyaText(c, o) {
+    var bu = c.kind === 'bu';
+    return (bu ? '家勉部に本入部したいです。' : '家勉部の「' + c.name + '」を受けたいです。') + '\n下のページで、内容と料金（' + (bu ? '月払い ' + yen(c.price) + '円か、年払い ' + yen(c.year) + '円' : yen(c.price) + '円・1回だけ') + '）を見て、お支払いをお願いします。\n' + oyaUrl(o) + '\n申込番号 ' + o.n;
+  }
+  function oyaHTML(c, v) {
+    var t = oyaText(c, v.oya);
+    return '<p class="h">保護者の方に送る</p><small>この文を送ると、保護者の方が自分のスマホから払えます。LINEのログインはいりません</small><p class="kz-oya-t">' + esc(t) + '</p>' +
+      '<a class="t-btn" href="https://line.me/R/share?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">LINEで送る</a>' +
+      '<div class="kz-oya-g"><button class="t-btn kz-sec-b" type="button" data-kz-copy>文をコピー</button>' + (navigator.share ? '<button class="t-btn kz-sec-b" type="button" data-kz-share>ほかの方法</button>' : '') + '</div>' +
+      '<ol class="kz-oya-s"><li>保護者の方が、リンクを開いて払います</li><li>' + (c.kind === 'bu' ? '自動で本入部になります' : 'この講座が、自動でひらきます') + '</li><li>済んだかどうかは、下のボタンで確かめられます</li></ol>' +
+      '<button class="t-btn kz-sec-b" type="button" data-kz-re>お支払いが済んだか確かめる</button><small>このリンクは、あなたの申込専用です。保護者の方だけに送ってください</small><small><button type="button" class="kz-lk" data-kz-notyet>申込の画面へもどる</button></small>';
+  }
+  function dayOf(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
   function applyHTML(c, v, st, sel) {
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     if (paid && st === 'new') return topbar('', 'もどる', true) + unlockHTML(c, v);
@@ -594,7 +610,8 @@
     h += '<div class="kz-close">';
     if (v && v.test) h += '<p class="kz-test">テスト環境（確かめる人だけ・本物のお金は動きません）</p>';
     else if (v && v.pre) h += '<p class="kz-test">確かめる人だけに出しています（本番の支払い・本物のお金が動きます）</p>';
-    if (paid) {
+    if (st === 'oya' && !paid && v && v.oya) h += oyaHTML(c, v);
+    else if (paid) {
       h += '<span class="kz-done">' + ic('check') + '</span><p class="h">お支払いを確かめました</p>' +
         (v.appNo ? '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>' : '') +
         (c.members ? (c.members[0].ready || v.pv ? c.members.map(function (x) { return '<button class="t-btn" type="button" data-kz-sub="' + x.id + '">' + esc(x.name) + 'をひらく</button>'; }).join('') + '<small>3つとも、ずっと見られます</small>' : '<small>講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます</small>') : c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、ずっと見られます</small>' : bu ? todoHTML() : '<small>講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます</small>');
@@ -612,10 +629,13 @@
       else if (!v.open) h += '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>' +
         '<button class="t-btn" type="button" disabled>受付準備中</button>';
       else {
-        if (applied) h += '<p class="kz-yet">まだ、お支払いは済んでいません。ここから続けられます</p>';
+        if (applied) h += '<p class="kz-yet">' + (v.going ? '保護者の方が、いま支払いの画面を開いているかもしれません。<b>二重に払わないように、先に確かめてください</b>' : v.oyaAt ? dayOf(v.oyaAt) + 'に、保護者の方へ送りました。お支払いが済むと、自動で' + (bu ? '本入部になります' : 'ひらきます') : 'まだ、お支払いは済んでいません。ここから続けられます') + '</p>';
+        if (applied && (v.oyaAt || v.going)) h += '<button class="t-btn kz-sec-b kz-re" type="button" data-kz-re>お支払いが済んだか確かめる</button>';
         if (applied && v.appNo) h += '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>';
         var sp = many ? v.plans.filter(function (p) { return p.plan === sel; })[0] : null;
-        h += '<button class="t-btn" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>カードで支払う</span>') + '</button>' + trustHTML(bu, sp ? sp.plan : (v.plans && v.plans[0] ? v.plans[0].plan : 'month'));
+        var yg = young(), oyaB = '<button class="t-btn' + (yg ? '' : ' kz-sec-b') + '" type="button" data-kz-oya>保護者の方に送る</button><small class="kz-pay-n">保護者の方のスマホから、そのまま払えます</small>';
+        if (yg) h += oyaB;
+        h += '<button class="t-btn' + (yg ? ' kz-sec-b' : '') + '" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>' + (yg ? '自分でカードで支払う' : 'カードで支払う') + '</span>') + '</button>' + (yg ? '' : oyaB) + '<p class="kz-minor">18歳未満の方は、保護者の方と相談してから申し込んでください</p>' + trustHTML(bu, sp ? sp.plan : (v.plans && v.plans[0] ? v.plans[0].plan : 'month'));
       }
       if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
     }
@@ -693,8 +713,9 @@
   }
 
   /* ---------- 外から使う所 ---------- */
+  var SAMPLE_OYA = { n: 'K482915', k: '00000000000000000000000000000000' };   // 見本だけ（本物の鍵ではない）
   var Kouza = {
-    list: LIST, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
+    un: un, qn: qn, list: LIST, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     groups: groups, canTry: canTry, me: null, ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
       if (!el) return;
@@ -747,16 +768,37 @@
         var ag = s.querySelector('[data-kz-again]'); if (ag) ag.onclick = function () { tries = 0; draw('check'); load('check'); };
         var ny = s.querySelector('[data-kz-notyet]'); if (ny) ny.onclick = function () { draw(); };
         s.querySelectorAll('[data-kz-home]').forEach(function (b) { b.onclick = function () { Kouza._t = null; X.home(); }; });
+        var oy = s.querySelector('[data-kz-oya]');
+        if (oy) oy.onclick = function () {
+          if (X.pv) { v.oya = SAMPLE_OYA; draw('oya'); return X.go('kouza'); }
+          oy.disabled = true; oy.textContent = 'リンクを作っています…';
+          X.api('kouza_apply', { kouza: c.id, how: 'oya' }).then(function (r) { v = r.kouza; if (v.status === 'paid') { if (X.paid) X.paid(c.id, c.members); return draw('new'); } if (!r.oya) return draw('err'); v.oya = r.oya; draw('oya'); X.go('kouza'); }).catch(function () { draw('err'); });
+        };
+        var cp = s.querySelector('[data-kz-copy]'), say = function (t) { if (window.IPB && IPB.toast) IPB.toast(t); };
+        if (cp) cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(oyaText(c, v.oya)) : Promise.reject()).then(function () { say('コピーしました。LINEなどに貼って送ってください'); }, function () { say('コピーできませんでした。文を長押しして選んでください'); }); };
+        var sr = s.querySelector('[data-kz-share]'); if (sr) sr.onclick = function () { navigator.share({ text: oyaText(c, v.oya) }).catch(function () {}); };
+        var re = s.querySelector('[data-kz-re]'); if (re) re.onclick = function () { if (X.pv) return say('見本です'); re.disabled = true; again(true); };
         var pay = s.querySelector('[data-kz-pay]');
         if (pay) pay.onclick = function () {
           pay.disabled = true; pay.lastChild.textContent = 'ひらいています…';   // ボタンの最後の span の文字
-          X.api('kouza_apply', { kouza: c.id }).then(function (r) {
+          try { localStorage.removeItem('kz_oya'); } catch (e) {}   // この端末で保護者のページを開いたことがあっても、払ったあとは自分の画面へもどる
+          X.api('kouza_apply', { kouza: c.id, how: 'self' }).then(function (r) {
             v = r.kouza;
             var p = v.plans ? v.plans.filter(function (x) { return x.plan === sel; })[0] : null, url = p ? p.cardUrl : v.cardUrl;
             if (url) location.href = url; else draw('err');
           }).catch(function () { draw('err'); });
         };
       }
+      function again(tap) {   // 保護者の方の支払いが済んだか（ボタンと、この画面にもどって来た時）
+        X.api('kouza', { kouza: c.id }).then(function (r) {
+          if (Kouza._t !== token) return;
+          if (r.kouza.status === 'paid') { v = r.kouza; if (X.paid) X.paid(c.id, c.members); return draw('new'); }
+          var b = s.querySelector('[data-kz-re]'); if (b) b.disabled = false;
+          if (tap && window.IPB && IPB.toast) IPB.toast('まだ確かめられていません。払った後なら、少し待ってもう一度押してください');
+        }).catch(function () { var b = s.querySelector('[data-kz-re]'); if (b) b.disabled = false; if (tap && window.IPB && IPB.toast) IPB.toast('通信を確かめて、もう一度押してください'); });
+      }
+      if (Kouza._vis) document.removeEventListener('visibilitychange', Kouza._vis);
+      Kouza._vis = function () { if (!document.hidden && Kouza._t === token && X.api && s.querySelector('[data-kz-re]')) again(); }; document.addEventListener('visibilitychange', Kouza._vis);
       function load(st) {
         if (!X.api) { draw(); return; }   // 見本（?pv=）は読みこまない
         X.api('kouza', { kouza: c.id }).then(function (r) {
@@ -768,7 +810,7 @@
           draw(st === 'check' ? 'slow' : '');
         }).catch(function () { draw(st === 'check' ? 'slow' : 'err'); });
       }
-      if (X.pv) { v = X.pv(c); v.pv = true; draw(X.pvSt || (paid ? 'new' : '')); } else if (c.subs && !paid) draw(); else { draw(paid ? 'check' : 'load'); load(paid ? 'check' : ''); }
+      if (X.pv) { v = X.pv(c); v.pv = true; v.oya = SAMPLE_OYA; draw(X.pvSt || (paid ? 'new' : '')); } else if (c.subs && !paid) draw(); else { draw(paid ? 'check' : 'load'); load(paid ? 'check' : ''); }
       X.go('kouza');
       return true;
     },

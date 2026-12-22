@@ -653,6 +653,12 @@
   for = "/kakomon-portal/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+# 家勉部：保護者の方のお支払いページ（リンクを持っている人だけ。検索に出さない・よそに参照元を渡さない）
+[[headers]]
+  for = "/app/ippan/shiharai/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
 # 新しい塾生ポータル：毎回確かめるのは小さな index.html だけ。
 # 見た目・動き・絵は、中身が変わると名前も変わる（scripts/build-app.js）ので、端末に1年ためてよい
 [[headers]]

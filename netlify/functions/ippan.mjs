@@ -21,7 +21,8 @@
  *   { op: 'room', kouza } / { op: 'room_unit', kouza, u } / { op: 'room_words', kouza } / { op: 'room_pdf', kouza, u, kind } / { op: 'room_save', kouza, u, q, ok }  買った講座の部屋（netlify/lib/kouza-room.mjs）
  *   { op: 'room_naoshi', kouza, u, q, kind, note, mine } → { ok }  「まちがいかも、と知らせる」（netlify/lib/kouza-naoshi.mjs → Slack）
  *   { op: 'naoshi_list' } → { list } / { op: 'naoshi_done', ids, status } → { ok }  その一覧と片づけ（確かめる人・スタッフの合いことばだけ）
- *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
+ *   { op: 'oya', n, k } → { oya } ・ { op: 'oya_go', n, k, plan } → { url } か { oya }（ログインなし）  保護者のお支払いページ（netlify/lib/kouza-oya.mjs）
+ *   { op: 'kouza_apply', kouza, how }         → { kouza, oya }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'yomu', book }                      → { pages: [30分だけのリンク], secs }  冬休みテキスト（合宿に申し込んだ人だけ。netlify/lib/yomu.mjs）
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
@@ -58,6 +59,7 @@ import * as Kouza from '../lib/kouza.mjs';
 import * as Honbu from '../lib/honbu.mjs';
 import * as HPlan from '../lib/honbu-plan.mjs';
 import * as HRoom from '../lib/honbu-room.mjs';
+import * as Oya from '../lib/kouza-oya.mjs';
 import * as Room from '../lib/kouza-room.mjs';
 import * as Yomu from '../lib/yomu.mjs';
 import * as Naoshi from '../lib/kouza-naoshi.mjs';
@@ -226,6 +228,8 @@ export default async (req) => {
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
     }
+    if (b.op === 'oya') return json({ oya: await Oya.look(b) });          // 保護者のお支払いページ（ログインなし。申込番号と鍵が合う時だけ）
+    if (b.op === 'oya_go') return json(await Oya.go(b));                  // 払うボタン：もう一度確かめてから、支払いの URL
     if (b.op === 'try') return json({ try: await Room.trial(String(b.kouza || ''), b.sk ? await Room.staffLook(b.sk).catch(() => null) : null) });   // 講座のお試し（ログインなし・選んだ問題だけ）
     if (b.op === 'try_log') return json(await Room.trialLog(String(b.kouza || ''), String(b.step || '')));
     if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save', 'room_naoshi', 'naoshi_list', 'naoshi_done'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
@@ -261,7 +265,10 @@ export default async (req) => {
     if (b.op === 'room_naoshi') return json(await Naoshi.report(r, b));   // 1問ごとの「まちがいかも、と知らせる」
     if (b.op === 'naoshi_list') return json({ list: await Naoshi.list(r) });   // その一覧（確かめる人だけ）
     if (b.op === 'naoshi_done') return json(await Naoshi.done(r, b));
-    if (b.op === 'kouza_apply') return json({ kouza: await Kouza.apply(r, String(b.kouza || '')) });   // 申し込む（申込番号・支払いリンク）
+    if (b.op === 'kouza_apply') {   // 申し込む（申込番号・支払いリンク）。how: 'oya' … 保護者の方に送るリンクの材料も返す
+      const how = b.how === 'oya' ? 'oya' : 'self', k = await Kouza.apply(r, String(b.kouza || ''), how);
+      return json({ kouza: k, oya: how === 'oya' && k.status === 'applied' ? { n: k.appNo, k: Oya.keyOf(k.appNo) } : undefined });
+    }
     if (b.op === 'camp') {
       const c = await campMe(r);
       if (!c.can) return json({ error: 'not_open' }, 403);

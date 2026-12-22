@@ -898,6 +898,10 @@
   /* ---------- イベントの詳細から来た人（?ev=）：ログインの後に戻すため覚えておく ---------- */
   if (params.get('ev')) ls(K.ev, { ev: String(params.get('ev')).slice(0, 40), t: Date.now() });
   function fromEv() { var e = ls(K.ev); return e && Date.now() - e.t < 3600e3 ? e.ev : ''; }
+  /* 保護者のお支払いページ（/app/ippan/shiharai/）から払った端末：Stripe の戻り先はここ（子どもの画面）なので、保護者のページへもどしてお礼を出す。印は、払うボタンを押した端末に3時間だけ */
+  if (params.get('kouza') && (params.get('paid') === '1' || /(^|\.)stripe\.com\//.test(document.referrer.replace(/^https?:\/\//, '')))) {
+    var oyaM = ls('kz_oya'); if (oyaM && Date.now() - oyaM.t < 3 * 3600e3 && /^K\d{6}$/.test(oyaM.n) && /^[0-9a-f]{32}$/.test(oyaM.k)) { location.replace('/app/ippan/shiharai/#' + oyaM.n + '-' + oyaM.k); return; }
+  }
   /* 講座の申込から来た人（?kouza=名前。講座のページの「申し込む」）：ログインの後に申込の画面を開く */
   if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now(), paid: params.get('paid') === '1' || /(^|\.)stripe\.com\//.test(document.referrer.replace(/^https?:\/\//, '')) });   // Stripe で払い終わって戻ってきた時（paid=1 か、Stripe の画面から来た）
   if (params.get('room')) ls(K.kz, { id: String(params.get('room')).slice(0, 20), t: Date.now(), room: true });   // 買った講座の部屋へまっすぐ（?room=sugaku1a）
@@ -1666,7 +1670,7 @@
     pv: PV ? function (c) {   // 見本：&st=none（受付準備中）・open・applied・paid、&test=1 でテスト環境
       var x = params.get('st') || 'none';
       var plans = c.year && x !== 'none' ? [{ plan: 'month', label: '月払い', price: c.price, open: true }, { plan: 'year', label: '年払い', price: c.year, open: true }] : undefined;   // 本入部は月払い・年払い
-      return { id: c.id, price: c.price, open: x !== 'none', test: params.get('test') === '1', plans: plans, status: x === 'applied' || x === 'paid' ? x : 'none', appNo: x === 'applied' || x === 'paid' ? 'K482915' : '', cardUrl: '' };
+      return { id: c.id, price: c.price, open: x !== 'none', test: params.get('test') === '1', plans: plans, status: x === 'applied' || x === 'paid' ? x : 'none', oyaAt: params.get('sent') ? '2026-12-23T03:00:00Z' : null, going: params.get('going') === '1', appNo: x === 'applied' || x === 'paid' ? 'K482915' : '', cardUrl: '' };
     } : null
   };
   window.IPB = { api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う

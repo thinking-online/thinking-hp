@@ -106,6 +106,9 @@ export async function honbuIds(now = Date.now()) {
   return new Set((await dbAll('kouza_orders?select=id,member_id,status,cancel_state,cancel_at&kouza=eq.honnyubu&status=eq.paid&order=id')).filter(r => !ended(r, now)).map(r => r.member_id));
 }
 
+/* いま、だれかが支払いの画面を開いているかもしれないか（30分）。'self' 子ども・'oya' 保護者・'' なし。二重払いを防ぐ知らせに使う */
+export const goMark = (o, now = Date.now()) => (o && o.status === 'applied' && o.go_at && now - Date.parse(o.go_at) < 30 * 60e3 ? o.go_by || '' : '');
+
 /* その講座が入ったセットを払い済みなら、その申込 */
 const owned = (rows, id) => rows.find(r => r.status === 'paid' && ((COURSES[r.kouza] || {}).grants || []).includes(id));
 
@@ -131,11 +134,13 @@ export async function view(member, id) {
     plans: COURSES[id].plans ? plans : undefined,   // 本入部だけ（月払い・年払いのうち受付中の物）
     status: o ? (ended(o) ? 'canceled' : o.status) : 'none', appNo: o ? o.app_no : '', plan: o ? o.plan || '' : '', paidAt: o && o.status === 'paid' && !ended(o) ? o.paid_at : null,
     cardUrl: first ? first.cardUrl : '',
+    oyaAt: o && o.status === 'applied' ? o.oya_at || null : null, going: goMark(o) === 'oya',   // 保護者の方に送った日時・保護者がいま支払いの画面を開いているか
   };
 }
 
-/* 申し込む（申込番号を決める）。受付中の講座だけ。2回押しても同じ番号 */
-export async function apply(member, id) {
+/* 申し込む（申込番号を決める）。受付中の講座だけ。2回押しても同じ番号
+   how … self 自分で支払いの画面へ進む・oya 保護者の方に送る（リンクは受け口が kouza-oya.mjs の鍵で作る） */
+export async function apply(member, id, how) {
   if (!COURSES[id] || COURSES[id].group || COURSES[id].hidden) throw err('bad_kouza');   // 数学・理科は科目を選んでから
   const c = await payCfg();
   if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
@@ -156,6 +161,8 @@ export async function apply(member, id) {
       }
     }
   }
+  const at = new Date().toISOString(), mark = how === 'oya' ? { oya_at: at } : how === 'self' ? { go_at: at, go_by: 'self' } : null;
+  if (mark) await db('kouza_orders?member_id=eq.' + encodeURIComponent(member.id) + '&kouza=eq.' + id + '&status=eq.applied', { method: 'PATCH', body: JSON.stringify(mark) });
   return view(member, id);
 }
 
@@ -165,6 +172,10 @@ export function refOf(s) {
   const m = /^kz-([a-z0-9]+)-(K\d{6})(-y)?$/.exec(String(s.client_reference_id || ''));
   if (!m || !COURSES[m[1]] || (m[3] && !COURSES[m[1]].plans)) return null;
   return { kouza: m[1], appNo: m[2], plan: COURSES[m[1]].plans ? (m[3] ? 'year' : 'month') : null };
+}
+/* 2回払いの記録（Slack が届かなくても残る）。カード・メール・名前は入れない */
+async function twice(o, s, kind) {
+  try { await db('kouza_audit', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ member_id: o.member_id, order_id: o.id, action: 'paid_twice', result: kind, detail: { session: s.id, yen: s.amount_total, sub: !!s.subscription } }) }); } catch (e) { console.error('kouza twice', e.message); }
 }
 export async function paid(s, live) {
   const ref = refOf(s), yen = s.amount_total, who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
@@ -181,17 +192,26 @@ export async function paid(s, live) {
   const mem = o.ippan_members || {};
   if (!live && !mem.tester) return { ok: true, skip: 'test_not_tester' };   // テストの支払いで、本物の人の講座は開かない
   if (o.status === 'paid') {
-    if (o.stripe_session !== s.id) await slackSales(`:warning: *家勉部の講座：もう開いている人から、もう1回カード払いがありました（2回払いの可能性）*\n申込番号 *${o.app_no}*　${esc(COURSES[o.kouza].name)}　金額：${yenStr(yen)}円\nStripe の入金一覧で確かめて、2回目の分を返金してください。`);
+    if (o.stripe_session !== s.id) {
+      await twice(o, s, 'same');
+      await slackSales(`:warning: *家勉部の講座：もう開いている人から、もう1回カード払いがありました（2回払いの可能性）*${live ? '' : '（テスト）'}\n申込番号 *${o.app_no}*　${esc(COURSES[o.kouza].name)}　金額：${yenStr(yen)}円　名前・メール：${esc(who || 'なし')}\nStripe の入金一覧で確かめて、2回目の分を返金してください。`
+        + (s.subscription ? '\n*自動更新の契約も2つになっています。* 返金だけだと、次の更新でまた引き落とされます。2つ目の契約（あとからできた方）も Stripe で止めてください。' : ''));
+    }
     return { ok: true, already: true };
   }
   const at = new Date().toISOString();
   const r = await db('kouza_orders?id=eq.' + o.id + '&status=neq.paid', { method: 'PATCH', headers: { Prefer: 'return=representation' },
     body: JSON.stringify({ ...CLEAR_CANCEL, status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, stripe_sub: s.subscription || null, stripe_customer: (s.customer && typeof s.customer === 'object' ? s.customer.id : s.customer) || null, plan: ref.plan, paid_at: at, updated_at: at }) });   // stripe_customer は解約の時の本人の確かめに使う（署名つきの知らせの値だけ）
   if (!r || !r[0]) return { ok: true, already: true };
+  const mine = (await ordersOf(o.member_id).catch(() => [])).filter(x => x.id !== o.id && x.status === 'paid' && COURSES[x.kouza]), g = COURSES[o.kouza].grants || [];
+  const over = mine.filter(x => g.includes(x.kouza) || (COURSES[x.kouza].grants || []).includes(o.kouza)).map(x => COURSES[x.kouza].name);   // セットと学年を重ねて買った（別の申込番号なので、上の「もう開いている」では見つからない）
+  if (over.length) await twice(o, s, 'set');
   const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
   await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
     + `${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
     + (Number(yen) !== want ? `\n:warning: 金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。` : '')
+    + (o.go_by === 'oya' ? '\n保護者のお支払いページから' : '')
+    + (over.length ? `\n:warning: 同じ中身を、もう持っています（${esc(over.join('・'))}）。重ねて払った可能性があります。本人か保護者に確かめてください。` : '')
     + (c.group ? '\n:warning: 科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。' : ''));
   return { ok: true };
 }

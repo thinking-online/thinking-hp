@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#1c1f3d">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>お支払いのご案内｜家勉部</title>
+<meta property="og:title" content="お支払いのご案内（保護者の方へ）">
+<meta property="og:description" content="家勉部のお申込みの内容を確かめて、お支払いいただけるページです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<link rel="stylesheet" href="/app/ippan/shiharai/oya.css">
+<link rel="icon" href="/app/img/a5ef55144d.webp">
+<!--
+  家勉部の有料講座：保護者の方のお支払いページ（ログインなし）。2026/12/23（塾長）
+  子どもの申込の画面の「保護者の方に送る」で作ったリンク（#申込番号-鍵）で開く。鍵が合わない時は何も出さない。
+  支払いの行き先は、押した時にサーバーが決める（netlify/lib/kouza-oya.mjs）。中身と動きは oya.js。
+  見本：?pv=open・paid・thanks・wait・slow・going・junbi・cancel・bad（&c=講座）
+-->
+<script>try { var th = localStorage.getItem('tui_theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}</script>
+</head>
+<body class="t-body oy-body" data-world="ippan">
+<header class="oy-top"><div class="oy-in"><img src="/app/img/854d3e1439.webp" alt="家勉部"><p>保護者の方へ</p><h1 id="oyH">お支払いのご案内</h1><p class="l" id="oyL">読み込んでいます</p></div></header>
+<main class="t-wrap oy" id="oy" aria-live="polite"></main>
+<footer class="t-wrap oy oy-foot">
+  <p><b>家勉部について</b>オンライン塾 THINKING を運営する合同会社ARC の、家での勉強を続けるためのサービスです。</p>
+  <p>このページは、お子さまが送ったリンクからだけ開けます。心当たりのない時は、お支払いをせずに閉じてください。</p>
+  <nav><a href="/app/ippan/kouza/tokushoho.html">特定商取引法に基づく表記・お問い合わせ先</a></nav>
+</footer>
+<script src="/app/ippan/kouza.js"></script>
+<script src="/app/ippan/shiharai/oya.js"></script>
+</body>
+</html>

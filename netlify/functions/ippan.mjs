@@ -274,11 +274,11 @@ export default async (req) => {
       const hb = await honbuOf(r);
       return json({ plan: b.op === 'plan_save' ? await Plan.save(cm.member_id, b, hb) : await Plan.setDone(cm.member_id, b, Date.now(), hb) });
     }
-    if (b.op === 'words' || b.op === 'words_save') {   // 学年別 英単語1000語（申し込んだ人と、確かめる人）
+    if (b.op === 'words' || b.op === 'words_save') {   // 学年別 英単語1000語（申し込んだ人・本入部した人・確かめる人）
       const cm = await Camp.memberOf(r.id).catch(() => null);
-      if (!cm && !r.tester) return json({ error: 'not_open' }, 403);
-      const lv = cm ? cm.level : meOf(r).level;
       await honbuOf(r);   // words.mjs の honbu(member) が r.honbu を見る
+      if (!cm && !r.tester && !r.honbu) return json({ error: 'not_open' }, 403);   // 本入部した人は、合宿に申し込んでいなくても使える
+      const lv = cm ? cm.level : meOf(r).level;
       if (b.op === 'words_save') {
         if (!(await Words.canUse(r, lv, b.book))) return json({ error: 'locked' }, 403);
         await Words.save(r, b);

@@ -99,7 +99,7 @@
     var st = zero ? { days: 0, streak: 0, first: '', learned: 0, tested: 0, correct: 0, secs: 0, series: [] } : { days: 9, streak: 5, first: '2026-12-23', learned: 236, tested: 410, correct: 338, secs: 18600, series: [] };
     for (var k = 13; k >= 0; k--) { var dd = new Date(Date.now() - k * 864e5 + 9 * 36e5).toISOString().slice(0, 10); st.series.push({ d: dd, learned: zero || k > 8 ? 0 : [12, 30, 0, 18, 26, 41, 22, 35, 18][8 - k] || 0, correct: 0 }); }
     if (!zero) { books[free].due = 23; books[free].dueNext = 12; books[free].studied = 320; }
-    return { stats: st, honbu: false, end: '2027-01-07T00:00:00+09:00', free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE };
+    return { stats: st, honbu: q.get('honbu') === '1', end: '2027-01-07T00:00:00+09:00', free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE };
   }
 
   function pvReview(b, answers) {   // 見本：復習の数をそれらしく減らす
@@ -156,7 +156,7 @@
     }).catch(function () { $('tgBody').innerHTML = '<p class="tg-empty">うまく読みこめませんでした。少し時間をおいて、もう一度開いてください</p>'; });
   }
   function choose(b) {
-    var own = BOOKS.filter(function (x) { return x[0] === T.sum.free || (T.sum.books[x[0]] && T.sum.books[x[0]].paid); });   // その人が使える冊だけ
+    var own = BOOKS.filter(function (x) { return x[0] === T.sum.free || (T.sum.honbu && !T.sum.locked) || (T.sum.books[x[0]] && T.sum.books[x[0]].paid); });   // その人が使える冊だけ。本入部した人は6冊全部
     if (own.every(function (x) { return x[0] !== b; })) b = T.sum.free;
     if (T.book && T.book !== b) flush();
     T.book = b; T.mode = 'card'; T.ci = 0; T.flip = false;
@@ -230,6 +230,7 @@
         '<span class="n">' + comma(all) + '<small>語</small></span>' +
         '<p>復習の日が来た語は、毎日ふえていきます。覚えた語も、復習しないと少しずつ忘れていきます。</p>' +
         '<button class="t-btn go" type="button" data-honnyubu="1">本入部して、続きから復習する</button>' +
+        '<p>本入部すると、中1から高3・既卒までの6冊（6,000語）が全部使えます</p>' +
         '<small class="f">ためた記録は、消えずに残っています</small></div>';
     }
     if (!studied) return '<div class="tg-rev zero"><span class="k">REVIEW</span><b class="h">今日の復習</b>' +

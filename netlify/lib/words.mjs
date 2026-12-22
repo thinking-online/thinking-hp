@@ -6,7 +6,7 @@
  *
  * - 冊：c1 中1・c2 中2・c3 中3・h1 高1・h2 高2・h3 高3既卒。各1000語。
  * - 印は1語1文字：'0' まだ・'1' うろ覚え・'2' 定着。番号は単語のファイルの並び（出した後で並びを変えない）。
- * - 合宿のあいだ使えるのは「合宿の申込の学年」の1冊だけ（無料）。1冊500円の販売は 2026/12/22 にやめた（塾長：安すぎる単語帳になる。単語は本入部にそろえる）。
+ * - 合宿のあいだ使えるのは「合宿の申込の学年」の1冊だけ（無料）。1冊500円の販売は 2026/12/22 にやめた（塾長：安すぎる単語帳になる。単語は本入部にそろえる）。本入部した人は6冊全部。
  * - 1/7（合宿の終わり）からは、本入部していない人は鍵（記録は消さない・見える）。本入部の印はまだ無いので、作るチャットが honbu() を直す。
  * - ミッション（英単語）は word_days を読む：today() の { learned, tested, correct, tests } が「今日」の数。
  */
@@ -88,7 +88,7 @@ export async function list(memberId, book, kind) {
 export async function canUse(member, freeLevel, book) {
   if (!BOOKS.includes(book)) return false;
   if (locked(member)) return false;
-  if (book === bookOf(freeLevel)) return true;
+  if (book === bookOf(freeLevel) || honbu(member)) return true;   // 本入部した人は、6冊全部（塾長 2026/12/22）
   const r = await db('word_books?select=paid_at&member_id=eq.' + member.id + '&book=eq.' + book);
   return !!(r && r[0] && r[0].paid_at);
 }

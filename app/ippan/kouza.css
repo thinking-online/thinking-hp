@@ -300,28 +300,29 @@
 .hb-cnote { margin: 10px 0 12px; font-size: 13px; line-height: 1.7; color: var(--brand2); }
 .hb-card .t-btn { background: var(--brand); color: var(--on-brand); }
 /* 積み上げたもの：いちばん大きな数字（勉強に変えた時間） */
-.hb-big { padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: linear-gradient(150deg, color-mix(in srgb, var(--yellow) 18%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-big { padding: 4px 0 0; }   /* 箱に入れない（塾長：箱と淡い色を並べると、AIが作った感じになる）。大きな数字と、細い線だけで組む */
 .hb-big-k { margin: 0; font-size: 13px; font-weight: 700; color: var(--yellow); }
 .hb-big-v { display: flex; align-items: baseline; gap: 2px; margin: 6px 0 0; white-space: nowrap; }
-.hb-big-v b { font: 800 44px/1 var(--f-num); letter-spacing: -.02em; }
-.hb-big-v span { margin-right: 8px; font-size: 16px; font-weight: 900; }
+.hb-big-v b { font: 800 clamp(58px, 19vw, 76px)/1 var(--f-num); letter-spacing: -.045em; }
+.hb-big-v span { margin-right: 10px; font-size: 17px; font-weight: 900; }
 .hb-big-d { margin: 10px 0 0; font-size: 13px; line-height: 1.7; color: var(--ink2); }
-.hb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.hb-chips span { display: inline-flex; align-items: baseline; gap: 3px; min-height: 30px; padding: 5px 14px; border-radius: var(--r-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); font-size: 12px; font-weight: 700; white-space: nowrap; }
-.hb-chips b { font-size: 15px; color: var(--yellow); }
+.hb-eq { display: flex; align-items: baseline; gap: 14px; margin: 14px 0 0; font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.hb-eq b { font-size: 17px; color: var(--ink); }
+.hb-eq i { align-self: center; width: 1px; height: 14px; background: var(--line); }
 /* 4つの数字 */
-.hb-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-.hb-tile { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 92px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; border-top: 1px solid var(--line); }
+.hb-tile { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 96px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.hb-tile:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--line); }
 .hb-tile .k { font-size: 12px; font-weight: 700; color: var(--muted); }
 .hb-tile .v { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
-.hb-tile .v b { font: 800 28px/1 var(--f-num); }
+.hb-tile .v b { font: 800 38px/1 var(--f-num); letter-spacing: -.03em; }
 .hb-tile .v span { font-size: 13px; font-weight: 900; }
 /* 英単語：覚えた・うろ覚え・まだ の帯 */
-.hb-words { margin-top: var(--gap); padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.hb-words { margin-top: 34px; }
 .hb-words-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hb-words-h .k { font-size: 13px; font-weight: 900; }
 .hb-words-h .v { display: inline-flex; align-items: baseline; gap: 2px; white-space: nowrap; }
-.hb-words-h .v b { font: 800 24px/1 var(--f-num); }
+.hb-words-h .v b { font: 800 34px/1 var(--f-num); letter-spacing: -.03em; }
 .hb-words-h .v span { font-size: 13px; font-weight: 900; }
 .hb-words-h .v em { margin-left: 2px; font-size: 12px; font-style: normal; color: var(--muted); }
 .hb-bar { display: flex; height: 12px; margin-top: 12px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-brand) 10%, transparent); overflow: hidden; }
@@ -331,11 +332,11 @@
 .hb-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; }
 .hb-legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
 .hb-legend i { width: 10px; height: 10px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
-.hb-words .hb-tiles .hb-tile { background: color-mix(in srgb, var(--on-brand) 5%, transparent); min-height: 72px; }
+.hb-words .hb-tiles { margin-top: 22px; }
 .hb-spark { margin-top: 14px; }
 .hb-spark .k { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .hb-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); align-items: end; gap: 4px; height: 64px; }
-.hb-bars i { display: block; border-radius: var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
+.hb-bars i { display: block; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
 .hb-bars i.now { background: var(--yellow); }
 .hb-bars-k { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .hb-empty { display: flex; align-items: center; gap: 12px; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -375,7 +376,7 @@
 .hb-keepnote svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
 .hb-quit { width: 100%; min-height: 48px; margin-top: 10px; border: 0; border-radius: var(--r-md); background: transparent; color: var(--brand); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 30%, var(--on-brand)); font-size: 15px; font-weight: 700; }
 .hb-quit:disabled { opacity: .5; }
-@media (max-width: 359px) { .hb-big-v b { font-size: 36px; } .hb-tile .v b { font-size: 24px; } .hb-keep .h { font-size: 21px; } }
+@media (max-width: 359px) { .hb-tile .v b { font-size: 32px; } .hb-keep .h { font-size: 21px; } }
 
 /* ───────── 絵（docs/OUSAMA_CHARA.md の J.）。絵がある所は大きな字を出さない ───────── */
 .kz-hero.has-art::before { content: none; }
@@ -434,7 +435,7 @@
 .kz-member-k { font: 700 12px/1 var(--f-ja); letter-spacing: .08em; color: var(--wood); }
 .kz-member-art { transform: rotate(-4deg); filter: drop-shadow(0 6px 10px rgba(20, 20, 40, .16)); }
 .kz-close .k { font: 700 13px/1.4 var(--f-ja); letter-spacing: .04em; }
-.hb-big { background: var(--brand2); }
+.hb-big { padding: 4px 0 0; }   /* 箱に入れない（塾長：箱と淡い色を並べると、AIが作った感じになる）。大きな数字と、細い線だけで組む */
 @media (max-width: 359px) { .kz-stage { height: 196px; } .kz-stage-art { height: 178px; } .kz-stage.item { height: 156px; } .kz-stage.item .kz-stage-art { height: 116px; } .kz-cover-art { width: 112px; height: 112px; } }
 /* 大きな表紙：絵は上の右に自分の場所を持ち、文字はその下から（重ねない） */
 .kz-cover.has-art { padding-top: 132px; }

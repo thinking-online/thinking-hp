@@ -44,7 +44,7 @@
       var movies = Math.floor(r.studyMin / 120), per = r.studyDays ? Math.round(r.studyMin / r.studyDays) : 0;
       h += '<div class="hb-big"><p class="hb-big-k">勉強に変えた時間</p><p class="hb-big-v ts-t" data-min="' + r.studyMin + '">' + hm(r.studyMin) + '</p>' +
         '<p class="hb-big-d">スマホや動画に消えていたかもしれない時間を、家で勉強に変えました</p>' +
-        '<div class="hb-chips">' + (movies ? '<span>映画 <b class="t-num">' + num(movies) + '</b>本分</span>' : '') + (per ? '<span>1日あたり <b class="t-num">' + per + '</b>分</span>' : '') + '</div>' + (window.Tsumi && r.mins && r.start ? Tsumi.html(r) : '') + '</div>';
+        '<p class="hb-eq">' + [movies ? '<span>映画 <b class="t-num">' + num(movies) + '</b> 本分</span>' : '', per ? '<span>1日あたり <b class="t-num">' + per + '</b> 分</span>' : ''].filter(Boolean).join('<i></i>') + '</p>' + (window.Tsumi && r.mins && r.start ? Tsumi.html(r) : '') + '</div>';
     }
     // 2. 4つの数字
     var tiles = [['勉強した日', r.studyDays, '日'], ['いちばん長い連続', r.best, '日'], ['王冠', r.crowns, '個'], ['メダル', r.medals, '個']].filter(function (t) { return t[1]; });

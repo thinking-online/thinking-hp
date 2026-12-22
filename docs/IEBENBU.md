@@ -70,6 +70,7 @@
 - 計画ツールの作る流れ：はじめに → ①何時間 → ②休む日 → ③どの教科 → ④何を使って（`?pv=plan` で頭から見られる。計画がある人の「作り直す」は①から）。
 - 計画ツールの「使い方」：作る画面と15日間の計画の右上のボタンから開く。中身は `plan.js` の `HELP`（質問・答え・行き先・ボタンの文字）に1行足すだけ。生徒から同じ質問が2回来たら、ここに足す。場面の絵は `ART`（作り方は `docs/KEIKAKU_E_CHATGPT.md`）。
 - 本入部の計画（1/7 から。`?pv=hplan`・`&state=none`・`new`・`end`・`lock`・`&camp=1`・`&at=home`）：画面は合宿と同じ `plan.js`（`HON` が真の時）。日にちは `START`・`DAYS`（`sync()` が決める）、土日の倍率は `WK`。サーバーは `netlify/lib/honbu-plan.mjs`（表 `honbu_plans`）、確かめは `node scripts/check-honbu-plan.mjs`。合宿の計画と両方に効くので、`plan.js` を直したら `?pv=plan`・`?pv=planv`・`?pv=hplan` の3つを見る。
+- 本入部だけの紙：今週の1枚（`print.html` の `k=week`・`ws`＝月曜の日付）・月の記録（`k=month`・`ym`）。数え方は `plan.js` の `mergeLog`・`stat`、記録のもとは `honbu-plan.mjs` の `logOf`（冬休みの計画・前の計画・いまの計画。70日前まで）。「できました」の札は `gives()`（週は日曜と月曜・月は1〜5日。刷ると消える。見本 `?pv=hplan&state=sun`・`&state=month`）。1/7 からの見本は `tease()`（`?pv=camp&plan=1&lock=1&day=14&tab=plan`）。
 - 計画ツールの教材の候補（全員に出す）：`app/ippan/plan-books.js` だけを直す（1行の書き方はファイルの頭）。生徒が自分で足した教材はその人だけ（`plan.mine`）。
 - 計画の印刷（300円）：買うのは `netlify/lib/camp-print.mjs`（Stripe の知らせは `stripe-kyotsu.mjs` から渡る）、印刷ページは `app/ippan/print.html`（見本は `print.html#t=pv&k=day|range|all`）。支払いリンクは settings の `camp.printUrl`（空なら「準備中」）。
 - 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみだけ。合宿の「英単語」のタブが `Tango.open` を呼ぶ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&free=h1` で自分の学年の冊・`&zero=1`・`&lock=1`・`&cell=マスの番号`・`&after=1` で合宿のあと）。覚えた語の見せ方は「記憶の階段」と「1000語の地図」（段はサーバーの `steps`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21・12/22）。

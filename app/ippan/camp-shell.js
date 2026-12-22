@@ -102,6 +102,7 @@
       : '<div class="cs-start"><img class="t-ou" src="/app/img/17c6e5a31e.webp" alt="" width="176" height="176"><h2>15日間の計画を立てよう</h2><p>教材を入れると、毎日の「ここからここまで」が決まります。</p>' +
         '<ol><li><b>1</b><span>目標の時間を決める</span></li><li><b>2</b><span>休む日を決める</span></li><li><b>3</b><span>使う教材を選ぶ</span></li></ol>' +
         '<button class="t-btn go" type="button" data-plan="make">計画を立てる（2分）</button></div>';
+    if (c.plan && bx && !honbu()) html += IPPlan.tease();   // 1/7 から・本入部の前の人：その人の「次の2週間」の見本
     $('csPlan').innerHTML = html; IPPlan.bind($('csPlan')); X.go('cplan');
   }
   function plusTab() {

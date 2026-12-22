@@ -255,14 +255,14 @@ export default async (req) => {
     }
     if ((b.op === 'print_token' || b.op === 'print_view') && b.hon) {   // 本入部の計画の印刷（本入部のあいだは何回でも）
       if (!(await honbuOf(r))) return json({ error: 'not_paid' }, 402);
-      if (b.op === 'print_token') return json({ token: issueIppanSession(r.id, { ttl: 1800 }).token });
-      const c = await HPlan.current(r.id, true), me = meOf(r);
-      return json({ plan: c && c.plan, start: c && c.start, days: c && c.days, pen: me.nickname || me.lineName, code: '', lv: me.level });
+      if (b.op === 'print_token') { await HPlan.logPrint(r.id, b.kind, true); return json({ token: issueIppanSession(r.id, { ttl: 1800 }).token }); }
+      const v = await HPlan.view(r.id, true), c = v.cur, me = meOf(r);
+      return json({ plan: c && c.plan, done: c && c.done, start: c && c.start, days: c && c.days, log: v.log, words: v.words, pen: me.nickname || me.lineName, code: '', lv: me.level });
     }
     if (b.op === 'print_token' || b.op === 'print_view') {   // 計画の印刷（買った人だけ・1/6 まで）
       const pm = await Print.memberPrint(r.id);
       if (!pm) return json({ error: 'not_joined' }, 403);
-      if (b.op === 'print_token') return json({ token: await Print.token(r.id) });
+      if (b.op === 'print_token') { const token = await Print.token(r.id); await HPlan.logPrint(r.id, b.kind, false); return json({ token }); }
       const pi = await Print.info(pm);
       if (!pi.paid) return json({ error: 'not_paid' }, 402);
       const pl = await Plan.get(r.id);

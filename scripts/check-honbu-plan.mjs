@@ -29,6 +29,13 @@ v = await H.save('m', { start: '2027-01-07', days: 14, plan: mk(14) }, true, tru
 v = await H.save('m', { start: '2027-01-12', days: 35, plan: mk(35) }, true, true, T('2027-01-12T10:00:00'));
 ok(v.cur.start === '2027-01-12' && v.past.length === 1 && v.past[0].days === 5 && v.past[0].ok === 1 && v.past[0].n === 5, '次の計画を作ると、前の計画は「これまで」に残る（次が始まるまでの5日分）');
 await no(() => H.save('m', { start: '2027-01-11', days: 14, plan: mk(14) }, true, true, T('2027-01-12T10:00:00')), 'bad_input', 'いまの計画より前には作れない');
+const V = await H.view('m', true, T('2027-01-13T10:00:00'));
+ok(V.log.length === 5 && V.log[0].d === '2027-01-07' && V.log[0].x[0].o === 1 && V.log[1].x[0].o === 0 && V.log[0].x[0].n === '単語', '記録：前の計画の分だけが、次の計画が始まるまでの日で入る');
+camp = [{ plan: { ...mk(15), days: Array.from({ length: 15 }, () => [{ id: 'a', min: 30 }]) }, done: { 0: ['a'] } }];
+const W = await H.view('m', true, T('2027-01-13T10:00:00'));
+ok(W.log.length === 20 && W.log[0].d === '2026-12-23' && W.log[0].x[0].o === 1, '記録：冬休みの計画の15日分も入る');
+ok((await H.view('m', true, T('2027-03-20T10:00:00'))).log.every(r => r.d >= '2027-01-09'), '記録：70日より前は送らない');
+camp = [];
 ok((await H.view('m', false)).cur.locked === true, 'やめた人は、見えるが直せない');
 ok(C.cleanPlan(mk(15, { goal: 50 })).days.length === 15 && !('wd' in C.cleanPlan(mk(15, { goal: 50 }))), '合宿の計画の形は変わっていない（15日・平日の時間なし）');
 console.log(ng ? '本入部の計画：直す所が ' + ng + 'こあります' : '本入部の計画：OK'); process.exit(ng ? 1 : 0);

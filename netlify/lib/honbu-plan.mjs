@@ -33,16 +33,33 @@ export function summary(r, nextStart) {
   return { start: r.start_date, days: upto, min, did, n, ok };
 }
 
+/** やった記録（週の1枚・月の記録に使う。いまの計画の前の日の分。70日前まで）：[{ d: 日付, x: [{ k, n: 教材, u: 単位, f, t: 範囲, m: 分, o: やった }] }] */
+export function logOf(rows, camp, now = Date.now()) {
+  const old = today(now - 70 * DAY), out = [], first = rows.length ? rows[rows.length - 1].start_date : '9999-12-31';
+  const add = (r, n, before) => { const ms = {}; (r.plan.mats || []).forEach(m => { ms[m.id] = m; }); (r.plan.days || []).slice(0, n).forEach((d, i) => {
+    const day = today(at(r.start_date) + i * DAY); if (day < old || day >= before || !d.length) return;
+    out.push({ d: day, x: d.map(y => { const m = ms[y.id] || {}, o = { k: m.k || 'ot', n: m.name || '', u: m.unit || '', m: y.min, o: ((r.done || {})[i] || []).includes(y.id) ? 1 : 0 }; if (y.from != null) { o.f = y.from; o.t = y.to; } return o; }) });
+  }); };
+  if (camp) add({ ...camp, start_date: today(Date.parse(CAMP.start)) }, CAMP.days, first);
+  for (let i = rows.length - 1; i > 0; i--) add(rows[i], rows[i].days, rows[i - 1].start_date);
+  return out;
+}
+/** 英単語帳で覚えた語（日ごと。70日前まで） */
+const wordsOf = (id, now) => db('word_days?select=day,learned&member_id=eq.' + q(id) + '&day=gte.' + today(now - 70 * DAY)).then(r => (r || []).filter(x => x.learned > 0).map(x => [x.day, x.learned])).catch(() => []);
+/** 印刷を開いた記録（だめでも印刷は止めない） */
+export const KINDS = ['week', 'month', 'day', 'range', 'all'];
+export const logPrint = (id, kind, hon) => db('print_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ member_id: id, kind: KINDS.includes(kind) ? kind : 'all', hon: !!hon }) }).catch(e => console.error('print_log', e.message));
+
 /** 画面に返す形：{ can（作れる・直せる）, cur（いまの計画）, past（これまで。新しい順）, camp（合宿の計画。引きつぎと見返し用） } */
-export async function view(memberId, can) {
-  const [rows, camp] = await Promise.all([rowsOf(memberId), db('camp_plans?select=plan,done&member_id=eq.' + q(memberId)).catch(() => [])]);
+export async function view(memberId, can, now = Date.now()) {
+  const [rows, camp, words] = await Promise.all([rowsOf(memberId), db('camp_plans?select=plan,done&member_id=eq.' + q(memberId)).catch(() => []), wordsOf(memberId, now)]);
   return {
     can: !!can, cur: cur(rows[0], can),
     past: rows.slice(1).map((r, i) => summary(r, rows[i].start_date)),
     camp: camp && camp[0] ? { plan: camp[0].plan, done: camp[0].done || {}, locked: true } : null,
+    log: logOf(rows, camp && camp[0], now), words,
   };
 }
-export async function current(memberId, can) { const r = await rowsOf(memberId); return cur(r[0], can); }
 
 /** 残す：いまの計画と同じ始まりの日なら直す・ちがえば新しい計画（始まりは今日だけ）。joined … 合宿生か */
 export async function save(memberId, body, can, joined, now = Date.now()) {
@@ -61,7 +78,7 @@ export async function save(memberId, body, can, joined, now = Date.now()) {
     method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ member_id: memberId, start_date: start, days, plan, done, updated_at: new Date(now).toISOString() }),
   });
-  return view(memberId, can);
+  return view(memberId, can, now);
 }
 
 /** 「やった」の印（いまの計画の、今日と前の日だけ） */

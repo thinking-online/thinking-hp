@@ -15,7 +15,7 @@
   冬休み合宿の計画の印刷（300円・1回買えば 1/6 まで何回でも）。2026/12/21 作。決めたことは docs/SYSTEM_MAP.md の 5.（計画ツール）。
   家勉部の計画の画面（app/ippan/plan.js の openPrint）が、LINE の外のブラウザでここを開く。#t=30分の通行証&k=day|range|all&a=始めの日&b=終わりの日（0〜14）。
   中身は受け口 ippan.mjs の op print_view（買った人だけ）。#t=pv は見本（ログインもデータベースも使わない）。
-  形：day＝1日の予定（チェック表・時間の線・ふりかえり）、range＝期間の表、all＝15日間のカレンダー。どれも A4 縦1枚。
+  形：day＝1日の予定（チェック表・時間の線・メモ）、range＝期間の表、all＝15日間のカレンダー。どれも A4 縦1枚。
   色は var(--名前) だけ（thinking-ui.css の一般の世界・教科の色は plan.css の .pl-k-）。印刷でも色が出るように print-color-adjust。
 -->
 <style>
@@ -138,6 +138,37 @@
   .pp-big b { font: 800 44px/1 var(--f-num); color: var(--brand); letter-spacing: -.02em; }
   .pp-big span { font: 900 20px/1 var(--f-disp); color: var(--brand); }
 
+  /* 今週の1枚・月の記録（本入部） */
+  .pp-last { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; align-items: center; margin: 14px 0 0; padding: 14px 20px 14px 14px; border-radius: 12px; background: var(--gold-soft); }
+  .pp-last img { width: 92px; height: 104px; object-fit: contain; }
+  .pp-last .pp-sec { margin-bottom: 9px; }
+  .pp-last .k { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0 0 8px; font-size: 11.5px; font-weight: 700; color: var(--ink2); }
+  .pp-last .k span { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; } .pp-last .k b { font: 800 17px/1 var(--f-num); color: var(--brand); } .pp-last .k small { font-size: 10.5px; }
+  .pp-last p { margin: 6px 0 0; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+  .pp-ml { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+  .pp-ml li { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto auto; gap: 7px; align-items: center; min-width: 0; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .pp-ml i { width: 9px; height: 9px; border-radius: 2.5px; background: var(--k); } .pp-ml li b { overflow: hidden; text-overflow: ellipsis; font-weight: 800; } .pp-ml span { font: 700 11px var(--f-num); color: var(--ink2); } .pp-ml em { min-width: 46px; font-style: normal; font-size: 11px; color: var(--muted); text-align: right; }
+  .pp-ml.two { gap: 0 28px; border-top: 1.5px solid var(--brand); } .pp-ml.two li { min-height: 42px; border-bottom: 1px solid var(--line); font-size: 13.5px; } .pp-ml.two span { font-size: 12.5px; } .pp-ml.two em { min-width: 78px; font-size: 12px; }
+  .pp-wk { flex: 1; display: grid; grid-template-rows: repeat(7, minmax(0, 1fr)); min-height: 0; border: 1.5px solid var(--brand); border-radius: 12px; overflow: hidden; }
+  .pp-w { display: grid; grid-template-columns: 84px minmax(0, 1fr) 66px; align-items: center; min-height: 0; border-bottom: 1px solid var(--line); } .pp-w:last-child { border-bottom: 0; }
+  .pp-w .d { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; background: var(--canvas); border-right: 1px solid var(--line); } .pp-w .d b { font: 800 23px/1 var(--f-num); color: var(--brand); } .pp-w .d small { font-size: 12.5px; font-weight: 800; color: var(--muted); } .pp-w .d.sun small { color: var(--crit); }
+  .pp-w .its { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 22px; padding: 0 6px 0 18px; min-width: 0; }
+  .pp-w .its:has(.it:nth-child(5)) { gap: 4px 22px; }
+  .pp-w .it { display: grid; grid-template-columns: 16px 4px minmax(0, 1fr); gap: 8px; align-items: center; min-width: 0; white-space: nowrap; } .pp-w .it > small { display: none; } .pp-w .it.more { display: block; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .pp-w .bx { width: 16px; height: 16px; box-sizing: border-box; border: 1.6px solid var(--ink); border-radius: 3.5px; } .pp-w .cl { width: 4px; height: 20px; border-radius: 2px; background: var(--k); }
+  .pp-w .nm { display: flex; align-items: baseline; gap: 7px; min-width: 0; } .pp-w .nm b { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; font-weight: 800; } .pp-w .nm em { flex: none; font: 700 12px var(--f-num); font-style: normal; color: var(--ink2); }
+  .pp-w .t { text-align: center; } .pp-w .t b { font: 800 15px/1 var(--f-num); color: var(--brand); }
+  .pp-w.rest .its { display: block; } .pp-w .rs { font: 900 15px var(--f-disp); letter-spacing: .3em; color: var(--muted); } .pp-w .rs i { font: 700 12px var(--f-ja); letter-spacing: 0; }
+  .pp-hero { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 20px; align-items: center; margin: 18px 0 0; padding: 20px 28px 20px 20px; border-radius: 16px; background: var(--brand); color: var(--on-brand); }
+  .pp-hero img { width: 128px; height: 140px; object-fit: contain; filter: drop-shadow(0 0 1px var(--on-brand)); }
+  .pp-hero span { font-size: 12.5px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; } .pp-hero .v p { display: flex; align-items: baseline; gap: 3px; margin: 12px 0 0; white-space: nowrap; } .pp-hero .v b { font: 800 60px/1 var(--f-num); letter-spacing: -.02em; color: var(--yellow); } .pp-hero .v small { font-size: 16px; font-weight: 800; }
+  .pp-hero ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0 0 0 24px; list-style: none; border-left: 1px solid color-mix(in srgb, var(--on-brand) 24%, transparent); } .pp-hero li { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; } .pp-hero li p { margin: 0; font-size: 12.5px; font-weight: 800; white-space: nowrap; } .pp-hero li b { margin-right: 2px; font: 800 24px/1 var(--f-num); }
+  .pp-mc { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 20px; grid-auto-rows: minmax(0, 1fr); gap: 6px; min-height: 0; margin: 20px 0 0; } .pp-mc em { font-size: 12px; font-style: normal; font-weight: 800; color: var(--muted); text-align: center; }
+  .pp-mc div { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 12px 0 0; border-radius: 10px; background: var(--canvas); color: var(--ink); }
+  .pp-mc div small { position: absolute; left: 9px; top: 8px; font: 700 12px/1 var(--f-num); color: var(--ink2); } .pp-mc div b { font: 800 20px/1 var(--f-num); }
+  .pp-mc .l1 { background: color-mix(in srgb, var(--yellow) 28%, var(--surface)); } .pp-mc .l2 { background: color-mix(in srgb, var(--yellow) 55%, var(--surface)); } .pp-mc .l3 { background: color-mix(in srgb, var(--yellow) 78%, var(--surface)); } .pp-mc .l4 { background: var(--yellow); }
+  .pp-dn { margin-top: 22px; }
+
   .pp-head.mini { padding-bottom: 10px; }
   .pp-head.mini h1 { font-size: 20px; }
   .pp-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 700; color: var(--muted); }
@@ -178,7 +209,7 @@
   var LV = { 7: '中1', 8: '中2', 9: '中3', 10: '高1', 11: '高2', 12: '高3', 13: '既卒' };
   var $ = function (id) { return document.getElementById(id); };
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (x) { var p = x.split('='); if (p[0]) h[p[0]] = decodeURIComponent(p[1] || ''); });
-  var kind = ['day', 'range', 'all'].indexOf(h.k) >= 0 ? h.k : 'all';
+  var kind = ['day', 'range', 'all', 'week', 'month'].indexOf(h.k) >= 0 ? h.k : 'all';
   var HON = false, A = 0, B = 14, EN = 'WINTER CAMP 2026';   // HON … 本入部の計画（始まりの日と日数がちがう。d.start・d.days）
   function setup(d) {
     if (d.start && d.days) { HON = true; START = Date.parse(d.start + 'T00:00:00+09:00'); DAYS = d.days; EN = 'STUDY PLAN'; }
@@ -254,9 +285,46 @@
       '<div class="pp-goal"><div><span>今日の計画</span><b>' + (m ? Math.floor(m / 60) + '<small>時間</small>' + (m % 60 ? m % 60 + '<small>分</small>' : '') : '休み') + '</b></div><div><span>やった時間</span><b style="min-width:70px">&nbsp;</b></div></div></header>' +
       '<div class="pp-day"><div><h2 class="pp-sec"><small>TO DO</small>今日やること</h2><ul class="pp-todo">' + todo + '</ul>' +
       '<div class="pp-memo"><h2 class="pp-sec"><small>MEMO</small>わからなかった所・あとで聞くこと</h2><div class="pp-lines"></div></div>' +
-      '<div class="pp-memo"><h2 class="pp-sec"><small>REVIEW</small>今日のふりかえり</h2><div class="pp-lines"></div></div></div>' +
+      '</div>' +
       '<div><h2 class="pp-sec"><small>TIME</small>時間の使い方</h2><div class="pp-tl">' + tl + '</div></div></div>' +
       foot('終わったものに ✓。勉強した時間を、右の線に書きこもう') + '</section>'];
+  }
+
+  /* ---------- 本入部だけの2つ：今週の1枚（week・ws＝月曜の日付）・月の記録（month・ym＝2027-01） ---------- */
+  function ms(iso) { return Date.parse(iso + 'T00:00:00+09:00'); }
+  function dt(iso) { var x = new Date(ms(iso) + 9 * 3600e3); return { m: x.getUTCMonth() + 1, d: x.getUTCDate(), w: x.getUTCDay(), t: x.getUTCMonth() + 1 + '/' + x.getUTCDate() }; }
+  function hj(m) { var a = Math.floor(m / 60), b = m % 60; return (a || !b ? '<b>' + a + '</b><small>時間</small>' : '') + (b ? '<b>' + b + '</b><small>分</small>' : ''); }
+  function isoOk(x, re) { return re.test(x || ''); }
+  function matRow(m) { return '<li class="pl-k-' + m.k + '"><i></i><b>' + esc(m.n) + '</b><span>' + (m.f != null ? esc(PL.rangeText(m.u, m.f, m.t)) : m.days + '日') + '</span><em>' + jt(m.min) + '</em></li>'; }
+  function cheer(p) { return p >= 80 ? 'すばらしい1週間だった。この調子で、次の7日もいこう' : p >= 50 ? '半分より多くやり切った。次の7日で、もう一歩先へ' : p > 0 ? 'やった分は、ぜんぶ力になっている。次の7日も1つずつ' : '新しい7日間の始まりだ。まずは、今日の1つ目から'; }
+  function pageWeek(d) {
+    var ws = isoOk(h.ws, /^\d{4}-\d\d-\d\d$/) ? h.ws : d.start, we = PL.isoAdd(ws, 6), log = PL.mergeLog(d.log, d), pr = PL.stat(log, PL.isoAdd(ws, -7), PL.isoAdd(ws, -1)), a = dt(ws), b = dt(we), all = 0, rows = '';
+    var pc = pr.n ? Math.round(pr.ok / pr.n * 100) : 0;
+    for (var i = 0; i < 7; i++) {
+      var iso = PL.isoAdd(ws, i), x = dt(iso), j = Math.round((ms(iso) - START) / 86400e3), inn = j >= 0 && j < DAYS, day = inn ? d.plan.days[j] : [], m = dm(day); all += m;
+      rows += '<div class="pp-w' + (m ? '' : ' rest') + '"><div class="d' + (x.w === 0 ? ' sun' : x.w === 6 ? ' sat' : '') + '"><b>' + x.t + '</b><small>' + DOW[x.w] + '</small></div><div class="its">' +
+        (m ? day.slice(0, day.length > 8 ? 7 : 8).map(function (y) { var mm = mo(d.plan, y), r = rt(d.plan, y); return '<span class="it pl-k-' + mm.k + '"><i class="bx"></i><i class="cl"></i><span class="nm"><b>' + esc(PL.matName(mm)) + '</b>' + (r ? '<em>' + esc(r) + '</em>' : '') + '</span><small>' + hm(y.min) + '</small></span>'; }).join('') + (day.length > 8 ? '<span class="it more">ほか ' + (day.length - 7) + 'こ</span>' : '') : '<span class="rs">' + (inn ? '休み' : j === DAYS ? '<i>ここから先は、つづきの計画を作ると入ります</i>' : '') + '</span>') +
+        '</div><div class="t">' + (m ? '<b>' + hm(m) + '</b>' : '') + '</div></div>';
+    }
+    return ['<section class="pp-page">' + '<header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">WEEKLY</div><h1>今週の1枚</h1><p class="sub">' + a.t + '（月）〜 ' + b.t + '（日）・ ' + who(d) + '</p></div>' +
+      '<div class="pp-goal"><div><span>7日間の計画</span><b>' + Math.floor(all / 60) + '<small>時間</small>' + (all % 60 ? all % 60 + '<small>分</small>' : '') + '</b></div></div></header>' +
+      '<div class="pp-last"><img src="/app/img/' + (pc >= 50 ? '0c0cc18e59' : '8b62c44ecf') + '.webp" alt=""><div><h2 class="pp-sec"><small>LAST WEEK</small>先週できた所</h2>' +
+        (pr.ok ? '<div class="k"><span>やった時間 ' + hj(pr.did) + '</span><span>やり切った <b>' + pr.ok + '</b><small>／' + pr.n + 'こ</small></span><span>勉強した日 <b>' + pr.days + '</b><small>日</small></span></div><ul class="pp-ml">' + pr.mats.slice(0, 4).map(matRow).join('') + '</ul>' : '') + '<p>' + cheer(pc) + '</p></div></div>' +
+      '<h2 class="pp-sec" style="margin-top:16px"><small>THIS WEEK</small>今週やること</h2><div class="pp-wk">' + rows + '</div>' +
+      foot('終わったら □ に ✓') + '</section>'];
+  }
+  function pageMonth(d) {
+    var ym = isoOk(h.ym, /^\d{4}-\d\d$/) ? h.ym : String(d.start).slice(0, 7), end = PL.ymEnd(ym), log = PL.mergeLog(d.log, d), s = PL.stat(log, ym + '-01', end), n = +end.slice(8), first = dt(ym + '-01').w, mon = +ym.slice(5), cells = '', top = 1;
+    var td = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), w = (d.words || []).filter(function (x) { return x[0].slice(0, 7) === ym; }).reduce(function (a, x) { return a + x[1]; }, 0);
+    for (var k in s.by) top = Math.max(top, s.by[k].did);
+    for (var g = 0; g < (first + 6) % 7; g++) cells += '<u></u>';
+    for (var i = 1; i <= n; i++) { var iso = ym + '-' + ('0' + i).slice(-2), x = s.by[iso], lv = x && x.did ? Math.max(1, Math.ceil(x.did / top * 4)) : 0; cells += '<div class="l' + lv + '"><small>' + i + '</small>' + (lv ? '<b>' + hm(x.did) + '</b>' : '') + '</div>'; }
+    var mk = s.mats.slice(0, 6);
+    return ['<section class="pp-page"><header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">MONTHLY</div><h1>' + mon + '月の勉強の記録</h1><p class="sub">' + who(d) + (td <= end && td.slice(0, 7) === ym ? '・ ' + dt(td).t + ' まで' : '') + '</p></div></header>' +
+      '<div class="pp-hero"><img src="/app/img/' + (s.did ? '0c0cc18e59' : '8b62c44ecf') + '.webp" alt=""><div class="v"><span>この1か月で、やり切った勉強</span><p>' + hj(s.did) + '</p></div><ul><li><span>勉強した日</span><p><b>' + s.days + '</b>日</p></li><li><span>いちばん長い連続</span><p><b>' + s.streak + '</b>日</p></li>' + (w ? '<li><span>新しく覚えた英単語</span><p><b>' + w + '</b>語</p></li>' : '') + '</ul></div>' +
+      '<div class="pp-mc">' + ['月', '火', '水', '木', '金', '土', '日'].map(function (x) { return '<em>' + x + '</em>'; }).join('') + cells + '</div>' +
+      (mk.length ? '<h2 class="pp-sec pp-dn">ここまで進んだ</h2><ul class="pp-ml two">' + mk.map(matRow).join('') + '</ul>' : '') +
+      foot('時間は、「やった」と印を付けた予定の合計。連続は、休みの日をとばして数えています') + '</section>'];
   }
 
   var DEMO = h.t === 'demo', PAD = DEMO && !h.big ? 0 : 24;
@@ -270,13 +338,14 @@
   function draw(d) {
     if (d.plan) setup(d);
     if (!d.plan) return msg('まだ計画がありません', '家勉部の計画の画面から、計画を立ててください');
-    var pages = kind === 'day' ? pageDay(d) : kind === 'range' ? pageRange(d) : pageAll(d);
+    if (!HON && (kind === 'week' || kind === 'month')) kind = 'all';
+    var pages = kind === 'week' ? pageWeek(d) : kind === 'month' ? pageMonth(d) : kind === 'day' ? pageDay(d) : kind === 'range' ? pageRange(d) : pageAll(d);
     if (DEMO && !h.own) pages = pages.map(function (pg) { return pg.replace(/<\/section>$/, '<div class="pp-wm" aria-hidden="true"><span>見本</span><i>SAMPLE</i></div></section>'); });
     $('ppStage').innerHTML = pages.map(function (pg) { return '<div class="pp-fit">' + pg + '</div>'; }).join('');
     $('ppBar').hidden = DEMO;
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
     $('ppHint').textContent = ios ? 'iPhone：「印刷・PDFで保存」→ 右上の共有 →「ファイルに保存」で PDF にできます。A4 の縦で' + pages.length + '枚に出ます' : 'A4 の縦で' + pages.length + '枚に出ます。PDF にする時は、プリンターで「PDFに保存」を選んでください';
-    document.title = (kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : span() + 'の計画') + '｜家勉部';
+    document.title = (kind === 'week' ? '今週の1枚' : kind === 'month' ? '月の記録' : kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : span() + 'の計画') + '｜家勉部';
     fit(); addEventListener('resize', fit);
   }
   $('ppGo').onclick = function () { window.print(); };
@@ -286,7 +355,7 @@
     if (!dd || !dd.plan) dd = { plan: window.IPPlan.sample({ today: 3 }).plan, pen: 'みほん', code: 'W38271', lv: 11 };
     return draw(dd);
   }
-  if (h.t === 'pv' && h.m === 'h') { var hs = window.IPPlan.sampleH(function () { return ''; }).cur; return draw({ plan: hs.plan, start: hs.start, days: hs.days, pen: 'みほん', code: '', lv: 11 }); }
+  if (h.t === 'pv' && h.m === 'h') { var hh = window.IPPlan.sampleH(function (k) { return k === 'state' ? h.state || 'end' : ''; }), hs = hh.cur; return draw({ plan: hs.plan, done: hs.done, start: hs.start, days: hs.days, log: hh.log, words: hh.words, pen: 'みほん', code: '', lv: 11 }); }
   if (h.t === 'pv') return draw({ plan: window.IPPlan.sample({ today: 3 }).plan, pen: 'みほん', code: 'W38271', lv: 11 });
   if (!h.t) return msg('印刷ページの期限が切れました', '家勉部の計画の画面から、もう一度「印刷ページを開く」を押してください');
   fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + h.t }, body: JSON.stringify({ op: 'print_view', hon: h.m === 'h' || undefined }) })

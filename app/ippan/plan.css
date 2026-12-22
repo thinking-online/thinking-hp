@@ -672,3 +672,18 @@
 @media (max-width: 359px) { .pl-spec { gap: 10px; padding: 14px 12px 14px 16px; } .pl-spec b { font-size: 12.5px; } .pl-wdv { gap: 10px; } .pl-wdv b { font-size: 14px; } .pl-cal.wk { gap: 4px; } .pl-cal.wk b { font-size: 12px; } .pl-hero dl > div { gap: 4px; } }
 .pl-sheet .pl-fl { flex-wrap: wrap; row-gap: 2px; } .pl-sheet .pl-fl small { white-space: nowrap; }
 .pl-ss { padding: 18px 16px 16px; } .pl-ss h4 { margin: 0 0 12px; } .pl-plist { padding: 8px 0; }
+
+/* ── 本入部：「できました」の札（週の1枚・月の記録）と、本入部の前の人に見せる「次の2週間」 ── */
+.pl-give { display: grid; grid-template-columns: 50px minmax(0, 1fr) 18px; gap: 14px; align-items: center; width: 100%; margin: 14px 0 0; padding: 18px var(--pad); border: 0; border-radius: var(--r-lg); background: var(--gold-soft); color: var(--ink); text-align: left; }
+.pl-give > span:nth-child(2) { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pl-give b { font: 900 15.5px/1.35 var(--f-disp); word-break: auto-phrase; } .pl-give small { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--ink2); text-wrap: balance; } .pl-give > svg { width: 18px; height: 18px; }
+.pl-paper.week > span { grid-template-columns: 1fr; gap: 3px; } .pl-paper.week i { aspect-ratio: auto; height: 6px; border-radius: 2px; background: var(--s-en); } .pl-paper.week i:nth-child(2) { background: var(--s-ma); } .pl-paper.week i:nth-child(3) { background: var(--s-ja); } .pl-paper.week i:nth-child(4) { background: var(--s-sc); }
+.pl-paper.month i { background: var(--yellow); } .pl-paper.month i:nth-child(3n) { opacity: .45; } .pl-paper.month i:nth-child(7n) { opacity: .2; }
+.pl-tease { margin: 36px 0 0; color: var(--ink); }
+.pl-tease h3 { margin: 0; font: 900 21px/1.4 var(--f-disp); } .pl-tease > p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--ink2); }
+.pl-tease ul { margin: 16px 0 0; padding: 4px 20px; list-style: none; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); }
+.pl-tease li { padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--brand) 12%, var(--on-brand)); } .pl-tease li:last-child { border-bottom: 0; }
+.pl-tease .h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; } .pl-tease .h b { font-size: 14.5px; font-weight: 900; } .pl-tease .h span { font-size: 12.5px; font-weight: 700; color: var(--brand2); }
+.pl-tease .i { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 25px; font-size: 13px; font-weight: 700; white-space: nowrap; } .pl-tease .i i { width: 8px; height: 8px; border-radius: 2.5px; background: var(--k); } .pl-tease .i span { overflow: hidden; text-overflow: ellipsis; } .pl-tease .i b { font: 800 12px/1 var(--f-num); color: var(--brand2); }
+#csPlan .pl-teaseb { display: none; } .pl-teaseb { margin-top: 14px; }
+.pl-tease .pl-pvbox { margin: 16px 0; } .pl-tease .t-btn { min-height: 58px; font-size: 16.5px; } .pl-tease .s { font-size: 12px; text-align: center; text-wrap: balance; }

@@ -341,7 +341,9 @@
 
   /* カード */
 
+  var IRR = { be: 'am|is|are|was|were', have: 'has|had', lead: 'led', sink: 'sank', dig: 'dug', steal: 'stole', swing: 'swung', undertake: 'undertook', sting: 'stung', stride: 'strode', weep: 'wept', pay: 'paid', lay: 'laid', hide: 'hid', shoot: 'shot', sweep: 'swept', bite: 'bit', bury: 'buried', rebuild: 'rebuilt', deny: 'denied', ally: 'allies', undergo: 'underwent', withdraw: 'withdrew', flee: 'fled', overthrow: 'overthrew', mislead: 'misled', defy: 'defied', kneel: 'knelt' };   // 例文が不規則な形の語
   function hi(ex, en) {   // 例文の中の見出し語（活用形も）を太く
+    if (IRR[en] && new RegExp('\\b(' + IRR[en] + ')\\b', 'i').test(ex)) return esc(ex).replace(new RegExp('\\b(' + IRR[en] + ')\\b', 'i'), '<b>$1</b>');
     var stem = en.length > 4 ? en.replace(/(e|y)$/, '') : en;
     var re = new RegExp('\\b(' + stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*)', 'i');
     return esc(ex).replace(re, '<b>$1</b>');

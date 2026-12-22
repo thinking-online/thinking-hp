@@ -28,12 +28,12 @@ want	動	ほしい	I want a new bike.	私は新しい自転車がほしいです
 eat	動	食べる	I eat bread every morning.	私は毎朝パンを食べます。
 friend	名	友達	Mika is my friend.	ミカは私の友達です。
 yes	副	はい	Yes, I do.	はい、そうです。
-no	副	いいえ	No, I don't.	いいえ、ちがいます。
+no	副	いいえ	No, I don't.	いいえ、しません。
 on	前	〜の上に、（日）に	The book is on the desk.	本は机の上にあります。
 at	前	（場所・時刻）に、で	School starts at eight.	学校は8時に始まります。
 of	前	〜の	He is a member of our team.	彼は私たちのチームの一員です。
 for	前	〜のために、〜の間	This is for you.	これはあなたへのものです。
-with	前	〜といっしょに	I go with my sister.	私は姉といっしょに行きます。
+with	前	〜といっしょに	I go to school with my sister.	私は姉といっしょに学校へ行きます。
 who	代	だれ	Who is that boy?	あの男の子はだれですか。
 where	副	どこに、どこで	Where do you live?	あなたはどこに住んでいますか。
 when	副	いつ	When is your birthday?	あなたの誕生日はいつですか。
@@ -46,7 +46,7 @@ look	動	見る、〜に見える	Look at this picture.	この絵を見て。
 study	動	勉強する	I study English every day.	私は毎日英語を勉強します。
 know	動	知っている	I know his name.	私は彼の名前を知っています。
 make	動	作る	I make lunch on Sunday.	私は日曜日に昼食を作ります。
-get	動	手に入れる、もらう	I get a letter from Ken.	私はケンから手紙をもらいます。
+get	動	手に入れる、もらう	Where did you get that bag?	あなたはそのかばんをどこで手に入れましたか。
 me	代	私を、私に	Please help me.	私を手伝ってください。
 him	代	彼を、彼に	I know him well.	私は彼をよく知っています。
 her	代	彼女の、彼女を	Her name is Emma.	彼女の名前はエマです。
@@ -80,7 +80,7 @@ love	動	大好きだ、愛する	I love music.	私は音楽が大好きです�
 help	動	手伝う、助ける	Can you help me?	手伝ってくれますか。
 use	動	使う	Can I use your pen?	ペンを使ってもいいですか。
 take	動	取る、持っていく	Take an umbrella with you.	かさを持っていきなさい。
-give	動	あたえる、あげる	I give her a present.	私は彼女にプレゼントをあげます。
+give	動	あたえる、あげる	I will give her a present.	私は彼女にプレゼントをあげるつもりです。
 think	動	思う、考える	I think so, too.	私もそう思います。
 say	動	言う	What did you say?	何と言ったの？
 morning	名	朝、午前	Good morning, Ken.	おはよう、ケン。
@@ -98,7 +98,7 @@ much	形	（量が）多くの	I don't have much time.	私には時間があま�
 nice	形	すてきな、感じのよい	Nice to meet you.	はじめまして。
 but	接	しかし、でも	It is small but nice.	それは小さいけれど、すてきです。
 or	接	または、それとも	Do you like tea or coffee?	紅茶とコーヒーのどちらが好き？
-because	接	〜なので、なぜなら	I eat now because I am hungry.	お腹がすいているので、今食べます。
+because	接	〜なので、なぜなら	I like him because he is kind.	彼はやさしいので、私は彼が好きです。
 so	接	だから、それで	It was cold, so I stayed home.	寒かったので、家にいました。
 if	接	もし〜なら	If it rains, I will stay home.	もし雨なら、家にいます。
 from	前	〜から	This letter is from Ken.	この手紙はケンからです。
@@ -124,7 +124,7 @@ sometimes	副	ときどき	I sometimes cook dinner.	私はときどき夕食を�
 never	副	決して〜ない	I never drink coffee.	私は決してコーヒーを飲みません。
 again	副	もう一度、また	Please say it again.	もう一度言ってください。
 run	動	走る	I run in the park.	私は公園で走ります。
-walk	動	歩く	I walk my dog every day.	私は毎日犬を散歩させます。
+walk	動	歩く	We walk home together.	私たちはいっしょに歩いて家へ帰ります。
 swim	動	泳ぐ	Can you swim fast?	あなたは速く泳げますか。
 sing	動	歌う	Let's sing a song.	歌を歌おう。
 cook	動	料理する	My father can cook well.	父は料理が上手です。
@@ -145,7 +145,7 @@ four	数	4（の）	We have four classes today.	今日は授業が4つありま�
 five	数	5（の）	I get up at five.	私は5時に起きます。
 six	数	6（の）	There are six eggs here.	ここに卵が6個あります。
 seven	数	7（の）	A week has seven days.	1週間は7日あります。
-eight	数	8（の）	School starts at eight.	学校は8時に始まります。
+eight	数	8（の）	My sister is eight.	私の妹は8歳です。
 nine	数	9（の）	I go to bed at nine.	私は9時に寝ます。
 ten	数	10（の）	I have ten cards.	私はカードを10枚持っています。
 water	名	水	Can I have some water?	お水をもらえますか。
@@ -190,7 +190,7 @@ green	形	緑の	The trees are green.	木々は緑です。
 yellow	形	黄色の	She has a yellow cap.	彼女は黄色い帽子を持っています。
 color	名	色	What color do you like?	何色が好きですか。
 desk	名	机	My desk is by the window.	私の机は窓のそばにあります。
-pen	名	ペン	Can I use your pen?	あなたのペンを使ってもいいですか。
+pen	名	ペン	Do you have a red pen?	赤いペンを持っていますか。
 bag	名	かばん、ふくろ	My bag is heavy.	私のかばんは重いです。
 apple	名	リンゴ	I eat an apple every day.	私は毎日リンゴを食べます。
 man	名	男の人	That man is my uncle.	あの男の人は私のおじです。
@@ -246,7 +246,7 @@ feel	動	感じる	I feel happy today.	今日は幸せな気分です。
 hope	動	望む、〜だといいと思う	I hope you like it.	気に入ってくれるといいな。
 remember	動	覚えている、思い出す	I remember his name.	私は彼の名前を覚えています。
 forget	動	忘れる	Don't forget your homework.	宿題を忘れないで。
-begin	動	始まる（正式に）	The concert will begin soon.	コンサートはまもなく始まります。
+begin	動	始まる、始める	The concert will begin soon.	コンサートはまもなく始まります。
 long	形	長い	She has long hair.	彼女は長い髪をしています。
 short	形	短い、背の低い	My brother is short.	私の弟は背が低いです。
 tall	形	背が高い	Ken is very tall.	ケンはとても背が高いです。
@@ -287,14 +287,14 @@ November	名	11月	The leaves are red in November.	11月は葉が赤くなりま
 December	名	12月	December is the last month.	12月は最後の月です。
 eleven	数	11（の）	There are eleven players.	選手は11人います。
 twelve	数	12（の）	A year has twelve months.	1年は12か月あります。
-thirteen	数	13（の）	I am thirteen years old.	私は13歳です。
+thirteen	数	13（の）	There are thirteen boys in my class.	私のクラスには男子が13人います。
 twenty	数	20（の）	There are twenty students here.	ここに20人の生徒がいます。
 hundred	数	100（の）	This pen is a hundred yen.	このペンは100円です。
 park	名	公園	Let's play in the park.	公園で遊ぼう。
 station	名	駅	The station is near here.	駅はこの近くです。
 library	名	図書館	I study in the library.	私は図書館で勉強します。
 city	名	市、都市	This is a big city.	ここは大きな都市です。
-town	名	町	I live in a small town.	私は小さな町に住んでいます。
+town	名	町	There is a big park in this town.	この町には大きな公園があります。
 country	名	国、いなか	Japan is a beautiful country.	日本は美しい国です。
 world	名	世界	I want to travel around the world.	世界中を旅したいです。
 rice	名	米、ご飯	I eat rice for breakfast.	私は朝食にご飯を食べます。
@@ -309,7 +309,7 @@ lesson	名	（習い事の）レッスン、〜課	I have a piano lesson today.	
 classmate	名	同級生	Ken is my classmate.	ケンは私の同級生です。
 classroom	名	教室	Our classroom is on the second floor.	私たちの教室は2階にあります。
 soccer	名	サッカー	I play soccer after school.	私は放課後にサッカーをします。
-baseball	名	野球	My dad likes baseball.	父は野球が好きです。
+baseball	名	野球	We play baseball on Sunday.	私たちは日曜日に野球をします。
 tennis	名	テニス	Let's play tennis.	テニスをしよう。
 basketball	名	バスケットボール	He is on the basketball team.	彼はバスケットボール部です。
 sport	名	スポーツ	What sport do you like?	どんなスポーツが好きですか。
@@ -318,8 +318,8 @@ game	名	試合、ゲーム	We won the game.	私たちは試合に勝ちまし�
 animal	名	動物	I like animals.	私は動物が好きです。
 bird	名	鳥	A bird is singing.	鳥が鳴いています。
 pet	名	ペット	Do you have a pet?	ペットを飼っていますか。
-picture	名	絵、写真	Look at this picture.	この絵を見て。
-letter	名	手紙、文字	I write a letter to Emma.	私はエマに手紙を書きます。
+picture	名	絵、写真	Can I take a picture here?	ここで写真をとってもいいですか。
+letter	名	手紙、文字	I wrote a letter to Emma.	私はエマに手紙を書きました。
 phone	名	電話	My phone is in my bag.	私の電話はかばんの中です。
 computer	名	コンピューター	I use a computer at school.	私は学校でコンピューターを使います。
 movie	名	映画	Let's watch a movie.	映画を見よう。
@@ -331,7 +331,7 @@ rain	名	雨	We had a lot of rain.	雨がたくさん降りました。
 set	動	置く、（時計などを）合わせる	I set my alarm for six.	私は目覚ましを6時に合わせます。
 snow	名	雪	The snow is white.	雪は白いです。
 sun	名	太陽	The sun is hot.	太陽は熱いです。
-sunny	形	晴れた	It is sunny today.	今日は晴れです。
+sunny	形	晴れた	I like sunny days.	私は晴れた日が好きです。
 rainy	形	雨の	It is rainy today.	今日は雨です。
 cloudy	形	くもった	It is cloudy this morning.	今朝はくもっています。
 spring	名	春	I like spring.	私は春が好きです。
@@ -353,7 +353,7 @@ chair	名	いす	Sit on the chair.	いすに座りなさい。
 table	名	テーブル	The cake is on the table.	ケーキはテーブルの上にあります。
 bed	名	ベッド	I go to bed at ten.	私は10時に寝ます。
 kitchen	名	台所	My mother is in the kitchen.	母は台所にいます。
-pencil	名	鉛筆	I need a pencil.	私は鉛筆が必要です。
+pencil	名	鉛筆	I write with a pencil.	私は鉛筆で書きます。
 notebook	名	ノート	Write it in your notebook.	それをノートに書きなさい。
 dictionary	名	辞書	Can I use your dictionary?	あなたの辞書を使ってもいいですか。
 just	副	ちょうど、ただ〜だけ	I just want to sleep.	ただ眠りたいだけです。
@@ -367,13 +367,13 @@ fast	副	速く	He runs fast.	彼は速く走ります。
 into	前	〜の中へ	Come into the room.	部屋の中へ入って。
 under	前	〜の下に	The cat is under the table.	ネコはテーブルの下にいます。
 near	前	〜の近くに	I live near the school.	私は学校の近くに住んでいます。
-over	前	〜の上に、〜をこえて	A bird flies over the house.	鳥が家の上を飛んでいきます。
-between	前	（2つ）の間に	The bank is between the shops.	銀行は店と店の間にあります。
+over	前	〜の上に、〜をこえて	A bird is flying over the house.	鳥が家の上を飛んでいます。
+between	前	（2つ）の間に	The bank is between the two shops.	銀行は2つの店の間にあります。
 behind	前	〜の後ろに	The dog is behind the door.	犬はドアの後ろにいます。
 around	前	〜のまわりに	We sit around the table.	私たちはテーブルを囲んで座ります。
 as	前	〜として	I work as a volunteer.	私はボランティアとして働きます。
 than	接	〜よりも	Ken is taller than me.	ケンは私より背が高いです。
-until	前	〜まで（ずっと）	I wait until five.	私は5時まで待ちます。
+until	前	〜まで（ずっと）	Please wait until five.	5時まで待ってください。
 mine	代	私のもの	This bag is mine.	このかばんは私のものです。
 yours	代	あなたのもの	Is this pen yours?	このペンはあなたのものですか。
 myself	代	私自身	I made it myself.	私が自分でそれを作りました。
@@ -401,11 +401,11 @@ grandfather	名	祖父	My grandfather likes fishing.	祖父は釣りが好きで
 parent	名	親	My parents are kind.	私の両親はやさしいです。
 baby	名	赤ちゃん	The baby is sleeping.	赤ちゃんが眠っています。
 uncle	名	おじ	My uncle lives in Osaka.	私のおじは大阪に住んでいます。
-aunt	名	おば	My aunt is a nurse.	私のおばは看護師です。
+aunt	名	おば	My aunt lives in Hokkaido.	私のおばは北海道に住んでいます。
 doctor	名	医者	I want to be a doctor.	私は医者になりたいです。
 bad	形	悪い、下手な	I have a bad cold.	私はひどいかぜをひいています。
 cute	形	かわいい	Your puppy is cute.	あなたの子犬はかわいいです。
-pretty	形	きれいな、かわいらしい	What a pretty dress!	なんてかわいいドレス！
+pretty	形	きれいな、かわいらしい	What a pretty dress!	なんてきれいなドレス！
 free	形	ひまな、無料の	Are you free today?	今日はひまですか。
 popular	形	人気のある	Soccer is popular in Japan.	サッカーは日本で人気があります。
 famous	形	有名な	This temple is famous.	このお寺は有名です。
@@ -424,7 +424,7 @@ excuse	動	許す	Excuse me, Ms. Brown.	すみません、ブラウン先生。
 oh	間	おお、まあ	Oh, I see.	ああ、なるほど。
 wow	間	わあ、すごい	Wow, that is great!	わあ、すごい！
 bye	間	じゃあね、バイバイ	Bye, see you later.	じゃあね、またあとで。
-second	形	2番目の	Our classroom is on the second floor.	私たちの教室は2階です。
+second	形	2番目の	This is my second trip to Kyoto.	京都への旅行はこれが2回目です。
 third	形	3番目の	He is in the third grade.	彼は3年生です。
 fourteen	数	14（の）	My sister is fourteen.	私の姉は14歳です。
 fifteen	数	15（の）	Wait fifteen minutes, please.	15分待ってください。
@@ -437,11 +437,11 @@ noon	名	正午、昼の12時	Let's meet at noon.	正午に会おう。
 weekend	名	週末	What do you do on the weekend?	週末は何をしますか。
 holiday	名	休日、祝日	Tomorrow is a holiday.	明日は休日です。
 vacation	名	休み、休暇	Summer vacation is coming.	夏休みがやってきます。
-trip	名	旅行	We go on a school trip.	私たちは修学旅行に行きます。
+trip	名	旅行	We went on a trip to Nara.	私たちは奈良へ旅行に行きました。
 party	名	パーティー	Come to my birthday party.	私の誕生日パーティーに来て。
 present	名	プレゼント	This is a present for you.	これはあなたへのプレゼントです。
 gift	名	贈り物	Thank you for the gift.	贈り物をありがとう。
-cake	名	ケーキ	My mother makes a cake.	母がケーキを作ります。
+cake	名	ケーキ	My mother made a cake for me.	母が私にケーキを作ってくれました。
 juice	名	ジュース	I drink orange juice.	私はオレンジジュースを飲みます。
 tea	名	お茶、紅茶	Would you like some tea?	お茶はいかがですか。
 coffee	名	コーヒー	My father drinks coffee.	父はコーヒーを飲みます。
@@ -451,19 +451,19 @@ banana	名	バナナ	Monkeys like bananas.	サルはバナナが好きです。
 orange	名	オレンジ	I have an orange.	私はオレンジを1個持っています。
 meat	名	肉	I don't eat much meat.	私は肉をあまり食べません。
 dance	動	おどる	We dance at the festival.	私たちはお祭りでおどります。
-draw	動	（線で絵を）かく	I draw a picture of my dog.	私は犬の絵をかきます。
+draw	動	（線で絵を）かく	Can you draw a cat?	ネコの絵をかけますか。
 ride	動	（乗り物に）乗る	I ride a bike.	私は自転車に乗ります。
 jump	動	跳ぶ、ジャンプする	The cat can jump high.	そのネコは高く跳べます。
 fly	動	飛ぶ	Birds fly in the sky.	鳥は空を飛びます。
 climb	動	登る	Let's climb the mountain.	山に登ろう。
 hear	動	聞こえる	Can you hear me?	私の声が聞こえますか。
 wake	動	目を覚ます	I wake up at six.	私は6時に目を覚まします。
-send	動	送る	I send an email to Ken.	私はケンにメールを送ります。
+send	動	送る	I will send an email to Ken.	私はケンにメールを送るつもりです。
 sell	動	売る	They sell fruit at the shop.	その店では果物を売っています。
 arrive	動	着く、到着する	The bus will arrive soon.	バスはまもなく着きます。
 return	動	もどる、返す	Please return the book.	その本を返してください。
 lose	動	なくす、負ける	Don't lose your key.	かぎをなくさないで。
-carry	動	運ぶ	I carry a heavy bag.	私は重いかばんを運びます。
+carry	動	運ぶ	Can you carry this bag?	このかばんを運んでくれますか。
 catch	動	つかまえる、捕る	Catch the ball!	ボールを捕って！
 throw	動	投げる	Throw the ball to me.	ボールを私に投げて。
 kick	動	ける	Kick the ball hard.	ボールを強くけって。
@@ -484,7 +484,7 @@ dream	名	夢	My dream is to be a teacher.	私の夢は先生になることで�
 future	名	未来、将来	I often think about my future.	私はよく自分の将来について考えます。
 life	名	生活、人生、命	School life is fun.	学校生活は楽しいです。
 part	名	部分、役割	This is the best part.	ここがいちばんいい部分です。
-end	名	終わり、はし	The story has a happy end.	その話は幸せな終わり方です。
+end	名	終わり、はし	This is the end of the story.	これで話は終わりです。
 number	名	数、番号	What is your phone number?	あなたの電話番号は何ですか。
 paper	名	紙	I need a piece of paper.	紙が1枚必要です。
 page	名	ページ	Open to page ten.	10ページを開きなさい。
@@ -495,14 +495,14 @@ message	名	伝言、メッセージ	I have a message for you.	あなたに伝�
 email	名	電子メール	I got an email from Emma.	エマからメールが来ました。
 photo	名	写真	Let's take a photo.	写真をとろう。
 camera	名	カメラ	This is my new camera.	これは私の新しいカメラです。
-video	名	動画、ビデオ	I watch videos on my phone.	私は電話で動画を見ます。
+video	名	動画、ビデオ	I watch videos on my phone.	私はスマートフォンで動画を見ます。
 map	名	地図	Look at this map.	この地図を見て。
 newspaper	名	新聞	My father reads the newspaper.	父は新聞を読みます。
 hospital	名	病院	My mother works at the hospital.	母はその病院で働いています。
 store	名	店、商店	The store opens at ten.	その店は10時に開きます。
 shop	名	（小さな）店	This shop sells cakes.	この店はケーキを売っています。
 restaurant	名	レストラン	Let's eat at the restaurant.	レストランで食べよう。
-museum	名	博物館、美術館	We visit the museum.	私たちは博物館を訪れます。
+museum	名	博物館、美術館	We visited the museum yesterday.	私たちは昨日、博物館を訪れました。
 zoo	名	動物園	Let's go to the zoo.	動物園に行こう。
 street	名	通り	This street is busy.	この通りはにぎやかです。
 road	名	道路	Be careful on the road.	道路では気をつけて。
@@ -540,14 +540,14 @@ decide	動	決める	I can't decide.	決められません。
 check	動	確かめる、調べる	Check your answers.	答えを確かめなさい。
 believe	動	信じる	I believe you.	あなたを信じます。
 worry	動	心配する	Don't worry about it.	それは心配しないで。
-pay	動	払う	I pay five hundred yen.	私は500円払います。
+pay	動	払う	I paid five hundred yen for lunch.	私は昼食に500円払いました。
 become	動	〜になる	I want to become a doctor.	私は医者になりたいです。
 sound	動	〜に聞こえる	That sounds good.	それはいいですね。
-build	動	建てる	They build a new house.	彼らは新しい家を建てます。
+build	動	建てる	They are building a new house.	彼らは新しい家を建てています。
 break	動	こわす、割る	Don't break the glass.	コップを割らないで。
 drive	動	運転する	My mother drives a car.	母は車を運転します。
 fix	動	直す、修理する	Can you fix my bike?	自転車を直してくれる？
-paint	動	（絵の具で）かく、ぬる	I paint the wall white.	私はかべを白くぬります。
+paint	動	（絵の具で）かく、ぬる	Let's paint the wall white.	かべを白くぬろう。
 everybody	代	みんな（くだけた言い方）	Everybody, please listen.	みんな、聞いてください。
 each	代	それぞれ	Each of us has a phone.	私たちはそれぞれ電話を持っています。
 both	代	両方	I like both.	私は両方とも好きです。
@@ -573,14 +573,14 @@ expensive	形	（値段が）高い	That watch is expensive.	あの時計は高�
 rich	形	お金持ちの、豊かな	He is a rich man.	彼はお金持ちです。
 poor	形	貧しい、かわいそうな	Oh, poor dog!	まあ、かわいそうな犬！
 slow	形	ゆっくりした、遅い	This bus is slow.	このバスは遅いです。
-quick	形	すばやい	He is quick.	彼はすばやいです。
+quick	形	すばやい	Thank you for your quick answer.	すばやい返事をありがとう。
 sick	形	病気の	I am sick today.	私は今日、具合が悪いです。
 sleepy	形	眠い	I am sleepy in class.	授業中に眠いです。
 angry	形	怒った	My mother is angry.	母は怒っています。
 afraid	形	こわがって	I am afraid of dogs.	私は犬がこわいです。
 excited	形	わくわくした	I am excited about the trip.	旅行にわくわくしています。
-exciting	形	わくわくさせる	The game was exciting.	その試合はわくわくしました。
-wonderful	形	見事な、驚くほどよい	What a wonderful day!	なんてすばらしい日でしょう！
+exciting	形	わくわくさせる	The game was exciting.	その試合にはわくわくしました。
+wonderful	形	すばらしい、見事な	What a wonderful day!	なんてすばらしい日でしょう！
 surprised	形	驚いた	I was surprised at the news.	私はその知らせに驚きました。
 funny	形	おかしい、こっけいな	He is a funny boy.	彼はおもしろい男の子です。
 delicious	形	とてもおいしい	This curry is delicious.	このカレーはとてもおいしいです。
@@ -594,7 +594,7 @@ nobody	代	だれも〜ない	Nobody is in the room.	部屋にはだれもいま
 away	副	離れて、遠くへ	The cat ran away.	ネコは逃げていきました。
 back	副	もとへ、後ろへ	Come back soon.	すぐにもどってきてね。
 ago	副	（今から）〜前に	I came here two years ago.	私は2年前にここへ来ました。
-already	副	もう、すでに	I already finished my homework.	私はもう宿題を終えました。
+already	副	もう、すでに	It is already ten o'clock.	もう10時です。
 maybe	副	たぶん、もしかすると	Maybe it will rain.	たぶん雨が降るでしょう。
 almost	副	ほとんど、もう少しで	It is almost noon.	もうすぐ正午です。
 once	副	1回、かつて	I go there once a week.	私はそこへ週に1回行きます。
@@ -618,14 +618,14 @@ off	副	離れて、（電気が）消えて	Turn off the light.	電気を消し
 while	接	〜している間に	I listen to music while I study.	私は勉強しながら音楽を聞きます。
 might	助	〜かもしれない	It might snow tonight.	今夜は雪かもしれません。
 shall	助	〜しましょうか	Shall we dance?	いっしょにおどりませんか。
-ball	名	ボール	Throw the ball to me.	ボールを私に投げて。
+ball	名	ボール	The ball is under the chair.	ボールはいすの下にあります。
 box	名	箱	What is in the box?	箱の中に何がありますか。
 cup	名	カップ、茶わん	I want a cup of tea.	紅茶を1杯ほしいです。
 glass	名	コップ、ガラス	A glass of water, please.	水を1杯ください。
 key	名	かぎ	I lost my key.	私はかぎをなくしました。
 clock	名	（置き・かけ）時計	The clock is on the wall.	時計はかべにかかっています。
 umbrella	名	かさ	Take your umbrella.	かさを持っていきなさい。
-card	名	カード	I write a card to my friend.	私は友達にカードを書きます。
+card	名	カード	I got a birthday card from my friend.	私は友達から誕生日カードをもらいました。
 ticket	名	切符、チケット	I have two tickets.	私はチケットを2枚持っています。
 toy	名	おもちゃ	The baby likes this toy.	赤ちゃんはこのおもちゃが好きです。
 eraser	名	消しゴム	Can I borrow your eraser?	消しゴムを借りてもいい？
@@ -647,7 +647,7 @@ west	名	西	The sun sets in the west.	太陽は西にしずみます。
 airport	名	空港	We go to the airport by bus.	私たちはバスで空港へ行きます。
 hotel	名	ホテル	We stay at a hotel.	私たちはホテルに泊まります。
 bank	名	銀行	The bank is next to the station.	銀行は駅のとなりです。
-temple	名	寺	We visit an old temple.	私たちは古いお寺を訪れます。
+temple	名	寺	We visited an old temple.	私たちは古いお寺を訪れました。
 church	名	教会	There is a church in the town.	町には教会があります。
 supermarket	名	スーパーマーケット	I buy food at the supermarket.	私はスーパーで食べ物を買います。
 office	名	事務所、会社	My father goes to the office.	父は会社に行きます。
@@ -663,7 +663,7 @@ field	名	野原、畑	Cows are in the field.	牛が野原にいます。
 bridge	名	橋	There is a bridge over the river.	川に橋がかかっています。
 plane	名	飛行機	I go to Okinawa by plane.	私は飛行機で沖縄に行きます。
 ship	名	（大きな）船	The ship is very big.	その船はとても大きいです。
-boat	名	ボート、小船	We ride a boat on the lake.	私たちは湖でボートに乗ります。
+boat	名	ボート、小船	There is a small boat on the lake.	湖に小さなボートがうかんでいます。
 bicycle	名	自転車（正式な言い方）	My bicycle is red.	私の自転車は赤いです。
 taxi	名	タクシー	Let's take a taxi.	タクシーに乗ろう。
 cloud	名	雲	There are no clouds today.	今日は雲がありません。
@@ -717,7 +717,7 @@ bottle	名	びん、ボトル	I have a bottle of water.	私は水を1本持っ�
 agree	動	賛成する	I agree with you.	私はあなたに賛成です。
 borrow	動	借りる	Can I borrow your pen?	ペンを借りてもいい？
 lend	動	貸す	I can lend you my book.	私の本を貸してあげるよ。
-invite	動	招待する	I invite Ken to my party.	私はケンをパーティーに招待します。
+invite	動	招待する	I want to invite Ken to my party.	私はケンをパーティーに招待したいです。
 share	動	分け合う、共有する	Let's share the cake.	ケーキを分け合おう。
 save	動	救う、たくわえる	I save money for a new bike.	私は新しい自転車のためにお金をためます。
 spend	動	（時間・お金を）使う、過ごす	I spend money on books.	私は本にお金を使います。
@@ -731,7 +731,7 @@ relax	動	くつろぐ	I relax at home.	私は家でくつろぎます。
 push	動	押す	Push the button.	ボタンを押して。
 pull	動	引く	Pull the door.	ドアを引いて。
 drop	動	落とす	I dropped my phone.	私は電話を落としました。
-hit	動	打つ、たたく	He hits the ball.	彼はボールを打ちます。
+hit	動	打つ、たたく	He hit the ball hard.	彼はボールを強く打ちました。
 shout	動	さけぶ、大声を出す	Don't shout in the library.	図書館で大声を出さないで。
 cheer	動	応援する、元気づける	We cheer for our team.	私たちは自分たちのチームを応援します。
 count	動	数える	Let's count to ten.	10まで数えよう。
@@ -740,7 +740,7 @@ spell	動	（文字を）つづる	How do you spell your name?	あなたの名�
 point	動	指さす	Don't point at people.	人を指さしてはいけません。
 shake	動	ふる、ゆれる	Let's shake hands.	握手しよう。
 plant	動	植える	We plant flowers in spring.	私たちは春に花を植えます。
-camp	名	キャンプ（場）	We go to a summer camp.	私たちは夏のキャンプに行きます。
+camp	名	キャンプ（場）	We go to summer camp every year.	私たちは毎年、夏のキャンプに行きます。
 able	形	できる（be able to）	I am able to swim.	私は泳ぐことができます。
 alone	形	ひとりで、ひとりの	I live alone.	私はひとりで住んでいます。
 careful	形	注意深い	Be careful, Mika!	気をつけて、ミカ！
@@ -756,13 +756,13 @@ far	副	遠くに	Is the station far from here?	駅はここから遠いです�
 wet	形	ぬれた	My shoes are wet.	私のくつはぬれています。
 dry	形	かわいた	The towel is dry.	タオルはかわいています。
 thirsty	形	のどがかわいた	I am thirsty.	のどがかわきました。
-nervous	形	緊張して	I am nervous before tests.	私はテストの前に緊張します。
+nervous	形	緊張して	I get nervous before tests.	私はテストの前に緊張します。
 lonely	形	さびしい	I feel lonely.	さびしいです。
 shy	形	恥ずかしがりの	My sister is shy.	妹は恥ずかしがりやです。
 smart	形	頭のよい	Your dog is smart.	あなたの犬はかしこいです。
 honest	形	正直な	He is an honest boy.	彼は正直な少年です。
 brave	形	勇敢な	The boy was brave.	その少年は勇敢でした。
-gentle	形	おだやかな	Our teacher is gentle.	私たちの先生はおだやかです。
+gentle	形	（物腰が）やさしい、おだやかな	Our teacher is gentle.	私たちの先生はおだやかです。
 main	形	主な、いちばん大きい	This is the main street.	ここが大通りです。
 round	形	丸い	The earth is round.	地球は丸いです。
 worse	形	もっと悪い（badの比較級）	My cold is worse today.	今日はかぜが悪化しています。
@@ -773,7 +773,7 @@ purple	形	むらさきの	I like purple flowers.	私はむらさきの花が好
 gray	形	灰色の	The sky is gray today.	今日は空が灰色です。
 gold	名	金	This ring is made of gold.	この指輪は金でできています。
 silver	名	銀	She won a silver medal.	彼女は銀メダルをとりました。
-anybody	代	（疑問文で）だれか	Is anybody home?	だれか家にいますか。
+anybody	代	だれか（疑問文・くだけた形）	Is anybody home?	だれか家にいますか。
 somebody	代	だれか（くだけた言い方）	Somebody, help me!	だれか助けて！
 somewhere	副	どこかに	Let's go somewhere.	どこかへ行こう。
 anywhere	副	（否定文で）どこにも	I can't find it anywhere.	どこにも見つかりません。
@@ -821,7 +821,7 @@ volleyball	名	バレーボール	I am in the volleyball club.	私はバレー�
 racket	名	ラケット	I have a new tennis racket.	私は新しいテニスのラケットを持っています。
 violin	名	バイオリン	She plays the violin.	彼女はバイオリンをひきます。
 drum	名	太鼓、ドラム	He plays the drums.	彼はドラムをたたきます。
-coach	名	コーチ、指導者	Our coach is strict.	私たちのコーチは厳しいです。
+coach	名	コーチ、指導者	My father is a soccer coach.	父はサッカーのコーチです。
 leader	名	リーダー、指導者	She is our team leader.	彼女は私たちのチームのリーダーです。
 artist	名	芸術家、画家	He is a famous artist.	彼は有名な画家です。
 writer	名	作家	I want to be a writer.	私は作家になりたいです。
@@ -853,21 +853,21 @@ bear	名	クマ	A bear lives in the forest.	森にクマがすんでいます。
 panda	名	パンダ	Let's see the pandas at the zoo.	動物園でパンダを見よう。
 monkey	名	サル	The monkey is eating a banana.	サルがバナナを食べています。
 elephant	名	ゾウ	An elephant is a big animal.	ゾウは大きな動物です。
-mouse	名	ネズミ、（パソコンの）マウス	The cat is chasing a mouse.	ネコがネズミを追いかけています。
+mouse	名	ネズミ、（パソコンの）マウス	The cat can catch a mouse.	そのネコはネズミをつかまえられます。
 duck	名	アヒル、カモ	A duck is swimming.	アヒルが泳いでいます。
 frog	名	カエル	A frog is jumping.	カエルが跳んでいます。
 insect	名	昆虫	I like insects.	私は昆虫が好きです。
 farm	名	農場	My uncle has a farm.	私のおじは農場を持っています。
 neck	名	首	A giraffe has a long neck.	キリンは首が長いです。
-shoulder	名	肩	My shoulders are stiff.	肩がこっています。
+shoulder	名	肩	He has a bag on his shoulder.	彼は肩にかばんをかけています。
 knee	名	ひざ	I hurt my knee.	ひざをけがしました。
-stomach	名	胃、お腹	I have a stomachache.	お腹が痛いです。
+stomach	名	胃、お腹	My stomach hurts.	お腹が痛いです。
 hat	名	（ふちのある）帽子	She wears a big hat.	彼女は大きな帽子をかぶっています。
 T-shirt	名	Tシャツ	I wear a T-shirt in summer.	私は夏にTシャツを着ます。
 sock	名	くつ下	I need new socks.	新しいくつ下が必要です。
 dress	名	ドレス、ワンピース	She has a pretty dress.	彼女はかわいいドレスを持っています。
 skirt	名	スカート	This skirt is short.	このスカートは短いです。
-jacket	名	上着、ジャケット	Wear your jacket.	上着を着なさい。
+jacket	名	上着、ジャケット	I like your jacket.	あなたの上着、すてきですね。
 sweater	名	セーター	This sweater is warm.	このセーターは暖かいです。
 coat	名	コート	Put on your coat.	コートを着なさい。
 pants	名	ズボン	These pants are long.	このズボンは長いです。
@@ -902,15 +902,15 @@ peach	名	モモ	This peach is soft.	このモモはやわらかいです。
 melon	名	メロン	Melons are expensive.	メロンは値段が高いです。
 cherry	名	サクランボ、桜	Cherry trees are beautiful.	桜の木は美しいです。
 carrot	名	ニンジン	Rabbits eat carrots.	ウサギはニンジンを食べます。
-onion	名	タマネギ	I cut an onion.	私はタマネギを切ります。
+onion	名	タマネギ	Please cut this onion.	このタマネギを切ってください。
 cabbage	名	キャベツ	We grow cabbage.	私たちはキャベツを育てています。
 corn	名	トウモロコシ	I like corn soup.	私はコーンスープが好きです。
 bean	名	豆	Tofu is made from beans.	豆腐は豆から作られます。
 pumpkin	名	カボチャ	This pumpkin is big.	このカボチャは大きいです。
 mushroom	名	キノコ	I don't like mushrooms.	私はキノコが苦手です。
 beef	名	牛肉	I like beef curry.	私はビーフカレーが好きです。
-pork	名	ブタ肉	We eat pork tonight.	今夜はブタ肉を食べます。
-ham	名	ハム	I make a ham sandwich.	私はハムサンドを作ります。
+pork	名	ブタ肉	We will eat pork tonight.	今夜はブタ肉を食べます。
+ham	名	ハム	I want a ham sandwich.	私はハムサンドがほしいです。
 sausage	名	ソーセージ	I eat sausages for breakfast.	私は朝食にソーセージを食べます。
 steak	名	ステーキ	My dad cooks steak.	父はステーキを焼きます。
 pie	名	パイ	My mother makes apple pie.	母はアップルパイを作ります。
@@ -962,7 +962,7 @@ board	名	板、掲示板	Look at the board.	掲示板を見なさい。
 chalk	名	チョーク	The teacher uses chalk.	先生はチョークを使います。
 bell	名	ベル、鐘	The bell is ringing.	ベルが鳴っています。
 calendar	名	カレンダー	Look at the calendar.	カレンダーを見て。
-fan	名	ファン、うちわ	I am a big fan.	私は大ファンです。
+fan	名	ファン、せん風機	I am a big fan.	私は大ファンです。
 doll	名	人形	My sister has a doll.	妹は人形を持っています。
 robot	名	ロボット	I want to make a robot.	私はロボットを作りたいです。
 kite	名	たこ（あげるもの）	Let's fly a kite.	たこあげをしよう。

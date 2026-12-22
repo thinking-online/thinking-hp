@@ -22,7 +22,7 @@ explain	動	説明する	Please explain this word.	この単語を説明して�
 introduce	動	紹介する	Let me introduce my friend.	私の友達を紹介させて。
 invent	動	発明する	Who invented the telephone?	だれが電話を発明したの？
 discover	動	発見する	They discovered a new star.	彼らは新しい星を発見した。
-develop	動	発達させる、開発する	The city developed quickly.	その都市は急速に発展した。
+develop	動	発達する、開発する	The city developed quickly.	その都市は急速に発展した。
 produce	動	生産する、作り出す	This farm produces milk.	この農場は牛乳を生産している。
 create	動	創造する、生み出す	Let's create a new game.	新しいゲームを作ろう。
 protect	動	守る、保護する	We must protect nature.	私たちは自然を守らなければならない。
@@ -66,7 +66,7 @@ environment	名	環境	We should think about the environment.	私たちは環境
 culture	名	文化	I am interested in Japanese culture.	日本の文化に興味がある。
 human	名・形	人間、人間の	Humans need water and food.	人間には水と食べ物が必要だ。
 news	名	知らせ、ニュース	I have good news for you.	あなたによい知らせがある。
-mean	動	意味する	What does this word mean?	この単語はどういう意味ですか。
+mean	動	意味する	This sign means "stop."	この標識は「止まれ」を意味する。
 continue	動	続ける、続く	Let's continue the game.	試合を続けよう。
 follow	動	ついて行く、従う	Please follow me.	私について来てください。
 against	前	〜に反対して、〜に対して	We played against a strong team.	私たちは強いチームと対戦した。
@@ -98,7 +98,7 @@ project	名	計画、事業	Our class started a new project.	私たちのクラ�
 contest	名	コンテスト、競技会	Ken won the speech contest.	ケンはスピーチコンテストで優勝した。
 earthquake	名	地震	We had an earthquake last night.	昨夜地震があった。
 disaster	名	災害	We must prepare for disasters.	災害に備えなければならない。
-below	前・副	〜より下に	The sun went below the hills.	太陽が丘の下に沈んだ。
+below	前・副	〜より下に	The temperature is below zero today.	今日は気温が0度を下回っている。
 thought	名	考え	That's a good thought.	それはいい考えだ。
 simply	副	単に、簡単に	Please explain it simply.	簡単に説明してください。
 rather	副	むしろ、やや	I'd rather stay home today.	今日はむしろ家にいたい。
@@ -155,7 +155,7 @@ electricity	名	電気	We use electricity every day.	私たちは毎日電気を
 oil	名	油、石油	Put some oil in the pan.	フライパンに油を入れて。
 gas	名	ガス、ガソリン	We cook with gas.	私たちはガスで料理する。
 plastic	名・形	プラスチック、ビニール	This bag is made of plastic.	この袋はプラスチックでできている。
-garbage	名	生ごみ	Take out the garbage, please.	ごみを出してください。
+garbage	名	ごみ、生ごみ	Take out the garbage, please.	ごみを出してください。
 pollution	名	汚染、公害	Air pollution is a big problem.	大気汚染は大きな問題だ。
 typhoon	名	台風	A typhoon is coming tomorrow.	明日台風が来る。
 danger	名	危険	The animals are in danger.	その動物たちは危険にさらされている。
@@ -203,14 +203,14 @@ journey	名	（長い）旅	It was a long journey.	それは長い旅だった�
 direction	名	方向、指示	Which direction is the station?	駅はどちらの方向ですか。
 address	名	住所、宛先	What is your address?	あなたの住所はどこですか。
 stamp	名	切手	I need a stamp for this letter.	この手紙には切手が必要だ。
-mail	名・動	郵便物、メールする	Did we get any mail today?	今日は郵便が来た？
+mail	名・動	郵便物、郵送する	Did we get any mail today?	今日は郵便が来た？
 backpack	名	リュックサック	I carry a backpack to school.	リュックサックを背負って学校に行く。
 area	名	地域、面積	This area is quiet.	この地域は静かだ。
 population	名	人口	The population of this town is small.	この町の人口は少ない。
 government	名	政府	The government made a new rule.	政府は新しい規則を作った。
 president	名	大統領、社長	He was the president of the company.	彼はその会社の社長だった。
 citizen	名	市民、国民	Every citizen can vote.	すべての国民が投票できる。
-society	名	社会	We live in a society.	私たちは社会の中で暮らしている。
+society	名	社会	Let's make a better society.	よりよい社会をつくろう。
 community	名	地域社会、共同体	Our community is friendly.	私たちの地域の人々は親切だ。
 anyway	副	とにかく	Anyway, let's go.	とにかく、行こう。
 missing	形	行方不明の、見つからない	My cat is missing.	うちのネコがいなくなった。
@@ -225,7 +225,7 @@ anymore	副	（否定で）もはや〜ない	I don't play the piano anymore.	�
 recently	副	最近	I recently started running.	最近ランニングを始めた。
 earn	動	（お金を）かせぐ	He earns money by delivering papers.	彼は新聞配達でお金をかせいでいる。
 raise	動	上げる、育てる	Raise your hand if you know.	わかったら手をあげて。
-rise	動	上がる、昇る	The sun rises in the east.	太陽は東から昇る。
+rise	動	上がる、昇る	Hot air rises.	暖かい空気は上に昇る。
 hang	動	かける、つるす	Hang your coat here.	コートをここにかけて。
 lie	動	横になる、うそをつく	I want to lie on the bed.	ベッドに横になりたい。
 confused	形	混乱した、とまどった	I was confused by the map.	私は地図を見てとまどった。
@@ -281,7 +281,7 @@ forward	副	前へ	Take one step forward.	1歩前に出て。
 ahead	副	前方に、先に	Go ahead, please.	どうぞお先に。
 lately	副	近ごろ	I have been busy lately.	近ごろ忙しい。
 tool	名	道具	This is a useful tool.	これは便利な道具だ。
-technology	名	科学技術	Technology changes our life.	科学技術は私たちの生活を変える。
+technology	名	科学技術	Technology changes our lives.	科学技術は私たちの生活を変える。
 invention	名	発明、発明品	The phone is a great invention.	電話はすばらしい発明だ。
 discovery	名	発見	It was an important discovery.	それは重要な発見だった。
 research	名・動	研究、調査	He does research on animals.	彼は動物の研究をしている。
@@ -297,7 +297,7 @@ appointment	名	（会う）約束、予約	I have a dentist appointment today.	
 moment	名	瞬間、ちょっとの間	Wait a moment, please.	少し待ってください。
 period	名	期間、時限	We have math in the first period.	1時間目は数学だ。
 step	名	一歩、段階	Let's do it step by step.	一歩ずつやろう。
-level	名	水準、レベル	This book is for my level.	この本は私のレベルに合っている。
+level	名	水準、レベル	This book is right for my level.	この本は私のレベルに合っている。
 happily	副	楽しそうに、幸せに	The children played happily.	子どもたちは楽しそうに遊んだ。
 score	名	得点、点数	What was the score?	得点はどうだった？
 race	名	競走、人種	He won the race.	彼は競走で1位になった。
@@ -409,7 +409,7 @@ bookstore	名	書店、本屋	I bought a comic at the bookstore.	本屋でまん
 cafe	名	喫茶店、カフェ	Let's have tea at the cafe.	カフェで紅茶を飲もう。
 nation	名	国家	Japan is an island nation.	日本は島国だ。
 disappointing	形	期待外れの	The movie was disappointing.	その映画は期待外れだった。
-state	名	州、ありさま	Texas is a big state.	テキサスは大きな州だ。
+state	名	州、状態	Texas is a big state.	テキサスは大きな州だ。
 capital	名	首都、大文字	Tokyo is the capital of Japan.	東京は日本の首都だ。
 region	名	地方	This region is famous for rice.	この地方は米で有名だ。
 border	名	国境、境界	We crossed the border by car.	私たちは車で国境を越えた。
@@ -424,7 +424,7 @@ program	名	番組、プログラム	This TV program is funny.	このテレビ�
 channel	名	（テレビの）チャンネル	Change the channel, please.	チャンネルを変えて。
 drama	名	ドラマ、劇	I watch a drama every Friday.	毎週金曜日にドラマを見る。
 annoying	形	うっとうしい、いらいらさせる	That noise is annoying.	あの音はうっとうしい。
-cartoon	名	漫画映画、風刺画	Children love cartoons.	子どもたちはアニメが大好きだ。
+cartoon	名	アニメ、風刺まんが	Children love cartoons.	子どもたちはアニメが大好きだ。
 animation	名	アニメーション、動画	Japanese animation is popular.	日本のアニメは人気がある。
 comedy	名	喜劇、お笑い	We watched a comedy show.	私たちはお笑い番組を見た。
 care	動・名	気にかける、世話	I don't care about money.	お金のことは気にしない。
@@ -541,7 +541,7 @@ childhood	名	子どものころ	I lived in Hokkaido in my childhood.	子ども�
 youth	名	若いころ、青春	He was a good runner in his youth.	彼は若いころ足が速かった。
 teenager	名	10代の若者	Many teenagers like this song.	多くの10代がこの歌を好きだ。
 elderly	形	年配の、お年寄りの	We helped an elderly man.	私たちは年配の男性を手伝った。
-senior	形	年上の、上級の	She is my senior in the club.	彼女は部活の先輩だ。
+senior	形	年上の、上級の	Senior students helped us.	上級生が私たちを手伝ってくれた。
 grandparent	名	祖父母	I visit my grandparents every summer.	毎年夏に祖父母を訪ねる。
 helicopter	名	ヘリコプター	A helicopter flew over the school.	ヘリコプターが学校の上を飛んだ。
 grandchild	名	孫	My grandmother has five grandchildren.	祖母には孫が5人いる。
@@ -608,7 +608,7 @@ shine	動	輝く、光る	The stars are shining.	星が輝いている。
 sink	動	沈む	The ship sank in the storm.	船は嵐で沈んだ。
 skip	動	抜かす、軽くとぶ	Don't skip breakfast.	朝食を抜いてはいけない。
 slide	動	すべる、すべらせる	The children slid down the hill.	子どもたちは坂をすべり降りた。
-slip	動	すべって転ぶ	I slipped on the ice.	氷の上ですべった。
+slip	動	（うっかり）すべる	I slipped on the ice.	氷の上ですべった。
 smoke	動・名	たばこを吸う、煙	My father doesn't smoke.	父はたばこを吸わない。
 kiss	動・名	キスする、キス	She kissed her baby.	彼女は赤ちゃんにキスした。
 pray	動	祈る	We prayed for rain.	私たちは雨を祈った。
@@ -660,7 +660,7 @@ bury	動	埋める	The dog buried a bone.	犬は骨を埋めた。
 calculate	動	計算する	Calculate the total price.	合計金額を計算しなさい。
 cancel	動	取り消す、中止する	The game was canceled.	試合は中止になった。
 chase	動	追いかける	The cat chased the mouse.	ねこはネズミを追いかけた。
-chat	動・名	おしゃべりする	We chatted for an hour.	私たちは1時間おしゃべりした。
+chat	動・名	おしゃべりする、雑談	We chatted for an hour.	私たちは1時間おしゃべりした。
 chew	動	かみくだく	Chew your food well.	食べ物はよくかみなさい。
 clap	動	拍手する、手をたたく	Everyone clapped their hands.	みんなが拍手した。
 bore	動	退屈させる	His long story bored us.	彼の長い話は私たちを退屈させた。
@@ -693,14 +693,14 @@ online	形	オンラインの、ネット上の	We had an online class.	オン�
 digital	形	デジタルの	I have a digital camera.	デジタルカメラを持っている。
 smartphone	名	スマートフォン	I use my smartphone every day.	毎日スマートフォンを使う。
 tablet	名	タブレット、錠剤	We use tablets in class.	授業でタブレットを使う。
-fool	名	ばか者	Don't be a fool.	ばかなことを言うな。
+fool	名	ばか者	Don't be a fool.	ばかなまねはやめなさい。
 screen	名	画面、スクリーン	Look at the screen.	画面を見てください。
 keyboard	名	キーボード、鍵盤	This keyboard is easy to use.	このキーボードは使いやすい。
 software	名	ソフトウェア	The software is free.	そのソフトは無料だ。
 site	名	（ウェブ）サイト、用地	This site has a lot of information.	このサイトにはたくさんの情報がある。
 blog	名	ブログ	She writes a blog about cooking.	彼女は料理のブログを書いている。
 post	動	投稿する、郵送する	I posted a photo online.	ネットに写真を投稿した。
-comment	名	論評、コメント	Thank you for your comment.	コメントをありがとう。
+comment	名	コメント、意見	Thank you for your comment.	コメントをありがとう。
 data	名	データ、資料	We collected data for the report.	レポートのためにデータを集めた。
 file	名	ファイル、書類とじ	Save the file on your computer.	ファイルをコンピューターに保存して。
 password	名	パスワード、合言葉	Don't tell anyone your password.	パスワードはだれにも教えないで。
@@ -712,10 +712,10 @@ upper	形	上の方の	Look at the upper left corner.	左上のすみを見て�
 elevator	名	エレベーター	Let's take the elevator.	エレベーターに乗ろう。
 balcony	名	バルコニー、ベランダ	We have flowers on the balcony.	ベランダに花がある。
 neighborhood	名	近所、近隣	There is a park in my neighborhood.	近所に公園がある。
-downtown	名	中心街、繁華街	Let's go shopping downtown.	中心街に買い物に行こう。
+downtown	副・名	中心街へ、繁華街	Let's go shopping downtown.	中心街に買い物に行こう。
 suburb	名	郊外	They live in the suburbs.	彼らは郊外に住んでいる。
 countryside	名	いなか、田園地帯	I like the quiet countryside.	静かないなかが好きだ。
-port	名	港町、港	Kobe is a port city.	神戸は港町だ。
+port	名	港、港町	Kobe is a port city.	神戸は港町だ。
 harbor	名	（船が停まる）港	Many boats are in the harbor.	たくさんの船が港に停まっている。
 tunnel	名	トンネル	The train went through a tunnel.	電車はトンネルを通りぬけた。
 plain	形	わかりやすい、飾りのない	Please speak in plain English.	わかりやすい英語で話してください。
@@ -732,7 +732,7 @@ wool	名	羊毛、ウール	My sweater is made of wool.	私のセーターはウ
 silk	名	絹	This dress is silk.	このドレスは絹だ。
 leather	名	革	I have leather shoes.	私は革靴を持っている。
 rubber	名	ゴム	The ball is made of rubber.	そのボールはゴムでできている。
-material	名	原料、素材	What material is this bag?	このかばんは何の素材ですか。
+material	名	原料、素材	What material is this bag made of?	このかばんは何の素材でできていますか。
 product	名	製品	This product is made in Japan.	この製品は日本製だ。
 goods	名	商品、品物	The store sells sports goods.	その店はスポーツ用品を売っている。
 item	名	品目、項目	I bought five items.	品物を5つ買った。
@@ -813,7 +813,7 @@ following	形	次の、以下の	Answer the following questions.	次の質問に
 northern	形	北の、北部の	Hokkaido is in northern Japan.	北海道は日本の北部にある。
 southern	形	南の、南部の	Okinawa is in southern Japan.	沖縄は日本の南部にある。
 eastern	形	東の、東部の	The sun rises in the eastern sky.	太陽は東の空に昇る。
-western	形	西の、西洋の	I like western food.	洋食が好きだ。
+western	形	西の、西洋の	I like Western food.	洋食が好きだ。
 central	形	中心の、中央の	The hotel is in central Tokyo.	そのホテルは東京の中心部にある。
 continent	名	大陸	Africa is a big continent.	アフリカは大きな大陸だ。
 globe	名	地球儀、地球	Find Japan on the globe.	地球儀で日本をさがしなさい。
@@ -828,7 +828,7 @@ list	名	一覧表、リスト	Make a shopping list.	買い物リストを作っ
 pile	名	積み重ね、山	There is a pile of books on the desk.	机の上に本が山積みになっている。
 bunch	名	（花・果物の）房、束	She gave me a bunch of flowers.	彼女は私に花束をくれた。
 crowd	名	群衆、人ごみ	A crowd gathered at the station.	駅に人だかりができた。
-course	名	進路、講座、コース	I took an English course.	英語の講座を受けた。
+course	名	講座、進路	I took an English course.	英語の講座を受けた。
 quiz	名	小テスト、クイズ	We have a quiz today.	今日は小テストがある。
 lecture	名	講義、講演	The lecture was interesting.	その講義はおもしろかった。
 college	名	大学、専門学校	My brother goes to college.	兄は大学に通っている。
@@ -872,7 +872,7 @@ fog	名	霧	There is thick fog this morning.	今朝は濃い霧が出ている�
 climate	名	気候	Japan has a mild climate.	日本は穏やかな気候だ。
 sunrise	名	日の出	We watched the sunrise.	私たちは日の出を見た。
 sunset	名	日の入り、夕焼け	The sunset was beautiful.	夕焼けがきれいだった。
-sunshine	名	日なた、晴天	Let's enjoy the sunshine.	日差しを楽しもう。
+sunshine	名	日ざし、日なた	Let's enjoy the sunshine.	日ざしを楽しもう。
 sunlight	名	日光、太陽の光	Plants need sunlight.	植物には日光が必要だ。
 moonlight	名	月光、月明かり	We walked in the moonlight.	私たちは月明かりの中を歩いた。
 daylight	名	昼の光、昼間	We arrived in daylight.	私たちは明るいうちに着いた。
@@ -891,7 +891,7 @@ per	前	〜につき	It costs 500 yen per person.	1人につき500円かかる�
 plus	前	〜を加えて、プラス	Two plus three is five.	2たす3は5。
 minus	前	〜を引いて、マイナス	Ten minus four is six.	10ひく4は6。
 opposite	形・前	反対の、向かい側に	The bank is opposite the station.	銀行は駅の向かい側にある。
-wherever	副	どこへ〜しても	I'll follow you wherever you go.	あなたが行く所ならどこへでもついて行く。
+wherever	接	どこへ〜しても	I'll follow you wherever you go.	あなたが行く所ならどこへでもついて行く。
 whenever	接	〜するときはいつでも	Come whenever you like.	好きなときにいつでも来て。
 till	接・前	〜まで（ずっと）	Wait here till I come back.	私がもどるまでここで待っていて。
 shore	名	岸、浜	We walked on the shore.	私たちは浜辺を歩いた。
@@ -923,12 +923,12 @@ tire	名	タイヤ	My bike has a flat tire.	自転車のタイヤがパンクし
 fuel	名	燃料	The car needs more fuel.	その車にはもっと燃料が必要だ。
 motor	名	モーター	This toy has a small motor.	このおもちゃには小さなモーターがある。
 vehicle	名	乗り物、車両	No vehicles are allowed here.	ここは車両通行止めだ。
-van	名	小型トラック、バン	We went camping in a van.	私たちはバンでキャンプに行った。
+van	名	バン、箱型の車	We went camping in a van.	私たちはバンでキャンプに行った。
 motorcycle	名	オートバイ	My uncle rides a motorcycle.	おじはオートバイに乗る。
 helmet	名	ヘルメット	Wear a helmet on your bike.	自転車ではヘルメットをかぶって。
 jet	名	ジェット機	The jet flew over the city.	ジェット機が町の上を飛んだ。
 ferry	名	フェリー、連絡船	We took a ferry to the island.	フェリーでその島に行った。
-muscle	名	筋肉	Swimming builds muscle.	水泳は筋肉をつける。
+muscle	名	筋肉	Swimming builds muscle.	水泳をすると筋肉がつく。
 lung	名	肺	Smoking is bad for your lungs.	喫煙は肺に悪い。
 throat	名	のど	I have a sore throat.	のどが痛い。
 tongue	名	舌	The dog put out its tongue.	犬が舌を出した。
@@ -958,9 +958,9 @@ chess	名	チェス	Let's play chess.	チェスをしよう。
 heaven	名	天国	The view was like heaven.	その景色は天国のようだった。
 soul	名	魂、心	Music is good for the soul.	音楽は心によい。
 prayer	名	祈り	She said a prayer for peace.	彼女は平和を祈った。
-fortune	名	財産、富	He made a fortune in business.	彼は商売で大金をかせいだ。
+fortune	名	財産、幸運	He made a fortune in business.	彼は商売で大金をかせいだ。
 knit	動	編む	My grandmother knitted me a scarf.	祖母がマフラーを編んでくれた。
-obey	動	（命令に）服従する	Obey the rules.	規則に従いなさい。
+obey	動	（命令・規則に）従う	Obey the rules.	規則に従いなさい。
 permit	動	（正式に）許可する	Smoking is not permitted here.	ここではたばこは禁止だ。
 punish	動	罰する	The teacher didn't punish him.	先生は彼を罰しなかった。
 rob	動	（人・場所から）奪う	A man robbed the bank.	男が銀行強盗をした。
@@ -990,7 +990,7 @@ humor	名	ユーモア、おかしさ	He has a good sense of humor.	彼はユー
 landscape	名	（一目で見わたす）風景	He painted a landscape.	彼は風景画を描いた。
 dormitory	名	寮、寄宿舎	My brother lives in a dormitory.	兄は寮に住んでいる。
 tent	名	テント	We slept in a tent.	私たちはテントで寝た。
-flashlight	名	懐中電灯	Bring a flashlight for camp.	キャンプに懐中電灯を持ってきて。
+flashlight	名	懐中電灯	Bring a flashlight to camp.	キャンプに懐中電灯を持ってきて。
 rope	名	ロープ、縄	Hold on to the rope.	ロープにつかまって。
 net	名	網、ネット	The ball hit the net.	ボールがネットに当たった。
 gram	名	グラム	Add 100 grams of sugar.	砂糖を100グラム加えて。

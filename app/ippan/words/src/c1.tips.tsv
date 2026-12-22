@@ -153,7 +153,7 @@ food	「食べ物」。ふつう a はつけない。fruit（果物）と区別�
 dog	「犬」。I have a dog. のように1匹なら a をつける。
 cat	「ネコ」。子ネコは kitten。2匹以上は cats。
 house	「家」という建物。気持ちのこもる「家庭」は home。
-room	「部屋」。「場所・よゆう」の意味もあり、ルーム。
+room	「部屋」。a や s をつけない room は「場所・よゆう」の意味。classroom は「教室」。
 boy	「男の子」。複数は boys。y の前が母音なので s だけ。
 girl	「女の子」。ir の音は口をあまり開けずに「ガール」。
 brother	英語は兄も弟も brother。区別したい時は older・younger。
@@ -226,7 +226,7 @@ answer	「答える」。w は読まない（アンサー）。
 show	相手に見せる。show him the picture の順に並べる。
 teach	勉強やわざを教える。道を教えるのは tell を使う。
 learn	自分で学んで身につける。study は勉強する行い。
-understand	under＋stand。話のすぐ下に立って、ちゃんとつかむ「わかる」。
+understand	under＋stand とつづる「わかる」。過去形は understood。「わかった？」は Do you understand?
 try	「やってみる」。トライ。過去形は tried。
 stop	「止める」。stop ～ing で「〜するのをやめる」。
 finish	「終える」。finish ～ing で「〜し終える」。
@@ -246,7 +246,7 @@ feel	体や心で「感じる」。I feel happy. の形で使う。
 hope	「〜だといいな」と望む。できそうなことに使う。
 remember	頭の中にずっと置いておく「覚えている」。forget の反対。
 forget	「忘れる」。過去形は forgot。remember の反対。
-begin	「始まる」。beginning は n を重ねる。start とほぼ同じ。
+begin	start とほぼ同じ意味で、少しかたい語。過去形は began。beginning は n を重ねる。
 long	「長い」。How long ～? で長さや時間をたずねる。
 short	「短い」と「背が低い」。tall の反対にもなる。
 tall	背が高い。人や木・建物など、細くて高い物に使う。
@@ -258,7 +258,7 @@ easy	「簡単な」。difficult の反対。easily は「簡単に」。
 difficult	「難しい」。easy の反対。hard でも言える。
 hungry	「お腹がすいた」。angry（怒った）とつづりが似ている。
 tired	「疲れた」。tire（疲れさせる）＋ed の形。
-sad	「悲しい」。happy の反対。sad の人を元気にするのは cheer up。
+sad	「悲しい」。happy の反対。sad に ness をつけた sadness は「悲しみ」。
 great	「すばらしい」。ea を「エイ」と読む（グレイト）。偉大な人にも使う。
 first	「最初の」。1st と書く。one の順番の形。
 last	「最後の」と「この前の」。last week は「先週」。
@@ -285,7 +285,7 @@ September	7 を表す語が元。昔の暦は3月始まりで7番目だった。
 October	oct＝8（タコの足8本＝オクトパス）。昔の暦で8番目。
 November	「11月」。Nov. と略す。昔の暦で9番目だった。
 December	「12月」。dec＝10。昔の暦で10番目だった。
-eleven	数の11。ten の次から13 までは形が特別。
+eleven	数の11。11 と 12 だけは -teen がつかない特別な形。eleven と e を3つ書く。
 twelve	数の12。12番目は twelfth と ve が f に変わる。
 thirteen	数の13。three でなく thir。-teen は後ろを強く読む。
 twenty	数の20。twelve とまちがえない。21 は twenty-one。
@@ -331,7 +331,7 @@ rain	「雨」。It rains. と動きの語にもなる。
 set	決まった場所・形に「きちんと置く」。過去形も set のまま。set the table は食卓の用意。
 snow	「雪」。It snows. と動きの語にもなる。
 sun	「太陽」。1つしかないので the sun。son（息子）と同じ音。
-sunny	sun＋ny で「晴れた」。n を重ねる。
+sunny	sun（太陽）に y がついて「晴れた」。n を重ねて sunny とつづる。
 rainy	rain＋y で「雨の」。rainy season は「梅雨」。
 cloudy	cloud（雲）＋y で「くもった」。晴れの sunny、雨の rainy と仲間。
 spring	「春」と「ばね」「わき水」。ぴょんと飛び出すイメージ。
@@ -421,7 +421,7 @@ glad	「うれしい」。I'm glad to ～ で「〜してうれしい」。
 bit	bite（かむ）と同じ仲間で「ひとかじり分」。a bit で「ちょっと」。会話でよく使う。
 welcome	「ようこそ」。You're welcome. は「どういたしまして」。
 excuse	Excuse me. で「すみません」。人に声をかける時に。
-oh	おどろいた時の「おお」。O と書くこともある。
+oh	おどろいた時や、何かに気づいた時の「おお・ああ」。Oh, I see.（ああ、なるほど）。
 wow	すごくおどろいた時の「わあ」。上から読んでも下から読んでも wow。
 bye	「じゃあね」。goodbye を短くした言い方。
 second	「2番目の」と時間の「秒」。2nd と書く。
@@ -474,9 +474,9 @@ turn	「曲がる」と「回す」。turn right（右に曲がる）。
 smile	声を出さずににっこり。スマイル。声を出すのは laugh。
 laugh	声を出して笑う。gh を f の音で読む（ラフ）。
 cry	「泣く」と「さけぶ」。過去形は cried。
-wish	かないそうにないことを願う。できそうなことは hope。
+wish	I wish ～ で、かないそうにないことを願う。相手の幸運を祈る時にも使う。できそうなことは hope。
 guess	「当ててみる」。Guess what!（ねえ聞いて！）。
-mind	「気にする」。Do you mind ～? は「〜してもいい？」。
+mind	「気にする」。Do you mind if I ～? は「〜してもいい？」。「いいよ」の答えは No を使う。
 problem	「問題・困りごと」。No problem.（だいじょうぶ）。
 plan	「計画」。動きの語で「計画する」。planning は n を重ねる。
 job	「仕事」。1つ2つと数えるので a job。work は数えない。
@@ -493,7 +493,7 @@ language	「言語」。gu の u は小さく読む（ラングウィッジ）�
 exam	examination を短くした語。test より大きな試験。
 message	s を2つ書く。メッセージを残すは leave a message。
 email	e（電子の）＋mail（郵便）。メール。
-photo	photograph を短くした語。ph を f と読む。
+photo	photograph を短くした語。picture は絵も写真もさすが、photo は写真だけ。
 camera	「カメラ」。ca-me-ra と区切る。
 video	「動画」。v は下くちびるをかんで出す。
 map	1枚の「地図」。地図を本にまとめた地図帳は atlas と別の語。
@@ -512,7 +512,7 @@ mountain	「山」。Mt. Fuji の Mt. はこの語の略。
 tree	「木」。three（3）と区別。生えている木。
 flower	「花」。flour（小麦粉）と同じ音。flow-er と区切って書く。
 sky	「空」。the sky と the をつける。
-star	「星」。人気者もスター。star の形は★なので、ほめる時にも使う。
+star	「星」。人気者の「スター」も同じ語。★の形も star と言う。1つなら a star。
 moon	夜空の「月」。1つなので the moon。カレンダーの月は month。
 beach	ea を「イー」と読む。浜辺で遊ぶは on the beach と on を使う。
 garden	家の「庭」。花や野菜を育てる所。ガーデニングの garden。
@@ -523,7 +523,7 @@ arm	肩から手首までの「腕」。手首から先は hand。
 leg	足首より上の「脚」。足首から下は foot。
 body	「体」。2つ以上は bodys でなく bodies と y を i に変える。
 tooth	「歯」。2本以上は tooths でなく teeth。
-shirt	えりのある「シャツ」。ir を「アー」と読む。
+shirt	上半身に着る「シャツ」。えりのない T-shirt も仲間。ir を「アー」と読む。
 shoe	くつは2つで1組なので shoes の形で使う。
 cap	つばが前だけの帽子。ふちがぐるりとあるのは hat。
 uniform	uni（1つ）＋form（形）。みんな同じ形の服。
@@ -573,8 +573,8 @@ expensive	値段が高い。high は高さの「高い」。
 rich	「お金持ちの」。「（味が）こい」の意味もある。
 poor	「貧しい」と「かわいそうな」。rich の反対。
 slow	動きが「遅い」。時間が遅いのは late。
-quick	動きが「すばやい」。quickly は「すばやく」。
-sick	「病気の」。sick の人は病院へ。ill もほぼ同じ。
+quick	短い時間でさっとすませる「すばやい」。fast は進むスピードが速い。quickly は「すばやく」。
+sick	「病気の・具合が悪い」。ill もほぼ同じ意味。be sick in bed で「病気で寝ている」。
 sleepy	sleep＋y で「眠い」。眠っているのは asleep。
 angry	「怒った」。hungry（お腹がすいた）と区別。
 afraid	「こわがって」。be afraid of ～ で「〜がこわい」。
@@ -617,7 +617,7 @@ above	はなれた上の方。ぴったりつくのは on。
 off	くっついた物がはなれる絵。電気が消えるのも off。
 while	「〜している間に」。後ろに主語と動きの語の文が来る。
 might	may より弱い「〜かもしれない」。gh は読まない。
-shall	Shall I ～? は「〜しましょうか」。Shall we ～? は「〜しましょう」。
+shall	Shall I ～? は「（私が）〜しましょうか」。Shall we ～? は「（いっしょに）〜しませんか」。
 ball	l を2つ書く。tall、call、wall も同じ all の形。
 box	「箱」。複数は boxes と es をつける。
 cup	温かい飲み物用のカップ。冷たい飲み物は glass。
@@ -639,7 +639,7 @@ left	「左の」。leave（去る）の過去形も left。
 top	「てっぺん」。トップ。bottom（底）の反対。
 center	「中心」。センター。イギリスでは centre。
 corner	「角」。around the corner で「角を曲がった所」。
-middle	「まん中」。in the middle of ～。
+middle	両はしから同じくらいの「まん中」。時間のまん中にも使う。円などの中心の点は center。
 north	「北」。th は舌を歯にはさむ。北海道は north の方。
 south	「南」。ou を「アウ」と読む。mouth と同じつづり方。
 east	「東」。母音で始まり、the east と the をつける。
@@ -673,12 +673,12 @@ fire	「火」と「火事」。Fire! は「火事だ！」。
 earth	「地球」。1つしかないので the earth と the をつける。
 nature	「自然」。ネイチャー。natural は「自然の」。
 snowy	snow＋y で「雪の降る」。sunny・rainy・cloudy と同じ作り。
-nurse	ur を「アー」と読む。病院で医者を助ける人。
+nurse	ur を「アー」と読む。病院で、病気やけがの人の世話をする人。男の人も女の人も nurse。
 police	「警察」。1人の警察官は police officer。
 farmer	farm（農場）＋er で「農家の人」。
 singer	sing（歌う）＋er で「歌う人」。er をつけると「〜する人」。
 player	play（する）＋er で「選手」。CDプレーヤーの「機械」の意味も。
-pilot	飛行機を動かす人。lot を「ロット」でなく「ラット」と読む。
+pilot	飛行機を操縦する人。前の pi を「パイ」と強く読み、後ろの lot は弱く読む。
 scientist	science（科学）＋ist で「科学者」。
 person	「1人の人」。2人以上は people を使う。
 member	集まりの「一員」。クラブの部員は a member of the club。
@@ -761,7 +761,7 @@ lonely	「さびしい」。ひとりでいる alone とちがう。
 shy	「恥ずかしがりの」。人前でもじもじする絵。シャイ。
 smart	「頭のよい」。日本語の「やせた」意味はない。
 honest	h は読まない（オネスト）。だから an honest boy。
-brave	こわくても立ち向かう「勇敢な」。afraid の反対。
+brave	こわくても立ち向かう「勇敢な」。ゲームや物語の「勇者」のイメージ。
 gentle	「おだやかな」。ジェントル。gentleman の gentle。
 main	「主な」。メイン。main dish（主菜）。
 round	「丸い」。ラウンド（試合の回）の意味もある。
@@ -792,13 +792,13 @@ such	「そのような」。such a nice day の順に注意。
 type	「型・タイプ」。キーボードで「打つ」の意味もある。
 piece	「1切れ」。a piece of cake（ケーキ1切れ）。
 pair	「1組」。a pair of shoes（くつ1足）。
-line	「線・列」。並んで待つ列にも使う。LINE（ライン）も同じ語。
+line	「線・列」。stand in line で「列に並ぶ」。電車の「〜線」も line と言う。
 circle	「円」。サークル（仲間の集まり）も同じ語。
 square	「四角い・正方形の」。町の「広場」の意味もある。
 sign	「標識・合図」。g は読まない（サイン）。
 seat	「席」。Take a seat.（おかけください）。
 machine	「機械」。ch を「シ」と読む（マシーン）。
-internet	「インターネット」。on the Internet。
+internet	「インターネット」。「インターネットで」は on the internet。the を忘れない。
 website	web（くもの巣）＋site（場所）。ウェブサイト。
 television	「テレビ」。TV と略す。テレビで見るは on TV。
 radio	「ラジオ」。英語では ra を「レイ」と読む（レイディオウ）。
@@ -854,7 +854,7 @@ panda	「パンダ」。1頭なら a panda、2頭以上なら pandas。
 monkey	「サル」。複数は monkeys。y の前が母音なので s だけ。
 elephant	「ゾウ」。ph を f と読む。an elephant。
 mouse	「ネズミ」。2匹以上は mice。パソコンのマウスも。
-duck	「アヒル」。ドナルドダックの duck。
+duck	「アヒル」も「カモ」も duck。ck で終わるつづりに注意。子どもは duckling。
 frog	「カエル」。o は口を大きく開けて短く読む。
 insect	「昆虫」。母音で始まるので an insect。
 farm	「農場」。farmer（農家の人）の元。
@@ -875,7 +875,7 @@ glove	「手袋」。2つなら gloves。野球のグローブも。
 scarf	「マフラー」。英語の muffler は車の部品の意味が多い。
 boot	「ブーツ」。2つなので boots の形で使う。
 pocket	「ポケット」。ck のつづりに注意。in my pocket。
-wallet	「さいふ」。財布はこれ。purse は女性用の小物入れ。
+wallet	お札やカードを入れる「さいふ」。小銭入れは purse（アメリカではハンドバッグのこと）。
 ring	「指輪・輪」。電話が「鳴る」の意味もある。
 button	「ボタン」。t を2つ書く。押しボタンも button。
 sixteen	数の16。six＋teen。60 の sixty と区別。
@@ -896,7 +896,7 @@ honey	「はちみつ」。家族への呼びかけ「あなた」にも使う�
 noodle	「めん」。ふつう noodles と複数で使う。
 sushi	日本語がそのまま英語になった語。数えないことが多い。
 tofu	日本語がそのまま英語になった語。数えない。
-grape	「ブドウ」。1つぶが grape、ふさは grapes。
+grape	1つぶが grape。ふつう grapes と複数で使う。1ふさは a bunch of grapes。
 lemon	「レモン」。英語では le を強く読む。lemon tea もこの語。
 peach	ea を「イー」と読む。peace（平和）と1文字ちがい。
 melon	「メロン」。英語では me を強く読む。watermelon はスイカ。
@@ -920,7 +920,7 @@ bitter	「苦い」。t を2つ書く。コーヒーやピーマンの味。
 spicy	スパイスで「からい」。spice＋y。塩でからいのは salty。
 salty	salt（塩）＋y で「塩からい」。スパイスでからいのは spicy。
 colorful	color（色）＋ful（いっぱい）で「色とりどりの」。
-clever	「りこうな」。手先が「器用な」の意味もある。
+clever	smart とほぼ同じ「りこうな」。イギリスでよく使う。手先が「器用な」の意味もある。
 thick	「厚い・太い」。thin（うすい）の反対。
 thin	「うすい・やせた」。thick・fat の反対。
 fat	「太った」。thin の反対。食べ物の「脂肪」の意味もある。

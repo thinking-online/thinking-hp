@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/tango.css', 'app/ui/kakunin.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -47,6 +47,8 @@ function hardColors(file) {
   const files = [...SCREENS, ...process.argv.slice(2)];
   for (const f of files) { if (!fs.existsSync(path.join(ROOT, f))) { bad.push(f + '：ファイルがありません'); continue; } bad.push(...hardColors(f)); }
 
+  // スタッフ用の確認ページ（scripts/check-kakunin.js）も、いっしょに確かめる
+  const kk = new Promise(ok => require('child_process').execFile('node', [path.join(__dirname, 'check-kakunin.js')], { maxBuffer: 1e7 }, (e, out) => ok({ ng: !!e, out: String(out || (e && e.message) || '') })));
   const b = await chromium.launch();
   const IP = await import(path.join(ROOT, 'netlify/functions/ippan.mjs'));   // はじめのアンケートの保存を本物の計算で確かめる
   const PLAN = await import(path.join(ROOT, 'netlify/lib/camp-plan.mjs'));   // 合宿の計画：画面が作った計画を、本物の受け口の確かめに通す
@@ -571,6 +573,7 @@ function hardColors(file) {
     await q.close();
   }
   await b.close();
+  const k = await kk; if (k.ng) bad.push(k.out.trim()); else console.log(k.out.trim());
   if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }
   console.log('見た目の正：OK（見本帳 390px・320px・昼・夜、色の直書き ' + files.length + 'ファイル）');
 })();

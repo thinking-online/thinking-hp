@@ -4,115 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>家勉部 確認用リンク</title>
+<title>家勉部 スタッフ用の確認ページ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="icon" href="/app/img/a5ef55144d.webp">
 <!--
-  スタッフに共有する「確認用リンク」の一覧（2026/12/21 作）。
-  確認用のページ（https://main--thinking-hp.netlify.app/app/ui/kakunin.html）で開くと、いつも main の最新が見られる。
-  リンクは相対（/app/ippan/?pv=…）なので、開いた場所（確認用・本番）の物がそのまま出る。
-  画面を足した・変えたチャットは、下の LINKS に1行足す（同じコミットで）。決まりは docs/IEBENBU.md の「確認用リンクの一覧」。
-  見本（?pv=）はログインもデータベースも使わない。押しても何も保存されない。秘密のリンク・生徒の名前は書かない（公開リポジトリ）。
+  スタッフに共有する確認ページ。共有するアドレス：https://main--thinking-hp.netlify.app/app/ui/kakunin.html（いつも main の最新）。
+  中身は kakunin-data.js（画面を足した・変えたチャットは、そちらだけを直す）。ここは見せ方だけ。
+  見せ方の考え：開いてすぐ見るのは「いま見てほしい所」だけ（5つまで・3日で下がる）。画面は5つの分野にたたみ、
+  開いても代表3つまで。状態ちがいは「ほかの見え方」。リンクが何十こに増えても、最初に見える量は変わらない。
+  「見た」の印はこの端末だけに残る（kk_seen）。見本（?pv=）はログインもデータベースも使わない。
 -->
 <style>
   .kk-band .t-sub { line-height: 1.7; }
-  .kk-note { margin: 16px 0 0; }
-  .kk-sec { margin: 28px 2px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .kk-sec h2 { margin: 0; font: 900 18px/1.4 var(--f-disp); }
-  .kk-sec span { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-  .kk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--hair); color: inherit; text-decoration: none; }
+  .kk-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 2px 10px; }
+  .kk-h h2 { margin: 0; font: 800 18px/1.4 var(--f-disp); }
+  .kk-count { flex: none; font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .kk-count.done { color: var(--good); }
+  /* いま見てほしい所 */
+  .kk-new { display: grid; grid-template-columns: 30px minmax(0, 1fr) 18px; gap: 12px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--hair); color: inherit; text-decoration: none; }
+  .kk-new:first-child { border-top: 0; }
+  .kk-new:active, .kk-row:active { background: var(--sunken); }
+  .kk-no { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 800 14px/1 var(--f-num); }
+  .kk-no svg { width: 16px; height: 16px; }
+  .kk-new small, .kk-row small { display: block; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .kk-new b { display: block; font-size: 15px; line-height: 1.5; }
+  .kk-new .kk-look { display: block; margin-top: 2px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+  .kk-new.seen .kk-no { background: var(--good-soft); color: var(--good); }
+  .kk-new.seen b { font-weight: 400; color: var(--ink2); }
+  .kk-ch { display: inline-flex; color: var(--muted); }
+  .kk-ch svg { width: 18px; height: 18px; transition: transform .2s; }
+  .kk-none { padding: 22px 16px; text-align: center; font-size: 14px; color: var(--ink2); }
+  .kk-old { margin-top: 8px; }
+  .kk-old > summary, .kk-more > summary, .kk-area > summary { list-style: none; cursor: pointer; }
+  .kk-old > summary::-webkit-details-marker, .kk-more > summary::-webkit-details-marker, .kk-area > summary::-webkit-details-marker { display: none; }
+  .kk-old > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 2px; font-size: 13px; font-weight: 700; color: var(--accent); }
+  /* 画面をさがす */
+  .kk-q { margin-bottom: 10px; }
+  .kk-area { border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); overflow: hidden; }
+  .kk-area + .kk-area { margin-top: 10px; }
+  .kk-area > summary { display: grid; grid-template-columns: minmax(0, 1fr) 18px; gap: 12px; align-items: center; min-height: 68px; padding: 12px 16px; }
+  .kk-area > summary b { display: block; font-size: 16px; line-height: 1.45; }
+  .kk-area > summary small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .kk-area[open] > summary { border-bottom: 1px solid var(--hair); }
+  details[open] > summary > .kk-ch svg { transform: rotate(90deg); }
+  .kk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 56px; padding: 10px 16px; border-top: 1px solid var(--hair); color: inherit; text-decoration: none; }
   .kk-row:first-child { border-top: 0; }
-  .kk-row:active { background: var(--sunken); }
-  .kk-row b { display: block; font-size: 15px; line-height: 1.45; }
-  .kk-row small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
-  .kk-go { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .kk-tag { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-size: 11px; font-weight: 800; vertical-align: 1px; white-space: nowrap; }
-  .kk-foot { margin: 24px 2px 0; font-size: 12px; line-height: 1.8; color: var(--muted); }
+  .kk-row b { display: block; font-size: 15px; line-height: 1.5; }
+  .kk-more { border-top: 1px solid var(--hair); }
+  .kk-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 16px; font-size: 14px; font-weight: 700; color: var(--accent); }
+  .kk-more[open] { background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
+  .kk-more .kk-row { min-height: 48px; border-top: 0; }
+  .kk-more .kk-row b { font-size: 14px; font-weight: 400; }
+  .kk-sh { margin: 0; padding: 12px 16px 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  /* 気づいたことの送り方 */
+  .kk-rep p { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--ink2); }
+  .kk-rep .kk-last { padding: 10px 12px; border-radius: var(--r-md); background: var(--sunken); color: var(--ink); font-size: 13px; }
+  .kk-foot { margin: 20px 2px 0; font-size: 12px; line-height: 1.8; color: var(--muted); }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body class="t-body">
-<div class="t-wrap">
+<div class="t-wrap" id="kkPage">
   <header class="t-band kk-band">
     <div class="t-brandline"><span>THINKING スタッフ用</span></div>
-    <h1>家勉部 確認用リンク</h1>
-    <p class="t-sub">いま作っている画面を、ログインせずに見られます。見本の中身で動くので、押しても何も保存されません。</p>
+    <h1>家勉部の確認ページ</h1>
+    <p class="t-sub">上から順に開くだけで大丈夫です。どれも見本なので、何を押しても保存されません。</p>
   </header>
-  <div class="t-note kk-note" id="kkWhere"><div><b>このページは、確認用のアドレスで開くと最新です。</b>本番に出す前の、いちばん新しい作りかけも見られます。</div></div>
-  <div id="kkList"></div>
-  <p class="kk-foot">見本の数字・名前はすべて作り物です。気づいたことは、画面の写真と「どのリンクの、どこが」をそえて塾長に送ってください。<br>本番（生徒が見る物）は 1日2回まとめて出るので、ここの見え方と本番が少しちがうことがあります。</p>
+  <div id="kkWhere" hidden><div class="t-note warn" style="margin-top:14px"><div><b>ここは本番のアドレスです。</b>最新は<a class="t-nw" href="https://main--thinking-hp.netlify.app/app/ui/kakunin.html">確認用のページ</a>で見られます。</div></div></div>
+
+  <div class="kk-h"><h2>いま見てほしい所</h2><span class="kk-count" id="kkCount"></span></div>
+  <div class="t-list" id="kkNews"></div>
+  <details class="kk-old" id="kkOld" hidden><summary>前の変更を見る</summary><div class="t-list" id="kkOldList"></div></details>
+
+  <div class="kk-h"><h2>画面をさがす</h2></div>
+  <div class="kk-q"><label class="t-sr" for="kkQ">画面の名前でさがす</label><input class="t-input" id="kkQ" type="search" autocomplete="off" placeholder="例：メダル、解約、印刷"></div>
+  <div class="t-list" id="kkHits" hidden></div>
+  <div id="kkAreas"></div>
+
+  <div class="kk-h"><h2>気づいたことを送る</h2></div>
+  <div class="t-card kk-rep">
+    <p>画面の写真といっしょに、塾長に送ってください。「分かりにくい」「押せない」だけでも助かります。</p>
+    <p class="kk-last" id="kkLast" hidden></p>
+    <button class="t-btn line" type="button" id="kkCopy">送る文をコピー</button>
+  </div>
+  <p class="kk-foot">数字と名前はすべて作り物です。ここにあるのは本番に出す前の最新なので、生徒が見ている画面とちがうことがあります。</p>
 </div>
+<div class="t-toast" id="toastEl" role="status"></div>
+<script src="/app/ui/kakunin-data.js"></script>
 <script>
 (function () {
   'use strict';
-  // 確認用リンク。[グループ, 名前, 見どころ, アドレス, 札（任意）]。画面を足したチャットが1行足す
-  var LINKS = [
-    ['冬休み合宿', '申し込む前の冬イベ', '申込のカードと「無料で申し込む」', '/app/ippan/?pv=campjoin'],
-    ['冬休み合宿', '申込フォーム', '4つ入れて押すと、W番号 → 合宿の画面へ', '/app/ippan/?pv=apply'],
-    ['冬休み合宿', '合宿の画面（始まる前）', '下が合宿の5つのタブ。右上の「メニュー」からマイページ・家勉部のホームへ', '/app/ippan/?pv=camp&day=-1'],
-    ['冬休み合宿', '合宿の画面（6日目）', '自習室のタブ。「今日・ミッション・メダル」を押して切りかえ', '/app/ippan/?pv=camp&day=5&plan=1'],
-    ['冬休み合宿', '合宿のタブ：英単語', '学年別 英単語1000語', '/app/ippan/?pv=camp&day=5&tab=words'],
-    ['冬休み合宿', '合宿のタブ：ランキング', '「個人・都道府県・東西」を押して切りかえ', '/app/ippan/?pv=camp&day=5&tab=rank'],
-    ['冬休み合宿', '合宿のタブ：計画（まだの人）', '「計画を立てる」から3つの問いへ', '/app/ippan/?pv=camp&day=5&tab=plan'],
-    ['冬休み合宿', '合宿のタブ：計画（できた人）', '', '/app/ippan/?pv=camp&day=5&plan=1&tab=plan'],
-    ['冬休み合宿', '合宿のタブ：＋α強化', '本入部と講座', '/app/ippan/?pv=camp&day=5&tab=plus'],
-    ['冬休み合宿', '合宿の画面（最終日）', '15日目のスタンプカード', '/app/ippan/?pv=camp&day=14'],
-    ['冬休み合宿', '合宿の画面（記録0の人）', 'まだ何もしていない人の見え方', '/app/ippan/?pv=camp&day=5&zero=1'],
-    ['冬休み合宿', 'ミッション（次々に届く12こ）', '届く日の帯・挑戦できるカード・次に届く物。「課題を決める」などのボタンも押せる', '/app/ippan/?pv=camp&day=5&tab=ms'],
-    ['冬休み合宿', 'メダルの画像（シェア用）', 'メダルの所の「メダルの画像をつくる」か、取ったメダルを押す', '/app/ippan/?pv=camp&day=5&tab=md'],
-    ['冬休み合宿', 'ランキングの人の詳細', 'ランキング「個人」で名前か表彰台を押す（王冠の内訳・日ごとの自習・英単語・メダル）', '/app/ippan/?pv=camp&day=5&tab=rank'],
-    ['冬休み合宿', '運営の確かめ用（始まる前）', '塾長・スタッフ用の見え方', '/app/ippan/?pv=camp&day=-1&tester=1'],
-    ['冬休み合宿', '友だち紹介の入口', '紹介リンクから来た人が見るページ', '/app/ippan/camp/'],
-    ['計画ツール', '計画を作る', 'はじめに → 何時間 → 休む日 → 教科 → 教材（押すだけ・時間は自動）。候補187冊、無ければ「自分の教材」', '/app/ippan/?pv=plan'],
-    ['計画ツール', 'できた15日間の計画', '「日ごと／教材ごと」の切りかえ・やり残しの配り直し。日を押すと1日を直せる（下にスワイプで閉じる）', '/app/ippan/?pv=planv'],
-    ['計画ツール', '印刷を買う前', '300円で3つの形すべて・その人の計画の見本（透かし）つき', '/app/ippan/?pv=planv&print=buy', '有料'],
-    ['計画ツール', '印刷を買ったあと', '1日・期間・15日間を選んで「印刷ページを開く」', '/app/ippan/?pv=planv&print=paid', '有料'],
-    ['計画ツール', '印刷ページ：15日間', 'A4 縦1枚・5列×3段のカレンダー', '/app/ippan/print.html#t=pv&k=all'],
-    ['計画ツール', '印刷ページ：期間', '長い時は何枚かに分かれる', '/app/ippan/print.html#t=pv&k=range&a=2&b=10'],
-    ['計画ツール', '印刷ページ：1日', 'チェック表・時間の線・メモ・ふりかえり', '/app/ippan/print.html#t=pv&k=day&a=3&b=3'],
-    ['計画ツール', '合宿の画面の「今日の計画」', '教材名・範囲・時間とやった印', '/app/ippan/?pv=camp&plan=1&day=3'],
-    ['計画ツール', '1/7 からの鍵', '本入部していない人の見え方', '/app/ippan/?pv=camp&plan=1&lock=1&day=14'],
-    ['英単語帳', '学年別 英単語1000語', 'カード・赤シート・テスト・復習。上の学年を押すと「500円で買う」', '/app/ippan/?pv=tango'],
-    ['英単語帳', '高3／既卒の本', '', '/app/ippan/?pv=tango&book=h3'],
-    ['英単語帳', 'まだ何も覚えていない人', '', '/app/ippan/?pv=tango&zero=1'],
-    ['英単語帳', '1/7 からの鍵', '本入部していない人の見え方', '/app/ippan/?pv=tango&lock=1'],
-    ['有料講座', '講座の一覧', '外から開くページ（ログインなし）', '/app/ippan/kouza/', '有料'],
-    ['有料講座', '講座の一覧（案の中身つき）', 'まだ決まっていない中身も「案」の札つきで出る', '/app/ippan/kouza/?an=1', '有料'],
-    ['有料講座', '本入部の紹介', '月払い 980円・年払い 9,800円', '/app/ippan/kouza/?c=honnyubu&an=1', '有料'],
-    ['有料講座', '特定商取引法の表記', '', '/app/ippan/kouza/tokushoho.html'],
-    ['有料講座', '申込の画面（数学・受付中）', '', '/app/ippan/?pv=kouza&c=sugaku&st=open', '有料'],
-    ['有料講座', '申込の画面（払い終わった）', '', '/app/ippan/?pv=kouza&c=sugaku&st=paid', '有料'],
-    ['有料講座', '大学・学部別講座の紹介', '39,800円', '/app/ippan/kouza/?c=daigaku&an=1', '有料'],
-    ['有料講座', '本入部の申込（月払い・年払いを選ぶ）', '年払いが「いちばんおトク」', '/app/ippan/?pv=kouza&c=honnyubu&st=open', '有料'],
-    ['有料講座', '本入部の申込（払い終わった）', '', '/app/ippan/?pv=kouza&c=honnyubu&st=paid', '有料'],
-    ['本入部の管理と解約', '本入部の管理', 'プラン・次の更新日・家勉部で積み上げたもの（勉強に変えた時間・英単語など）', '/app/ippan/?pv=honbu', '有料'],
-    ['本入部の管理と解約', 'まだ記録がない人', '', '/app/ippan/?pv=honbu&zero=1', '有料'],
-    ['本入部の管理と解約', 'やめる理由', '押すとすぐ次へ', '/app/ippan/?pv=honbu&step=reason', '有料'],
-    ['本入部の管理と解約', '理由ごとの一言（値段が合わない）', '月払いの人には年払いを案内', '/app/ippan/?pv=honbu&step=keep&reason=2', '有料'],
-    ['本入部の管理と解約', '最終確認', '鍵がかかる物・返金なし・記録は消えない', '/app/ippan/?pv=honbu&step=confirm', '有料'],
-    ['本入部の管理と解約', '手続きが済んだ', '終わる日まで使える・取り消せる', '/app/ippan/?pv=honbu&step=done&cancel=1', '有料'],
-    ['本入部の管理と解約', 'マイページの入口', '「本入部」の行', '/app/ippan/?pv=me'],
-    ['有料講座', '家勉部のホームの講座の入口', '', '/app/ippan/?pv=home&kz=1'],
-    ['家勉部のほかの画面', 'ホーム', '', '/app/ippan/?pv=home'],
-    ['家勉部のほかの画面', 'はじめての説明（4枚）', '', '/app/ippan/?pv=ob'],
-    ['家勉部のほかの画面', 'はじめのアンケート', '', '/app/ippan/?pv=q'],
-    ['家勉部のほかの画面', 'マイページ', '', '/app/ippan/?pv=me']
-  ];
+  var D = window.KAKUNIN, KEEP = 3, MAX = 5;   // 見てほしい所は3日・5つまで
+  var $ = function (id) { return document.getElementById(id); };
   var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var groups = [];
-  LINKS.forEach(function (l) { if (groups.indexOf(l[0]) < 0) groups.push(l[0]); });
-  document.getElementById('kkList').innerHTML = groups.map(function (g) {
-    var rows = LINKS.filter(function (l) { return l[0] === g; });
-    return '<div class="kk-sec"><h2>' + esc(g) + '</h2><span>' + rows.length + 'こ</span></div><div class="t-list">' + rows.map(function (l) {
-      return '<a class="kk-row" href="' + esc(l[3]) + '" target="_blank" rel="noopener"><div><b>' + esc(l[1]) + (l[4] ? '<span class="kk-tag">' + esc(l[4]) + '</span>' : '') + '</b>' + (l[2] ? '<small>' + esc(l[2]) + '</small>' : '') + '</div><span class="kk-go">開く</span></a>';
-    }).join('') + '</div>';
-  }).join('');
-  // 本番のアドレスで開いた時は、確認用（最新）へのリンクを出す
-  if (location.hostname === 'thinking-online.com') {
-    document.getElementById('kkWhere').innerHTML = '<div><b>ここは本番のアドレスです。</b>いちばん新しい作りかけは <a class="t-nw" href="https://main--thinking-hp.netlify.app/app/ui/kakunin.html">確認用のページ</a> で見られます。</div>';
+  try { var th = localStorage.getItem('tui_theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+  var CH = '<span class="kk-ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>';
+  var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var seen = {}, last = null;
+  try { seen = JSON.parse(localStorage.getItem('kk_seen') || '{}') || {}; last = JSON.parse(localStorage.getItem('kk_last') || 'null'); } catch (e) {}
+  function keep() { try { localStorage.setItem('kk_seen', JSON.stringify(seen)); localStorage.setItem('kk_last', JSON.stringify(last)); } catch (e) {} }
+  // 見た印は「日付＋題＋アドレス」で覚える。同じ画面がまた変わった時は、印が外れて、もう一度出る
+  var key = function (n) { return n.d + '|' + n.t + '|' + n.u; };
+  var today = Date.parse(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
+  var age = function (n) { return (today - Date.parse(n.d)) / 86400e3; };
+  var areaName = function (id) { var a = D.AREAS.filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; };
+  var nameOf = function (n) { var r = n.t; D.AREAS.forEach(function (a) { a.main.concat(a.more).forEach(function (l) { if (l[2] === n.u) r = l[0]; }); }); return r; };   // 送る文に書く画面の名前
+  var md = function (d) { var p = d.split('-'); return +p[1] + '/' + +p[2]; };
+  var news = D.NEWS.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  var now = news.filter(function (n) { return age(n) < KEEP; }).slice(0, MAX), old = news.filter(function (n) { return now.indexOf(n) < 0; }).slice(0, 10);
+
+  function newsRow(n, i, past) {
+    var s = !!seen[key(n)];
+    return '<a class="kk-new' + (s ? ' seen' : '') + '" href="' + esc(n.u) + '" target="_blank" rel="noopener" data-k="' + esc(key(n)) + '" data-n="' + esc(nameOf(n)) + '">' +
+      '<span class="kk-no">' + (s ? CK : past ? '・' : i + 1) + '</span><span><small>' + esc(areaName(n.a)) + '・' + md(n.d) + (s ? '・見ました' : '') + '</small><b>' + esc(n.t) + '</b><span class="kk-look">' + esc(n.c) + '</span></span>' + CH + '</a>';
   }
+  function drawNews() {
+    var left = now.filter(function (n) { return !seen[key(n)]; }).length;
+    $('kkNews').innerHTML = now.length ? now.map(function (n, i) { return newsRow(n, i); }).join('') : '<div class="kk-none">新しく見てほしい所は、いまはありません</div>';
+    $('kkCount').textContent = !now.length ? '' : left ? 'のこり ' + left + 'つ' : 'ぜんぶ見ました';
+    $('kkCount').classList.toggle('done', !!now.length && !left);
+    $('kkOld').hidden = !old.length; $('kkOldList').innerHTML = old.map(function (n, i) { return newsRow(n, i, true); }).join('');
+  }
+  function row(l) {
+    return '<a class="kk-row" href="' + esc(l[2]) + '" target="_blank" rel="noopener" data-n="' + esc(l[0]) + '"><span><b>' + esc(l[0]) + '</b>' + (l[1] ? '<small>' + esc(l[1]) + '</small>' : '') + '</span>' + CH + '</a>';
+  }
+  function moreRows(rows) {
+    var h = '', cur = '';
+    rows.forEach(function (l) { if (l[3] && l[3] !== cur) { cur = l[3]; h += '<p class="kk-sh">' + esc(cur) + '</p>'; } h += row(l); });
+    return h;
+  }
+  $('kkAreas').innerHTML = D.AREAS.map(function (a) {
+    return '<details class="kk-area" data-a="' + a.id + '"><summary><span><b>' + esc(a.name) + '</b><small>' + esc(a.sub) + '</small></span>' + CH + '</summary>' +
+      a.main.map(row).join('') + (a.more.length ? '<details class="kk-more"><summary><span>ほかの見え方（' + a.more.length + '）</span>' + CH + '</summary>' + moreRows(a.more) + '</details>' : '') + '</details>';
+  }).join('');
+  // さがす：名前・見どころ・小見出し・分野のどれかに、入れた言葉が全部入っている物
+  $('kkQ').oninput = function () {
+    var w = this.value.trim().toLowerCase().split(/[\s　]+/).filter(Boolean);
+    $('kkAreas').hidden = !!w.length; $('kkHits').hidden = !w.length;
+    if (!w.length) return;
+    var hits = [];
+    D.AREAS.forEach(function (a) { a.main.concat(a.more).forEach(function (l) { var t = (l[0] + ' ' + (l[1] || '') + ' ' + (l[3] || '') + ' ' + a.name).toLowerCase(); if (w.every(function (x) { return t.indexOf(x) >= 0; })) hits.push([l[0], a.name + (l[1] ? '・' + l[1] : ''), l[2]]); }); });
+    $('kkHits').innerHTML = hits.length ? hits.map(row).join('') : '<div class="kk-none">見つかりませんでした。短い言葉でさがしてみてください</div>';
+  };
+  function drawLast() { $('kkLast').hidden = !last; if (last) $('kkLast').textContent = '最後に開いた画面：' + last.n; }
+  document.addEventListener('click', function (e) {   // 開いた：見た印と「最後に開いた画面」
+    var a = e.target.closest && e.target.closest('a[data-n]'); if (!a) return;
+    last = { n: a.dataset.n, u: a.getAttribute('href') }; if (a.dataset.k) seen[a.dataset.k] = 1;
+    keep(); setTimeout(function () { drawNews(); drawLast(); }, 0);
+  });
+  var tT = 0;
+  function toast(m) { var t = $('toastEl'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2200); }
+  $('kkCopy').onclick = function () {
+    var ua = navigator.userAgent, dev = /iPhone|iPad/.test(ua) ? 'iPhone・iPad' : /Android/.test(ua) ? 'Android' : 'パソコン';
+    var txt = '【家勉部の確認】\n画面：' + (last ? last.n + '\n' + location.origin + last.u : '') + '\n見た物：' + dev + '\n気づいたこと：';
+    var ng = function () { toast('コピーできませんでした。画面の名前を書いて送ってください'); };
+    if (!navigator.clipboard) return ng();
+    navigator.clipboard.writeText(txt).then(function () { toast('コピーしました。LINEなどに貼って送ってください'); }, ng);
+  };
+  if (location.hostname === 'thinking-online.com') $('kkWhere').hidden = false;
+  drawNews(); drawLast();
 })();
 </script>
 </body>

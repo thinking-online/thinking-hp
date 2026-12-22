@@ -1,0 +1,102 @@
+/*
+  スタッフ用の確認ページ（app/ui/kakunin.html）の中身。画面を足した・変えたチャットは、ここだけを直す（同じコミットで）。
+  決まりは docs/IEBENBU.md の「スタッフ用の確認ページ」。守れているかは node scripts/check-kakunin.js（check-ui からも動く）。
+
+  NEWS … 「いま見てほしい所」。スタッフの目で確かめてほしい変更だけ（余白の直し・中のしくみだけの変更は書かない）
+    d  … 日付（日本時間）。3日たつと自動で「前の変更」へ下がる。いま出る物は5つまで（あふれる時は、まとめるか古い行を消す）
+    a  … 分野（AREAS の id）  t … 何が変わったか（20字くらい）  c … どこを見てほしいか（1つか2つ）  u … アドレス
+    同じ画面をまた変えた時は、行を足さずに、前の行の d・t・c を直す（見た印は自動で外れる）
+  AREAS … 分野。増やさない（新しい物も、今ある5つのどれかに入れる）
+    main … 代表の画面。1分野3つまで（スタッフが最初に開く物）  more … ほかの見え方（状態ちがい・まれな画面）
+    1行の形：[名前, 見どころ, アドレス, 小見出し（more だけ・任意）]
+  秘密のリンク・生徒の名前は書かない（公開リポジトリ）。
+*/
+(function (root) {
+  root.KAKUNIN = {
+    NEWS: [
+      { d: '2026-12-22', a: 'camp', t: '合宿の画面が、5つのタブになりました', c: '下のタブを順に押して、迷わず行き来できるか', u: '/app/ippan/?pv=camp&day=5&plan=1' },
+      { d: '2026-12-22', a: 'plan', t: '計画の立て方を作り直しました', c: 'はじめての人のつもりで、最後まで止まらずに作れるか', u: '/app/ippan/?pv=plan' },
+      { d: '2026-12-22', a: 'tango', t: '英単語帳に「復習」が入りました', c: '「今日の復習」と「苦手な語」の意味が、見てすぐ分かるか', u: '/app/ippan/?pv=tango' },
+      { d: '2026-12-22', a: 'kouza', t: '本入部に年払いができました', c: '月払いと年払いのちがいが、すぐ分かるか', u: '/app/ippan/?pv=kouza&c=honnyubu&st=open' },
+      { d: '2026-12-22', a: 'kouza', t: '本入部をやめる流れができました', c: 'いつまで使えるか・何が残るかが、分かるか', u: '/app/ippan/?pv=honbu' }
+    ],
+    AREAS: [
+      { id: 'camp', name: '冬休み合宿', sub: '申込・自習室・ミッション・ランキング',
+        main: [
+          ['合宿の画面', '6日目の人。下のタブと「今日・ミッション・メダル」を押す', '/app/ippan/?pv=camp&day=5&plan=1'],
+          ['申込フォーム', '4つ入れて押すと、番号が出て合宿の画面へ', '/app/ippan/?pv=apply'],
+          ['ランキング', '「個人・都道府県・東西」を切りかえ。名前を押すとくわしく', '/app/ippan/?pv=camp&day=5&tab=rank']
+        ],
+        more: [
+          ['申し込む前の冬イベ', '申込のカードと「無料で申し込む」', '/app/ippan/?pv=campjoin', '入口'],
+          ['友だち紹介の入口', '紹介リンクから来た人が見るページ', '/app/ippan/camp/', '入口'],
+          ['ミッション', '日ごとに届くカード。ボタンも押せる', '/app/ippan/?pv=camp&day=5&tab=ms', 'タブごと'],
+          ['メダルと、シェア用の画像', '取ったメダルを押すと画像が作れる', '/app/ippan/?pv=camp&day=5&tab=md', 'タブごと'],
+          ['英単語のタブ', '', '/app/ippan/?pv=camp&day=5&tab=words', 'タブごと'],
+          ['計画のタブ（まだの人）', '「計画を立てる」から始まる', '/app/ippan/?pv=camp&day=5&tab=plan', 'タブごと'],
+          ['計画のタブ（できた人）', '', '/app/ippan/?pv=camp&day=5&plan=1&tab=plan', 'タブごと'],
+          ['＋α強化のタブ', '本入部と講座', '/app/ippan/?pv=camp&day=5&tab=plus', 'タブごと'],
+          ['始まる前', '', '/app/ippan/?pv=camp&day=-1', '日にち・人ちがい'],
+          ['最終日', '15日目のスタンプカード', '/app/ippan/?pv=camp&day=14', '日にち・人ちがい'],
+          ['まだ記録がない人', '', '/app/ippan/?pv=camp&day=5&zero=1', '日にち・人ちがい'],
+          ['運営の人だけに出る物', '生徒には出ない', '/app/ippan/?pv=camp&day=-1&tester=1', '日にち・人ちがい']
+        ] },
+      { id: 'plan', name: '計画ツール', sub: '15日間の計画づくり・今日やること・印刷',
+        main: [
+          ['計画を作る', '何時間 → 休む日 → 教科 → 教材。時間は自動で割り振り', '/app/ippan/?pv=plan'],
+          ['できた15日間の計画', '「日ごと／教材ごと」の切りかえ。日を押すと直せる', '/app/ippan/?pv=planv'],
+          ['合宿の画面の「今日の計画」', '終わった物に印をつける所', '/app/ippan/?pv=camp&plan=1&day=3']
+        ],
+        more: [
+          ['印刷を買う前', '300円。その人の計画の見本つき', '/app/ippan/?pv=planv&print=buy', '印刷（有料）'],
+          ['印刷を買ったあと', '1日・期間・15日間から選ぶ', '/app/ippan/?pv=planv&print=paid', '印刷（有料）'],
+          ['印刷ページ：15日間', 'A4 縦1枚のカレンダー', '/app/ippan/print.html#t=pv&k=all', '印刷（有料）'],
+          ['印刷ページ：期間', '長い時は何枚かに分かれる', '/app/ippan/print.html#t=pv&k=range&a=2&b=10', '印刷（有料）'],
+          ['印刷ページ：1日', 'チェック表・時間の線・メモ', '/app/ippan/print.html#t=pv&k=day&a=3&b=3', '印刷（有料）'],
+          ['1/7 からの鍵', '本入部していない人の見え方', '/app/ippan/?pv=camp&plan=1&lock=1&day=14', '日にち・人ちがい']
+        ] },
+      { id: 'tango', name: '英単語帳', sub: '中1〜高3／既卒の6冊・各1000語',
+        main: [
+          ['英単語帳', 'カード・赤シート・テスト・復習を押してみる', '/app/ippan/?pv=tango'],
+          ['高3／既卒の本', 'むずかしい語の意味と例文', '/app/ippan/?pv=tango&book=h3'],
+          ['はじめて開いた人', 'まだ何も覚えていない時', '/app/ippan/?pv=tango&zero=1']
+        ],
+        more: [
+          ['1/7 からの鍵', '本入部していない人の見え方', '/app/ippan/?pv=tango&lock=1', '日にち・人ちがい']
+        ] },
+      { id: 'kouza', name: '有料講座・本入部', sub: '紹介・申込・解約（お金の画面）',
+        main: [
+          ['講座の一覧', 'ログインなしで開くページ。講座を押すと紹介へ', '/app/ippan/kouza/'],
+          ['本入部の申込', '月払い 980円・年払い 9,800円を選ぶ', '/app/ippan/?pv=kouza&c=honnyubu&st=open'],
+          ['本入部の管理と解約', '「やめる」を押して最後まで進んでみる', '/app/ippan/?pv=honbu']
+        ],
+        more: [
+          ['講座の一覧（案の中身つき）', 'まだ決まっていない中身も「案」の札で出る', '/app/ippan/kouza/?an=1', '講座'],
+          ['大学・学部別講座の紹介', '39,800円', '/app/ippan/kouza/?c=daigaku&an=1', '講座'],
+          ['申込の画面（数学）', '', '/app/ippan/?pv=kouza&c=sugaku&st=open', '講座'],
+          ['申込の画面（払い終わった）', '', '/app/ippan/?pv=kouza&c=sugaku&st=paid', '講座'],
+          ['家勉部のホームの講座の入口', '', '/app/ippan/?pv=home&kz=1', '講座'],
+          ['特定商取引法の表記', '', '/app/ippan/kouza/tokushoho.html', '講座'],
+          ['本入部の紹介', '', '/app/ippan/kouza/?c=honnyubu&an=1', '本入部'],
+          ['本入部の申込（払い終わった）', '', '/app/ippan/?pv=kouza&c=honnyubu&st=paid', '本入部'],
+          ['本入部の管理（まだ記録がない人）', '', '/app/ippan/?pv=honbu&zero=1', '本入部'],
+          ['やめる理由', '押すとすぐ次へ', '/app/ippan/?pv=honbu&step=reason', '解約の途中'],
+          ['理由ごとの一言', '「値段が合わない」を選んだ時', '/app/ippan/?pv=honbu&step=keep&reason=2', '解約の途中'],
+          ['最終確認', '使えなくなる物・返金なし・記録は消えない', '/app/ippan/?pv=honbu&step=confirm', '解約の途中'],
+          ['手続きが済んだ', 'いつまで使えるか・取り消せる', '/app/ippan/?pv=honbu&step=done&cancel=1', '解約の途中']
+        ] },
+      { id: 'base', name: '家勉部の入口とホーム', sub: 'はじめて来た人・ホーム・マイページ',
+        main: [
+          ['ホーム', '合宿に申し込んでいない人のホーム', '/app/ippan/?pv=home'],
+          ['はじめての説明', '4枚の絵 → アンケートへ', '/app/ippan/?pv=ob'],
+          ['マイページ', '学年・志望校・呼び名を直す所', '/app/ippan/?pv=me']
+        ],
+        more: [
+          ['入口（はじめての人）', '', '/app/ippan/?pv=login', '入口'],
+          ['入口（2回目からの人）', '', '/app/ippan/?pv=back', '入口'],
+          ['はじめのアンケート', '', '/app/ippan/?pv=q', '入口'],
+          ['うまく開けなかった時', '', '/app/ippan/?pv=err', '入口']
+        ] }
+    ]
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

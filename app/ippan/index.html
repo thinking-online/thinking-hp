@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css"><link rel="stylesheet" href="/app/ippan/shoukai.css"><link rel="stylesheet" href="/app/ippan/machi.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css"><link rel="stylesheet" href="/app/ippan/shoukai.css"><link rel="stylesheet" href="/app/ippan/machi.css"><link rel="stylesheet" href="/app/ippan/yomu.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
@@ -845,6 +845,7 @@
 <script src="/app/ippan/gotochi-kata.js"></script><script src="/app/ippan/gotochi.js"></script><!-- ご当地の王様（都道府県の対決。camp-shell.js が使う） -->
 <script src="/app/ippan/shoukai.js"></script><!-- 合宿のくわしい紹介（冬イベの中身。drawWin が使う） -->
 <script src="/app/ippan/machi.js"></script><!-- 申込、完了！の画面（合宿の画面が開くまで。drawWait が使う） -->
+<script src="/app/ippan/yomu.js"></script><!-- ポータルの中だけで読む本（冬休みテキスト。申し込んだ人だけ） -->
 <script src="/app/ippan/dan.js"></script><!-- 王冠の塔（個人のランキング。camp-shell.js・camp-mission.js が使う） -->
 <script src="/app/ippan/tozai.js"></script><!-- 東西対決の絵（赤と青の王様。camp-shell.js が使う） -->
 <script src="/app/ippan/hroom.js"></script><!-- 本入部した人の自習室（1/7 から） -->
@@ -920,6 +921,8 @@
       return d;
     });
   }
+
+  if (window.Yomu) Yomu.api = function (id) { return PV ? Promise.resolve(Yomu.sample()) : api('yomu', { book: id }); };   // 冬休みテキスト（yomu.js）
 
   /* ---------- LINE（LIFF）---------- */
   function load(src) {
@@ -1297,7 +1300,7 @@
   function bookCard(b, big) {
     return '<div class="t-card"><div class="ip-book' + (big ? ' big' : '') + '"><img src="' + b.img + '"' + (b.ratio ? ' style="aspect-ratio:' + b.ratio + '"' : '') + ' alt="' + b.title + 'の表紙" loading="lazy">' +
       '<div><div class="ip-ev-tags"><span class="t-badge gold">' + b.tag + '</span></div><h3>' + b.title + '</h3><p>' + b.how + '</p>' +
-      (b.url ? '<a class="t-btn ip-book-go" href="' + b.url + '" target="_blank" rel="noopener">読む</a>' : '') + '</div></div></div>';
+      (b.url ? '<a class="t-btn ip-book-go" href="' + b.url + '" target="_blank" rel="noopener">読む</a>' : b.yomu ? '<button class="t-btn ip-book-go" type="button" data-yomu="' + b.id + '">読む</button>' : '') + '</div></div></div>';
   }
   // 合宿が始まる日を過ぎたか（見本は &on=1 で過ぎた形）。過ぎても申込を開けていない（camp.can が無い）人には「開催中」と言わず、申込はもうすぐと伝える（塾長 2026/12/22）
   function winOn() { return Date.now() >= Date.parse(WINTER.start) || !!(PV && params.get('on') === '1'); }
@@ -1319,7 +1322,7 @@
     '</div>';
   }
   // ホームの本棚：表紙を横に並べる。4冊からはゆっくり流す（同じ並びを2回つなげて、半分動いたら最初に戻る）
-  function textBook() { var b = book('fuyu-text-2026'), t = st.me && st.me.camp && st.me.camp.text; b.url = /^https:\/\//.test(t || '') ? t : ''; if (b.url) b.tag = '合宿の特典'; }   // 冬休みテキスト：合宿に申し込んだ人は、リンク（settings の camp.text）が入ったら本棚からも読める
+  function textBook() { var b = book('fuyu-text-2026'); b.yomu = !!(st.me && st.me.camp && st.me.camp.text); if (b.yomu) b.tag = '合宿の特典'; }   // 冬休みテキスト：合宿に申し込んだ人は、本棚からも読める（yomu.js。ポータルの中だけ）
   function drawShelf() {
     textBook();
     var one = BOOKS.map(function (b) {
@@ -1675,8 +1678,8 @@
     st.friend = false;
     if (PV === 'login') showLogin();
     else if (PV === 'matu') {   // 申込だけ先に受けている間：&step=apply で申込の画面から
-      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高2', role: '高校生', level: 11, onboarded: true, juku: false, camp: { can: true, open: true, joined: false, code: 'W38271', wait: '12/23（水）の夕方ごろ', invite: 'K7M2QX', refs: +params.get('refs') || undefined, text: params.get('text') ? location.origin.replace(/^http:/, 'https:') + '/app/img/338998812d.webp' : undefined } };
-      drawHome(); if (params.get('step') === 'apply') openApply(); else { st.me.camp.applied = { code: 'W38271', pen: 'みほん', given: 'たろう', pref: params.get('pref') || '広島', lv: 11 }; showTab('win'); }
+      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高2', role: '高校生', level: 11, onboarded: true, juku: false, camp: { can: true, open: true, joined: false, code: 'W38271', wait: '12/23（水）の夕方ごろ', invite: 'K7M2QX', refs: +params.get('refs') || undefined, text: params.get('text') ? true : undefined } };
+      drawHome(); if (params.get('step') === 'apply') openApply(); else { st.me.camp.applied = { code: 'W38271', pen: 'みほん', given: 'たろう', pref: params.get('pref') || '広島', lv: 11 }; showTab('win'); if (params.get('yomu')) Yomu.open('fuyu-text-2026', +params.get('yomu')); }
     }
     else if (PV === 'iri') { if (params.get('out')) { st.me = null; st.campOpen = true; } else st.me.camp = { can: true, open: true, joined: false, code: '' }; st.campN = 1284; iriShow(); }   // 合宿の申込まで一直線の入口（&out=1 ログインの前）
     else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false }; showLogin(); }

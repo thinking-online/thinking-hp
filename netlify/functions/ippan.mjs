@@ -23,6 +23,7 @@
  *   { op: 'naoshi_list' } → { list } / { op: 'naoshi_done', ids, status } → { ok }  その一覧と片づけ（確かめる人・スタッフの合いことばだけ）
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
+ *   { op: 'yomu', book }                      → { pages: [30分だけのリンク], secs }  冬休みテキスト（合宿に申し込んだ人だけ。netlify/lib/yomu.mjs）
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
  *   { op: 'hplan' } / { op: 'hplan_save', start, days, plan } → { hplan } / { op: 'hplan_done', start, day, k, on } → { cur }  本入部の計画（netlify/lib/honbu-plan.mjs。印刷は print_token・print_view に hon: true）
  *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
@@ -58,6 +59,7 @@ import * as Honbu from '../lib/honbu.mjs';
 import * as HPlan from '../lib/honbu-plan.mjs';
 import * as HRoom from '../lib/honbu-room.mjs';
 import * as Room from '../lib/kouza-room.mjs';
+import * as Yomu from '../lib/yomu.mjs';
 import * as Naoshi from '../lib/kouza-naoshi.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -184,10 +186,12 @@ async function campOpen() {
 }
 /* 申込だけ先に受けている間（settings の camp.wait に「12/23（水）の朝」のような文字。塾長 2026/12/22）：申し込んだ人には合宿の中身を出さず、「申込完了・準備ができたら入れます」の画面だけ。wait を消すと、そのまま合宿の画面になる。確かめる人（tester）はいつも中身が見える */
 async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && r.tester) ? w.slice(0, 30) : ''; }
+/* 冬休みテキスト（ポータルの中だけで読む本）：settings の camp.text を true にすると、申し込んだ人が読める。確かめる人は、いつでも */
+const textOk = (cm, r) => !!r.tester || !!(cm && campCfg && campCfg.v && campCfg.v.text === true);
 async function campMe(r) {
   const [open, cm] = await Promise.all([campOpen(), Camp.memberOf(r.id).catch(() => null)]);
   const wait = await campWait(r);
-  const t = cm && campCfg.v && campCfg.v.text, text = typeof t === 'string' && /^https:\/\//.test(t) ? t : undefined;   // 冬休みテキストのリンク（settings の camp.text）。申し込んだ人だけに渡す
+  const text = textOk(cm, r) || undefined;   // 冬休みテキストを読めるか（中身は op yomu）
   const refs = cm && wait ? await Camp.refsOf(cm.member_id) : 0;   // 待っている間も、紹介で申し込んだ人数を見せる（塾長 2026/12/22）
   return { can: open || !!r.tester || !!cm, open, joined: !!cm && !wait, code: cm ? cm.code : '', text, ...(wait ? { wait, refs: refs || undefined, invite: cm && cm.invite || undefined, applied: cm ? { code: cm.code, pen: cm.pen_name, given: cm.given_name, pref: cm.pref, lv: cm.level } : undefined } : {}) };
 }
@@ -263,6 +267,11 @@ export default async (req) => {
       if (!c.can) return json({ error: 'not_open' }, 403);
       if (!c.joined) return json({ camp: null, n: (await Camp.read()).shared.n });
       return json({ camp: await campView(r, await Camp.memberOf(r.id), !!b.lite) });
+    }
+    if (b.op === 'yomu') {   // 冬休みテキストのページ（30分だけのリンク。申し込んだ人と確かめる人だけ）
+      await campOpen();
+      if (!textOk(await Camp.memberOf(r.id), r)) return json({ error: 'not_open' }, 403);
+      return json(await Yomu.pages(String(b.book || '')));
     }
     if (b.op === 'camp_apply') {
       const c = await campMe(r);

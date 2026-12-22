@@ -2,7 +2,7 @@
  * 合宿の「申込、完了！」の画面（申し込んでから、合宿の画面が開くまでの間。塾長 2026/12/22：待っている人が楽しみになる画面に）
  *   流れ：君の県の王様と参加証 → いま準備中・いつ開くか・開いたらLINEで連絡 → 冬休みテキスト → 開いたら最初にやる3つ → 今のうちにできること → 友だちを呼ぶと、その場でランキングの王冠 → おわり
  * - 使う所：index.html の drawWait。Machi.html(camp) … 中身（camp は me.camp。wait・applied・text・invite）、Machi.run(場所) … 動き
- * - 冬休みテキストのリンクは settings の camp.text（https のリンク）。空の間は「もうすぐ、ここで読めます」。リンクはリポジトリに書かない
+ * - 冬休みテキストは settings の camp.text を true にすると読める（yomu.js。ポータルの中だけ・リンクは渡さない）。それまでは「もうすぐ、ここで読めます」
  * - 申し込んだ人数は出さない（塾長）。東と西の組は 12/24 0時まで動くことがあるので、ここでは書かない
  * - 動きはスクロールに合わせて1回だけ。形は machi.css（スマホの絵・見出しの動きは shoukai.css と同じ物）
  */
@@ -29,7 +29,7 @@
     return '<li class="sk-in"><div class="mc-n" aria-hidden="true" data-t="' + n + '"></div><div class="mc-st"><h3>' + h + '</h3><p>' + p + '</p></div><div class="sk-ph"><img src="' + I + img + '.webp" alt="' + alt + '" width="560" height="900" loading="lazy"></div></li>';
   }
   function html(c) {
-    var x = c.applied, g = got(), url = /^https:\/\//.test(c.text || '') ? c.text : '', K = window.Gotochi, en = K && K.K[x.pref] ? K.K[x.pref][0].toUpperCase() : 'WINTER';
+    var x = c.applied, g = got(), yomu = !!c.text, K = window.Gotochi, en = K && K.K[x.pref] ? K.K[x.pref][0].toUpperCase() : 'WINTER';
     return '<section class="mc-top"><div class="mc-yoko" aria-hidden="true"><span data-t="' + en + '"></span><span data-t="' + en + '"></span></div>' + kata(x.pref, 'far') + kata(x.pref, 'near') + '<h2>申込、完了！</h2><p class="mc-dai">' + nw(['君は、', '<b>' + esc(x.pref) + '</b>代表。']) + '</p>' +
         '<div class="mc-king">' + (K ? K.king(x.pref, 470) : '') + '</div></section>' +
       '<section class="mc-tk" aria-label="参加証"><div class="mc-tk-a"><span>参加証</span><b>全国対抗！冬休み追い込み合宿</b></div><dl><div class="w"><dt>ペンネーム</dt><dd>' + esc(x.pen) + '</dd></div><div><dt>合宿番号</dt><dd class="num">' + esc(x.code) + '</dd></div><div><dt>期間</dt><dd class="num">12/23–1/6</dd></div></dl></section>' +
@@ -37,8 +37,8 @@
         '<p>' + nw(['全員分のマイページと', '自習室の準備に、', '時間がかかっています。', '楽しみに待っていてください。']) + '</p></section>' +
       '<section class="mc-sora"><span class="mc-bg" aria-hidden="true" data-t="OPEN"></span><div class="mc-hoshi" aria-hidden="true">' + SORA.map(function (k) { return kata(k[0], '', 'left:' + k[1] + '%;top:' + k[2] + '%;width:' + k[3] + 'px;filter:blur(' + k[4] + 'px)'); }).join('') + '</div><i class="mc-hi" aria-hidden="true"></i><p class="k">マイページに入れるのは</p>' + when(c.wait) + '<div class="mc-line"><p>' + nw(['入れるようになったら、', 'LINEで連絡します']) + '</p><small>' + nw(['このページが、そのままマイページになります。', 'もう一度申し込む必要はありません。']) + '</small></div></section>' +
       '<section class="mc-text sk-in"><div class="mc-yoko" aria-hidden="true"><span data-t="KING OF JUKEN"></span><span data-t="KING OF JUKEN"></span></div><h2>' + nw(['待っている', 'あいだに、']) + '<br>' + nw(['冬の作戦を、', '1冊で。']) + '</h2>' +
-        (url ? '<a class="mc-book" href="' + esc(url) + '" target="_blank" rel="noopener">' : '<div class="mc-book">') + '<img src="/app/img/338998812d.webp" alt="冬休みテキスト2026の表紙" width="512" height="800">' + (url ? '</a>' : '</div>') +
-        (url ? '<a class="t-btn brand" href="' + esc(url) + '" target="_blank" rel="noopener">冬休みテキストを読む</a><small>申し込んだ人へのプレゼント。無料です</small>'
+        (yomu ? '<button class="mc-book" type="button" data-yomu="fuyu-text-2026" aria-label="冬休みテキストを読む">' : '<div class="mc-book">') + '<img src="/app/img/338998812d.webp" alt="冬休みテキスト2026の表紙" width="512" height="800">' + (yomu ? '</button>' : '</div>') +
+        (yomu ? '<button class="t-btn brand" type="button" data-yomu="fuyu-text-2026">冬休みテキストを読む</button><small>申し込んだ人へのプレゼント。無料です</small>'
           : '<p class="mc-soon">もうすぐ、ここで読めます</p><small>いま仕上げています。できたら、この場所にボタンが出ます</small>') + '</section>' +
       '<section class="mc-san"><h2>' + nw(['開いたら、', 'まずこの3つ。']) + '</h2><ol>' +
         step(1, nw(['使う教材を、', '入れる']), '15日分の予定が、自動でできあがる。', 'plan', '今日の計画の画面') +

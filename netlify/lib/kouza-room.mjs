@@ -33,9 +33,9 @@ export async function file(path) {
   cache.set(path, { at: Date.now(), v });
   return v;
 }
-async function sign(paths) {
+export async function sign(paths, secs = HOURS * 3600) {
   if (!paths.length) return {};   // 文字だけの単元（社会）。空のまま頼むと置き場がエラーを返す
-  const r = await st('sign/kouza', { method: 'POST', body: JSON.stringify({ expiresIn: HOURS * 3600, paths }) });
+  const r = await st('sign/kouza', { method: 'POST', body: JSON.stringify({ expiresIn: secs, paths }) });
   if (!r.ok) throw err('not_ready');
   const o = {};
   for (const x of await r.json()) if (x.signedURL) o[x.path] = env('SUPABASE_URL') + '/storage/v1' + x.signedURL;

@@ -78,6 +78,7 @@ def tochu(q, nd):
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
 def one(i, q, tag):
     bad.clear(); look.clear(); stat.clear(); MB.bad.clear(); MB.SEGS.clear(); w = f'{tag}問{i + 1}'
+    for m in re.finditer(r'.{0,8}[\x00-\x1f].{0,8}', re.sub(r'<svg.*?</svg>', '', flat(q), flags=re.S), re.S): bad.append(f'{w}：見えない文字がまじっている（r を付けない文字列の \\times・\\frac など） {m.group()!r}')
     yk = re.search(r'有効数字(\d)桁', ' '.join(x for x in q['s'] if isinstance(x, str)))
     if yk and any(r['k'] == 'T' for r in q['a']):   # 途中まで2桁に丸めると答えが変わる問題がある（物理基礎の総点検で24問）。途中の桁を、問題文でいつも決めておく
         n3 = int(yk[1]) + 1; i = max(j for j, x in enumerate(q['s']) if isinstance(x, str) and '有効数字' in x)

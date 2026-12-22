@@ -179,7 +179,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (x) { var p = x.split('='); if (p[0]) h[p[0]] = decodeURIComponent(p[1] || ''); });
   var kind = ['day', 'range', 'all'].indexOf(h.k) >= 0 ? h.k : 'all';
-  var A = Math.max(0, Math.min(DAYS - 1, parseInt(h.a, 10) || 0)), B = Math.max(A, Math.min(DAYS - 1, isNaN(parseInt(h.b, 10)) ? DAYS - 1 : parseInt(h.b, 10)));
+  var HON = false, A = 0, B = 14, EN = 'WINTER CAMP 2026';   // HON … 本入部の計画（始まりの日と日数がちがう。d.start・d.days）
+  function setup(d) {
+    if (d.start && d.days) { HON = true; START = Date.parse(d.start + 'T00:00:00+09:00'); DAYS = d.days; EN = 'STUDY PLAN'; }
+    A = Math.max(0, Math.min(DAYS - 1, parseInt(h.a, 10) || 0)); B = Math.max(A, Math.min(DAYS - 1, isNaN(parseInt(h.b, 10)) ? DAYS - 1 : parseInt(h.b, 10)));
+  }
+  function span() { return DAYS % 7 === 0 && DAYS <= 28 ? DAYS / 7 + '週間' : DAYS + '日間'; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function at(i) { var d = new Date(START + i * 86400e3 + 9 * 3600e3); return { m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() }; }
   function hm(m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); }
@@ -192,28 +197,31 @@
   function rt(p, x) { var m = mo(p, x); return x.from != null ? PL.rangeText(m.unit, x.from, x.to) : ''; }
   function head(d, title, sub) {
     var p = d.plan, on = p.days.filter(function (x) { return x.length; }).length, all = p.days.reduce(function (a, x) { return a + dm(x); }, 0), per = on ? Math.round(all / on / 10) * 10 : 0;
-    return '<header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">WINTER CAMP 2026</div><h1>' + title + '</h1><p class="sub">' + sub + '</p></div>' +
-      '<div class="pp-goal"><div><span>目標</span><b>' + p.goal + '<small>時間</small></b></div><div><span>計画</span><b>' + Math.round(all / 60) + '<small>時間</small></b></div><div><span>1日あたり</span><b>' + Math.floor(per / 60) + '<small>時間</small>' + (per % 60 ? per % 60 + '<small>分</small>' : '') + '</b></div></div></header>';
+    return '<header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">' + EN + '</div><h1>' + title + '</h1><p class="sub">' + sub + '</p></div>' +
+      '<div class="pp-goal">' + (HON ? '' : '<div><span>目標</span><b>' + p.goal + '<small>時間</small></b></div>') + '<div><span>計画</span><b>' + Math.round(all / 60) + '<small>時間</small></b></div><div><span>1日あたり</span><b>' + Math.floor(per / 60) + '<small>時間</small>' + (per % 60 ? per % 60 + '<small>分</small>' : '') + '</b></div></div></header>';
   }
   function legend(p) {   // 教材の一覧（色・名前・範囲・期間）
     return '<ul class="pp-mats">' + p.mats.map(function (m) {
       var per = m.a === 0 && m.b === DAYS - 1 ? '' : (at(m.a).m + '/' + at(m.a).d) + (m.a === m.b ? '' : '〜' + at(m.b).m + '/' + at(m.b).d);
-      var what = m.how === 'daily' ? '毎日 ' + jt(m.min) : m.how === 'once' ? (at(m.a).m + '/' + at(m.a).d) + ' ' + jt(m.min) : PL.rangeText(m.unit, m.from, m.to) + '・1日 ' + jt(m.min);
+      var what = m.how === 'daily' ? (HON ? '平日 ' : '毎日 ') + jt(m.min) : m.how === 'once' ? (at(m.a).m + '/' + at(m.a).d) + ' ' + jt(m.min) : PL.rangeText(m.unit, m.from, m.to) + '・' + (HON ? '平日 ' : '1日 ') + jt(m.min);
       return '<li class="pl-k-' + m.k + '"><i></i><b>' + esc(PL.matName(m)) + '</b><small>' + esc(what) + (per && m.how !== 'once' ? '・' + per : '') + '</small></li>';
     }).join('') + '</ul>';
   }
   function who(d) { return esc(d.code) + ' ' + esc(d.pen) + (LV[d.lv] ? '（' + LV[d.lv] + '）' : ''); }
-  function foot(left) { return '<footer class="pp-foot"><span>' + left + '</span><span><b>家勉部</b> 全国対抗！冬休み追い込み合宿 2026</span></footer>'; }
+  function foot(left) { return '<footer class="pp-foot"><span>' + left + '</span><span><b>家勉部</b> ' + (HON ? '家で、全国の仲間と勉強する部活' : '全国対抗！冬休み追い込み合宿 2026') + '</span></footer>'; }
 
   function pageAll(d) {   // 5列×3段＝15日（合宿のスタンプカードと同じ並び）
-    var p = d.plan, cells = '', most = Math.max.apply(null, p.days.map(function (x) { return x.length; }));
-    for (var c = 0; c < DAYS; c++) {
+    var p = d.plan, cells = '', pages = [], most = Math.max.apply(null, p.days.map(function (x) { return x.length; }));
+    for (var c = 0; c < DAYS; c++) {   // 15日ごとに1枚
       var a = at(c), day = p.days[c], m = dm(day);
-      cells += '<div class="pp-c' + (a.w === 0 ? ' sun' : a.w === 6 ? ' sat' : '') + (m ? '' : ' rest') + '"><div class="ch"><span class="dn">' + a.m + '/' + a.d + '<small>' + DOW[a.w] + '</small></span><span class="day">DAY ' + (c + 1) + '</span>' + (m ? '<i class="st"></i>' : '') + '</div>' +
+      cells += (c ? '|' : '') + '<div class="pp-c' + (a.w === 0 ? ' sun' : a.w === 6 ? ' sat' : '') + (m ? '' : ' rest') + '"><div class="ch"><span class="dn">' + a.m + '/' + a.d + '<small>' + DOW[a.w] + '</small></span><span class="day">DAY ' + (c + 1) + '</span>' + (m ? '<i class="st"></i>' : '') + '</div>' +
         (m ? '<ul>' + day.map(function (x) { var mm = mo(p, x), r = rt(p, x); return '<li class="pl-k-' + mm.k + '"><i class="bx"></i><i class="cl"></i><span class="nm">' + esc(PL.matName(mm)) + '</span><span class="tm">' + hm(x.min) + '</span>' + (r ? '<span class="rg">' + esc(r) + '</span>' : '') + '</li>'; }).join('') + '</ul><div class="tot"><span>計画</span><b>' + hm(m) + '</b></div>' : '<div class="rs">休み</div>') + '</div>';
     }
-    return ['<section class="pp-page">' + head(d, '冬休み 15日間の計画', '12/23（水）〜 1/6（水）・ ' + who(d)) + legend(p) +
-      '<div class="pp-cal' + (most > 6 ? ' many' : '') + '">' + cells + '</div>' + foot('やったものに ✓。30分以上勉強した日は、右上の丸にスタンプ') + '</section>'];
+    if (HON) for (var e = DAYS; e % 15; e++) cells += '|<div class="pp-c memo">' + (e === DAYS ? '<div class="ch"><span class="dn"><small>メモ</small></span></div>' : '') + '</div>';
+    var cs = cells.split('|'), n = Math.ceil(cs.length / 15), a0 = at(0), z0 = at(DAYS - 1);
+    for (var g = 0; g < n; g++) pages.push('<section class="pp-page">' + head(d, HON ? span() + 'の計画' : '冬休み 15日間の計画', (HON ? a0.m + '/' + a0.d + '（' + DOW[a0.w] + '）〜 ' + z0.m + '/' + z0.d + '（' + DOW[z0.w] + '）' : '12/23（水）〜 1/6（水）') + '・ ' + who(d)) + legend(p) +
+      '<div class="pp-cal' + (most > 6 ? ' many' : '') + '">' + cs.slice(g * 15, g * 15 + 15).join('') + '</div>' + foot('やったものに ✓。30分以上勉強した日は、右上の丸にスタンプ' + (n > 1 ? '　' + (g + 1) + '／' + n + '枚' : '')) + '</section>');
+    return pages;
   }
   function pageRange(d) {   // 長い時は何枚かに分ける（1枚目は頭と教材の一覧つき）
     var p = d.plan, n = B - A + 1, sum = 0, rows = [];
@@ -228,7 +236,7 @@
     pages.push(cur);
     var th = '<thead><tr><th>日にち</th><th>やること（やったら ✓）</th><th>計画</th><th>やった時間</th><th>印</th></tr></thead>';
     return pages.map(function (pg, k) {
-      var top = k ? '<header class="pp-head mini"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">WINTER CAMP 2026</div><h1>' + a1.m + '/' + a1.d + '〜' + b1.m + '/' + b1.d + ' の計画（' + (k + 1) + '／' + pages.length + '）</h1></div></header>'
+      var top = k ? '<header class="pp-head mini"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">' + EN + '</div><h1>' + a1.m + '/' + a1.d + '〜' + b1.m + '/' + b1.d + ' の計画（' + (k + 1) + '／' + pages.length + '）</h1></div></header>'
         : head(d, a1.m + '/' + a1.d + '〜' + b1.m + '/' + b1.d + ' の計画', n + '日間 ・ 計画 ' + jt(sum) + ' ・ ' + who(d)) + legend(p);
       return '<section class="pp-page">' + top + '<table class="pp-tb">' + th + '<tbody>' + pg.join('') + '</tbody></table><div style="flex:1"></div>' +
         foot('やった時間は、自分で書きこもう（自習室の時間は、家勉部に自動で残ります）' + (pages.length > 1 ? '　' + (k + 1) + '／' + pages.length + '枚' : '')) + '</section>';
@@ -241,7 +249,7 @@
       var mm = mo(p, x), r = rt(p, x), sub = [r, mm.note].filter(Boolean).join('・');
       return '<li class="pl-k-' + mm.k + '"><i class="bx"></i><i class="cl"></i><span><b>' + esc(PL.matName(mm)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><span class="tm"><b>' + jt(x.min) + '</b><small>やった <u></u> 分</small></span></li>';
     }).join('') : '<li><span></span><span></span><span><b>今日は休みの日</b><small>ゆっくり休んで、明日にそなえよう</small></span><span></span></li>';
-    return ['<section class="pp-page"><header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">WINTER CAMP 2026 ・ DAY ' + (A + 1) + ' / 15</div>' +
+    return ['<section class="pp-page"><header class="pp-head"><div><div class="pp-k"><img src="/app/img/fbf4ab7b67.webp" alt="家勉部">' + EN + ' ・ DAY ' + (A + 1) + ' / ' + DAYS + '</div>' +
       '<div class="pp-big" style="margin-top:12px"><b>' + a.m + '/' + a.d + '</b><span>' + DOW[a.w] + '曜日の予定</span></div><p class="sub">' + who(d) + '</p></div>' +
       '<div class="pp-goal"><div><span>今日の計画</span><b>' + (m ? Math.floor(m / 60) + '<small>時間</small>' + (m % 60 ? m % 60 + '<small>分</small>' : '') : '休み') + '</b></div><div><span>やった時間</span><b style="min-width:70px">&nbsp;</b></div></div></header>' +
       '<div class="pp-day"><div><h2 class="pp-sec"><small>TO DO</small>今日やること</h2><ul class="pp-todo">' + todo + '</ul>' +
@@ -260,14 +268,15 @@
     document.querySelectorAll('.pp-fit').forEach(function (f) { f.style.transform = 'scale(' + s + ')'; f.style.marginLeft = Math.max(PAD / 2, (cw - 794 * s) / 2) + 'px'; f.style.height = (1123 * s) + 'px'; });
   }
   function draw(d) {
-    if (!d.plan) return msg('まだ計画がありません', '家勉部の合宿の画面から、計画を立ててください');
+    if (d.plan) setup(d);
+    if (!d.plan) return msg('まだ計画がありません', '家勉部の計画の画面から、計画を立ててください');
     var pages = kind === 'day' ? pageDay(d) : kind === 'range' ? pageRange(d) : pageAll(d);
     if (DEMO && !h.own) pages = pages.map(function (pg) { return pg.replace(/<\/section>$/, '<div class="pp-wm" aria-hidden="true"><span>見本</span><i>SAMPLE</i></div></section>'); });
     $('ppStage').innerHTML = pages.map(function (pg) { return '<div class="pp-fit">' + pg + '</div>'; }).join('');
     $('ppBar').hidden = DEMO;
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
     $('ppHint').textContent = ios ? 'iPhone：「印刷・PDFで保存」→ 右上の共有 →「ファイルに保存」で PDF にできます。A4 の縦で' + pages.length + '枚に出ます' : 'A4 の縦で' + pages.length + '枚に出ます。PDF にする時は、プリンターで「PDFに保存」を選んでください';
-    document.title = (kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : '15日間の計画') + '｜家勉部';
+    document.title = (kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : span() + 'の計画') + '｜家勉部';
     fit(); addEventListener('resize', fit);
   }
   $('ppGo').onclick = function () { window.print(); };
@@ -277,9 +286,10 @@
     if (!dd || !dd.plan) dd = { plan: window.IPPlan.sample({ today: 3 }).plan, pen: 'みほん', code: 'W38271', lv: 11 };
     return draw(dd);
   }
+  if (h.t === 'pv' && h.m === 'h') { var hs = window.IPPlan.sampleH(function () { return ''; }).cur; return draw({ plan: hs.plan, start: hs.start, days: hs.days, pen: 'みほん', code: '', lv: 11 }); }
   if (h.t === 'pv') return draw({ plan: window.IPPlan.sample({ today: 3 }).plan, pen: 'みほん', code: 'W38271', lv: 11 });
   if (!h.t) return msg('印刷ページの期限が切れました', '家勉部の計画の画面から、もう一度「印刷ページを開く」を押してください');
-  fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + h.t }, body: JSON.stringify({ op: 'print_view' }) })
+  fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + h.t }, body: JSON.stringify({ op: 'print_view', hon: h.m === 'h' || undefined }) })
     .then(function (r) { return r.json().then(function (d) { d._s = r.status; return d; }); })
     .then(function (d) {
       if (d._s === 401 || d.error === 'expired' || d.error === 'relogin') return msg('印刷ページの期限が切れました', '開いてから30分たつと、閉じます。家勉部の計画の画面から、もう一度開いてください');

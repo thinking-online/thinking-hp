@@ -20,6 +20,7 @@
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
+ *   { op: 'hplan' } / { op: 'hplan_save', start, days, plan } → { hplan } / { op: 'hplan_done', start, day, k, on } → { cur }  本入部の計画（netlify/lib/honbu-plan.mjs。印刷は print_token・print_view に hon: true）
  *   { op: 'plan_done', day, k, on }           → { plan }  今日やることの「やった」の印
  *   { op: 'words' }                           → { words }  学年別 英単語1000語の印と今日の数（netlify/lib/words.mjs の summary）
  *   { op: 'words_save', book, changes, tested, correct, cards, secs, answers } → { words }  印を直して今日の数を足す（answers はテストの1語ずつの正誤。復習の日を決める）
@@ -50,6 +51,7 @@ import * as Print from '../lib/camp-print.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 import * as Kouza from '../lib/kouza.mjs';
 import * as Honbu from '../lib/honbu.mjs';
+import * as HPlan from '../lib/honbu-plan.mjs';
 import * as Room from '../lib/kouza-room.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -244,6 +246,18 @@ export default async (req) => {
       if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
       const cm = await Camp.apply(r, b);
       return json({ camp: await campView(r, cm) });
+    }
+    if (b.op === 'hplan' || b.op === 'hplan_save' || b.op === 'hplan_done') {   // 本入部の計画（1/7 からも続けて使う。やめた人は見るだけ）
+      const hb = await honbuOf(r);
+      if (b.op === 'hplan') return json({ hplan: await HPlan.view(r.id, hb) });
+      if (b.op === 'hplan_done') return json({ cur: await HPlan.setDone(r.id, b, hb) });
+      return json({ hplan: await HPlan.save(r.id, b, hb, !!(await Camp.memberOf(r.id))) });
+    }
+    if ((b.op === 'print_token' || b.op === 'print_view') && b.hon) {   // 本入部の計画の印刷（本入部のあいだは何回でも）
+      if (!(await honbuOf(r))) return json({ error: 'not_paid' }, 402);
+      if (b.op === 'print_token') return json({ token: issueIppanSession(r.id, { ttl: 1800 }).token });
+      const c = await HPlan.current(r.id, true), me = meOf(r);
+      return json({ plan: c && c.plan, start: c && c.start, days: c && c.days, pen: me.nickname || me.lineName, code: '', lv: me.level });
     }
     if (b.op === 'print_token' || b.op === 'print_view') {   // 計画の印刷（買った人だけ・1/6 まで）
       const pm = await Print.memberPrint(r.id);

@@ -93,6 +93,7 @@
     X.showTab('win');
   }
   function planTab() {
+    if (IPPlan.honOn()) return IPPlan.openHon();   // 1/7 から：本入部の計画
     var c = X.st.camp, html = c.plan ? IPPlan.section(c) : '', bx = html ? /data-plan="lock"/.test(html) : true;
     if (c.plan && !bx) return IPPlan.view();   // できた計画（s-planv）
     build();

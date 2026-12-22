@@ -23,7 +23,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。honbu は本入部の管理と解約（&step=home・reason・keep・confirm・done）。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。home・win は &on=1 で合宿が始まった後・申込の前。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / hplan / kouza。hplan は本入部の計画（&state=none・new・end・lock、&camp=1、&at=home）。honbu は本入部の管理と解約（&step=home・reason・keep・confirm・done）。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。home・win は &on=1 で合宿が始まった後・申込の前。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -653,6 +653,8 @@
       <div><div class="t-eyebrow">塾生の方へ</div><h2>塾生のページへ</h2><p>授業・課題・自習室はこちらです</p></div>
     </a>
   </div>
+
+  <div id="hmPlan"></div>   <!-- 本入部の人の「今日の計画」（plan.js） -->
 
   <div id="hmAsk" hidden>
     <div class="ip-gap"></div>
@@ -1637,6 +1639,7 @@
     $('hmV2').textContent = me.nickname || 'まだ';
     $('hmJuku').hidden = !me.juku;
     $('hmAsk').hidden = !!me.target || !!me.juku;
+    if (window.IPPlan) IPPlan.home($('hmPlan'));
     if (window.Kouza) Kouza.home($('hmKouza'), me);
     if (window.Honbu) Honbu.entry($('meHonbu'), me);   // マイページの「本入部の管理」   // 講座の入口（受付が始まるまでは確かめる人だけ）
     go('home');
@@ -1683,6 +1686,11 @@
       if (PV === 'apply') openApply(); else if (PV === 'plan') IPPlan.make(); else if (PV === 'planv') IPPlan.view(); else showTab('win');
       if (PV === 'tango' && window.Tango) Tango.open();
       if (PV === 'camp' && window.CampShell) CampShell.deep();   // 見本：&tab=words・rank・plan・plus・ms（ミッション）・md（メダル）
+    }
+    else if (PV === 'hplan') {   // 本入部の計画：&state=none|new|end|lock・&camp=1（合宿生だった人）・&at=home（ホームのカード）
+      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高2', role: '高校生', level: 11, target: '早稲田大学 文化構想学部', onboarded: true, juku: false, kouza: { honnyubu: true } };
+      st.hplan = IPPlan.sampleH(function (k) { return params.get(k); }); drawHome();
+      if (params.get('state') === 'new') IPPlan.makeH('new'); else if (params.get('at') !== 'home') IPPlan.openHon();
     }
     else if (PV === 'honbu') {   // 本入部の管理と解約：&step=home|reason|keep|confirm|done・&reason=0〜5・&cancel=1・&admin=1（スタッフの確認待ち）・&zero=1・&plan=year
       st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, onboarded: true, kouza: { honnyubu: true } }; drawHome();

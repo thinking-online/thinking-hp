@@ -268,7 +268,7 @@ function hardColors(file) {
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);
       await g.close();
     }
-    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'home&on=1', 'win&on=1', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'camp&plan=1&day=5&tab=words', 'camp&plan=1&day=5&tab=plan', 'camp&day=5&tab=plan', 'camp&day=5&tab=plus', 'camp&zero=1&tab=rank', 'camp&plan=1&lock=1&day=14&tab=plan', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&free=c2', 'tango&free=c3', 'tango&free=h1', 'tango&free=h2', 'tango&free=h3', 'tango&after=1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=sugaku&st=open', 'kouza&c=rika&st=open', 'kouza&c=sugaku1a&st=paid', 'room&c=sugaku1a', 'room&c=butsuri&zero=1', 'room&step=unit', 'room&step=play', 'room&step=ans', 'room&step=self', 'room&step=end', 'room&c=kobun', 'room&c=kobun&step=words', 'room&c=kobun&step=card', 'room&c=kobun&step=card&open=1', 'room&c=kobun&step=list', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open', 'honbu', 'honbu&step=reason', 'honbu&step=keep&reason=2', 'honbu&step=keep&reason=5', 'honbu&step=confirm', 'honbu&step=done&cancel=1&zero=1', 'honbu&step=done&cancel=1&admin=1', 'honbu&cancel=1&admin=1', 'me']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
+    for (const pv of ['err', 'home&juku=1', 'home&t=0', 'home&on=1', 'win&on=1', 'back', 'apply', 'campjoin', 'camp', 'camp&day=5', 'camp&day=-1&tester=1', 'camp&day=14&zero=1&nolink=1', 'plan', 'planv', 'planv&print=buy', 'planv&print=paid', 'hplan', 'hplan&state=none&camp=1', 'hplan&state=new', 'hplan&state=end&camp=1', 'hplan&state=lock', 'hplan&at=home', 'camp&plan=1&day=3', 'camp&plan=1&lock=1&day=14', 'camp&plan=1&day=5&tab=words', 'camp&plan=1&day=5&tab=plan', 'camp&day=5&tab=plan', 'camp&day=5&tab=plus', 'camp&zero=1&tab=rank', 'camp&plan=1&lock=1&day=14&tab=plan', 'home&kz=1', 'kouza', 'kouza&c=daigaku', 'tango&free=c1', 'tango&free=c2', 'tango&free=c3', 'tango&free=h1', 'tango&free=h2', 'tango&free=h3', 'tango&after=1', 'tango&zero=1', 'tango&lock=1', 'kouza&c=kobun&st=open&test=1', 'kouza&c=sugaku&st=open', 'kouza&c=rika&st=open', 'kouza&c=sugaku1a&st=paid', 'room&c=sugaku1a', 'room&c=butsuri&zero=1', 'room&step=unit', 'room&step=play', 'room&step=ans', 'room&step=self', 'room&step=end', 'room&c=kobun', 'room&c=kobun&step=words', 'room&c=kobun&step=card', 'room&c=kobun&step=card&open=1', 'room&c=kobun&step=list', 'kouza&c=daigaku&st=applied', 'kouza&c=honnyubu&st=paid', 'kouza&c=honnyubu&st=open', 'honbu', 'honbu&step=reason', 'honbu&step=keep&reason=2', 'honbu&step=keep&reason=5', 'honbu&step=confirm', 'honbu&step=done&cancel=1&zero=1', 'honbu&step=done&cancel=1&admin=1', 'honbu&cancel=1&admin=1', 'me']) {   // camp・apply・campjoin は冬休み合宿、plan・planv は計画ツール、kouza は有料講座の申込の画面（2026/12/21）
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
       await g.route('https://thinking-online.com/**', r => {
@@ -518,6 +518,40 @@ function hardColors(file) {
         for (const m of await g.evaluate(LOOKS, '.pl-pv')) bad.push(gt + '印刷の見本（大きく）：' + m);
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-plan-preview-' + width + '-' + theme + '.png') });
       }
+      if (pv.startsWith('hplan')) {   // 本入部の計画（1/7 から）：いつまで → 平日・土日 → 休む日 → 教科 → 教材 → 計画。終わったら、つづき
+        const look = async (name, sel) => { await g.waitForTimeout(420); const H = await g.evaluate(() => document.documentElement.scrollHeight); await g.setViewportSize({ width, height: Math.max(1400, H + 200) }); await g.evaluate(() => scrollTo(0, 0)); await g.waitForTimeout(120); for (const m of await g.evaluate(LOOKS, sel)) bad.push(gt + name + '：' + m); await g.setViewportSize({ width, height: 1400 }); };
+        const HP = () => g.evaluate(() => { const c = IPPlan.current(); return c && { plan: c.plan, days: c.days, start: c.start }; });
+        const fits = async name => { const c = await HP(); try { const q = PLAN.cleanPlan(c.plan, { days: c.days, hon: true }); if (JSON.stringify(q.days) !== JSON.stringify(c.plan.days)) bad.push(gt + name + '：受け口が、計画の中身を落としている'); return c; } catch (e) { bad.push(gt + name + '：受け口が計画を断る（' + e.message + ' ' + (e.fields || '') + '）'); return c; } };
+        if (pv === 'hplan&state=new') {
+          await look('はじめに', '#s-plan'); await g.click('#plNext'); await look('いつまで', '#s-plan');
+          await g.click('[data-len="0"]'); await look('テストの日まで', '#s-plan'); await g.selectOption('#plEnd', '20'); await g.waitForTimeout(150); await g.click('#plNext'); await g.waitForTimeout(400);
+          await g.click('[data-wk="c"]'); await g.click('[data-ws="wd"][data-d="-30"]'); await look('平日と土日', '#s-plan'); await g.click('#plNext'); await g.waitForTimeout(400);
+          await g.click('[data-sunoff]'); await look('休む日', '#s-plan'); await g.click('#plNext'); await g.waitForTimeout(300); await g.click('#plNext'); await g.waitForTimeout(400);
+          await g.click('#plSecs button:has-text("英単語ターゲット1900")'); await look('教材', '#s-plan');
+          await g.click('#plPicked [data-edit]'); await g.waitForTimeout(350); await g.click('[data-mh="range"]'); await look('教材の画面', '#plSheet');
+          if (!/土日 約/.test(await g.textContent('#plMp'))) bad.push(gt + '「こうなります」に、平日と土日の量が出ない');
+          await g.click('#plMgo'); await g.waitForTimeout(400); await g.click('#plNext'); await look('できた計画', '#s-planv');
+          const c = await fits('新しい計画'), m = c && c.plan.mats.find(x => /1900/.test(x.name));
+          if (!c || c.days !== 20 || c.plan.wd !== 90 || c.plan.we !== 240) bad.push(gt + '20日・平日1時間30分・土日4時間の計画にならない');
+          if (m && c.plan.days.reduce((a, d) => a + d.filter(x => x.id === m.id).reduce((b, x) => b + x.to - x.from + 1, 0), 0) !== 1900) bad.push(gt + '1900語が、ぴったり割られていない');
+          if (await g.$('.pl-price b')) bad.push(gt + '本入部の印刷に、値段が出ている');
+        } else if (pv === 'hplan') {
+          await look('いまの計画', '#s-planv'); const n = (await g.$$('.pl-days li')).length; await g.click('[data-showpast]'); await g.waitForTimeout(200);
+          if (n !== 11 || (await g.$$('.pl-days li')).length !== 14) bad.push(gt + '前の日をたたむ・開くが、うまくいかない（' + n + '日）');
+          await g.click('.pl-now [data-ck][aria-pressed="false"]'); if ((await g.$$('.pl-now [data-ck][aria-pressed="true"]')).length !== 2) bad.push(gt + '今日のカードで、やった印が付かない');
+          await g.click('#plCarry'); await g.waitForTimeout(500); await fits('配り直した計画');
+          await g.click('[data-ptab="mat"]'); await look('教材ごと', '#s-planv'); await g.click('#s-planv [data-guide]'); await look('使い方', '#plSheet'); await g.click('#plSheet [data-x]'); await g.waitForTimeout(400);
+          await g.click('#plPrint'); await look('印刷', '#plSheet'); if (!(await g.$('#plGoPrint'))) bad.push(gt + '本入部の人が、印刷ページを開けない');
+          await g.click('#plSheet [data-x]'); await g.waitForTimeout(400); await g.click('#plRemake'); await g.waitForTimeout(400); if (!(await g.$('#s-plan.on [data-len]'))) bad.push(gt + '作り直しで「いつまで」が出ない');
+          await g.click('#plBack'); await g.waitForTimeout(400); if (!(await g.$('#s-planv.on .pl-now')) || (await HP()).days !== 14) bad.push(gt + '作り直しをやめると、いまの計画にもどらない');
+        } else if (pv === 'hplan&state=end&camp=1') {
+          await look('終わった時', '#s-planv'); await g.click('[data-peek]'); await look('冬休みの計画を見返す', '#s-planv'); await g.click('[data-day="0"]'); await g.waitForTimeout(200);
+          if (await g.$('#plSheet.on')) bad.push(gt + '見返している冬休みの計画が、直せてしまう');
+          await g.click('[data-unpeek]'); await g.waitForTimeout(300); await g.click('[data-mk="next"]'); await look('つづき', '#s-plan'); await g.click('#plNext'); await g.waitForTimeout(500);
+          const c = await fits('つづきの計画'); if (!c || c.start !== '2027-01-21' || !c.plan.mats.length) bad.push(gt + 'つづきの計画が、今日から始まらない');
+        } else await look('画面', pv === 'hplan&at=home' ? '#s-home' : '#s-planv');
+        if (pv === 'hplan&state=lock' && !(await g.$('.pl-lockbar [data-honnyubu]'))) bad.push(gt + 'やめた人に、本入部への入口が出ない');
+      }
       if (pv === 'planv&print=paid') {   // 買ったあと：期間をえらぶ → 印刷ページを開く
         await g.click('#plPrint'); await g.waitForTimeout(400); await g.click('[data-pk="range"]'); await g.waitForTimeout(200);
         if (!(await g.$('#plPa')) || !(await g.$('#plPb')) || !(await g.$('#plGoPrint'))) bad.push(gt + '買ったあとの印刷：期間の選ぶ所か、開くボタンが無い');
@@ -571,7 +605,7 @@ function hardColors(file) {
     }
 
   }
-  for (const k of ['day&a=3&b=3', 'range&a=0&b=14', 'all&a=0&b=14']) {   // 計画の印刷ページ（見本）：A4 1枚に収まる
+  for (const k of ['day&a=3&b=3', 'range&a=0&b=14', 'all&a=0&b=14', 'all&m=h', 'range&m=h&a=0&b=13', 'day&m=h&a=2&b=2']) {   // 計画の印刷ページ（見本）：A4 1枚に収まる
     const q = await b.newPage({ viewport: { width: 820, height: 1200 } });
     const qe = []; q.on('pageerror', e => qe.push(e.message));
     await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });

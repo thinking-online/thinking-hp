@@ -31,17 +31,17 @@ const ID = /^[a-z0-9]{1,8}$/;
 const int = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
 
 /** 画面から来た計画を確かめて、決まった形だけにする（知らない物は捨てる・形が違えば断る） */
-export function cleanPlan(p) {
+export function cleanPlan(p, { days: DAYS = CAMP.days, hon = false } = {}) {   // hon … 本入部の計画（honbu-plan.mjs。日数を選べる・平日と土日の時間）
   if (!p || typeof p !== 'object') throw bad('plan');
   const goal = Number(p.goal);
-  if (!Number.isInteger(goal) || goal < 5 || goal > 180) throw bad('goal');
-  const off = [...new Set((Array.isArray(p.off) ? p.off : []).map(Number))].filter(i => Number.isInteger(i) && i >= 0 && i < CAMP.days).sort((a, b) => a - b);
-  if (off.length >= CAMP.days) throw bad('off');
+  if (!Number.isInteger(goal) || goal < (hon ? 1 : 5) || goal > (hon ? 840 : 180)) throw bad('goal');
+  const off = [...new Set((Array.isArray(p.off) ? p.off : []).map(Number))].filter(i => Number.isInteger(i) && i >= 0 && i < DAYS).sort((a, b) => a - b);
+  if (off.length >= DAYS) throw bad('off');
   const mats = [], ids = new Set();
   for (const m of (Array.isArray(p.mats) ? p.mats : []).slice(0, 30)) {
     const id = String(m && m.id), k = String(m && m.k), how = String(m && m.how);
     if (!ID.test(id) || ids.has(id) || !SUBJ.includes(k) || !HOW.includes(how)) continue;
-    const min = int(m.min, 15, DAYMAX), a = int(m.a, 0, CAMP.days - 1), b = int(m.b, 0, CAMP.days - 1);
+    const min = int(m.min, 15, DAYMAX), a = int(m.a, 0, DAYS - 1), b = int(m.b, 0, DAYS - 1);
     if (min == null || min % 15 || a == null || b == null || a > b) continue;
     const o = { id, k, name: clean(m.name, 30), how, unit: UNITS.includes(m.unit) ? m.unit : '', min, a, b, note: clean(m.note, 40) };
     const f = int(m.from, 0, 99999), t = int(m.to, 0, 99999);
@@ -50,7 +50,7 @@ export function cleanPlan(p) {
   }
   if (!mats.length) throw bad('mats');
   const days = [];
-  for (let i = 0; i < CAMP.days; i++) {
+  for (let i = 0; i < DAYS; i++) {
     const d = Array.isArray(p.days) && Array.isArray(p.days[i]) ? p.days[i] : [];
     const out = [], seen = new Set();
     for (const x of d.slice(0, 20)) {
@@ -71,11 +71,17 @@ export function cleanPlan(p) {
     names.add(name);
     mine.push({ k, name, unit: UNITS.includes(x.unit) ? x.unit : '', total: int(x.total, 1, 99999), how: HOW.includes(x.how) ? x.how : 'range', min: int(x.min, 15, DAYMAX) || 60 });
   }
-  return { v: 2, goal, off, mats, days, mine };
+  const o = { v: 2, goal, off, mats, days, mine };
+  if (hon) {
+    const wd = int(p.wd, 15, DAYMAX), we = int(p.we, 15, DAYMAX);
+    if (wd == null || we == null) throw bad('goal');
+    o.wd = wd; o.we = we;
+  }
+  return o;
 }
 
-const inDay = (day, k) => (day || []).some(x => (x.id || x.k) === k);
-function cleanDone(done, plan) {
+export const inDay = (day, k) => (day || []).some(x => (x.id || x.k) === k);
+export function cleanDone(done, plan) {
   const out = {};
   for (const [i, ks] of Object.entries(done && typeof done === 'object' ? done : {})) {
     const day = plan.days[Number(i)];

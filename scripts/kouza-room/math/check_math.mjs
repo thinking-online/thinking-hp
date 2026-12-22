@@ -55,6 +55,7 @@ async function run([w, th]) {
   const snapFig = async (h, q, st) => { if (!(shots && w === 320 && th === (process.env.NIGHT ? 'dark' : 'light'))) return; await p.evaluate(() => { const f = document.querySelector('.rm-foot'); if (f) f.style.visibility = 'hidden'; }); await h.screenshot({ path: `${shots}/fig-${String(q).padStart(2, 0)}-${st}.png` }); await p.evaluate(() => { const f = document.querySelector('.rm-foot'); if (f) f.style.visibility = ''; }); };   // 下のボタンが図の文にかぶらないように
   for (const q of only) {
     await p.click(`[data-q="${q}"]`); await p.waitForSelector('#kmA .km-row');
+    await snap(q, 'b');   // 何も入れていない問題（答えを見ない解き直しの担当に渡す）
     if (await p.$('.km-wd')) await p.click('.km-wd summary');
     while (await p.$('#kmHb:not([disabled])')) await p.click('#kmHb');
     const it = items[q - 1];   // 答えを本当に押して入れる（奇数番は全部正しく、偶数番は1つだけまちがえる）

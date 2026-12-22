@@ -177,6 +177,7 @@
     $('winBody').querySelectorAll('[data-cspane]').forEach(function (b) { b.onclick = function () { toPane(b.dataset.cspane); }; });
     showPane(pane);
     if (window.IPPlan) IPPlan.bind($('winBody'));
+    if (window.Kinou && cur === 'room') Kinou.maybe(X);   // その日の最初だけ：きのうのがんばり（kinou.js）
     X.stopWin();   // 冬イベの右下の予約のボタンは、合宿生には出さない
   }
   function showPane(p) {

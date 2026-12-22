@@ -64,7 +64,7 @@ def rows(a, w, env):
         else:
             n = len(r['o']) if r['k'] == 'C' else r['n']; B.append({'k': '', 'v': str(r['v']), 'c': n})
             if r['k'] == 'C': [inline(t, env, w, True) for t in r['o']]
-            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > 4 else 0})
+            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > (4 if len(r['o']) < 3 else 2.5) else 0})
     return B, R
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
 def one(i, q, tag):
@@ -82,6 +82,10 @@ def one(i, q, tag):
         m = {'q': bl(q['s']), 'r': R, 'h': bl(q['h']), 'see': bl(q['see']), 'sol': bl(q['sol']), 'ans': bl(q['ans']), 'miss': [[P(a, env, w, True), P(b, env, w, True)] for a, b in q['miss']], 'key': [P(t, env, w) for t in q['key']], 'w': [[a, P(b, env, w)] for a, b in q['w']]}
     except (X.NG, KeyError, ValueError, SyntaxError) as e: return None, dict(stat), bad + [f'{w}：{e!r}'], []
     return {'t': q['t'], 'lv': q['lv'], 'b': B, 'alt': '', 'm': m}, dict(stat), bad + [f'{w}：{x}' for x in MB.bad], list(look)
+def strip(x):
+    """図の下書き（Fig）を外す"""
+    if isinstance(x, dict): x.pop('fig', None); [strip(v) for v in x.values()]
+    elif isinstance(x, (list, tuple)): [strip(v) for v in x]
 def load(p, n='ITEMS'):
     sys.path.insert(0, os.path.dirname(os.path.abspath(p))); s = importlib.util.spec_from_file_location('u_' + re.sub(r'\W', '_', p), p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return getattr(m, n)
 def main():
@@ -90,7 +94,7 @@ def main():
         t, part, f = U[u][:3]
         if not os.path.exists(f'{src}/{f}.py'): print(u, t, '（原稿がまだ無い）'); continue
         I = load(f'{src}/{f}.py')
-        with multiprocessing.Pool() as p: R = p.starmap(one, [(i, q, '') for i, q in enumerate(I)], chunksize=1)
+        with multiprocessing.Pool() as p: [strip(q) for q in I]; R = p.starmap(one, [(i, q, '') for i, q in enumerate(I)], chunksize=1)
         st = {}; [st.__setitem__(k, st.get(k, 0) + v) for r in R for k, v in r[1].items()]; B = [x for r in R for x in r[2]]
         print(u, t, len(I), '問', st)
         if os.environ.get('LOOK'): [print('  見る', *x) for r in R for x in r[3]]

@@ -13,9 +13,13 @@ def Q(t, lv, goal, s, a, h, see, sol, ans, miss, key, env=None, facts=None, w=()
     facts … 別のやり方で計算して正しいはずの Python の式（math・np と env の値が使える。例 'close(v, 2.0+sum([3.0*0.001]*4000), 1e-3)'）　w … ことばの意味 [(言葉, 意味)]"""
     return Node(t=t, lv=lv, goal=goal, s=s, a=a, h=h, see=see, sol=sol, ans=ans, miss=miss, key=key, w=list(w), env=env or {}, facts=facts or [])
 def T(tex, l=''): return Node(k='T', x=tex, l=l)                    # [[14]]・[[2.0]]・[[-3]] が入れる箱（整数か小数）。単位は箱の外に書く：'v=[[14]]\un{m/s}'
-def SVG(fig, cap=None): v = fig.svg(); return Node(k='svg', v=v, ng=fig.ng, cap=cap)      # 図。cap … 図の下の1行（何が分かる図か）
-def ST(*figs): return Node(k='st', f=list(figs))                    # コマ送り。SVG を順に（高さをそろえる。cap がその手順の説明）
+def SVG(fig, cap=None): v = fig.svg(); return Node(k='svg', v=v, ng=fig.ng, cap=cap, fig=fig)      # 図。cap … 図の下の1行（何が分かる図か）
+def even(F):
+    a, b = min(x['fig'].draw()[1] for x in F), max(x['fig'].draw()[2] for x in F)
+    for x in F: x['v'] = x.pop('fig').svg(a, b)
+    return F
+def ST(*figs): return Node(k='st', f=even(list(figs)))                    # コマ送り。SVG を順に（高さは自動でそろう。cap がその手順の説明）
 def MV(name, values, fn, i=0, cap=None):
     r"""指で動かす図。name … 動かす物（TeX 'v_0'）・values … 値の一覧（文字。単位つきでよい r'2.0\un{m/s}'）・fn(値) → (Fig, 下に出す文)。5〜13 こま。プリントには出ない（同じ事が分かる図か文を本文にも置く）"""
-    F = [fn(v) for v in values]; return Node(k='mv', var=name, v=[str(v) for v in values], f=[SVG(f) for f, _ in F], m=[m for _, m in F], i=i, cap=cap)
+    F = [fn(v) for v in values]; return Node(k='mv', var=name, v=[str(v) for v in values], f=even([SVG(f) for f, _ in F]), m=[m for _, m in F], i=i, cap=cap)
 def CE(s): return Node(k='ce', x=s)                                 # 真ん中に出す反応式 '2H2 + O2 -> 2H2O'（長ければ → の前で折る）

@@ -88,7 +88,9 @@ def macro(s, name, fn):
     while (i := s.find('\\' + name + '{')) >= 0:
         a = i + len(name) + 1; j = _brace(s, a); s = s[:i] + fn(s[a + 1:j]) + s[j + 1:]
     return s
-def show(s): return macro(macro(s, 'ce', ce_tex), 'un', un_tex) if '\\' in s else s
+def show(s):
+    if '\\' not in s: return s
+    t = macro(macro(s, 'ce', ce_tex), 'un', un_tex); return t[2:] if s.startswith('\\un{') else t   # 単位だけの時は、前に空きを入れない
 def showtext(t):
     return re.sub(r'\$([^$]*)\$', lambda m: '$' + show(m[1]) + '$', t)
 

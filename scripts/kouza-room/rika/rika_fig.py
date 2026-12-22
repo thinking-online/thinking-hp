@@ -166,13 +166,15 @@ class Fig:
     # ---- グラフ ----
     def axes(s, xr, yr, xl, yl, box=None, grid=None, xt=(), yt=(), O=True, arrow=True):
         """xr・yr … 目もりの範囲 (0, 10)。xl・yl … 軸の名前。xt・yt … [値 か (値, '文字')]。戻り値 g：g.p(x, y) が画面の点・g.plot(…)"""
-        x0, y0, w, h = box or (38, 24, 192, s.H - 62); return Axes(s, xr, yr, xl, yl, x0, y0, w, h, grid, xt, yt, O, arrow)
+        x0, y0, w, h = box or (38, 29, 192, s.H - 67); return Axes(s, xr, yr, xl, yl, x0, y0, w, h, grid, xt, yt, O, arrow)
     # ---- しあげ ----
     def _cost(s, cx, cy, w, h, m=2):
         l, r, t, b = cx - w / 2 - m, cx + w / 2 + m, cy - h / 2 - m + 1.5, cy + h / 2 + m - 1.5
         if l < 0 or r > s.W or t < 0 or b > s.H: return 1e6
         return sum(1 for a, d, q in s.obs if l - q < a < r + q and t - q < d < b + q) + 100 * sum(1 for L, R, T, B in s.box_ if l < R and r > L and t < B and b > T)
-    def svg(s):
+    def draw(s):
+        """文字を置いて、中身と、上下の使っている範囲を返す"""
+        if hasattr(s, 'done'): return s.done
         out = []
         for t, (px, py), d, cls, far in sorted(s.L, key=lambda z: z[2] != 'c'):
             w, h = size(t)
@@ -190,7 +192,11 @@ class Fig:
                     if k == 0: break
             if c > 0: s.ng.append(f'図の文字が重なる：{t}（重なり {c}）')
             s.box_.append((bx - w / 2, bx + w / 2, by - h / 2 + 1, by + h / 2 - 1)); out.append(text(t, bx, by, cls))
-        return f'<svg class="kf kr" viewBox="0 0 {s.W} {s.H}" width="{s.W}" height="{s.H}" role="img" aria-label="{html.escape(s.alt)}">' + ''.join(s.back + s.mid + s.top + out) + '</svg>'
+        Y = [b for _, b, _ in s.obs] + [z for b in s.box_ for z in b[2:]] or [0, s.H]; s.done = (''.join(s.back + s.mid + s.top + out), max(0, min(Y) - 6), min(s.H, max(Y) + 6)); return s.done
+    def svg(s, a=None, b=None):
+        """上下の余りは自動で切る。a・b … コマ送りで高さをそろえる時の上下"""
+        t, y0, y1 = s.draw(); a, b = math.floor(y0 if a is None else a), math.ceil(y1 if b is None else b)
+        return f'<svg class="kf kr" viewBox="0 {a} {s.W} {b - a}" width="{s.W}" height="{b - a}" role="img" aria-label="{html.escape(s.alt)}">' + t + '</svg>'
 
 class Axes:
     def __init__(g, f, xr, yr, xl, yl, x0, y0, w, h, grid, xt, yt, O, arrow):

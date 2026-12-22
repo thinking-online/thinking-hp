@@ -216,6 +216,10 @@
   ];
   // 見本：問題も解説も一から作った数学（塾長 2026/12/22）。売る物ではない（サーバーの COURSES に無い）。確かめる人とスタッフの確認（?look=）だけが中を見られる
   ALL.push({ id: 'sugaku-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '数', tag: '数学', name: '数学の見本', color: 'var(--s-ma)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'sugaku'; })[0].art, units: [['数学I', [['二次関数', 26]]]] });
+  // 理科も同じ（一から作っている7科目。1つの単元ができるごとに、置き場 科目-orig/ に足す）
+  [['butsurik', '物理基礎'], ['kagakuk', '化学基礎'], ['seibutsuk', '生物基礎'], ['chigakuk', '地学基礎'], ['butsuri', '物理'], ['kagaku', '化学'], ['seibutsu', '生物']].forEach(function (x) {
+    ALL.push({ id: x[0] + '-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '理', tag: '理科', name: x[1] + '（新しく作っている物）', color: 'var(--s-sc)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'rika'; })[0].art, units: [[x[1], [['見本', 10]]]] });
+  });
   var LIST = ALL.filter(function (c) { return !c.hidden; });   // 画面に出す講座
 
   /* ---------- 紹介のページ（古典・数学・理科）の言葉と画面 ----------

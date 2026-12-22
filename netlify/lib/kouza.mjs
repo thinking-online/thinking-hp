@@ -18,7 +18,7 @@ import { slackSales } from './kyotsu-notify.mjs';
 export const COURSES = {
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
   daigaku: { name: '大学・学部別講座', price: 39800, hidden: true },   // hidden … 中身ができるまで出さない（塾長 2026/12/22）。受付中にならず、新しい申込も受けない。出す時は、ここと kouza.js の hidden を消す
-  kobun: { name: '古典講座', price: 4980, room: true, okke: true },
+  kobun: { name: '古典講座', price: 4980, room: true },   // 2026/12/22 一から作った物に差しかえて、okke の印を外した（受付は、まだ開けていない）
   sugaku: { name: '数学講座', price: 4980, group: true },   // まとめの名前。申込は下の科目ごと（塾長 2026/12/21：それぞれ 4,980円）
   rika: { name: '理科講座', price: 4980, group: true },
   // link … 支払いリンク（settings の kouza_pay の名前）。値段が同じなので、数学・理科で1本ずつを科目で共用。どの科目かは申込番号でわかる

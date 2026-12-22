@@ -180,14 +180,21 @@
         ]
       }
     },
-    {   // 中学生：まだ出さない（hidden）。値段・支払いリンク・売り出す日が決まってから。値段は仮。出すと、中学生の人にだけ先に見える（groups）
-      id: 'chugaku', band: 'chu', hidden: true, art: '/app/img/0e4ba75e37.webp', item: '/app/img/bead024a44.webp', g: '冬', en: 'JUNIOR HIGH', kind: 'kouza', tag: '中学生', name: '冬の15日間 集中講座', color: 'var(--wood)', price: 4980, open: false, chips: ['英語', '数学', '国語', '理科', '社会'],
+    {   // 中学生：学年ごとに1つ（塾長 2026/12/22：1学年 4,980円・3学年セット 9,800円・1日3教科30問で15日）。まだ出さない（hidden）。出すと、中学生の人にだけ先に見える（groups）
+      id: 'chugaku', band: 'chu', hidden: true, art: '/app/img/0e4ba75e37.webp', item: '/app/img/bead024a44.webp', g: '中', en: 'JUNIOR HIGH', kind: 'kouza', tag: '中学生', name: '中学生講座', color: 'var(--wood)', price: 4980, open: false,
       fix: {}, room: true,
-      units: [['1日目・中1', [['英語：be動詞と一般動詞', 10], ['数学：正の数・負の数のたし算とひき算', 10], ['国語：漢字の読み', 10], ['理科：植物のつくりと分類', 10], ['社会：世界の姿と緯度・経度（地理）', 10]]], ['2日目・中1', [['英語：否定文と疑問文', 10], ['数学：かけ算・わり算と四則の計算', 10], ['国語：漢字の書き（同じ読みの漢字の使い分け）', 10], ['理科：動物の分類', 10], ['社会：世界の気候と暮らし（地理）', 10]]], ['3日目・中1', [['英語：複数形と代名詞', 10], ['数学：文字と式', 10], ['国語：文の組み立て（主語・述語・修飾語・文節）', 10], ['理科：物質の性質と密度', 10], ['社会：アジア州とヨーロッパ州（地理）', 10]]], ['4日目・中1', [['英語：疑問詞', 10], ['数学：一次方程式', 10], ['国語：品詞の見分け方', 10], ['理科：気体と水溶液', 10], ['社会：アフリカ州・南北アメリカ州・オセアニア州（地理）', 10]]], ['5日目・中1', [['英語：三人称単数のs', 10], ['数学：方程式の文章題', 10], ['国語：指示する語と接続する語', 10], ['理科：状態変化と蒸留', 10], ['社会：文明のおこりと縄文〜古墳時代（歴史）', 10]]], ['6日目・中1', [['英語：現在進行形とcan', 10], ['数学：比例と反比例', 10], ['国語：説明文を読む①', 10], ['理科：光・音・力', 10], ['社会：飛鳥〜平安時代（歴史）', 10]]], ['7日目・中1', [['英語：過去形', 10], ['数学：平面図形と空間図形', 10], ['国語：物語を読む①', 10], ['理科：火山・地震・地層', 10], ['社会：鎌倉・室町時代（歴史）', 10]]], ['8日目・中2', [['英語：be動詞の過去と過去進行形', 10], ['数学：式の計算', 10], ['国語：熟語の組み立てと四字熟語', 10], ['理科：物質の分解と化学式', 10], ['社会：日本の姿と時差（地理）', 10]]], ['9日目・中2', [['英語：未来の文', 10], ['数学：連立方程式', 10], ['国語：ことわざ・慣用句・故事成語', 10], ['理科：化学変化と質量', 10], ['社会：日本の地形と気候（地理）', 10]]], ['10日目・中2', [['英語：助動詞', 10], ['数学：連立方程式の文章題', 10], ['国語：動詞の活用', 10], ['理科：細胞と、植物のはたらき', 10], ['社会：日本の人口・資源・産業（地理）', 10]]], ['11日目・中2', [['英語：不定詞', 10], ['数学：一次関数の式とグラフ', 10], ['国語：助詞と助動詞', 10], ['理科：消化・呼吸・血液', 10], ['社会：九州〜近畿地方（地理）', 10]]], ['12日目・中2', [['英語：動名詞', 10], ['数学：一次関数の利用', 10], ['国語：敬語', 10], ['理科：電流と回路', 10], ['社会：中部〜北海道地方（地理）', 10]]], ['13日目・中2', [['英語：There is と接続詞', 10], ['数学：平行線と角・多角形', 10], ['国語：説明文を読む②', 10], ['理科：電力と磁界', 10], ['社会：世界の動きと戦国・安土桃山時代（歴史）', 10]]], ['14日目・中2', [['英語：比較', 10], ['数学：合同と、三角形・四角形', 10], ['国語：物語を読む②', 10], ['理科：気象の観測と雲のでき方', 10], ['社会：江戸時代（歴史）', 10]]], ['15日目・中2', [['英語：受け身とまとめの長文', 10], ['数学：確率と箱ひげ図', 10], ['国語：古文に親しむ', 10], ['理科：前線と日本の天気', 10], ['社会：開国と明治維新（歴史）', 10]]]],
+      subs: [
+        { id: 'chu1', name: '中1講座', lv: 7, units: [['1日目', [['英語：be動詞と一般動詞', 10], ['数学：正の数・負の数のたし算とひき算', 10], ['国語：漢字の読み', 10]]], ['2日目', [['理科：植物のつくりと分類', 10], ['社会：世界の姿と緯度・経度（地理）', 10], ['英語：否定文と疑問文', 10]]], ['3日目', [['数学：かけ算・わり算と四則の計算', 10], ['国語：漢字の書き（同じ読みの漢字の使い分け）', 10], ['理科：動物の分類', 10]]], ['4日目', [['社会：世界の気候と暮らし（地理）', 10], ['英語：複数形と代名詞', 10], ['数学：文字と式', 10]]], ['5日目', [['国語：文の組み立て（主語・述語・修飾語・文節）', 10], ['理科：物質の性質と密度', 10], ['社会：アジア州とヨーロッパ州（地理）', 10]]], ['6日目', [['英語：疑問詞', 10], ['数学：一次方程式', 10], ['国語：品詞の見分け方', 10]]], ['7日目', [['理科：気体と水溶液', 10], ['社会：アフリカ州・南北アメリカ州・オセアニア州（地理）', 10], ['英語：三人称単数のs', 10]]], ['8日目', [['数学：方程式の文章題', 10], ['国語：指示する語と接続する語', 10], ['理科：状態変化と蒸留', 10]]], ['9日目', [['社会：文明のおこりと縄文〜古墳時代（歴史）', 10], ['英語：現在進行形とcan', 10], ['数学：比例と反比例', 10]]], ['10日目', [['国語：説明文を読む①', 10], ['理科：光・音・力', 10], ['社会：飛鳥〜平安時代（歴史）', 10]]], ['11日目', [['英語：過去形', 10], ['数学：平面図形と空間図形', 10], ['国語：物語を読む①', 10]]], ['12日目', [['理科：火山・地震・地層', 10], ['社会：鎌倉・室町時代（歴史）', 10]]]] },
+        { id: 'chu2', name: '中2講座', lv: 8, units: [['1日目', [['英語：be動詞の過去と過去進行形', 10], ['数学：式の計算', 10], ['国語：熟語の組み立てと四字熟語', 10]]], ['2日目', [['理科：物質の分解と化学式', 10], ['社会：日本の姿と時差（地理）', 10], ['英語：未来の文', 10]]], ['3日目', [['数学：連立方程式', 10], ['国語：ことわざ・慣用句・故事成語', 10], ['理科：化学変化と質量', 10]]], ['4日目', [['社会：日本の地形と気候（地理）', 10], ['英語：助動詞', 10], ['数学：連立方程式の文章題', 10]]], ['5日目', [['国語：動詞の活用', 10], ['理科：細胞と、植物のはたらき', 10], ['社会：日本の人口・資源・産業（地理）', 10]]], ['6日目', [['英語：不定詞', 10], ['数学：一次関数の式とグラフ', 10], ['国語：助詞と助動詞', 10]]], ['7日目', [['理科：消化・呼吸・血液', 10], ['社会：九州〜近畿地方（地理）', 10], ['英語：動名詞', 10]]], ['8日目', [['数学：一次関数の利用', 10], ['国語：敬語', 10], ['理科：電流と回路', 10]]], ['9日目', [['社会：中部〜北海道地方（地理）', 10], ['英語：There is と接続詞', 10], ['数学：平行線と角・多角形', 10]]], ['10日目', [['国語：説明文を読む②', 10], ['理科：電力と磁界', 10], ['社会：世界の動きと戦国・安土桃山時代（歴史）', 10]]], ['11日目', [['英語：比較', 10], ['数学：合同と、三角形・四角形', 10], ['国語：物語を読む②', 10]]], ['12日目', [['理科：気象の観測と雲のでき方', 10], ['社会：江戸時代（歴史）', 10], ['英語：受け身とまとめの長文', 10]]], ['13日目', [['数学：確率と箱ひげ図', 10], ['国語：古文に親しむ', 10], ['理科：前線と日本の天気', 10]]], ['14日目', [['社会：開国と明治維新（歴史）', 10]]]] },
+        { id: 'chu3', name: '中3講座', lv: 9, units: [] }
+      ],
+      set: { id: 'chuset', name: '中学 3学年セット', d: '中1・中2・中3の3つ分', price: 9800, room: false },
       an: { faq: [
+        { q: '1日にどのくらい、かかりますか？', a: '1日3教科・30問で、30分ほどが目安です。前半の5問ずつ（15問）だけでも、その日は達成になります。' },
+        { q: '15日で終わらなくても大丈夫ですか？', a: '大丈夫です。日にちは目安なので、休んでも、そのまま続きから進められます。' },
+        { q: 'ほかの学年の講座も使えますか？', a: '使えます。前の学年の復習や、次の学年の先取りに。3学年まとめたセットもあります。' },
         { q: 'いつから見られますか？', a: 'お支払いが済むと、すぐに家勉部の中で開けます。' },
-        { q: 'いつまで見られますか？', a: '期限はありません。冬休みが終わっても、ずっと見られます。' },
-        { q: '15日で終わらなくても大丈夫ですか？', a: '大丈夫です。日にちは目安なので、好きな日・好きな教科から進められます。' }
+        { q: 'いつまで見られますか？', a: '期限はありません。ずっと見られます。' }
       ] }
     },
     {   // 社会：まだ出さない（hidden）。5科目とも部屋はできていて、確かめる人とスタッフだけが入れる。値段は1科目 4,980円で決定（塾長 2026/12/22）。支払いリンクと売り出す日が決まってから出す
@@ -213,7 +220,7 @@
      画面は /app/ippan/kouza/shots/ の写真：本物の部屋に、紹介のために書いた見本問題を入れて撮った物（scripts/kouza-room/shots.mjs）。
      有料の問題・解説は載せない（古文単語の2枚だけは、塾オリジナルの本物の単語）。
      ★ 書いてよいのは、部屋に本当にある物だけ（中身にない「時間配分」「記述対策」などは書かない）。問題はどれも「基礎」 */
-  function shotsOf(c) { return c.group || c.id === 'kobun' ? c.id : { sugaku: 'sugaku1a', rika: 'kagaku', shakai: 'nihonshi', chugaku: 'chugaku' }[c.id]; }
+  function shotsOf(c) { return (c.group || c.id) === 'chugaku' ? 'chugaku' : c.group || c.id === 'kobun' ? c.id : { sugaku: 'sugaku1a', rika: 'kagaku', shakai: 'nihonshi' }[c.id]; }
   var LEVEL = { q: 'どのくらいの難しさですか？', a: '基礎の問題です。教科書の内容を、自分の力で解けるようにするための講座で、難問や過去問の演習は入っていません。' };
   var SCENE = {
     play: { s: 'play', t: ['拡大しなくていい。', 'スマホで、そのまま解ける'], d: 'A4の問題を、1問ずつスマホの幅に組み直しました。文字も図も、読める大きさのまま。電車の中でも、開いたらすぐ1問です。' },
@@ -246,13 +253,14 @@
     faq: { q: 'どのくらいの難しさですか？', a: '教科書の基本から、共通テストの正誤問題で問われる所までです。土台を固めるための講座なので、資料や地図の読み取り、記述・論述の対策は入っていません。' }
   };
   LP.chugaku = {
-    kv: '/app/img/5a2aaabde0.webp', h: ['冬休みの15日で、', '5教科をひと回り'], lead: '1日に各教科10問ずつ。中1・中2の大事な所を、読んで、解いて、その場でなおす。3学期の授業と、受験の土台をつくる講座です。', cover: '1日に各教科10問。15日で、中1・中2の大事な所をひと回り',
-    who: ['冬休みに、何から復習すればいいかわからない方', '問題集を買っても、続いたことがない方', '中3で、受験の前に基礎をひと通り確かめたい方'],
+    kv: '/app/img/5a2aaabde0.webp', h: ['1日30分、15日で、', '5教科をひと回り'], lead: '1日3教科・10問ずつ。その学年の大事な所を、読んで、解いて、その場でなおす。やりきれる量にしぼった、中学生のための講座です。', cover: '1日3教科・30分。15日で、その学年の大事な所をひと回り',
+    who: ['何から復習すればいいか、わからない方', '問題集を買っても、続いたことがない方', '受験の前に、基礎をひと通り確かめたい方'],
     scenes: [
-      { s: 'unit', t: ['はじめに、', 'ここだけ読む'], d: 'その日に使うことを、短くまとめました。先に読んでから解くので、忘れている所があっても始められます。' },
+      { s: 'home', t: ['今日やる3教科が、', '開けばわかる'], d: '計画を立てなくても大丈夫。その日の3教科が並びます。前半の5問ずつだけでも、その日は達成。休んだ日があっても、そのまま続きから始められます。' },
+      { s: 'unit', t: ['はじめに、', 'ここだけ読む'], d: 'その単元で使うことを、短くまとめました。先に読んでから解くので、忘れている所があっても始められます。' },
       { s: 'play', t: ['1教科、10問。', '図も文章もスマホで'], d: '前半は基本、後半は定期テスト、最後の1問は力だめし。やさしい問題から始まるので、手が止まりにくくなっています。' },
-      { s: 'ans', t: ['まちがえた理由が、', 'その場でわかる'], d: 'どこから考えるか、ほかの答えはなぜちがうのかまで、1問ずつ解説します。最後に「ここを覚える」を1行で。' }, SCENE.home],
-    faq: { q: 'どの学年向けですか？', a: '中1・中2の復習が中心です。中3の方は、受験の前の総点検に使えます。中1の方は、まだ習っていない所（中2の内容）もふくまれます。' }
+      { s: 'ans', t: ['まちがえた理由が、', 'その場でわかる'], d: 'どこから考えるか、ほかの答えはなぜちがうのかまで、1問ずつ解説します。最後に「ここを覚える」を1行で。' }],
+    faq: { q: '中3の講座だけで、受験の対策になりますか？', a: '中3で習う内容の基礎と、入試の基本の問題までです。中1・中2の内容もあわせて確かめたい方は、3学年セットをおすすめします。志望校の過去問の演習は入っていません。' }
   };
   var SCENE_ART = { nayami: '/app/img/0b6137891b.webp', kansei: '/app/img/4e12d660b3.webp', list: '/app/img/943d31c3b4.webp' };
   function kvHTML(src, cls) { return '<div class="kz-kv' + (cls ? ' ' + cls : '') + '"><img src="' + src + '" width="1080" height="700" alt=""' + (cls === 'in' ? ' loading="lazy"' : '') + '></div>'; }
@@ -265,7 +273,8 @@
   function find(id) {   // 科目（数学1A など）は、まとめの講座（数学）に名前と単元をかぶせて返す
     for (var i = 0; i < ALL.length; i++) {
       var c = ALL[i]; if (c.id === id) return c;
-      for (var j = 0; j < (c.subs || []).length; j++) if (c.subs[j].id === id) { var o = {}, k; for (k in c) o[k] = c[k]; for (k in c.subs[j]) o[k] = c.subs[j][k]; o.group = c.id; o.subs = null; o.an = {}; for (k in c.an) if (k !== 'title') o.an[k] = c.an[k]; return o; }
+      if (c.set && c.set.id === id) { var t = {}, z; for (z in c) t[z] = c[z]; for (z in c.set) t[z] = c.set[z]; t.group = c.id; t.subs = null; t.set = null; t.units = null; t.members = c.subs; t.open = !!c.setOpen; return t; }   // 3学年セット
+      for (var j = 0; j < (c.subs || []).length; j++) if (c.subs[j].id === id) { var o = {}, k; for (k in c) o[k] = c[k]; for (k in c.subs[j]) o[k] = c.subs[j][k]; o.group = c.id; o.subs = null; o.set = null; o.an = {}; for (k in c.an) if (k !== 'title') o.an[k] = c.an[k]; return o; }
     }
     return null;
   }
@@ -375,9 +384,9 @@
 
   /* ---------- 講座の紹介 ---------- */
   /* 紹介のページ（古典・数学・理科）：見出しと本物の画面 → できること（画面つき） → 科目・単元 → こんな方に → 質問 → 申込 */
-  function goBtn(c, cls) { return c.subs && c.open ? '<a class="t-btn' + cls + '" href="#kzSubs">' + (c.id === 'sugaku' ? '範囲' : '科目') + 'を選ぶ</a>' : c.open ? '<a class="t-btn' + cls + '" href="' + applyUrl(c) + '">申し込む</a>' : '<button class="t-btn' + cls + '" type="button" disabled>受付準備中</button>'; }
+  function goBtn(c, cls) { return c.subs && c.open ? '<a class="t-btn' + cls + '" href="#kzSubs">' + (c.id === 'sugaku' ? '範囲' : c.set ? '学年' : '科目') + 'を選ぶ</a>' : c.open ? '<a class="t-btn' + cls + '" href="' + applyUrl(c) + '">申し込む</a>' : '<button class="t-btn' + cls + '" type="button" disabled>受付準備中</button>'; }
   function lpHTML(c, an) {
-    var p = lpOf(c), sh = shotsOf(c), one = c.subs ? '1' + (c.id === 'sugaku' ? '範囲' : '科目') : '受講料';
+    var p = lpOf(c), sh = shotsOf(c), one = c.subs ? '1' + (c.id === 'sugaku' ? '範囲' : c.set ? '学年' : '科目') : '受講料';
     var faq = c.an.faq.filter(function (x) { return !(c.open && !c.ready && /^いつから/.test(x.q)); });   // 受付中でも部屋がまだの時は「すぐに開けます」と書かない
     if (p.faq) faq = [p.faq].concat(faq);
     var h = c.group ? topbar(pageUrl(find(c.group), an), find(c.group).name) : topbar(pageUrl(null, an), '講座の一覧');
@@ -451,10 +460,15 @@
   }
   /* 科目を選ぶ（数学・理科）：href … 紹介のページ、または申込の画面（家勉部の中では data-kz-sub） */
   function subsHTML(c, an, inApp, have) {
-    return '<section class="kz-sec" id="kzSubs">' + chap('', '', c.id === 'sugaku' ? '範囲を選ぶ' : '科目を選ぶ') + '<div class="kz-subs">' + c.subs.map(function (x) {
-      var got = have && have[x.id], m = '<span class="kz-sub-m"><b>' + esc(x.name) + '</b><span>' + (got ? '申込ずみ・ずっと見られます' : un(x) + '単元・' + qn(x) + '問') + '</span></span>' + (got ? '<span class="kz-sub-go">ひらく</span>' : priceHTML(c, an, 'sm')) + '<span class="kz-chev">' + ic('chev') + '</span>';
+    return '<section class="kz-sec" id="kzSubs">' + chap('', '', c.id === 'sugaku' ? '範囲を選ぶ' : c.set ? '学年を選ぶ' : '科目を選ぶ') + '<div class="kz-subs">' + c.subs.map(function (x) {
+      var got = have && have[x.id], mine = x.lv && Kouza.me && Kouza.me.level === x.lv, m = '<span class="kz-sub-m"><b>' + esc(x.name) + (mine ? '<em class="kz-mine-g">あなたの学年</em>' : '') + '</b><span>' + (got ? '申込ずみ・ずっと見られます' : un(x) + '単元・' + qn(x) + '問') + '</span></span>' + (got ? '<span class="kz-sub-go">ひらく</span>' : priceHTML(c, an, 'sm')) + '<span class="kz-chev">' + ic('chev') + '</span>';
       return inApp ? '<button type="button" class="kz-subc" data-kz-sub="' + x.id + '">' + m + '</button>' : '<a class="kz-subc" href="' + pageUrl(find(x.id), an) + '">' + m + '</a>';
-    }).join('') + '</div><p class="kz-help">値段は、それぞれ1つ分です</p></section>';
+    }).join('') + setHTML(c, an, inApp, have) + '</div><p class="kz-help">値段は、それぞれ1つ分です' + (c.set ? '。セットは、3つを別々に買うより' + yen(c.price * c.subs.length - c.set.price) + '円安くなります' : '') + '</p></section>';
+  }
+  function setHTML(c, an, inApp, have) {   // 3学年セット（中学生）
+    if (!c.set) return ''; var x = find(c.set.id), got = have && have[x.id];
+    var m = '<span class="kz-sub-m"><b>' + esc(x.name) + '</b><span>' + (got ? '申込ずみ・ずっと見られます' : esc(c.set.d)) + '</span></span>' + (got ? '<span class="kz-sub-go">ひらく</span>' : priceHTML(x, an, 'sm')) + '<span class="kz-chev">' + ic('chev') + '</span>';
+    return inApp ? '<button type="button" class="kz-subc set" data-kz-sub="' + x.id + '">' + m + '</button>' : x.open ? '<a class="kz-subc set" href="' + applyUrl(x) + '">' + m + '</a>' : '<div class="kz-subc set">' + m + '</div>';
   }
   function unitsHTML(c, an) {
     return '<section class="kz-sec">' + chap('', '', '入っている単元') + '<p class="kz-uh"><b class="t-num">' + un(c) + '</b>単元・<b class="t-num">' + qn(c) + '</b>問' + (c.words ? '＋イラスト古文単語 <b class="t-num">' + c.words + '</b>語' : '') + '</p>' + c.units.map(function (g) {
@@ -509,7 +523,7 @@
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     var h = topbar('', 'もどる', true) +
       heroArt(c, paid && bu ? DONE_ART : c.art) + '<section class="kz-hero kz-hero-c' + (c.art ? ' has-art' : '') + '" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow(bu ? '' : esc(c.tag), c) +
-      '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : c.subs ? (c.id === 'sugaku' ? '範囲を選ぶ' : '科目を選ぶ') : 'お申込み') + '</span></h1>' + (bu ? '' : '<p class="kz-lead">' + esc(c.name) + '</p>') + '</section>';
+      '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : c.subs ? (c.id === 'sugaku' ? '範囲を選ぶ' : c.set ? '学年を選ぶ' : '科目を選ぶ') : 'お申込み') + '</span></h1>' + (bu ? '' : '<p class="kz-lead">' + esc(c.name) + '</p>') + '</section>';
     if (c.subs && st !== 'check') return h + subsHTML(c, false, true, Kouza.have) + '<div class="kz-after"><button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div>';
     h += '<div class="kz-close">';
     if (v && v.test) h += '<p class="kz-test">テスト環境（確かめる人だけ・本物のお金は動きません）</p>';
@@ -517,7 +531,7 @@
     if (paid) {
       h += '<span class="kz-done">' + ic('check') + '</span><p class="h">お支払いを確かめました</p>' +
         (v.appNo ? '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>' : '') +
-        (c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、ずっと見られます</small>' : '<small>' + (bu ? '本入部の中身は、家勉部のあちこちで開いていきます' : '講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます') + '</small>');
+        (c.members ? (c.members[0].ready || v.pv ? c.members.map(function (x) { return '<button class="t-btn" type="button" data-kz-sub="' + x.id + '">' + esc(x.name) + 'をひらく</button>'; }).join('') + '<small>3つとも、ずっと見られます</small>' : '<small>講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます</small>') : c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、ずっと見られます</small>' : '<small>' + (bu ? '本入部の中身は、家勉部のあちこちで開いていきます' : '講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます') + '</small>');
     } else if (st === 'check') {
       h += '<p class="k">少しお待ちください</p><p class="h">お支払いを確かめています</p>' +
         '<small>ふつうは数秒で開きます。この画面のままお待ちください</small>';
@@ -537,7 +551,7 @@
       if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
     }
     h += '</div>';
-    h += '<div class="kz-after">' + (paid ? '' : '<a class="t-btn line" href="' + pageUrl(c) + '">' + esc(c.name) + 'の紹介を見る</a>') +
+    h += '<div class="kz-after">' + (paid ? '' : '<a class="t-btn line" href="' + pageUrl(c.members ? find(c.group) : c) + '">' + esc(c.name) + 'の紹介を見る</a>') +
       '<button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div>';
     if (!paid && v && v.open) h += '<p class="kz-tail"><a href="' + PAGE + 'tokushoho.html">特定商取引法に基づく表記</a></p>';
     return h;
@@ -554,7 +568,7 @@
   }
   function testHTML(me) {   // 確かめる人だけ：全部の部屋に、買わなくても入れる（中身の確かめ用）
     if (!(me && me.tester) || !window.KouzaRoom) return '';
-    return '<details class="kz-test-rooms"><summary>講座の中身を見る<span class="t-badge gold">確かめる人だけ</span></summary><div class="kz-test-g">' + ALL.reduce(function (a, c) { return c.room && (c.subs || c.units.length) ? a.concat(c.subs || [c]) : a; }, []).map(function (x) { return '<button type="button" class="t-btn ghost sm" data-kz-test="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div></details>';
+    return '<details class="kz-test-rooms"><summary>講座の中身を見る<span class="t-badge gold">確かめる人だけ</span></summary><div class="kz-test-g">' + ALL.reduce(function (a, c) { return c.room ? a.concat((c.subs || [c]).filter(function (x) { return x.units && x.units.length; })) : a; }, []).map(function (x) { return '<button type="button" class="t-btn ghost sm" data-kz-test="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div></details>';
   }
   function mineOn(el) {
     el.querySelectorAll('[data-kz-test]').forEach(function (b) { b.onclick = function () { KouzaRoom.open(b.dataset.kzTest); }; });
@@ -633,7 +647,7 @@
       return true;
     },
     /* 講座のページ：受付中かをサーバーから読んで描き直す */
-    _open: function (map, rooms) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); c.ready = !!(rooms && (c.subs ? c.subs.every(function (x) { return rooms[x.id]; }) : rooms[c.id])); (c.subs || []).forEach(function (x) { x.ready = !!(rooms && rooms[x.id]); }); if (c.year) c.yearOpen = !!(map && map[c.id + '_year']); }); }
+    _open: function (map, rooms) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); c.ready = !!(rooms && (c.subs ? c.subs.every(function (x) { return rooms[x.id]; }) : rooms[c.id])); (c.subs || []).forEach(function (x) { x.ready = !!(rooms && rooms[x.id]); }); if (c.set) c.setOpen = !!(map && map[c.set.id]); if (c.year) c.yearOpen = !!(map && map[c.id + '_year']); }); }
   };
   function openFetch() {   // 受付中の講座（ログインなし）
     return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
@@ -644,7 +658,7 @@
   /* ---------- 講座のページ（/app/ippan/kouza/）なら、そこに描く ---------- */
   var root = document.getElementById('kz');
   if (root) {
-    var q = new URLSearchParams(location.search), an = q.get('an') === '1', get = function () { var x = find(q.get('c')); return x && x.hidden ? null : x; }, c = get();
+    var q = new URLSearchParams(location.search), an = q.get('an') === '1', get = function () { var x = find(q.get('c')); if (x && x.members) x = find(x.group); return x && x.hidden ? null : x; }, c = get();
     root.innerHTML = c ? detailHTML(c, an) : listHTML(an);
     root.classList.toggle('has-bar', !!c);
     document.title = c ? c.name + '｜家勉部' : '講座｜家勉部';

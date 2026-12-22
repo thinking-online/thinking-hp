@@ -300,6 +300,7 @@
 .rm-tx.ps p { font-size: 15px; font-weight: 400; word-break: normal; line-break: strict; text-wrap: wrap; }
 .rm-fig { margin-bottom: 14px; text-align: center; }
 .rm-fig img { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; }
+.rm-rt { padding: 0 1px; border-top: 1.5px solid currentColor; }
 .rm-nw { white-space: nowrap; }
 .rm-fr { display: inline-flex; flex-direction: column; align-items: center; margin: 0 3px; vertical-align: middle; font-size: .86em; line-height: 1.35; }
 .rm-fr i { padding: 0 3px; font-style: normal; white-space: nowrap; }
@@ -334,15 +335,27 @@
 .rm-pt { margin-top: 16px; }
 .rm-next strong, .rm-map .t, .rm-uh h1 { text-wrap: balance; word-break: auto-phrase; }   /* 1文字だけが次の行に落ちないように */
 
-/* 中学生の講座：学年ごとの進め方・中1／中2の区切り */
-.rm-gr3 { margin-top: 18px; padding: 18px var(--pad) 20px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.rm-gr3 div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.rm-gr3 button { min-height: 44px; border: 0; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); font-size: 14px; font-weight: 700; }
-.rm-gr3 button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
-.rm-gr3 p { margin: 10px 0 0; font-size: 14px; line-height: 1.85; }
-.rm-gr3 .h { margin-top: 18px; }
-.rm-gr3 .h small { display: block; font-size: 12px; font-weight: 700; color: var(--ink2); }
-.rm-gr3 .h b { font-size: 20px; line-height: 1.5; }
-.rm-gd { display: flex; align-items: center; gap: 12px; margin: 34px 4px 0; font-size: 13px; font-weight: 700; color: var(--ink2); }
-.rm-gd::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.rm-gd + .rm-part { margin-top: 16px; }
+/* 中学生の講座：今日の3教科（きほん5問 × 3 で達成） */
+.rm-day { margin-top: 18px; padding: 20px var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.rm-day-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rm-day-h h2 { margin: 0; font-size: 22px; }
+.rm-day-h p { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.rm-day-h p b { margin: 0 2px; font-size: 17px; color: var(--ink); }
+.rm-day ul { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.rm-day li button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--ink); text-align: left; }
+.rm-day li i { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 2px solid var(--line); border-radius: 50%; }
+.rm-day li i svg { width: 16px; height: 16px; stroke-width: 3; }
+.rm-day li span { font-size: 15px; font-weight: 700; line-height: 1.5; }
+.rm-day li small { display: block; font-size: 12px; color: var(--ink2); }
+.rm-day li em { font-size: 12px; font-style: normal; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.rm-day li .ok { border-color: transparent; background: var(--good-soft); }
+.rm-day li .ok i { border-color: var(--good); background: var(--good); color: var(--surface); }
+.rm-day li .ok em { color: var(--good); }
+.rm-day .n { margin: 16px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink2); }
+.rm-day.fin { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 16px; }
+.rm-day.fin img { width: 84px; height: auto; }
+.rm-day.fin b { font-size: 18px; line-height: 1.5; }
+.rm-day.fin p { margin: 6px 0 0; font-size: 13px; line-height: 1.8; }
+.rm-cta { grid-template-columns: minmax(0, 1fr); }
+.rm-cta .t-btn { max-width: 100%; }
+.rm-cta .t-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

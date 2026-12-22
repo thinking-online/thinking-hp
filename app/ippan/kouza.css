@@ -551,3 +551,6 @@
 /* 学年で分けた時の見出し（中学生の人：中学生の講座／高校生になったら） */
 .kz-band-d { margin: -4px 0 20px; font-size: 14px; line-height: 1.8; opacity: .82; }
 .kz-band-t { margin: 20px 2px 10px; font-size: 13px; font-weight: 700; color: var(--ink2); }
+.kz-subc.set { border-color: var(--gold); }
+.kz-mine-g { margin-left: 8px; padding: 3px 9px; border-radius: var(--r-xs); background: var(--gold); color: var(--on-yellow); font-size: 11px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.kz-close .t-btn + .t-btn { margin-top: 10px; }

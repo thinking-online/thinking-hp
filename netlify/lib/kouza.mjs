@@ -38,9 +38,14 @@ export const COURSES = {
   chiri: { name: '地理', price: 4980, link: 'shakai', room: true, hidden: true },
   seikei: { name: '政治経済', price: 4980, link: 'shakai', room: true, hidden: true },
   rinri: { name: '倫理', price: 4980, link: 'shakai', room: true, hidden: true },
-  chugaku: { name: '中学生 冬の15日間 集中講座', price: 4980, room: true, hidden: true },   // 値段は仮（塾長の返事待ち）
+  // 中学生（塾長 2026/12/22）：学年ごとに1つ 4,980円・3学年セット 9,800円。支払いリンクは、学年が chugaku（3学年で共用）・セットが chuset。売り出す日が決まるまで隠す
+  chugaku: { name: '中学生講座', price: 4980, group: true, hidden: true },
+  chu1: { name: '中1講座', price: 4980, link: 'chugaku', room: true, hidden: true },
+  chu2: { name: '中2講座', price: 4980, link: 'chugaku', room: true, hidden: true },
+  chu3: { name: '中3講座', price: 4980, link: 'chugaku', room: true, hidden: true },
+  chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'], hidden: true },   // grants … 払うと、この3つが開く
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
-const IDS = Object.keys(COURSES);
+const IDS = Object.keys(COURSES), SOON = ['shakai', 'chugaku', 'chuset'];   // SOON … まだ名前を出さない（受付中の一覧にも入れない）。売り出す時は hidden と一緒に外す
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）
    支払いリンクの名前は plans の link（月払い＝honnyubu・年払い＝honnyubu_year）。client_reference_id は年払いだけ最後に -y */
 const plansOf = id => COURSES[id].plans || { one: { price: COURSES[id].price, link: COURSES[id].link || id, label: '' } };
@@ -71,7 +76,7 @@ function linkFor(c, id, tester) {
 export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of IDS) if (COURSES[id].room && v && v.open && v.open[id]) o[id] = true; return o; }
 export async function openMap() {
   const c = await payCfg(), o = {};
-  for (const id of IDS) if (!COURSES[id].link && id !== 'shakai') for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && STRIPE(c.live[p.link]);
+  for (const id of IDS) if (!COURSES[id].link && !SOON.includes(id)) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && STRIPE(c.live[p.link]);
   return o;   // { honnyubu, honnyubu_year, daigaku, … }
 }
 
@@ -88,10 +93,13 @@ export async function paidMap(memberId) {
     const o = {};
     const now = Date.now();
     // 解約を予約した人は、払った期間の終わり（cancel_at）までは本入部のまま。過ぎたら Webhook が来なくても外す
-    for (const r of await ordersOf(memberId)) if (r.status === 'paid' && !ended(r, now)) o[r.kouza] = true;
+    for (const r of await ordersOf(memberId)) if (r.status === 'paid' && !ended(r, now)) for (const k of [r.kouza, ...((COURSES[r.kouza] || {}).grants || [])]) o[k] = true;   // セットは、中の講座も開く
     return o;
   } catch (e) { console.error('kouza paidMap', e.message); return {}; }
 }
+
+/* その講座が入ったセットを払い済みなら、その申込 */
+const owned = (rows, id) => rows.find(r => r.status === 'paid' && ((COURSES[r.kouza] || {}).grants || []).includes(id));
 
 /* 申込の画面の中身（講座ごと） */
 export async function view(member, id) {
@@ -102,7 +110,7 @@ export async function view(member, id) {
     if (!o) return { id, choose: true };
     id = o.kouza;
   }
-  const o = rows.find(r => r.kouza === id) || null;
+  const o = owned(rows, id) || rows.find(r => r.kouza === id) || null;
   const plans = Object.entries(plansOf(id)).map(([plan, p]) => {
     const l = linkFor(c, p.link, !!member.tester);
     return { plan, label: p.label, price: p.price, open: !!l, test: !!(l && l.test), pre: !!(l && l.pre),
@@ -124,6 +132,7 @@ export async function apply(member, id) {
   const c = await payCfg();
   if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
   const rows = await ordersOf(member.id);
+  if (owned(rows, id)) return view(member, id);   // もう持っている（セットで買った）人に、もう一度払わせない
   const o = rows.find(r => r.kouza === id);
   if (o && (o.status === 'canceled' || ended(o))) await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'applied', ...CLEAR_CANCEL, updated_at: new Date().toISOString() }) });
   else if (o && o.status === 'applied') await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ updated_at: new Date().toISOString() }) });   // 支払いから戻った時に、どの科目だったかを見る

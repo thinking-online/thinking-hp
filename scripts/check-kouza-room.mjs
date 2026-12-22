@@ -4,7 +4,7 @@ process.env.SUPABASE_URL = 'https://db.test'; process.env.SUPABASE_SECRET_KEY = 
 import crypto from 'node:crypto';
 const SK = 'staff-key-for-test-0123456789';
 let orders = [], ans = new Map(), signed = 0, open = {};
-const pay = { live: { honnyubu: 'https://buy.stripe.com/h', sugaku: 'https://buy.stripe.com/s', rika: 'https://buy.stripe.com/r', kobun: 'https://buy.stripe.com/k' } };
+const pay = { live: { honnyubu: 'https://buy.stripe.com/h', sugaku: 'https://buy.stripe.com/s', rika: 'https://buy.stripe.com/r', kobun: 'https://buy.stripe.com/k', chugaku: 'https://buy.stripe.com/c', chuset: 'https://buy.stripe.com/cs' } };
 const files = { 'nihonshi/index.json': { units: [{ t: 'N', part: 'P', n: 1 }] }, 'nihonshi/0/unit.json': [{ t: 't', lv: '', s: '{a→b}', e: 'e', p: 'p', b: [{ k: '答え', v: '2', c: 2 }], alt: '' }], 'kobun/index.json': { units: [{ t: 'A', part: 'P', n: 2 }], words: 3, wimg: true, video: 'v' }, 'kobun/0/unit.json': [{ t: 't', lv: '基礎', q: 10, x: 20, b: [{ k: 'ア', v: '1', c: 3 }], alt: '' }, { t: 't', lv: '', q: 10, x: 20, a: 5, alt: '' }], 'kobun/words.json': [[1, 'a', 'b', 'c'], [2, 'a', 'b', 'c'], [3, 'a', 'b', 'c']], 'sugaku1a/index.json': { units: [{ t: 'B', part: '数学1', n: 1 }] } };
 const R = (d, st = 200) => new Response(d == null ? '' : JSON.stringify(d), { status: st });
 globalThis.fetch = async (url, init = {}) => {
@@ -85,6 +85,18 @@ ok((await Room.home(z, 'sugaku1a')).units[0].t === 'B', '払った科目の部�
 ok((await K.view(z, 'sugaku')).id === 'sugaku1a', '支払いから戻ると、その科目の画面');
 const om = await K.openMap(); ok(om.sugaku && !('sugaku1a' in om), '受付中の一覧は、今までの名前のまま');
 const h0 = await Room.home(st, 'kobun'); ok(!Object.keys(h0.my).length && !h0.days.length, 'スタッフには、だれの記録も渡さない');
+// 中学生：学年ごと（4,980円）と 3学年セット（9,800円）
+await no(() => K.apply(z, 'chu1'), 'bad_kouza', '売り出す前は、中学生の講座を申し込めない'); ok(!('chugaku' in await K.openMap()) && !('chuset' in await K.openMap()), '売り出す前の名前は、受付の一覧に出ない');
+{ const ids = ['chugaku', 'chu1', 'chu2', 'chu3', 'chuset'], j = { id: 'j' }; ids.forEach(k => { K.COURSES[k].hidden = false; });
+  const v1 = await K.apply(j, 'chu1'); ok(v1.open && v1.price === 4980 && v1.cardUrl.startsWith('https://buy.stripe.com/c?client_reference_id=kz-chu1-K'), '中1講座：4,980円・学年のリンク');
+  const v = await K.apply(j, 'chuset'); ok(v.open && v.price === 9800 && v.cardUrl.startsWith('https://buy.stripe.com/cs?client_reference_id=kz-chuset-K'), '3学年セット：9,800円・セットのリンク');
+  await K.paid({ id: 'cs_set', client_reference_id: 'kz-chuset-' + v.appNo, amount_total: 9800, customer_details: {} }, true);
+  const p = await K.paidMap('j'); ok(p.chuset && p.chu1 && p.chu2 && p.chu3 && !p.nihonshi, 'セットを払うと、3学年とも開く（ほかは開かない）');
+  const w = await K.view(j, 'chu2'), n = orders.length, w2 = await K.apply(j, 'chu2'); ok(w.status === 'paid' && !w.cardUrl && w2.status === 'paid' && orders.length === n, 'セットの人に、学年の支払いをもう一度させない');
+  await no(() => K.apply(j, 'chugaku'), 'bad_kouza', '学年を選ばないと申し込めない');
+  const q1 = { id: 'j1' }, x = await K.apply(q1, 'chu3'); await K.paid({ id: 'cs_1', client_reference_id: 'kz-chu3-' + x.appNo, amount_total: 4980, customer_details: {} }, true); const q2 = await K.paidMap('j1'); ok(q2.chu3 && !q2.chu1 && !q2.chu2, '中3だけ買った人は、中3だけ');
+  ok((await K.view(q1, 'chugaku')).id === 'chu3', '支払いから戻った時、どの学年かがわかる');
+  ids.forEach(k => { K.COURSES[k].hidden = true; }); }
 await no(() => K.apply(z, 'nihonshi'), 'bad_kouza', '隠している講座（日本史）は申し込めない'); await no(() => K.apply(z, 'daigaku'), 'bad_kouza', '隠している講座（大学・学部別）は申し込めない'); ok(om.daigaku === false && !('shakai' in om), '隠している講座は、受付中にならない');
 ok(JSON.stringify(await K.roomMap()) === '{"kobun":true,"sugaku1a":true}', '部屋を開いた講座の一覧');
 console.log(ng ? 'NG ' + ng : '全部 OK');

@@ -8,6 +8,7 @@
 .km .katex { font-size: 1.08em; line-height: 1.2; text-rendering: auto; }
 .km .katex .cjk_fallback { font-family: var(--f-ja); font-size: .86em; }
 .km-m.tall { display: inline-block; margin: 6px 0; }   /* 分数は、上下の行とくっつけない */
+.km-m.tall.sup { margin-top: 10px; }   /* 右上に分数が付くと上へ寄って見えるので、上だけ足して真ん中に */
 .km .rm-judge { line-height: 1.6; }
 .km-err { color: var(--crit); }
 .km-s { padding: 18px 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); color: var(--ink); }

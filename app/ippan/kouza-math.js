@@ -28,8 +28,9 @@
   }
 
   /* ---------- 文字と数式 ---------- */
+  function supFrac(m) { return m.replace(/\\frac(\{[^{}]*\}\{[^{}]*\})/g, '{\\textstyle\\frac$1}'); }   // 指数の中の分数は、そのままだと2段階小さくなって読めない（320pxで約8px）→ 1段階だけ小さく
   function tex(t, big) {
-    try { return '<span class="km-m' + (/frac/.test(t) && !big ? ' tall' : '') + '" role="img" aria-label="' + esc(t.replace(/\\html(Class|Data)\{[^}]*\}/g, '')) + '">' + window.katex.renderToString(t, { displayMode: !!big, output: 'html', strict: 'ignore', trust: function (c) { return c.command === '\\htmlClass' || c.command === '\\htmlData'; } }) + '</span>'; }
+    try { return '<span class="km-m' + (/frac/.test(t) && !big ? ' tall' + (/\^\{[^{}]*\\frac/.test(t) ? ' sup' : '') : '') + '" role="img" aria-label="' + esc(t.replace(/\\html(Class|Data)\{[^}]*\}/g, '')) + '">' + window.katex.renderToString(t.replace(/\^\{(?:[^{}]|\{[^{}]*\})*\}/g, supFrac), { displayMode: !!big, output: 'html', strict: 'ignore', trust: function (c) { return c.command === '\\htmlClass' || c.command === '\\htmlData'; } }) + '</span>'; }
     catch (e) { return '<span class="km-err">' + esc(t) + '</span>'; }
   }
   function txt(s) {   // 折ってよい所（U+200B）ごとに、折れない固まりにする

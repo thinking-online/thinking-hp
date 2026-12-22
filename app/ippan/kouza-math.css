@@ -85,6 +85,7 @@
 
 /* 手順ごとに変わる図・指で動かす図 */
 .km-fr { min-height: 120px; }
+.km-stb, .km-mvb { position: relative; z-index: 1; }   /* 下の説明文の数式の見えない枠が、ボタンにかぶさって押せなくなるのを防ぐ */
 .km-stb { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; }
 .km-stb span { min-width: 44px; font-size: 14px; font-weight: 700; color: var(--ink2); }
 .rm .km-stb button, .rm .km-mvb button { display: flex; align-items: center; justify-content: center; width: 48px; height: 44px; padding: 0; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }

@@ -66,7 +66,7 @@ class Box:
 n1 = lambda v: f'{v:.2f}'.rstrip('0').rstrip('.')
 class Fig:
     W = 250
-    def __init__(s, alt, h=170): s.alt, s.H, s.back, s.mid, s.top, s.L, s.obs, s.box_, s.ng = alt, h, [], [], [], [], [], [], []
+    def __init__(s, alt, h=170): s.alt, s.H, s.back, s.mid, s.top, s.L, s.obs, s.box_, s.ng, s.ys = alt, h, [], [], [], [], [], [], [], []
     # ---- 線と形 ----
     def _obs(s, P, r=1):
         for (a, b), (c, d) in zip(P, P[1:]):
@@ -80,6 +80,7 @@ class Fig:
     def dash(s, a, b, c, d): return s.path([(a, b), (c, d)], 'kf-d')
     def rect(s, x, y, w, h, cls='kr-obj', rx=2, solid=True):
         s.back.append(f'<rect class="{cls}" x="{n1(x)}" y="{n1(y)}" width="{n1(w)}" height="{n1(h)}" rx="{rx}"/>')
+        s.ys += [y, y + h]
         if solid: s._obs([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)])
         return Box(x, y, w, h)
     def fill(s, P, cls='kr-soft'): s.back.append(f'<path class="{cls}" d="M' + 'L'.join(f'{n1(a)} {n1(b)}' for a, b in P) + 'Z"/>'); return s
@@ -192,7 +193,7 @@ class Fig:
                     if k == 0: break
             if c > 0: s.ng.append(f'図の文字が重なる：{t}（重なり {c}）')
             s.box_.append((bx - w / 2, bx + w / 2, by - h / 2 + 1, by + h / 2 - 1)); out.append(text(t, bx, by, cls))
-        Y = [b for _, b, _ in s.obs] + [z for b in s.box_ for z in b[2:]] or [0, s.H]; s.done = (''.join(s.back + s.mid + s.top + out), max(0, min(Y) - 6), min(s.H, max(Y) + 6)); return s.done
+        Y = [b for _, b, _ in s.obs] + [z for b in s.box_ for z in b[2:]] + s.ys or [0, s.H]; s.done = (''.join(s.back + s.mid + s.top + out), max(0, min(Y) - 6), min(s.H, max(Y) + 6)); return s.done
     def svg(s, a=None, b=None):
         """上下の余りは自動で切る。a・b … コマ送りで高さをそろえる時の上下"""
         t, y0, y1 = s.draw(); a, b = math.floor(y0 if a is None else a), math.ceil(y1 if b is None else b)

@@ -67,7 +67,7 @@ def rows(a, w, env):
             if r['k'] == 'C': [inline(t, env, w, True) for t in r['o']]
             R.append({'l': seg(r['l']), **({'g': 1} if r.get('gate') else {}), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > (4 if len(r['o']) < 3 else 2.5) else 0})
     return B, R
-YK = {'2': r'上から2つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.0$、$0.4$ → $0.40$', '3': r'上から3つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.00$、$0.4$ → $0.400$'}
+YK = {'2': r'3つ目の数字を四捨五入して、上から2つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.0$、$0.4$ → $0.40$', '3': r'4つ目の数字を四捨五入して、上から3つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.00$、$0.4$ → $0.400$'}
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
 def one(i, q, tag):
     bad.clear(); look.clear(); stat.clear(); MB.bad.clear(); MB.SEGS.clear(); w = f'{tag}問{i + 1}'
@@ -76,6 +76,8 @@ def one(i, q, tag):
     try:
         n, z = X.mkenv(q['env']); env = (n, z, q['env']); bl = lambda L, m=False: [block(b, env, w, m) for b in L]
         B, R = rows(q['a'], w, (n, z)); cnt('答えの箱', len(B)); E2 = env
+        for a, _ in q['w']:
+            if re.search(r'[$\\*]', a): bad.append(f'{w}：ことばの意味の言葉（左）には、数式や ** を書けない {a}')
         for f in q['facts']:
             cnt('別の計算')
             try: ok = bool(eval(f, {'math': math, 'np': np, 'close': close, **{k: v for k, v in n.items() if k.isidentifier()}, 'E': n}))

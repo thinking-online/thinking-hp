@@ -90,8 +90,7 @@ def macro(s, name, fn):
         a = i + len(name) + 1; j = _brace(s, a); s = s[:i] + fn(s[a + 1:j]) + s[j + 1:]
     return s
 def show(s):
-    if '\\' not in s: return s
-    t = macro(macro(s, 'ce', ce_tex), 'un', un_tex); return t[2:] if s.startswith('\\un{') else t   # 単位だけの時は、前に空きを入れない
+    t = macro(macro(s, 'ce', ce_tex), 'un', un_tex); t = re.sub(r'(?<=[A-Za-z])(_(?:\{[^{}]*\}|[0-9A-Za-z]))(?=\^)', r'\1{}', t); return t[2:] if s.startswith('\\un{') else t   # 単位だけの時は、前に空きを入れない
 def showtext(t):
     return re.sub(r'\$([^$]*)\$', lambda m: '$' + show(m[1]) + '$', t)
 
@@ -182,7 +181,7 @@ def ends(toks):
     m = re.fullmatch(r'\\times10(?:\^(?:\{(-?\d+)\}|(\d)))?', r); return d * 10.0 ** int(m[1] or m[2] or 1) if m else None
 def close(a, o, b, tol=None):
     a, b = float(a), float(b); z = max(abs(a), abs(b), 1e-300)
-    if o == '=': return abs(a - b) <= 1e-9 * z
+    if o == '=': return abs(a - b) <= 1e-9 * z or (a == 0 or b == 0) and z < 1e-11      # 0 = … の行は、小数の計算の誤差だけ許す
     if o == '~': return abs(a - b) <= (tol * (1 + 1e-9) if tol else .011 * z) and True
     return {'<': a < b, '>': a > b, '<=': a <= b, '>=': a >= b, '!=': a != b}[o]
 def mkenv(e):

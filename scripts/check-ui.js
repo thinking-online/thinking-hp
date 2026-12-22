@@ -196,6 +196,8 @@ function hardColors(file) {
       const gt = '一般生ポータル ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + (outside ? '・LINEの外' : '・LINEの中') + '：';
       const glook = async (name, sel) => {
         await g.waitForTimeout(80);
+        // 横からすべりこむ動きの途中を測らない（終わりのある動きが済むまで、長くて2秒待つ）
+        await g.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime < 5000).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 2000))]).then(() => 0));
         const on = await g.evaluate(s => document.querySelector(s).classList.contains('on'), sel);
         if (!on) bad.push(gt + name + '：この画面が出ていない');
         const x = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth);

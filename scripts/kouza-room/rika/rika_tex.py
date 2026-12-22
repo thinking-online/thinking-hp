@@ -54,6 +54,7 @@ def ce_tex(s, parts=False):
         if z: st = r'\text{（' + (z[1] or z[2]) + '）}'; t = t[:z.start()]
         if '/' in k: a, b = k.split('/'); k = r'\frac{' + a + '}{' + b + '}'
         nu = re.match(r'(\^\{?\d+\}?)?(_\{?-?\d+\}?)?', t); pre = nu.group(); t = t[nu.end():]
+        if nu[1] and nu[2]: pre = nu[1] + r'_{\rule{0em}{.7em}' + nu[2].strip('_{}') + '}'   # 上下の数が重ならないよう、下の数の上に少し間をあける
         t = re.sub(r'\^(\d*)([+-])$', lambda m: '^{%s%s}' % (m[1], m[2]), t) if '^' in t else re.sub(r'([+-])$', r'^{\1}', t)
         body, _, sup = t.partition('^'); body = '・'.join(re.sub(r'(?<=[A-Za-z)\]])(\d+)', r'_{\1}', p) for p in body.split('・')).replace('・', r'\cdot ')
         return (k + r'\,' if k else '') + (r'{}' + pre if pre else '') + r'\mathrm{' + body + ('^' + sup if sup else '') + '}' + st

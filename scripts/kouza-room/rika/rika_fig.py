@@ -149,8 +149,9 @@ class Fig:
     def meter(s, x, y, t, r=11): b = s.circle(x, y, r); s.put('$\\mathrm{' + t + '}$', x, y); return b
     def bulb(s, x, y, r=11): b = s.circle(x, y, r); q = r * .7071; s.path([(x - q, y - q), (x + q, y + q)], 'kr-ln'); s.path([(x - q, y + q), (x + q, y - q)], 'kr-ln'); return b
     # ---- 原子・粒子 ----
-    def atom(s, x, y, shells, core, r0=13, gap=9, ring=None):
+    def atom(s, x, y, shells, core, r0=None, gap=9, ring=None):
         """電子配置。shells … [2, 8, 1]。core … '11+' など。電子は等しい間かく（数は shells から）"""
+        r0 = r0 or (14.5 if len(str(core).strip('$')) > 2 else 13)   # 「11+」など3文字は、丸を少し大きく
         s.back.append(f'<circle class="kr-core" cx="{n1(x)}" cy="{n1(y)}" r="{r0}"/>'); s.put(core, x, y); s.obs += [(x + r0 * math.cos(k * .5), y + r0 * math.sin(k * .5), 1) for k in range(13)]
         for i, n in enumerate(shells):
             r = r0 + gap * (i + 1); s.circle(x, y, r, 'kr-sh' + (' hot' if ring == i else ''), at='back')

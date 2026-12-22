@@ -240,11 +240,16 @@ const activeRooms = async () => {   // 会議はめったに変わらないの�
 };
 
 /* 塾生の席を残す（塾長の自習室は塾生と同じ Zoom）：いま入っている人が「契約の人数 − 残す席」になったら、合宿・本入部の人には新しく入るボタンを出さない。
-   契約の人数は settings の camp.zoom.capacity（見回りが10分ごとに読み直す）、残す席は camp.reserve（無ければ50）。人数が読めない時は止めない。塾生のリンク・入り方には触らない */
+   契約の人数は settings の camp.zoom（見回りが10分ごとに読み直す capacity。now は、いま開いている会議で使える人数）、残す席は camp.reserve（無ければ50）。人数が読めない時は止めない。塾生のリンク・入り方には触らない */
+/** いま開いている会議で使える人数：人数を増やす前から開いている会議には、増えた分が効かないことがあるので、開き直されるまで前の人数で数える（塾生が入れなくなるのを防ぐ） */
+export function roomCap(zoom, open) {
+  const at = open && open[0] && Date.parse(open[0].started_at);
+  return zoom.was && zoom.since && at && at < Date.parse(zoom.since) ? Math.min(zoom.was, zoom.capacity) : zoom.capacity || null;
+}
 let cfgCache = null;
 export async function seats(live) {
   if (!cfgCache || Date.now() - cfgCache.at > 60e3) cfgCache = { at: Date.now(), v: (await setting('camp', {}).catch(() => null)) || {} };
-  const cap = cfgCache.v.zoom && cfgCache.v.zoom.capacity, keep = Number.isInteger(cfgCache.v.reserve) ? cfgCache.v.reserve : 50;
+  const z = cfgCache.v.zoom || {}, cap = z.now || z.capacity, keep = Number.isInteger(cfgCache.v.reserve) ? cfgCache.v.reserve : 50;
   return { full: !!cap && live != null && live >= cap - keep };
 }
 
@@ -276,10 +281,13 @@ export const roomFree = (now = Date.now()) => now < Date.parse(CAMP.end);
 export async function patrol({ budgetMs = 20000 } = {}) {
   const deadline = Date.now() + budgetMs, log = { added: 0, failed: 0 };
   const cfg = await setting('camp', {});
-  if (!cfg.zoom || Date.now() - Date.parse(cfg.zoom.at || 0) > 600e3) {
+  let zoom = cfg.zoom || {};
+  if (!zoom.capacity || Date.now() - Date.parse(zoom.at || 0) > 600e3) {
     const cap = await Z.meetingCapacity();
-    if (cap.capacity) { await rpc('camp_setting', { p_patch: { zoom: { ...cap, at: new Date().toISOString() } } }); log.zoom = cap.capacity; }   // 読めなかった時は、前の値のまま
+    if (cap.capacity) zoom = { ...cap, at: new Date().toISOString(), ...(zoom.capacity && cap.capacity > zoom.capacity ? { was: zoom.capacity, since: new Date().toISOString() } : { was: zoom.was, since: zoom.since }) };   // 読めなかった時は、前の値のまま。増えた時は、前の人数と、増えたのを見た時刻を残す
   }
+  const now = roomCap(zoom, await db('room_meetings?select=started_at&ended_at=is.null&order=started_at.desc&limit=1'));
+  if (now !== zoom.now || zoom.at !== (cfg.zoom || {}).at) { await rpc('camp_setting', { p_patch: { zoom: { ...zoom, now } } }); log.zoom = now; }
   if (!Number.isInteger(cfg.split) && Date.now() >= Date.parse('2026-12-24T00:00:00+09:00')) {
     log.split = autoSplit((await rebuild()).counts);
     await rpc('camp_setting', { p_patch: { split: log.split } });

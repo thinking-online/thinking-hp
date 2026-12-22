@@ -584,7 +584,7 @@ function hardColors(file) {
     }
 
     // 家勉部の有料講座のページ（/app/ippan/kouza/。ログインなしで開ける）：一覧・紹介（ふだん・案つき）・特商法（2026/12/21）
-    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=daigaku&an=1', '?c=kobun&an=1', '?c=sugaku', '?c=sugaku&an=1', '?c=sugaku1a&an=1', '?c=rika&an=1', '?c=butsuri', 'READY?c=sugaku', 'READY?c=kagaku', 'READY?c=kobun', 'READY', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun']) {   // OPEN は受付中（サーバーが受付中と返す）
+    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=kobun', '?c=kobun&an=1', '?c=sugaku', '?c=sugaku&an=1', '?c=sugaku1a&an=1', '?c=rika&an=1', '?c=butsuri', '?c=seibutsu', 'READY?c=sugaku', 'READY?c=kagaku', 'READY?c=kobun', 'READY', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun']) {   // OPEN は受付中（サーバーが受付中と返す）
       const rdy = q0.startsWith('READY'), open = rdy || q0.startsWith('OPEN'), q = q0.replace(/^(OPEN|READY)/, '');   // READY は、買った人の部屋も開いた後
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
@@ -594,7 +594,7 @@ function hardColors(file) {
         r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
       });
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
-      if (open) await g.route('**/.netlify/functions/ippan', r => r.fulfill({ json: { open: { honnyubu: true, daigaku: true, kobun: true, sugaku: true, rika: true }, room: rdy ? { kobun: true, sugaku1a: true, sugaku2bc: true, sugaku3: true, butsurik: true, kagakuk: true, seibutsuk: true, chigakuk: true, butsuri: true, kagaku: true, seibutsu: true } : {} } }));
+      if (open) await g.route('**/.netlify/functions/ippan', r => r.fulfill({ json: { open: { honnyubu: true, kobun: true, sugaku: true, rika: true }, room: rdy ? { kobun: true, sugaku1a: true, sugaku2bc: true, sugaku3: true, butsurik: true, kagakuk: true, seibutsuk: true, chigakuk: true, butsuri: true, kagaku: true, seibutsu: true } : {} } }));
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
       await g.goto('https://thinking-online.com/app/ippan/kouza/' + q); await g.waitForTimeout(250);
       if (open && q.startsWith('?c=') && !(await g.$('.kz-bar a.t-btn[href*="kouza="], .kz-bar a.t-btn[href="#kzSubs"]'))) bad.push('講座のページ（受付中 ' + q + '）：申し込むボタンが出ていない');
@@ -607,7 +607,10 @@ function hardColors(file) {
         await g.addStyleTag({ content: '.kz-bar{position:static!important}' });
       }
       for (const m of await g.evaluate(LOOKS, 'main')) bad.push(gt + m);
-      if (q.startsWith('?c=') && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
+      const hid = /daigaku/.test(q);   // 大学・学部別は隠している（塾長 2026/12/22）：アドレスを開いても一覧だけ
+      if (await g.evaluate(() => /学部別|39,800/.test(document.body.innerText))) bad.push(gt + '隠している大学・学部別の講座が出ている');
+      for (const m of await g.$$eval('img', a => a.filter(i => { i.loading = 'eager'; return !i.getAttribute('src'); }).length ? ['絵のアドレスが空'] : [])) bad.push(gt + m);
+      if (q.startsWith('?c=') && !hid && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
       if (q.startsWith('?c=') && !q.includes('an=1') && (await g.$('.kz-an'))) bad.push(gt + 'ふだんの見え方に「案」が出ている');
       if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'kouza-' + (rdy ? 'ready-' : open ? 'open-' : '') + (q.replace(/\W/g, '') || 'list') + '-' + width + '-' + theme + '.png'), fullPage: true });
       for (const e of gerrs) bad.push(gt + 'エラー ' + e);

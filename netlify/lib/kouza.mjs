@@ -17,7 +17,7 @@ import { slackSales } from './kyotsu-notify.mjs';
 
 export const COURSES = {
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
-  daigaku: { name: '大学・学部別講座', price: 39800 },
+  daigaku: { name: '大学・学部別講座', price: 39800, hidden: true },   // hidden … 中身ができるまで出さない（塾長 2026/12/22）。受付中にならず、新しい申込も受けない。出す時は、ここと kouza.js の hidden を消す
   kobun: { name: '古典講座', price: 4980, room: true },
   sugaku: { name: '数学講座', price: 4980, group: true },   // まとめの名前。申込は下の科目ごと（塾長 2026/12/21：それぞれ 4,980円）
   rika: { name: '理科講座', price: 4980, group: true },
@@ -64,7 +64,7 @@ function linkFor(c, id, tester) {
 export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of IDS) if (COURSES[id].room && v && v.open && v.open[id]) o[id] = true; return o; }
 export async function openMap() {
   const c = await payCfg(), o = {};
-  for (const id of IDS) if (!COURSES[id].link) for (const p of Object.values(plansOf(id))) o[p.link] = STRIPE(c.live[p.link]);
+  for (const id of IDS) if (!COURSES[id].link) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && STRIPE(c.live[p.link]);
   return o;   // { honnyubu, honnyubu_year, daigaku, … }
 }
 
@@ -100,7 +100,7 @@ export async function view(member, id) {
     const l = linkFor(c, p.link, !!member.tester);
     return { plan, label: p.label, price: p.price, open: !!l, test: !!(l && l.test), pre: !!(l && l.pre),
       cardUrl: l && o && o.status === 'applied' ? l.url + (l.url.includes('?') ? '&' : '?') + 'client_reference_id=' + encodeURIComponent(refFor(id, o.app_no, plan)) : '' };
-  }).filter(p => p.open);
+  }).filter(p => p.open && !COURSES[id].hidden);
   const first = plans[0] || null;
   return {
     id, name: COURSES[id].name, price: COURSES[id].price,
@@ -113,7 +113,7 @@ export async function view(member, id) {
 
 /* 申し込む（申込番号を決める）。受付中の講座だけ。2回押しても同じ番号 */
 export async function apply(member, id) {
-  if (!COURSES[id] || COURSES[id].group) throw err('bad_kouza');   // 数学・理科は科目を選んでから
+  if (!COURSES[id] || COURSES[id].group || COURSES[id].hidden) throw err('bad_kouza');   // 数学・理科は科目を選んでから
   const c = await payCfg();
   if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
   const rows = await ordersOf(member.id);

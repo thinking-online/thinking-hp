@@ -88,26 +88,25 @@
 .kz-go { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 12px 0 16px; border-radius: var(--r-pill); background: var(--brand); color: var(--on-brand); font-size: 13px; font-weight: 700; }
 .kz-go svg { width: 16px; height: 16px; }
 
-/* 一覧：大きな表紙（大学・学部別） */
-.kz-cover { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 236px; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); overflow: hidden; color: var(--on-brand); text-decoration: none;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--kz-c) 34%, var(--brand)) 0%, var(--brand2) 58%, var(--brand) 100%); box-shadow: inset 0 0 0 1px var(--hair), 0 18px 40px rgba(0, 0, 0, .25); }
-.kz-cover::before { content: attr(data-g); position: absolute; right: -6px; top: 4px; font: 900 150px/1 var(--f-disp); color: var(--on-brand); opacity: .07; pointer-events: none; }
-.kz-cover > * { position: relative; }
-.kz-cover-tag, .kz-rowc-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
+/* スマホの枠（本物の画面の写真を入れる） */
+.kz-ph { display: block; position: relative; box-sizing: border-box; width: 240px; padding: 7px; border-radius: var(--r-xl); background: color-mix(in srgb, var(--brand) 55%, black); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 34%, transparent), 0 22px 44px rgba(0, 0, 0, .42); overflow: hidden; }
+.kz-ph img { display: block; width: 100%; height: auto; border-radius: calc(var(--r-xl) - 7px); }
+
+/* 一覧：教科の表紙（右に本物の画面をのぞかせる） */
+.kz-covers { display: grid; gap: 16px; }
+.kz-cover { position: relative; display: flex; flex-direction: column; gap: 14px; padding: var(--pad-y) var(--pad) 18px; border-radius: var(--r-lg); overflow: hidden; color: var(--on-brand); text-decoration: none;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--kz-c) 40%, var(--brand)) 0%, var(--brand2) 62%, var(--brand) 100%); box-shadow: inset 0 0 0 1px var(--hair), 0 18px 40px rgba(0, 0, 0, .25); }
+.kz-cover .kz-ph { position: absolute; right: -14px; top: 26px; width: 136px; padding: 5px; border-radius: var(--r-lg); transform: rotate(5deg); transform-origin: 50% 0; }
+.kz-cover .kz-ph img { border-radius: calc(var(--r-lg) - 5px); }
+.kz-cover-m { display: flex; flex-direction: column; gap: 8px; padding-right: 122px; }
+.kz-cover-s { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding-right: 122px; }
+.kz-cover-s i { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--on-brand) 12%, var(--brand)); font-size: 12px; font-weight: 700; font-style: normal; white-space: nowrap; }
+.kz-cover-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .kz-cover-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--kz-c); box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-brand) 30%, transparent); }
-.kz-cover-en { margin-top: auto; font: 700 12px/1 var(--f-num); letter-spacing: .24em; color: var(--yellow); }
 .kz-cover-t { font: 900 26px/1.3 var(--f-disp); }
 .kz-cover-d { font-size: 13px; line-height: 1.7; color: var(--on-brand2); }
-.kz-cover-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kz-cover-f { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 calc(var(--pad) * -1) -18px; padding: 14px var(--pad); background: var(--brand2); border-top: 1px solid var(--hair); }
 
-/* 一覧：横長の行（古典・数学・理科） */
-.kz-rows { margin-top: 6px; }
-.kz-rowc { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--hair); color: var(--on-brand); text-decoration: none; }
-.kz-rowc-m { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.kz-rowc-tag { color: var(--muted); }
-.kz-rowc-t { font: 900 18px/1.35 var(--f-disp); }
-.kz-rowc-d { font-size: 12px; line-height: 1.6; color: var(--ink2); }
-.kz-rowc-f { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 /* 小さな表紙（講座の字を1つ） */
 .kz-thumb { position: relative; flex: none; width: 76px; height: 96px; border-radius: var(--r-md); overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--kz-c) 42%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair), 0 8px 18px rgba(0, 0, 0, .25); }
 .kz-thumb::before { content: attr(data-g); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 40px/1 var(--f-disp); color: var(--on-brand); }
@@ -364,8 +363,7 @@
 .kz-hero.has-art .kz-eye { padding-right: 0; }
 .kz-cover.has-art::before { content: none; }
 .kz-cover-art { position: absolute !important; right: 6px; top: 8px; width: 124px; height: 124px; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .35)); pointer-events: none; }
-.kz-cover.has-art .kz-cover-t, .kz-cover.has-art .kz-cover-en { padding-right: 96px; }
-.kz-thumb.has-art::before { content: none; }
+.kz-cover.has-art .kz-cover-t, .kz-cover.has-art .kz-thumb.has-art::before { content: none; }
 .kz-thumb > img { position: absolute; inset: 6px 6px 14px; width: calc(100% - 12px); height: calc(100% - 20px); object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .3)); }
 .kz-thumb.sm > img { inset: 4px 4px 9px; width: calc(100% - 8px); height: calc(100% - 13px); }
 .kz-member { position: relative; }
@@ -401,10 +399,10 @@
 .kz-hero.has-art h1, .kz-hero.has-art .kz-lead, .kz-hero.has-art .kz-sub, .kz-hero-c h1 { padding-right: 0; }
 .kz-hero-c.has-art::before { content: none; }
 /* 面は平らに：グラデーションと重い影をやめる */
-.kz-cover { background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); min-height: 220px; }
+.kz-cover { background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); }
 .kz-cover-art { width: 140px; height: 140px; right: 10px; top: 14px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .3)); }
 .kz-cover-tag { color: var(--on-brand2); }
-.kz-cover-t { margin-top: auto; font-size: 24px; }
+.kz-cover-t { font-size: 24px; }
 .kz-thumb { background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); }
 .kz-thumb::after { display: none; }
 .kz-thumb > img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .3)); }
@@ -452,3 +450,42 @@
 .kz-test-rooms { margin-top: 24px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
 .kz-test-rooms summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
 .kz-test-g { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+
+/* ───────── 紹介のページ（古典・数学・理科）：本物の画面を主役に ───────── */
+.kz-lp-h { padding: 26px 0 0; text-align: center; }
+.kz-lp-n { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; margin: 0; padding: 0 16px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--kz-c) 46%, var(--brand)); font-size: 14px; font-weight: 900; }
+.kz-lp-h h1 { margin: 16px 0 0; font: 900 clamp(24px, 8.2vw, 38px)/1.35 var(--f-disp); }
+.kz-lp-h h1 span { display: block; white-space: nowrap; }
+.kz-lp-h h1 span:last-child { color: var(--yellow); }
+.kz-lp-h .kz-lead { max-width: 24em; margin: 14px auto 0; font-size: 14px; text-align: left; }
+/* 2台のスマホ（手前＝解く画面・奥＝ホーム）。下は紙面に溶かす */
+.kz-duo { position: relative; height: clamp(360px, 108vw, 440px); margin: 26px calc(var(--gutter) * -1) 0; overflow: hidden; background: radial-gradient(closest-side at 50% 46%, color-mix(in srgb, var(--kz-c) 52%, var(--brand)), var(--brand)); }
+.kz-duo .kz-ph { position: absolute; }
+.kz-duo .hero { left: 50%; top: 10px; width: min(238px, 62vw); margin-left: max(-164px, -43vw); z-index: 1; }
+.kz-duo .back { left: 50%; top: 56px; width: min(196px, 51vw); margin-left: min(-16px, -4vw); transform: rotate(6deg); }
+.kz-duo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; z-index: 2; background: linear-gradient(transparent, var(--brand)); }
+.kz-shot-n { margin: 6px 0 0; font-size: 12px; text-align: center; color: var(--muted); }
+.kz-set { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.kz-set li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 14px var(--pad); border-radius: var(--r-lg); background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); }
+.kz-set b { font: 900 17px/1.4 var(--f-disp); }
+.kz-set small { font-size: 12px; line-height: 1.6; color: var(--ink2); }
+.kz-set .n { grid-column: 2; grid-row: 1 / 3; display: inline-flex; align-items: baseline; gap: 2px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.kz-set .n strong { font-size: 30px; line-height: 1; color: var(--yellow); }
+.kz-scene-k { display: inline-flex; align-items: center; min-height: 26px; margin-bottom: 10px; padding: 0 12px; border-radius: var(--r-xs); background: var(--yellow); color: var(--on-yellow); font-size: 12px; font-weight: 900; font-style: normal; white-space: nowrap; }
+.kz-lp-go { margin-top: 18px; }
+.kz-lp-go .t-btn { background: var(--yellow); color: var(--on-yellow); }
+/* できること：1枚に1つ。上に言葉、下に画面（下は切って大きく見せる） */
+.kz-scenes { display: grid; gap: 16px; }
+.kz-scene { padding: 28px var(--pad) 0; border-radius: var(--r-xl); overflow: hidden; background: linear-gradient(180deg, var(--brand2), color-mix(in srgb, var(--on-brand) 16%, var(--brand))); box-shadow: inset 0 0 0 1px var(--hair); text-align: center; }
+.kz-scene h3 { margin: 0; font: 900 clamp(18px, 5.9vw, 23px)/1.45 var(--f-disp); }
+.kz-scene h3 span { display: block; white-space: nowrap; }
+.kz-scene h3 span:last-child { color: var(--yellow); }
+.kz-scene p { max-width: 23em; margin: 10px auto 22px; font-size: 14px; line-height: 1.8; color: var(--ink2); text-align: left; }
+.kz-scene .kz-ph { width: min(264px, 100%); height: 430px; margin: 0 auto; padding-bottom: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; }
+.kz-scene .kz-ph.short { height: 300px; }
+.kz-scene .kz-ph img { border-radius: calc(var(--r-xl) - 7px) calc(var(--r-xl) - 7px) 0 0; }
+.kz-print { display: flex; align-items: center; gap: 14px; margin: 16px 0 0; padding: 18px var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
+.kz-print svg { width: 26px; height: 26px; flex: none; color: var(--yellow); }
+.kz-print span { font-size: 13px; line-height: 1.7; color: var(--ink2); }
+.kz-print b { display: block; font-size: 15px; color: var(--on-brand); }
+@media (min-width: 720px) { .kz-scenes, .kz-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

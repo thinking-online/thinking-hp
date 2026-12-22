@@ -309,10 +309,12 @@
 
   /* ---------- 見本（?pv=room）：この画面のために作った問題。講座の中身ではない ---------- */
   function svg(lines, h) { return ['data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="' + h + '" font-family="serif" font-size="15">' + lines.map(function (t, i) { return '<text x="0" y="' + (20 + i * 28) + '">' + t + '</text>'; }).join('') + '</svg>'), h]; }
-  function sampleUnit(u) {
+  function sampleUnit(u) {   // window.KouzaDemo … 紹介ページの画面写真を撮る道具（scripts/kouza-room/shots.mjs）が入れる見本問題
+    var D = window.KouzaDemo;
     var q = svg(['次の空欄に当てはまる値を答えよ。', '(1) 3 + 4 = [ ア ]', '(2) 12 − 5 = [ イ ]'], 90), c = svg(['次のうち、偶数を選べ。[ ア ]', '① 3', '② 8', '③ 11', '④ 15'], 150), x = svg(['たし算と引き算の見本です。', '(1) 3 に 4 をたすと 7', '(2) 12 から 5 をひくと 7'], 90), n = S.home.units[u].n, L = [], my = {};
     for (var i = 0; i < n; i++) L.push({ t: ['計算のきほん', '式の見方', '文章の問題'][Math.floor(i / 5) % 3], lv: i % 5 === 4 ? '応用' : '基礎', q: i % 2 ? c : q, x: x, b: i % 2 ? [{ k: 'ア', v: '2', c: 4 }] : [{ k: 'ア', v: '7', n: 1 }, { k: 'イ', v: '7', n: 1 }], alt: '見本の問題' });
     if (n > 2) L[2].b = [{ k: 'ア', v: '見本の答え' }, { k: 'イ', v: '7' }];
+    if (D) { L.forEach(function (x, k) { x.t = D.ts[Math.floor(k / 5) % D.ts.length]; }); L[Math.min(9, n - 1)] = D.item; }
     for (i = 1; i <= S.home.units[u].a; i++) my[i] = i % 4 === 0 ? [0, 0, 0] : i % 7 === 0 ? [0, 1, 1] : [1, 1, 1];
     return { t: S.home.units[u].t, part: S.home.units[u].part, items: L, my: my };
   }
@@ -320,17 +322,18 @@
   function sampleHome(id) {
     var c = window.Kouza.find(id), z = X().params.get('zero') === '1', us = (c.units || [['', [['見本の単元', 12]]]]), out = [];
     us.forEach(function (g) { g[1].forEach(function (u) { out.push({ part: g[0], t: u[0], n: u[1], a: 0, f: 0, d: 0 }); }); });
-    if (!z) out.forEach(function (u, i) { if (i === 0) { u.a = u.f = u.d = u.n; } else if (i === 1) { u.a = Math.min(u.n - 1, 9); u.d = u.a - Math.floor(u.a / 4); u.f = u.d - Math.floor(u.a / 7); } });
-    return { id: id, units: out, last: z ? null : { u: Math.min(1, out.length - 1), q: 9 }, words: id === 'kobun' ? { n: 60, a: z ? 0 : 29, d: z ? 0 : 25 } : null };
+    var at = window.KouzaDemo ? window.KouzaDemo.u : 1;
+    if (!z) out.forEach(function (u, i) { if (i < at) { u.a = u.f = u.d = u.n; } else if (i === at) { u.a = Math.min(u.n - 1, 9); u.d = u.a - Math.floor(u.a / 4); u.f = u.d - Math.floor(u.a / 7); } });
+    return { id: id, units: out, last: z ? null : { u: Math.min(at, out.length - 1), q: 9 }, words: id === 'kobun' ? { n: window.KouzaDemo ? 300 : 60, a: z ? 0 : 29, d: z ? 0 : 25 } : null };
   }
   function pvStep(step) {
-    var u = Math.min(1, S.home.units.length - 1);
+    var D = window.KouzaDemo, u = Math.min(D ? D.u : 1, S.home.units.length - 1);
     if (step === 'home') return drawHome();
     if (step === 'words' || step === 'card' || step === 'list') { S.words = sampleWords(); if (step === 'words') return drawWords(); if (step === 'list') { list(0); el().querySelector('.rm-wl li:nth-child(2) .rm-wt').click(); return; } card(S.words.list.slice(0, 25), 3, []); if (X().params.get('open') === '1') el().querySelector('.rm-card-w').click(); return; }
     S.units[u] = sampleUnit(u);
     if (step === 'unit') return drawUnit(u);
     if (step === 'end') return end(u, [[1, true], [2, true], [3, false], [4, true]]);
-    play(u, all(S.units[u]), step === 'self' ? 2 : step === 'ans' ? 1 : 0);
+    play(u, all(S.units[u]), D ? Math.min(9, S.units[u].items.length - 1) : step === 'self' ? 2 : step === 'ans' ? 1 : 0);
     if (step === 'ans') { el().querySelector('.rm-c[data-v="3"]').click(); el().querySelector('[data-chk]').click(); }
     if (step === 'self') el().querySelector('[data-see]').click();
   }

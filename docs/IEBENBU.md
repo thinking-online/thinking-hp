@@ -79,7 +79,9 @@
 - 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。`open` は受付中かどうか（サーバーの `kouza_pay.live` から自動で入る。手で書かない）。
 - 形は `app/ippan/kouza.css`（`.kz-`）。ページは `app/ippan/kouza/index.html`（`?c=講座の名前`）と `tokushoho.html`（値段を変えたら、ここもそろえる）。
 - 家勉部の index.html には、読みこみ・ホームの入口（`#hmKouza`）・`?kouza=` の受け取りだけ。申込の画面は `Kouza.open(講座の名前)`。
-- 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=daigaku`・`?pv=home&kz=1`。
+- 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=kobun`・`?pv=home&kz=1`。
+- 古典・数学・理科の紹介：言葉は `kouza.js` の `LP`（`h` 見出し・`scenes` 画面つきのできること・`who`）、画面の写真は `app/ippan/kouza/shots/`。部屋の見た目を変えた時は `node scripts/kouza-room/shots.mjs KaTeXのdist 仮の置き場` で撮り直して入れかえる（見本問題もこのファイル）。古文単語の2枚はスタッフ用リンクから撮る。
+- 隠す・出す：`LIST` と サーバーの `COURSES` の `hidden: true`（いまは大学・学部別）。
 - お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。`kouza_pay.pre` は本番のリンクを確かめる人だけに出す段階、`test` はテスト環境のリンク（確かめる人だけ）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。
 - 申込の画面の見本：`?pv=kouza&c=講座&st=none/open/applied/paid`（`&test=1` でテスト環境の札）。
 - 科目分け：数学・理科は `LIST` の `subs`（`sugaku1a` など）。`Kouza.find('sugaku1a')` で、まとめの講座に名前と単元をかぶせた物が返る。サーバーは `netlify/lib/kouza.mjs` の `COURSES`（`group` … まとめ・`link` … 共用の支払いリンク・`room` … 部屋がある）。

@@ -149,7 +149,7 @@
   try { if (hk) localStorage.setItem(K, hk[1]); sk = localStorage.getItem(K) || ''; } catch (e) {}
   if (hk) history.replaceState(null, '', location.pathname + location.search);   // 画面の写真やアドレスのコピーで広まらないように
   $('kkReal').innerHTML = sk
-    ? '<details class="kk-area" id="kkRealBox"' + (hk ? ' open' : '') + '><summary><span><b>講座を選んで中に入る</b><small>問題・解説・進み具合まで、買った人と同じ動き</small></span>' + CH + '</summary>' + D.REAL.map(function (r) { return row([r[0], r[1], '/app/ippan/?look=' + r[2]]); }).join('') + '</details><p class="kk-foot">有料の中身です。画面の写真やリンクを、スタッフ以外に送らないでください。解いた記録は、この端末の中だけに残ります（生徒の記録やランキングには入りません）。</p>'
+    ? '<details class="kk-area" id="kkRealBox"' + (hk ? ' open' : '') + '><summary><span><b>講座を選んで中に入る</b><small>問題・解説・進み具合まで、買った人と同じ動き</small></span>' + CH + '</summary>' + D.REAL.map(function (r) { return row([r[0], r[1], '/app/ippan/?look=' + r[2]]); }).join('') + '</details><div class="kk-area" style="margin-top:10px">' + row(['まちがいの知らせの一覧', '買った人からの「ここ、まちがいかも？」（本物）', '/app/ippan/?naoshi=staff']) + '</div><p class="kk-foot">有料の中身です。画面の写真やリンクを、スタッフ以外に送らないでください。解いた記録は、この端末の中だけに残ります（生徒の記録やランキングには入りません）。</p>'
     : '<div class="t-list"><div class="kk-none">塾長から届いた「スタッフ用リンク」を一度開くと、ここに講座が並びます</div></div>';
   if (hk) $('kkRealBox').scrollIntoView();
   // さがす：名前・見どころ・小見出し・分野のどれかに、入れた言葉が全部入っている物

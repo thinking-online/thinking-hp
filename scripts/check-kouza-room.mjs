@@ -19,7 +19,7 @@ globalThis.fetch = async (url, init = {}) => {
     ans.set(k, { m: b.p_member, kouza: b.p_kouza, unit: b.p_unit, q: b.p_q, first: o ? o.first : b.p_ok, last: b.p_ok, step, due, updated_at: new Date().toISOString() }); return R(null, 200);
   }
   if (u.host === 'hooks.slack.com') { slack.push(b.text); return R(null, 200); }
-  if (t === 'kouza_reports') { if (m === 'POST') { reports.push(b); return R(null, 201); } return R(reports.filter(r => r.member_id === eq('member_id'))); }
+  if (t === 'kouza_reports') { if (m === 'POST') { reports.push({ id: reports.length + 1, status: 'new', created_at: new Date().toISOString(), ...b }); return R(null, 201); } if (m === 'PATCH') { reports.forEach(r => { if (q.get('id').includes(String(r.id))) Object.assign(r, b); }); return R(null, 200); } const s = q.get('status'); return R(reports.filter(r => (!q.get('member_id') || r.member_id === eq('member_id')) && (!s || (s === 'eq.new') === (r.status === 'new')))); }
   if (t === 'kouza_days') return R([{ day: '2026-12-22', n: 3, ok: 1 }]);
   if (t === 'kouza_answers') return R([...ans.values()].filter(r => r.m === eq('member_id') && r.kouza === eq('kouza') && (!q.get('unit') || String(r.unit) === eq('unit'))));
   if (t === 'kouza_orders') {
@@ -77,6 +77,9 @@ await no(() => Room.home(t, '../kyotsu'), 'bad_kouza', '講座の名前でない
 const { report } = await import('../netlify/lib/kouza-naoshi.mjs'); process.env.SLACK_SALES_WEBHOOK_URL = 'https://hooks.slack.com/services/T/B/x'; const rp = { kouza: 'kobun', u: 0, q: 1, kind: 'ans', note: '<b>答え</b>', mine: '3' };
 ok((await report(a, rp)).ok && (await report(a, rp)).ok && reports.length === 1 && slack.length === 1 && /問1/.test(slack[0]) && !/<b>/.test(slack[0]), 'まちがいの知らせ：1回だけ残り、Slack に届く');
 await no(() => report(z, rp), 'not_paid', 'まちがいの知らせ：買っていない人は送れない'); await no(() => report(a, { ...rp, q: 99 }), 'bad_input', 'まちがいの知らせ：無い問題は断る'); await no(() => report(a, { ...rp, kind: 'x' }), 'bad_input', 'まちがいの知らせ：変な種類は断る');
+const Nk = await import('../netlify/lib/kouza-naoshi.mjs'), li = await Nk.list(t); ok(li.length === 1 && li[0].t && li[0].ans !== undefined && li[0].status === 'new', 'まちがいの一覧：確かめる人に、単元の名前と今の正解つきで出る');
+await no(() => Nk.list(a), 'not_staff', 'まちがいの一覧：ふつうの人には出さない'); await no(() => Nk.done(a, { ids: [1], status: 'ok' }), 'not_staff', 'まちがいの一覧：ふつうの人は片づけられない'); await no(() => Nk.done(t, { ids: ['1);drop'], status: 'ok' }), 'bad_input', 'まちがいの一覧：変な番号は断る');
+ok(/問1/.test(await Nk.digest()) && !/答え<|<b>/.test(await Nk.digest()), '朝と夜の LINE の文：問の番号が入り、生徒が書いた文は入れない'); await Nk.done(t, { ids: [1], status: 'fixed' }); ok((await Nk.digest()) === '', '片づいたら、LINE は送らない');
 // スタッフの確認（ログインなし・合いことば）：見るだけ
 await no(() => Room.staffLook('x'.repeat(30)), 'bad_staff_key', 'ちがう合いことばでは見られない'); await no(() => Room.staffLook(undefined), 'bad_staff_key', '合いことば無しでは見られない');
 const st = await Room.staffLook(SK), before = ans.size; await Room.save(st, { kouza: 'kobun', u: 0, q: 1, ok: true });

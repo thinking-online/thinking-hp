@@ -119,7 +119,7 @@
           t += line(r, function (k) { return done === 'gave' ? bs[k].v : ans[k]; }, function (k) { return done ? (done === 'gave' ? ' on' : good(k) ? ' ok' : ' ng') : k === at ? ' at' : ans[k] ? ' on' : ''; });
           var rf = done && !ng && done !== 'gave' && ks.some(rough);
           if (ng || rf) t += '<div class="km-right"><small>' + (rf ? '正解です。有効数字に合わせて書くと' : '正解') + '</small>' + line(r, function (k) { return bs[k].v; }, function () { return ' ok'; }) + '</div>';
-        } else t += '<div class="km-cs' + (r.w ? ' w' : r.o.length === 4 && r.o[0].length > 2 ? ' two' : '') + '">' + r.o.map(function (o, z) {
+        } else t += '<div class="km-cs' + (r.w ? ' w' : r.o.length === 4 ? r.o[0].length > 2 ? ' two' : ' four' : '') + '">' + r.o.map(function (o, z) {
           var v = String(z + 1), p = ans[r.i] === v, R = bs[r.i].v === v, fin = done || r.g && ans[r.i] !== '';
           return '<button type="button" class="km-c' + (fin ? (R ? ' ok' : p ? ' ng' : '') : '') + '" data-c="' + r.i + '" data-v="' + v + '" aria-pressed="' + p + '"' + (fin ? ' disabled' : '') + '>' + (fin && R ? c.ic(c.I.check) : fin && p ? c.ic(c.I.x) : '') + '<span>' + txt(o) + '</span></button>'; }).join('') + '</div>' + (r.g && !done && ans[r.i] === '' ? '<p class="km-gt">選ぶと、答えを入れる所が出ます</p>' : '');
         return t + '</div>';
@@ -191,7 +191,7 @@
     var m = it.m, b = it.b;
     var gt = a ? -1 : m.r.findIndex(function (r) { return r.g; });   // 問題のプリント：先に選ぶ所より下の欄は、形で答えがわかるので出さない
     var box = (gt < 0 ? m.r : m.r.filter(function (r) { return r.g; })).map(function (r) { return '<div class="km-row' + (r.g ? ' g' : '') + '">' + (r.l ? '<p class="km-lb">' + txt(r.l) + '</p>' : '') + (r.x ? line(r, function (k) { return a ? b[k].v : ''; }) : '<div class="km-pc">' + r.o.map(function (o, z) { return '<span' + (a && b[r.i].v === String(z + 1) ? ' class="ok"' : '') + '>' + txt(o) + '</span>'; }).join('') + '</div>') + '</div>'; }).join('');
-    return '<article class="km"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + '</div><div class="km-a">' + box + (gt >= 0 ? '<p class="km-gt">選んだら、下の空いた所に、分けて答えを書きます</p>' : !a && m.r.some(minus) ? MINUS : '') + '</div>' + (a ? explain(flat(m)) : '') + '</article>';
+    return '<article class="km"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + '</div><div class="km-a">' + box + (gt >= 0 ? '<p class="km-gt">選んだら、下の空いた所に答えを書きます</p>' : !a && m.r.some(minus) ? MINUS : '') + '</div>' + (a ? explain(flat(m)) : '') + '</article>';
   }
   /* 見本（?pv=room&c=sugaku-orig）：この画面のために作った問題。講座の中身ではない */
   function sample(n) {

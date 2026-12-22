@@ -1,13 +1,60 @@
-/* 講座の「まちがいかも、と知らせる」（kouza-naoshi.js）。ふだんは目立たせず、押すと開く */
-.nk { margin-top: 20px; text-align: center; }
-.rm .nk-open { min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--ink2); font: 700 14px/1 var(--f-ja); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.nk-h { margin: 0 0 10px; font-size: 15px; font-weight: 900; line-height: 1.6; }
-.nk-ks { display: grid; gap: 8px; }
-.rm .nk-ks button { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 700 14px/1.4 var(--f-ja); cursor: pointer; }
-.rm .nk-ks button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.nk-l { display: block; margin: 14px 0 6px; font-size: 13px; font-weight: 700; line-height: 1.6; text-align: left; }
-.nk textarea { width: 100%; min-height: 72px; padding: 10px 12px; font-size: 16px; line-height: 1.6; resize: vertical; }
-.nk-e { margin: 8px 0 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--crit); }
-.nk-b { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.nk-ok { display: grid; gap: 2px; margin: 0; padding: 14px; border-radius: var(--r-md); background: var(--good-soft); color: var(--ink); font-size: 14px; line-height: 1.7; }
-@media (min-width: 480px) { .nk-ks { grid-template-columns: 1fr 1fr; } }
+/* 講座の「まちがいかも、と知らせる」（kouza-naoshi.js。.nk-）と、運営の一覧（naoshi-kanri.js。.nn-）。2026/12/22
+   入口は解説のじゃまをしない大きさ。押した後は下から出る画面（t-sheet）で、選ぶカード（t-choice）はアンケートと同じ部品 */
+.nk { display: flex; justify-content: center; margin-top: 22px; }
+.nk svg { width: 18px; height: 18px; flex: none; }
+.rm .nk-open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: var(--r-pill); background: transparent; color: var(--ink2); font: 700 14px/1 var(--f-ja); white-space: nowrap; cursor: pointer; }
+.rm .nk-open:active { background: var(--sunken); }
+.nk-done { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--good); }
+.nk-sheet .nk-at { margin: 0 0 2px; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--muted); }
+.nk-sheet h3 { margin: 0 0 14px; font: 900 20px/1.4 var(--f-disp); }
+.nk-ks { gap: 8px; }
+.nk-ks .t-choice { min-height: 56px; padding: 8px 14px 8px 12px; border-radius: var(--r-md); background: var(--sunken); box-shadow: none; font-size: 15px; }
+.nk-ks .t-choice[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.nk-ks .t-choice > .nk-i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--surface); color: var(--ink2); }
+.nk-ks .t-choice > .nk-i svg { width: 20px; height: 20px; }
+.nk-ks .t-choice > span { flex: 1; min-width: 0; }
+.nk-more { margin-top: 16px; animation: nk-in .22s ease-out; }
+.nk-more label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.nk-more small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.nk-more textarea { display: block; width: 100%; padding: 12px 14px; font-size: 16px; line-height: 1.6; resize: none; }
+.nk-e { margin: 12px 0 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--crit); }
+.nk-sheet .t-btn { margin-top: 16px; }
+.nk-sheet .nk-no { margin-top: 8px; background: transparent; }
+.nk-thx { padding: 6px 0 4px; text-align: center; }
+.nk-thx img { display: block; margin: 0 auto 10px; animation: nk-pop .36s cubic-bezier(.3, 1.5, .5, 1); }
+.nk-sheet .nk-thx h3 { margin: 0 0 6px; font-size: 18px; }
+.nk-thx p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink2); }
+@keyframes nk-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes nk-pop { from { opacity: 0; transform: translateY(10px) scale(.92); } }
+
+/* 運営の一覧 */
+.nn-band { padding-bottom: 22px; }
+.nn-band .nn-x { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 4px -4px; padding: 0 4px; border: 0; background: none; color: var(--on-brand2); font: 700 14px/1 var(--f-ja); cursor: pointer; }
+.nn-n { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.nn-n .big { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.nn-n .big b { font: 800 48px/1 var(--f-num); }
+.nn-n .big span { font-size: 15px; font-weight: 700; }
+.nn-n p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--on-brand2); text-align: right; }
+.nn-band .nn-k { margin: 14px 0 0; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.nn .t-tabs { margin: 18px 0 14px; }
+.nn-c { margin-bottom: var(--gap, 14px); padding: var(--pad-y, 20px) var(--pad, 20px); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.nn-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.nn-h p { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--muted); }
+.nn-h h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font: 900 18px/1.5 var(--f-ja); }
+.nn-h h2 .t-num { font-weight: 800; }
+.nn-h time { flex: none; font-size: 13px; line-height: 1.6; color: var(--muted); white-space: nowrap; }
+.nn-s { margin: 12px 0 0; padding: 0; list-style: none; }
+.nn-s li { padding: 10px 0; border-top: 1px solid var(--hair); }
+.nn-s b { display: block; font-size: 14px; line-height: 1.6; }
+.nn-s q { display: block; margin-top: 2px; font-size: 15px; line-height: 1.7; quotes: none; overflow-wrap: anywhere; }
+.nn-v { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 4px 0 0; border-radius: var(--r-md); background: var(--line); overflow: hidden; }
+.nn-v div { padding: 10px 12px; background: var(--sunken); }
+.nn-v dt { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--muted); }
+.nn-v dd { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
+.nn-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.nn-b .see { grid-column: 1 / -1; }
+.nn-b .t-btn { min-height: 48px; padding: 0 8px; font-size: 14px; }
+.nn-end { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.nn-end button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: 700 14px/1 var(--f-ja); cursor: pointer; }
+.nn .t-empty img { width: 120px; height: 120px; }
+.nn .t-empty p { margin: 4px 0 0; font-size: 14px; line-height: 1.7; }

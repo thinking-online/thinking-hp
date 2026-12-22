@@ -289,7 +289,7 @@
     return '<p>' + mx(it.s).replace(/\{([^{}→]+)→([^{}→]+)\}/g, function (_, a, b) { return open ? '<del>' + a + '</del><ins>' + b + '</ins>' : a; }) + '</p>';
   }
   /* 解説の下に「ここ、まちがいかも？」（kouza-naoshi.js）。お試しには出さない。見本では送らない */
-  function naoshi(u, q) { return function (el, mine) { if (S.try || !window.KouzaNaoshi) return; window.KouzaNaoshi.mount(el, { kouza: S.id, u: u, q: q, mine: mine, send: function (b) { return pv() ? Promise.resolve() : api('room_naoshi', b); } }); }; }
+  function naoshi(u, q) { return function (el, mine) { if (S.try || !window.KouzaNaoshi) return; window.KouzaNaoshi.mount(el, { kouza: S.id, u: u, q: q, name: S.units[u].t, mine: mine, send: function (b) { return pv() ? Promise.resolve() : api('room_naoshi', b); } }); }; }
   function play(u, qs, i, rd, log) {
     var at = qs[i], rev = !!at.u || at.u === 0; if (rev) u = at.u;   // 復習は {u, q} の並び（単元をまたぐ）
     var v = S.units[u], q = rev ? at.q : at, it = v.items[q - 1], bs = it.b || [], ans = {}, done = false, was = myOf(u)[q]; if (!log) { log = []; log.p0 = total(true); log.u0 = count(u); }
@@ -560,6 +560,7 @@
         if (X().look) { var k = ls('kz_look_' + id); if (k && k.my) { S.home.my = k.my; S.home.days = k.days || []; S.home.last = k.last; } }
         else (ls(KQ) || []).forEach(function (w) { if (w.kouza === id) { var my = myOf(w.u); my[w.q] = upd(my[w.q], w.ok); } });   // まだ送れていない分
         tryMerge(id);
+        var jp = /^q:(\d+):(\d+)$/.exec(go || ''); if (jp && S.home.units[jp[1]]) { drawHome(); wait(); t = tok; return loadUnit(+jp[1]).then(function () { if (t === tok) play(+jp[1], [+jp[2]], 0); }); }   // 運営の一覧から、その問題へまっすぐ
         var nx = go === 'next' && nextOf(), rv = go === 'rev' && total(true).due; drawHome();
         if (rv) review(); else if (nx) { if (nx.kind === 'redo') redo(nx.u); else openUnit(nx.u, 'go'); } }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back, go); }); });
       return true;

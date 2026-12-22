@@ -26,3 +26,34 @@ export async function report(member, b) {
   await slackSales(`:pencil2: *講座：まちがいかも、の知らせ*${member.look ? '（スタッフ）' : ''}\n${esc((COURSES[id] || {}).name || id)}　${esc(ix.units[u].t)}　*問${q}*\n${KIND[kind]}${row.note ? '：' + esc(row.note) : ''}${row.mine ? '\nこの人が入れた答え：' + esc(row.mine) : ''}`);
   return { ok: true };
 }
+
+/* ---------- 一覧と片づけ（確かめる人・スタッフの合いことばだけ） ---------- */
+const staff = m => { if (!m.tester) throw err('not_staff'); };
+const OUT = 'select=id,kouza,unit,q,kind,note,mine,status,created_at,done_at';
+const nameOf = id => (COURSES[id] || {}).name || id;
+
+export async function list(member) {
+  staff(member);
+  const [a, z] = await Promise.all([db('kouza_reports?' + OUT + '&status=eq.new&order=created_at.desc&limit=300'), db('kouza_reports?' + OUT + '&status=neq.new&order=done_at.desc&limit=60')]);
+  return Promise.all([...(a || []), ...(z || [])].map(async r => {
+    const ix = await file(r.kouza + '/index.json').catch(() => null), qs = await file(r.kouza + '/' + r.unit + '/unit.json').catch(() => null), it = qs && qs[r.q - 1];
+    return { id: r.id, kouza: r.kouza, name: nameOf(r.kouza), u: r.unit, t: ix && ix.units[r.unit] ? ix.units[r.unit].t : '単元' + (r.unit + 1), q: r.q, kind: r.kind, note: r.note, mine: r.mine, ans: it ? it.b.map(b => b.v).join(' , ') : '', status: r.status, at: r.created_at, done: r.done_at };
+  }));
+}
+export async function done(member, b) {
+  staff(member);
+  const ids = Array.isArray(b.ids) ? b.ids.map(Number) : [];
+  if (!ids.length || ids.length > 100 || ids.some(n => !Number.isSafeInteger(n) || n < 1) || !['new', 'fixed', 'ok'].includes(b.status)) throw err('bad_input');
+  await db('kouza_reports?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify({ status: b.status, done_at: b.status === 'new' ? null : new Date().toISOString() }) });
+  return { ok: true };
+}
+
+/* 朝と夜に、塾長の LINE へ送る文（まだ片づいていない物がある時だけ。生徒には送らない） */
+export async function digest(now = Date.now()) {
+  const L = (await db('kouza_reports?' + OUT + '&status=eq.new&order=created_at.desc&limit=300')) || [];
+  if (!L.length) return '';
+  const G = new Map(); for (const r of L) { const k = [r.kouza, r.unit, r.q].join(); G.has(k) ? G.get(k).push(r) : G.set(k, [r]); }
+  const fresh = L.filter(r => now - Date.parse(r.created_at) < 13.5 * 3600e3).length, rows = [];
+  for (const g of [...G.values()].slice(0, 5)) { const r = g[0], ix = await file(r.kouza + '/index.json').catch(() => null); rows.push('・' + nameOf(r.kouza) + '　' + (ix && ix.units[r.unit] ? ix.units[r.unit].t : '') + '　問' + r.q + '（' + KIND[r.kind] + (g.length > 1 ? '・' + g.length + '人' : '') + '）'); }
+  return '【家勉部の講座】まちがいかも、の知らせ\n\nまだ確かめていない問題：' + G.size + '問' + (fresh ? '（新しい知らせ ' + fresh + '件）' : '') + '\n' + rows.join('\n') + (G.size > 5 ? '\n・ほか ' + (G.size - 5) + '問' : '') + '\n\n一覧を見て、直す：\nhttps://thinking-online.com/app/ippan/?naoshi=1\n\n一覧の「Claude に直してもらう文をコピー」を押して貼ると、そのまま直せます。';
+}

@@ -105,6 +105,8 @@
 - 理科の問題（一から作る7科目。2026/12/22）：画面は数学と同じ `kouza-math.js`。図の色と線は `kouza-math.css` の `.kr-`、答えの箱は小数も打てる（`d`）。部屋の名前は `butsurik-orig` など（`kouza-room.mjs` の `MIHON`・`kouza.js`）。書き方・作り方・確かめ方は `scripts/kouza-room/RIKA_GUIDE.md`。
 - **まちがいの知らせ（全部の講座。塾長 2026/12/22）**：解説の下の「ここ、まちがいかも？」（`app/ippan/kouza-naoshi.js`・`.css`）→ `room_naoshi`（`netlify/lib/kouza-naoshi.mjs`）→ `kouza_reports`（0074）→ Slack の売上通知と同じ場所に「講座・単元・問の番号・種類・その人が入れた答え」。名前は出さない。お試しには出ない。
   - **来たら、その日のうちに**：①その問題を自分で解き直す（知らせが正しいとは限らない）②原稿を直す（バケット `kouza` の `講座/_src.json`。リポジトリには入れない）③`math_build.py` → `check_math.mjs` → `math_pdf.mjs`（理科は `rika_build.py`）④`upload.py` で入れる。**画面には10分以内に出る（本番に出し直さなくてよい）**⑤`kouza_reports` の `status` を `fixed`（直した）か `ok`（まちがいではなかった）、`done_at` を今にする ⑥同じまちがいが、ほかの問題に無いか見る。
+  - **塾長への知らせ**：朝8時すぎと夜9時すぎに、片づいていない物がある時だけ塾長の LINE へ（`netlify/functions/naoshi-line.mjs`。送り方は見回りと同じ `health.mjs` の notify。生徒には送らない）。
+  - **一覧**：`/app/ippan/?naoshi=1`（塾長の LINE）・`?naoshi=staff`（スタッフ用のリンクを開いた端末。確認ページからも開ける）。画面は `app/ippan/naoshi-kanri.js`、見本は `?pv=naoshi`（`&zero=1` で空）。「問題を見る」でその問題へまっすぐ。「Claude に直してもらう文をコピー」で、残り全部を1つの依頼文にできる。
   - 残っている知らせ：`select id,kouza,unit+1 as tan,q,kind,note,mine,created_at from kouza_reports where status='new' order by created_at`
 - 確かめ：`node scripts/check-kouza-room.mjs`（入れる人・記録・科目分け・支払い。外に何も送らない）と `check-ui.js` の `room&…`。
 - 本入部の管理と解約：`app/ippan/honbu.js`（入口はマイページの `#meHonbu`）。理由ごとの一言は `KEEP`。見本は `?pv=honbu&step=home|reason|keep|confirm|done`（`&reason=0〜5`・`&cancel=1`・`&zero=1`・`&plan=year`）。

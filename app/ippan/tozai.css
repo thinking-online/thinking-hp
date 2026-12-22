@@ -1,0 +1,24 @@
+/* 東西対決の絵（tozai.js）。左＝東日本（赤）・右＝西日本（青）。足はメーターの上にそろえる */
+.tz { position: relative; max-width: 440px; margin: 6px auto 0; padding: 0 2px; }
+.tz-in { position: relative; aspect-ratio: 100 / 56; transform: translateX(var(--s, 0%)); }
+.tz-k { position: absolute; bottom: -1px; width: 54%; transform-origin: 50% 100%; }
+.tz-k img { display: block; width: 100%; height: auto; }
+.tz-k.l { left: 5%; } .tz-k.r { right: 5%; }
+.tz-k img { transform-origin: 30% 100%; } .tz-k.r img { transform-origin: 70% 100%; }
+/* 押している方は前へ、押されている方は後ろへかたむく */
+.tz.e .l { transform: rotate(3deg); } .tz.e .r { transform: rotate(4deg); }
+.tz.w .r { transform: rotate(-3deg); } .tz.w .l { transform: rotate(-4deg); }
+.tz-hit { position: absolute; left: 50%; top: -9%; width: 15%; margin-left: -7.5%; overflow: visible; opacity: 0; }
+.tz-hit path { fill: none; stroke: var(--yellow); stroke-width: 4; stroke-linecap: round; }
+.tz + .w-tug-bar { margin-top: 0 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .tz.go .tz-k.l img { animation: tz-inl .78s linear both, tz-l 1.5s .8s ease-in-out 2; }
+  .tz.go .tz-k.r img { animation: tz-inr .78s linear both, tz-r 1.5s .8s ease-in-out 2; }
+  .tz.go .tz-hit { animation: tz-hit .34s .42s ease-out both; }
+}
+@keyframes tz-l { 50% { transform: translateX(1.6%) rotate(1deg); } }
+@keyframes tz-r { 50% { transform: translateX(1.6%) rotate(1deg); } }
+/* 引いて、ためて、踏みこんで、はじかれて、止まる */
+@keyframes tz-inl { 0% { opacity: 0; transform: translateX(-34%) rotate(-3deg); animation-timing-function: ease-out; } 20% { opacity: 1; } 32% { transform: translateX(-28%) rotate(-9deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 56% { transform: translateX(5%) rotate(5deg); animation-timing-function: ease-out; } 74% { transform: translateX(-5%) rotate(-3deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+@keyframes tz-inr { 0% { opacity: 0; transform: translateX(34%) rotate(3deg); animation-timing-function: ease-out; } 20% { opacity: 1; } 32% { transform: translateX(28%) rotate(9deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 56% { transform: translateX(-5%) rotate(-5deg); animation-timing-function: ease-out; } 74% { transform: translateX(5%) rotate(3deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
+@keyframes tz-hit { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 60% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.25); } }

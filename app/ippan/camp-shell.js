@@ -24,7 +24,7 @@
     ['plus', '＋α強化', '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c1.4 1.3 3.3 2 5.5 2s4.1-.7 5.5-2v-4.5"/><path d="M21.5 9.5V15"/>']
   ];
   var OF = { win: 'room', tango: 'words', crank: 'rank', cplan: 'plan', planv: 'plan', cplus: 'plus' };   // 画面の名前 → 合宿のタブ
-  var cur = '', last = '', pane = 'today', rkTab = 'me', KEY = 'ip_ctab', saved = null;
+  var cur = '', last = '', pane = 'today', rkTab = /[?&]pv=/.test(location.search) && (/[?&]rk=(pref|ew)/.exec(location.search) || [])[1] || 'me', KEY = 'ip_ctab', saved = null;
   try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}   // 開いた時の、さっきのタブ（すぐ上書きされるので先に読む）
   function on() { var c = X && X.st.me && X.st.me.camp; return !!(c && c.joined); }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -246,10 +246,9 @@
     }
     var e = c.ew.e, w = c.ew.w, sum = e.avg + w.avg, eP = sum ? e.avg / sum * 100 : 50, mS = e.medalAvg + w.medalAvg, mP = mS ? e.medalAvg / mS * 100 : 50;
     var mt = X.teamOf(me.pref, c.ew), lead = e.avg === w.avg ? '同点' : (e.avg > w.avg ? '東日本' : '西日本') + 'がリード';
-    el.innerHTML = '<div class="c-vs"><div class="w-tug-h"><span class="e">東日本</span><span class="vs">VS</span><span class="w">西日本</span></div>' +
-      '<div class="c-vs-k" style="margin-top:14px"><span>1人あたりの' + X.unit + '</span><span>' + lead + '</span></div>' +
-      '<div class="w-tug-bar" style="margin-top:0"><i style="width:' + eP.toFixed(1) + '%"></i><u></u></div>' +
-      '<div class="w-tug-n"><span><b>' + e.avg.toFixed(1) + '</b><small>個</small></span><span><b>' + w.avg.toFixed(1) + '</b><small>個</small></span></div></div>' +
+    el.innerHTML = '<div class="c-vs"><div class="w-tug-h"><span class="e">東日本</span><span class="vs">VS</span><span class="w">西日本</span></div>' + (window.Tozai ? Tozai.html(eP) : '') +
+      '<div class="w-tug-bar"><i style="width:' + eP.toFixed(1) + '%"></i><u></u></div>' +
+      '<div class="w-tug-n"><span><b>' + e.avg.toFixed(1) + '</b><small>個</small></span><span class="c-vs-l">1人あたりの' + X.unit + '<b>' + lead + '</b></span><span><b>' + w.avg.toFixed(1) + '</b><small>個</small></span></div></div>' +
       '<div class="c-vs"><div class="c-vs-k"><span>メダルの数（1人あたり）</span><span>合計 ' + X.comma(e.medals) + ' 対 ' + X.comma(w.medals) + '</span></div>' +
       '<div class="w-tug-bar" style="margin-top:0"><i style="width:' + mP.toFixed(1) + '%"></i><u></u></div>' +
       '<div class="w-tug-n"><span><b>' + e.medalAvg.toFixed(2) + '</b><small>個</small></span><span><b>' + w.medalAvg.toFixed(2) + '</b><small>個</small></span></div></div>' +

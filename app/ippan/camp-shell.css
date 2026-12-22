@@ -88,3 +88,7 @@
 .cs-on .cs-sum { display: flex; align-items: baseline; gap: 3px; margin: 10px 0 0; font-size: 15px; font-weight: 900; color: var(--on-brand); white-space: nowrap; }
 .cs-sum b { font: 800 44px/1 var(--f-num); letter-spacing: -.02em; }
 .cs-sum b + b { margin-left: 6px; }
+
+/* 東西：左右の数字のまん中に、何の数字か・どちらがリードか */
+.c-vs .w-tug-n .c-vs-l { flex-direction: column; align-items: center; gap: 6px; font: 700 11.5px/1 var(--f-ja); color: var(--muted); }
+.c-vs .w-tug-n .c-vs-l b { font: 900 14px/1 var(--f-ja); color: var(--ink); }

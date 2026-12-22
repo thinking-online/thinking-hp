@@ -435,6 +435,9 @@
   .c-map rect.mine { stroke: var(--yellow); stroke-width: 2.5; }
   .c-mine { margin: 14px 0 0; padding: 16px var(--pad); border-radius: var(--r-md); background: var(--sunken); font-size: 13px; line-height: 1.7; color: var(--ink2); }
   .c-mine b { color: var(--ink); }
+  .cw { padding: 30px 0 8px; text-align: center; } .cw > img { display: block; margin: 0 auto; object-fit: contain; } .cw h2 { margin: 16px 0 0; font-size: 28px; font-weight: 900; line-height: 1.3; }
+  .cw-l { margin: 14px 0 0; font-size: 15px; font-weight: 700; line-height: 1.9; color: var(--ink2); } .cw-l b { font-size: 18px; color: var(--yellow); } .cw .dn-tk { margin: 26px 0 0; }
+  .cw-u { margin: 26px 0 0; padding: 0; list-style: none; text-align: left; border-top: 1px solid var(--line); } .cw-u li { padding: 16px 2px; border-bottom: 1px solid var(--line); } .cw-u b { display: block; font-size: 15px; line-height: 1.5; } .cw-u span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
   .c-vs { margin: 20px 0 0; }
   .c-vs-k { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
   .c-vs .w-tug-n span { align-items: baseline; }
@@ -955,11 +958,11 @@
   function iriOk() {
     if (Date.now() >= Date.parse('2027-01-07T00:00:00+09:00') || fromEv() || fromKz() || fromNk() || ls(K.iri) === today()) return false;   // WINTER.end と同じ日
     var me = st.me, c = me && me.camp; if (!me) return !!st.campOpen;
-    return !!(c && c.open && !c.joined && !me.juku && (!me.onboarded || ['中学生', '高校生', '既卒生'].indexOf(me.role) >= 0));
+    return !!(c && c.open && !c.joined && !c.applied && !me.juku && (!me.onboarded || ['中学生', '高校生', '既卒生'].indexOf(me.role) >= 0));
   }
   function iriShow() { st.iri = true; $('iriOut').textContent = st.me ? '家勉部を見る' : '部員の方はこちら'; showTab('win'); }
   function wantApply() { var t = +(ls(K.ap) || 0); ls(K.ap, null); return Date.now() - t < 900e3; }
-  function inClub(me) { return !!(me && (me.onboarded || (me.camp && me.camp.joined))); }   // アンケートの前でも、合宿に申し込んだ人は部員として扱う
+  function inClub(me) { return !!(me && (me.onboarded || (me.camp && (me.camp.joined || me.camp.applied)))); }   // アンケートの前でも、合宿に申し込んだ人は部員として扱う
   $('iriOut').onclick = function () {
     st.iri = false; $('wFab').classList.remove('show');
     if (!st.me) return showLogin();
@@ -1010,7 +1013,7 @@
     }).catch(function () { showLogin(); });
   }
   function outside() {   // まだログインしていない人：合宿の申込が開いていれば、合宿のページから
-    return post({ op: 'camp_open' }).then(function (d) { st.campOpen = !!d.open; }).catch(function () {}).then(function () { if (iriOk()) iriShow(); else showLogin(); });
+    return post({ op: 'camp_open' }).then(function (d) { st.campOpen = !!d.open; st.campWait = d.wait || ''; }).catch(function () {}).then(function () { if (iriOk()) iriShow(); else showLogin(); });
   }
   /* 入口の出し方は3つ：まだ入っていない人／はじめての人（のぞいてみる → 説明4枚）／2回目からの人（その日の最初だけ。部室に入る → ホーム） */
   function showLogin(err) {
@@ -1311,7 +1314,7 @@
       '</ul>' +
       (now < Date.parse(WINTER.open)
         ? '<button class="t-btn go" type="button" data-tab="win">冬イベを見る</button>'
-        : '<button class="t-btn go" type="button" data-tab="win">' + (st.me && st.me.camp && st.me.camp.joined ? '合宿の画面へ' : st.me && st.me.camp && st.me.camp.can ? '合宿に申し込む' : '冬イベを見る') + '</button>') +
+        : '<button class="t-btn go" type="button" data-tab="win">' + (st.me && st.me.camp && st.me.camp.joined ? '合宿の画面へ' : st.me && st.me.camp && st.me.camp.applied ? '申込の内容を見る' : st.me && st.me.camp && st.me.camp.can ? '合宿に申し込む' : '冬イベを見る') + '</button>') +
     '</div>';
   }
   // ホームの本棚：表紙を横に並べる。4冊からはゆっくり流す（同じ並びを2回つなげて、半分動いたら最初に戻る）
@@ -1469,6 +1472,7 @@
   function drawWin() {
     var cm = st.me && st.me.camp;
     if (cm && cm.joined) return drawCamp();   // 申し込んだ人は、合宿の画面
+    if (cm && cm.applied) return drawWait();   // 申込だけ先に受けている間：準備ができるまでの画面
     var ev = EVENTS[0], yoyaku = ev && Date.parse(ev.end) > Date.now() ? (ev.yoyaku || ev.page) : '';
     var now = Date.now(), on = winOn();
     var can = !!((cm && cm.can) || (!st.me && st.campOpen)) && now < Date.parse(WINTER.end);   // 申し込める人（全員に開いた後・確かめる人）
@@ -1616,11 +1620,20 @@
     $('apKanaHelp').classList.toggle('bad', !!kanaBad);
     $('apZoom').innerHTML = '自習室（Zoom）には、<b class="t-nw">番号と下の名前</b>で入ります（例：<b class="t-nw">W12345 ' + esc(a.given || 'たろう') + '</b>）。番号は申し込むと決まります';
     $('apGo').disabled = left > 0;
-    $('apLeft').textContent = left ? 'あと' + left + 'つ' : '申し込むと、合宿の番号と自習室のリンクが出ます';
+    var cw = st.me && st.me.camp && st.me.camp.wait;
+    $('apLeft').textContent = left ? 'あと' + left + 'つ' : cw ? '申し込むと、合宿の番号が出ます。自習室は ' + cw + 'に開きます' : '申し込むと、合宿の番号と自習室のリンクが出ます';
   }
   $('apBack').onclick = function () { showTab('win'); };
   $('apGo').onclick = function () {
     var b = this, a = apVals(); b.disabled = true; b.textContent = '申し込んでいます…';
+    var pre = function () {   // どちらの完了でも：入口をふつうに戻す・学年と呼び名を入れておく
+      st.iri = false; ls(K.day, today()); b.textContent = '無料で申し込む';
+    };
+    var waiting = function (cm) {   // 申込だけ先に受けている間
+      st.me.camp = cm; pre(); var x = cm.applied;
+      if (!st.me.onboarded && !st.me.role && !PV) api('profile', { role: x.lv <= 9 ? '中学生' : x.lv <= 12 ? '高校生' : '既卒生', level: x.lv, nickname: x.pen }).then(function (r) { st.me = Object.assign(r.me, { camp: st.me.camp, kouza: st.me.kouza }); }).catch(function () {});
+      showTab('win'); window.scrollTo(0, 0);
+    };
     var done = function (camp) {
       st.camp = camp; st.me.camp = Object.assign({}, st.me.camp, { joined: true, code: camp.me.code });
       st.iri = false; ls(K.day, today());
@@ -1635,14 +1648,32 @@
       $('dnTeam').innerHTML = esc(camp.me.pref) + (t ? ' ・ <span class="c-team ' + t + '">' + (t === 'e' ? '東日本' : '西日本') + '</span>' : '');
       go('done');
     };
-    if (PV) return done(pvCamp(a));
-    api('camp_apply', a).then(function (d) { done(d.camp); }).catch(function (e) {
+    if (PV) return st.me.camp.wait ? waiting(Object.assign({}, st.me.camp, { applied: { code: 'W38271', pen: a.pen, given: a.given, pref: a.pref, lv: a.level } })) : done(pvCamp(a));
+    api('camp_apply', a).then(function (d) { if (d.me && d.me.applied) waiting(d.me); else done(d.camp); }).catch(function (e) {
       b.textContent = '無料で申し込む'; apCheck();
       toast(e.message === 'bad_input' ? '入力を確かめてください' : e.message === 'not_open' ? 'まだ申し込めません' : '申し込めませんでした。もう一度押してください');
     });
   };
   $('dnGo').onclick = function () { st.campFx = true; showTab('win'); };
   $('dnInv').onclick = function () { if (window.CampM) CampM.invite(); };
+
+  /* 申込だけ先に受けている間の画面（settings の camp.wait。塾長 2026/12/22：「申込完了！画面の準備ができたら入れます」）。開いたままでも、準備ができたら自動で合宿の画面になる */
+  var waitT = 0;
+  function drawWait() {
+    var c = st.me.camp, x = c.applied; clearInterval(winT); winT = 0; $('wFab').classList.remove('show');
+    $('s-win').querySelector('.t-band .t-sub').textContent = '申込が完了しています';
+    $('winBody').innerHTML = '<div class="cw"><img src="/app/img/0c0cc18e59.webp" alt="" width="150" height="150"><h2>申込、完了！</h2>' +
+      '<p class="cw-l">合宿の画面と自習室は、いま準備しています。<br><b class="t-nw">' + esc(c.wait) + '</b>に、<span class="t-nw">このページから入れるようになります</span></p>' +
+      '<div class="dn-tk"><div class="k">あなたの合宿番号</div><div class="code">' + esc(x.code) + '</div><dl><dt>ペンネーム</dt><dd>' + esc(x.pen) + '</dd><dt>都道府県</dt><dd>' + esc(x.pref) + '</dd></dl></div>' +
+      '<ul class="cw-u"><li><b>もう一度申し込む必要はありません</b><span>番号も、おぼえなくて大丈夫です</span></li><li><b>入り方</b><span>LINE の「家勉部」から、このページを開くだけ</span></li><li><b>期間</b><span>12/23（水）〜1/6（水）・行ける日だけでOK</span></li></ul></div>';
+    clearInterval(waitT); if (PV) return;
+    waitT = setInterval(function () {   // 2分ごとと、画面にもどった時に、準備ができたか見る
+      if (!(st.me && st.me.camp && st.me.camp.applied)) { clearInterval(waitT); return; }
+      if (!document.hidden && $('s-win').classList.contains('on')) waitLook();
+    }, 110e3 + Math.random() * 40e3);
+  }
+  function waitLook() { api('me').then(function (d) { if (!d.me || !d.me.camp) return; var was = st.me.camp; st.me = d.me; if (d.me.camp.joined && was.applied && $('s-win').classList.contains('on')) { st.campFx = true; drawWin(); window.scrollTo(0, 0); } }).catch(function () {}); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !PV && st.me && st.me.camp && st.me.camp.applied) waitLook(); });
 
   /* 合宿の画面 */
   var campT = 0;
@@ -1769,6 +1800,10 @@
     var own = function () { if (params.get('own') && window.Kouza) Kouza.sample(params.get('own'), st.me, params.get('ready'), params.get('prog')); };   // 買った講座の見本
     st.friend = false;
     if (PV === 'login') showLogin();
+    else if (PV === 'matu') {   // 申込だけ先に受けている間：&step=apply で申込の画面から
+      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高2', role: '高校生', level: 11, onboarded: true, juku: false, camp: { can: true, open: true, joined: false, code: 'W38271', wait: '12/23（水）の朝' } };
+      drawHome(); if (params.get('step') === 'apply') openApply(); else { st.me.camp.applied = { code: 'W38271', pen: 'みほん', given: 'たろう', pref: '広島', lv: 11 }; showTab('win'); }
+    }
     else if (PV === 'iri') { if (params.get('out')) { st.me = null; st.campOpen = true; } else st.me.camp = { can: true, open: true, joined: false, code: '' }; st.campN = 1284; iriShow(); }   // 合宿の申込まで一直線の入口（&out=1 ログインの前）
     else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false }; showLogin(); }
     else if (PV === 'ob') startOb();

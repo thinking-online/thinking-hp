@@ -182,9 +182,12 @@ async function campOpen() {
   if (!campCfg || Date.now() - campCfg.at > 60e3) campCfg = { at: Date.now(), v: await setting('camp', {}).catch(() => ({})) };
   return !!(campCfg.v && campCfg.v.open);
 }
+/* 申込だけ先に受けている間（settings の camp.wait に「12/23（水）の朝」のような文字。塾長 2026/12/22）：申し込んだ人には合宿の中身を出さず、「申込完了・準備ができたら入れます」の画面だけ。wait を消すと、そのまま合宿の画面になる。確かめる人（tester）はいつも中身が見える */
+async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && r.tester) ? w.slice(0, 30) : ''; }
 async function campMe(r) {
   const [open, cm] = await Promise.all([campOpen(), Camp.memberOf(r.id).catch(() => null)]);
-  return { can: open || !!r.tester || !!cm, open, joined: !!cm, code: cm ? cm.code : '' };
+  const wait = await campWait(r);
+  return { can: open || !!r.tester || !!cm, open, joined: !!cm && !wait, code: cm ? cm.code : '', ...(wait ? { wait, applied: cm ? { code: cm.code, pen: cm.pen_name, given: cm.given_name, pref: cm.pref, lv: cm.level } : undefined } : {}) };
 }
 // 本入部しているか（有料講座の印 me.kouza.honnyubu）。1/7 からの鍵（計画・英単語帳・合宿）を、本入部した人だけ外す
 async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
@@ -212,7 +215,7 @@ export default async (req) => {
       return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
     }
     if (b.op === 'kouza_open') return json({ open: await Kouza.openMap(), room: await Kouza.roomMap() });   // 受付中の講座（講座のページ。ログインなし）
-    if (b.op === 'camp_open') return json({ open: await campOpen() && Date.now() < Date.parse(Camp.CAMP.end) });   // 合宿の申込が開いているか（入口の出し分け。ログインなし）
+    if (b.op === 'camp_open') return json({ open: await campOpen() && Date.now() < Date.parse(Camp.CAMP.end), wait: await campWait() || undefined });   // 合宿の申込が開いているか（入口の出し分け。ログインなし）
     if (b.op === 'zoomcap') {   // Zoom の契約で1つの会議に入れる人数（人数だけ。1時間ためる）
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
@@ -264,6 +267,7 @@ export default async (req) => {
       if (!c.can) return json({ error: 'not_open' }, 403);
       if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
       const cm = await Camp.apply(r, b);
+      if (c.wait) return json({ camp: null, me: await campMe(r) });   // 申込だけ先に受けている間
       return json({ camp: await campView(r, cm) });
     }
     if (b.op === 'hroom') {   // 本入部した人の自習室（専用リンク・今日とこの7日の時間）

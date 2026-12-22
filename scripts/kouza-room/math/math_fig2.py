@@ -39,7 +39,7 @@ def geo(o):
         else: mid.append(f'<circle class="kf-g {cl}" cx="{n1(a)}" cy="{n1(b)}" r="{n1(r)}"/>')
         for i in range(M): L.seg(*at(u + (v - u) * i / M), *at(u + (v - u) * (i + 1) / M), 1.2)
         t = c[5] if len(c) > 5 else c[3] if len(c) == 4 else ''
-        if t: todo.append((t, [lambda w, h, d=d, e=e: (a + (r + e + w * abs(math.cos(math.radians(d))) / 2 + h / 2) * math.cos(math.radians(d)), b - (r + e + h / 2) * math.sin(math.radians(d))) for e in (4, 9) for d in ((u + v) / 2, *range(int(u) + 15, int(v), 15))], 'pl'))
+        if t: todo.append((t, [lambda w, h, d=d, e=e, a=a, b=b, r=r: (a + (r + e + w * abs(math.cos(math.radians(d))) / 2 + h / 2) * math.cos(math.radians(d)), b - (r + e + h / 2) * math.sin(math.radians(d))) for e in (4, 9) for d in ((u + v) / 2, *range(int(u) + 15, int(v), 15))], 'pl'))
     for g in o.get('seg', []):   # (A, B[, 札[, 形]])。形：main・thin・d（点線）・hot・ar（矢印）・hotar
         A, B = S(g[0]), S(g[1]); t, cl = (g[2] if len(g) > 2 else ''), (g[3] if len(g) > 3 else 'main'); ln = math.dist(A, B) or 1; ux, uy = (B[0] - A[0]) / ln, (B[1] - A[1]) / ln; ar = cl.endswith('ar')
         mid.append(f'<path class="kf-g {cl}" d="M{n1(A[0])} {n1(A[1])}L{n1(B[0])} {n1(B[1])}' + (f'M{n1(B[0] - 8 * ux + 4 * uy)} {n1(B[1] - 8 * uy - 4 * ux)}L{n1(B[0])} {n1(B[1])}L{n1(B[0] - 8 * ux - 4 * uy)} {n1(B[1] - 8 * uy + 4 * ux)}' if ar else '') + '"/>'); L.seg(*A, *B, .6 if cl in ('d', 'thin') else 1.2)

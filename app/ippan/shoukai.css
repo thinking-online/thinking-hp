@@ -80,4 +80,4 @@
 .sk-go .sk-0 b { transform: scale(1.7); opacity: 0; transition: transform .45s cubic-bezier(.2, 1.3, .4, 1), opacity .15s; } .sk-go .sk-0.on b { transform: none; opacity: 1; }
 .sk-15 dd i { font-style: normal; font-variant-numeric: tabular-nums; }
 .sk-day.yoru > .sk-sun { top: 90px; width: 330px; height: 330px; margin-left: -165px; }
-#winBody { overflow-x: clip; }
+.sk-tz, .sk-0 { overflow-x: clip; }

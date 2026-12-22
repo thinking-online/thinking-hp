@@ -461,7 +461,8 @@
   :root[data-theme="dark"] .c-join li svg { color: color-mix(in srgb, var(--good) 55%, var(--brand)); }
   .c-join .t-btn { width: 100%; min-height: 56px; background: var(--brand); color: var(--on-brand); font-size: 16px; }
   .c-join small { display: block; margin-top: 10px; font-size: 12px; color: var(--brand2); }
-  .c-join .n { display: inline-flex; align-items: baseline; gap: 2px; font-family: var(--f-num); font-weight: 800; color: var(--brand); }
+  .c-join .mz { margin: 16px 0 0; padding-top: 15px; border-top: 1px solid color-mix(in srgb, var(--brand) 16%, var(--on-brand)); font-size: 15px; font-weight: 900; line-height: 1.6; } .c-join .mz b { margin: 0 3px; font: 800 22px/1 var(--f-num); }
+  .c-join .mz .t-nw { display: inline-block; }
   /* 申込のフォーム（紙の地） */
   .ap-band h1 { margin-top: 10px; }
   .ap-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px 0 6px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--on-brand) 14%, transparent); color: var(--on-brand); font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -1410,10 +1411,9 @@
       (on ? '' : '<div class="w-cd" id="wCd"><p>スタートまで</p><ol><li><b>0</b><span>日</span></li><li><b>00</b><span>時間</span></li><li><b>00</b><span>分</span></li><li><b>00</b><span>秒</span></li></ol></div>') +
       Shoukai.html({ join: join });   // くわしい紹介（shoukai.js）
     Shoukai.run($('winBody'));
-    if (can && !PV && st.me && st.campN == null) api('camp').then(function (d) {   // 申し込んだ人数（「いま◯人が申し込んでいます」）
+    if (can && !PV && st.me && st.campN == null) api('camp').then(function (d) {   // もう申し込んだ人なら、合宿の画面へ（人数は画面に出さない。塾長 2026/12/22）
       st.campN = d.n || 0;
       if (d.camp) { st.camp = d.camp; st.me.camp.joined = true; if ($('s-win').classList.contains('on')) drawWin(); return; }
-      if (st.campN) $('winBody').querySelectorAll('.c-join small').forEach(function (x) { x.innerHTML = 'いま <span class="n">' + comma(st.campN) + '</span>人が申し込んでいます・1分で終わります'; });
     }).catch(function () { st.campN = 0; });
     var v = $('wVid'), b = $('wSnd');
     if (v && b) b.onclick = function () { v.muted = !v.muted; if (!v.muted) v.play(); b.innerHTML = SND[v.muted ? 0 : 1]; };
@@ -1451,12 +1451,11 @@
   function lvName(n) { var x = CLV.filter(function (l) { return l[1] === n; })[0]; return x ? x[0] : ''; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function teamOf(pref, ew) { var i = CPREFS.indexOf(pref); return i < 0 ? '' : i < ew.split ? 'e' : 'w'; }
-  function campJoin() {
-    var n = st.campN;
+  function campJoin() {   // 申し込んだ人数は出さない（塾長 2026/12/22）
     return '<div class="c-join"><p class="k">WINTER CAMP 2026</p><p class="h">合宿に申し込む</p>' +
       '<ul><li>' + CK2 + '<span>あなた専用の自習室（Zoom）のリンク</span></li><li>' + CK2 + '<span>勉強した時間が、自動で記録される</span></li><li>' + CK2 + '<span>個人・都道府県・東西のランキングとメダル</span></li></ul>' +
       '<button class="t-btn" type="button" data-apply="1">無料で申し込む</button>' +
-      '<small>' + (n ? 'いま <span class="n">' + comma(n) + '</span>人が申し込んでいます・' : '') + '1分で終わります</small></div>';
+      '<small>1分で終わります</small><p class="mz"><span class="t-nw">友だちも呼んで、</span><span class="t-nw">めざせ<b>500</b>人超え！</span></p></div>';
   }
   document.addEventListener('click', function (e) {   // 本入部の申込の画面へ（合宿・計画の鍵から。中身は kouza.js）
     var b = e.target.closest && e.target.closest('[data-honnyubu]'); if (!b || !window.Kouza) return;

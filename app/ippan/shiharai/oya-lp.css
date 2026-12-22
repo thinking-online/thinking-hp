@@ -1,0 +1,105 @@
+/* 保護者の方専用の紹介（oya-lp.js）。箱に入れず、画面の幅いっぱいの帯をつなぐ。帯は紺（kon）と紙（kami）だけ。強調は大きさで（黄色・オレンジの地は使わない） */
+.ol { overflow: hidden; }
+.ol-b { padding: 62px var(--gutter, 16px); text-align: center; }
+.ol-b > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+.ol-b.kon { background: var(--brand); color: var(--on-brand); --ink: var(--on-brand); --ink2: var(--on-brand2); --line: color-mix(in srgb, var(--on-brand) 24%, transparent); --hair: color-mix(in srgb, var(--on-brand) 16%, transparent); }
+.ol-b.kami { background: var(--surface); color: var(--ink); }
+.ol-b.kami.alt { background: var(--bg); }
+.ol-b h2, .ol-b h3 { margin-top: 0; margin-bottom: 0; font: 900 clamp(24px, 7.2vw, 34px)/1.5 var(--f-disp); color: var(--ink); }
+.ol-b h3 { font-size: clamp(21px, 6.2vw, 28px); }
+.ol-b :is(h2, h3, .ol-ans b) span { display: block; }
+.ol-b .d { margin-top: 16px; margin-bottom: 0; font-size: 15px; line-height: 1.95; color: var(--ink2); text-align: left; max-width: 460px; }
+.ol-v { margin: 0 auto 8px; font: 900 clamp(38px, 12vw, 58px)/1.25 var(--f-disp); letter-spacing: .02em; white-space: nowrap; color: var(--ink); }
+.ol-v + h3 { font-size: clamp(18px, 5.2vw, 23px); color: var(--ink2); }
+
+/* 絵：ふちを紺にとかす（紙の帯では、角を丸くした1枚） */
+.ol-art { margin: -34px auto 18px; max-width: 640px !important; }
+.ol-art img { display: block; width: calc(100% + var(--gutter, 16px) * 2); height: auto; margin: 0 calc(var(--gutter, 16px) * -1); aspect-ratio: 1080 / 690; object-fit: cover; }
+.kon .ol-art img { mix-blend-mode: lighten; -webkit-mask-image: linear-gradient(transparent, black 10%, black 84%, transparent), linear-gradient(90deg, transparent, black 8%, black 92%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, black 10%, black 84%, transparent), linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-composite: intersect; }
+.kami .ol-art { margin: 28px auto 0; }
+.kami .ol-art img { width: 100%; margin: 0; border-radius: var(--r-lg); }
+.ol-art.tate { max-width: 340px !important; }
+.ol-art.tate img { aspect-ratio: 1; object-position: 50% 45%; }
+
+/* 心配ごと */
+.ol-w ul { margin-top: 24px; padding: 0; list-style: none; border-top: 1px solid var(--hair); }
+.ol-w li { padding: 17px 4px; border-bottom: 1px solid var(--hair); font-size: 16px; font-weight: 700; line-height: 1.65; color: var(--on-brand); text-wrap: balance; }
+.ol-ans { margin-top: 40px; margin-bottom: 0; }
+.ol-ans small { display: block; font-size: 15px; font-weight: 700; color: var(--on-brand2); }
+.ol-ans b { display: block; margin-top: 8px; font: 900 clamp(25px, 7.6vw, 36px)/1.5 var(--f-disp); }
+
+/* いま → これから */
+.ol-dk { margin-top: 28px; padding: 0; list-style: none; display: grid; gap: 14px; }
+.ol-dk li { display: grid; border-radius: var(--r-lg); overflow: hidden; text-align: left; box-shadow: inset 0 0 0 1.5px var(--line); }
+.ol-dk p { margin: 0; padding: 15px 18px; font-size: 15px; line-height: 1.65; }
+.ol-dk small { display: block; margin-bottom: 2px; font-size: 12.5px; font-weight: 700; }
+.ol-dk .a { color: var(--ink2); }
+.ol-dk .b { position: relative; background: var(--brand); color: var(--on-brand); font-size: 17px; font-weight: 900; }
+.ol-dk .b small { color: var(--on-brand2); }
+.ol-dk .b::before { content: ''; position: absolute; left: 24px; top: -1px; border: 8px solid transparent; border-top-color: var(--surface); }
+.ol-b .oy-cnt { margin-top: 34px; margin-bottom: 0; }
+
+/* 本物の画面（下は帯にとかす） */
+.ol-ph { width: 236px; margin-top: 30px !important; }
+.ol-ph img { display: block; width: 100%; height: auto; box-sizing: border-box; aspect-ratio: 600 / 930; object-fit: cover; object-position: top; border: 7px solid var(--ink); border-bottom: 0; border-radius: 28px 28px 0 0; -webkit-mask-image: linear-gradient(black 80%, transparent); mask-image: linear-gradient(black 80%, transparent); }
+.kami .ol-ph img { border-color: var(--brand2, var(--brand)); }
+.kon .ol-ph img { border-color: color-mix(in srgb, var(--on-brand) 30%, var(--brand)); }
+
+/* 声のかけ方：上が今まで、下がこれから */
+.ol-koe { margin-top: 26px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.ol-koe li { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.ol-koe span { display: block; font-size: 14px; color: var(--ink2); }
+.ol-koe span::after { content: ''; display: block; width: 8px; height: 8px; margin: 5px auto 9px; border: solid var(--ink2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ol-koe b { display: block; font: 900 19px/1.5 var(--f-disp); color: var(--ink); white-space: nowrap; }
+
+/* 忘れさせない：段が上がる */
+.ol-dan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 34px; padding: 0; list-style: none; }
+.ol-dan li { display: flex; flex-direction: column; justify-content: flex-end; height: 190px; }
+.ol-dan i { display: block; border-radius: 10px 10px 0 0; background: color-mix(in srgb, var(--on-brand) 34%, var(--brand)); }
+.ol-dan li:nth-child(2) i { background: color-mix(in srgb, var(--on-brand) 52%, var(--brand)); }
+.ol-dan li:nth-child(3) i { background: color-mix(in srgb, var(--on-brand) 74%, var(--brand)); }
+.ol-dan li:nth-child(4) i { background: var(--on-brand); }
+.ol-dan b { padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; white-space: nowrap; }
+
+/* 先に確かめてから */
+.ol-an ul { margin-top: 26px; padding: 0; list-style: none; text-align: left; }
+.ol-an li { padding: 17px 2px; border-top: 1px solid var(--hair); }
+.ol-an li:last-child { border-bottom: 1px solid var(--hair); }
+.ol-an li b { font-size: 17px; font-weight: 900; line-height: 1.5; }
+.ol-an li p { margin: 5px 0 0; font-size: 14px; line-height: 1.8; color: var(--on-brand2); }
+.ol-try { display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 26px; border-radius: var(--r-md); background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 900; text-decoration: none; }
+
+/* 講座案内・入っていないもの・質問 */
+.ol-b .oy-pm { margin-top: 26px; margin-bottom: 0; background: var(--brand); color: var(--on-brand); text-align: left; box-shadow: none; }
+.ol-b .oy-pm small { color: var(--on-brand2); }
+.ol-b .oy-pm::after { border-color: var(--on-brand); }
+.ol-no { margin-top: 26px; padding: 18px; border-radius: var(--r-lg); background: var(--sunken); text-align: left; box-sizing: border-box; }
+.ol-no:first-child { margin-top: 0; }
+.ol-no b { font-size: 14.5px; }
+.ol-no p { margin: 6px 0 0; font-size: 14px; line-height: 1.85; color: var(--ink2); }
+.ol-b h2.q { margin-top: 56px; }
+.ol-q { margin-top: 20px; border-top: 1px solid var(--line); text-align: left; }
+.ol-q details { border-bottom: 1px solid var(--line); }
+.ol-q summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 8px 4px; box-sizing: border-box; font-size: 15px; font-weight: 700; line-height: 1.6; cursor: pointer; list-style: none; }
+.ol-q summary::-webkit-details-marker { display: none; }
+.ol-q summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 5px; border: solid var(--ink2); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+.ol-q details[open] summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.ol-q details p { margin: 0; padding: 0 4px 18px; font-size: 14.5px; line-height: 1.9; color: var(--ink2); }
+.ol-end { padding-bottom: 46px; }
+
+/* 上の2つのボタン・下の固定の帯 */
+.ol-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 460px; margin: 22px auto 0; }
+.ol-cta a { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 8px; border-radius: var(--r-md); font-size: 15px; font-weight: 900; text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-brand) 40%, transparent); color: var(--on-brand); }
+.ol-cta a.go { background: var(--on-brand); color: var(--brand); box-shadow: none; }
+.ol-cta a:only-child { grid-column: 1 / -1; }
+.ol-bar { position: fixed; z-index: 8; left: 0; right: 0; bottom: 0; padding: 10px var(--gutter, 16px) calc(10px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--brand) 95%, transparent); color: var(--on-brand); transition: transform .25s, visibility .25s; }
+.ol-bar > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 560px; margin: 0 auto; }
+.ol-bar.off { transform: translateY(110%); visibility: hidden; }
+.ol-bar span { min-width: 0; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--on-brand2); }
+.ol-bar span b { display: block; font: 800 17px/1.4 var(--f-num); color: var(--on-brand); white-space: nowrap; }
+.ol-bar a { display: flex; align-items: center; justify-content: center; flex: none; min-width: 148px; min-height: 48px; padding: 0 16px; box-sizing: border-box; border-radius: var(--r-md); background: var(--on-brand); color: var(--brand); font-size: 15px; font-weight: 900; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .ol-bar { transition: none; } }
+@media (max-width: 359px) { .ol-b { padding-top: 52px; padding-bottom: 52px; } .ol-dan b { font-size: 12px; } .ol-koe b { font-size: 17px; } .ol-bar a { min-width: 128px; } }
+.has-ol .oy-foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.has-ol main.oy { padding-top: 34px; }
+.oy-in h1 span { display: block; }

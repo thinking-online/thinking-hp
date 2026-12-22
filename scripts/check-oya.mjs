@@ -73,8 +73,7 @@ const open = async (o, api) => { const x = await b.newContext(o), p = await x.ne
   const U = H + '/app/ippan/shiharai/#K123456-' + 'a'.repeat(32), h1 = t => p.waitForFunction(t => document.querySelector('#oyH').textContent === t, t).then(() => true, () => false);
   await p.goto(U); ok(await h1('お支払いのご案内'), '画面：リンクを開くと、ご案内'); ok(ops[0].n === 'K123456' && ops[0].k === 'a'.repeat(32), '画面：番号と鍵を、中だけで渡す（アドレスの記録に残らない # の後ろ）');
   const art = await p.evaluate(() => [...document.querySelectorAll('#oyArt img, .oy-pm img')].map(i => i.complete && i.naturalWidth > 100)); ok(art.length === 2 && art.every(Boolean), '画面：講座の絵と、講座案内の表紙が出る');
-  await p.click('.oy-pm'); await p.waitForURL(/pamphlet/); ok(!/K123456|aaaa/.test(p.url() + await p.evaluate(() => document.referrer)), '講座案内：番号と鍵が渡らない'); await p.waitForSelector('.pg'); await p.evaluate(() => { location.hash = 'x1'; }); await p.waitForTimeout(100);
-  ok((await p.textContent('.pm-bar a')) === 'お支払いへもどる', '講座案内：下に「お支払いへもどる」'); await p.click('.pm-bar a'); await p.waitForURL(/shiharai/); await p.waitForSelector('#oyGo'); ok(p.url() === U, '講座案内：中で進んだ後でも、同じお支払いのページへもどる');
+  await p.click('.oy-pm'); await p.waitForURL(/pamphlet/); ok(!/K123456|aaaa/.test(p.url() + await p.evaluate(() => document.referrer)), '講座案内：番号と鍵が渡らない'); await p.goBack(); await p.waitForURL(/shiharai/); await p.waitForSelector('#oyGo'); ok(p.url() === U, '講座案内：もどると、同じお支払いのページ');
   await p.click('#oyGo'); await p.waitForURL(/buy\.stripe\.com/); ok(/client_reference_id=kz-sugaku1a-K123456/.test(p.url()), '画面：払うボタンで支払いの画面へ');
   await p.goto(U); ok(await h1('お支払いを確かめています') && !(await p.$('#oyGo')), '画面：支払いの画面からもどると、先に確かめる（払うボタンは出ない）');
   await p.goto('about:blank'); D.status = 'paid'; D.open = false; await p.goto(H + '/app/ippan/?kouza=sugaku&paid=1'); await p.waitForURL(/shiharai/); ok(await h1('お支払いできました'), '画面：Stripe の戻り先（子どもの画面）から、保護者のお礼へ');

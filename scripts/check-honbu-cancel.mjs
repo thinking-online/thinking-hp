@@ -1,4 +1,4 @@
-// 家勉部の本入部（月額980円）の解約が、オンライン塾THINKINGの契約や他人の購読に絶対に書きこまないことを確かめる（塾長の指示 2026/12/22）。
+// 家勉部の本入部（月額980円・年額9,800円）の解約が、オンライン塾THINKINGの契約や他人の購読に絶対に書きこまないことを確かめる（塾長の指示 2026/12/22）。
 // 使い方：node scripts/check-honbu-cancel.mjs
 // データベース・Stripe・Slack はすべて「にせ物」。本物の Stripe・本番の顧客には何も送らない。
 // にせの Stripe は、届いた呼び出し（GET・POST）を全部記録し、「許された本入部だけに POST が1回」「断る時は POST が0回」を数えて確かめる。
@@ -13,6 +13,7 @@ process.env.STRIPE_WEBHOOK_SECRET = 'whsec_live';
 
 /* ---------- 本入部と THINKING の値段（THINKING の値段はにせの番号。本物の番号はここに書かない） ---------- */
 const HP = { id: 'price_1Up6u0C5AzZm9R54L1S3xqsj', product: 'prod_VqoXVQ8jTlrjcN', currency: 'jpy', unit_amount: 980, recurring: { interval: 'month', interval_count: 1 } };
+const HPY = { id: 'price_1UpL3ZC5AzZm9R54dEXmoXfR', product: 'prod_VqoXVQ8jTlrjcN', currency: 'jpy', unit_amount: 9800, recurring: { interval: 'year', interval_count: 1 } };
 const THINKING = { id: 'price_thinking_monthly_fake', product: 'prod_thinking_fake', currency: 'jpy', unit_amount: 33000, recurring: { interval: 'month', interval_count: 1 } };
 const END = Math.floor(Date.now() / 1000) + 20 * 86400;
 const sub = (id, cus, prices, over = {}) => ({ object: 'subscription', id, customer: cus, livemode: true, status: 'active', currency: 'jpy', cancel_at_period_end: false, cancel_at: null, schedule: null,
@@ -208,19 +209,46 @@ for (const [name, change] of [
   reset(); const c = person(); delete subs[c.row.stripe_sub];
   await tryCancel(c.member); ok(posts().length === 0 && c.row.cancel_state === 'needs_admin', '購読が見つからない：POST 0回');
 }
-/* ===== 12. 鍵が無い・年払い・番号が残っていない・同じ購読が2人：断る ===== */
+/* ===== 12. 鍵が無い・番号が残っていない・同じ購読が2人：断る ===== */
 {
   reset(); const a = person(); delete process.env.STRIPE_KOUZA_KEY;
   await tryCancel(a.member); ok(stripeCalls.length === 0 && a.row.cancel_state === 'needs_admin', '鍵が無い：呼び出し0回・管理者の確認へ');
   process.env.STRIPE_KOUZA_KEY = 'rk_test_fake';
-  reset(); const b = person({ plan: 'year' });
-  await tryCancel(b.member); ok(stripeCalls.length === 0 && b.row.cancel_state === 'needs_admin', '年払い：呼び出し0回（塾長の確認まで）');
   reset(); const c = person({ stripe_customer: null });
   await tryCancel(c.member); ok(stripeCalls.length === 0 && c.row.cancel_state === 'needs_admin', 'お客さんの番号が残っていない：呼び出し0回');
   reset(); const d = person(); const e2 = person({ stripe_sub: d.row.stripe_sub, stripe_customer: d.row.stripe_customer });
   await tryCancel(d.member); ok(stripeCalls.length === 0 && d.row.cancel_state === 'needs_admin', '同じ購読が2つの申込にある：呼び出し0回');
   reset(); const f = person({ status: 'canceled' });
   const r = await tryCancel(f.member); ok(r.e === 'not_member' && stripeCalls.length === 0, '本入部が終わっている人：断る・呼び出し0回');
+}
+/* ===== 12-1. 年払い（年額9,800円。塾長 2026/12/22）：本人の年払いの購読だけ。払い方が食いちがう時・ほかの契約は書かない ===== */
+{
+  const year = (over = {}) => { const p = person({ plan: 'year', ...over }); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [HPY], { current_period_end: END + 300 * 86400 }); return p; };
+  reset(); slack = []; const a = year();
+  subs.sub_thinking_y = sub('sub_thinking_y', a.row.stripe_customer, [THINKING]);
+  await tryCancel(a.member);
+  ok(posts().length === 1 && posts()[0].id === a.row.stripe_sub && posts()[0].body === 'cancel_at_period_end=true' && stripeCalls.every(c => c.id === a.row.stripe_sub), '年払い：本人の年払いの購読だけに1回。同じお客さんの THINKING は呼ばない');
+  ok(a.row.cancel_state === 'scheduled' && a.row.cancel_at === new Date((END + 300 * 86400) * 1000).toISOString() && (await K.paidMap(a.member.id)).honnyubu === true, '年払い：払った1年の終わりまで本入部のまま');
+  ok(slack.some(x => x.includes(a.row.app_no) && x.includes('年払い') && !x.includes('月払い')), '年払い：Slack に年払いと出る');
+  reset(); await HB.uncancel(a.member, { confirm: 'honnyubu-uncancel' });
+  ok(posts().length === 1 && posts()[0].body === 'cancel_at_period_end=false' && a.row.cancel_state === null, '年払い：取り消しも本人の購読だけに1回');
+  for (const [name, make] of [
+    ['申込は年払い・Stripe は月払い', () => { const p = year(); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [HP]); return p; }],
+    ['申込は月払い・Stripe は年払い', () => { const p = person(); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [HPY]); return p; }],
+    ['払い方の記録が無い・Stripe は年払い', () => { const p = person({ plan: null }); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [HPY]); return p; }],
+    ['年払いと THINKING が混ざった購読', () => { const p = year(); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [HPY, THINKING]); return p; }],
+    ['年払いと月払いが両方入った購読', () => { const p = year(); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [HPY, HP]); return p; }],
+    ['年払いの申込の購読が THINKING だけ', () => { const p = year(); subs[p.row.stripe_sub] = sub(p.row.stripe_sub, p.row.stripe_customer, [THINKING]); return p; }],
+    ['年払いで Price ID だけ違う', () => { const p = year(); subs[p.row.stripe_sub].items.data[0].price.id = 'price_other'; return p; }],
+    ['年払いで商品が違う', () => { const p = year(); subs[p.row.stripe_sub].items.data[0].price.product = 'prod_other'; return p; }],
+    ['年払いで金額が違う', () => { const p = year(); subs[p.row.stripe_sub].items.data[0].price.unit_amount = 980; return p; }],
+    ['年払いでお客さんが違う', () => { const p = year(); subs[p.row.stripe_sub].customer = 'cus_zzz'; return p; }],
+  ]) {
+    reset(); const p = make(); await tryCancel(p.member);
+    ok(posts().length === 0 && p.row.cancel_state === 'needs_admin', name + '：POST 0回・管理者の確認へ');
+  }
+  reset(); cancelSwitch = false; const z = year(); await tryCancel(z.member);
+  ok(stripeCalls.length === 0 && z.row.cancel_state === 'needs_admin', '年払いでもスイッチがオフ：呼び出し0回'); cancelSwitch = true;
 }
 /* ===== 12-2. 塾長の OK のスイッチがオフ・設定が無い：鍵があっても書かない ===== */
 for (const [name, v] of [['オフ', false], ['設定が無い', null], ['true でない値', 'yes']]) {

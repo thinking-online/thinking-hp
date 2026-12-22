@@ -5,10 +5,11 @@
  *   「家勉部で積み上げたもの」と「やめると鍵がかかる物」を見せてから。やめても返金はなく、払った期間の終わりまで使える。
  *   記録は消さない（もう一度本入部すれば続きから）。
  * 解約の安全（塾長の指示 2026/12/22。オンライン塾THINKINGの契約に絶対に影響させないことが最優先）：
- *   - 対象は「家勉部 本入部」の月額980円（下の ALLOWED の Price ID・Product ID）だけ。年払いは塾長の確認まで管理者へ回す。
+ *   - 対象は「家勉部 本入部」の月額980円と年額9,800円（下の ALLOWED の Price ID・Product ID）だけ。年払いは塾長の OK で 2026/12/22 に足した。
+ *     申込の払い方（kouza_orders.plan）と、Stripe の値段（月・年）が食いちがう時も書かない。
  *   - だれの購読かは、ログイン中の本人（通行証）→ 台帳の申込（kouza_orders）→ 払い終わった時に Stripe の署名つきの知らせから残した
  *     購読の番号（stripe_sub）とお客さんの番号（stripe_customer）で決める。ブラウザから来た番号・メール・講座名は使わない。
- *   - Stripe から購読を取り直し、番号・お客さん・本番かテストか・状態・全部の項目（Price ID・Product ID・円・毎月・980円・数量1）を確かめる。
+ *   - Stripe から購読を取り直し、番号・お客さん・本番かテストか・状態・全部の項目（Price ID・Product ID・円・周期・金額・数量1）を確かめる。
  *     1つでも合わない・分からない・重なる時は、Stripe に何も書かず「管理者の確認」に回す（Slack と監査ログ）。
  *   - 書くのは、その購読の cancel_at_period_end=true だけ（即時の解約・返金・お客さん全体・一括の更新はしない）。同じ申込は同時に1つだけ（鍵）・
  *     Stripe にも同じ書きこみを2回しない（Idempotency-Key）。もう予約済みなら書かずに終わる日を返す。
@@ -59,9 +60,14 @@ export async function record(member) {
   return out;
 }
 
-/* ---------- 解約してよい物（Stripe 本番で塾長が確かめた、家勉部 本入部の月額980円だけ） ----------
+/* ---------- 解約してよい物（Stripe 本番で塾長が確かめた、家勉部 本入部の月額980円と年額9,800円だけ） ----------
    Price ID・Product ID は秘密ではない（Stripe の中の名前）。ここに無い物には、どんな時も書きこまない */
-export const ALLOWED = Object.freeze({ product: 'prod_VqoXVQ8jTlrjcN', price: 'price_1Up6u0C5AzZm9R54L1S3xqsj', currency: 'jpy', interval: 'month', intervalCount: 1, amount: 980 });
+const PRODUCT = 'prod_VqoXVQ8jTlrjcN';   // 「家勉部 本入部」（月払いと年払いは、同じ商品の2つの値段）
+export const ALLOWED = Object.freeze({
+  month: Object.freeze({ product: PRODUCT, price: 'price_1Up6u0C5AzZm9R54L1S3xqsj', currency: 'jpy', interval: 'month', intervalCount: 1, amount: 980 }),
+  year: Object.freeze({ product: PRODUCT, price: 'price_1UpL3ZC5AzZm9R54dEXmoXfR', currency: 'jpy', interval: 'year', intervalCount: 1, amount: 9800 }),
+});
+const planOf = o => (o.plan === 'year' ? 'year' : 'month');   // 台帳の払い方。この払い方の値段だけを許す
 const LOCK_MS = 120e3;
 /* 塾長の OK のスイッチ：settings の kouza_pay.cancel が true の時だけ、Stripe に書く。無い・読めない時はオフ（管理者の確認へ） */
 async function cancelOn() { try { const v = await setting('kouza_pay', {}); return !!v && v.cancel === true; } catch { return false; } }
@@ -73,15 +79,15 @@ async function audit(o, memberId, action, result, detail = {}) {
   catch (e) { console.error('kouza audit', e.message); }
 }
 
-/* Stripe から取り直した購読が、台帳の申込のものか・本入部の月額980円だけか。合わない所の名前を返す（空なら合格） */
+/* Stripe から取り直した購読が、台帳の申込のものか・本入部の値段（申込の払い方のほう）だけか。合わない所の名前を返す（空なら合格） */
 export function checkSub(sub, o) {
-  const bad = [];
+  const bad = [], A = ALLOWED[planOf(o)];
   if (!sub || sub.object !== 'subscription') return ['not_subscription'];
   if (!o.stripe_sub || sub.id !== o.stripe_sub) bad.push('subscription_id');
   if (!o.stripe_customer || idOf(sub.customer) !== o.stripe_customer) bad.push('customer');
   if (sub.livemode !== !o.test) bad.push('livemode');
   if (sub.status !== 'active') bad.push('status_' + sub.status);
-  if (sub.currency && sub.currency !== ALLOWED.currency) bad.push('currency');
+  if (sub.currency && sub.currency !== A.currency) bad.push('currency');
   if (sub.schedule) bad.push('schedule');                       // 予定（スケジュール）つきの購読はさわらない
   if (sub.cancel_at && !sub.cancel_at_period_end) bad.push('cancel_at');   // 決まった日に止める設定が別に入っている
   const items = sub.items || {};
@@ -90,11 +96,11 @@ export function checkSub(sub, o) {
   if (list.length !== 1) bad.push('items_count_' + list.length);  // 本入部だけの購読は1項目。混ざっていたら止める
   for (const it of list) {
     const pr = it.price || {}, rc = pr.recurring || {};
-    if (pr.id !== ALLOWED.price) bad.push('price');
-    if (idOf(pr.product) !== ALLOWED.product) bad.push('product');
-    if (pr.currency !== ALLOWED.currency) bad.push('item_currency');
-    if (rc.interval !== ALLOWED.interval || (rc.interval_count || 1) !== ALLOWED.intervalCount) bad.push('interval');
-    if (pr.unit_amount !== ALLOWED.amount) bad.push('amount');
+    if (pr.id !== A.price) bad.push('price');
+    if (idOf(pr.product) !== A.product) bad.push('product');
+    if (pr.currency !== A.currency) bad.push('item_currency');
+    if (rc.interval !== A.interval || (rc.interval_count || 1) !== A.intervalCount) bad.push('interval');
+    if (pr.unit_amount !== A.amount) bad.push('amount');
     if ((it.quantity || 1) !== 1) bad.push('quantity');
   }
   return [...new Set(bad)];
@@ -149,7 +155,6 @@ export async function cancel(member, b) {
   const note = String(b.note || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 200);
   const req = { cancel_reason: reason, cancel_note: note || null, cancel_requested_at: now.toISOString() };
   try {
-    if (o.plan === 'year') { await toAdmin(o, member, 'plan_year', req); return status(member); }                 // 年払いは塾長の確認まで
     if (!(await cancelOn())) { await toAdmin(o, member, 'switch_off', req); return status(member); }
     if (!env('STRIPE_KOUZA_KEY')) { await toAdmin(o, member, 'no_key', req); return status(member); }
     if (!o.stripe_sub || !o.stripe_customer) { await toAdmin(o, member, 'no_saved_ids', req); return status(member); }
@@ -172,7 +177,7 @@ export async function cancel(member, b) {
     await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ ...req, cancel_state: 'scheduled', cancel_at: end, period_end: end, cancel_done: true, cancel_lock_at: null, updated_at: new Date().toISOString() }) });
     await audit(o, member.id, 'cancel', 'ok', { end });
     const day = end ? new Date(Date.parse(end) + 9 * 3600e3).toISOString().slice(0, 10) : '?';
-    await slackSales(`:door: *家勉部の本入部：解約の予約*${o.test ? '（テスト）' : ''}\n申込番号 *${o.app_no}*　月払い　終わる日 ${day}\n理由：${esc(reason)}${note ? '　「' + esc(note) + '」' : ''}\nStripe の自動払いは、期間の終わりで止まるようにしました（作業はいりません）。`);
+    await slackSales(`:door: *家勉部の本入部：解約の予約*${o.test ? '（テスト）' : ''}\n申込番号 *${o.app_no}*　${planOf(o) === 'year' ? '年払い' : '月払い'}　終わる日 ${day}\n理由：${esc(reason)}${note ? '　「' + esc(note) + '」' : ''}\nStripe の自動払いは、期間の終わりで止まるようにしました（作業はいりません）。`);
     return status(member);
   } catch (e) {
     console.error('honbu cancel', e.message);

@@ -249,7 +249,7 @@ def verify(k, o, svg):
         ms = [num(v) for v, _ in o['marks']]
         if ms != sorted(ms): bad.append('目もりの順')
         for v, t in o['marks']:
-            if tval(t) != num(v): bad.append('目もり ' + t)
+            if tval(t) != num(v) and not (tval(t) is None and re.search('[a-zA-Z]', t)): bad.append('目もり ' + t)   # 文字（$a$ など）の目もりは、置いた数が代わり
         return bad, len(ms) + 1
     W, H, P = o.get('w', 250), o.get('h', 190), 8; (x0, x1), (y0, y1) = o['x'], o['y']; fs = [fx(c[0]) for c in o['cv']]
     ux = lambda p: x0 + (p - P) / (W - 2 * P) * (x1 - x0); uy = lambda p: y0 + (H - P - p) / (H - 2 * P) * (y1 - y0)

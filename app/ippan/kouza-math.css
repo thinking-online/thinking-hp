@@ -106,7 +106,7 @@
 .kf .kf-g.d { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 3 4; }
 .kf .kf-g.sub { stroke: var(--accent); stroke-width: 1.8; }
 .kf .kf-g.hot, .kf .kf-g.hotar { stroke: var(--crit); stroke-width: 2.4; }
-.kf .kf-f1 { fill: var(--accent-soft); }
+.kf .kf-f1 { fill: color-mix(in srgb, var(--s-en) 20%, var(--surface)); }   /* 青。夜は accent も金になるので、金（f2）と見分けられる色を使う */
 .kf .kf-f2 { fill: var(--gold-soft); }
 .kf .kf-f3 { fill: var(--good-soft); }
 .kf .kf-f4 { fill: var(--crit-soft); }

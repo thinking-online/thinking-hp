@@ -1,0 +1,42 @@
+/* 王冠の塔（dan.js）。個人のランキング：集めた王冠が頭に積み上がる王様。並べ方は gotochi.css（.g-）を使う */
+.dk .lv { font: 900 176px/1 var(--f-disp); fill: var(--brand); }
+.d-race .o[data-cmp], .d-pod [data-cmp] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.d-race .m .gk { width: 78%; margin: 0 auto; } .d-race .o .gk { width: 88%; margin: 0 auto; }
+.d-race.solo .m { width: 52%; }
+.d-nm { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.g-two .o .d-nm { max-width: calc(100% - 46px); }
+.d-ov { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.d-pod { margin-top: 26px; }
+.d-pod .gk { width: 78%; }
+.d-pod .st { gap: 5px; padding: 11px 3px 0; }
+.d-pod .st .d-nm { font-size: 12px; font-weight: 800; line-height: 1.3; }
+.d-pod .st small { display: inline-flex; align-items: center; gap: 3px; }
+.d-pod .p1 .st .c-crown { color: var(--on-yellow); }
+.d-pod .p1 .st { height: 100px; } .d-pod .p2 .st { height: 88px; } .d-pod .p3 .st { height: 80px; }
+.c-rk.d-rk li { grid-template-columns: 34px 42px minmax(0, 1fr) auto; gap: 8px; min-height: 66px; padding: 0 8px 0 4px; }
+.c-rk.d-rk li.gap { grid-template-columns: 1fr; min-height: 36px; }
+.d-face { display: block; width: 42px; height: 42px; border-radius: 50%; background: var(--sunken); }
+.d-w { display: grid; gap: 6px; min-width: 0; }
+.d-w > b { overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 1.25; white-space: nowrap; }
+.d-w > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.d-w small { flex: none; font-size: 11px; font-weight: 700; line-height: 1; color: var(--ink2); }
+.d-st { display: inline-flex; }
+.d-st img { display: block; width: 18px; height: 10px; } .d-st img + img { margin-left: -11px; }
+.c-rk.d-rk li.me .d-w > b { color: var(--yellow); }
+/* 名前を押した時の詳細 */
+.d-card.cm-pc { grid-template-columns: 38% minmax(0, 1fr); align-items: end; justify-items: stretch; gap: 14px; margin-top: 6px; padding: 22px 18px 0 14px; overflow: hidden; text-align: left; }
+.d-card .k1 { align-self: end; margin-bottom: -4px; }
+.d-card .k2 { display: grid; gap: 9px; align-self: center; min-width: 0; padding-bottom: 20px; }
+.d-card .rk { font-size: 12.5px; font-weight: 700; color: var(--on-brand2); } .d-card .rk strong { font: 800 20px/1 var(--f-num); color: var(--on-brand); }
+.d-card .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 19px/1.35 var(--f-disp); color: var(--on-brand); }
+.d-card.cm-pc b { font-size: 38px; } .d-card.cm-pc b small { font-size: 12.5px; }
+.d-card .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.d-card .sub em { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; padding: 0 9px; border-radius: var(--r-xs); background: var(--yellow); color: var(--on-yellow); font-style: normal; font-weight: 900; font-size: 12.5px; }
+.d-card .sub2 { font-size: 11px; font-weight: 700; line-height: 1.5; color: var(--on-brand2); }
+/* 順位が上がった時（全画面・1回だけ） */
+.du-t { position: absolute; left: 0; right: 0; top: 6%; z-index: 4; display: flex; align-items: baseline; justify-content: center; gap: 8px; font-size: min(26px, 3.6vh); font-weight: 900; line-height: 1; }
+.du-t b { display: inline-block; font: 800 min(96px, 12.5vh)/1 var(--f-num); color: var(--yellow); }
+.du-n { position: absolute; left: 0; right: 0; top: calc(6% + min(112px, 14.6vh)); z-index: 4; margin: 0; text-align: center; font-size: min(22px, 3.1vh); font-weight: 900; line-height: 1.2; opacity: 0; }
+.du.one .du-t, .du.one .du-t b, .du.one .du-n { color: var(--on-yellow); }
+.du-k { bottom: 21%; transform-origin: 50% 100%; }
+@media (max-width: 359px) { .d-st img + img { margin-left: -13px; } .c-rk.d-rk li { grid-template-columns: 30px 38px minmax(0, 1fr) auto; gap: 6px; } .d-w > span { gap: 6px; } .d-face { width: 38px; height: 38px; } }

@@ -214,19 +214,9 @@
   function paintRank() {
     var c = X.st.camp, me = c.me, el = $('cRkBody'); if (!el) return;
     if (rkTab === 'me') {
-      var top = c.top.filter(function (r) { return r.crowns > 0; });
-      if (!top.length) { el.innerHTML = '<p class="c-empty">まだだれも記録がありません。<br>最初に自習室に入った人が、1位です</p>'; return; }
-      var pod = [top[1], top[0], top[2]].map(function (r, k) {
-        if (!r) return '<div></div>';
-        var p = ['p2', 'p1', 'p3'][k];
-        return '<div class="' + p + (r.me ? ' me' : '') + '"' + (r.k ? ' data-cmp="' + r.k + '" role="button" tabindex="0"' : '') + '><span class="av">' + esc(Array.from(r.pen)[0] || '') + '</span><span class="nm">' + esc(r.pen) + '</span><span class="lv">' + X.lvName(r.lv) + '</span>' +
-          '<span class="v">' + CROWN + X.comma(r.crowns) + '</span><span class="st">' + r.r + '</span></div>';
-      }).join('');
-      var row = function (r) { return '<li class="' + (r.me ? 'me' : '') + '"' + (r.k ? ' data-cmp="' + r.k + '" role="button" tabindex="0"' : '') + '><i>' + r.r + '</i><span class="nm"><b>' + esc(r.pen) + '</b><small>' + X.lvName(r.lv) + '</small></span><span class="v">' + CROWN + X.comma(r.crowns) + '<small>個</small></span></li>'; };
-      var list = top.slice(3).map(row).join('');
-      if (c.near.length) list += '<li class="gap">・・・</li>' + c.near.map(row).join('');
-      else if (!me.total) list += '<li class="gap">・・・</li><li class="me off"><i>-</i><span class="nm"><b>' + esc(me.pen) + '</b><small>' + X.lvName(me.lv) + '</small></span><span class="v">' + CROWN + '0<small>個</small></span></li>';
-      el.innerHTML = '<div class="c-pod">' + pod + '</div><ol class="c-rk">' + list + '</ol><p class="c-rk-k">名前を押すと、くわしく見られます ・ 全国 ' + X.comma(c.n) + '人</p>';
+      el.innerHTML = Dan.view(c, { lv: X.lvName, crown: CROWN });   // 王冠の塔（dan.js）。順位が上がっていたら、王冠が落ちて積まれる演出を1回だけ
+      if (cur === 'rank') Dan.after(c, X.PV ? +X.params.get('rup') : 0, X.lvName);
+      if (X.PV) X.params.delete('rup');
       return;
     }
     if (rkTab === 'pref') {
@@ -277,7 +267,7 @@
     }
     var me = X.st.camp && X.st.camp.me;
     var row = function (t, ic, a, b) { return '<button class="t-row" type="button" data-cstab="' + t + '"><span class="ip-ic">' + svg(ic) + '</span><div class="t-main"><div class="t-title">' + a + '</div><div class="t-meta">' + b + '</div></div><div class="t-end"><span class="ip-chev">' + CHEV + '</span></div></button>'; };
-    sheet.innerHTML = '<div class="t-grab"></div>' + (me ? '<div class="cs-who"><span class="av">' + esc(Array.from(me.pen || '')[0] || '') + '</span><div><b>' + esc(me.pen) + '</b><small>' + esc([X.lvName(me.lv), me.pref].filter(Boolean).join('・')) + '</small></div><div class="no"><small>合宿番号</small><b>' + esc(me.code) + '</b></div></div>' : '') +
+    sheet.innerHTML = '<div class="t-grab"></div>' + (me ? '<div class="cs-who"><span class="av">' + Dan.face() + '</span><div><b>' + esc(me.pen) + '</b><small>' + esc([X.lvName(me.lv), me.pref].filter(Boolean).join('・')) + '</small></div><div class="no"><small>合宿番号</small><b>' + esc(me.code) + '</b></div></div>' : '') +
       '<div class="t-list">' +
       row('me', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', 'マイページ', buOn() || honbu() ? '学年・志望校・本入部' : '学年・志望校') +
       row('home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', '家勉部のホーム', 'イベント・特典の本棚') +

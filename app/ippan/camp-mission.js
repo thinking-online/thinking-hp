@@ -291,8 +291,7 @@
       }).join('');
       var md = (p.medals || []).map(function (id) { return medalHtml(id, true); }).join('');
       s.innerHTML = '<div class="t-grab"></div>' +
-        '<div class="cm-ph"><span class="av">' + esc(Array.from(p.pen || '')[0] || '') + '</span><div><b>' + esc(p.pen) + '</b><span><em>' + esc(b.lvName ? b.lvName(p.lv) : '') + '</em>' + (p.r ? '全国 <strong>' + p.r + '</strong>位 / ' + comma(p.n) + '人' : 'まだ記録がありません') + '</span></div></div>' +
-        '<div class="cm-pc"><span class="k">' + CROWN + '王冠</span><b>' + comma(p.crowns) + '<small>個</small></b><span class="sub">自習 ' + comma(p.study) + '個 ・ ミッション ' + comma(p.bonus) + '個</span></div>' +
+        Dan.card(p, b.lvName ? b.lvName(p.lv) : '') +
         '<dl class="cm-ps"><div><dt>勉強した時間</dt><dd>' + hrs(p.min) + '<small>時間</small></dd></div><div><dt>連続記録</dt><dd>' + (p.best || 0) + '<small>日</small></dd></div><div><dt>覚えた英単語</dt><dd>' + comma(p.words) + '<small>語</small></dd></div></dl>' +
         '<div class="cm-chart"><div class="cm-ch-h"><span>日ごとの自習</span><b id="cmDay"></b></div><div class="cm-bars" role="group" aria-label="日ごとの自習の時間">' + bars + '</div></div>' +
         '<div class="cm-pm"><div class="cm-ch-h"><span>集めたメダル</span><b>' + (p.medals || []).length + '<small>個</small></b></div>' + (md ? '<div class="cm-pmd">' + md + '</div>' : '<p class="cm-sp">まだメダルはありません</p>') + '</div>' +
@@ -475,6 +474,7 @@
     me.medals = got.map(function (s) { return 'm_' + s.id; }).concat(['h15', 'h30', 'h50'].filter(function (h) { return tot >= +h.slice(1) * 60; })).concat(me.best >= 3 ? ['s3'] : []);
     c.medals = ORDER.map(function (id) { return { id: 'm_' + id }; }).concat(['goal', 'h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }));
     c.mission = { bonus: 10, refMax: null, words: 50 };
+    c.near.forEach(function (r, i) { r.crowns = c.me.crowns + [3, 0, -2][i]; });   // となりの人は、自分の王冠（ミッションの分も足した数）のすぐ上と下
     c.top.concat(c.near).forEach(function (r, i) { r.k = r.me ? 'pvme' : 'pv' + i; });
     return c;
   }

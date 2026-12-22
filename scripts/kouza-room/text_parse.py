@@ -6,7 +6,7 @@ def load(fs):
         for ln,l in enumerate(open(f),1):
             l=l.rstrip('\n')
             if not l: continue
-            if l[:2]=='P|': ps=l[2:]; continue   # 本文（つぎの P| まで、続く問題みんなに付く。空の P| で終わり）
+            if l[:2]=='P|': ps=re.sub(r'^(<br>)+','',l[2:]); continue   # 本文（つぎの P| まで、続く問題みんなに付く。空の P| で終わり）
             if l[:2]=='F|': fg=l[2:]; import xml.dom.minidom as X; X.parseString(fg); assert 'viewBox' in fg and '<script' not in fg and 'href' not in fg,(f,ln); continue   # 図（つぎの1問だけ）
             if l[:2]=='K|': U[-1]['key']=l[2:]; continue   # はじめに読むポイント（単元に1つ）
             if l[0]=='@': part=l[1:]; continue

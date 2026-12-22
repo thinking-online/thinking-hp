@@ -152,6 +152,15 @@
   function lookBar() {
     return '<div class="rm-look"><p><b>スタッフの確認用</b>買った人とまったく同じ動きです。解いた記録は、この端末の中だけに残ります。</p><div role="group" aria-label="進み具合を切りかえる">' + [['zero', 'はじめて'], ['half', 'とちゅう'], ['near', 'もうすぐ完成'], ['full', '全部完成']].map(function (k) { return '<button type="button" data-demo="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div></div>';
   }
+  /* 中学生の講座：学年ごとの進め方（塾長 2026/12/22）。1〜7日目＝中1、8〜15日目＝中2。学年はアンケートの答えから。ちがう時は押して変えられる（その端末に覚える） */
+  var GR = { 7: ['中1', '2日で1日ぶん', '1〜7日目が、中1の内容です。学校でまだ習っていない単元は、あとに回して大丈夫。8日目からは、中2の先取りになります。'],
+    8: ['中2', '1日に1日ぶん', '1〜7日目で中1の復習、8日目から中2の内容です。学校でまだ習っていない単元は、あとに回して大丈夫です。'],
+    9: ['中3', '1日に1日ぶん', '中1・中2の総点検です。×が多かった単元は、受験までにもう一度。中3で習う内容は、入っていません。'] };
+  function grade() { var g = +ls('kz_grade'), me = X().st && X().st.me; if (GR[g]) return g; return me && GR[me.level] ? me.level : 8; }
+  function gradeHTML() {
+    var g = grade(), v = GR[g];
+    return '<section class="rm-gr3"><div role="group" aria-label="学年">' + [7, 8, 9].map(function (k) { return '<button type="button" data-gr="' + k + '" aria-pressed="' + (k === g) + '">' + GR[k][0] + '</button>'; }).join('') + '</div><p class="h"><small>' + v[0] + 'の進め方</small><b>' + v[1] + '</b></p><p>' + v[2] + '</p></section>';
+  }
   function drawHome() {
     var c = S.c, h = S.home, T = total(), p = rate(T.d, T.n), nx = nextOf(), parts = [], us = h.units, no = 0;
     var H = function (t, r) { no++; return '<div class="tg-h"><b>0' + no + '</b><h2>' + t + '</h2>' + (r ? '<span>' + r + '</span>' : '') + '</div>'; };
@@ -166,13 +175,14 @@
     var q = total(true), rev = q.due;
     if (rev) t += '<section class="rm-rev"><div><small>今日の復習</small><b class="t-num">' + rev + '</b><span>問</span></div><p>忘れかけたころに、もう一度。正解すると1段上がります。</p><button type="button" class="t-btn" data-rev>復習する（' + Math.min(10, rev) + '問）</button></section>';
     if (q.x && nx && nx.kind !== 'redo') t += '<button type="button" class="t-btn ghost rm-redo" data-redo>' + ic(I.redo) + '<span>×の ' + q.x + '問をやり直す</span></button>';
+    if (c.band === 'chu') t += gradeHTML();
     t += stairHTML(T, T.n);
     t += H('単元の地図', '押すと、そこから解ける');
     if (h.words) t += '<p class="rm-part"><span>古文単語</span></p><div class="rm-maps">' + row(WORD, 0, count(WORD), h.words, 'イラスト古文単語') + '</div>';
     us.forEach(function (u, i) {
       if (!parts.length || parts[parts.length - 1] !== u.part) {
         var n = 0, d = 0; us.forEach(function (x, k) { if (x.part === u.part) { n += x.n; d += count(k).d; } });
-        t += (parts.length ? '</div>' : '') + '<p class="rm-part"><span>' + esc(u.part || '単元') + '</span><span><b class="t-num">' + rate(d, n) + '</b>％</span></p><div class="rm-maps">'; parts.push(u.part);
+        t += (parts.length ? '</div>' : '') + (c.band === 'chu' && (!i || (/中2/.test(u.part) && !/中2/.test(us[i - 1].part))) ? '<p class="rm-gd"><span>' + (i ? '中2の内容' : '中1の内容') + '</span></p>' : '') + '<p class="rm-part"><span>' + esc(u.part || '単元') + '</span><span><b class="t-num">' + rate(d, n) + '</b>％</span></p><div class="rm-maps">'; parts.push(u.part);
       }
       t += row(i, u, count(i), u.n, u.t);
     });
@@ -187,6 +197,7 @@
     on(s, '[data-rev]', review);
     on(s, '[data-u]', function (b) { openUnit(+b.dataset.u); });
     on(s, '[data-words]', openWords);
+    on(s, '[data-gr]', function (b) { ls('kz_grade', +b.dataset.gr); var y = window.scrollY; drawHome(); window.scrollTo(0, y); });
     on(s, '[data-demo]', function (b) { demo(S.home, b.dataset.demo); lookKeep(); drawHome(); X().toast('「' + b.textContent + '」の人の画面にしました'); });
   }
   /* 今日の復習：日が来た問題を、古い順に10問まで（単元をまたぐ） */

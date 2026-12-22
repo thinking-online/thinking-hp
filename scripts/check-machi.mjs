@@ -42,7 +42,8 @@ const srv = http.createServer((q, s) => { const u = q.url.split('?')[0]; if (u.s
   let f = path.join(R, decodeURIComponent(u)); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); }).listen(0); await new Promise(x => srv.once('listening', x));
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.setDefaultTimeout(8000); p.on('pageerror', e => bad.push('画面のエラー ' + e.message));
 const key = (fs.readFileSync(R + '/app/ippan/index.html', 'utf8').match(/K = \{ s: '([^']+)'/) || [])[1]; await p.addInitScript(k => { try { localStorage.setItem(k, JSON.stringify({ token: 'x.y.z', exp: Date.now() + 9e8 })); } catch (e) {} }, key);
-await p.goto(`http://localhost:${srv.address().port}/app/ippan/`); await p.waitForTimeout(1200); await p.evaluate(() => 0);
+await p.goto(`http://localhost:${srv.address().port}/app/ippan/?mekuri=0`);   // テキストは、前の「横に送る形」で確かめる（紙をめくる形は check-mekuri.mjs）
+ await p.waitForTimeout(1200); await p.evaluate(() => 0);
 const has = await p.$('[data-apply]'); ok(!!has, '画面：申込のページが出る');
 if (has) { await p.evaluate(() => document.querySelector('[data-apply]').click()); await p.waitForSelector('#s-apply.on'); await p.click('[data-lv="11"]'); for (const [k, v] of [['apPen', 'ペン'], ['apFam', '山田'], ['apGiv', '太郎'], ['apFamK', 'やまだ'], ['apGivK', 'たろう']]) await p.fill('#' + k, v); await p.selectOption('#apPref', '広島');
   ok((await p.innerText('#apLeft')).includes('12/23（水）の夕方ごろ'), '画面：申し込む前に、いつ入れるかが書いてある'); await p.click('#apGo'); await p.waitForSelector('.mc-top'); const t = await p.innerText('#winBody'); ok(/申込、完了/.test(t) && t.includes('W11111') && t.includes('広島代表') && t.includes('12/23') && t.includes('夕方ごろ') && /LINEで連絡します/.test(t), '画面：「申込、完了！」と番号・入れる時が出る');

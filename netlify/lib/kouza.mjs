@@ -32,8 +32,12 @@ export const COURSES = {
   butsuri: { name: '物理', price: 4980, link: 'rika', room: true },
   kagaku: { name: '化学', price: 4980, link: 'rika', room: true },
   seibutsu: { name: '生物', price: 4980, link: 'rika', room: true },
-  shakai: { name: '社会講座', price: 4980, group: true, hidden: true },   // 社会：値段・支払いリンク・ほかの4科目が決まるまで隠す。日本史の部屋は、確かめる人とスタッフだけが入れる
+  shakai: { name: '社会講座', price: 4980, group: true, hidden: true },   // 社会：値段・支払いリンクが決まるまで隠す。5科目の部屋は、確かめる人とスタッフだけが入れる
   nihonshi: { name: '日本史', price: 4980, link: 'shakai', room: true, hidden: true },
+  sekaishi: { name: '世界史', price: 4980, link: 'shakai', room: true, hidden: true },
+  chiri: { name: '地理', price: 4980, link: 'shakai', room: true, hidden: true },
+  seikei: { name: '政治経済', price: 4980, link: 'shakai', room: true, hidden: true },
+  rinri: { name: '倫理', price: 4980, link: 'shakai', room: true, hidden: true },
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
 const IDS = Object.keys(COURSES);
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）

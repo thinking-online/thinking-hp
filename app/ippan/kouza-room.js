@@ -227,8 +227,8 @@
     t += '<h2 class="t-sec"><span>問題</span></h2><div class="rm-topics">';
     var i = 0;
     while (i < n) {
-      var j = i; while (j < n && v.items[j].t === v.items[i].t) j++;
-      t += '<div class="rm-topic"><p>' + esc(v.items[i].t || '問題') + '</p><div class="rm-nums">';
+      var tx = !!v.items[0].s, j = tx ? n : i; while (j < n && v.items[j].t === v.items[i].t) j++;   // 文字の問題は、テーマの名前を出さずに1つにまとめる
+      t += '<div class="rm-topic"><p>' + esc(tx ? '全部で ' + n + '問' : v.items[i].t || '問題') + '</p><div class="rm-nums">';
       for (; i < j; i++) { var st = stat(my[i + 1]); t += '<button type="button" class="rm-q ' + st[0] + '" data-q="' + (i + 1) + '" aria-label="問題' + (i + 1) + '（' + st[1] + '）"><b class="t-num">' + (i + 1) + '</b>' + (st[0] === 'x' ? ic(I.x) : st[0] === 'lv4' ? CROWN : st[0] ? ic(I.check) : '') + '</button>'; }
       t += '</div></div>';
     }
@@ -262,7 +262,7 @@
     var auto = bs.length > 0 && bs.every(function (b) { return b.c || b.n; });
     var nx = nq && (rev ? S.units[nq.u].items[nq.q - 1] : v.items[nq - 1]); [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
     var h = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + ic(I.x) + '</button><span class="rm-pbar"><i style="width:' + ((i + 1) / qs.length * 100) + '%"></i></span><span class="rm-pn t-num">' + (i + 1) + ' / ' + qs.length + '</span></div>' +
-      '<div class="rm-qh"><h1><b>' + (rev ? esc(v.t) + ' ' : '問題 ') + '<span class="t-num">' + q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (rev ? '<span class="t-badge gold">復習</span>' : it.lv ? '<span class="t-badge">' + esc(it.lv) + '</span>' : '') + '</div>' +
+      '<div class="rm-qh"><h1><b>' + (rev ? esc(v.t) + ' ' : '問題 ') + '<span class="t-num">' + q + '</span></b><span id="rmTh">' + esc(it.s ? (rev ? '' : v.t) : it.t) + '</span></h1>' + (rev ? '<span class="t-badge gold">復習</span>' : it.lv ? '<span class="t-badge">' + esc(it.lv) + '</span>' : '') + '</div>' +
       (it.s ? '<div class="rm-tx" id="rmTx">' + textHTML(it, false) + '</div>' : '<div class="rm-paper">' + paper(it.q, it.alt) + '</div>');
     h += '<section class="rm-ans' + (bs.length > 1 && bs.every(function (b) { return b.n && !b.c; }) ? ' two' : '') + '" aria-label="答えを入れる">';
     if (it.s) h += '<div class="rm-a tx' + (it.cs ? '' : ' ox') + '" data-row="0">' + (it.cs || ['○', '×']).map(function (x, z) { return '<button type="button" class="rm-c" data-k="0" data-v="' + (z + 1) + '" aria-pressed="false">' + (it.cs ? '<span class="t-num">' + (z + 1) + '</span><span class="w">' + esc(x) + '</span>' : ic(z ? I.x : I.o) + '<span class="w">' + (z ? '誤り' : '正しい') + '</span>') + '</button>'; }).join('') + '</div>';
@@ -306,6 +306,7 @@
       });
       var t = '';
       if (auto && !gave) t += '<div class="rm-judge ' + (ok ? 'o' : 'x') + '">' + ic(ok ? I.o : I.x) + '<div><b>' + (ok ? '正解' : 'おしい') + '</b><span>' + (ok ? (was && !was[2] ? 'できるようになりました' : was && was[2] < 4 && was[3] && was[3] <= day() ? '「' + LV[was[2] + 1] + '」に上がりました' : '考え方も、解説で確かめましょう') : '解説を読んで、あとでもう一度解きます') + '</span></div></div>';
+      if (it.s) s.querySelector('#rmTh').textContent = it.t;   // 文字の問題：テーマの名前が答えになることがあるので、答えた後に出す
       if (it.a) t += '<h2 class="rm-h">正解</h2><div class="rm-paper">' + paper(it.a, '正解') + '</div>';
       if (!bs.some(function (b) { return b.c || b.n; }) && bs.length) t += '<h2 class="rm-h">正解</h2><dl class="rm-key">' + bs.map(function (b) { return '<div><dt>' + esc(b.k) + '</dt><dd>' + esc(b.v) + '</dd></div>'; }).join('') + '</dl>';
       if (it.e) t += '<h2 class="rm-h">解説</h2><div class="rm-tx ex"><p>' + esc(it.e) + '</p></div>' + (it.p ? '<div class="rm-pt"><small>ここを覚える</small><p>' + esc(it.p) + '</p></div>' : '');

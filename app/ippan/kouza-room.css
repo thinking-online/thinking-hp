@@ -289,7 +289,7 @@
 /* 文字の問題（社会）：文 → ○×・4択 → どこが違うかを文の中に → 解説 → ここを覚える */
 .rm-tx { padding: 20px var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
 .rm-tx p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.95; }
-.rm-tx.ex p { font-size: 15px; font-weight: 400; line-height: 1.95; }
+.rm-tx.ex p { font-size: 15px; font-weight: 400; line-height: 1.95; word-break: normal; line-break: strict; text-wrap: wrap; }   /* 長い解説は、文節で折ると右がガタガタになるので、ふつうに詰める */
 .rm-tx del { color: var(--crit); text-decoration-thickness: 2px; }
 .rm-tx ins { margin-left: 6px; padding: 2px 8px; border-radius: var(--r-xs); background: var(--good-soft); color: var(--good); text-decoration: none; }
 .rm-a.tx { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 10px; }

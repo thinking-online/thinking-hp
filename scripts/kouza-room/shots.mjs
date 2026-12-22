@@ -42,6 +42,12 @@ const DEMO = {
     x: '<b>mRNAの塩基は、3つで1組</b>（コドン）。1つのコドンが、1つのアミノ酸を指定する。<svg class="g" width="264" height="92" viewBox="0 0 264 92" fill="none" font-size="14" font-weight="700" text-anchor="middle">' + ['AUG', 'GCU', 'AAA'].map((c, i) => `<rect x="${6 + i * 86}" y="8" width="80" height="30" rx="5" fill="#e9edf7" stroke="#2b50c8"/><text x="${46 + i * 86}" y="28" fill="#2b50c8">${c}</text><path d="M${46 + i * 86} 42v12" stroke="#333" stroke-width="1.6"/><circle cx="${46 + i * 86}" cy="70" r="14" fill="#fbe6e6" stroke="#d23c3c"/><text x="${46 + i * 86}" y="75" fill="#d23c3c">${i + 1}</text>`).join('') + '</svg>$$300\\div3=100$$よって、指定するアミノ酸は100個。' },
   kobun: { ts: ['動詞の活用', '「ぬ」の識別', '助動詞の意味', '敬語'], u: 0, t: '「ぬ」の識別', b: [C(2, 4)], q: '次の下線部の助動詞の意味は [[ア]] である。<p class="ko">春来て、花咲き<u>ぬ</u>。</p><p>① 打消　② 完了　③ 推量　④ 過去</p>',
     x: '「ぬ」を見たら、<b>すぐ上の語の形</b>を確かめよう。<table><tr><th>上の語</th><th>「ぬ」の意味</th></tr><tr><td>未然形</td><td>打消「ず」の連体形</td></tr><tr><td class="r">連用形</td><td class="r">完了「ぬ」の終止形</td></tr></table>「咲き」は、四段活用「咲く」の<b>連用形</b>。文もここで終わっているので、<b>完了</b>とわかる。<p>訳：春が来て、花が咲いた。</p>' },
+  // 社会（文字の問題）：s … {誤→正} の文・e 解説・p ここを覚える
+  nihonshi: { ts: ['都の移り変わり', '政治の改革'], u: 5, t: '都の移り変わり', b: [C(2, 2)], s: '794年に桓武天皇が都を移した平安京は、いまの{奈良市→京都市}にあった。', e: '奈良市にあったのは、710年に都となった平城京。桓武天皇は、784年にいったん長岡京へ移り、そのあと平安京に都を定めた。', p: '710年 平城京（奈良市）→ 794年 平安京（京都市）' },
+  sekaishi: { ts: ['航路の開拓', 'アメリカ大陸'], u: 19, t: '航路の開拓', b: [C(2, 2)], s: '1492年、スペインの援助を受けて大西洋を横断し、カリブ海の島に着いたのは{マゼラン→コロンブス}である。', e: 'マゼランは、1519年に西まわりの航海に出発した人物。本人はフィリピンで亡くなったが、残った船が、はじめて世界一周をなしとげた。', p: 'コロンブス＝1492年・カリブ海、マゼラン隊＝世界一周' },
+  chiri: { ts: ['経度と時差', '緯度と季節'], u: 0, t: '経度と時差', b: [C(2, 2)], s: '日本の標準時は、{東経140度→東経135度}の経線を基準に決められている。', e: '経度15度で1時間の差ができるので、135÷15＝9。日本は、本初子午線の標準時より9時間早い。', p: '経度15度＝1時間、東経135度＝＋9時間' },
+  seikei: { ts: ['選挙権と被選挙権', '選挙のしくみ'], u: 11, t: '選挙権と被選挙権', b: [C(2, 2)], s: '衆議院議員の選挙に立候補できるのは、満{20歳→25歳}以上の日本国民である。', e: '投票できる年齢（選挙権）は満18歳以上。立候補できる年齢は、衆議院が満25歳以上、参議院と都道府県知事が満30歳以上。', p: '選挙権 18歳／被選挙権 25歳（衆議院）・30歳（参議院・知事）' },
+  rinri: { ts: ['近代の哲学', '考えることと存在'], u: 13, t: '近代の哲学', b: [C(2, 2)], s: '「われ思う、ゆえにわれあり」という言葉で知られる哲学者は、{カント→デカルト}である。', e: 'デカルトは、すべてを疑っても、疑っている自分の存在だけは確かだと考えた。カントは、18世紀のドイツの哲学者で、『純粋理性批判』を書いた。', p: 'デカルト＝方法的懐疑・合理論、カント＝批判哲学' },
   // 古典の2枚目（漢文の句法）。id … 部屋の講座の名前
   'kobun-kanbun': { id: 'kobun', ts: ['部分否定', '二重否定', '不可能・禁止'], u: 9, t: '二重否定', b: [C(2, 4)], q: '次の漢文の意味は [[ア]] である。<p class="ko">不可不知。</p><p>① 知ることができない<br>② 知らなければならない<br>③ 知ってはいけない<br>④ 知らなくてもよい</p>',
     x: '「不」が2つあるので、<b>二重否定</b>。下から順に読もう。<table><tr><th>形</th><th>不可不〜</th></tr><tr><td>読み</td><td class="r">〜ざるべからず</td></tr><tr><td>意味</td><td class="r">〜しなければならない</td></tr></table><b>書き下し文</b>：知らざるべからず。<p>「知らない」ことが「できない」＝知らなければならない、と考える。</p>' }
@@ -57,9 +63,9 @@ async function paper(p, t) {   // 本物の解説の紙と同じ組み方（幅3
 }
 fs.mkdirSync(OUT, { recursive: true });
 for (const id of ONLY.length ? ONLY : Object.keys(DEMO)) {
-  const d = DEMO[id], p = await cx.newPage(), q = await paper(p, d.q), x = await paper(p, d.x), b = d.b.map((z, i) => ({ k: 'アイウ'[i], ...z }));
+  const d = DEMO[id], p = await cx.newPage(), [q, x] = d.s ? [] : [await paper(p, d.q), await paper(p, d.x)], b = d.b.map((z, i) => ({ k: 'アイウ'[i], ...z }));
   await cx.clearCookies(); const pg = await cx.newPage(); pg.on('pageerror', e => console.log('ERR', id, e.message));
-  await pg.addInitScript(o => { window.KouzaDemo = o; }, { u: d.u, ts: d.ts, item: { t: d.t, lv: '基礎', q, x, b, alt: '見本の問題' } });
+  await pg.addInitScript(o => { window.KouzaDemo = o; }, { u: d.u, ts: d.ts, item: d.s ? { t: d.t, lv: '標準', s: d.s, e: d.e, p: d.p, b, alt: '' } : { t: d.t, lv: '基礎', q, x, b, alt: '見本の問題' } });
   const shot = async (step, name, then) => {
     await pg.goto(B + '/app/ippan/?pv=room&c=' + (d.id || id) + '&step=' + step); await pg.waitForSelector('#s-room > *'); if (then) await then(); await pg.evaluate(() => { document.activeElement && document.activeElement.blur(); }); await pg.waitForTimeout(700);
     const f = path.join(OUT, id + '-' + name); await pg.screenshot({ path: f + '.png' });

@@ -19,7 +19,7 @@ def TB(rows): return Node(k='tb', r=rows)                           # 2列の表
 def OPT(items): return Node(k='opt', o=items)                       # 問題文の中の選択肢 ①②③…
 def M(tex): return Node(k='m', x=tex)                                # 1行で見せる式。'|' で折ってよい所
 def SYS(lines): return Node(k='sys', l=lines)                       # 連立
-def FIG(f=None, cv=None, dom=None, **o):                            # グラフ。f … 式（x の Python の式）・dom … 定義域（外は点線）
+def FIG(f=None, cv=None, dom=None, **o):                            # グラフ。f … 式（x の Python の式）・dom … 定義域（外は点線）。jiku=('n', 'y') で軸の名前を変えられる（1文字だけ。式の中の文字は x のまま）
     o['cv'] = cv or [(f, dom, 'main')]
     return Node(k='fig', o=o)
 def NL(marks, rows, both=None, cap=None, var='x'): return Node(k='nl', o=dict(marks=marks, rows=rows, both=both or [], cap=cap, var=var))   # var … 何の数直線か。 数直線 (左, 右, 左を含む, 右を含む)。None は端なし

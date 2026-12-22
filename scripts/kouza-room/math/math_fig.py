@@ -194,8 +194,8 @@ def graph(o):
         mid.append(f'<path class="kf-ar" d="M{n1(A)} {n1(B)}L{n1(C)} {n1(D)}M{n1(C - 7 * ux + 4 * uy)} {n1(D - 7 * uy - 4 * ux)}L{n1(C)} {n1(D)}L{n1(C - 7 * ux - 4 * uy)} {n1(D - 7 * uy + 4 * ux)}"/>'); L.seg(A, B, C, D, 2)
     for a, b, t, k in o.get('pts', []): top.append(f'<circle class="kf-p {k}{" ex" if t in ("最大", "最小") else ""}" data-x="{a}" data-y="{b}" cx="{n1(sx(a))}" cy="{n1(sy(b))}" r="{3 if k == "g" else 4}"/>'); L.seg(sx(a), sy(b), sx(a) + .1, sy(b), 4.5)
     # 文字：軸の名前 → 目もり → 点の名前
-    lab.append(L.put('$x$', [lambda w, h: (W - 9, Y0 + 13), lambda w, h: (W - 9, Y0 - 13), lambda w, h: (W - 9, Y0 + 19), lambda w, h: (W - 9, Y0 - 19), lambda w, h: (W - 9, Y0 + 26)], 'ax', 'x軸'))
-    if yax: lab.append(L.put('$y$', [lambda w, h, a=a, b=b: (X0 + a, b) for b in (9, 14, 20, 26, 34, 42) for a in (-10, 11, -13, 14)], 'ax', 'y軸'))
+    lab.append(L.put(f"${o.get('jiku', 'xy')[0]}$", [lambda w, h: (W - 9, Y0 + 13), lambda w, h: (W - 9, Y0 - 13), lambda w, h: (W - 9, Y0 + 19), lambda w, h: (W - 9, Y0 - 19), lambda w, h: (W - 9, Y0 + 26)], 'ax', 'x軸'))
+    if yax: lab.append(L.put(f"${o.get('jiku', 'xy')[1]}$", [lambda w, h, a=a, b=b: (X0 + a, b) for b in (9, 14, 20, 26, 34, 42) for a in (-10, 11, -13, 14)], 'ax', 'y軸'))
     def tick(px, t):
         C = []
         for d in (0, 3, 7, 12): C += [lambda w, h, d=d: (px, Y0 + h / 2 + 5 + d), lambda w, h, d=d: (px + w / 2 + 4 + d, Y0 + h / 2 + 4), lambda w, h, d=d: (px - w / 2 - 4 - d, Y0 + h / 2 + 4), lambda w, h, d=d: (px, Y0 - h / 2 - 5 - d), lambda w, h, d=d: (px + w / 2 + 4 + d, Y0 - h / 2 - 4), lambda w, h, d=d: (px - w / 2 - 4 - d, Y0 - h / 2 - 4)]

@@ -316,3 +316,4 @@
 .rm-judge { margin-top: 26px; }
 .rm-qh { margin: 16px 0 14px; }
 .rm-pt { margin-top: 16px; }
+.rm-next strong, .rm-map .t, .rm-uh h1 { text-wrap: balance; word-break: auto-phrase; }   /* 1文字だけが次の行に落ちないように */

@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/kouza-room.css', 'app/ippan/kouza-math.css', 'app/ippan/kouza-naoshi.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/kouza-lp.css', 'app/ippan/kouza/pamphlet/pamphlet.css', 'app/ippan/tango.css', 'app/ui/kakunin.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/kouza-room.css', 'app/ippan/kouza-math.css', 'app/ippan/kouza-naoshi.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/kouza-lp.css', 'app/ippan/kouza/mekuri.css', 'app/ippan/kouza/pamphlet/pamphlet.css', 'app/ippan/tango.css', 'app/ui/kakunin.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');
@@ -619,7 +619,7 @@ function hardColors(file) {
     }
 
     // 家勉部の有料講座のページ（/app/ippan/kouza/。ログインなしで開ける）：一覧・紹介（ふだん・案つき）・特商法（2026/12/21）
-    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=kobun', '?c=kobun&an=1', '?c=sugaku', '?c=sugaku&an=1', '?c=sugaku1a&an=1', '?c=rika&an=1', '?c=butsuri', '?c=seibutsu', '?c=shakai', '?c=nihonshi', '?c=rinri', '?c=chugaku', '?c=chu2', '?c=chuset', 'READY?c=sugaku', 'READY?c=kagaku', 'READY?c=kobun', 'READY', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun']) {   // OPEN は受付中（サーバーが受付中と返す）
+    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=kobun', '?c=kobun&an=1', '?c=sugaku', '?c=sugaku&an=1', '?c=sugaku1a&an=1', '?c=rika&an=1', '?c=butsuri', '?c=seibutsu', '?c=shakai', '?c=nihonshi', '?c=rinri', '?c=chugaku', '?c=chu2', '?c=chuset', 'READY?c=sugaku', 'READY?c=kagaku', 'READY?c=kobun', 'READY', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun', 'pamphlet/?mekuri=1&c=sugaku']) {   // OPEN は受付中（サーバーが受付中と返す）
       const rdy = q0.startsWith('READY'), open = rdy || q0.startsWith('OPEN'), q = q0.replace(/^(OPEN|READY)/, '');   // READY は、買った人の部屋も開いた後
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));
@@ -640,6 +640,11 @@ function hardColors(file) {
       if (await g.$('.kz-bar')) {   // 下に固定の申込は別に調べ、そのあと流れの中に置いて本文を調べる（固定の帯と本文が重なって見えるのは正しい）
         for (const m of await g.evaluate(LOOKS, '.kz-bar')) bad.push(gt + '下の申込：' + m);
         await g.addStyleTag({ content: '.kz-bar{position:static!important}' });
+      }
+      if (q.startsWith('pamphlet/')) {   // めくって読むパンフレット：まわりのボタンと、もくじ（紙面は scripts/pamphlet.mjs、めくる動きは check-mekuri.mjs が見る）
+        for (const x of ['.mq-top', '.mq-bot']) for (const m of await g.evaluate(LOOKS, x)) bad.push(gt + m);
+        await g.click('.mq-no'); for (const m of await g.evaluate(LOOKS, '.mq-toc')) bad.push(gt + 'もくじ：' + m);
+        for (const e of gerrs) bad.push(gt + 'エラー ' + e); await g.close(); continue;
       }
       for (const m of await g.evaluate(LOOKS, 'main')) bad.push(gt + m);
       // 大きな絵と、次の文字・カードの間（塾長 2026/12/22：文字と写真の合間がなくて、プロが作ったように見えない）

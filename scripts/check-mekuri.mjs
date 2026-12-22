@@ -1,0 +1,44 @@
+// めくって読む冊子（app/ippan/kouza/mekuri.js・電子パンフレット）の確かめ：本物の指の動きでめくり、とじるまで通す。使い方：node scripts/check-mekuri.mjs [写真を置く所]
+import { createRequire } from 'node:module'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const R = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), SHOTS = process.argv[2]; let NG = 0;
+const T={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/webp'};
+const s=http.createServer((q,r)=>{let p=path.join(R,q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[p.split('.').pop()]||'x/x'});r.end(d)})});
+const ok=(n,v)=>{if(!v)NG++;console.log(v?'OK':'ちがう',n)};
+(async()=>{await new Promise(k=>s.listen(0,k));const B='http://localhost:'+s.address().port;const b=await chromium.launch();
+async function touch(p,cdp,pts,o={}){const ev=(t,x)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:x?[{x:x[0],y:x[1]}]:[]});await ev('touchStart',pts[0]);for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i];for(let k=1;k<=6;k++){await ev('touchMove',[a[0]+(c[0]-a[0])*k/6,a[1]+(c[1]-a[1])*k/6]);await p.waitForTimeout(16)}}if(o.hold){await p.waitForTimeout(350);await o.hold()}await ev('touchEnd')}
+await Promise.all([(async()=>{ // スマホ
+const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>ok('エラー '+e.message,false));const cdp=await c.newCDPSession(p);
+await p.goto(B+'/app/ippan/kouza/?c=sugaku1a#kagi=himitsu');await p.waitForTimeout(700);await p.evaluate(()=>{document.querySelector('.kl-pm').scrollIntoView();});await p.waitForTimeout(1200);const y0=await p.evaluate(()=>scrollY),u0=p.url();
+await p.tap('.kl-pm');await p.waitForSelector('.mq');await p.waitForTimeout(700);const at=()=>p.evaluate(()=>+document.querySelector('.mq').dataset.at);const sh=n=>SHOTS&&p.screenshot({path:SHOTS+'/mk-'+n+'.png'});
+await sh('0');await p.waitForTimeout(1150);await sh('hint');await p.waitForTimeout(1200);
+await touch(p,cdp,[[340,620],[250,560],[170,520]],{hold:()=>sh('1')});await p.waitForTimeout(700);ok('引いて はなすと 2ページ',await at()===2);
+await touch(p,cdp,[[340,620],[120,600]],{});await p.waitForTimeout(700);ok('すばやく払って 3',await at()===3);
+await touch(p,cdp,[[345,150],[165,220]],{hold:()=>sh('2')});await p.waitForTimeout(700);ok('上の角から 4',await at()===4);
+const a1=await at();await touch(p,cdp,[[340,620],[260,600],[330,620]],{hold:async()=>{}});await p.waitForTimeout(700);ok('途中でもどすと そのまま',await at()===a1);
+await touch(p,cdp,[[50,600],[200,590]],{hold:()=>sh('3')});await p.waitForTimeout(700);ok('右へ引くと 前のページ',await at()===a1-1);
+await p.touchscreen.tap(360,400);await p.waitForTimeout(900);ok('右はしを押す',await at()===a1);await p.touchscreen.tap(20,400);await p.waitForTimeout(900);ok('左はしを押す',await at()===a1-1);
+await p.tap('.mq-no');await p.waitForTimeout(200);await sh('toc');await p.tap('.mq-toc [data-go="8"]');await p.waitForTimeout(1000);ok('もくじから 8',await at()===8);await sh('8');
+await p.tap('[data-mq="zoom"]');await p.waitForTimeout(400);await sh('big');const z=await at();await touch(p,cdp,[[300,500],[100,450]]);await p.waitForTimeout(500);ok('大きくしている間は めくれない',await at()===z);ok('大きくした紙は 動かせる',await p.evaluate(()=>{const s=document.querySelector('.mq-st');return s.scrollWidth>s.clientWidth}));await p.tap('[data-mq="zoom"]');await p.waitForTimeout(300);
+ok('アドレスは そのまま',p.url()===u0);await p.goBack();await p.waitForTimeout(500);ok('戻るで とじる',!(await p.$('.mq'))&&p.url()===u0);ok('元の場所',Math.abs(await p.evaluate(()=>scrollY)-y0)<3);
+await p.tap('.kl-pm');await p.waitForTimeout(500);await p.tap('.mq-chip');await p.waitForTimeout(1000);ok('数学のページへの近道 9',await at()===9);await p.tap('[data-mq="close"]');await p.waitForTimeout(500);ok('とじるボタン',!(await p.$('.mq'))&&(await p.evaluate(()=>!history.state||!history.state.mekuri)));
+// めくる時の軽さ：CPU を6倍遅くして
+await p.tap('.kl-pm');await p.waitForTimeout(3500);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});const fps=await p.evaluate(()=>new Promise(k=>{let n=0,t0,l=0,w=0;document.querySelector('[data-mq="next"]').click();(function f(t){if(!t0)t0=t;else{n++;w=Math.max(w,t-l)}l=t;if(t-t0<600)requestAnimationFrame(f);else k([Math.round(n/(t-t0)*1000),Math.round(w)])})(performance.now())}));ok('6倍遅いスマホでも 1秒に40コマより多い',fps[0]>40);console.log('6倍遅いスマホ：1秒に',fps[0],'コマ・いちばん長い1コマ',fps[1]+'ms');await c.close()})(),
+(async()=>{ // パソコン（見開き）
+const c=await b.newContext({viewport:{width:1280,height:800}});const p=await c.newPage();p.on('pageerror',e=>ok('エラー '+e.message,false));await p.goto(B+'/app/ippan/kouza/pamphlet/?c=rika');await p.waitForTimeout(3200);const at=()=>p.evaluate(()=>+document.querySelector('.mq').dataset.at);const sh=n=>SHOTS&&p.screenshot({path:SHOTS+'/mp-'+n+'.png'});
+await sh('0');await p.keyboard.press('ArrowRight');await p.waitForTimeout(330);await sh('1');await p.waitForTimeout(800);ok('PC 矢印で 2–3',await at()===2);await sh('2');
+await p.mouse.move(1120,700);await p.mouse.down();await p.mouse.move(1000,640,{steps:6});await p.mouse.move(760,560,{steps:12});await p.waitForTimeout(300);await sh('3');await p.mouse.move(480,600,{steps:8});await p.mouse.up();await p.waitForTimeout(700);ok('PC つまんで 4–5',await at()===4);
+await p.mouse.move(160,700);await p.mouse.down();await p.mouse.move(420,600,{steps:12});await p.waitForTimeout(300);await sh('4');await p.mouse.move(800,640,{steps:8});await p.mouse.up();await p.waitForTimeout(700);ok('PC 左から戻す 2–3',await at()===2);
+await p.keyboard.press('ArrowLeft');await p.waitForTimeout(1000);ok('PC 表紙へ',await at()===1);for(let i=0;i<9;i++){await p.keyboard.press('ArrowRight');await p.waitForTimeout(950)}ok('PC 裏表紙 16',await at()===16);await sh('16');await c.close()})(),
+(async()=>{const c=await b.newContext({viewport:{width:320,height:568},reducedMotion:'reduce',hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>ok('エラー '+e.message,false));await p.goto(B+'/app/ippan/kouza/pamphlet/#p9');await p.waitForTimeout(900);ok('動きを減らす：#p9 から',await p.evaluate(()=>+document.querySelector('.mq').dataset.at)===9);await p.click('[data-mq="next"]');ok('動きを減らす：すぐ切りかわる',await p.evaluate(()=>+document.querySelector('.mq').dataset.at)===10);if(SHOTS)await p.screenshot({path:SHOTS+'/mk-320.png'});ok('320px：はみ出しなし',await p.evaluate(()=>[...document.querySelectorAll('.mq button')].every(e=>{const r=e.getBoundingClientRect();return !r.width||(r.left>=0&&r.right<=innerWidth&&e.scrollWidth<=e.clientWidth+1)})));await c.close()})()]);
+{ // 冬休みテキスト（見本の紙）：112ページ
+const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>ok('エラー '+e.message,false));const cdp=await c.newCDPSession(p);const at=()=>p.evaluate(()=>+document.querySelector('.mq').dataset.at);
+await p.goto(B+'/app/ippan/?pv=matu&text=1&yomu=1');await p.waitForSelector('.mq .im.ok',{timeout:8000});await p.waitForTimeout(500);ok('テキスト：紙の形で開く',await at()===1&&!(await p.$('.ym')));
+await touch(p,cdp,[[340,560],[250,520],[150,500]],{hold:()=>SHOTS&&p.screenshot({path:SHOTS+'/mt-1.png'})});await p.waitForTimeout(700);ok('テキスト：指でめくれる',await at()===2);
+await p.evaluate(()=>{const r=document.querySelector('.mq-bot input');r.value=60;r.dispatchEvent(new Event('input'));r.dispatchEvent(new Event('change'))});await p.waitForTimeout(1000);ok('テキスト：つまみで 60',await at()===60);ok('テキスト：遠い紙は 捨てる',await p.evaluate(()=>Object.keys(Mekuri.now.papers()).length)<=9);if(SHOTS)await p.screenshot({path:SHOTS+'/mt-2.png'});
+await p.tap('.mq-no');await p.tap('.mq-toc [data-go="72"]');await p.waitForTimeout(1000);ok('テキスト：もくじから 72',await at()===72);await p.tap('[data-mq="close"]');await p.waitForTimeout(500);ok('テキスト：とじる',!(await p.$('.mq')));
+await p.click('.mc-text button.t-btn[data-yomu]');await p.waitForSelector('.mq .im.ok');ok('テキスト：前に読んだ所から',await at()===72);
+await p.waitForTimeout(1500);await p.evaluate(()=>Mekuri.now.go(12));await p.waitForTimeout(1000);await p.tap('.mq-pg:not(.off) .im [data-go="34"]',{timeout:5000});await p.waitForTimeout(1000);ok('テキスト：紙の中の もくじを押す 34',await at()===34);await c.close()}
+{ // スマホを横に
+const c=await b.newContext({viewport:{width:780,height:390},hasTouch:true});const p=await c.newPage();await p.goto(B+'/app/ippan/kouza/pamphlet/#p4');await p.waitForTimeout(900);ok('横向きは 見開き 4–5',await p.evaluate(()=>/4–5/.test(document.querySelector('.mq-no').textContent)));if(SHOTS)await p.screenshot({path:SHOTS+'/mk-yoko.png'});await p.goto(B+'/app/ippan/kouza/pamphlet/?view=list');ok('一覧は 16ページ',await p.locator('.pg').count()===16);await c.close()}
+await b.close();s.close();console.log(NG?'めくる冊子：直す所が '+NG+' つ':'めくる冊子：OK');process.exit(NG?1:0)})()

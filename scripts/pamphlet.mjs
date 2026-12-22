@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let p = path.join(ROOT, decodeURICompo
 await new Promise(k => srv.listen(0, k));
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 780, height: 1103 }, deviceScaleFactor: 1 }), bad = [];
 p.on('pageerror', e => bad.push('エラー ' + e.message));
-await p.goto('http://localhost:' + srv.address().port + '/app/ippan/kouza/pamphlet/', { waitUntil: 'networkidle' });
+await p.goto('http://localhost:' + srv.address().port + '/app/ippan/kouza/pamphlet/?view=list', { waitUntil: 'networkidle' });
 await p.evaluate(() => document.fonts.ready);
 if (!(await p.evaluate(() => document.fonts.check('900 40px "Zen Old Mincho"', '基礎') && [...document.fonts].some(f => /Zen Old Mincho/.test(f.family) && f.status === 'loaded')))) bad.push('見出しの字（Zen Old Mincho）が読みこめていない');
 const N = await p.locator('.pg').count(); if (N !== 16) bad.push('ページが ' + N + '（16 のはず）');

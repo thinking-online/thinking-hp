@@ -1,0 +1,36 @@
+/* めくって読む冊子（mekuri.js）。画面いっぱいに重ねて開く。色は var(--名前) だけ */
+.mq-lock, .mq-lock body { overflow: hidden; }
+.mq { position: fixed; z-index: 90; inset: 0; overflow: hidden; outline: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: color-mix(in srgb, var(--brand) 84%, black); color: var(--on-brand); font-family: var(--f-ja); animation: mq-in .3s both; -webkit-user-select: none; user-select: none; }
+.mq.bye { opacity: 0; transition: opacity .25s; pointer-events: none; } @keyframes mq-in { from { opacity: 0; } }
+.mq button { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; margin: 0; padding: 0 12px; border: 0; border-radius: var(--r-md); background: none; color: inherit; font: 700 14px/1.2 var(--f-ja); white-space: nowrap; cursor: pointer; }
+.mq button:focus-visible, .mq a:focus-visible { outline: 2px solid var(--on-brand); outline-offset: -2px; }
+.mq-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: env(safe-area-inset-top, 0px) 6px 0; } .mq-top b { font-size: 13px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; } .mq-top button:first-child { justify-self: start; } .mq-top button:last-child { justify-self: end; }
+.mq-st { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; touch-action: pinch-zoom; cursor: grab; } .mq-st:active { cursor: grabbing; }
+.mq-bk { position: relative; flex: none; }
+.mq-lay, .mq-cut { position: absolute; left: var(--x); top: 0; }
+.mq-pg, .mq-ura { isolation: isolate; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); overflow: hidden; background: color-mix(in srgb, var(--on-brand) 97%, var(--yellow)); } .mq-pg.off { visibility: hidden; } .mq-pg.un { clip-path: inset(.8px .8px .8px 0); } .mq.two .mq-pg.un.l { clip-path: inset(.8px 0 .8px .8px); }
+.mq-pg img { -webkit-user-drag: none; -webkit-touch-callout: none; } .mq-pg > img { display: block; width: 100%; height: 100%; }
+.base .mq-pg { box-shadow: 0 0 calc(var(--w) * .05) color-mix(in srgb, black 34%, transparent); }
+/* 見開きのとじ目：まん中がすこし沈む */
+.mq.two .mq-pg::after { content: ''; position: absolute; inset: 0; pointer-events: none; } .mq.two .mq-pg::after { background: linear-gradient(90deg, color-mix(in srgb, black 16%, transparent), transparent 7%); } .mq.two .mq-pg.l::after { background: linear-gradient(270deg, color-mix(in srgb, black 16%, transparent), transparent 7%); }
+.mq-cut { overflow: hidden; transform-origin: 0 0; pointer-events: none; z-index: 3; display: none; will-change: transform; } .mq-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.mq-ura { transform-origin: 0 0; box-shadow: 0 0 calc(var(--w) * .07) color-mix(in srgb, black 42%, transparent); will-change: transform; background: linear-gradient(100deg, color-mix(in srgb, var(--on-brand) 95%, var(--brand)), color-mix(in srgb, var(--on-brand) 89%, var(--brand))); }
+.mq-ks { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(270deg, color-mix(in srgb, black 30%, transparent), color-mix(in srgb, white 34%, transparent) 16%, color-mix(in srgb, black 12%, transparent) 46%, transparent); }
+.mq-sh { position: absolute; left: var(--x); top: 0; z-index: 2; width: var(--w); height: var(--h); overflow: hidden; pointer-events: none; display: none; } .mq-sh.m { left: 0; }
+.mq-sh i { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: linear-gradient(90deg, color-mix(in srgb, black 46%, transparent), color-mix(in srgb, black 14%, transparent) 40%, transparent); }
+.mq-bot { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 8px calc(6px + env(safe-area-inset-bottom, 0px)); } .mq-bot button:not(.mq-no) { width: 60px; } .mq-bot svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .mq-bot button:disabled { opacity: .28; cursor: default; }
+.mq .mq-no { gap: 4px; min-width: 156px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 26%, transparent); } .mq-no b { font: 800 17px/1 var(--f-num); } .mq-no span { font: 700 13px/1 var(--f-num); color: var(--on-brand2); } .mq-no em { margin-left: 10px; font-size: 13px; font-style: normal; }
+.mq .mq-chip { position: absolute; z-index: 5; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); padding: 0 20px; transform: translateX(-50%); border-radius: var(--r-pill); background: var(--on-brand); color: var(--brand); box-shadow: 0 8px 24px color-mix(in srgb, black 40%, transparent); } .mq .mq-chip[hidden] { display: none; }
+.mq-bot.rg { flex-wrap: wrap; gap: 0 14px; } .mq-bot input { flex: 0 0 100%; max-width: 460px; height: 40px; margin: 0; padding: 0 14px; box-sizing: border-box; accent-color: var(--on-brand); }
+/* 絵のページ */
+.mq-pg .im { position: relative; width: 100%; height: 100%; } .mq-pg .im img { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .2s; } .mq-pg .im.ok img { opacity: 1; } .mq .im button { position: absolute; left: 0; right: 0; z-index: 2; width: 100%; min-height: 0; border-radius: 0; }
+.mq-msg { position: absolute; z-index: 6; left: 24px; right: 24px; top: 46%; padding: 22px 18px; box-sizing: border-box; max-width: 340px; margin: 0 auto; border-radius: var(--r-lg); background: var(--brand); text-align: center; font-size: 15px; font-weight: 700; line-height: 1.7; box-shadow: 0 10px 30px color-mix(in srgb, black 40%, transparent); } .mq-msg[hidden] { display: none; } .mq-msg p { margin: 0; } .mq-msg button { margin: 12px auto 0; background: var(--on-brand); color: var(--brand); }
+/* もくじ */
+.mq-toc { position: absolute; z-index: 9; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: color-mix(in srgb, black 52%, transparent); } .mq-toc[hidden] { display: none; }
+.mq-toc > div { width: 100%; max-width: 480px; max-height: 86%; box-sizing: border-box; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--on-brand); color: var(--brand); } .mq-toc h2 { margin: 0 0 8px; font: 900 20px/1.4 var(--f-disp); }
+.mq-toc ul { margin: 0; padding: 0; list-style: none; } .mq-toc li button { width: 100%; justify-content: space-between; gap: 12px; min-height: 50px; padding: 0 4px; border-radius: 0; border-bottom: 1px solid color-mix(in srgb, var(--brand) 14%, var(--on-brand)); font-size: 15px; text-align: left; white-space: normal; } .mq-toc li b { font: 800 15px/1 var(--f-num); }
+.mq-toc a { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--brand); } .mq-toc > div > button { width: 100%; background: var(--brand); color: var(--on-brand); }
+/* 大きくして読む：指で動かす（めくらない） */
+.mq.big .mq-st { display: block; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: auto; cursor: auto; } .mq.big .mq-bk { margin: 0 auto; transform: none !important; }
+@media (prefers-reduced-motion: reduce) { .mq { animation: none; } }
+@media (max-height: 460px) { .mq button { min-height: 44px; } .mq-top b { visibility: hidden; } }

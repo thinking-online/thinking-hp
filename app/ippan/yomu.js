@@ -3,10 +3,14 @@
  * - 開き方：data-yomu="本の名前" の付いたボタンを押す（待ち画面の machi.js・本棚の bookCard）。Yomu.open(本, ページ) でも開く
  * - ページは絵。受け口（op yomu）が、合宿に申し込んだ人にだけ30分のリンクを渡す。切れたら、ここで取り直す
  * - めくる：横に送る・両はしを押す・下のつまみ。字を大きくする時は、右上の「大きく」
+ * - 紙をめくる形（塾長 2026/12/23）：めくる部品は kouza/mekuri.js（電子パンフレットと同じ物）。押した時に読みこみ、読めない時は前の「横に送る形」で開く。本番で出すかは MEKURU
  * - 前に読んだ所は、その端末に残す（ip_yomu）
  */
 (function () {
   'use strict';
+  // MEKURU … 本番でも、紙をめくる形で開くか。塾長が見て「出して」と言ったら true にする（それまで本番では ?mekuri=1 の時だけ）
+  var MEKURU = false, D = '/app/ippan/kouza/mekuri';
+  function mekuru() { var q = /[?&]mekuri=([01])/.exec(location.search); return !!window.PointerEvent && (q ? q[1] === '1' : MEKURU || !/(^|\.)thinking-online\.com$/.test(location.hostname)); }
   var KEY = 'ip_yomu', B = { 'fuyu-text-2026': { name: '冬休みテキスト2026', n: 112, toc: 12,
     ch: [[1, '表紙'], [3, 'はじめに'], [11, 'この冬の自分に、宣言する'], [14, '第一章　冬休みの、鬼の鉄則7'], [34, '第二章　長時間勉強する方法'], [52, '第三章　冬にやるべき勉強法5'], [72, '第四章　全国対抗！ 追い込み合宿'], [86, '第五章　15日間の記録'], [105, 'おわりに']],
     // ページの中の押せる所：[ページ, 上%, 高さ%, 行き先のページ（0 は閉じてポータルへ）]
@@ -52,7 +56,25 @@
   function onpop() { shut(true); }
   function size() { if (el) show(at, 'jump'); }
   function key(e) { if (e.key === 'Escape') { if (!q('.ym-toc').hidden) q('.ym-toc').hidden = true; else shut(); } else if (e.key === 'ArrowRight') show(at + 1, 'soft'); else if (e.key === 'ArrowLeft') show(at - 1, 'soft'); }
-  function open(b, p) {
+  /* 紙をめくる形 */
+  var par = null, M = null;
+  function parts() {
+    if (!par) { par = Promise.all([new Promise(function (ok, ng) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = D + '.css'; l.onload = ok; l.onerror = ng; document.head.appendChild(l); }), window.Mekuri ? 0 : new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = D + '.js'; s.onload = ok; s.onerror = ng; document.head.appendChild(s); })]); par.catch(function () { par = null; }); }
+    return par;
+  }
+  function open(b, p) { if (el || M || !B[b]) return; if (!mekuru()) return open1(b, p); parts().then(function () { open2(b, p); }, function () { open1(b, p); }); }
+  function open2(b, p) {
+    if (M || el) return; id = b; bk = B[b]; url = []; tried = 0;
+    function paint(e) { var im = e.firstChild, i = +e.dataset.p; if (!url[i - 1] || im.getAttribute('src')) return; im.onload = function () { e.classList.add('ok'); tried = 0; }; im.onerror = function () { im.removeAttribute('src'); again(); }; im.src = url[i - 1]; }
+    function all() { if (!M) return; var P = M.papers(); for (var k in P) paint(P[k].firstChild); }
+    function bad(e) { if (!M) return; var m = e && e.message; M.msg(m === 'relogin' ? 'ログインの期限が切れました。とじて、もう一度開いてください' : m === 'not_open' ? '合宿に申し込むと、読めます' : 'ページを開けませんでした。電波のよい所で、もう一度押してください', /relogin|not_open/.test(m) ? null : function () { tried = 0; get(); }); }
+    function get() { fresh().then(function () { if (!M) return; M.msg(''); all(); }, bad); }
+    function again() { if (!M || busy) return; if (++tried > 3) return bad(); get(); }   // リンクの期限が切れた時は、取り直す
+    M = Mekuri.open({ name: bk.name, n: bk.n, ratio: 1000 / 640, toc: bk.ch, start: p || mem(), range: true, keep: 8, onPage: mem, onClose: function () { M = null; url = []; },
+      page: function (i) { var e = document.createElement('div'); e.className = 'im'; e.dataset.p = i; e.innerHTML = '<img alt="' + i + 'ページ" draggable="false">' + bk.hot.filter(function (x) { return x[0] === i; }).map(function (x) { return '<button type="button" data-go="' + x[3] + '" style="top:' + x[1] + '%;height:' + x[2] + '%" aria-label="' + (x[3] ? x[3] + 'ページへ' : '家勉部にもどる') + '"></button>'; }).join(''); paint(e); return e; } });
+    M.msg('開いています…'); get();
+  }
+  function open1(b, p) {   // 前の形（横に送る）
     if (el || !B[b]) return; id = b; bk = B[b]; back = document.activeElement; big = false; tried = 0; y0 = scrollY; at = 0; build();
     document.documentElement.classList.add('ym-lock');
     history.pushState({ yomu: 1 }, ''); addEventListener('popstate', onpop); addEventListener('resize', size); document.addEventListener('keydown', key);
@@ -70,8 +92,12 @@
     function go() { msg('開いています…'); fresh().then(function () { if (!el) return; msg(''); fill(); }, fail); }
     show(p || mem(), 'jump'); q('[data-ym="close"]').focus({ preventScroll: true }); go();
   }
-  // 見本（?pv=matu&text=1&yomu=1）：中身の代わりに表紙の絵（本物のページは、このリポジトリに入れない）
-  function sample() { var a = []; for (var i = 0; i < 112; i++) a.push('/app/img/338998812d.webp'); return { pages: a, secs: 1800 }; }
+  // 見本（?pv=matu&text=1&yomu=1）：表紙のほかは、ページの番号だけの紙（本物のページは、このリポジトリに入れない）
+  function sample() {
+    var a = ['/app/img/338998812d.webp'], L = ''; for (var y = 260; y < 860; y += 46) L += '<path d="M84 ' + y + 'H' + (y % 4 ? 556 : 430) + '"/>';
+    for (var i = 2; i <= 112; i++) a.push('data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1000"><rect width="640" height="1000" fill="ivory"/><g stroke="lightgray" stroke-width="10" stroke-linecap="round">' + L + '</g><text x="84" y="180" font-size="92" font-weight="700" font-family="sans-serif" fill="midnightblue">' + i + '</text><text x="320" y="950" font-size="24" text-anchor="middle" font-family="sans-serif" fill="gray">見本のページです</text></svg>'));
+    return { pages: a, secs: 1800 };
+  }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-yomu]'); if (b) open(b.dataset.yomu); });
   var Yomu = window.Yomu = { open: open, api: null, sample: sample };
 })();

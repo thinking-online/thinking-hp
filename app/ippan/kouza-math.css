@@ -16,7 +16,7 @@
 #rmRes .km-s { margin-top: 18px; }
 .km-h { margin: 22px 0 8px; padding: 5px 10px; border-radius: var(--r-xs); background: var(--sunken); font-size: 15px; font-weight: 900; line-height: 1.7; }
 .km-s > h2 + .km-h { margin-top: 0; }
-.km-d { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; margin: 12px 0; }
+.km-d { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; margin: 12px 0; }
 .km-q > .km-d:last-child { margin-bottom: 2px; }
 
 /* 式の変形：左辺は右そろえ・等号は同じ位置・「何をしたか」は行と行の間 */

@@ -3,7 +3,7 @@
  *   県の名物を頭にのせた王様。みんなが勉強した分だけ、名物が大きく育つ。1人あたりの王冠1個＝10cm（順位の決め方は camp.mjs のまま。見せ方だけ）。
  * - 使う所：ランキングの「都道府県」（camp-shell.js）。Gotochi.view(c, opt) … 画面の中身、Gotochi.after(c, opt) … 順位が上がっていたら1回だけ演出、Gotochi.card(c) … 自習室に出す1行
  * - 演出：前に見た時の順位（端末の ip_ken）より上がっていたら、抜いた県の王様を1人ずつ追いこす。1位なら金色の画面で名物が巨大になる。約5秒で全部止まる
- * - 絵：app/img/ken/（名物47・王様・王冠）。元は docs/chara/meibutsu-1〜6.png、決まりは docs/OUSAMA_CHARA.md の O。色は直接書かない
+ * - 絵：app/img/ken/（名物47・Tシャツの王様・王冠）。胸の県の形は gotochi-kata.js。元は docs/chara/meibutsu-1〜6.png、決まりは docs/OUSAMA_CHARA.md の O。色は直接書かない
  */
 (function () {
   'use strict';
@@ -37,13 +37,15 @@
         '<image href="' + DIR + 'crown.webp" x="' + (X - cw / 2).toFixed(1) + '" y="' + (y + k[4] * f - ch * .8).toFixed(1) + '" width="' + cw.toFixed(1) + '" height="' + ch.toFixed(1) + '"/></g>';
     } else h = '<image href="' + DIR + 'crown.webp" x="233" y="-87" width="282" height="155"/>';
     var up = k && s ? Math.max(130, Math.round(s * Math.sqrt(k[3] / k[2]) + 60)) : 100;   // 名物の分だけ、上に場所をとる
-    return '<svg class="gk ' + (cls || '') + '" viewBox="0 ' + -up + ' 820 ' + (986 + up) + '" role="img" aria-label="' + esc(p) + 'の王様' + (k && s ? '。頭に' + k[1] : '') + '"><defs><radialGradient id="gkS"><stop offset="0" stop-color="var(--brand)" stop-opacity=".75"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></radialGradient></defs>' +
-      '<image href="' + DIR + 'king.webp" width="820" height="986"/>' + h + '</svg>';
+    return '<svg class="gk ' + (cls || '') + '" viewBox="-68 ' + -up + ' 888 ' + (986 + up) + '" role="img" aria-label="' + esc(p) + 'の王様' + (k && s ? '。頭に' + k[1] : '') + '"><defs><radialGradient id="gkS"><stop offset="0" stop-color="var(--brand)" stop-opacity=".75"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></radialGradient></defs>' +
+      '<image href="' + DIR + 'king.webp" x="-68" width="888" height="986"/>' + kata(p) + h + '</svg>';
   }
+  var N = Object.keys(K), SP = 22;   // SP … 東西の境目（info で本物に合わせる）。胸の県の形は、東＝赤・西＝青
+  function kata(p) { var d = window.KenKata && KenKata[p]; return d ? '<path d="' + d + '" transform="translate(364 742) scale(2.7) translate(-50 -50)" fill="var(--' + (N.indexOf(p) < SP ? 'east' : 'west') + ')" fill-rule="evenodd" stroke="var(--' + (N.indexOf(p) < SP ? 'east' : 'west') + ')" stroke-width=".8" stroke-linejoin="round" opacity=".94"/>' : ''; }
   function size(avg, top) { return Math.round(300 + 330 * (top ? avg / top : 0)); }
 
   function info(c) {
-    var by = {}, me = c.me; c.prefs.forEach(function (p) { by[p.p] = p; });
+    var by = {}, me = c.me; if (c.ew && c.ew.split) SP = c.ew.split; c.prefs.forEach(function (p) { by[p.p] = p; });
     var R = c.prefs.filter(function (p) { return p.r; }).sort(function (a, b) { return a.r - b.r || b.n - a.n; }), top = R.length ? R[0].avg : 0, m = by[me.pref], up = null, dn = null;
     if (m && m.r) R.forEach(function (p) { if (p.avg > m.avg) up = p; else if (!dn && p.avg < m.avg) dn = p; });
     return { R: R, top: top, m: m, up: up, dn: dn, me: me, min: c.rules.prefMin, per: c.rules.minPerCrown };

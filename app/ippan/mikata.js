@@ -20,6 +20,7 @@
     ['kz3', '合宿生：支払いが終わった直後', '鍵がひらいて「あなたの講座」に加わる', 'kouza&c=sugaku1a&st=paid&back=1&own=part'],
     ['d14', '合宿生：最終日', '1/6 の画面', 'camp&day=14&plan=1'],
     ['lock', '1/7 から：本入部していない人', '鍵がかかり、ここではじめて本入部の案内が出る', 'camp&day=14&plan=1&lock=1'],
+    ['tsumi', '1/7 から：積み上げた物（本入部の管理）', '勉強した日が本になって、どんどん積み上がる', 'honbu'],
     ['hon', '1/7 から：本入部した人', '次の計画を作って続けている', 'hplan&at=home']
   ];
   var KEY = 'ip_mikata', X = null, HIDE = ['load', 'login', 'ob', 'q'], bar = null, sheet = null, scrim = null, inPv = false, cur = null;

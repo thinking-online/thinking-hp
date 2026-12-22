@@ -1,0 +1,28 @@
+/* 積み上げた本の山（tsumi.js）。1冊＝勉強した日。上から落ちて積み重なる。動きは全部止まる */
+.ts { margin: 16px 0 0; }
+.ts-stage { position: relative; border-bottom: 5px solid var(--wood); overflow: hidden; }
+.ts-king { position: absolute; left: 50%; width: 104px; height: 104px; object-fit: contain; transform: translateX(-50%); }
+.ts-b { position: absolute; left: 50%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 0 16px; border-radius: 3px var(--r-xs) var(--r-xs) 3px; background: color-mix(in srgb, var(--c) 48%, var(--on-brand)); color: var(--brand); box-shadow: inset 7px 0 0 color-mix(in srgb, var(--c) 82%, var(--brand)), inset 0 -2px 0 color-mix(in srgb, var(--brand) 16%, transparent); font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.ts-b i, .ts-b em { font-style: normal; font-family: var(--f-num); }
+.ts-b.best { box-shadow: inset 7px 0 0 var(--yellow), inset 0 0 0 2px var(--yellow); }
+.ts .ts-n1 { margin: 12px 0 0; font-size: 12px; line-height: 1.75; color: var(--on-brand2); }
+.ts-n1 b { color: var(--on-brand); }
+.ts-re { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--yellow); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ts.go .ts-b { opacity: 0; transform: translateY(-260px); }
+.ts.go .ts-b.in { opacity: 1; transform: none; animation: ts-drop .34s linear both; }
+@keyframes ts-drop { 0% { transform: translateY(-260px); animation-timing-function: cubic-bezier(.5, 0, .9, .5); } 62% { transform: scale(1.03, .8); } 82% { transform: translateY(-3px) scale(.99, 1.05); } 100% { transform: none; } }
+.ts.go .ts-king { transition: bottom .2s cubic-bezier(.2, 1.7, .4, 1); }
+.ts-stage.hit { animation: ts-hit .18s ease-out; }
+.ts-stage.hit.big { animation: ts-big .34s ease-out; }
+@keyframes ts-hit { 40% { transform: translateY(3px); } }
+@keyframes ts-big { 20% { transform: translateY(7px); } 50% { transform: translateY(-3px); } 75% { transform: translateY(2px); } }
+.ts-t.hit { animation: ts-num .2s ease-out; transform-origin: left bottom; }
+@keyframes ts-num { 40% { transform: scale(1.06); } }
+.ts-pop.ts-wait { opacity: 0; transform: translateY(18px) scale(.94); }
+.ts-pop.ts-in { animation: ts-pop .42s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes ts-pop { from { opacity: 0; transform: translateY(18px) scale(.9); } }
+.ts-w i { transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+.ts-w.ts-wait i { width: 0 !important; }
+.ts-h i { transform-origin: bottom; transition: transform .45s cubic-bezier(.2, 1.4, .4, 1); transition-delay: calc(var(--i, 0) * 55ms); }
+.ts-h.ts-wait i { transform: scaleY(0); }
+@media (prefers-reduced-motion: reduce) { .ts *, .ts-t, .ts-pop, .ts-w i, .ts-h i { animation: none !important; transition: none !important; } }

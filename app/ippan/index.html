@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
@@ -805,6 +805,7 @@
 <script src="/app/ippan/kouza.js"></script>
 <script src="/app/ippan/kouza-math.js"></script><!-- 数学の問題（文字と数式）。部屋が呼ぶ -->
 <script src="/app/ippan/kouza-room.js"></script><!-- 買った講座の部屋（s-room。1問ずつ解く・やり直し・古文単語帳） -->
+<script src="/app/ippan/tsumi.js"></script><!-- 積み上げた本の山（honbu.js と camp-shell.js が使う） -->
 <script src="/app/ippan/honbu.js"></script><!-- 本入部の管理と解約（s-honbu。入口はマイページ） --><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
 <script src="/app/ippan/tango.js"></script><!-- 学年別 英単語1000語（合宿の画面から開く） -->
 <script src="/app/ippan/camp-mission.js"></script>
@@ -1704,7 +1705,7 @@
       st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, onboarded: true, kouza: { honnyubu: true } }; drawHome();
       var R = ['忙しくなった', '使いきれていない', '値段が合わない', '目標を達成した', 'ほかの勉強に切りかえる', 'その他'], z = params.get('zero') === '1', can = params.get('cancel') === '1';
       Honbu.open({ step: params.get('step') || 'home', reason: R[+(params.get('reason') || 0)], v: { paid: true, plan: params.get('plan') === 'year' ? 'year' : 'month', renewAt: can ? null : '2027-01-21T03:00:00Z', cancel: can ? { at: '2027-01-21T03:00:00Z', state: params.get('admin') === '1' ? 'needs_admin' : 'scheduled' } : null, reasons: R,
-        record: z ? { words: {} } : { studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
+        record: z ? { words: {} } : { start: '2026-12-23T00:00:00+09:00', mins: [95, 140, 210, 0, 185, 260, 320, 150, 240, 0, 275, 190, 230, 305, 310], studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; own(); drawHome(); Kouza.open(params.get('c') || 'honnyubu', params.get('back') === '1'); }
     else if (PV === 'try') { st.me = { nickname: '', lineName: '', grade: '', role: '', onboarded: true, juku: false }; drawHome(); if (!KouzaRoom.tryOpen(TRY)) location.replace('/app/ippan/kouza/'); }

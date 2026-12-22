@@ -49,7 +49,7 @@ export async function record(member) {
     if (cm) {
       const b = await Camp.board();
       const p = b.people.find(x => x.id === member.id);
-      if (p) Object.assign(out, { studyMin: p.total, studyDays: p.mins.filter(m => m > 0).length, best: p.best, crowns: p.crowns, medals: p.medals.length });
+      if (p) Object.assign(out, { studyMin: p.total, studyDays: p.mins.filter(m => m > 0).length, best: p.best, crowns: p.crowns, medals: p.medals.length, mins: p.mins, start: Camp.CAMP.start });   // mins … 1日ごとの分（積み上げた本の山。app/ippan/tsumi.js）
     }
   } catch (e) { console.error('honbu record camp', e.message); }
   try {

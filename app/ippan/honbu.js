@@ -30,7 +30,7 @@
   /* 時間：○時間○分（数字と単位を分ける） */
   function hm(min) {
     var h = Math.floor(min / 60), m = min % 60;
-    return (h ? '<b class="t-num">' + num(h) + '</b><span>時間</span>' : '') + (m || !h ? '<b class="t-num">' + m + '</b><span>分</span>' : '');
+    return (h ? '<b class="t-num" data-h>' + num(h) + '</b><span>時間</span>' : '') + (m || !h ? '<b class="t-num" data-mi>' + m + '</b><span>分</span>' : '');
   }
 
   /* ---------- 家勉部で積み上げたもの ---------- */
@@ -42,22 +42,22 @@
     // 1. 勉強に変えた時間（いちばん大きく）
     if (r.studyMin) {
       var movies = Math.floor(r.studyMin / 120), per = r.studyDays ? Math.round(r.studyMin / r.studyDays) : 0;
-      h += '<div class="hb-big"><p class="hb-big-k">勉強に変えた時間</p><p class="hb-big-v">' + hm(r.studyMin) + '</p>' +
+      h += '<div class="hb-big"><p class="hb-big-k">勉強に変えた時間</p><p class="hb-big-v ts-t" data-min="' + r.studyMin + '">' + hm(r.studyMin) + '</p>' +
         '<p class="hb-big-d">スマホや動画に消えていたかもしれない時間を、家で勉強に変えました</p>' +
-        '<div class="hb-chips">' + (movies ? '<span>映画 <b class="t-num">' + num(movies) + '</b>本分</span>' : '') + (per ? '<span>1日あたり <b class="t-num">' + per + '</b>分</span>' : '') + '</div></div>';
+        '<div class="hb-chips">' + (movies ? '<span>映画 <b class="t-num">' + num(movies) + '</b>本分</span>' : '') + (per ? '<span>1日あたり <b class="t-num">' + per + '</b>分</span>' : '') + '</div>' + (window.Tsumi && r.mins && r.start ? Tsumi.html(r) : '') + '</div>';
     }
     // 2. 4つの数字
     var tiles = [['勉強した日', r.studyDays, '日'], ['いちばん長い連続', r.best, '日'], ['王冠', r.crowns, '個'], ['メダル', r.medals, '個']].filter(function (t) { return t[1]; });
-    if (tiles.length) h += '<div class="hb-tiles">' + tiles.map(function (t) { return '<div class="hb-tile"><span class="k">' + t[0] + '</span><span class="v"><b class="t-num">' + num(t[1]) + '</b><span>' + t[2] + '</span></span></div>'; }).join('') + '</div>';
+    if (tiles.length) h += '<div class="hb-tiles">' + tiles.map(function (t) { return '<div class="hb-tile ts-pop"><span class="k">' + t[0] + '</span><span class="v"><b class="t-num ts-n" data-n="' + t[1] + '">' + num(t[1]) + '</b><span>' + t[2] + '</span></span></div>'; }).join('') + '</div>';
     // 3. 英単語（覚えた・うろ覚え・まだ の帯と、この2週間の棒）
     if (w.mastered || w.unsure || w.tested) {
       var m = w.mastered || 0, u = w.unsure || 0, rest = Math.max(0, size - m - u), pc = function (x) { return (x / size * 100).toFixed(2) + '%'; };
       var acc = w.tested ? Math.round(w.correct / w.tested * 100) : 0, ser = w.series || [], mx = Math.max.apply(null, ser.concat([1]));
       h += '<div class="hb-words"><div class="hb-words-h"><span class="k">英単語</span><span class="v"><b class="t-num">' + num(m) + '</b><span>語 覚えた</span><em>／' + num(size) + '語</em></span></div>' +
-        '<div class="hb-bar" role="img" aria-label="覚えた ' + m + '語・うろ覚え ' + u + '語・まだ ' + rest + '語"><i class="m" style="width:' + pc(m) + '"></i><i class="u" style="width:' + pc(u) + '"></i></div>' +
+        '<div class="hb-bar ts-w" role="img" aria-label="覚えた ' + m + '語・うろ覚え ' + u + '語・まだ ' + rest + '語"><i class="m" style="width:' + pc(m) + '"></i><i class="u" style="width:' + pc(u) + '"></i></div>' +
         '<ul class="hb-legend"><li><i class="m"></i>覚えた <b class="t-num">' + num(m) + '</b></li><li><i class="u"></i>うろ覚え <b class="t-num">' + num(u) + '</b></li><li><i></i>まだ <b class="t-num">' + num(rest) + '</b></li></ul>' +
         (w.tested ? '<div class="hb-tiles two"><div class="hb-tile"><span class="k">テストの正答率</span><span class="v"><b class="t-num">' + acc + '</b><span>%</span></span></div><div class="hb-tile"><span class="k">単語をやった日</span><span class="v"><b class="t-num">' + num(w.days) + '</b><span>日</span></span></div></div>' : '') +
-        (ser.some(function (x) { return x; }) ? '<div class="hb-spark"><p class="k">この2週間 覚えた語の数</p><div class="hb-bars">' + ser.map(function (x, i) { return '<i style="height:' + Math.max(4, Math.round(x / mx * 100)) + '%"' + (i === ser.length - 1 ? ' class="now"' : '') + ' title="' + x + '語"></i>'; }).join('') + '</div><div class="hb-bars-k"><span>2週間前</span><span>今日</span></div></div>' : '') +
+        (ser.some(function (x) { return x; }) ? '<div class="hb-spark"><p class="k">この2週間 覚えた語の数</p><div class="hb-bars ts-h">' + ser.map(function (x, i) { return '<i style="--i:' + i + ';height:' + Math.max(4, Math.round(x / mx * 100)) + '%"' + (i === ser.length - 1 ? ' class="now"' : '') + ' title="' + x + '語"></i>'; }).join('') + '</div><div class="hb-bars-k"><span>2週間前</span><span>今日</span></div></div>' : '') +
         '</div>';
     }
     return h;
@@ -132,6 +132,7 @@
   function draw() {
     var s = scr();
     s.innerHTML = S.v ? H(S.v, S.step, S) : top('もどる') + hero('MEMBERSHIP ／ 本入部', '本入部の管理', '読みこんでいます…');
+    if (S.v && window.Tsumi) Tsumi.play(s);   // 積み上げた本の山・数字（見えた時に1回）
     window.scrollTo(0, 0);
     s.querySelectorAll('[data-hb-reason]').forEach(function (b) { b.onclick = function () { S.reason = S.v.reasons[+b.dataset.hbReason]; S.step = 'keep'; draw(); }; });
     s.querySelectorAll('[data-hb]').forEach(function (b) { b.onclick = function () { act(b.dataset.hb, b); }; });

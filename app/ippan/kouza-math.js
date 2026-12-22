@@ -186,7 +186,7 @@
   }
 
   /* ---------- 印刷用（scripts/kouza-room/math/math_pdf.mjs が使う）と、確かめ用 ---------- */
-  function flat(m) { var o = {}; for (var k in m) o[k] = m[k]; ['see', 'sol'].forEach(function (k) { o[k] = m[k].filter(function (b) { return b.k !== 'mv' || b.pr != null; }).map(function (b) { return b.k === 'st' ? b.f[b.f.length - 1] : b.k === 'mv' ? { k: 'fig', v: b.f[b.pr], c: b.m[b.pr] } : b; }); }); return o; }   // 紙：動かす図は出さず、手順の図は最後の1枚
+  function flat(m) { var o = {}; for (var k in m) o[k] = m[k]; ['see', 'sol'].forEach(function (k) { o[k] = m[k].filter(function (b, i, L) { var n = L[i + 1]; return b.k === 'h' && n && n.k === 'mv' ? n.pr != null : b.k !== 'mv' || b.pr != null; }).reduce(function (L, b) { return L.concat(b.k === 'st' && b.al ? b.f.map(function (x) { return { k: 'fig', v: x.v, c: x.c }; }) : [b]); }, []).map(function (b) { return b.k === 'st' ? b.f[b.f.length - 1] : b.k === 'mv' ? { k: 'fig', v: b.f[b.pr], c: b.m[b.pr] } : b; }); }); return o; }   // 紙：動かす図は出さず、手順の図は最後の1枚（al … 全部のコマ。理科）。動かす図だけの見出しも出さない
   function print(it, n, a) {
     var m = it.m, b = it.b;
     var gt = a ? -1 : m.r.findIndex(function (r) { return r.g; });   // 問題のプリント：先に選ぶ所より下の欄は、形で答えがわかるので出さない

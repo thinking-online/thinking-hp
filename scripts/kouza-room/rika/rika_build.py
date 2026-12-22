@@ -44,8 +44,9 @@ def block(b, env, w, miss=False):
         return {'k': 'eq', 'l': L, **({'w': 1} if wide else {})}
     if k == 'svg':
         cnt('図'); bad.extend(f'{w}：{x}' for x in b['ng']); return {'k': 'fig', 'v': b['v'], **({'c': P(b['cap'], env, w)} if b.get('cap') else {})}
-    if k == 'st': F = [block(x, env, w) for x in b['f']]; return {'k': 'st', 'f': [{'v': x['v'], 'c': x.get('c', '')} for x in F]}
-    if k == 'mv': F = [block(x, env, w) for x in b['f']]; return {'k': 'mv', 'n': X.show(b['var']), 'v': [X.show(v) for v in b['v']], 'f': [x['v'] for x in F], 'm': [seg(m) for m in b['m']], 'i': b['i'], **({'c': seg(b['cap'])} if b.get('cap') else {})}
+    if k == 'st': F = [block(x, env, w) for x in b['f']]; return {'k': 'st', **({'al': 1} if b.get('al') else {}), 'f': [{'v': x['v'], 'c': x.get('c', '')} for x in F]}
+    if k == 'mv': F = [block(x, env, w) for x in b['f']]; return {'k': 'mv', 'n': X.show(b['var']), 'v': [X.show(v) for v in b['v']], 'f': [x['v'] for x in F], 'm': [seg(m) for m in b['m']], 'i': b['i'], 'pr': b.get('pr'), **({'l': P(b['lead'], env, w)} if b.get('lead') else {})}
+    if k == 'tab': return {'k': 'tab', 'h': b['head'], 'r': [[P(x, env, w) for x in r] for r in b['r']]}
     raise X.NG('知らない物 ' + k)
 def rows(a, w, env):
     B, R = [], []
@@ -64,7 +65,7 @@ def rows(a, w, env):
         else:
             n = len(r['o']) if r['k'] == 'C' else r['n']; B.append({'k': '', 'v': str(r['v']), 'c': n})
             if r['k'] == 'C': [inline(t, env, w, True) for t in r['o']]
-            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > (4 if len(r['o']) < 3 else 2.5) else 0})
+            R.append({'l': seg(r['l']), **({'g': 1} if r.get('gate') else {}), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > (4 if len(r['o']) < 3 else 2.5) else 0})
     return B, R
 YK = {'2': r'上から2つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.0$、$0.4$ → $0.40$', '3': r'上から3つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3$ → $3.00$、$0.4$ → $0.400$'}
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)

@@ -3,7 +3,7 @@ r"""理科の講座の、原稿の書き方。2026/12/22。決まりは ../RIKA_
 数学と同じ形（Q・H・EQ・TB・OPT・M）＋ 理科だけの物。文の中の式は $…$、強調は **…**、単位は \un{m/s}、化学式は \ce{H2SO4}"""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../math'))
-from math_src import Node, H, EQ, TB, OPT, M, C, N
+from math_src import Node, H, EQ, TB, TAB, OPT, M, C, N
 import math_src
 from rika_fig import Fig
 import math
@@ -18,8 +18,8 @@ def even(F):
     a, b = min(x['fig'].draw()[1] for x in F), max(x['fig'].draw()[2] for x in F)
     for x in F: x['v'] = x.pop('fig').svg(a, b)
     return F
-def ST(*figs): return Node(k='st', f=even(list(figs)))                    # コマ送り。SVG を順に（高さは自動でそろう。cap がその手順の説明）
-def MV(name, values, fn, i=0, cap=None):
-    r"""指で動かす図。name … 動かす物（TeX 'v_0'）・values … 値の一覧（文字。単位つきでよい r'2.0\un{m/s}'）・fn(値) → (Fig, 下に出す文)。5〜13 こま。プリントには出ない（同じ事が分かる図か文を本文にも置く）"""
-    F = [fn(v) for v in values]; return Node(k='mv', var=name, v=[str(v) for v in values], f=even([SVG(f) for f, _ in F]), m=[m for _, m in F], i=i, cap=cap)
+def ST(*figs, al=1): return Node(k='st', al=al, f=even(list(figs)))                    # コマ送り。SVG を順に（高さは自動でそろう。cap がその手順の説明）。プリントには全部のコマがならぶ（al=0 で最後の1枚だけ）
+def MV(name, values, fn, i=0, pr=None, lead=None):
+    r"""指で動かす図。name … 動かす物（TeX 'v_0'）・values … 値の一覧（文字。単位つきでよい r'2.0\un{m/s}'）・fn(値) → (Fig, 下に出す文)。5〜13 こま。プリントには出ない（同じ事が分かる図か文を本文にも置く。pr=番号 でそのコマだけ出せる）。lead … 図の前の文「〜を動かして見てみましょう」（プリントには出ない）"""
+    F = [fn(v) for v in values]; return Node(k='mv', var=name, v=[str(v) for v in values], f=even([SVG(f) for f, _ in F]), m=[m for _, m in F], i=i, pr=pr, lead=lead)
 def CE(s): return Node(k='ce', x=s)                                 # 真ん中に出す反応式 '2H2 + O2 -> 2H2O'（長ければ → の前で折る）

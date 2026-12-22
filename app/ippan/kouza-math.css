@@ -227,3 +227,4 @@
 .kr-b4 { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 1.4; }
 .kr .s2 { font-size: 9.8px; }
 .kr .j.s2 { font-size: 8.8px; }
+.km-opt + p { margin-top: 14px; }

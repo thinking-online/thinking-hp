@@ -1393,6 +1393,7 @@
     if ($('wFab').classList.contains('show') && !RM) $('wFabDot').classList.toggle('on');
   }
   function drawWin() {
+    $('s-win').classList.remove('mc-on');
     var cm = st.me && st.me.camp;
     if (cm && cm.joined) return drawCamp();   // 申し込んだ人は、合宿の画面
     if (cm && cm.applied) return drawWait();   // 申込だけ先に受けている間：準備ができるまでの画面
@@ -1536,7 +1537,7 @@
   /* 申込だけ先に受けている間の画面（settings の camp.wait。塾長 2026/12/22：「申込完了！画面の準備ができたら入れます」）。開いたままでも、準備ができたら自動で合宿の画面になる */
   var waitT = 0;
   function drawWait() {
-    var c = st.me.camp, x = c.applied; clearInterval(winT); winT = 0; $('wFab').classList.remove('show');
+    var c = st.me.camp; $('s-win').classList.add('mc-on'); clearInterval(winT); winT = 0; $('wFab').classList.remove('show');
     $('s-win').querySelector('.t-band .t-sub').textContent = '12/23（水）〜1/6（水）・行ける日だけでOK';
     $('winBody').innerHTML = Machi.html(c); Machi.run($('winBody'), c);   // machi.js
     clearInterval(waitT); if (PV) return;

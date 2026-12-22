@@ -1,5 +1,5 @@
 /* 学年別 英単語1000語（家勉部・冬休み合宿）。中身は tango.js。色は thinking-ui.css の名前だけで書く（docs/DESIGN.md）
-   紙の地の1ページ（長く読むので）。上は紺の帯、テストは紺の全画面。定着＝緑（--good）・うろ覚え＝黄（--yellow）・まだ＝灰（--sunken） */
+   紙の地の1ページ（長く読むので）。上は紺の帯、テストは紺の全画面。覚えた語は記憶の階段（緑1色の濃さ・--good）・まだ＝灰（--sunken） */
 
 /* ---------- 合宿の画面の入口（紺の紙面の中のクリーム色のカード） ---------- */
 .tg-cc-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 12px; }
@@ -12,11 +12,9 @@
 .tg-cc-f b { font: 800 14px/1 var(--f-num); color: var(--brand); }
 .tg-cc .t-btn { background: var(--brand); color: var(--on-brand); }
 
-/* 定着・うろ覚えの横の棒（2色を左から） */
+/* 覚えた語の横の棒（階段の段の濃さで、左から） */
 .tg-bar { display: flex; height: 10px; border-radius: 5px; background: var(--sunken); overflow: hidden; }
 .tg-bar i { display: block; height: 100%; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
-.tg-bar i.a { background: var(--good); }
-.tg-bar i.b { background: var(--yellow); }
 
 /* ---------- 単語帳の画面 ---------- */
 #s-tango { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); }
@@ -34,35 +32,8 @@
 .tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: var(--r-xs); background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; font-size: 10px; font-weight: 800; opacity: .85; }
 
 /* まとめ（輪・3つの数・今日） */
-.tg-sum { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: center; margin: 16px 0 0; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.tg-ring { position: relative; width: 104px; height: 104px; }
-.tg-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
-.tg-ring circle { fill: none; stroke-width: 11; }
-.tg-ring .bg { stroke: var(--sunken); }
-.tg-ring .a { stroke: var(--good); stroke-linecap: round; transition: stroke-dasharray 1s cubic-bezier(.2, .8, .2, 1); }
-.tg-ring .b { stroke: var(--yellow); stroke-linecap: round; transition: stroke-dasharray 1s cubic-bezier(.2, .8, .2, 1); }
-.tg-ring > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.tg-ring b { display: inline-flex; align-items: baseline; font: 800 24px/1 var(--f-num); white-space: nowrap; }
-.tg-ring b small { margin-left: 1px; font-size: 12px; }
-.tg-ring > div > small { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-.tg-leg { margin: 0; padding: 0; list-style: none; }
-.tg-leg li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 36px; border-bottom: 1px solid var(--hair); font-size: 13px; font-weight: 700; }
-.tg-leg li:last-child { border-bottom: 0; }
-.tg-leg li i { width: 10px; height: 10px; border-radius: 50%; }
-.tg-leg li span { white-space: nowrap; }
-.tg-leg li em { display: inline-flex; align-items: baseline; gap: 2px; font: 800 16px/1 var(--f-num); font-style: normal; white-space: nowrap; }
-.tg-leg li em small { font: 700 11px var(--f-ja); color: var(--muted); }
-.tg-dot-a { background: var(--good); } .tg-dot-b { background: var(--yellow); } .tg-dot-c { background: var(--sunken); box-shadow: inset 0 0 0 1.5px var(--line); }
+.tg-dot-c { background: var(--sunken); box-shadow: inset 0 0 0 1.5px var(--line); }
 
-.tg-today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--gap) 0 0; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.tg-today div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; padding: 16px 6px; text-align: center; }
-.tg-today div + div { border-left: 1px solid var(--hair); }
-.tg-today dt { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-.tg-today dd { display: inline-flex; align-items: baseline; gap: 2px; margin: 0; font: 800 20px/1 var(--f-num); white-space: nowrap; }
-.tg-today dd small { font: 700 11px var(--f-ja); color: var(--muted); }
-.tg-today .up { color: var(--good); }
-:root:not([data-theme="dark"]) [data-world="ippan"] .tg-today .up { color: color-mix(in srgb, var(--good) 55%, var(--ink)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-world="ippan"] .tg-today .up { color: var(--good); } }
 
 /* 見出し（番号つき） */
 .tg-h { display: flex; align-items: baseline; gap: 10px; margin: 28px 2px 10px; }
@@ -189,14 +160,7 @@
 .tg-weak em { grid-area: n; display: inline-flex; align-items: baseline; gap: 2px; font: 800 15px/1 var(--f-num); font-style: normal; white-space: nowrap; }
 .tg-weak em small { font: 700 10.5px var(--f-ja); color: var(--muted); }
 
-/* 定着マップ（1マス＝10語。中の色は定着・うろ覚えの割合） */
-.tg-map { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.tg-map button { position: relative; display: flex; flex-direction: column-reverse; aspect-ratio: 1; padding: 0; border: 0; border-radius: 5px; background: var(--sunken); overflow: hidden; -webkit-tap-highlight-color: transparent; }
-.tg-map button i { display: block; width: 100%; flex: none; }
-.tg-map button i.a { background: var(--good); }
-.tg-map button i.b { background: var(--yellow); }
-.tg-map button.full { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 60%, var(--ink)); }
-.tg-map button.cur { outline: 2.5px solid var(--accent); outline-offset: 1.5px; }
+/* 地図の下の、色の説明 */
 .tg-map-k { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; margin: 10px 2px 0; font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .tg-map-k span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .tg-map-k i { width: 10px; height: 10px; border-radius: 3px; }
@@ -301,7 +265,7 @@
 }
 @media (min-width: 720px) { .tg-map button { aspect-ratio: 1.7; } }   /* PC：マスを横長にして、地図が画面いっぱいに大きくならないように */
 
-/* 記憶の階段（見本：?pv=tango&kaidan=1）。段は緑1色の濃さだけ。いちばん上に金の王冠（ごほうび）。まだ＝灰 */
+/* 記憶の階段と1000語の地図（2026/12/22）。段は緑1色の濃さだけ。いちばん上に金の王冠（ごほうび）。まだ＝灰 */
 .tg-lv1 { background: color-mix(in srgb, var(--good) 30%, var(--surface)); }
 .tg-lv2 { background: color-mix(in srgb, var(--good) 55%, var(--surface)); }
 .tg-lv3 { background: color-mix(in srgb, var(--good) 80%, var(--surface)); }
@@ -317,7 +281,7 @@
 .tg-stair li { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
 .tg-stair em { display: flex; align-items: baseline; justify-content: center; gap: 1px; min-height: 18px; font: 800 17px/1 var(--f-num); font-style: normal; white-space: nowrap; }
 .tg-stair em small { font: 700 10.5px var(--f-ja); color: var(--muted); }
-.tg-stair i { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 10px 10px 4px 4px; }
+.tg-stair i { position: relative; display: flex; align-items: center; justify-content: center; border-radius: var(--r-sm) var(--r-sm) 0 0; }
 .tg-stair .s1 i { height: 34px; background: color-mix(in srgb, var(--good) 30%, var(--surface)); }
 .tg-stair .s2 i { height: 56px; background: color-mix(in srgb, var(--good) 55%, var(--surface)); }
 .tg-stair .s3 i { height: 78px; background: color-mix(in srgb, var(--good) 80%, var(--surface)); }
@@ -328,7 +292,7 @@
 .tg-stair .cr { position: absolute; top: 8px; left: 50%; display: flex; width: 26px; height: 26px; margin-left: -13px; align-items: center; justify-content: center; border-radius: 50%; background: var(--yellow); color: var(--brand); box-shadow: 0 2px 6px rgba(10, 10, 30, .18); }
 .tg-stair .cr svg { width: 15px; height: 15px; }
 .tg-stair .wait .cr { background: var(--sunken); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
-.tg-stair .w { margin-top: 22px; font-size: 10.5px; font-weight: 700; line-height: 1.35; color: var(--muted); text-align: center; }
+.tg-stair .w { font-style: normal; margin-top: 22px; font-size: 10.5px; font-weight: 700; line-height: 1.35; color: var(--muted); text-align: center; }
 .tg-stair b { font-size: 11px; font-weight: 800; line-height: 1.3; text-align: center; white-space: nowrap; }
 .tg-st-f { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12px; line-height: 1.7; color: var(--muted); }
 .tg-rows { display: grid; gap: 4px; padding: 8px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }

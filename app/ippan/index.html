@@ -1414,13 +1414,13 @@
         '<div class="w-ring"><svg viewBox="0 0 74 74" aria-hidden="true"><circle class="bg" cx="37" cy="37" r="30"/>' +
           '<circle class="b" id="wRB" cx="37" cy="37" r="30" stroke-dasharray="0 ' + C1.toFixed(1) + '" transform="rotate(-90 37 37)"/>' +
           '<circle class="a" id="wRA" cx="37" cy="37" r="30" stroke-dasharray="0 ' + C1.toFixed(1) + '" transform="rotate(-90 37 37)"/><text x="37" y="42" id="wPct">0%</text></svg>' +
-          '<ul><li><i style="background:var(--good)"></i>定着 <span id="wNa"></span>語</li><li><i style="background:var(--yellow)"></i>うろ覚え <span id="wNb"></span>語</li><li><i style="background:var(--sunken)"></i>まだ <span id="wNc"></span>語</li></ul></div>' +
+          '<ul><li><i style="background:var(--good)"></i>覚えた <span id="wNa"></span>語</li><li><i style="background:var(--yellow)"></i>うろ覚え <span id="wNb"></span>語</li><li><i style="background:var(--sunken)"></i>まだ <span id="wNc"></span>語</li></ul></div>' +
         '<div class="w-seg"><span>カード</span><span class="on">赤シート</span><span>テスト</span></div>' +
         '<div class="w-sheet"><ul id="wSheet"></ul><div class="w-red" id="wRed"></div></div>' +
         '<div class="w-test"><span>時間内テスト</span><u><i id="wTest"></i></u><b id="wTestS">0:30</b></div>' +
       '</div></div>' +
       '<div class="w-heat" id="wHeat">' + heat + '</div>' +
-      '<div class="w-heat-k"><span><i style="background:var(--good)"></i>定着</span><span><i style="background:var(--yellow)"></i>うろ覚え</span><span><i style="background:var(--sunken)"></i>まだ</span><span>1マス＝10語</span></div>';
+      '<div class="w-heat-k"><span><i style="background:var(--good)"></i>覚えた</span><span><i style="background:var(--yellow)"></i>うろ覚え</span><span><i style="background:var(--sunken)"></i>まだ</span><span>1マス＝10語</span></div>';
     var sp = '<ul class="w-sp">' +
       '<li><span>24H</span><div><b>24時間ひらいている自習室</b><small>全国のライバルと、好きな時間に追い込める</small></div></li>' +
       '<li><span>MISSION</span><div><b>ミッション</b><small>家勉部に届く課題で、一気に基準を引き上げる</small></div></li>' +
@@ -1435,7 +1435,7 @@
       wch('02', '東日本 vs 西日本', '東と西、どっちが勉強したか。全員の時間を合計して競います。', vs, 1) +
       wch('03', '個人戦ランキング', '全国の部員と、勉強時間で順位を競います。順位はリアルタイムで入れ替わります。', rank, 1) +
       wch('04', 'あなたの勉強時間', '自習室で勉強した時間が、毎日ここに記録されます。積み上げはグラフになり、15時間・30時間…とメダルが増えていきます。', rec, 1) +
-      wch('05', '学年別 英単語1000語', '学年ごとの1000語を、カード・赤シート・時間内テストで。覚えた語が増えるほど、定着マップが緑に染まっていきます。', app, 'app') +
+      wch('05', '学年別 英単語1000語', '学年ごとの1000語を、カード・赤シート・時間内テストで。正解した語は、忘れかけるころにもう一度。記憶の階段を1段ずつ上っていきます。', app, 'app') +
       wch('06', 'ミッションと勉強会', '', sp, 0) +
       (can ? '<div class="w-end">' + campJoin() + '</div>' : on ? '' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
     if (can) $('winBody').querySelectorAll('.w-lkcap span').forEach(function (s) { s.textContent = '申し込むと、12/23から見られます'; });

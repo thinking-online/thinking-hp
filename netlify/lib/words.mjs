@@ -36,16 +36,19 @@ export async function today(memberId, day = jstDay()) {
 
 /** 画面に返す形：無料の冊・各冊の印・買った冊・今日の数・鍵 */
 export async function summary(member, freeLevel, code = '') {
-  const [rows, t, due, st] = await Promise.all([
+  const [rows, t, due, st, sp] = await Promise.all([
     db('word_books?select=book,marks,mastered,unsure,paid_at&member_id=eq.' + member.id),
     today(member.id),
     rpc('word_due', { p_member: member.id }).catch(() => []),
     stats(member.id),
+    rpc('word_steps', { p_member: member.id }).catch(() => []),
   ]);
   const books = {};
   for (const r of rows || []) books[r.book] = { marks: r.marks, mastered: r.mastered, unsure: r.unsure, paid: !!r.paid_at };
   // 復習：冊ごとの「今日 復習する語」「明日」「テストで1回でも答えた語」
   for (const d of due || []) books[d.book] = Object.assign(books[d.book] || { marks: '' }, { due: d.today, dueNext: d.tomorrow, studied: d.studied });
+  // 記憶の階段：1語1文字の復習の段（'0'〜'6'・まだ答えていない語は '-'。0065 の word_steps）。「覚えた語」は印 '2' の数（＝mastered）
+  for (const r of sp || []) if (books[r.book]) books[r.book].steps = String(r.steps || '').replace(/-+$/, '');
   const free = bookOf(freeLevel), lk = locked(member);
   // ほかの学年を買うリンク（合宿の番号がある人だけ。鍵の間は出さない）
   const base = code && !lk ? await buyBase() : '';

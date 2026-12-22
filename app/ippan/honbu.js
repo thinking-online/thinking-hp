@@ -49,13 +49,13 @@
     // 2. 4つの数字
     var tiles = [['勉強した日', r.studyDays, '日'], ['いちばん長い連続', r.best, '日'], ['王冠', r.crowns, '個'], ['メダル', r.medals, '個']].filter(function (t) { return t[1]; });
     if (tiles.length) h += '<div class="hb-tiles">' + tiles.map(function (t) { return '<div class="hb-tile"><span class="k">' + t[0] + '</span><span class="v"><b class="t-num">' + num(t[1]) + '</b><span>' + t[2] + '</span></span></div>'; }).join('') + '</div>';
-    // 3. 英単語（定着・うろ覚え・まだ の帯と、この2週間の棒）
+    // 3. 英単語（覚えた・うろ覚え・まだ の帯と、この2週間の棒）
     if (w.mastered || w.unsure || w.tested) {
       var m = w.mastered || 0, u = w.unsure || 0, rest = Math.max(0, size - m - u), pc = function (x) { return (x / size * 100).toFixed(2) + '%'; };
       var acc = w.tested ? Math.round(w.correct / w.tested * 100) : 0, ser = w.series || [], mx = Math.max.apply(null, ser.concat([1]));
-      h += '<div class="hb-words"><div class="hb-words-h"><span class="k">英単語</span><span class="v"><b class="t-num">' + num(m) + '</b><span>語 定着</span><em>／' + num(size) + '語</em></span></div>' +
-        '<div class="hb-bar" role="img" aria-label="定着 ' + m + '語・うろ覚え ' + u + '語・まだ ' + rest + '語"><i class="m" style="width:' + pc(m) + '"></i><i class="u" style="width:' + pc(u) + '"></i></div>' +
-        '<ul class="hb-legend"><li><i class="m"></i>定着 <b class="t-num">' + num(m) + '</b></li><li><i class="u"></i>うろ覚え <b class="t-num">' + num(u) + '</b></li><li><i></i>まだ <b class="t-num">' + num(rest) + '</b></li></ul>' +
+      h += '<div class="hb-words"><div class="hb-words-h"><span class="k">英単語</span><span class="v"><b class="t-num">' + num(m) + '</b><span>語 覚えた</span><em>／' + num(size) + '語</em></span></div>' +
+        '<div class="hb-bar" role="img" aria-label="覚えた ' + m + '語・うろ覚え ' + u + '語・まだ ' + rest + '語"><i class="m" style="width:' + pc(m) + '"></i><i class="u" style="width:' + pc(u) + '"></i></div>' +
+        '<ul class="hb-legend"><li><i class="m"></i>覚えた <b class="t-num">' + num(m) + '</b></li><li><i class="u"></i>うろ覚え <b class="t-num">' + num(u) + '</b></li><li><i></i>まだ <b class="t-num">' + num(rest) + '</b></li></ul>' +
         (w.tested ? '<div class="hb-tiles two"><div class="hb-tile"><span class="k">テストの正答率</span><span class="v"><b class="t-num">' + acc + '</b><span>%</span></span></div><div class="hb-tile"><span class="k">単語をやった日</span><span class="v"><b class="t-num">' + num(w.days) + '</b><span>日</span></span></div></div>' : '') +
         (ser.some(function (x) { return x; }) ? '<div class="hb-spark"><p class="k">この2週間 覚えた語の数</p><div class="hb-bars">' + ser.map(function (x, i) { return '<i style="height:' + Math.max(4, Math.round(x / mx * 100)) + '%"' + (i === ser.length - 1 ? ' class="now"' : '') + ' title="' + x + '語"></i>'; }).join('') + '</div><div class="hb-bars-k"><span>2週間前</span><span>今日</span></div></div>' : '') +
         '</div>';
@@ -93,7 +93,7 @@
       h += '<div class="kz-close hb-confirm"><p class="k">' + (end ? esc(end) + 'から' : 'やめると') + '、鍵がかかる物</p><ul class="hb-lose">' +
         '<li>' + ic('room') + '<span><b>24時間の自習室</b>専用リンクで入れなくなります</span></li>' +
         '<li>' + ic('crown') + '<span><b>合宿の記録</b>' + (r.crowns || r.medals ? '王冠 ' + num(r.crowns) + '個・メダル ' + num(r.medals) + '個' : '王冠・メダル・スタンプ') + '</span></li>' +
-        '<li>' + ic('words') + '<span><b>英単語帳の続き</b>' + (r.words && r.words.mastered ? '定着 ' + num(r.words.mastered) + '語の続きと復習' : '覚えた語の続きと復習') + '</span></li>' +
+        '<li>' + ic('words') + '<span><b>英単語帳の続き</b>' + (r.words && r.words.mastered ? '覚えた ' + num(r.words.mastered) + '語の続きと復習' : '覚えた語の続きと復習') + '</span></li>' +
         '<li>' + ic('plan') + '<span><b>勉強の計画</b>見るだけになります</span></li></ul>' +
         '<p class="hb-keepnote">' + ic('heart') + '<span>記録は消えません。もう一度本入部すれば、続きから使えます</span></p>' +
         '<button class="t-btn" type="button" data-hb="keep">本入部を続ける</button>' +

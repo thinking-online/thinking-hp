@@ -294,7 +294,7 @@
 .hb-tile .v { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
 .hb-tile .v b { font: 800 28px/1 var(--f-num); }
 .hb-tile .v span { font-size: 13px; font-weight: 900; }
-/* 英単語：定着・うろ覚え・まだ の帯 */
+/* 英単語：覚えた・うろ覚え・まだ の帯 */
 .hb-words { margin-top: var(--gap); padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
 .hb-words-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hb-words-h .k { font-size: 13px; font-weight: 900; }

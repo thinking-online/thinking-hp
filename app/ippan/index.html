@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
@@ -841,6 +841,7 @@
 <script src="/app/ippan/camp-mission.js"></script>
 <script src="/app/ippan/kinou.js"></script><!-- きのうのがんばり（合宿生が、その日の最初に自習室を開いた時に1回） -->
 <script src="/app/ippan/mikata.js"></script><!-- 確かめる人（塾長の LINE）だけ：いまの画面／生徒の見本 の切りかえ -->
+<script src="/app/ippan/gotochi.js"></script><!-- ご当地の王様（都道府県の対決。camp-shell.js が使う） -->
 <script src="/app/ippan/tozai.js"></script><!-- 東西対決の絵（赤と青の王様。camp-shell.js が使う） -->
 <script src="/app/ippan/hroom.js"></script><!-- 本入部した人の自習室（1/7 から） -->
 <script src="/app/ippan/camp-shell.js"></script><!-- 合宿生（申し込んだ人）の画面：下の5つのタブ・自習室・ランキング・＋α強化・メニュー -->
@@ -1674,7 +1675,7 @@
     prefs.filter(function (p) { return p.n >= 3; }).sort(function (x, y) { return y.avg - x.avg; }).forEach(function (p, k) { p.r = k + 1; });
     return { today: t, days: 15, start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', n: 1284, live: { all: 186, camp: 121 },
       rules: { capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 3 },
-      me: { code: 'W38271', pen: (a && a.pen) || 'みほん', lv: (a && a.level) || 11, pref: (a && a.pref) || '東京', given: (a && a.given) || 'たろう', link: params.get('nolink') ? null : 'https://zoom.us/', mins: mins, total: tot, crowns: Math.floor(tot / 6), stamp: stamp,
+      me: { code: 'W38271', pen: (a && a.pen) || 'みほん', lv: (a && a.level) || 11, pref: (a && a.pref) || params.get('ken') || '東京', given: (a && a.given) || 'たろう', link: params.get('nolink') ? null : 'https://zoom.us/', mins: mins, total: tot, crowns: Math.floor(tot / 6), stamp: stamp,
         streak: streak, best: Math.max(streak, 3), stamps: stamp.filter(Boolean).length, medals: ['first', 's3', 'h15'].filter(function (m) { return tot >= 30 && (m !== 'h15' || tot >= 900); }), rank: tot ? 128 : 0 },
       top: top, near: tot ? [{ r: 127, pen: 'ゆず', lv: 10, crowns: Math.floor(tot / 6) + 3 }, { r: 128, pen: (a && a.pen) || 'みほん', lv: 11, crowns: Math.floor(tot / 6), me: true }, { r: 129, pen: 'あさひ', lv: 12, crowns: Math.floor(tot / 6) - 2 }] : [],
       prefs: prefs, ew: { e: { n: 642, crowns: 0, avg: 58.4, medals: 1310, medalAvg: 2.04 }, w: { n: 619, crowns: 0, avg: 61.2, medals: 1290, medalAvg: 2.08 }, split: 22, fixed: false, eastLast: '静岡', westFirst: '愛知' },

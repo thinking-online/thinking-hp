@@ -49,6 +49,7 @@
 .cs-ms b { display: block; margin-top: 3px; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 .cs-ms > svg { width: 20px; height: 20px; color: var(--muted); }
 .cs-ms + .w-ch { margin-top: 32px; }
+.cs-ms + .cs-ken { margin-top: 10px; }
 
 /* ランキング：切りかえがいちばん上 */
 .cs-on .cs-first { margin-top: 18px; }

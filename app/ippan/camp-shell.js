@@ -148,6 +148,8 @@
     html += '<div id="csSegAt"></div><div class="cs-seg"><div class="c-seg" role="tablist">' + [['today', '今日'], ['ms', 'ミッション'], ['md', 'メダル']].map(function (x) { return '<button type="button" role="tab" data-cspane="' + x[0] + '" aria-selected="' + (pane === x[0]) + '">' + x[1] + (x[0] === 'ms' && br && br.isNew ? '<i class="cs-dot" role="img" aria-label="新しく届いています"></i>' : '') + '</button>'; }).join('') + '</div></div>';
     html += '<div id="csP-today">';
     if (br) html += '<button class="cs-ms" type="button" data-csgo="ms"><img src="/app/img/573ad535ba.webp" alt="" width="48" height="48"><span><small>' + (br.isNew ? '<em>NEW</em>ミッション' : '挑戦中のミッション') + (br.n > 1 ? '・ほか' + (br.n - 1) + 'こ' : '') + '</small><b>' + esc(br.t) + '</b></span>' + CHEV + '</button>';
+    var kc = window.Gotochi && !over ? Gotochi.card(c) : null;   // 県の順位と、次の県まで（gotochi.js）
+    if (kc) html += '<button class="cs-ms cs-ken" type="button" data-csken="1"><img src="' + kc.img + '" alt="" width="48" height="48"><span><small>' + (kc.up ? '<em>UP</em>' : '') + kc.a + '</small><b>' + kc.b + '</b></span>' + CHEV + '</button>';
     if (window.IPPlan) html += IPPlan.section(c);   // 今日の計画（plan.js）
     // 3. スタンプカード
     var cells = '';
@@ -242,6 +244,12 @@
       var note = me.pref === '海外' ? '海外から参加の人は、個人戦で競います'
         : mine && mine.r ? '<b>' + me.pref + '</b>は <b>' + mine.r + '位</b>（' + mine.n + '人・1人あたり ' + mine.avg.toFixed(1) + '個）'
         : '<b>' + me.pref + '</b>は、いま ' + (mine ? mine.n : 1) + '人。<b>あと' + Math.max(1, c.rules.prefMin - (mine ? mine.n : 1)) + '人</b>で順位に入ります。友だちを誘おう';
+      if (window.Gotochi) {   // ご当地の王様（gotochi.js）。順位が上がっていたら、抜いた瞬間を1回だけ見せる
+        el.innerHTML = Gotochi.view(c, { unit: X.unit, map: map });
+        if (cur === 'rank') Gotochi.after(c, X.PV ? +X.params.get('up') : 0);
+        if (X.PV) X.params.delete('up');
+        return;
+      }
       el.innerHTML = map + '<p class="c-mine">' + note + '</p>' + (ranked.length ? '<ol class="c-rk" style="margin-top:14px">' + list2 + '</ol>' : '<p class="c-empty">' + c.rules.prefMin + '人以上の都道府県が出ると、順位が出ます</p>') +
         '<p class="c-rk-k">1人あたりの' + X.unit + 'の数 ・ ' + c.rules.prefMin + '人以上の都道府県</p>';
       return;
@@ -281,7 +289,8 @@
   }
   function shut() { if (sheet) { sheet.classList.remove('on'); scrim.classList.remove('on'); } }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-csmenu], [data-csgo]'); if (!t) return;
+    var t = e.target.closest && e.target.closest('[data-csmenu], [data-csgo], [data-csken]'); if (!t) return;
+    if (t.dataset.csken) { rkTab = 'pref'; return tab('rank'); }
     if (t.hasAttribute('data-csmenu')) menu(); else if (t.dataset.csgo === 'ms') toPane('ms'); else tab(t.dataset.csgo);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });

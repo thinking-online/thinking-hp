@@ -87,7 +87,7 @@
 - サーバー：`netlify/lib/kouza-room.mjs`（`ippan.mjs` の op `room`・`room_unit`・`room_words`・`room_pdf`・`room_save`）。入れるのは、その講座を払い終わった人と、確かめる人（`tester`）だけ。**本入部の状態は見ない**（買った講座はずっと見られる）。
 - 開く・閉じる：settings の `kouza_room` の `{ "open": { "sugaku1a": true } }`。入れるまでは、買った人には「準備中」。
 - 見本（ログインなし・中身は見本の問題）：`?pv=room&c=sugaku1a&step=home|unit|play|ans|self|end`、古典は `&c=kobun&step=words|card|list`（`&open=1` で意味を開く・`&zero=1` ではじめての人）。
-- 本物の中身を見る（確かめる人だけ）：家勉部のホームの「講座の中身を見る」、または `/app/ippan/?room=sugaku1a`。
+- 本物の中身を見る：スタッフは確認ページの「買った人の画面（本物）」（ログインなし）。確かめる人は、本番に出た後に家勉部のホームの「講座の中身を見る」か `/app/ippan/?room=sugaku1a`（LINE ログインが要るので、確認用のページでは使えない）。
 - 中身の置き場：Supabase の非公開バケット `kouza`。`講座/index.json`（単元）・`講座/単元の番号/unit.json`（1問ごとの答え）・`1q.webp`（問題）・`1x.webp`（解説）・`q.pdf`・`a.pdf`、古典は `words.json`・`w/番号.webp`・`words.pdf`。
 - 中身の作り方（`scripts/kouza-room/`。もとの PDF の一覧・できた物は、公開リポジトリに入れない）：`reflow.py`（A4 の解説 PDF を、1問ずつ・スマホの幅で読める大きさに組み直す）→ `print_pdf.py`（下の帯を消して「THINKING｜単元の名前｜ページ」に）→ `kobun_words.py`・`words_pdf.js`（古文単語）→ `upload.py`。Python は `pymupdf`・`opencv-python-headless` を使う。
 - 答え方：選択肢は押す・数字は打つ → 自動で○×。文字で答える問題は、答えを見てから自分で○×。
@@ -109,6 +109,7 @@
 - **見た目や使い方が変わった時** → `NEWS` に1行（何が変わったか・**どこを見てほしいか**）。同じ画面の行がもうあれば、足さずに直す。余白の直し・中のしくみだけの変更は書かない。3日で自動で下がり、いま出るのは5つまで。
 - **画面や見本（`?pv=`）を足した時** → 分野（5つ・増やさない）の `more` に1行。スタッフが最初に開くべき物だけ `main`（3つまで。入れたら、かわりに1つを `more` へ）。
 - **画面をなくした時** → その行を消す。
+- **買った人の画面（本物の中身）**：塾長が送る「スタッフ用リンク」（`kakunin.html#k=合いことば`）を一度開いた端末だけ、下の方に講座が並ぶ（`/app/ippan/?look=sugaku1a`。ログインなし・見るだけ・記録は残らない）。合いことばはどこにも書かない。サーバーには settings の `kouza_room.staffHash` に sha256 だけを置く。広まった・スタッフがやめた時は、新しい合いことばの sha256 に替えると、前のリンクは全部使えなくなる。講座を足したら `kakunin-data.js` の `REAL` に1つ。
 - 確かめ：`node scripts/check-kakunin.js`（10秒くらい。量の決まり・載せ忘れ・開かないリンク・見た目）。`check-ui.js` からも動くので、守れていないと本番に出ない。
 
 ### 準備中の物

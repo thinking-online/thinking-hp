@@ -8,6 +8,7 @@
  *   作り方は scripts/kouza-room/。中身とリンクは、このリポジトリ（公開）に入れない。渡すのは期限つきのリンクだけ
  * 記録：kouza_answers（1問1行。初回の○×・できるようになったか）。古文単語帳は unit = 100
  */
+import crypto from 'node:crypto';
 import { db, setting } from './db.mjs';
 import { paidMap, COURSES } from './kouza.mjs';
 
@@ -37,6 +38,15 @@ async function sign(paths) {
   const o = {};
   for (const x of await r.json()) if (x.signedURL) o[x.path] = env('SUPABASE_URL') + '/storage/v1' + x.signedURL;
   return o;
+}
+
+/* スタッフの確認用（塾長 2026/12/22：買った人の画面を、スタッフも本物で確かめられるように）：ログインなし・合いことば（sk）で中を見るだけ。記録は残さない。
+   合いことばは塾長がスタッフに送るリンクの中だけにある。ここ（settings の kouza_room.staffHash）には sha256 だけを置く。変えると、前のリンクは使えなくなる */
+export async function staffLook(sk) {
+  const v = await setting('kouza_room', {}).catch(() => ({})), want = String((v && v.staffHash) || '');
+  const got = crypto.createHash('sha256').update(String(sk || '')).digest('hex');
+  if (!/^[0-9a-f]{64}$/.test(want) || !/^[\w-]{24,80}$/.test(String(sk || '')) || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(got))) throw err('bad_staff_key');
+  return { id: '00000000-0000-0000-0000-000000000000', tester: true, look: true };
 }
 
 /* 入ってよいか。だめな時は止める */
@@ -92,6 +102,7 @@ export async function save(member, b) {
   const ix = await file(id + '/index.json'), w = Number(b.u) === WORD_UNIT && ix.words;
   const u = w ? WORD_UNIT : int(b.u, 0, ix.units.length - 1), q = int(b.q, 1, w ? ix.words : ix.units[u].n);
   if (typeof b.ok !== 'boolean') throw err('bad_input');
+  if (member.look) return { ok: true, look: true };   // スタッフの確認：残さない
   await db('rpc/kouza_answer', { method: 'POST', body: JSON.stringify({ p_member: member.id, p_kouza: id, p_unit: u, p_q: q, p_ok: b.ok }) });
   return { ok: true };
 }

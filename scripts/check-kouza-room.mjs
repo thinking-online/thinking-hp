@@ -1,6 +1,8 @@
 // 有料講座の部屋（netlify/lib/kouza-room.mjs・kouza.mjs の科目分け）：入れる人・記録・支払いを、にせのデータベースで確かめる。2026/12/22
 // 使い方：node scripts/check-kouza-room.mjs（外には何も送らない）
 process.env.SUPABASE_URL = 'https://db.test'; process.env.SUPABASE_SECRET_KEY = 'x';
+import crypto from 'node:crypto';
+const SK = 'staff-key-for-test-0123456789';
 let orders = [], ans = new Map(), signed = 0, open = {};
 const pay = { live: { honnyubu: 'https://buy.stripe.com/h', sugaku: 'https://buy.stripe.com/s', rika: 'https://buy.stripe.com/r', kobun: 'https://buy.stripe.com/k' } };
 const files = { 'kobun/index.json': { units: [{ t: 'A', part: 'P', n: 2 }], words: 3, wimg: true, video: 'v' }, 'kobun/0/unit.json': [{ t: 't', lv: '基礎', q: 10, x: 20, b: [{ k: 'ア', v: '1', c: 3 }], alt: '' }, { t: 't', lv: '', q: 10, x: 20, a: 5, alt: '' }], 'kobun/words.json': [[1, 'a', 'b', 'c'], [2, 'a', 'b', 'c'], [3, 'a', 'b', 'c']], 'sugaku1a/index.json': { units: [{ t: 'B', part: '数学1', n: 1 }] } };
@@ -10,7 +12,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.pathname.startsWith('/storage/v1/object/authenticated/kouza/')) { const f = files[u.pathname.split('/authenticated/kouza/')[1]]; return f ? R(f) : R({}, 404); }
   if (u.pathname.endsWith('/object/sign/kouza')) { signed++; return R(b.paths.map(p => ({ path: p, signedURL: '/object/sign/kouza/' + p + '?token=t' }))); }
   const t = u.pathname.replace('/rest/v1/', '');
-  if (t === 'settings') return R([{ value: eq('key') === 'kouza_room' ? { open } : pay }]);
+  if (t === 'settings') return R([{ value: eq('key') === 'kouza_room' ? { open, staffHash: crypto.createHash('sha256').update(SK).digest('hex') } : pay }]);
   if (t === 'rpc/kouza_answer') { const k = [b.p_member, b.p_kouza, b.p_unit, b.p_q].join(), o = ans.get(k); ans.set(k, o ? { ...o, last: b.p_ok, done: o.done || b.p_ok } : { m: b.p_member, kouza: b.p_kouza, unit: b.p_unit, q: b.p_q, first: b.p_ok, last: b.p_ok, done: b.p_ok, updated_at: String(ans.size) }); return R(null); }
   if (t === 'kouza_answers') return R([...ans.values()].filter(r => r.m === eq('member_id') && r.kouza === eq('kouza') && (!q.get('unit') || String(r.unit) === eq('unit'))));
   if (t === 'kouza_orders') {
@@ -56,6 +58,13 @@ await no(() => Room.words(z, { kouza: 'kobun', ns: [2] }), 'not_paid', '買っ�
 ok(Object.keys((await Room.unit(t, 'kobun', 0)).my).length === 0, '人の記録は見えない');
 for (const [b, m] of [[{ u: 0, q: 3, ok: true }, '無い問題'], [{ u: 5, q: 1, ok: true }, '無い単元'], [{ u: 0, q: 1, ok: 'x' }, '○×でない'], [{ u: '0/../x', q: 1, ok: true }, '変な単元の名前']]) await no(() => Room.save(a, { kouza: 'kobun', ...b }), 'bad_input', m + 'は断る');
 await no(() => Room.home(t, '../kyotsu'), 'bad_kouza', '講座の名前でない物は断る'); await no(() => Room.home(t, 'honnyubu'), 'bad_kouza', '本入部に部屋は無い');
+// スタッフの確認（ログインなし・合いことば）：見るだけ
+await no(() => Room.staffLook('x'.repeat(30)), 'bad_staff_key', 'ちがう合いことばでは見られない'); await no(() => Room.staffLook(undefined), 'bad_staff_key', '合いことば無しでは見られない');
+const st = await Room.staffLook(SK), before = ans.size; await Room.save(st, { kouza: 'kobun', u: 0, q: 1, ok: true });
+ok((await Room.home(st, 'kobun')).units.length === 1 && ans.size === before, 'スタッフは中を見られて、記録は残らない');
+const H = (await import(new URL('../netlify/functions/ippan.mjs', import.meta.url).href)).default, call = async b => { const r = await H(new Request('https://x/', { method: 'POST', body: JSON.stringify(b) })); return [r.status, await r.json()]; };
+ok((await call({ op: 'room', kouza: 'kobun', sk: SK }))[1].room.units.length === 1, '受け口：合いことばで部屋が開く');
+ok((await call({ op: 'room', kouza: 'kobun', sk: 'bad' }))[1].error === 'bad_staff_key' && (await call({ op: 'me', sk: SK }))[0] === 401 && (await call({ op: 'kouza_apply', kouza: 'kobun', sk: SK }))[0] === 401, '受け口：合いことばで使えるのは部屋を見る事だけ');
 // 科目分け：数学・理科は科目を選んでから。支払いリンクは共用・申込番号と講座の名前で科目がわかる
 await no(() => K.apply(z, 'sugaku'), 'bad_kouza', '「数学」のままでは申し込めない（科目を選ぶ）');
 ok((await K.view(z, 'sugaku')).choose === true, 'まだ申し込んでいない時は、科目を選ぶ画面');

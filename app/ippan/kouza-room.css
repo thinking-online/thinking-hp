@@ -213,3 +213,4 @@
 @media (prefers-reduced-motion: reduce) { .rm-wait i { animation-duration: 3s; } }
 .rm-empty { margin-top: 12vh; }
 .rm-empty .t-btn { margin-top: 18px; }
+.rm-look { margin: 4px 0 10px; font-size: 13px; }

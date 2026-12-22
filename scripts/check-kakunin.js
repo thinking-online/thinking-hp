@@ -34,7 +34,8 @@ const TYPE = { '.css': 'text/css', '.js': 'text/javascript', '.json': 'applicati
   // 足した見本が、ページに載っているか
   const code = fs.readdirSync(path.join(ROOT, 'app/ippan')).filter(f => /\.(js|html)$/.test(f)).map(f => fs.readFileSync(path.join(ROOT, 'app/ippan', f), 'utf8')).join('\n');
   const listed = new Set(all.map(l => (/[?&]pv=(\w+)/.exec(l[2]) || [])[1]).filter(Boolean));
-  for (const pv of new Set([...code.matchAll(/\bPV === '(\w+)'/g)].map(m => m[1]))) if (!listed.has(pv)) bad.push('見本 ?pv=' + pv + ' が確認ページに無い（kakunin-data.js の more に足す）');
+  // look は見本ではなく、スタッフ用リンクから開く本物（REAL）
+  for (const pv of new Set([...code.matchAll(/\bPV === '(\w+)'/g)].map(m => m[1]))) if (!listed.has(pv) && pv !== 'look') bad.push('見本 ?pv=' + pv + ' が確認ページに無い（kakunin-data.js の more に足す）');
 
   try {   // 画面のほうが新しい時は知らせる
     const c = execSync('git log -1 --format=%cI -- app/ippan', { cwd: ROOT }).toString().trim(), cd = new Date(Date.parse(c) + 9 * 3600e3).toISOString().slice(0, 10);
@@ -63,6 +64,11 @@ const TYPE = { '.css': 'text/css', '.js': 'text/javascript', '.json': 'applicati
       if (process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, 'kakunin-' + n + '-' + width + '-' + theme + '.png'), fullPage: true });
     };
     await p.goto(HOST + '/app/ui/kakunin.html'); await p.waitForTimeout(150); await look('最初');
+    if (await p.$('#kkRealBox')) bad.push('スタッフ用リンクを開いていないのに、本物の講座が並んでいる');
+    const q = await p.context().newPage(); await q.goto(HOST + '/app/ui/kakunin.html#k=' + 'x'.repeat(32)); await q.waitForTimeout(200);   // スタッフ用リンク（見本の合いことば）
+    if (await q.evaluate(() => location.hash) || (await q.$$('#kkRealBox .kk-row')).length !== D.REAL.length) bad.push('スタッフ用リンクを開いても、本物の講座が並ばない・合いことばがアドレスに残る');
+    for (const m of await q.evaluate(LOOKS, '#kkPage')) bad.push('スタッフ用リンク：' + m);
+    await q.evaluate(() => localStorage.setItem('kk_staff', '')); await q.close();
     if (live.length) {
       const [pop] = await Promise.all([cx.waitForEvent('page'), p.click('#kkNews .kk-new')]); await pop.close(); await p.waitForTimeout(80);
       if (!(await p.$('#kkNews .kk-new.seen'))) bad.push(tag + '開いても「見ました」の印が付かない');

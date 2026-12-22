@@ -825,7 +825,8 @@
   }
   var st = { session: '', me: null, friend: null };
   var params = new URLSearchParams(location.search);
-  var PV = params.get('pv');
+  var LOOK = params.get('look');                 // スタッフの確認（?look=sugaku1a）：買った講座の部屋を、ログインなしで本物の中身のまま見る。合いことばは確認ページ（kakunin.html）がこの端末に置く
+  var PV = LOOK ? 'look' : params.get('pv');
 
   var TABS = ['home', 'ev', 'win', 'kai', 'me', 'shelf'];   // shelf（本棚）は下のタブに出さないが、タブの画面として開く
   function go(name) {
@@ -1690,6 +1691,14 @@
         record: z ? { words: {} } : { studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; drawHome(); Kouza.open(params.get('c') || 'honnyubu'); }
+    else if (PV === 'look') {
+      st.me = { nickname: 'スタッフ', lineName: '', grade: '高3', role: '高校生', level: 12, onboarded: true, juku: false }; drawHome();
+      IPB.look = function (op, body) {
+        var k = ''; try { k = localStorage.getItem('kk_staff') || ''; } catch (e) {}
+        return post(Object.assign({ op: op, sk: k || 'none' }, body || {})).then(function (d) { if (d._status >= 400) throw new Error(d.error || 'http'); return d; });
+      };
+      KouzaRoom.open(LOOK) || KouzaRoom.open('sugaku1a');
+    }
     else if (PV === 'room') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, kouza: { sugaku1a: true, kobun: true } }; drawHome(); KouzaRoom.open(params.get('c') || 'sugaku1a'); }   // 買った講座の部屋：&step=home|unit|play|ans|self|end|words|card|list・&zero=1
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
     window.ipGo = go; window.ipTab = showTab; window.ipApply = openApply; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };

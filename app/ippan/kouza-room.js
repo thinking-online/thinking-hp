@@ -13,6 +13,8 @@
   var WORD = 100, STEP = 25;   // 古文単語帳は unit = 100、25語ずつ
   var KQ = 'ip_room_wait';     // 送れなかった結果（次に開いた時に送る）
   var X = function () { return window.IPB; };
+  var pv = function () { return X().PV && !X().look; };            // 見本（中身も見本）
+  var api = function (op, b) { return (X().look || X().api)(op, b); };   // look … スタッフの確認（?look=講座。中身は本物・記録は残らない）
   var S = null;                // いま開いている講座 { id, c, home, units: {番号: 中身}, words, back }
   var tok = 0;
 
@@ -39,16 +41,16 @@
   var RULE = '<p class="rm-rule">問題・解説・プリントは、購入した方だけが使えます。複製・配布・転載・SNSへの投稿は禁止です。</p>';
   function wait(t) { show(top('もどる', '') + '<div class="rm-wait" role="status"><i></i><p>' + esc(t || '開いています') + '</p></div>'); on(el(), '[data-back]', leave); }
   function fail(e, again) {
-    var code = e && (e.code || e.error || e.message), nr = code === 'not_ready', np = code === 'not_paid';
+    var code = e && (e.code || e.error || e.message), sk = code === 'bad_staff_key', nr = code === 'not_ready', np = code === 'not_paid';
     if (np && S) { var id = S.id; S = null; return window.Kouza.open(id); }
-    var s = show(top('もどる', '') + '<div class="t-empty rm-empty"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><b>' + (nr ? 'この講座は、いま準備中です' : 'うまく開けませんでした') + '</b><p>' + (nr ? 'お申込みは済んでいます。開いたら、公式LINEでお知らせします' : '通信を確かめて、もう一度開いてください') + '</p>' + (nr ? '' : '<button type="button" class="t-btn" data-again>もう一度開く</button>') + '</div>');
+    var s = show(top('もどる', '') + '<div class="t-empty rm-empty"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><b>' + (sk ? 'スタッフ用のリンクから開いてください' : nr ? 'この講座は、いま準備中です' : 'うまく開けませんでした') + '</b><p>' + (sk ? '塾長から届いたリンクを一度開くと、このスマホで見られるようになります' : nr ? 'お申込みは済んでいます。開いたら、公式LINEでお知らせします' : '通信を確かめて、もう一度開いてください') + '</p>' + (nr || sk ? '' : '<button type="button" class="t-btn" data-again>もう一度開く</button>') + '</div>');
     on(s, '[data-back]', leave); on(s, '[data-again]', function () { again(); });
   }
-  function leave() { S = null; tok++; window.Kouza.ctx.home(); }
+  function leave() { S = null; tok++; if (X().look) { location.href = '/app/ui/kakunin.html'; return; } window.Kouza.ctx.home(); }
 
   /* ---------- 結果を残す（送れない時はスマホに置いて、あとで送る） ---------- */
   function flush() {
-    var api = X().PV ? null : X().api, w = ls(KQ) || []; if (!api || !w.length || flush.busy) return;
+    var w = ls(KQ) || []; if (X().PV || !w.length || flush.busy) return;
     flush.busy = true;
     api('room_save', w[0]).then(function () { var n = ls(KQ) || []; n.shift(); ls(KQ, n.length ? n : null); flush.busy = false; flush(); }, function (e) {
       flush.busy = false;
@@ -56,7 +58,7 @@
     });
   }
   function save(u, q, ok) {
-    if (X().PV) return;
+    if (X().PV) return;   // 見本とスタッフの確認では残さない
     var w = ls(KQ) || []; w.push({ kouza: S.id, u: u, q: q, ok: ok }); ls(KQ, w.slice(-500)); flush();
   }
   function mark(u, q, ok) {   // 手元の数字もすぐ直す
@@ -77,7 +79,7 @@
   }
   function drawHome() {
     var c = S.c, h = S.home, n = sum('n'), d = sum('d'), a = sum('a'), nx = nextOf(), ng = a - d, w = h.words;
-    var t = top(S.back || 'もどる', '') +
+    var t = top(X().look ? '確認ページ' : S.back || 'もどる', '') + (X().look ? '<p class="t-note rm-look">スタッフの確認用です。買った人と同じ画面で、解いた記録は残りません。</p>' : '') +
       '<section class="rm-hero"><div class="rm-hero-t"><div class="rm-hero-m"><h1>' + esc(c.name) + '</h1><p class="rm-hero-n">' + num(d, '問できた') + '<small>全部で ' + n + '問</small></p>' + bar(d, n) + '</div><img class="t-ou" src="' + (nx ? c.art : '/app/img/962a635b18.webp') + '" alt=""></div>';
     if (nx) {
       var u = h.units[nx.u];
@@ -105,7 +107,7 @@
   /* ---------- 単元 ---------- */
   function loadUnit(u) {
     if (S.units[u] && Date.now() - S.units[u].at < 5 * 3600e3) return Promise.resolve(S.units[u]);   // 絵のリンクは6時間で切れる
-    var p = X().PV ? Promise.resolve(sampleUnit(u)) : X().api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
+    var p = pv() ? Promise.resolve(sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
     return p.then(function (v) { v.at = Date.now(); (ls(KQ) || []).forEach(function (w) { if (w.kouza === S.id && w.u === u && !v.my[w.q]) v.my[w.q] = [+w.ok, +w.ok, +w.ok]; }); S.units[u] = v; return v; });
   }
   function openUnit(u, go) {
@@ -144,10 +146,10 @@
     on(s, '[data-pdf]', function (b) { pdf(b, u, b.dataset.pdf); });
   }
   function pdf(b, u, kind) {
-    if (X().PV) return X().toast('見本では、プリントは開きません');
+    if (pv()) return X().toast('見本では、プリントは開きません');
     var win = window.open('', '_blank');   // 押した時に開いておく（あとからだと止められる）
     b.disabled = true;
-    X().api('room_pdf', { kouza: S.id, u: u, kind: kind }).then(function (r) { b.disabled = false; if (win) win.location.href = r.pdf.url; else location.href = r.pdf.url; }).catch(function () { b.disabled = false; if (win) win.close(); X().toast('開けませんでした。もう一度押してください'); });
+    api('room_pdf', { kouza: S.id, u: u, kind: kind }).then(function (r) { b.disabled = false; if (win) win.location.href = r.pdf.url; else location.href = r.pdf.url; }).catch(function () { b.disabled = false; if (win) win.close(); X().toast('開けませんでした。もう一度押してください'); });
   }
 
   /* ---------- 1問ずつ解く ----------
@@ -156,7 +158,7 @@
   function play(u, qs, i, rd, log) {
     var v = S.units[u], q = qs[i], it = v.items[q - 1], bs = it.b || [], ans = {}, done = false; log = log || [];
     var auto = bs.length > 0 && bs.every(function (b) { return b.c || b.n; });
-    var nx = qs[i + 1] && v.items[qs[i + 1] - 1]; if (nx && nx.q) { var pre = new Image(); pre.src = nx.q[0]; }
+    var nx = qs[i + 1] && v.items[qs[i + 1] - 1]; [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
     var h = '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + ic(I.x) + '</button><span class="rm-pbar"><i style="width:' + ((i + 1) / qs.length * 100) + '%"></i></span><span class="rm-pn t-num">' + (i + 1) + ' / ' + qs.length + '</span></div>' +
       '<div class="rm-qh"><h1><b>問題 <span class="t-num">' + q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (it.lv ? '<span class="t-badge">' + esc(it.lv) + '</span>' : '') + '</div>' +
       '<div class="rm-paper">' + paper(it.q, it.alt) + '</div>';
@@ -237,7 +239,7 @@
   function openWords() {
     if (S.words) return drawWords();
     var t; wait(); t = tok;
-    (X().PV ? Promise.resolve({ words: sampleWords() }) : X().api('room_words', { kouza: S.id })).then(function (r) { if (t !== tok) return; S.words = r.words; drawWords(); }).catch(function (e) { if (t === tok) fail(e, openWords); });
+    (pv() ? Promise.resolve({ words: sampleWords() }) : api('room_words', { kouza: S.id })).then(function (r) { if (t !== tok) return; S.words = r.words; drawWords(); }).catch(function (e) { if (t === tok) fail(e, openWords); });
   }
   function drawWords() {
     var L = S.words.list, my = S.words.my, n = L.length, d = L.filter(function (w) { return my[w[0]] === 1; }).length, ng = L.filter(function (w) { return my[w[0]] === 0; });
@@ -262,7 +264,7 @@
     var W = S.words; if (!W.wimg) return Promise.resolve(); W.img = W.img || {};
     var ns = g.slice(i, i + 20).map(function (w) { return w[0]; }).filter(function (n) { return !W.img[n]; });
     if (!ns.length || (i % 10 && W.img[g[i][0]])) return Promise.resolve();
-    return X().api('room_words', { kouza: S.id, ns: ns }).then(function (r) { for (var k in r.words.img) W.img[k] = r.words.img[k]; }).catch(function () {});
+    return api('room_words', { kouza: S.id, ns: ns }).then(function (r) { for (var k in r.words.img) W.img[k] = r.words.img[k]; }).catch(function () {});
   }
   function pic(w) { var u = S.words.img && S.words.img[w[0]]; return u ? '<img class="rm-wpic" src="' + esc(u) + '" width="480" height="480" alt="' + esc(w[1] + 'のイラスト：' + w[4]) + '">' : ''; }
   function means(w) { return '<ol class="rm-mean' + (w[3].length > 1 ? '' : ' one') + '">' + w[3].map(function (m) { return '<li><span>' + esc(m) + '</span></li>'; }).join('') + '</ol>'; }
@@ -338,9 +340,9 @@
     open: function (id, back) {   // 講座の部屋を開く（id … sugaku1a など）
       var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
       S = { id: id, c: c, units: {}, home: null, words: null, back: back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム') };
-      if (X().PV) { S.home = sampleHome(id); pvStep(X().params.get('step') || 'home'); return true; }
+      if (pv()) { S.home = sampleHome(id); pvStep(X().params.get('step') || 'home'); return true; }
       var t; wait(); t = tok; flush();
-      X().api('room', { kouza: id }).then(function (r) { if (t !== tok) return; S.home = r.room; drawHome(); }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back); }); });
+      api('room', { kouza: id }).then(function (r) { if (t !== tok) return; S.home = r.room; drawHome(); }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back); }); });
       return true;
     }
   };

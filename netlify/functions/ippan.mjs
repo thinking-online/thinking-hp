@@ -206,6 +206,14 @@ export default async (req) => {
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
     }
+    if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
+      const m = await Room.staffLook(b.sk), k = String(b.kouza || '');
+      if (b.op === 'room') return json({ room: await Room.home(m, k) });
+      if (b.op === 'room_unit') return json({ unit: await Room.unit(m, k, b.u) });
+      if (b.op === 'room_words') return json({ words: await Room.words(m, b) });
+      if (b.op === 'room_pdf') return json({ pdf: await Room.pdf(m, b) });
+      return json(await Room.save(m, b));
+    }
     const who = verifyIppanSession(req.headers.get('authorization'));
     const r = await readMe(who.id);
     if (!r || r.stopped) return json({ error: 'relogin' }, 401);

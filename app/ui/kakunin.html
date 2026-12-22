@@ -84,6 +84,9 @@
   <div class="t-list" id="kkHits" hidden></div>
   <div id="kkAreas"></div>
 
+  <div class="kk-h"><h2>買った人の画面（本物）</h2></div>
+  <div id="kkReal"></div>
+
   <div class="kk-h"><h2>気づいたことを送る</h2></div>
   <div class="t-card kk-rep">
     <p>画面の写真といっしょに、塾長に送ってください。「分かりにくい」「押せない」だけでも助かります。</p>
@@ -140,6 +143,15 @@
     return '<details class="kk-area" data-a="' + a.id + '"><summary><span><b>' + esc(a.name) + '</b><small>' + esc(a.sub) + '</small></span>' + CH + '</summary>' +
       a.main.map(row).join('') + (a.more.length ? '<details class="kk-more"><summary><span>ほかの見え方（' + a.more.length + '）</span>' + CH + '</summary>' + moreRows(a.more) + '</details>' : '') + '</details>';
   }).join('');
+  /* 買った人の画面（本物の中身）：塾長が送るスタッフ用リンク（#k=合いことば）を一度開いた端末だけ。合いことばは # の後ろなので、サーバーの記録にも残らない。
+     ここ（公開）にもデータベースにも、合いことばそのものは置かない */
+  var K = 'kk_staff', hk = /^#k=([\w-]{24,80})$/.exec(location.hash), sk = '';
+  try { if (hk) localStorage.setItem(K, hk[1]); sk = localStorage.getItem(K) || ''; } catch (e) {}
+  if (hk) history.replaceState(null, '', location.pathname + location.search);   // 画面の写真やアドレスのコピーで広まらないように
+  $('kkReal').innerHTML = sk
+    ? '<details class="kk-area" id="kkRealBox"' + (hk ? ' open' : '') + '><summary><span><b>講座を選んで中に入る</b><small>問題も解説も、買った人が見る物と同じ</small></span>' + CH + '</summary>' + D.REAL.map(function (r) { return row([r[0], r[1], '/app/ippan/?look=' + r[2]]); }).join('') + '</details><p class="kk-foot">有料の中身です。画面の写真やリンクを、スタッフ以外に送らないでください。解いた記録は残りません。</p>'
+    : '<div class="t-list"><div class="kk-none">塾長から届いた「スタッフ用リンク」を一度開くと、ここに講座が並びます</div></div>';
+  if (hk) $('kkRealBox').scrollIntoView();
   // さがす：名前・見どころ・小見出し・分野のどれかに、入れた言葉が全部入っている物
   $('kkQ').oninput = function () {
     var w = this.value.trim().toLowerCase().split(/[\s　]+/).filter(Boolean);

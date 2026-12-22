@@ -193,6 +193,11 @@
     var box = (gt < 0 ? m.r : m.r.filter(function (r) { return r.g; })).map(function (r) { return '<div class="km-row' + (r.g ? ' g' : '') + '">' + (r.l ? '<p class="km-lb">' + txt(r.l) + '</p>' : '') + (r.x ? line(r, function (k) { return a ? b[k].v : ''; }) : '<div class="km-pc">' + r.o.map(function (o, z) { return '<span' + (a && b[r.i].v === String(z + 1) ? ' class="ok"' : '') + '>' + txt(o) + '</span>'; }).join('') + '</div>') + '</div>'; }).join('');
     return '<article class="km"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + '</div><div class="km-a">' + box + (gt >= 0 ? '<p class="km-gt">選んだら、下の空いた所に答えを書きます</p>' : !a && m.r.some(minus) ? MINUS : '') + '</div>' + (a ? explain(flat(m)) : '') + '</article>';
   }
+  /* 問題のプリントの最後に付ける「ことばの意味」（単元の中で同じ言葉は1回） */
+  function glossary(Q) {
+    var seen = {}, L = []; Q.forEach(function (it) { ((it.m && it.m.w) || []).forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; L.push(x); } }); });
+    return L.length ? '<section class="km km-gl"><h2>ことばの意味</h2><dl>' + L.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></section>' : '';
+  }
   /* 見本（?pv=room&c=sugaku-orig）：この画面のために作った問題。講座の中身ではない */
   function sample(n) {
     var Z = '\u200b', L = [], svg = '<svg class="kf" viewBox="0 0 250 120" width="250" height="120" role="img" aria-label="見本のグラフ"><path class="kf-ax" d="M4 90H246"/><path class="kf-ax" d="M80 116V4"/><path class="kf-c main" d="M50 110L170 10"/><g class="kf-t"><text x="176" y="24"><tspan class="m">y</tspan><tspan class="r">=2</tspan><tspan class="m">x</tspan><tspan class="r">+1</tspan></text></g></svg>';
@@ -206,5 +211,5 @@
         ans: [{ k: 'p', t: '$y=7$' }], w: [['見本のことば', '見本の意味です。']], miss: [['見本のまちがい', 'その理由の' + Z + '見本です。']], key: ['見本の' + Z + '\u0001覚える所\u0002です。'] } });
     return L;
   }
-  window.KouzaMath = { load: load, play: play, print: print, sample: sample };
+  window.KouzaMath = { load: load, play: play, print: print, glossary: glossary, sample: sample };
 })();

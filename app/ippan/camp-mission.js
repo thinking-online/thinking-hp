@@ -229,12 +229,12 @@
   }
   function mission(id) { return (c0().me.missions || []).filter(function (x) { return x.id === id; })[0] || {}; }
 
-  function inviteText() {
-    var code = c0().me.invite || '';
-    return { text: '冬休み、いっしょに勉強しよう！ 家勉部の「全国対抗！冬休み追い込み合宿」（無料・12/23〜1/6）。申し込む時に、紹介コード ' + code + ' を入れてね', url: location.origin + '/app/ippan/camp/?ref=' + code };   // 紹介の入口（LINE で送ると、合宿の絵と題が出る）
+  function inviteText(c) {   // c … 合宿の画面が開く前（machi.js）は、紹介コードを渡してもらう
+    var code = typeof c === 'string' ? c : c0().me.invite || '';
+    return { text: '冬休み、いっしょに勉強しよう！ 家勉部の「全国対抗！冬休み追い込み合宿」（無料・12/23〜1/6）。' + (code ? '申し込む時に、紹介コード ' + code + ' を入れてね' : ''), url: location.origin + '/app/ippan/camp/' + (code ? '?ref=' + code : '') };   // 紹介の入口（LINE で送ると、合宿の絵と題が出る）
   }
-  function invite() {
-    var t = inviteText();
+  function invite(c) {
+    var t = inviteText(c);
     if (navigator.share) return navigator.share({ text: t.text, url: t.url }).catch(function () {});
     location.href = 'https://line.me/R/share?text=' + encodeURIComponent(t.text + '\n' + t.url);
   }

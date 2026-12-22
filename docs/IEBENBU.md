@@ -70,7 +70,7 @@
 - 計画ツールの作る流れ：はじめに → ①何時間 → ②休む日 → ③どの教科 → ④何を使って（`?pv=plan` で頭から見られる。計画がある人の「作り直す」は①から）。
 - 計画ツールの教材の候補（全員に出す）：`app/ippan/plan-books.js` だけを直す（1行の書き方はファイルの頭）。生徒が自分で足した教材はその人だけ（`plan.mine`）。
 - 計画の印刷（300円）：買うのは `netlify/lib/camp-print.mjs`（Stripe の知らせは `stripe-kyotsu.mjs` から渡る）、印刷ページは `app/ippan/print.html`（見本は `print.html#t=pv&k=day|range|all`）。支払いリンクは settings の `camp.printUrl`（空なら「準備中」）。
-- 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみだけ。合宿の「英単語」のタブが `Tango.open` を呼ぶ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&book=h3`・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
+- 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみだけ。合宿の「英単語」のタブが `Tango.open` を呼ぶ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&free=h1` で自分の学年の冊・`&zero=1`・`&lock=1`・`&cell=マスの番号`）。定着の見せ方の見本「記憶の階段」は `&kaidan=1`（`&after=1` で合宿のあと。塾長が見て決めるまで本物は今のまま。2026/12/22）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
 
 ### 有料講座（本入部・講座）のページ
 - 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。`open` は受付中かどうか（サーバーの `kouza_pay.live` から自動で入る。手で書かない）。

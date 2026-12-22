@@ -37,6 +37,16 @@
   function st(b, i) { return +marks(b).charAt(i); }
   function counts(b) { var m = marks(b), a = 0, u = 0; for (var i = 0; i < SIZE; i++) { var c = m.charAt(i); if (c === '2') a++; else if (c === '1') u++; } return { a: a, b: u, c: SIZE - a - u }; }
   function dueOf(b) { var x = T.sum && T.sum.books[b]; return (x && x.due) || 0; }
+  /* ---------- 記憶の階段（見本：?pv=tango&kaidan=1。塾長が見て決めるまで、本物の画面は今のまま） ----------
+   * 段は復習の段（word_reviews.step 0〜6）から：0 まだ・1〜2 覚えたて・3 3日後もOK・4〜5 1週間後もOK・6 1か月後もOK。
+   * 合宿の15日では、いちばん早くて11日目に「1週間後もOK」まで。「1か月後もOK」は合宿のあとの段。 */
+  var LV = [['まだ', ''], ['覚えたて', '1回正解'], ['3日後もOK', '3日たっても正解'], ['1週間後もOK', '1週間たっても正解'], ['1か月後もOK', '完全に覚えた']];
+  var CROWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></svg>';
+  function kd() { return !!(P().PV && P().params.get('kaidan')); }
+  function steps(b) { var x = T.sum && T.sum.books[b]; var m = (x && x.steps) || ''; while (m.length < SIZE) m += '-'; return m; }
+  function lvOf(ch) { return ch === '6' ? 4 : ch === '4' || ch === '5' ? 3 : ch === '3' ? 2 : ch === '1' || ch === '2' ? 1 : 0; }
+  function lvCounts(b, from, to) { var m = steps(b), n = [0, 0, 0, 0, 0]; for (var i = from || 0; i < (to || SIZE); i++) n[lvOf(m.charAt(i))]++; return n; }
+  function dotCls(b, i) { if (!kd()) return DOTC[st(b, i)]; var v = lvOf(steps(b).charAt(i)); return v ? 'tg-lv' + v : 'tg-dot-c'; }
   function canUse(b) { var s = T.sum; if (!s || s.locked) return false; return b === s.free || !!(s.books[b] && s.books[b].paid); }
   function setMark(b, i, v) {
     var m = marks(b), old = +m.charAt(i); if (old === v) return;
@@ -81,12 +91,18 @@
     var st = zero ? { days: 0, streak: 0, first: '', learned: 0, tested: 0, correct: 0, secs: 0, series: [] } : { days: 9, streak: 5, first: '2026-12-23', learned: 236, tested: 410, correct: 338, secs: 18600, series: [] };
     for (var k = 13; k >= 0; k--) { var dd = new Date(Date.now() - k * 864e5 + 9 * 36e5).toISOString().slice(0, 10); st.series.push({ d: dd, learned: zero || k > 8 ? 0 : [12, 30, 0, 18, 26, 41, 22, 35, 18][8 - k] || 0, correct: 0 }); }
     if (!zero) { books[free].due = 23; books[free].dueNext = 12; books[free].studied = 320; }
+    if (q.get('kaidan')) {   // 見本の段：合宿9日目ごろ（&after=1 で合宿のあと＝1か月後もOK がある時）
+      var sp = '', after = q.get('after');
+      for (var j = 0; j < SIZE; j++) sp += zero ? '-' : after && j < 48 ? '6' : j < 70 ? (j % 5 ? '4' : '5') : j < 150 ? (j % 9 === 4 ? '1' : '3') : j < 260 ? (j % 3 ? '1' : '2') : j < 330 ? (j % 4 === 0 ? '0' : j % 2 ? '1' : '-') : j >= 500 && j < 530 && j % 3 === 0 ? '1' : '-';
+      books[free].steps = sp;
+    }
     return { stats: st, honbu: false, end: '2027-01-07T00:00:00+09:00', free: free, books: books, today: zero ? { learned: 0, tested: 0, correct: 0, tests: 0, cards: 0, secs: 0 } : { learned: 18, tested: 30, correct: 24, tests: 3, cards: 40, secs: 900 }, locked: !!q.get('lock'), size: SIZE, yen: 500, buy: q.get('lock') ? {} : { c1: '#', c2: '#', c3: '#', h1: '#', h2: '#', h3: '#' } };
   }
 
   function pvReview(b, answers) {   // 見本：復習の数をそれらしく減らす
     var x = T.sum.books[b]; if (!x) return;
     x.due = Math.max(0, (x.due || 0) - answers.filter(function (a) { return a[1]; }).length);
+    if (x.steps) { var m = steps(b); answers.forEach(function (a) { var c = m.charAt(a[0]), n = a[1] ? Math.min(6, (c === '-' ? 0 : +c) + 1) : 0; m = m.slice(0, a[0]) + n + m.slice(a[0] + 1); }); x.steps = m; }
   }
   function pvList(kind) {
     var m = marks(T.book), out = [];
@@ -200,6 +216,36 @@
     return '<div class="tg-map" id="tgMap">' + h + '</div>' +
       '<div class="tg-map-k"><span><i class="tg-dot-a"></i>定着</span><span><i class="tg-dot-b"></i>うろ覚え</span><span><i class="tg-dot-c"></i>まだ</span><span>1マス＝10語</span></div>';
   }
+  function paintStair(b) {
+    var n = lvCounts(b), got = SIZE - n[0], t = T.sum.today, camp = !T.sum.honbu && Date.now() < Date.parse(T.sum.end || '2027-01-07T00:00:00+09:00');
+    var cols = [1, 2, 3, 4].map(function (k) {
+      var wait = k === 4 && !n[4] && camp;
+      return '<li class="s' + k + (wait ? ' wait' : !n[k] ? ' none' : '') + '"><em>' + (wait ? '' : comma(n[k]) + '<small>語</small>') + '</em>' +
+        '<i>' + (k === 4 ? '<span class="cr">' + CROWN + '</span>' : '') + (wait ? '<span class="w">合宿の<br>あとで</span>' : '') + '</i>' +
+        '<b>' + LV[k][0] + '</b></li>';
+    }).join('');
+    return '<div class="tg-st"><div class="tg-st-h"><div><span>覚えた語</span><b>' + comma(got) + '<small>/ 1,000語</small></b></div>' +
+      '<p>今日 <b>+' + t.learned + '</b>語</p></div>' +
+      '<ol class="tg-stair" aria-label="記憶の階段">' + cols + '</ol>' +
+      '<p class="tg-st-f">忘れかけた日に正解すると、1段上がります。まちがえると、いちばん下へ。いちばん上は「1か月たっても答えられた」語です。</p></div>';
+  }
+  function paintRows(b, live) {
+    var h = '', cur = Math.floor(T.cell / 10);
+    for (var r = 0; r < 10; r++) {
+      var n = lvCounts(b, r * 100, r * 100 + 100), got = 100 - n[0];
+      var seg = [4, 3, 2, 1].map(function (k) { return n[k] ? '<i class="tg-lv' + k + '" style="width:' + n[k] + '%"></i>' : ''; }).join('');
+      h += '<button type="button" ' + (live ? 'data-row="' + r + '" ' : 'tabindex="-1" ') + 'class="' + (live && r === cur ? 'cur' : '') + '" aria-label="' + (r * 100 + 1) + '〜' + (r * 100 + 100) + '語目 覚えた' + got + '語">' +
+        '<span class="k">' + (r * 100 + 1) + '<small>〜</small>' + (r * 100 + 100) + '</span><span class="bar">' + seg + '</span>' +
+        '<span class="v">' + got + '<small>/100</small></span></button>';
+    }
+    return '<div class="tg-rows" id="tgRows">' + h + '</div>' +
+      '<div class="tg-map-k">' + [1, 2, 3, 4].map(function (k) { return '<span><i class="tg-lv' + k + '"></i>' + LV[k][0] + '</span>'; }).join('') + '<span><i class="tg-dot-c"></i>まだ</span></div>';
+  }
+  function pickRow(r) {   // その100語の中で、まだ1段目に乗っていない語があるマス
+    var m = steps(T.book);
+    for (var c = r * 10; c < r * 10 + 10; c++) if (/[-0]/.test(m.slice(c * PER, c * PER + PER))) return pick(c, true);
+    pick(r * 10, true);
+  }
   /* 今日の復習（忘れる前にもう一度。1・3・7・14・30・60日後に戻ってくる） */
   function paintReview(b) {
     var x = T.sum.books[b] || {}, due = x.due || 0, next = x.dueNext || 0, studied = x.studied || 0;
@@ -236,29 +282,31 @@
       '<div><dt>連続</dt><dd>' + r.streak + '<small>日</small></dd></div>' +
       '<div><dt>テストの正解</dt><dd>' + comma(r.correct || 0) + '<small>問</small></dd></div>' +
       '<div><dt>勉強した時間</dt><dd>' + hrs + '<small>時間</small></dd></div></dl>' +
-      '<div class="tg-chart-h"><span>この14日 定着した語</span><span>いちばん多い日 <b>' + (mx > 1 || ser.some(function (d) { return d.learned; }) ? mx : 0) + '</b>語</span></div>' +
+      '<div class="tg-chart-h"><span>この14日 ' + (kd() ? '覚えた語' : '定着した語') + '</span><span>いちばん多い日 <b>' + (mx > 1 || ser.some(function (d) { return d.learned; }) ? mx : 0) + '</b>語</span></div>' +
       '<div class="tg-chart" aria-hidden="true">' + bars + '</div>' +
       '<div class="tg-chart-x"><span>' + md(ser[0] && ser[0].d) + '</span><span>今日</span></div>' +
-      '<p class="tg-rec-f">' + (r.first ? md(r.first) + ' から続けて、' : '') + 'これまでに定着した語 <b>' + comma(all) + '語</b></p>';
+      '<p class="tg-rec-f">' + (r.first ? md(r.first) + ' から続けて、' : '') + 'これまでに' + (kd() ? '覚えた語' : '定着した語') + ' <b>' + comma(all) + '語</b></p>';
     if (!T.sum.locked && !T.sum.honbu && Date.now() < Date.parse(T.sum.end || '2027-01-07T00:00:00+09:00'))
       h += '<div class="tg-keep"><p><b>1/7 からは、本入部の人だけ</b>がこの記録と復習を続けられます。記録は消えません。</p><button class="t-btn sm line" type="button" data-honnyubu="1">本入部について</button></div>';
     return h + '</div>';
   }
   function paint() {
     var b = T.book;
-    var html = paintReview(b) + paintSummary(b);
+    var K = kd(), html = paintReview(b) + (K ? paintStair(b) : paintSummary(b));
     if (T.sum.locked) {
       html += '<div class="tg-h"><b>REC</b><h2>あなたの記録</h2></div>' + paintRecord();
-      html += '<div class="tg-h"><b>MAP</b><h2>定着マップ</h2></div>' + paintMap(b, false);
+      html += K ? '<div class="tg-h"><b>MAP</b><h2>1000語の地図</h2></div>' + paintRows(b, false) : '<div class="tg-h"><b>MAP</b><h2>定着マップ</h2></div>' + paintMap(b, false);
       $('tgBody').innerHTML = html; return;
     }
     html += '<div class="tg-h"><b>01</b><h2>覚える</h2><span>カードと赤シートで覚えて、テスト</span></div><div class="tg-study" id="tgStudy"></div>';
-    html += '<div class="tg-h"><b>02</b><h2>定着マップ</h2><span>マスを押すと、そこから覚える</span></div>' + paintMap(b, true);
+    html += K ? '<div class="tg-h"><b>02</b><h2>1000語の地図</h2><span>押すと、そこから覚える</span></div>' + paintRows(b, true)
+      : '<div class="tg-h"><b>02</b><h2>定着マップ</h2><span>マスを押すと、そこから覚える</span></div>' + paintMap(b, true);
     html += '<div class="tg-h"><b>03</b><h2>あなたの記録</h2><span>ぜんぶの学年を合わせて</span></div>' + paintRecord();
     html += '<div id="tgWeak"></div>';
-    html += '<p class="tg-note">テストで正解した語が「定着」になります。<br>ほかの学年の単語帳は、1冊500円で買えます</p>';
+    html += '<p class="tg-note">' + (K ? 'テストで正解すると、階段の1段目に乗ります。' : 'テストで正解した語が「定着」になります。') + '<br>ほかの学年の単語帳は、1冊500円で買えます</p>';
     $('tgBody').innerHTML = html;
-    $('tgMap').querySelectorAll('[data-cell]').forEach(function (x) { x.onclick = function () { pick(+x.dataset.cell, true); }; });
+    if ($('tgMap')) $('tgMap').querySelectorAll('[data-cell]').forEach(function (x) { x.onclick = function () { pick(+x.dataset.cell, true); }; });
+    if ($('tgRows')) $('tgRows').querySelectorAll('[data-row]').forEach(function (x) { x.onclick = function () { pickRow(+x.dataset.row); }; });
     if ($('tgRev')) $('tgRev').onclick = function () { listTest('due'); };
     study();
     paintWeak();
@@ -295,7 +343,8 @@
     flush();
     T.cell = Math.max(0, Math.min(SIZE / PER - 1, c)); T.ci = 0; T.flip = false;
     ls('tg_cell_' + T.book, String(T.cell));
-    $('tgMap').querySelectorAll('[data-cell]').forEach(function (x) { x.classList.toggle('cur', +x.dataset.cell === T.cell); });
+    if ($('tgMap')) $('tgMap').querySelectorAll('[data-cell]').forEach(function (x) { x.classList.toggle('cur', +x.dataset.cell === T.cell); });
+    if ($('tgRows')) $('tgRows').querySelectorAll('[data-row]').forEach(function (x) { x.classList.toggle('cur', +x.dataset.row === Math.floor(T.cell / 10)); });
     study();
     if (scroll) { var s = $('tgStudy'); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); }
   }
@@ -304,7 +353,7 @@
     var el = $('tgStudy'); if (!el) return;
     var ws = words(), b = T.book;
     el.innerHTML = '<div class="tg-cell-h"><button type="button" id="tgPrev" aria-label="前のマス"' + (T.cell ? '' : ' disabled') + '>' + BACK + '</button>' +
-      '<div><b>マス ' + (T.cell + 1) + '<small>' + (T.cell * PER + 1) + '〜' + (T.cell * PER + PER) + '語目</small></b><span class="tg-dots">' + ws.map(function (w) { return '<i class="' + DOTC[st(b, w.i)] + '"></i>'; }).join('') + '</span></div>' +
+      '<div><b>マス ' + (T.cell + 1) + '<small>' + (T.cell * PER + 1) + '〜' + (T.cell * PER + PER) + '語目</small></b><span class="tg-dots">' + ws.map(function (w) { return '<i class="' + dotCls(b, w.i) + '"></i>'; }).join('') + '</span></div>' +
       '<button type="button" id="tgNext" aria-label="次のマス"' + (T.cell < SIZE / PER - 1 ? '' : ' disabled') + '>' + NEXT + '</button></div>' +
       '<div class="tg-seg" role="tablist">' + [['card', 'カード'], ['sheet', '赤シート'], ['test', 'テスト']].map(function (x) { return '<button type="button" role="tab" data-md="' + x[0] + '" aria-selected="' + (T.mode === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<div class="tg-pane" id="tgPane"></div>';
@@ -335,7 +384,7 @@
     }
     var w = ws[T.ci], s = st(T.book, w.i), long = w.en.length > 11 ? ' long' : '';
     pane.innerHTML = '<button class="tg-flash' + (T.flip ? ' flip' : '') + '" type="button" id="tgFlash" aria-label="カードをめくる">' +
-      '<span class="n">' + (T.ci + 1) + ' / ' + ws.length + '</span><span class="st"><i class="' + DOTC[s] + '"></i>' + STN[s] + '</span>' +
+      '<span class="n">' + (T.ci + 1) + ' / ' + ws.length + '</span><span class="st"><i class="' + dotCls(T.book, w.i) + '"></i>' + (kd() ? LV[lvOf(steps(T.book).charAt(w.i))][0] : STN[s]) + '</span>' +
       '<span class="tg-en' + long + '">' + esc(w.en) + '</span><span class="tg-pos">' + esc(posName(w.pos)) + '</span>' +
       (T.flip ? '<span class="tg-ja">' + esc(w.ja) + '</span>' + (w.tip ? '<span class="tg-tip"><b>覚え方</b>' + esc(w.tip) + '</span>' : '') + (w.ex ? '<span class="tg-ex">' + hi(w.ex, w.en) + '</span><span class="tg-exj">' + esc(w.exj) + '</span>' : '')
         : '<span class="tg-tap">押すと、意味が出ます</span>') + '</button>' +
@@ -354,7 +403,7 @@
     };
     if ($('tgYes')) { $('tgYes').onclick = function () { mark(true); }; $('tgNo').onclick = function () { mark(false); }; }
   }
-  function studyDots() { var d = document.querySelector('#tgStudy .tg-dots'); if (d) d.innerHTML = words().map(function (w) { return '<i class="' + DOTC[st(T.book, w.i)] + '"></i>'; }).join(''); }
+  function studyDots() { var d = document.querySelector('#tgStudy .tg-dots'); if (d) d.innerHTML = words().map(function (w) { return '<i class="' + dotCls(T.book, w.i) + '"></i>'; }).join(''); }
   /* 英語を1行に収める（長い語・狭い画面でも途中で折り返さない） */
   function fitEn(el, max) {
     if (!el) return;

@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   // DASU … 本番でも、めくる形で開くか。塾長が確認用のページで見て「出して」と言ったら true にする（それまで本番では、縦の一覧がふつうのリンクで開く）
-  var DASU = false;
+  var DASU = true;   // 2026/12/23 塾長「出して」
   window.PamphletMekuru = DASU || !/(^|\.)thinking-online\.com$/.test(location.hostname) || /[?&]mekuri=1/.test(location.search);
   var D = '/app/ippan/kouza/', ready = null;
   if (!window.PamphletMekuru) return;

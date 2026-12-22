@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   // MEKURU … 本番でも、紙をめくる形で開くか。塾長が見て「出して」と言ったら true にする（それまで本番では ?mekuri=1 の時だけ）
-  var MEKURU = false, D = '/app/ippan/kouza/mekuri';
+  var MEKURU = true, D = '/app/ippan/kouza/mekuri';
   function mekuru() { var q = /[?&]mekuri=([01])/.exec(location.search); return !!window.PointerEvent && (q ? q[1] === '1' : MEKURU || !/(^|\.)thinking-online\.com$/.test(location.hostname)); }
   var KEY = 'ip_yomu', B = { 'fuyu-text-2026': { name: '冬休みテキスト2026', n: 112, toc: 12,
     ch: [[1, '表紙'], [3, 'はじめに'], [11, 'この冬の自分に、宣言する'], [14, '第一章　冬休みの、鬼の鉄則7'], [34, '第二章　長時間勉強する方法'], [52, '第三章　冬にやるべき勉強法5'], [72, '第四章　全国対抗！ 追い込み合宿'], [86, '第五章　15日間の記録'], [105, 'おわりに']],

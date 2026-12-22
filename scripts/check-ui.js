@@ -619,7 +619,7 @@ function hardColors(file) {
     }
 
     // 家勉部の有料講座のページ（/app/ippan/kouza/。ログインなしで開ける）：一覧・紹介（ふだん・案つき）・特商法（2026/12/21）
-    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=kobun', '?c=kobun&an=1', '?c=sugaku', '?c=sugaku&an=1', '?c=sugaku1a&an=1', '?c=rika&an=1', '?c=butsuri', '?c=seibutsu', 'READY?c=sugaku', 'READY?c=kagaku', 'READY?c=kobun', 'READY', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun']) {   // OPEN は受付中（サーバーが受付中と返す）
+    for (const q0 of ['', '?an=1', '?c=honnyubu', '?c=honnyubu&an=1', '?c=daigaku', '?c=kobun', '?c=kobun&an=1', '?c=sugaku', '?c=sugaku&an=1', '?c=sugaku1a&an=1', '?c=rika&an=1', '?c=butsuri', '?c=seibutsu', '?c=shakai', '?c=nihonshi', '?c=rinri', '?c=chugaku', '?c=chu2', '?c=chuset', 'READY?c=sugaku', 'READY?c=kagaku', 'READY?c=kobun', 'READY', 'tokushoho.html', 'tokushoho.html?an=1', 'OPEN', 'OPEN?c=honnyubu', 'OPEN?c=kobun']) {   // OPEN は受付中（サーバーが受付中と返す）
       const rdy = q0.startsWith('READY'), open = rdy || q0.startsWith('OPEN'), q = q0.replace(/^(OPEN|READY)/, '');   // READY は、買った人の部屋も開いた後
       const g = await b.newPage({ viewport: { width, height: 1400 } });
       const gerrs = []; g.on('pageerror', e => gerrs.push(e.message));

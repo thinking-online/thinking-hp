@@ -32,23 +32,23 @@ export const COURSES = {
   butsuri: { name: '物理', price: 4980, link: 'rika', room: true, okke: true },
   kagaku: { name: '化学', price: 4980, link: 'rika', room: true, okke: true },
   seibutsu: { name: '生物', price: 4980, link: 'rika', room: true, okke: true },
-  shakai: { name: '社会講座', price: 4980, group: true, hidden: true },   // 社会：売り出す日が決まるまで隠す（値段は1科目 4,980円で決定。塾長 2026/12/22）。5科目の部屋は、確かめる人とスタッフだけが入れる
-  nihonshi: { name: '日本史', price: 4980, link: 'shakai', room: true, hidden: true },
-  sekaishi: { name: '世界史', price: 4980, link: 'shakai', room: true, hidden: true },
-  chiri: { name: '地理', price: 4980, link: 'shakai', room: true, hidden: true },
-  seikei: { name: '政治経済', price: 4980, link: 'shakai', room: true, hidden: true },
-  rinri: { name: '倫理', price: 4980, link: 'shakai', room: true, hidden: true },
-  // 中学生（塾長 2026/12/22）：学年ごとに1つ 4,980円・3学年セット 9,800円。支払いリンクは、学年が chugaku（3学年で共用）・セットが chuset。売り出す日が決まるまで隠す
-  chugaku: { name: '中学生講座', price: 4980, group: true, hidden: true },
-  chu1: { name: '中1講座', price: 4980, link: 'chugaku', room: true, hidden: true },
-  chu2: { name: '中2講座', price: 4980, link: 'chugaku', room: true, hidden: true },
-  chu3: { name: '中3講座', price: 4980, link: 'chugaku', room: true, hidden: true },
-  chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'], hidden: true },   // grants … 払うと、この3つが開く
+  shakai: { name: '社会講座', price: 4980, group: true },   // 社会：値段は1科目 4,980円（塾長 2026/12/22）。同じ日に一覧へ並べた（塾長）。受付は kouza_pay.live に shakai のリンクを入れるまで開かない
+  nihonshi: { name: '日本史', price: 4980, link: 'shakai', room: true },
+  sekaishi: { name: '世界史', price: 4980, link: 'shakai', room: true },
+  chiri: { name: '地理', price: 4980, link: 'shakai', room: true },
+  seikei: { name: '政治経済', price: 4980, link: 'shakai', room: true },
+  rinri: { name: '倫理', price: 4980, link: 'shakai', room: true },
+  // 中学生（塾長 2026/12/22）：学年ごとに1つ 4,980円・3学年セット 9,800円。支払いリンクは、学年が chugaku（3学年で共用）・セットが chuset。2026/12/22 に一覧へ並べた（塾長）。受付は kouza_pay.live にリンクを入れるまで開かない
+  chugaku: { name: '中学生講座', price: 4980, group: true },
+  chu1: { name: '中1講座', price: 4980, link: 'chugaku', room: true },
+  chu2: { name: '中2講座', price: 4980, link: 'chugaku', room: true },
+  chu3: { name: '中3講座', price: 4980, link: 'chugaku', room: true },
+  chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'] },   // grants … 払うと、この3つが開く
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
 /* okke … 中身のもとが Dr.okke の解説の講座（塾長 2026/12/22：塾生以外に売ってよいと確かめていない）。印がある間は、kouza_pay.live にリンクがあっても受付中にならず、申し込めない（確かめる人の pre・test は今のまま）。
    オリジナルに差しかえて、別の担当の確かめが0件になってから外す（手順は scripts/kouza-room/SASHIKAE.md）。リンクを共用する科目（数学・理科）は、全部の印が外れるまで1つも開かない */
 export const mada = link => Object.entries(COURSES).some(([id, c]) => c.okke && (c.link || id) === link);
-const IDS = Object.keys(COURSES), SOON = ['shakai', 'chugaku', 'chuset'];   // SOON … まだ名前を出さない（受付中の一覧にも入れない）。売り出す時は hidden と一緒に外す
+const IDS = Object.keys(COURSES);
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）
    支払いリンクの名前は plans の link（月払い＝honnyubu・年払い＝honnyubu_year）。client_reference_id は年払いだけ最後に -y */
 const plansOf = id => COURSES[id].plans || { one: { price: COURSES[id].price, link: COURSES[id].link || id, label: '' } };
@@ -79,7 +79,7 @@ function linkFor(c, id, tester) {
 export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of IDS) if (COURSES[id].room && v && v.open && v.open[id]) o[id] = true; return o; }
 export async function openMap() {
   const c = await payCfg(), o = {};
-  for (const id of IDS) if (!COURSES[id].link && !SOON.includes(id)) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && !mada(p.link) && STRIPE(c.live[p.link]);
+  for (const id of IDS) if (!COURSES[id].link) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && !mada(p.link) && STRIPE(c.live[p.link]);
   return o;   // { honnyubu, honnyubu_year, daigaku, … }
 }
 

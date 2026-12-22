@@ -34,6 +34,7 @@
   /* 紹介（oya-lp.js）を出す・消す。to … 下の帯のボタンの行き先（お支払いの所） */
   function lp(on, c, un, qn, to, label, price) {
     $('oyLp').innerHTML = on ? OyaLP.html({ kouza: D.kouza, name: D.name, un: un, qn: qn }, face(), c, c && !c.members && Kouza.canTry(c) ? '/app/ippan/?try=' + c.id : '') : '';
+    if (on) OyaLP.run($('oyLp'));
     var cta = $('oyCta'), bar = $('oyBar'); cta.hidden = !on; bar.className = 'ol-bar off'; document.body.classList.toggle('has-ol', !!on);
     if (!on) { cta.innerHTML = bar.innerHTML = ''; return; }
     cta.innerHTML = '<a class="go" href="' + to + '" data-go>' + label + '</a>' + (bu() ? '' : '<a href="/app/ippan/kouza/pamphlet/?from=oya" data-pamphlet="' + esc(D.kouza) + '" rel="noreferrer">講座案内を見る</a>');

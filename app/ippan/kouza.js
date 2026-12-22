@@ -224,56 +224,66 @@
      ★ 書いてよいのは、部屋に本当にある物だけ（中身にない「時間配分」「記述対策」などは書かない）。問題はどれも「基礎」 */
   function shotsOf(c) { return (c.group || c.id) === 'chugaku' ? 'chugaku' : c.group || c.id === 'kobun' ? c.id : { sugaku: 'sugaku1a', rika: 'kagaku', shakai: 'nihonshi' }[c.id]; }
   var SCENE = {
-    unit: { s: 'unit', t: ['やり直すのは、', '×だけでいい'], d: '初回の結果が、1問ずつ残ります。できなかった問題だけを、できるまで。全部できると、単元に王冠がつきます。' },
-    home: { s: 'home', t: ['がんばった分が、', '完成度で見える'], d: '「あと1問で完成」まで、ひと目でわかります。忘れかけたころに「今日の復習」が届くので、解いた問題が、ずっと身につきます。' }
+    unit: { s: 'unit', v: 'やり直す', t: ['やり直すのは、', '×だけでいい'], d: '初回の結果が、1問ずつ残ります。できなかった問題だけを、できるまで。全部できると、単元に王冠がつきます。' },
+    home: { s: 'home', v: '仕上げる', t: ['がんばった分が、', '完成度で見える'], d: '「あと1問で完成」まで、ひと目でわかります。忘れかけたころに「今日の復習」が届くので、解いた問題が、ずっと身につきます。' }
   };
   var LP = {
     kobun: {
+      dk: [['訳を、丸暗記する', 'コアイメージから、意味を思い出せる'], ['助動詞は、勘で答える', '前後の形を見て、見分けられる'], ['漢文は、後回しにする', '返り点を見て、読む順がわかる']],
+      oya: '古文と漢文の、単語・文法・句形にしぼりました。高1から既卒生まで、中学の古典を忘れていても、読み方と活用から始められます。',
       yo: '覚えたはずなのに、本文になると使えない', ben: ['見る所がわかるから、', '古文も漢文も解ける'],
       kv: '/app/img/963ab58226.webp', h: ['単語も文法も句法も、', 'これ1つで'], lead: 'イラスト古文単語300語と、一から作った古文法・漢文の150問。1日1単元なら、15日で最後まで進められます。', cover: '単語も、文法も、漢文の句法も。古典の基礎をこれ1つで',
       set: [['古文単語', 300, '語', '絵とコアイメージで'], ['古文法', 100, '問', '活用から助動詞・敬語まで'], ['漢文', 50, '問', '返り点から句形まで']], front: 'kobun-card',
-      who: ['単語の訳を丸暗記して、すぐ忘れてしまう方', '助動詞や敬語が、あいまいなままの方', '漢文を、何から始めればいいかわからない方'],
-      scenes: [{ img: 'kobun-card', t: ['丸暗記をやめて、', '絵で覚える'], d: '1つの単語に、1枚の絵と「コアイメージ」。意味がいくつあっても、もとの感覚が1つわかれば思い出せます。くわしい解説と、解説動画つき。', k: '古文単語 300語' }, { img: 'kobun-list', k: '古文単語', t: ['赤シートで、', 'すきま時間に確認'], d: '意味をかくして、25語ずつ。押した所だけが開くので、覚えたかどうかがすぐわかります。' }, { s: 'ans', k: '古文法 100問', t: ['どこを見るかが、', 'わかる文法'], d: '活用から、助動詞・助詞・敬語まで。どの解説も「まず何を見る？」から始まります。だれから、だれへの敬意かも、矢印の図でわかります。' }, { img: 'kobun-kanbun-ans', k: '漢文 50問', t: ['読む順が、', '光ってわかる'], d: '読む順に、字を押していきます。答えたあとは、正しい順に1字ずつ光る図で確かめられます。返り点から、再読文字・否定・反語・使役・受身まで。' }, { s: 'play', k: '縦書き・ヒント', t: ['縦書きの本文を、', 'スマホの幅で'], d: '例文は、竹取物語・徒然草・論語などの、本物の古典から。むずかしい言葉には意味が付き、止まったら、ヒントを1つずつ開けます。' }, SCENE.unit, SCENE.home]
+      why: [['足りないのは、','暗記の量ではなく'], ['「見る所」です']], at: 3, who: ['単語の訳を丸暗記して、すぐ忘れてしまう方', '助動詞や敬語が、あいまいなままの方', '漢文を、何から始めればいいかわからない方'],
+      scenes: [{ img: 'kobun-card', v: '覚える', t: ['丸暗記をやめて、', '絵で覚える'], d: '1つの単語に、1枚の絵と「コアイメージ」。意味がいくつあっても、もとの感覚が1つわかれば思い出せます。くわしい解説と、解説動画つき。', k: '古文単語 300語' }, { img: 'kobun-list', v: '確かめる', k: '古文単語', t: ['赤シートで、', 'すきま時間に確認'], d: '意味をかくして、25語ずつ。押した所だけが開くので、覚えたかどうかがすぐわかります。' }, { s: 'ans', v: '見分ける', k: '古文法 100問', t: ['どこを見るかが、', 'わかる文法'], d: '活用から、助動詞・助詞・敬語まで。どの解説も「まず何を見る？」から始まります。だれから、だれへの敬意かも、矢印の図でわかります。' }, { img: 'kobun-kanbun-ans', v: '読む', k: '漢文 50問', t: ['読む順が、', '光ってわかる'], d: '読む順に、字を押していきます。答えたあとは、正しい順に1字ずつ光る図で確かめられます。返り点から、再読文字・否定・反語・使役・受身まで。' }, { s: 'play', v: '解く', k: '縦書き・ヒント', t: ['縦書きの本文を、', 'スマホの幅で'], d: '例文は、竹取物語・徒然草・論語などの、本物の古典から。むずかしい言葉には意味が付き、止まったら、ヒントを1つずつ開けます。' }, SCENE.unit, SCENE.home]
     },
     sugaku: {
+      dk: [['解説を見てから「そうか」と思う', '問題を見て、最初の一手が出る'], ['公式を覚えたのに、使えない', 'どの公式を、なぜ使うか言える'], ['どこが苦手か、わからない', '残りの×が、何問かわかる']],
+      oya: '教科書の基礎から、入試の1歩目までにしぼりました。公式をそのまま使う問題から始まるので、途中で止まりにくい作りです。',
       yo: '解説を読めばわかるのに、自分では解けない', ben: ['「読めばわかる」を、', '「自分で解ける」に'],
       kv: '/app/img/20ad90c553.webp', h: ['「読めばわかる」を、', '「自分で解ける」に'], lead: '基礎の問題を、やさしい1歩目から1問ずつ。指で動かす図と、1行ずつの解説で「なぜ」を確かめて、×だけをもう一度。全部○になるまで、順番に進められます。', cover: '「読めばわかる」を、「自分で解ける」に',
-      who: ['解説を読めばわかるのに、自分では解けない方', '基礎の抜けている単元を、まとめてうめたい方', '問題集が、いつも途中で止まってしまう方'], mihon: '問題は、お試しで解ける物です',
+      why: [['足りないのは、','センスではなく'], ['「最初の一手」です']], who: ['解説を読めばわかるのに、自分では解けない方', '基礎の抜けている単元を、まとめてうめたい方', '問題集が、いつも途中で止まってしまう方'], mihon: '問題は、お試しで解ける物です',
       scenes: [
-        { s: 'ugoku', t: ['図を、指で動かすと、', 'しくみが見える'], d: 'ボタンを押すと、グラフや図形が動きます。数が変わると何が起きるのかを、目で確かめてから覚えられます。' },
-        { s: 'ans', t: ['どこから考えるかが、', '毎回わかる'], d: 'どの解説も「まず何を見る？」から始まります。式は1行ずつ、とばさずに。公式にも、短い理由が付いています。' },
-        { s: 'play', t: ['止まっても、', 'ヒントで進める'], d: 'ヒントは1つずつ開けます。答えは、数字のボタンで入れるだけ。むずかしい言葉には、意味が付いています。' }, SCENE.unit, SCENE.home],
+        { s: 'play', v: '解く', t: ['止まっても、', 'ヒントで進める'], d: 'ヒントは1つずつ開けます。答えは、数字のボタンで入れるだけ。むずかしい言葉には、意味が付いています。' },
+        { s: 'ugoku', v: '動かす', t: ['図を、指で動かすと、', 'しくみが見える'], d: 'ボタンを押すと、グラフや図形が動きます。数が変わると何が起きるのかを、目で確かめてから覚えられます。' },
+        { s: 'ans', v: 'わかる', t: ['どこから考えるかが、', '毎回わかる'], d: 'どの解説も「まず何を見る？」から始まります。式は1行ずつ、とばさずに。公式にも、短い理由が付いています。' }, SCENE.unit, SCENE.home],
       faq: { q: 'どのくらいの難しさですか？', a: '教科書の基礎から、入試の1歩目までです。公式をそのまま使う問題から始まります。土台を固めるための講座なので、難問や過去問の演習は入っていません。' }
     },
     rika: {
+      dk: [['用語だけ覚えて、終わる', 'しくみを、図で説明できる'], ['計算は、式選びで止まる', '何を見て式を選ぶかがわかる'], ['グラフの問題を、飛ばす', '軸と条件から、順に読める']],
+      oya: '教科書の基礎から、入試の1歩目までにしぼりました。言葉やしくみを1つずつ確かめる問題から始まります。',
       yo: '用語は覚えたのに、問題になると解けない', ben: ['「なぜ」がわかるから、', '用語も計算も解ける'],
       kv: '/app/img/7cfef9fad5.webp', h: ['用語を覚えて、', '終わりにしない理科'], lead: '用語も計算も、やさしい1歩目から1問ずつ。しくみの図と、順番に進む解説で「なぜそうなるか」を確かめて、×だけをもう一度解きます。', cover: '用語も計算も、「なぜ」から解けるようになる',
-      who: ['用語は覚えたのに、問題になると解けない方', '計算で、どの式を使うか迷ってしまう方', '基礎を、短い時間でひと通り確かめたい方'], mihon: '問題は、お試しで解ける物です',
+      why: [['足りないのは、','用語の数ではなく'], ['「なぜ」です']], who: ['用語は覚えたのに、問題になると解けない方', '計算で、どの式を使うか迷ってしまう方', '基礎を、短い時間でひと通り確かめたい方'], mihon: '問題は、お試しで解ける物です',
       scenes: [
-        { s: 'ugoku', t: ['見えないしくみが、', '図で動く'], d: '力の向き、粒の動き、グラフの変わり方。ボタンを押すと1つずつ進むので、言葉だけではわかりにくい所を、目で確かめられます。' },
-        { s: 'ans', t: ['どこから考えるかが、', '毎回わかる'], d: 'どの解説も「まず何を見る？」から始まります。計算は1行ずつ。最後に、よくあるまちがいと「ここを覚える」をまとめます。' },
-        { s: 'play', t: ['止まっても、', 'ヒントで進める'], d: 'ヒントは1つずつ開けます。答えは、数字のボタンか選択肢で。むずかしい言葉には、意味が付いています。' }, SCENE.unit, SCENE.home],
+        { s: 'play', v: '解く', t: ['止まっても、', 'ヒントで進める'], d: 'ヒントは1つずつ開けます。答えは、数字のボタンか選択肢で。むずかしい言葉には、意味が付いています。' },
+        { s: 'ugoku', v: '動かす', t: ['見えないしくみが、', '図で動く'], d: '力の向き、粒の動き、グラフの変わり方。ボタンを押すと1つずつ進むので、言葉だけではわかりにくい所を、目で確かめられます。' },
+        { s: 'ans', v: 'わかる', t: ['どこから考えるかが、', '毎回わかる'], d: 'どの解説も「まず何を見る？」から始まります。計算は1行ずつ。最後に、よくあるまちがいと「ここを覚える」をまとめます。' }, SCENE.unit, SCENE.home],
       faq: { q: 'どのくらいの難しさですか？', a: '教科書の基礎から、入試の1歩目までです。言葉やしくみを1つずつ確かめる問題から始まります。土台を固めるための講座なので、難問や過去問の演習は入っていません。' }
     }
   };
   LP.shakai = {
-    yo: '見たことはあるのに、正誤問題でまちがえる', ben: ['「なんとなく○」を、', '「ここが違う」に'],
+    dk: [['なんとなく、○を付ける', '誤りの語を、見つけられる'], ['似た名前で、迷う', 'ちがいを、理由で言える'], ['覚えたつもりで、終わる', '残りの×が、何問かわかる']],
+      oya: '教科書の基本から、共通テストの正誤問題で問われる所までにしぼりました。短い時間で、1問ずつ進められます。',
+      yo: '見たことはあるのに、正誤問題でまちがえる', ben: ['「なんとなく○」を、', '「ここが違う」に'],
     kv: '/app/img/b5e8cc9641.webp', h: ['「なんとなく○」を、', '「ここが違う」に'], lead: 'まぎらわしい文の、どこが誤りかを見ぬく力をつけます。1問ごとに、正しい語・理由・覚える形まで、その場でわかります。', cover: 'どこが誤りかを、理由ごと見ぬけるようになる',
-    who: ['用語は見たことがあるのに、正誤問題でまちがえる方', '似た人名や用語が、ごちゃごちゃになる方', '共通テストの社会を、すきま時間で固めたい方'],
+    why: [['足りないのは、','見た回数ではなく'], ['「ちがいを見る目」です']], who: ['用語は見たことがあるのに、正誤問題でまちがえる方', '似た人名や用語が、ごちゃごちゃになる方', '共通テストの社会を、すきま時間で固めたい方'],
     scenes: [
-      { s: 'play', t: ['読んで、選ぶだけ。', '数分でも進む'], d: '教科書の大事な所を、まぎらわしい文にして出題します。○か×か、4つから1つか。移動中や寝る前の、短い時間に向いています。' },
-      { s: 'ans', t: ['どこが違うかが、', '文の中に出る'], d: '誤りの語に線が引かれ、すぐ横に正しい語。なぜ違うのか、何とまぎらわしいのかまで解説します。最後に「ここを覚える」を1行で。' }, SCENE.unit, SCENE.home],
+      { s: 'play', v: '解く', t: ['読んで、選ぶだけ。', '数分でも進む'], d: '教科書の大事な所を、まぎらわしい文にして出題します。○か×か、4つから1つか。移動中や寝る前の、短い時間に向いています。' },
+      { s: 'ans', v: '見ぬく', t: ['どこが違うかが、', '文の中に出る'], d: '誤りの語に線が引かれ、すぐ横に正しい語。なぜ違うのか、何とまぎらわしいのかまで解説します。最後に「ここを覚える」を1行で。' }, SCENE.unit, SCENE.home],
     faq: { q: 'どのくらいの難しさですか？', a: '教科書の基本から、共通テストの正誤問題で問われる所までです。土台を固めるための講座なので、資料や地図の読み取り、記述・論述の対策は入っていません。' }
   };
   LP.chugaku = {
-    yo: '何から復習すればいいか、わからない', ben: ['1日30分、15日で、', '5教科をひと回り'],
-    kv: '/app/img/5a2aaabde0.webp', h: ['1日30分、15日で、', '5教科をひと回り'], lead: '1日3教科・10問ずつ。その学年の大事な所を、読んで、解いて、その場でなおします。15日は目安です。いつ始めても、途中で休んでも、続きから進められます。', cover: '1日3教科・30分。15日で、その学年の大事な所をひと回り',
-    who: ['何から復習すればいいか、わからない方', '問題集を買っても、続いたことがない方', '受験の前に、基礎をひと通り確かめたい方'],
+    dk: [['何からやるかで、迷う', '開けば、今日の3教科がわかる'], ['わからない所で、止まる', 'どこから考えるかが、わかる'], ['苦手が、そのまま残る', '残りの×が、何問かわかる']],
+      oya: 'その学年の5教科の基礎と、入試の基本の問題までにしぼりました。前半の5問ずつだけでも、その日は達成になります。',
+      yo: '何から復習すればいいか、わからない', ben: ['1日30分、15日で、', '5教科をひと回り'],
+    kv: '/app/img/5a2aaabde0.webp', h: ['1日30分、15日で、', '5教科をひと回り'], lead: '1日3教科・10問ずつ。その学年の大事な所を、読んで、解いて、その場で直します。15日は目安です。いつ始めても、途中で休んでも、続きから進められます。', cover: '1日3教科・30分。15日で、その学年の大事な所をひと回り',
+    why: [['足りないのは、','やる気ではなく'], ['「今日やること」です']], at: 2, who: ['何から復習すればいいか、わからない方', '問題集を買っても、続いたことがない方', '受験の前に、基礎を確かめたい方'],
     scenes: [
-      { s: 'home', t: ['今日やる3教科が、', '開けばわかる'], d: '計画を立てなくても大丈夫。その日の3教科が並びます。前半の5問ずつだけでも、その日は達成。休んだ日があっても、そのまま続きから始められます。' },
-      { s: 'unit', t: ['はじめに、', 'ここだけ読む'], d: 'その単元で使うことを、短くまとめました。先に読んでから解くので、忘れている所があっても始められます。' },
-      { s: 'play', t: ['1教科、10問。', '図も文章もスマホで'], d: '前半は基本、後半は定期テスト、最後の1問は力だめし。やさしい問題から始まるので、手が止まりにくくなっています。' },
-      { s: 'ans', t: ['まちがえた理由が、', 'その場でわかる'], d: 'どこから考えるか、ほかの答えはなぜちがうのかまで、1問ずつ解説します。最後に「ここを覚える」を1行で。' }],
+      { s: 'home', v: '開く', t: ['今日やる3教科が、', '開けばわかる'], d: '計画を立てなくても大丈夫。その日の3教科が並びます。前半の5問ずつだけでも、その日は達成。休んだ日があっても、そのまま続きから始められます。' },
+      { s: 'unit', v: '読む', t: ['はじめに、', 'ここだけ読む'], d: 'その単元で使うことを、短くまとめました。先に読んでから解くので、忘れている所があっても始められます。' },
+      { s: 'play', v: '解く', t: ['1教科、10問。', '図も文章もスマホで'], d: '前半は基本、後半は定期テスト、最後の1問は力だめし。やさしい問題から始まるので、手が止まりにくくなっています。' },
+      { s: 'ans', v: 'なおす', t: ['まちがえた理由が、', 'その場でわかる'], d: 'どこから考えるか、ほかの答えはなぜちがうのかまで、1問ずつ解説します。最後に「ここを覚える」を1行で。' }],
     faq: { q: '中3の講座だけで、受験の対策になりますか？', a: '中3で習う内容の基礎と、入試の基本の問題までです。中1・中2の内容もあわせて確かめたい方は、3学年セットをおすすめします。志望校の過去問の演習は入っていません。' }
   };
   var SCENE_ART = { nayami: '/app/img/0b6137891b.webp', kansei: '/app/img/4e12d660b3.webp', list: '/app/img/943d31c3b4.webp' };
@@ -408,30 +418,31 @@
   /* 講座のページ（ログインなし）で、この端末の人が買った講座（家勉部で分かった時に覚えた物。目印だけで、中身はサーバーが確かめる） */
   function pageHave() { var o = {}; try { (JSON.parse(localStorage.getItem('kz_have') || '[]') || []).forEach(function (k) { o[k] = true; }); } catch (e) {} return o; }
   function lpHTML(c, an) {
-    var H = pageHave(), got = !!H[c.id] || full(H, c), roomUrl = PORTAL + '?room=' + c.id;
+    var H = pageHave(), got = !!H[c.id] || full(H, c), roomUrl = PORTAL + '?room=' + c.id, L = window.KouzaLP;
     var openBtn = function (cls) { return c.subs ? '<a class="t-btn' + cls + '" href="#kzSubs">ひらいている講座へ</a>' : '<a class="t-btn' + cls + '" href="' + roomUrl + '">講座をひらく</a>'; };
     var p = lpOf(c), sh = shotsOf(c), one = '受講料';
+    var T = c.subs ? c.subs.filter(canTry) : canTry(c) ? [c] : [], tryA = !T.length ? '' : '<a class="t-btn try" href="' + (T.length > 1 ? '#kzTry' : PORTAL + '?try=' + T[0].id) + '">' + (c.id === 'kobun' ? 'ためしに やってみる' : 'ためしに' + TRY[T[0].id] + '問 解く') + '</a>';
     var faq = c.an.faq.filter(function (x) { return !(c.open && !c.ready && /^いつから/.test(x.q)); });   // 受付中でも部屋がまだの時は「すぐに開けます」と書かない
     if (p.faq) faq = [p.faq].concat(faq);
     var h = c.group ? topbar(pageUrl(find(c.group), an), find(c.group).name) : topbar(pageUrl(null, an), '講座の一覧');
-    h += (c.kv || p.kv ? kvHTML(c.kv || p.kv) : '') + '<section class="kz-lp-h" style="--kz-c:' + c.color + '">' + '<p class="kz-lp-n">' + nm(c, an) + nmAn(c, an) + '</p><h1>' + p.h.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</h1><p class="kz-lead">' + esc(p.lead) + '</p>' +
-      '<div class="kz-duo">' + phone(sh + '-home', c.name + 'のホームの画面', 'back') + phone(p.front || sh + '-ans', '問題を解いて、解説を読む画面', 'hero') + '</div></section><p class="kz-shot-n">実際の画面です。' + (p.mihon || '問題は、紹介のための見本です') + '</p>';
+    h += (c.kv || p.kv ? kvHTML(c.kv || p.kv) : '') + '<section class="kz-lp-h" style="--kz-c:' + c.color + '">' + '<p class="kz-lp-n">' + nm(c, an) + nmAn(c, an) + '</p><h1>' + p.h.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</h1><p class="kz-lead">' + esc(p.lead) + '</p>';
+    h += got ? '<div class="kl-first">' + openBtn('') + '</div>' : c.open ? '<div class="kl-first">' + goBtn(c, '') + '</div>' : tryA ? '<div class="kl-first">' + tryA + '<small>登録もカードもいりません。解説も、全部見られます</small></div>' : '';
+    h += '<div class="kz-duo">' + phone(sh + '-home', c.name + 'のホームの画面', 'back') + phone(p.front || sh + '-ans', '問題を解いて、解説を読む画面', 'hero') + '</div></section><p class="kz-shot-n">実際の画面です。' + (p.mihon || '問題は、紹介のための見本です') + '</p>';
     h += '<dl class="kz-facts"><div><dt>' + one + '</dt><dd>' + (got ? 'お支払い済み' : priceHTML(c, an, 'sm')) + '</dd></div><div><dt>支払い</dt><dd>1回だけ</dd></div><div><dt>見られる期間</dt><dd>ずっと</dd></div></dl>';
-    if (p.set) h += '<ul class="kz-set">' + p.set.map(function (x) { return '<li><b>' + esc(x[0]) + '</b><span class="n"><strong class="t-num">' + x[1] + '</strong>' + x[2] + '</span><small>' + esc(x[3]) + '</small></li>'; }).join('') + '</ul>';
-    if (got) h += '<div class="kz-lp-go">' + openBtn('') + '</div>'; else if (c.open) h += '<div class="kz-lp-go">' + goBtn(c, '') + '</div>';
-    if (!got) h += tryHTML(c);
-    h += '<section class="kz-sec">' + chap('', '', 'この講座でできること') + '<div class="kz-scenes">' + p.scenes.map(function (x) {
-      return '<article class="kz-scene">' + (x.k ? '<em class="kz-scene-k">' + esc(x.k) + '</em>' : '') + '<h3>' + x.t.map(function (y) { return '<span>' + esc(y) + '</span>'; }).join('') + '</h3><p>' + esc(x.d) + '</p>' + phone(x.img || sh + '-' + x.s, x.t.join('') + 'の画面', x.s === 'play' ? 'short' : '') + '</article>';
-    }).join('') + '</div><p class="kz-print">' + ic('doc') + '<span><b>紙で解きたい日は、プリントで</b>問題と、解答・解説を、単元ごとに印刷できます</span></p></section>';
-    if (c.subs) h += subsHTML(c, an, false, H);
+    // 見せる所（kouza-lp.js）：声 → 場面（途中に、さわれる図）→ 量
+    var base = c.group ? c.id : c.subs ? (c.id === 'chugaku' ? 'chu1' : shotsOf(c)) : c.id, U = c.units ? c : find(c.members ? 'chu1' : base);   // まとめの講座では、例にする科目
+    h += '<div style="--kz-c:' + c.color + '">' + L.koe(p) + L.bunkai(c, base) + L.bamen(p, function (x) { return phone(x.img || sh + '-' + x.s, x.t.join('') + 'の画面', x.s === 'play' && !p.mihon && c.id !== 'kobun' ? 'short' : ''); }, L.sawaru(c)) + L.dekiru(p) + L.susumi(U, U !== c, un(U), qn(U)) + '</div>';
     if (c.units) h += unitsHTML(c, an);
-    h += '<section class="kz-sec">' + chap('', '', 'こんな方に') + kvHTML(SCENE_ART.nayami, 'in') + '<ul class="kz-who">' + p.who.map(function (x) { return '<li>' + ic('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul></section>';
+    h += '<p class="kz-print">' + ic('doc') + '<span><b>紙で解きたい日は、プリントで</b>問題と、解答・解説を、単元ごとに印刷できます</span></p>';
+    if (!got) h += tryHTML(c);
+    if (c.subs) h += subsHTML(c, an, false, H);
+    h += L.oya(c, p, yen(c.price), per(c) ? per(c) + ' ' : '', ic, PAGE + 'tokushoho.html');
     h += '<section class="kz-sec">' + chap('', '', 'よくある質問') + faqHTML(faq) + '</section>';
-    h += kvHTML(SCENE_ART.kansei, 'in end') + (got ? '<div class="kz-close"><p class="k">お支払い済み</p><p class="h">' + nm(c, an) + '</p>' + openBtn('') + '<small>家勉部にログインして、部屋へ進みます</small></div>' + footHTML(an) + '<div class="kz-bar"><div class="kz-bar-in"><div class="kz-bar-p"><span>' + nm(c, an) + '</span><b>' + (c.ready || (c.subs && c.subs[0].ready) ? 'ひらいています' : '申込ずみ') + '</b></div>' + openBtn(' go') + '</div></div>' : '') + (got ? '' : '<div class="kz-close"><p class="k">' + '受講料' + '</p><p class="h">' + nm(c, an) + '</p>' + priceHTML(c, an, 'lg') + goBtn(c, '') +
-      '<small>' + (c.open ? '家勉部にログインして、お申込みへ進みます' : '受付が始まったら、公式LINEでお知らせします') + '</small>' +
+    h += kvHTML(SCENE_ART.kansei, 'in end') + '<p class="kl-end"><span class="t-nw">全部○になるまで、</span><span class="t-nw">1問ずつ。</span></p>' + (got ? '<div class="kz-close"><p class="k">お支払い済み</p><p class="h">' + nm(c, an) + '</p>' + openBtn('') + '<small>家勉部にログインして、部屋へ進みます</small></div>' + footHTML(an) + '<div class="kz-bar"><div class="kz-bar-in"><div class="kz-bar-p"><span>' + nm(c, an) + '</span><b>' + (c.ready || (c.subs && c.subs[0].ready) ? 'ひらいています' : '申込ずみ') + '</b></div>' + openBtn(' go') + '</div></div>' : '') + (got ? '' : '<div class="kz-close"><p class="k">' + '受講料' + '</p><p class="h">' + nm(c, an) + '</p>' + priceHTML(c, an, 'lg') + (c.open || !tryA ? goBtn(c, '') : '') + tryA +
+      '<small>' + (c.open ? '家勉部にログインして、お申込みへ進みます' : 'お申込みの受付は準備中です。始まったら、公式LINEでお知らせします') + '</small>' +
       '<ul class="kz-trust"><li>' + ic('check') + '<span>支払いは1回だけ。月々の支払いはありません</span></li><li>' + ic('check') + '<span>期限なし。買った講座は、ずっと見られます</span></li>' + (buShow() ? '<li>' + ic('check') + '<span>本入部をしていなくても使えます</span></li>' : '') + '</ul></div>' + footHTML(an));
     if (got) return h;
-    return h + '<div class="kz-bar"><div class="kz-bar-in"><div class="kz-bar-p"><span>' + nm(c, an) + '</span>' + priceHTML(c, an, 'sm') + '</div>' + goBtn(c, ' go') + '</div></div>';
+    return h + '<div class="kz-bar"><div class="kz-bar-in"><div class="kz-bar-p"><span>' + nm(c, an) + (c.open ? '' : '・受付準備中') + '</span>' + priceHTML(c, an, 'sm') + '</div>' + (c.open || !tryA ? goBtn(c, ' go') : tryA.replace('t-btn try', 't-btn go')) + '</div></div>';
   }
   function faqHTML(L) {
     return '<div class="kz-faq">' + L.map(function (x) { return '<details><summary><span class="kz-q t-num">Q</span><span>' + esc(x.q) + '</span>' + ic('chev', 'kz-fq-c') + '</summary><p>' + esc(x.a) + '</p></details>'; }).join('') + '</div>';
@@ -492,7 +503,7 @@
   function tryHTML(c) {
     var L = c.subs ? c.subs.filter(canTry) : canTry(c) ? [c] : []; if (!L.length) return ''; var n = TRY[L[0].id], w = c.id === 'kobun';
     if (w) return '<section class="kz-try"><h2>まずは、ためしに</h2><p>イラスト古文単語を3語と、古文法・漢文を1問ずつ。申し込んだ人と同じ画面で、解説まで全部見られます。登録もカードもいりません。</p><a class="t-btn" href="' + PORTAL + '?try=kobun">ためしに やってみる</a></section>';   // 古典：単語と問題の両方（try.json の w と q）
-    return '<section class="kz-try"><h2>まずは、ためしに' + n + '問</h2><p>申し込んだ人と同じ画面で解けます。登録もカードもいりません。解説も、全部見られます。</p>' + (L.length > 1 ? '<div class="g">' + L.map(function (x) { return '<a href="' + PORTAL + '?try=' + x.id + '">' + esc(x.name) + ic('chev') + '</a>'; }).join('') + '</div>' : '<a class="t-btn" href="' + PORTAL + '?try=' + L[0].id + '">ためしに' + n + '問 解く</a>') + '</section>';
+    return '<section class="kz-try" id="kzTry"><h2>まずは、ためしに' + n + '問</h2><p>申し込んだ人と同じ画面で解けます。登録もカードもいりません。解説も、全部見られます。</p>' + (L.length > 1 ? '<div class="g">' + L.map(function (x) { return '<a href="' + PORTAL + '?try=' + x.id + '">' + esc(x.name) + ic('chev') + '</a>'; }).join('') + '</div>' : '<a class="t-btn" href="' + PORTAL + '?try=' + L[0].id + '">ためしに' + n + '問 解く</a>') + '</section>';
   }
   function subsHTML(c, an, inApp, have) {
     return '<section class="kz-sec" id="kzSubs">' + chap('', '', c.id === 'sugaku' ? '範囲を選ぶ' : c.set ? '学年を選ぶ' : '科目を選ぶ') + '<div class="kz-subs">' + c.subs.map(function (x) {
@@ -772,13 +783,13 @@
   var root = document.getElementById('kz');
   if (root) {
     var q = new URLSearchParams(location.search), an = q.get('an') === '1', get = function () { var x = find(q.get('c')); if (x && x.members) x = find(x.group); return x && x.hidden ? null : x; }, c = get();
-    root.innerHTML = c ? detailHTML(c, an) : listHTML(an);
+    var last = '', paint = function () { var x = c ? detailHTML(c, an) : listHTML(an); if (x === last) return; last = x; root.innerHTML = x; if (c && lpOf(c)) { KouzaLP.run(root); if (location.hash === '#oya') document.getElementById('oya').scrollIntoView(); } }; paint();   // 中身が変わった時だけ描き直す
     root.classList.toggle('has-bar', !!c);
     document.title = c ? c.name + '｜家勉部' : '講座｜家勉部';
     fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
       .then(function (r) { return r.json(); }).then(function (d) {
         if (!d || !d.open || !(d.room && Object.keys(d.room).length) && !LIST.some(function (x) { return !!d.open[x.id] !== !!x.open || (x.year && !!d.open[x.id + '_year'] !== !!x.yearOpen); })) return;
-        Kouza._open(d.open, d.room); c = get(); root.innerHTML = c ? detailHTML(c, an) : listHTML(an);   // 受付中が変わった時だけ描き直す
+        Kouza._open(d.open, d.room); c = get(); paint();   // 受付中が変わった時だけ描き直す
       }).catch(function () {});
   }
 })();

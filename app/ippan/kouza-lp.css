@@ -1,0 +1,135 @@
+/* 講座の紹介ページの「見せる所」（kouza-lp.js）。画面の幅いっぱいの帯を、色を変えながらつなぐ。色は var(--名前) だけ */
+.kl-koe, .kl-b, .kl-w, .kl-ryou, .kl-bk, .kl-dk, .kl-oya { margin: 0 calc(var(--gutter) * -1); padding: 60px var(--gutter); text-align: center; }
+:is(.kl-koe, .kl-w, .kl-ryou, .kl-bk, .kl-dk, .kl-end) .t-nw { display: inline-block; }
+:is(.kl-koe, .kl-w, .kl-ryou, .kl-bk, .kl-dk, .kl-oya) h2 { margin: 0; font: 900 clamp(23px, 6.6vw, 30px)/1.45 var(--f-disp); }
+/* 声 */
+.kl-koe { margin-top: 30px; padding-bottom: 64px; }
+.kl-koe ul { display: grid; gap: 14px; max-width: 460px; margin: 28px auto 0; padding: 0; list-style: none; }
+.kl-koe li { position: relative; display: flex; align-items: center; justify-content: center; width: fit-content; max-width: 88%; min-height: 52px; box-sizing: border-box; padding: 11px 20px; border-radius: var(--r-xl); background: var(--on-brand); color: var(--brand); font-size: 14.5px; font-weight: 900; line-height: 1.55; text-align: left; text-wrap: balance; word-break: auto-phrase; }
+.kl-koe li:nth-child(2) { justify-self: end; }
+.kl-koe li::after { content: ''; position: absolute; left: 22px; bottom: -8px; border: 9px solid transparent; border-top-color: var(--on-brand); border-bottom: 0; }
+.kl-koe li:nth-child(2)::after { left: auto; right: 22px; }
+.kl-ans { margin: 40px 0 0; font-size: 16px; font-weight: 900; line-height: 1.6; }
+.kl-ans b { display: block; margin-top: 6px; font: 900 clamp(23px, 6.6vw, 30px)/1.5 var(--f-disp); color: var(--yellow); }
+/* 場面：言葉 → 見出し → 本物の画面 */
+.kl-b { position: relative; overflow: hidden; padding-bottom: 0; color: var(--t); }
+.kl-b > * { position: relative; }
+.kl-b > .kl-sun { position: absolute; left: 50%; top: 60px; width: 480px; height: 480px; margin-left: -240px; border-radius: 50%; background: radial-gradient(closest-side, var(--s) 0 60%, transparent 100%); will-change: transform; }
+.kl-b .kl-v { margin: 0; font: 900 clamp(46px, 14.6vw, 66px)/1.15 var(--f-disp); letter-spacing: .02em; color: var(--k); white-space: nowrap; }
+.kl-k { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; margin-top: 18px; padding: 0 14px; border-radius: var(--r-pill); background: var(--k); color: var(--kt); font-size: 12.5px; font-weight: 900; font-style: normal; white-space: nowrap; }
+.kl-b h3 { margin: 16px 0 0; font: 900 clamp(19px, 5.9vw, 27px)/1.5 var(--f-disp); }
+.kl-b h3 span, .kl-b h3 b { display: block; white-space: nowrap; }
+.kl-b h3 b { font-weight: 900; color: var(--k); }
+.kl-b .d { max-width: 22em; margin: 14px auto 0; font-size: 14.5px; font-weight: 700; line-height: 1.9; text-wrap: balance; }
+.kl-b .kz-ph { width: min(72%, 280px); height: 440px; box-sizing: border-box; margin: 34px auto 0; padding-bottom: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: 0 26px 50px color-mix(in srgb, var(--brand) 42%, transparent); }
+.kl-b .kz-ph.short { height: 330px; }
+.kl-b .kz-ph img { border-radius: calc(var(--r-xl) - 7px) calc(var(--r-xl) - 7px) 0 0; }
+.kl-b.asa { --kt: var(--on-brand); --t: var(--brand); --k: color-mix(in srgb, var(--east) 82%, var(--brand)); --s: color-mix(in srgb, var(--yellow) 40%, var(--on-brand)); background: linear-gradient(color-mix(in srgb, var(--yellow) 26%, var(--on-brand)), color-mix(in srgb, var(--east) 20%, var(--on-brand))); }
+.kl-b.gozen { --kt: var(--on-brand); --t: var(--brand); --k: color-mix(in srgb, var(--west) 78%, var(--brand)); --s: var(--on-brand); background: linear-gradient(color-mix(in srgb, var(--west) 20%, var(--on-brand)), var(--on-brand)); }
+.kl-b.hiru { --kt: var(--on-brand); --t: var(--brand); --k: color-mix(in srgb, var(--east) 82%, var(--brand)); --s: color-mix(in srgb, var(--yellow) 30%, var(--on-brand)); background: linear-gradient(var(--on-brand), color-mix(in srgb, var(--yellow) 46%, var(--on-brand))); }
+.kl-b.yuu { --kt: var(--on-yellow); --t: var(--on-brand); --k: var(--yellow); --s: color-mix(in srgb, var(--east) 28%, var(--brand)); background: linear-gradient(var(--brand), color-mix(in srgb, var(--east) 46%, var(--brand)) 64%, color-mix(in srgb, var(--east) 58%, var(--yellow))); }
+.kl-b.yoru { --kt: var(--on-yellow); --t: var(--on-brand); --k: var(--yellow); --s: color-mix(in srgb, var(--west) 26%, var(--brand)); background: linear-gradient(var(--brand), color-mix(in srgb, var(--west) 26%, var(--brand))); }
+/* さわれる図 */
+.kl-w { background: radial-gradient(closest-side at 50% 52%, color-mix(in srgb, var(--kz-c) 44%, var(--brand)), var(--brand)); }
+.kl-w h2 span + span { color: var(--yellow); }
+.kl-w > small { display: block; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.kl-w-c { max-width: 440px; box-sizing: border-box; margin: 26px auto 0; padding: 18px 16px 20px; border-radius: var(--r-xl); background: var(--on-brand); color: var(--brand); box-shadow: 0 26px 50px color-mix(in srgb, black 34%, transparent); }
+.kl-w-v { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--brand2); }
+.kl-w-v b { font: 800 21px/1.3 var(--f-num), var(--f-ja); color: var(--brand); white-space: nowrap; } .kl-w-v sup { font-size: .62em; line-height: 0; }
+.kl-w svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+.kl-w svg :is(.ax, .th, .mn, .nv, .rd, .ds) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.kl-w svg .ax { stroke: color-mix(in srgb, var(--brand) 46%, var(--on-brand)); stroke-width: 1.4; }
+.kl-w svg .th { stroke: color-mix(in srgb, var(--brand) 24%, var(--on-brand)); stroke-width: 2; }
+.kl-w svg .mn { stroke: var(--brand); stroke-width: 3; } .kl-w svg .nv { stroke: var(--brand); stroke-width: 2.4; }
+.kl-w svg .rd { stroke: var(--east); stroke-width: 3; }
+.kl-w svg .ds { stroke: var(--east); stroke-width: 1.4; stroke-dasharray: 3 5; }
+.kl-w svg .pt { fill: var(--east); } .kl-w svg .nvf { fill: var(--brand); }
+.kl-w svg .bx { fill: color-mix(in srgb, var(--yellow) 62%, var(--on-brand)); stroke: var(--on-brand); stroke-width: .8; }
+.kl-w svg .hk { fill: color-mix(in srgb, var(--west) 9%, var(--on-brand)); stroke: color-mix(in srgb, var(--brand) 30%, var(--on-brand)); stroke-width: 1.6; }
+.kl-w svg .tb { fill: var(--west); transition: transform .5s cubic-bezier(.3, .7, .3, 1); }
+.kl-w svg text { font: 700 12.5px var(--f-ja); fill: var(--brand2); } .kl-w svg text.it { font: italic 700 14px Georgia, serif; fill: var(--brand); }
+.kl-w-r { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; margin-top: 10px; }
+.kl-w-r button { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid color-mix(in srgb, var(--brand) 28%, var(--on-brand)); border-radius: var(--r-md); background: transparent; color: var(--brand); font: 800 22px/1 var(--f-num); cursor: pointer; }
+.kl-w-r input { -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.kl-w-r input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--brand) var(--p, 50%), color-mix(in srgb, var(--brand) 16%, var(--on-brand)) 0); }
+.kl-w-r input::-moz-range-track { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--brand) 16%, var(--on-brand)); }
+.kl-w-r input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border: 4px solid var(--on-brand); border-radius: 50%; background: var(--east); box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 40%, transparent); }
+.kl-w-r input::-moz-range-thumb { width: 24px; height: 24px; border: 4px solid var(--on-brand); border-radius: 50%; background: var(--east); }
+.kl-w-s { display: flex; flex-direction: column; justify-content: center; min-height: 92px; box-sizing: border-box; margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); }
+.kl-w-s b { font: 900 17px/1.5 var(--f-disp); } .kl-w-s span { margin-top: 3px; font-size: 13px; font-weight: 500; line-height: 1.7; color: var(--brand2); text-wrap: balance; }
+.kl-w-s.ok { background: color-mix(in srgb, var(--green, var(--west)) 16%, var(--on-brand)); } .kl-w-s.ng { background: color-mix(in srgb, var(--east) 12%, var(--on-brand)); }
+.kl-w-q { margin: 2px 0 16px; font-size: 14px; font-weight: 700; }
+.kl-bun { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kl-bun button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 14px; border: 1.5px solid color-mix(in srgb, var(--brand) 24%, var(--on-brand)); border-radius: var(--r-md); background: transparent; color: var(--brand); font: 700 16px/1.4 var(--f-ja); white-space: nowrap; cursor: pointer; }
+.kl-bun button.ng { border-style: dashed; color: color-mix(in srgb, var(--brand) 62%, var(--on-brand)); }
+.kl-bun button.ok { flex-direction: column; gap: 0; border-color: var(--east); background: color-mix(in srgb, var(--east) 9%, var(--on-brand)); }
+.kl-bun s { font-size: 13px; color: var(--brand2); text-decoration-color: var(--east); text-decoration-thickness: 2px; } .kl-bun b { font-weight: 900; color: color-mix(in srgb, var(--east) 82%, var(--brand)); }
+.kl-tate { position: relative; display: flex; flex-direction: column; align-items: center; width: 150px; margin: 0 auto; }
+.kl-tate button { position: relative; display: flex; align-items: center; justify-content: center; width: 58px; height: 54px; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--brand); font: 700 34px/1 'Shippori Mincho', 'Hiragino Mincho ProN', serif; cursor: pointer; }
+.kl-tate button:not(.ok) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 20%, var(--on-brand)); } .kl-tate button + button { margin-top: 8px; }
+.kl-tate button.ok { background: var(--yellow); color: var(--on-yellow); }
+.kl-tate button.ok::after { content: attr(data-n); position: absolute; right: -40px; top: 50%; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font: 800 14px/1 var(--f-num); }
+.kl-tate button.ng { animation: kl-yure .3s; } @keyframes kl-yure { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.kl-tate sub { align-self: flex-start; margin: -2px 0 2px 34px; font: 700 15px/1.3 'Shippori Mincho', 'Hiragino Mincho ProN', serif; vertical-align: 0; }
+/* 量 */
+.kl-ryou h2 span + span { color: var(--yellow); }
+.kl-ryou dl { display: grid; max-width: 440px; margin: 28px auto 0; border-top: 1px solid var(--line); }
+.kl-ryou dl div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 80px; border-bottom: 1px solid var(--line); }
+.kl-ryou dt { font-size: 15px; font-weight: 700; white-space: nowrap; } .kl-ryou dd { margin: 0; font: 800 46px/1 var(--f-num); color: var(--yellow); white-space: nowrap; }
+.kl-ryou i { font-style: normal; font-variant-numeric: tabular-nums; } .kl-ryou dd small { margin-left: 6px; font: 900 15px var(--f-ja); color: var(--ink); }
+.kl-ryou .n { margin: 16px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.kl-ryou + .kz-sec { margin-top: 10px !important; }
+.kl-ryou > .d, .kl-bk > .d, .kl-oya > .d { max-width: 23em; margin: 14px auto 0; font-size: 14.5px; font-weight: 700; line-height: 1.9; text-wrap: balance; word-break: auto-phrase; } .kl-ryou > .d b { font-size: 1.2em; color: var(--yellow); }
+.kl-ryou dl { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.kl-ryou dl div { flex-direction: column; justify-content: center; gap: 8px; min-height: 0; padding: 18px 2px; border-bottom: 0; } .kl-ryou dl div + div { border-left: 1px solid var(--hair); }
+.kl-ryou dl dt { font-size: 12.5px; color: var(--muted); } .kl-ryou dl dd { font-size: 34px; } .kl-ryou dl dd small { margin-left: 3px; font-size: 13px; }
+/* 何日目に、何をするか */
+.kl-tl { position: relative; display: grid; gap: 30px; max-width: 440px; margin: 36px auto 0; padding: 0; list-style: none; text-align: left; }
+.kl-tl li { position: relative; display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 16px; }
+.kl-tl li:not(:last-child)::before { content: ''; position: absolute; left: 32px; top: 66px; bottom: -30px; width: 2px; background: color-mix(in srgb, var(--yellow) 46%, var(--brand)); }
+.kl-tl .k { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 66px; height: 66px; box-sizing: border-box; border: 2px solid var(--yellow); border-radius: 50%; background: var(--brand); font-size: 11px; font-weight: 900; line-height: 1.2; white-space: nowrap; } .kl-tl .k b { font: 800 22px/1.05 var(--f-num); color: var(--yellow); }
+.kl-tl li:last-child .k { background: var(--yellow); color: var(--on-yellow); } .kl-tl li:last-child .k b { color: var(--on-yellow); }
+.kl-tl strong { display: block; padding-top: 6px; font: 900 18px/1.5 var(--f-disp); } .kl-tl p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.8; color: var(--ink2); }
+.kl-tl .u { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .kl-tl .u em { display: flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: var(--r-xs); background: var(--brand2); font-size: 12.5px; font-weight: 700; font-style: normal; line-height: 1.4; color: var(--on-brand); }
+/* 入試の1問を分ける */
+.kl-bk { padding-top: 0; padding-bottom: 72px; } .kl-bk h2 span + span, .kl-dk h2 span + span { color: var(--yellow); }
+.kl-bk-c { max-width: 440px; margin: 28px auto 0; }
+.kl-bk .q { margin: 0; padding: 20px 18px 22px; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); font: 900 clamp(17px, 4.9vw, 20px)/1.6 var(--f-disp); text-wrap: balance; word-break: auto-phrase; } .kl-bk .q small { display: block; margin-bottom: 4px; font: 700 12.5px/1.5 var(--f-ja); color: var(--brand2); }
+.kl-bk ol { display: grid; gap: 10px; margin: 0; padding: 26px 0 0; list-style: none; text-align: left; }
+.kl-bk li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); }
+.kl-bk li::before { content: ''; position: absolute; left: 33px; top: -10px; width: 2px; height: 10px; background: var(--yellow); } .kl-bk li:first-child::before { top: -26px; height: 26px; }
+.kl-bk li i { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); font: 800 17px/1 var(--f-num); }
+.kl-bk li b { display: block; font-size: 15.5px; font-weight: 900; line-height: 1.55; } .kl-bk li small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: var(--on-brand2); }
+/* こう変わる */
+.kl-dk ul { display: grid; gap: 16px; max-width: 440px; margin: 28px auto 0; padding: 0; list-style: none; text-align: left; }
+.kl-dk li { overflow: hidden; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); } .kl-dk li p { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0; padding: 13px 16px; }
+.kl-dk li small { font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap; } .kl-dk li span { font-size: 14px; font-weight: 700; line-height: 1.6; text-wrap: balance; word-break: auto-phrase; }
+.kl-dk .a { background: color-mix(in srgb, var(--brand) 9%, var(--on-brand)); color: color-mix(in srgb, var(--brand) 78%, var(--on-brand)); }
+.kl-dk .b { padding: 17px 16px 18px; } .kl-dk li .b small { color: color-mix(in srgb, var(--east) 82%, var(--brand)); font-weight: 900; } .kl-dk li .b span { font: 900 17px/1.55 var(--f-disp); }
+/* 保護者の方へ */
+.kl-oya { margin-top: 64px; scroll-margin-top: 0; background: var(--on-brand); color: var(--brand); }
+.kl-oya ul { display: grid; max-width: 480px; margin: 26px auto 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--brand) 16%, var(--on-brand)); list-style: none; text-align: left; }
+.kl-oya li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 16px; padding: 20px 2px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 16%, var(--on-brand)); } .kl-oya li svg { width: 26px; height: 26px; margin-top: 1px; color: color-mix(in srgb, var(--east) 82%, var(--brand)); }
+.kl-oya li b { font-size: 16px; font-weight: 900; line-height: 1.55; } .kl-oya li p, .kl-oya .no p { margin: 6px 0 0; font-size: 14px; line-height: 1.9; color: var(--brand2); }
+.kl-oya .no { max-width: 480px; box-sizing: border-box; margin: 24px auto 0; padding: 18px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); text-align: left; } .kl-oya .no b { font-size: 14.5px; }
+.kl-oya .t-btn { max-width: 440px; margin: 26px auto 0; background: var(--brand); color: var(--on-brand); } .kl-oya .tk { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; font-size: 13px; color: var(--brand2); }
+/* はじめのボタン・ためし */
+.kz-lp-h ~ .kz-close .kz-price.lg b { font-size: 28px; }
+.kl-first { max-width: 440px; margin: 24px auto 0; } .kl-first .t-btn { width: 100%; background: var(--yellow); color: var(--on-yellow); }
+.kl-first small { display: block; margin-top: 10px; font-size: 12.5px; text-align: center; color: var(--ink2); }
+.kz-lp-h ~ .kz-try { margin-top: 64px; } .kz-paper .kz-try .t-btn { background: var(--yellow); color: var(--on-yellow); }
+.kl-end { margin: 26px 0 0; font: 900 clamp(22px, 6.4vw, 30px)/1.5 var(--f-disp); text-align: center; }
+.kz-paper .kz-lead, .kl-b .d { word-break: auto-phrase; }
+div + .kz-print { margin-top: 56px; }
+.kz-close .t-btn.try { background: var(--yellow); color: var(--on-yellow); } .kz-close .t-btn.try:not(:first-of-type) { margin-top: 10px; }
+.kz-bar-p > .jun { font-size: 12px; font-weight: 700; color: var(--muted); }
+/* 出てくる動き（1回だけ） */
+.kl-go .kl-in h2, .kl-go .kl-b .kl-v, .kl-go .kl-b h3 > *, .kl-go .kl-ans > * { clip-path: inset(0 0 100% 0); transform: translateY(12px); transition: clip-path .6s cubic-bezier(.2, .8, .2, 1), transform .6s cubic-bezier(.2, .8, .2, 1); }
+.kl-go .kl-in.on h2, .kl-go .kl-in.on .kl-v, .kl-go .kl-in.on h3 > *, .kl-go .kl-in.on .kl-ans > * { clip-path: inset(-20% -5% -20% -5%); transform: none; }
+.kl-go .kl-in.on h3 span { transition-delay: .12s; } .kl-go .kl-in.on h3 b { transition-delay: .24s; } .kl-go .kl-in.on .kl-ans > * { transition-delay: .8s; } .kl-go .kl-in.on .kl-ans b { transition-delay: 1.05s; }
+.kl-go .kl-koe li { opacity: 0; transform: translateY(16px) scale(.86); transform-origin: 20% 100%; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1), opacity .2s; } .kl-go .kl-koe li:nth-child(2) { transform-origin: 80% 100%; }
+.kl-go .kl-koe.on li { opacity: 1; transform: none; transition-delay: .15s; } .kl-go .kl-koe.on li:nth-child(2) { transition-delay: .32s; } .kl-go .kl-koe.on li:nth-child(3) { transition-delay: .49s; }
+.kl-go .kl-b .d { opacity: 0; transition: opacity .5s .4s; } .kl-go .kl-b .on .d { opacity: 1; }
+.kl-go .kl-b .kz-ph { transform: translateY(90px); transition: transform .8s cubic-bezier(.2, .9, .3, 1.08); } .kl-go .kl-b .kz-ph.on { transform: none; }
+@media (min-width: 720px) { .kl-b { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; padding: 64px var(--gutter) 0; } .kl-b .kz-ph { width: 280px; margin: 0 auto; align-self: end; } }
+@media (prefers-reduced-motion: reduce) { .kl-w svg .tb { transition: none; } .kl-tate button.ng { animation: none; } }

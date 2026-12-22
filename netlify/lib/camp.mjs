@@ -210,6 +210,9 @@ export async function memberOf(id) {
   return r && r[0];
 }
 
+// 紹介で申し込んだ人数（だめでも画面は出す）
+export async function refsOf(id) { return ((await db('camp_members?select=code&ref_by=eq.' + encodeURIComponent(id)).catch(() => [])) || []).length; }
+
 const newCode = () => 'W' + String(10000 + Math.floor(Math.random() * 90000));
 export async function apply(member, body) {
   const have = await memberOf(member.id);

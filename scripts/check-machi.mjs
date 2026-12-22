@@ -11,6 +11,7 @@ globalThis.fetch = async (u, o = {}) => {
   const x = String(u); if (!x.startsWith('https://db.test')) { DB.calls.push(x); return J({}, 500); } const q = decodeURIComponent(x.split('/rest/v1/')[1]), t = q.split('?')[0], m = o.method || 'GET'; DB.calls.push(m + ' ' + t);
   if (t === 'settings') return J([{ value: /eq\.camp\b/.test(q) ? DB.camp : {} }]);
   if (t === 'ippan_members') return J([{ id: ID, nickname: 'てすと', line_name: 'L', grade: '高2', role: '高校生', level: 11, onboarded_at: '2026-12-20', stopped: false, tester: DB.tester, answers: {} }]);
+  if (t === 'camp_members' && /ref_by=eq/.test(q)) return J(DB.refs || []);
   if (t === 'camp_members') { if (m === 'POST') { DB.cm = { ...JSON.parse(o.body) }; return J([DB.cm], 201); } return J(DB.cm ? [DB.cm] : []); }
   if (t === 'rpc/camp_board_get') return J({ shared: { n: 3, live: { all: 0 }, top: [], prefs: [], ew: { e: {}, w: {} } }, person: DB.cm ? { code: DB.cm.code, pen: 'p', lv: 11, pref: '広島', mins: [], marks: {}, near: [] } : null });
   return J([]);
@@ -22,7 +23,7 @@ const A = { op: 'camp_apply', pen: 'ペン', level: 11, pref: '広島', family: 
 let r = await call({ op: 'me' }); ok(r.d.me && r.d.me.camp.can && r.d.me.camp.wait && !r.d.me.camp.joined && !r.d.me.camp.applied, '受け口：申し込む前は、申し込める・待ちの時刻が届く');
 r = await call(A); ok(r.d.camp === null && r.d.me && /^W\d{5}$/.test(r.d.me.applied && r.d.me.applied.code) && !r.d.me.joined, '受け口：申し込むと、番号だけ。合宿の中身・自習室のリンクは出ない'); ok(DB.cm && DB.cm.pref === '広島', '受け口：申込は台帳に残る');
 r = await call({ op: 'camp' }); ok(r.d.camp === null && !JSON.stringify(r.d).includes('link'), '受け口：待っている間は、合宿の中身を返さない'); const c1 = DB.cm.code; r = await call(A); ok(r.d.me.applied.code === c1, '受け口：2回押しても、番号は同じ');
-ok(!r.d.me.text && /^[A-Z0-9]{6}$/.test(r.d.me.invite || ''), '受け口：紹介コードが届く・テキストのリンクはまだ無い'); DB.camp.text = 'https://example.com/t.pdf'; r = await call({ op: 'me' }); ok(r.d.me.camp.text === DB.camp.text, '受け口：申し込んだ人に、テキストのリンクが届く'); { const c = DB.cm; DB.cm = null; r = await call({ op: 'me' }); ok(!r.d.me.camp.text, '受け口：申し込んでいない人には、テキストのリンクを渡さない'); DB.cm = c; } DB.camp.text = 'javascript:1'; r = await call({ op: 'me' }); ok(!r.d.me.camp.text, '受け口：https のリンクだけ'); DB.camp.text = 'https://example.com/t.pdf';
+ok(!r.d.me.text && /^[A-Z0-9]{6}$/.test(r.d.me.invite || ''), '受け口：紹介コードが届く・テキストのリンクはまだ無い'); DB.refs = [{ code: 'W2' }, { code: 'W3' }]; r = await call({ op: 'me' }); ok(r.d.me.camp.refs === 2, '受け口：待っている間も、紹介で申し込んだ人数が届く'); DB.camp.text = 'https://example.com/t.pdf'; r = await call({ op: 'me' }); ok(r.d.me.camp.text === DB.camp.text, '受け口：申し込んだ人に、テキストのリンクが届く'); { const c = DB.cm; DB.cm = null; r = await call({ op: 'me' }); ok(!r.d.me.camp.text, '受け口：申し込んでいない人には、テキストのリンクを渡さない'); DB.cm = c; } DB.camp.text = 'javascript:1'; r = await call({ op: 'me' }); ok(!r.d.me.camp.text, '受け口：https のリンクだけ'); DB.camp.text = 'https://example.com/t.pdf';
 DB.tester = true; r = await call({ op: 'me' }); ok(r.d.me.camp.joined && !r.d.me.camp.wait, '受け口：確かめる人には、中身が見える'); DB.tester = false;
 delete DB.camp.wait; r = await call({ op: 'me' }); ok(r.d.me.camp.joined && !r.d.me.camp.applied && !('wait' in r.d.me.camp), '受け口：wait を消すと、合宿に入れる'); r = await call({ op: 'camp' }); ok(r.d.camp && r.d.camp.me && r.d.camp.me.code === c1, '受け口：中身も同じ番号で出る');
 globalThis.fetch = real;

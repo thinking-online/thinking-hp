@@ -1,14 +1,17 @@
 /* 合宿の「申込、完了！」の画面（machi.js）。画面の幅いっぱいの帯でつなぐ。見出しとスマホの絵は shoukai.css と同じ。
-   色は紺・氷の水色・白だけ（塾長 2026/12/22：強調のオレンジや黄色を使うと、プロの感じがなくなる）。金色は王様の王冠だけ */
-#s-win { --ice: color-mix(in srgb, var(--west) 17%, var(--on-brand)); --ice2: color-mix(in srgb, var(--west) 34%, var(--on-brand)); }
+   色は西の青から東の赤へのグラデーションと紺（塾長 2026/12/22：黄色やオレンジの強調・放射状の光は使わない。水色1色でも物足りない）。後ろに大きな英字を置く */
+#s-win { --ice: color-mix(in srgb, var(--west) 17%, var(--on-brand)); --ice2: color-mix(in srgb, var(--west) 34%, var(--on-brand)); --mu: color-mix(in oklab, var(--west) 52%, var(--east)); --mo: color-mix(in srgb, var(--east) 30%, var(--on-brand)); }
+/* 後ろの英字 */
+.mc-bg { position: absolute !important; left: 50%; transform: translateX(-50%); font: 800 clamp(150px, 46vw, 240px)/.8 var(--f-num); letter-spacing: -.07em; white-space: nowrap; pointer-events: none; } .mc-bg::before, .mc-yoko span::before, .mc-n::before { content: attr(data-t); }
+.mc-yoko { position: absolute !important; inset: 0; overflow: hidden; pointer-events: none; } .mc-yoko span { position: absolute; top: 14px; writing-mode: vertical-rl; font: 800 clamp(58px, 17vw, 84px)/.8 var(--f-num); letter-spacing: -.03em; white-space: nowrap; } .mc-yoko span:first-child { left: -10px; transform: rotate(180deg); } .mc-yoko span + span { right: -10px; }
 #s-win.mc-on .t-band h1 span:first-child { color: var(--on-brand); } #s-win.mc-on .t-band .w-eye { color: var(--ice2); }
 #winBody [class^="mc-"] h2, #winBody [class^="mc-"] h3 { margin: 0; font-family: var(--f-disp); font-weight: 900; }
 #winBody [class^="mc-"] h2 { font-size: clamp(25px, 7.4vw, 32px); line-height: 1.45; }
-.mc-top, .mc-ima, .mc-sora, .mc-text, .mc-san, .mc-jun, .mc-yobu { position: relative; margin: 0 calc(var(--gutter) * -1); padding: 56px var(--gutter); text-align: center; }
-/* 1. 県の王様：静かな地に立つ。放射状の光は使わない（塾長 2026/12/22） */
-.mc-top { overflow: hidden; padding: 34px var(--gutter) 0; background: var(--ice); color: var(--brand); }
+.mc-top, .mc-ima, .mc-sora, .mc-text, .mc-san, .mc-jun, .mc-yobu, .mc-owari { position: relative; margin: 0 calc(var(--gutter) * -1); padding: 56px var(--gutter); text-align: center; }
+/* 1. 県の王様：西の青と東の赤がまざる地に立つ。両わきに県の名前 */
+.mc-top { overflow: hidden; padding: 34px var(--gutter) 0; background: linear-gradient(118deg, var(--west) 4%, var(--mu) 52%, color-mix(in srgb, var(--east) 78%, var(--on-brand)) 100%); color: var(--on-brand); }
 .mc-top > * { position: relative; }
-.mc-ken { position: absolute !important; left: 0; right: 0; bottom: 0; height: 420px; background: linear-gradient(transparent 0 324px, var(--ice2) 324px); }   /* 床 */
+.mc-top .mc-yoko span { color: color-mix(in srgb, var(--on-brand) 24%, transparent); }
 #winBody .mc-top h2 { font-size: clamp(38px, 11.6vw, 52px); line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
 .mc-dai { margin: 10px 0 0; font: 900 clamp(18px, 5.2vw, 22px)/1.4 var(--f-disp); } .mc-dai b { font-size: 1.36em; }
 .mc-king { display: flex; align-items: flex-end; justify-content: center; width: min(66%, 270px); min-height: 380px; margin: 6px auto 0; padding-bottom: 74px; }
@@ -21,35 +24,46 @@
 .mc-tk dt { font-size: 12px; font-weight: 700; color: var(--brand2); } .mc-tk dd { margin: 3px 0 0; font-size: 22px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; } .mc-tk dd.num { font: 800 clamp(20px, 6.2vw, 25px)/1.2 var(--f-num); white-space: nowrap; }
 /* 2. 準備中と、開く時 */
 .mc-ima { padding: 60px var(--gutter) 46px; } .mc-ima p { max-width: 21em; margin: 18px auto 0; font-size: 15px; font-weight: 700; line-height: 1.95; }
-.mc-sora { overflow: hidden; padding: 58px var(--gutter) 0; background: linear-gradient(var(--brand), color-mix(in srgb, var(--west) 46%, var(--brand)) 52%, color-mix(in srgb, var(--west) 62%, var(--on-brand)) 82%); color: var(--on-brand); }
-.mc-sora > * { position: relative; } .mc-sora .k { margin: 0; font-size: 16px; font-weight: 900; }
+.mc-sora { overflow: hidden; padding: 58px var(--gutter) 0; background: linear-gradient(var(--brand), color-mix(in srgb, var(--west) 58%, var(--brand)) 36%, var(--mu) 66%, var(--mo) 92%); color: var(--on-brand); }
+.mc-sora > * { position: relative; } .mc-sora .mc-bg { top: 96px; color: color-mix(in srgb, var(--on-brand) 9%, transparent); } .mc-sora .k { margin: 0; font-size: 16px; font-weight: 900; }
 .mc-hi { position: absolute !important; left: 50%; top: 236px; width: 420px; height: 420px; margin-left: -210px; border-radius: 50%; background: var(--on-brand); }
 .mc-when { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 12px; margin: 14px 0 0; }
 .mc-when b { font: 800 clamp(74px, 23vw, 100px)/1 var(--f-num); letter-spacing: -.05em; } .mc-when i { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; background: var(--on-brand); color: var(--brand); font: 900 21px/1 var(--f-disp); }
 .mc-when strong { grid-column: 1 / -1; margin-top: 84px; font: 900 clamp(42px, 13vw, 56px)/1.2 var(--f-disp); color: var(--brand); white-space: nowrap; } .mc-when.tx { display: block; padding-bottom: 250px; } .mc-when.tx strong { color: var(--on-brand); font-size: 28px; white-space: normal; }
 .mc-line { margin: 38px calc(var(--gutter) * -1) 0; padding: 26px var(--gutter) 34px; background: var(--brand); } .mc-line p { margin: 0; font: 900 clamp(18px, 5.4vw, 22px)/1.5 var(--f-disp); color: var(--on-brand); } .mc-line small { display: block; max-width: 24em; margin: 10px auto 0; font-size: 13px; font-weight: 700; line-height: 1.75; color: var(--on-brand2); }
 /* 3. 冬休みテキスト：表紙と同じ、うすい水色の地 */
-.mc-text { background: var(--ice); color: var(--brand); }
+.mc-text { overflow: hidden; background: linear-gradient(160deg, var(--on-brand), var(--ice) 46%, color-mix(in srgb, var(--mu) 34%, var(--on-brand))); color: var(--brand); } .mc-text > * { position: relative; } .mc-text .mc-yoko span { top: 196px; color: color-mix(in srgb, var(--brand) 7%, transparent); }
 .mc-book { display: block; width: min(60%, 236px); margin: 34px auto 56px; transform: perspective(900px) rotateY(-16deg) rotate(2deg); transform-origin: 0 50%; box-shadow: 1px 0 0 var(--on-brand), 4px 2px 0 var(--on-brand2), 7px 4px 0 var(--on-brand), 10px 6px 0 var(--on-brand2), 26px 26px 34px -14px color-mix(in srgb, var(--brand) 62%, transparent); } .mc-book img { display: block; width: 100%; height: auto; }
 .mc-text .t-btn { max-width: 340px; min-height: 58px; margin: 0 auto; background: var(--brand); color: var(--on-brand); font-size: 17px; font-weight: 900; } .mc-text small { display: block; margin-top: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.7; color: var(--brand2); }
 .mc-soon { margin: 0; font: 900 20px/1.5 var(--f-disp); }
 /* 4. 開いたら、まずこの3つ */
 .mc-san { padding-bottom: 0; } .mc-san ol { margin: 0; padding: 0; list-style: none; }
-.mc-san li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); align-items: center; gap: 14px; min-height: 270px; margin: 0 calc(var(--gutter) * -1); padding: 26px var(--gutter) 0; overflow: hidden; border-bottom: 1px solid var(--line); text-align: left; }
+.mc-san { background: var(--brand); } .mc-san h2 { margin-bottom: 34px !important; } .mc-san li { color: var(--on-brand); background: linear-gradient(115deg, var(--brand) 20%, var(--c) 130%); --c: var(--west); } .mc-san li:nth-child(2) { --c: var(--mu); background: linear-gradient(245deg, var(--brand) 20%, var(--c) 130%); } .mc-san li:nth-child(3) { --c: var(--east); }
+.mc-san li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); align-items: center; gap: 14px; min-height: 270px; margin: 0 calc(var(--gutter) * -1); padding: 26px var(--gutter) 0; overflow: hidden; text-align: left; }
 .mc-san li:nth-child(even) { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); } .mc-san li:nth-child(even) .mc-st { order: 2; }
-.mc-n { position: absolute; left: calc(var(--gutter) - 4px); top: 18px; font: 800 60px/1 var(--f-num); color: var(--ice2); } .mc-san li:nth-child(even) .mc-n { left: calc(42% + 22px); }
-.mc-st { padding: 58px 0 26px; } #winBody .mc-st h3 { font-size: clamp(18px, 5.4vw, 22px); line-height: 1.45; } .mc-st .t-nw { display: block; } .mc-st p { margin: 10px 0 0; font-size: 13.5px; font-weight: 700; line-height: 1.75; color: var(--ink2); }
+.mc-n { position: absolute; left: calc(var(--gutter) - 8px); top: 6px; font: 800 190px/.9 var(--f-num); letter-spacing: -.06em; color: color-mix(in srgb, var(--on-brand) 13%, transparent); } .mc-san li:nth-child(even) .mc-n { left: calc(42% + 14px); }
+.mc-st { position: relative; padding: 40px 0 40px; } #winBody .mc-st h3 { font-size: clamp(18px, 5.4vw, 22px); line-height: 1.45; } .mc-st .t-nw { display: block; } .mc-st p { margin: 10px 0 0; font-size: 13.5px; font-weight: 700; line-height: 1.75; color: var(--on-brand); }
 .mc-san .sk-ph { align-self: end; width: 100%; margin: 0; aspect-ratio: 1 / 1.5; }
-/* 5. 今のうちに */
+/* 5. 今のうちに：紙の色 */
+.mc-jun { background: var(--on-brand); color: var(--brand); --line: color-mix(in srgb, var(--brand) 18%, var(--on-brand)); --ink: var(--brand); --ink2: color-mix(in srgb, var(--brand) 74%, var(--on-brand)); }
 .mc-jun > p { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--ink2); } .mc-jun > div { margin-top: 24px; border-top: 1px solid var(--line); }
 .mc-jun button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 84px; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.mc-jun i { display: flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border: 2px solid var(--ink2); border-radius: 50%; } .mc-jun svg { width: 24px; fill: none; stroke: var(--brand); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
-.mc-jun [aria-pressed="true"] i { border-color: var(--on-brand); background: var(--on-brand); } .mc-jun [aria-pressed="true"] svg { stroke-dashoffset: 0; transition: stroke-dashoffset .28s; }
+.mc-jun i { display: flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border: 2px solid var(--ink2); border-radius: 50%; } .mc-jun svg { width: 24px; fill: none; stroke: var(--on-brand); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; }
+.mc-jun [aria-pressed="true"] i { border-color: var(--west); background: var(--west); } .mc-jun [aria-pressed="true"] svg { stroke-dashoffset: 0; transition: stroke-dashoffset .28s; }
 .mc-jun b { display: block; font-size: 16px; font-weight: 900; line-height: 1.5; } .mc-jun small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 700; line-height: 1.6; color: var(--ink2); }
-/* 6. 友だち */
-.mc-yobu { padding: 0; } .mc-yobu > img { display: block; width: 100%; height: auto; aspect-ratio: 1 / .92; object-fit: cover; object-position: 50% 24%; }
-.mc-yobu > div { padding: 30px var(--gutter) 10px; } .mc-yobu .t-nw + .t-nw { margin-top: 10px; } .mc-yobu h2 b { margin: 0 4px; font: 800 1.34em/1 var(--f-num); } .mc-yobu p { margin: 12px 0 22px; font-size: 14.5px; font-weight: 700; line-height: 1.8; } .mc-yobu .t-btn.go { background: var(--on-brand); color: var(--brand); font-weight: 900; } .mc-yobu .t-btn { max-width: 340px; min-height: 58px; margin: 0 auto; font-size: 17px; }
+/* 6. 友だち：王冠の山（1人・3人・5人） */
+.mc-yobu { overflow: hidden; background: linear-gradient(200deg, var(--brand) 12%, color-mix(in srgb, var(--mu) 62%, var(--brand)) 62%, color-mix(in srgb, var(--east) 62%, var(--brand))); color: var(--on-brand); } .mc-yobu > * { position: relative; }
+.mc-yobu .mc-bg { top: 210px; font-size: clamp(210px, 66vw, 330px); color: color-mix(in srgb, var(--on-brand) 7%, transparent); }
+.mc-yobu > p { margin: 14px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.9; } .mc-yobu > p b { margin: 0 3px; font: 800 24px/1 var(--f-num); } .mc-yobu > p.s { margin: 20px 0 24px; font: 900 clamp(16px, 4.8vw, 19px)/1.6 var(--f-disp); }
+.mc-pile { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; max-width: 380px; margin: 26px auto 0; padding: 0; border-bottom: 3px solid var(--on-brand); list-style: none; } .mc-pile li { position: relative; padding-bottom: 8px; margin-bottom: -46px; }
+.mc-pile { margin-bottom: 52px; } .mc-pile p { margin: 0 0 8px; font: 800 20px/1 var(--f-num); } .mc-pile p b { font-size: 34px; letter-spacing: -.03em; } .mc-pile .c p b { font-size: 50px; }
+.mc-pile div { position: relative; height: calc(var(--n) * 4.3px + 34px); } .mc-pile img { position: absolute; left: 50%; bottom: calc(var(--i) * 4.3px); z-index: var(--i); width: 62px; height: auto; margin-left: calc(-31px + var(--x) * 1px); }
+.mc-pile span { display: flex; align-items: baseline; justify-content: center; gap: 2px; height: 38px; padding-top: 10px; font-size: 14px; font-weight: 900; } .mc-pile span b { font: 800 24px/1 var(--f-num); }
+.mc-ref { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; max-width: 340px; margin: 0 auto 24px; padding: 16px 4px; border: solid color-mix(in srgb, var(--on-brand) 40%, transparent); border-width: 1px 0; text-align: left; } .mc-ref p { margin: 0; font-size: 13.5px; font-weight: 700; } .mc-ref b { grid-row: 1 / 3; grid-column: 2; font: 800 46px/1 var(--f-num); } .mc-yobu .mc-ref small { display: inline; margin: 0 0 0 3px; font-size: 15px; font-weight: 900; } .mc-ref em { font: 800 19px/1.3 var(--f-num); }
+.mc-yobu .t-btn.go { max-width: 340px; min-height: 60px; margin: 0 auto; background: var(--on-brand); color: var(--brand); font-size: 17px; font-weight: 900; } .mc-yobu small { display: block; max-width: 25em; margin: 12px auto 0; font-size: 12.5px; font-weight: 700; line-height: 1.75; } .mc-yobu small.m { margin-top: 16px; font: 900 17px/1.5 var(--f-disp); }
+.mc-owari { padding: 0; text-align: center; } .mc-owari img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.02; object-fit: cover; object-position: 50% 22%; } .mc-owari h2 { padding: 26px 0 8px; }
 /* 出てくる動き（1回だけ） */
 .sk-go .mc-king { transform: translateY(70%); transition: transform .7s cubic-bezier(.2, 1.1, .3, 1.08); } .sk-go .mc-top.on .mc-king { transform: none; }
 .sk-go .mc-hi { transform: translateY(-210px); transition: transform 1.5s cubic-bezier(.3, .1, .2, 1); } .sk-go .mc-sora.on .mc-hi { transform: none; }
 .sk-go .mc-book { transform: perspective(900px) rotateY(-62deg) rotate(2deg); transition: transform .9s .2s cubic-bezier(.2, .9, .3, 1); } .sk-go .mc-text.on .mc-book { transform: perspective(900px) rotateY(-16deg) rotate(2deg); }
+.sk-go .mc-pile img { opacity: 0; transform: translateY(-60px); transition: transform .3s cubic-bezier(.3, 0, .5, 1), opacity .1s; transition-delay: calc(var(--i) * 22ms + .2s); } .sk-go .mc-pile.on img { opacity: 1; transform: none; }

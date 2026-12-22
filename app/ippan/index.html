@@ -1546,7 +1546,7 @@
       if (!document.hidden && $('s-win').classList.contains('on')) waitLook();
     }, 110e3 + Math.random() * 40e3);
   }
-  function waitLook() { api('me').then(function (d) { if (!d.me || !d.me.camp) return; var was = st.me.camp; st.me = d.me; if (!$('s-win').classList.contains('on') || !was.applied) return; if (d.me.camp.joined) { st.campFx = true; drawWin(); window.scrollTo(0, 0); } else if (d.me.camp.applied && (d.me.camp.wait !== was.wait || d.me.camp.text !== was.text)) { var y = window.scrollY; drawWin(); window.scrollTo(0, y); } }).catch(function () {}); }
+  function waitLook() { api('me').then(function (d) { if (!d.me || !d.me.camp) return; var was = st.me.camp; st.me = d.me; if (!$('s-win').classList.contains('on') || !was.applied) return; if (d.me.camp.joined) { st.campFx = true; drawWin(); window.scrollTo(0, 0); } else if (d.me.camp.applied && (d.me.camp.wait !== was.wait || d.me.camp.text !== was.text || d.me.camp.refs !== was.refs)) { var y = window.scrollY; drawWin(); window.scrollTo(0, y); } }).catch(function () {}); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && !PV && st.me && st.me.camp && st.me.camp.applied) waitLook(); });
 
   /* 合宿の画面 */
@@ -1675,7 +1675,7 @@
     st.friend = false;
     if (PV === 'login') showLogin();
     else if (PV === 'matu') {   // 申込だけ先に受けている間：&step=apply で申込の画面から
-      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高2', role: '高校生', level: 11, onboarded: true, juku: false, camp: { can: true, open: true, joined: false, code: 'W38271', wait: '12/23（水）の夕方ごろ', invite: 'K7M2QX', text: params.get('text') ? location.origin.replace(/^http:/, 'https:') + '/app/img/338998812d.webp' : undefined } };
+      st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高2', role: '高校生', level: 11, onboarded: true, juku: false, camp: { can: true, open: true, joined: false, code: 'W38271', wait: '12/23（水）の夕方ごろ', invite: 'K7M2QX', refs: +params.get('refs') || undefined, text: params.get('text') ? location.origin.replace(/^http:/, 'https:') + '/app/img/338998812d.webp' : undefined } };
       drawHome(); if (params.get('step') === 'apply') openApply(); else { st.me.camp.applied = { code: 'W38271', pen: 'みほん', given: 'たろう', pref: params.get('pref') || '広島', lv: 11 }; showTab('win'); }
     }
     else if (PV === 'iri') { if (params.get('out')) { st.me = null; st.campOpen = true; } else st.me.camp = { can: true, open: true, joined: false, code: '' }; st.campN = 1284; iriShow(); }   // 合宿の申込まで一直線の入口（&out=1 ログインの前）

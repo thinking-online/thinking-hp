@@ -221,7 +221,7 @@
     ALL.push({ id: x[0] + '-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '理', tag: '理科', name: x[1] + '（新しく作っている物）', color: 'var(--s-sc)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'rika'; })[0].art, units: [[x[1], [['見本', 10]]]] });
   });
   // 古文法・漢文を一から作った物（2026/12/22）。上と同じで、確かめる人とスタッフの確認だけ
-  ALL.push({ id: 'kobun-orig', hidden: true, room: true, koten: true, kind: 'kouza', g: '古', tag: '古典', name: '古典の見本', color: 'var(--s-ja)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'kobun'; })[0].art, units: [['古文法', [['完了の助動詞', 10]]], ['漢文', [['再読文字', 10]]]] });
+  ALL.push({ id: 'kobun-orig', hidden: true, room: true, koten: true, kind: 'kouza', g: '古', tag: '古典', name: '古典の見本', color: 'var(--s-ja)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'kobun'; })[0].art, units: [['古文法', [['古文の読み方と活用のしくみ', 10], ['動詞の活用の見分け', 10], ['形容詞・形容動詞と係り結び', 10], ['過去と打消の助動詞', 10], ['完了の助動詞', 10], ['推量の助動詞1（む・むず・じ・まし）', 10], ['推量の助動詞2（べし・まじ・らむ・けむ・らし・めり）', 10], ['受身・使役の助動詞と、2つの なり', 10], ['助詞と、まぎらわしい語の見分け', 10], ['敬語', 10]]], ['漢文', [['返り点と書き下し文', 10], ['再読文字', 10], ['否定', 10], ['疑問と反語', 10], ['使役・受身・比較・仮定・限定', 10]]]] });
   var LIST = ALL.filter(function (c) { return !c.hidden; });   // 画面に出す講座
 
   /* ---------- 紹介のページ（古典・数学・理科）の言葉と画面 ----------

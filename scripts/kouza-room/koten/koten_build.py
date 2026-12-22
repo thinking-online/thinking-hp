@@ -15,9 +15,18 @@ MB.ONE = MB.ONE + ('連用形', '終止形', '連体形', '已然形', '命令�
 seg_, bad, stat = MB.seg, [], collections.Counter()
 SEQ = re.compile(r"(?:[ぁ-んァ-ヴ一-龠\x01\x02]{1,6}・){4,}[ぁ-んァ-ヴ一-龠\x02]{1,5}")
 def seg(t, lim=14.5, where=''):
-    n = len(MB.bad); r = seg_(re.sub(r'\{([^}]*)\}', r'$\1$', t), lim)
+    n = len(MB.bad); r = seg_(re.sub(r'\{([^}]*)\}|([一-龠々]+《[^》]+》)', lambda m: '$' + (m[1] if m[1] is not None else '\x04' + m[2]) + '$', t), lim)   # \x04 … 明朝にしない、読みがなつきの言葉（途中で折らない）
     bad.extend(f'{where}：{x}' for x in MB.bad[n:] if not SEQ.search(x))
-    return SEQ.sub(lambda m: re.sub('・(?=.*・)', '・' + MB.ZW, m[0]), r)   # 活用を並べた物（て・て・つ…）は、「・」の後ろで折ってよい（最後の1つだけが次の行に落ちないように、終わりは折らない）
+    r = SEQ.sub(lambda m: re.sub('・(?=.*・)', '・\x03', m[0]), r)   # 活用を並べた物（て・て・つ…）は、「・」の後ろで折ってよい（最後の1つだけが次の行に落ちないように、終わりは折らない）
+    out, bold, mc = '', 0, 0   # 太字や古文の字の途中で折る時は、いったん閉じて開き直す
+    for ch in r:
+        if ch == '\x01': bold = 1
+        elif ch == '\x02': bold = 0
+        elif ch == '$': mc ^= 1
+        out += ('$' if mc else '') + ('\x02' if bold else '') + MB.ZW + ('\x01' if bold else '') + ('$' if mc else '') if ch == '\x03' else ch
+    for q in out.split(MB.ZW):
+        if q.count('\x01') != q.count('\x02') or q.count('$') % 2: bad.append(f'{where}：太字か古文の字が、折る所をまたいでいる　{q}')
+    return out
 plain = lambda t: re.sub(r'《[^》]*》|【(?:[ア-ン]:)?|】|\||\s', '', t)
 def load(p):
     s = importlib.util.spec_from_file_location('m' + re.sub(r'\W', '_', p), p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
@@ -62,7 +71,7 @@ def block(b, w, lim=14.5):
     if k == 'bk':
         if ''.join(plain(r[0]) for r in b['r']) != re.sub('[、。]', '', b['of']): bad.append(f'{w}：分解をつなげても元の文にならない {b["of"]}')
         er, n = G.check([r[:2] for r in b['r']]); stat['文法'] += n; bad.extend(f'{w}：{e}' for e in er)
-        return {'k': 'bk', 'r': [[r[0], seg(G.show(r[1]), 11, w), seg(r[2], 11, w) if r[2] else ''] + ([1] if len(r) > 3 else []) for r in b['r']]}
+        return {'k': 'bk', 'r': [[r[0], re.sub('動詞(?=「)', '動詞' + MB.ZW, seg(G.show(r[1]), 11, w)), seg(r[2], 11, w) if r[2] else ''] + ([1] if len(r) > 3 else []) for r in b['r']]}
     if k == 'cj':
         F = [G.AUX[g.split(':')[1]][0] if g.startswith('助動') else G.verb(*g.split(':')) for _, g in b['w']]
         rows = [[G.KEI[i]] + [('*' if (j, s) in b['hi'] else '') + (f'[{b["blank"][(j, s)]}]' if (j, s) in b['blank'] else F[j][i]) for j in range(len(F))] for i, s in enumerate('未用終体已命')]
@@ -89,7 +98,7 @@ def one(q, w):
 def strip(U):
     """答えと解説を消した紙（別の担当が解く用）と、原稿を1文ずつ読む紙（校閲用）"""
     q1, q2 = [], []
-    c = lambda x: re.sub('[\u200b\x01\x02$]', '', x)
+    c = lambda x: re.sub('[\u200b\x01\x02\x04$]', '', x)
     def t(b):
         k = b['k']
         if k in ('p', 'h'): return c(b['t'])

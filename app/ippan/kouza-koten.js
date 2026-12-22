@@ -28,7 +28,7 @@
   function ruby(s) { return esc(s).replace(/([一-龠々〆ヶ]+)《([^》]+)》/g, '<ruby>$1<rt>$2</rt></ruby>'); }
   function txt(s) {
     return String(s).split('\u200b').map(function (g) {
-      return '<span class="km-w">' + g.split('$').map(function (p, i) { return i % 2 ? '<span class="kt-i">' + ruby(p) + '</span>' : ruby(p).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>'); }).join('') + '</span>';
+      return '<span class="km-w">' + g.split('$').map(function (p, i) { return i % 2 && p[0] === '\u0004' ? ruby(p.slice(1)) : i % 2 ? '<span class="kt-i">' + ruby(p) + '</span>' : ruby(p).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>'); }).join('') + '</span>';
     }).join('<wbr>');
   }
   var N = '①②③④⑤⑥⑦⑧';
@@ -182,7 +182,7 @@
   function print(it, n, a) {
     var m = it.m, b = it.b;
     var box = m.r.map(function (r) { return '<div class="km-row">' + (r.l ? '<p class="km-lb">' + txt(r.l) + '</p>' : '') + (r.kan ? '<div class="kt-tap">' + kanbun(r.kan, { num: a ? nums({ d: b[r.i].v.split('.') }) : r.kan.c.reduce(function (z, c) { return z.concat(c); }, []).map(function (x) { return x.l ? ['　', '　'] : ['　']; }) }) + '</div>' : '<div class="km-pc">' + r.o.map(function (o, z) { return '<span' + (a && b[r.i].v === String(z + 1) ? ' class="ok"' : '') + '>' + txt(o) + '</span>'; }).join('') + '</div>') + '</div>'; }).join('');
-    return '<article class="km kt"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + '</div><div class="km-a">' + box + '</div>' + (a ? explain(m, 1) : '') + '</article>';
+    return '<article class="km kt"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + (m.w && m.w.length ? '<p class="kt-chu"><b>注</b>' + m.w.map(function (x) { return '<span><b>' + ruby(x[0]) + '</b>…' + txt(x[1]) + '</span>'; }).join('') + '</p>' : '') + '</div><div class="km-a">' + box + '</div>' + (a ? explain(m, 1) : '') + '</article>';
   }
 
   /* 見本（?pv=room&c=kobun-orig）：この画面のために作った物。講座の中身ではない（文字は組み方を見るための数字・記号の言葉） */

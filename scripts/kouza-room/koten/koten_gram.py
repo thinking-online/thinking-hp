@@ -14,6 +14,8 @@ def verb(kind, base):
     if kind == 'ラ変': return [s + x for x in ('ら', 'り', 'り', 'る', 'れ', 'れ')]
     if kind == 'ク': return [s + x for x in ('く', 'く', 'し', 'き', 'けれ', 'かれ')]
     if kind == 'シク': return [s + x for x in ('しく', 'しく', 'し', 'しき', 'しけれ', 'しかれ')]
+    if kind in ('ク補', 'シク補'): c = 'か' if kind == 'ク補' else 'しか'; return [s + c + 'ら', s + c + 'り', '○', s + c + 'る', '○', s + c + 'れ']   # 補助活用（カリ活用）
+    if kind in ('ナリに', 'タリと'): return ['○', base[:-2] + kind[-1], '○', '○', '○', '○']   # 形容動詞の、もう1つの連用形
     if kind in ('ナリ', 'タリ'): t = base[:-2]; n = 'な' if kind == 'ナリ' else 'た'; return [t + n + x for x in ('ら', 'り', 'り', 'る', 'れ', 'れ')]
     r, k = kind[0], kind[1:]; a, i, u, e, o = ROW[r]
     if k in ('四', '上二', '下二'): assert base[-1] == u, (kind, base, '終止形の最後の字が、その行のウ段ではない')
@@ -41,14 +43,14 @@ def parse(g):
     """'ハ四:思ふ:用' … 用言　'助動:つ:体:完了' … 助動詞　'ラ変:侍り:用:補' … 補助動詞　'ハ四:言ふ:用:ウ音便' … 音便　それ以外は名詞・助詞など（そのまま出す）"""
     p = g.split(':')
     if p[0] == '助動': return dict(aux=p[1], kei=p[2], mean=p[3], forms=AUX[p[1]][0], need=AUX[p[1]][1], ra=p[1] in RA)
-    if len(p) in (3, 4): return dict(kind=p[0], base=p[1], kei=p[2], forms=verb(p[0], p[1]), ra=p[0] in ('ラ変', 'ナリ', 'タリ'), on=p[3] if len(p) > 3 and p[3].endswith('音便') else '')
+    if len(p) in (3, 4): return dict(kind=p[0], base=p[1], kei=p[2], forms=verb(p[0], p[1]), ra=p[0] in ('ラ変', 'ナリ', 'タリ', 'ク補', 'シク補'), on=p[3] if len(p) > 3 and p[3].endswith('音便') else '')
     return None
 def show(g):
     d = parse(g)
     if not d: return g
     k = SHORT[d['kei']]
     if 'aux' in d: n = re.sub(r'[伝に\d]$', '', d['aux']) if d['aux'] not in ('ぬ',) else 'ぬ'; return f'{d["mean"]}の助動詞「{n}」・{k}'
-    n = {'ク': 'ク活用の形容詞', 'シク': 'シク活用の形容詞', 'ナリ': 'ナリ活用の形容動詞', 'タリ': 'タリ活用の形容動詞'}.get(d['kind'])
+    n = {'ク': 'ク活用の形容詞', 'シク': 'シク活用の形容詞', 'ナリ': 'ナリ活用の形容動詞', 'タリ': 'タリ活用の形容動詞', 'ク補': 'ク活用の形容詞', 'シク補': 'シク活用の形容詞', 'ナリに': 'ナリ活用の形容動詞', 'タリと': 'タリ活用の形容動詞'}.get(d['kind'])
     return f'{n}「{d["base"]}」・{k}' if n else f'{kname(d["kind"])}{"補助" if g.endswith(":補") else ""}動詞「{d["base"]}」・{k}' + (f'（{d["on"]}）' if d.get('on') else '')
 def check(rows):
     """文の分解を照らす：語の形が活用表と同じか・助動詞が、上の語の正しい活用形に付いているか。まちがいの一覧と、照らした数を返す"""

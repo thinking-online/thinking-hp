@@ -31,8 +31,7 @@
 .kt-l .f { min-height: 2em; text-align: center; }
 .kt-l .r { margin-top: .12em; writing-mode: horizontal-tb; }
 .kt-l .r:first-child { margin-top: 1.95em; }                    /* 返り点：字の左下 */
-.kt-l u { display: block; text-decoration: none; }
-.kt-l .two u + u { margin-top: -.12em; }
+.kt-l u { display: block; height: 1em; overflow: hidden; text-decoration: none; }
 .kt-p { grid-area: p; display: flex; align-items: flex-end; width: .46em; height: .46em; margin-left: .6em; overflow: hidden; }   /* 句読点：横書きの字は左下にあるので、そこだけを切り取って右上に置く（書体の縦書き用の字にたよらない） */
 .kt-n { grid-area: n; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: calc(var(--up, 0em) + .12em); }
 .kt-n b { display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 12px; line-height: 1; }
@@ -138,7 +137,7 @@
 .kt-tl .ln::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--line); }
 .kt-tl .ln i { position: absolute; left: 34%; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
 .kt-tl .ln.bar i { width: 66%; border-radius: 7px 0 0 7px; }
-.kt-tl .ln.go i { left: auto; right: -8px; background: var(--crit); }
+.kt-tl .ln.go i { left: auto; right: 0; background: var(--crit); }
 
 .kt-in { margin-top: 18px; }
 @media (max-width: 359px) { .kt-kan { font-size: 28px; padding: 18px 10px; } .kt-ko { font-size: 21px; padding: 18px 21px 18px 12px; } .kt-bk li { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 8px; } }

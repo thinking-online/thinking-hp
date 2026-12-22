@@ -86,10 +86,10 @@ class P:
             if s.pk() == '_': s.eat(); b = s.sup()
             return sp.log(s.arg()) / sp.log(b)
         if t in ('\\vec', '\\overrightarrow'):
-            s.eat('{'); n = ''
-            while s.pk() != '}': n += s.eat().replace('\\mathrm', '').strip('{}')  # \\overrightarrow{\\mathrm{AB}}
-            s.eat('}')
-            if s.pk() == '}': s.eat()
+            s.eat('{'); n = ''; d = 1
+            while d:                                         # \\overrightarrow{\\mathrm{AB}}：かっこの深さを数えて、自分の分だけ食べる
+                c = s.eat(); d += (c == '{') - (c == '}')
+                if c not in ('{', '}', '\\mathrm'): n += c
             return s.env.get('vec_' + n, Symbol('vec_' + n, real=True))
         if t == '{' and s.pk() == '}':                       # {}_5\\mathrm{C}_2
             s.eat(); s.eat('_'); n = s.sup(); s.eat('\\mathrm'); s.eat('{'); k = s.eat(); s.eat('}'); s.eat('_'); r = s.sup()

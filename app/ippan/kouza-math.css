@@ -152,6 +152,7 @@
 .km-cs.two { grid-template-columns: 1fr 1fr; }
 .km-cs.w { grid-template-columns: minmax(0, 1fr); }
 .rm .km-c { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.4; cursor: pointer; }
+.rm .km-c .km-m { pointer-events: none; }   /* 数式の見えない枠（矢印の長い線など）が、となりの選択肢にかぶっても、押した所の選択肢が選ばれるように */
 .rm .km-c[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .rm .km-c:disabled { cursor: default; }
 .rm .km-c.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); }

@@ -78,12 +78,12 @@
   function pamph(id) { return '<a class="kl-pm" href="/app/ippan/kouza/pamphlet/" data-pamphlet="' + (id || '') + '"><img src="/app/ippan/kouza/pamphlet/cover.webp" width="420" height="594" alt="" loading="lazy"><span><small>講座紹介パンフレット</small><b>基礎を、やり切る。</b><em>16ページ。なぜ基礎なのか、毎日の進み方、全部の講座の一覧まで</em><i>ひらいて読む</i></span></a>'; }
   /* ---------- 保護者の方へ ---------- */
   function oya(c, p, yen, per, ic, toku) {
-    var u = location.origin + location.pathname + '?c=' + c.id + '#oya', msg = '家勉部「' + c.name + '」の紹介です。保護者の方向けの説明もあります。\n' + u;
+    var ho = c.subs ? '' : '/app/ippan/hogosha/?c=' + c.id, u = location.origin + (ho || location.pathname + '?c=' + c.id + '#oya'), msg = '家勉部「' + c.name + '」の、保護者の方むけの紹介です。\n' + u;   // 保護者の方専用のページ（科目を選ぶ前のまとめの講座には無い）
     var L = [['doc', '土台になる基礎に、しぼっています', p.oya],
       ['chart', '進み具合が、数字で見えます', 'お子さまの画面に、完成度・初回の正答率・残りの×の数が出ます。どこまで進んだかを、一緒に確かめられます。'],
       ['pen', '申し込む前に、本物で確かめられます', '同じ画面で、問題も解説も試せます。登録もカードもいりません。お支払いのあとの返金はできないため、先にお試しください。'],
       ['lock', '支払いは1回だけです', per + yen + '円（税込）。月々の支払いや、自動の更新はありません。見られる期限もありません。']];
-    return '<section class="kl-oya kl-in" id="oya"><h2>保護者の方へ</h2><p class="d">むずかしい問題集を増やす前に、基礎の抜けをなくすための講座です。</p>' + pamph(c.id) + '<ul>' + L.map(function (x) { return '<li>' + ic(x[0]) + '<div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></li>'; }).join('') + '</ul>' +
+    return '<section class="kl-oya kl-in" id="oya"><h2>保護者の方へ</h2><p class="d">むずかしい問題集を増やす前に、基礎の抜けをなくすための講座です。</p>' + (ho ? '<a class="t-btn" href="' + ho + '">保護者の方専用のページを見る</a>' : '') + pamph(c.id) + '<ul>' + L.map(function (x) { return '<li>' + ic(x[0]) + '<div><b>' + x[1] + '</b><p>' + x[2] + '</p></div></li>'; }).join('') + '</ul>' +
       '<div class="no"><b>この講座に入っていないもの</b><p>難問や過去問の演習、個別の質問への回答や添削は入っていません。学校や塾の勉強の、土台を固める物としてお使いください。</p></div>' +
       '<a class="t-btn" href="https://line.me/R/share?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">LINEで、保護者の方に送る</a><a class="tk" href="' + toku + '">運営者と、お支払いの決まり</a></section>';
   }

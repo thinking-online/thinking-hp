@@ -120,8 +120,10 @@
 ## 5. 確かめ方
 
 ```
-node scripts/check-ui.js
+bash scripts/check-ui-all.sh
 ```
+
+- 中身は `check-ui.js`（390・320 × 昼・夜の4つを同時に流す）と `check-yohaku.js`（文字が箱のふちに近すぎないか。余白の決まりは `docs/DESIGN.md` の 7. の 2026/12/22）。1つだけ流す時は `ONLY=320-dark node scripts/check-ui.js`・`ONLY=room node scripts/check-yohaku.js 390`。画面を足したら `check-yohaku.js` の `P` にも1行。
 
 - 見本帳・家勉部（LINE の中・外 × 390px・320px × 昼・夜）・ほかの見本を、本物のブラウザ（Chromium）で開いて、文字の重なり・はみ出し・真ん中・色の差・押した後の流れ・サーバーに送った中身まで調べる。最後に「見た目の正：OK」と出れば通り。
 - サーバーの計算は、本物の `ippan.mjs` をそのまま使って確かめている（保存した学年が正しく出るか）。

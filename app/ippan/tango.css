@@ -25,16 +25,16 @@
 .tg-band .t-sub { margin-top: 8px; font-weight: 700; }
 .tg-band .t-sub b { font-family: var(--f-num); color: var(--on-brand); }
 
-.tg-books { display: flex; gap: 6px; overflow-x: auto; margin: 16px calc(var(--gutter) * -1) 0; padding: 2px var(--gutter); scrollbar-width: none; }
+.tg-books { display: flex; gap: 8px; overflow-x: auto; margin: 16px calc(var(--gutter) * -1) 0; padding: 2px var(--gutter); scrollbar-width: none; }
 .tg-books::-webkit-scrollbar { display: none; }
-.tg-books button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--sh); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+.tg-books button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--sh); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; }
 .tg-books button svg { width: 13px; height: 13px; color: var(--muted); }
 .tg-books button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
 .tg-books button[aria-pressed="true"] svg { color: var(--on-brand); }
-.tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 18px; padding: 0 6px; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; font-size: 10px; font-weight: 800; opacity: .85; }
+.tg-books .free { display: inline-flex; align-items: center; justify-content: center; min-height: 20px; padding: 0 8px; border-radius: 999px; background: none; box-shadow: inset 0 0 0 1px currentColor; color: inherit; font-size: 10px; font-weight: 800; opacity: .85; }
 
 /* まとめ（輪・3つの数・今日） */
-.tg-sum { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; margin: 16px 0 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.tg-sum { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: center; margin: 16px 0 0; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
 .tg-ring { position: relative; width: 104px; height: 104px; }
 .tg-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .tg-ring circle { fill: none; stroke-width: 11; }
@@ -46,7 +46,7 @@
 .tg-ring b small { margin-left: 1px; font-size: 12px; }
 .tg-ring > div > small { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .tg-leg { margin: 0; padding: 0; list-style: none; }
-.tg-leg li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 30px; border-bottom: 1px solid var(--hair); font-size: 13px; font-weight: 700; }
+.tg-leg li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 36px; border-bottom: 1px solid var(--hair); font-size: 13px; font-weight: 700; }
 .tg-leg li:last-child { border-bottom: 0; }
 .tg-leg li i { width: 10px; height: 10px; border-radius: 50%; }
 .tg-leg li span { white-space: nowrap; }
@@ -54,8 +54,8 @@
 .tg-leg li em small { font: 700 11px var(--f-ja); color: var(--muted); }
 .tg-dot-a { background: var(--good); } .tg-dot-b { background: var(--yellow); } .tg-dot-c { background: var(--sunken); box-shadow: inset 0 0 0 1.5px var(--line); }
 
-.tg-today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px 0 0; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.tg-today div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 70px; padding: 8px 4px; text-align: center; }
+.tg-today { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--gap) 0 0; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.tg-today div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px; padding: 16px 6px; text-align: center; }
 .tg-today div + div { border-left: 1px solid var(--hair); }
 .tg-today dt { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .tg-today dd { display: inline-flex; align-items: baseline; gap: 2px; margin: 0; font: 800 20px/1 var(--f-num); white-space: nowrap; }
@@ -71,7 +71,7 @@
 .tg-h span { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
 /* 覚える（いまのマス） */
-.tg-study { padding: 14px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.tg-study { padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
 .tg-cell-h { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
 .tg-cell-h button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--sunken); color: var(--ink); }
 .tg-cell-h button:disabled { opacity: .35; }
@@ -88,15 +88,15 @@
 .tg-hint { margin: 10px 2px 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; }
 
 /* カード */
-.tg-flash { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 228px; padding: 22px 16px; border: 0; border-radius: 18px; background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 9%, var(--brand)), var(--brand) 70%); color: var(--on-brand); text-align: center; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 14%, transparent), 0 12px 28px rgba(10, 10, 30, .22); -webkit-tap-highlight-color: transparent; }
-.tg-flash .n { position: absolute; left: 14px; top: 12px; font: 700 12px/1 var(--f-num); color: var(--on-brand2); white-space: nowrap; }
-.tg-flash .st { position: absolute; right: 12px; top: 10px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
+.tg-flash { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 228px; padding: 26px 20px; border: 0; border-radius: 18px; background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 9%, var(--brand)), var(--brand) 70%); color: var(--on-brand); text-align: center; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 14%, transparent), 0 12px 28px rgba(10, 10, 30, .22); -webkit-tap-highlight-color: transparent; }
+.tg-flash .n { position: absolute; left: 20px; top: 18px; font: 700 12px/1 var(--f-num); color: var(--on-brand2); white-space: nowrap; }
+.tg-flash .st { position: absolute; right: 20px; top: 16px; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .tg-flash .st i { width: 8px; height: 8px; border-radius: 50%; }
 .tg-en { display: block; max-width: 100%; font: 800 34px/1.15 var(--f-num); letter-spacing: -.01em; white-space: nowrap; }
 .tg-en.long { font-size: 27px; }
 .tg-pos { display: inline-flex; align-items: center; justify-content: center; min-height: 22px; padding: 0 9px; border-radius: 999px; background: color-mix(in srgb, var(--on-brand) 16%, transparent); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .tg-ja { font: 900 22px/1.4 var(--f-disp); color: var(--yellow); }
-.tg-tip { display: block; width: 100%; margin: 2px 0 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--on-brand) 8%, transparent); font-size: 13.5px; font-weight: 700; line-height: 1.7; text-align: left; color: var(--on-brand); }
+.tg-tip { display: block; width: 100%; margin: 2px 0 0; padding: 14px 18px; border-radius: 14px; background: color-mix(in srgb, var(--on-brand) 8%, transparent); font-size: 13.5px; font-weight: 700; line-height: 1.7; text-align: left; color: var(--on-brand); }
 .tg-tip b { display: block; margin-bottom: 2px; font: 800 10.5px/1.4 var(--f-num); letter-spacing: .2em; color: var(--on-brand2); }
 .tg-ex { margin: 4px 0 0; font-size: 13px; line-height: 1.6; color: var(--on-brand); }
 .tg-ex b { color: var(--on-brand); font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--on-brand) 45%, transparent); }
@@ -115,7 +115,7 @@
 
 /* 赤シート（右の意味の列だけを赤い板でかくす。板は下にずらせる・行を押すとその行だけ見える） */
 .tg-sheet { position: relative; margin: 0; padding: 0; list-style: none; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
-.tg-sheet li { position: relative; display: grid; grid-template-columns: 10px minmax(0, 46%) minmax(0, 1fr); gap: 10px; align-items: center; min-height: 50px; padding: 6px 12px; border-bottom: 1px solid var(--hair); cursor: pointer; }
+.tg-sheet li { position: relative; display: grid; grid-template-columns: 10px minmax(0, 46%) minmax(0, 1fr); gap: 12px; align-items: center; min-height: 58px; padding: 10px 16px; border-bottom: 1px solid var(--hair); cursor: pointer; }
 .tg-sheet li:last-child { border-bottom: 0; }
 .tg-sheet li > i { width: 9px; height: 9px; border-radius: 50%; }
 .tg-sheet .w { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -123,7 +123,7 @@
 .tg-sheet .w small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .tg-sheet .m { position: relative; z-index: 1; font-size: 14px; font-weight: 800; line-height: 1.45; color: var(--crit); }
 .tg-sheet li.peek .m { z-index: 3; }
-.tg-red { position: absolute; z-index: 2; right: 0; left: calc(10px + 12px + 10px + 46% - 4px); top: 0; bottom: 0; background: color-mix(in srgb, var(--crit) 86%, var(--surface)); box-shadow: -2px 0 0 color-mix(in srgb, var(--crit) 60%, var(--ink)); transition: top .18s; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tg-red { position: absolute; z-index: 2; right: 0; left: calc(46% + 32px); top: 0; bottom: 0; background: color-mix(in srgb, var(--crit) 86%, var(--surface)); box-shadow: -2px 0 0 color-mix(in srgb, var(--crit) 60%, var(--ink)); transition: top .18s; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
 .tg-red.drag { transition: none; cursor: grabbing; }
 .tg-red::before { content: ""; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px; border-radius: 2px; background: color-mix(in srgb, var(--surface) 75%, transparent); }
 .tg-sheet li.peek .m { padding: 4px 6px; margin: -4px -6px; border-radius: 6px; background: var(--surface); }
@@ -142,7 +142,7 @@
 .tg-go .t-btn { min-height: 54px; font-size: 16px; }
 
 /* 今日の復習（紺の札。押すボタンだけ金） */
-.tg-rev { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; margin: 16px 0 0; padding: 18px 18px 16px; border-radius: 20px; background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 8%, var(--brand)), var(--brand) 75%); color: var(--on-brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 12%, transparent), 0 12px 28px rgba(10, 10, 30, .18); }
+.tg-rev { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; margin: 16px 0 0; padding: var(--pad-y) var(--pad); border-radius: 20px; background: linear-gradient(165deg, color-mix(in srgb, var(--on-brand) 8%, var(--brand)), var(--brand) 75%); color: var(--on-brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 12%, transparent), 0 12px 28px rgba(10, 10, 30, .18); }
 .tg-rev .k { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--f-num); letter-spacing: .24em; color: var(--on-brand2); }
 .tg-rev .k svg { width: 13px; height: 13px; }
 .tg-rev .h { grid-column: 1; grid-row: 2; align-self: end; font: 900 20px/1.35 var(--f-disp); white-space: nowrap; }
@@ -152,15 +152,15 @@
 .tg-rev p b { color: var(--on-brand); font-family: var(--f-num); }
 .tg-rev .t-btn { grid-column: 1 / -1; margin-top: 14px; min-height: 54px; font-size: 16px; }
 .tg-rev .f { grid-column: 1 / -1; margin-top: 10px; font-size: 11.5px; font-weight: 700; color: var(--on-brand2); text-align: center; }
-.tg-rev.zero, .tg-rev.done { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
+.tg-rev.zero, .tg-rev.done { grid-template-columns: minmax(0, 1fr); padding: var(--pad-y) var(--pad); }
 .tg-rev.zero p, .tg-rev.done p { grid-column: 1; }
 
 /* あなたの記録（積み上げ） */
-.tg-rec { padding: 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.tg-rec { padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
 .tg-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin: 0; }
-.tg-kpis div { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 66px; padding: 8px 4px; border-bottom: 1px solid var(--hair); }
+.tg-kpis div { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 76px; padding: 12px 4px; border-bottom: 1px solid var(--hair); }
 .tg-kpis div:nth-child(odd) { padding-right: 12px; border-right: 1px solid var(--hair); }
-.tg-kpis div:nth-child(even) { padding-left: 14px; }
+.tg-kpis div:nth-child(even) { padding-left: 18px; }
 .tg-kpis div:nth-child(n+3) { border-bottom: 0; }
 .tg-kpis dt { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .tg-kpis dd { display: inline-flex; align-items: baseline; gap: 3px; margin: 0; font: 800 26px/1 var(--f-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -176,13 +176,13 @@
 .tg-chart-x { display: flex; justify-content: space-between; margin: 6px 2px 0; font: 700 10.5px/1 var(--f-num); color: var(--muted); }
 .tg-rec-f { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.7; color: var(--ink2); text-align: center; }
 .tg-rec-f b { font-family: var(--f-num); color: var(--ink); white-space: nowrap; }
-.tg-keep { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hair); }
+.tg-keep { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--hair); }
 .tg-keep p { margin: 0; font-size: 12px; line-height: 1.65; color: var(--ink2); }
 .tg-keep p b { color: var(--ink); }
 
 /* 苦手な語 */
-.tg-weak { margin: 0; padding: 4px 14px; list-style: none; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
-.tg-weak li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 50px; border-bottom: 1px solid var(--hair); }
+.tg-weak { margin: 0; padding: 6px var(--pad); list-style: none; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.tg-weak li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px; border-bottom: 1px solid var(--hair); padding: 10px 0; }
 .tg-weak li:last-child { border-bottom: 0; }
 .tg-weak b { font: 800 15px/1.2 var(--f-num); overflow-wrap: anywhere; }
 .tg-weak span { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--ink2); }
@@ -190,7 +190,7 @@
 .tg-weak em small { font: 700 10.5px var(--f-ja); color: var(--muted); }
 
 /* 定着マップ（1マス＝10語。中の色は定着・うろ覚えの割合） */
-.tg-map { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 12px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.tg-map { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
 .tg-map button { position: relative; display: flex; flex-direction: column-reverse; aspect-ratio: 1; padding: 0; border: 0; border-radius: 5px; background: var(--sunken); overflow: hidden; -webkit-tap-highlight-color: transparent; }
 .tg-map button i { display: block; width: 100%; flex: none; }
 .tg-map button i.a { background: var(--good); }
@@ -202,7 +202,7 @@
 .tg-map-k i { width: 10px; height: 10px; border-radius: 3px; }
 
 /* 鍵（ほかの学年・1/7 から） */
-.tg-lock { margin: 16px 0 0; padding: 22px 18px; border-radius: 18px; background: var(--brand); color: var(--on-brand); text-align: center; }
+.tg-lock { margin: 16px 0 0; padding: 26px var(--pad); border-radius: 18px; background: var(--brand); color: var(--on-brand); text-align: center; }
 .tg-lock svg.k { width: 30px; height: 30px; color: var(--yellow); }
 .tg-lock b { display: block; margin-top: 8px; font: 900 18px/1.4 var(--f-disp); }
 .tg-lock p { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--on-brand2); }
@@ -220,7 +220,7 @@
 :root[data-theme="dark"] .tg-quiz { --qg: var(--good); }
 .tg-quiz { position: fixed; z-index: 40; inset: 0; display: flex; flex-direction: column; background: var(--brand); color: var(--on-brand); overflow-y: auto; }
 .tg-quiz[hidden] { display: none; }
-.tg-q-in { display: flex; flex-direction: column; flex: 1 0 auto; width: 100%; max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 20px); }
+.tg-q-in { display: flex; flex-direction: column; flex: 1 0 auto; width: 100%; max-width: var(--page, 520px); margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 20px); }
 .tg-q-top { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .tg-q-top button { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: var(--on-brand); }
 .tg-q-top button svg { width: 18px; height: 18px; }
@@ -228,7 +228,7 @@
 .tg-q-prog i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
 .tg-q-prog i.ok { background: var(--qg); } .tg-q-prog i.ng { background: var(--crit); } .tg-q-prog i.now { background: var(--on-brand); }
 .tg-q-n { font: 700 13px/1 var(--f-num); color: var(--on-brand2); white-space: nowrap; }
-.tg-q-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 210px; max-height: 340px; margin: 18px 0 0; padding: 16px 18px 18px; border-radius: 24px; background: color-mix(in srgb, var(--on-brand) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 10%, transparent); transition: background-color .25s, box-shadow .25s; }
+.tg-q-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 210px; max-height: 340px; margin: 18px 0 0; padding: 20px; border-radius: 24px; background: color-mix(in srgb, var(--on-brand) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-brand) 10%, transparent); transition: background-color .25s, box-shadow .25s; }
 .tg-q-stage.ok { background: color-mix(in srgb, var(--qg) 16%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--qg) 70%, transparent); }
 .tg-q-stage.ng { animation: tg-shake .36s cubic-bezier(.36, .07, .19, .97); }
 .tg-q-eye { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
@@ -248,7 +248,7 @@
 @keyframes tg-shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
 @keyframes tg-ok { 0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); } }
 .tg-opts { display: grid; gap: 10px; }
-.tg-opts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 16px; border: 0; border-radius: 16px; background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 800; line-height: 1.4; text-align: left; transition: transform .1s; -webkit-tap-highlight-color: transparent; }
+.tg-opts button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 14px 20px; border: 0; border-radius: 16px; background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 800; line-height: 1.4; text-align: left; transition: transform .1s; -webkit-tap-highlight-color: transparent; }
 .tg-opts button:active { transform: scale(.98); }
 .tg-opts button span.k { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 10%, var(--on-brand)); font: 800 12px/1 var(--f-num); }
 .tg-opts button.ok { background: var(--qg); color: var(--brand); animation: tg-ok .32s ease-out; }
@@ -291,3 +291,9 @@
 .tg-res-btns { display: grid; gap: 10px; width: 100%; margin-top: 22px; }
 .tg-res-btns .t-btn.ghost { background: color-mix(in srgb, var(--on-brand) 12%, transparent); color: var(--on-brand); }
 @media (prefers-reduced-motion: reduce) { .tg-flash.flip, .tg-q-stage.ng, .tg-opts button.ok, .tg-combo { animation: none; } .tg-bar i, .tg-ring circle, .tg-red { transition: none; } }
+@media (max-width: 359px) {   /* 320px：長い単語（consequence など）が途中で折れないように、赤シートの行だけ左右をつめる */
+  .tg-sheet li { padding: 10px 10px; gap: 8px; grid-template-columns: 8px minmax(0, 48%) minmax(0, 1fr); }
+  .tg-sheet li b { font-size: 14px; }
+  .tg-red { left: calc(48% + 20px); }
+}
+@media (min-width: 720px) { .tg-map button { aspect-ratio: 1.7; } }   /* PC：マスを横長にして、地図が画面いっぱいに大きくならないように */

@@ -114,7 +114,12 @@
   --f-disp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", var(--f-ja);
   --r-lg: 16px;
   --sh: 0 1px 2px rgba(40, 30, 20, .06), 0 0 0 1px var(--hair);
+  /* 余白の決まり（塾長 2026/12/22：文字が箱のふちに近くて窮屈に見えないように）。カードの内側は必ずこれを使い、12px などを直接書かない。
+     --pad：カードの左右・--pad-y：カードの上下・--gap：カードとカードの間・--sheet：下から出る画面の左右・--page：画面の幅 */
+  --pad: 20px; --pad-y: 20px; --gap: 14px; --sheet: 20px; --page: 520px;
 }
+@media (max-width: 359px) { [data-world="ippan"] { --pad: 16px; --pad-y: 18px; --gap: 12px; --sheet: 16px; } }
+@media (min-width: 720px) { [data-world="ippan"] { --pad: 28px; --pad-y: 26px; --gap: 18px; --sheet: 32px; --page: 640px; --gutter: 32px; } }   /* PC・タブレット：少し広く、ふちに張りつかない */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-world="ippan"] { --bg: #0c0d1f; --canvas: #13152b; --surface: #1d2040; --sunken: #262a4c; --hair: #2b2f55; --line: #3a3e68; --ink: #f4eee2; --ink2: #d2cbbc; --muted: #a9a294; --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf; --accent: #e6bc5f; --accent-soft: #35301f; --on-accent: #1c1f3d; --good: #c6e86a; --good-soft: #252d22; --gold: #e6bc5f; --gold-soft: #35301f; --yellow: #e6bc5f; --on-yellow: #1c1f3d; --wood: #5e3726; --wood-soft: #7a4d35; --on-wood: #fbeee0; --deco: var(--yellow); --deco-o: .07; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); } }
 :root[data-theme="dark"] [data-world="ippan"] { --bg: #0c0d1f; --canvas: #13152b; --surface: #1d2040; --sunken: #262a4c; --hair: #2b2f55; --line: #3a3e68; --ink: #f4eee2; --ink2: #d2cbbc; --muted: #a9a294; --brand: #1c1f3d; --brand2: #2a2e57; --on-brand: #fffaf0; --on-brand2: #d6cfbf; --accent: #e6bc5f; --accent-soft: #35301f; --on-accent: #1c1f3d; --good: #c6e86a; --good-soft: #252d22; --gold: #e6bc5f; --gold-soft: #35301f; --yellow: #e6bc5f; --on-yellow: #1c1f3d; --wood: #5e3726; --wood-soft: #7a4d35; --on-wood: #fbeee0; --deco: var(--yellow); --deco-o: .07; --sh: 0 0 0 1px var(--hair); --ou-rim: rgba(214, 224, 240, .38); }
 /* 家勉部の帯：入口の小さな版。紺・白いロゴ（.t-logo）・下のふちに机の木。見出しは丸い太字 */
@@ -127,7 +132,7 @@
 .t-body *, .t-body *::before, .t-body *::after { box-sizing: border-box; }
 .t-body :where(button, input, select, textarea) { font: inherit; color: inherit; }   /* :where で弱くして、部品の色を上書きしない */
 .t-body :where(button) { cursor: pointer; }
-.t-wrap { max-width: 520px; margin: 0 auto; padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px)); }
+.t-wrap { max-width: var(--page, 520px); margin: 0 auto; padding: 0 var(--gutter) calc(32px + env(safe-area-inset-bottom, 0px)); }
 .t-num { font-family: var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .t-nw { white-space: nowrap; }               /* 短い言葉を途中で折らない */
 .t-muted { color: var(--muted); }
@@ -267,7 +272,7 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 /* ───────── 15. 下から出る画面・お知らせ ───────── */
 .t-scrim { position: fixed; inset: 0; background: rgba(8, 12, 19, .45); z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .t-scrim.on { opacity: 1; pointer-events: auto; }
-.t-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-width: 520px; margin: 0 auto; max-height: 92vh; overflow: auto; background: var(--surface); border-radius: 18px 18px 0 0; padding: 8px 16px calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateY(102%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.t-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-width: var(--page, 520px); margin: 0 auto; max-height: 92vh; overflow: auto; background: var(--surface); border-radius: 18px 18px 0 0; padding: 8px var(--sheet, 16px) calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateY(102%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .t-sheet.on { transform: none; }
 .t-sheet .t-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
 .t-sheet h3 { margin: 0 0 8px; font-size: 18px; }
@@ -298,7 +303,7 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 /* ───────── 19. 背景の薄い絵（アンケート・空っぽ・できた画面などの地に、うすく） ─────────
    画面の中に <div class="t-deco" aria-hidden="true"></div> を1つ置く。中身はその上に（position:relative）。
    形（月・星・王冠・本・輪）はマスクの絵で、色はトークン（--deco・--deco-o）。文字には重ねない濃さにする。 */
-.t-deco { position: fixed; inset: 0; z-index: 0; max-width: 520px; margin: 0 auto; pointer-events: none; background: var(--deco, var(--brand)); opacity: var(--deco-o, .05);
+.t-deco { position: fixed; inset: 0; z-index: 0; max-width: var(--page, 520px); margin: 0 auto; pointer-events: none; background: var(--deco, var(--brand)); opacity: var(--deco-o, .05);
   -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 860'><defs><mask id='c'><rect width='400' height='860' fill='white'/><circle cx='318' cy='92' r='84' fill='black'/></mask></defs><circle cx='372' cy='118' r='96' fill='black' mask='url(%23c)'/><circle cx='26' cy='800' r='150' fill='none' stroke='black' stroke-width='26'/><circle cx='26' cy='800' r='96' fill='none' stroke='black' stroke-width='3' stroke-dasharray='2 12' stroke-linecap='round'/><g fill='black'><path d='M58 128q0 12 12 12q-12 0-12 12q0-12-12-12q12 0 12-12z'/><path d='M250 70q0 7 7 7q-7 0-7 7q0-7-7-7q7 0 7-7z'/><path d='M352 318q0 9 9 9q-9 0-9 9q0-9-9-9q9 0 9-9z'/><path d='M30 470q0 6 6 6q-6 0-6 6q0-6-6-6q6 0 6-6z'/><path d='M372 600q0 11 11 11q-11 0-11 11q0-11-11-11q11 0 11-11z'/><path d='M196 826q0 6 6 6q-6 0-6 6q0-6-6-6q6 0 6-6z'/><circle cx='120' cy='60' r='3'/><circle cx='330' cy='240' r='2.5'/><circle cx='68' cy='560' r='3'/><circle cx='300' cy='800' r='3'/></g><g fill='none' stroke='black' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'><path d='M296 752l7-36 18 18 15-26 15 26 18-18 7 36z'/><path d='M296 766h80'/><path d='M24 300q30-14 60 0v52q-30-14-60 0z'/><path d='M84 300q30-14 60 0v52q-30-14-60 0z'/></g></svg>") center / cover no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 860'><defs><mask id='c'><rect width='400' height='860' fill='white'/><circle cx='318' cy='92' r='84' fill='black'/></mask></defs><circle cx='372' cy='118' r='96' fill='black' mask='url(%23c)'/><circle cx='26' cy='800' r='150' fill='none' stroke='black' stroke-width='26'/><circle cx='26' cy='800' r='96' fill='none' stroke='black' stroke-width='3' stroke-dasharray='2 12' stroke-linecap='round'/><g fill='black'><path d='M58 128q0 12 12 12q-12 0-12 12q0-12-12-12q12 0 12-12z'/><path d='M250 70q0 7 7 7q-7 0-7 7q0-7-7-7q7 0 7-7z'/><path d='M352 318q0 9 9 9q-9 0-9 9q0-9-9-9q9 0 9-9z'/><path d='M30 470q0 6 6 6q-6 0-6 6q0-6-6-6q6 0 6-6z'/><path d='M372 600q0 11 11 11q-11 0-11 11q0-11-11-11q11 0 11-11z'/><path d='M196 826q0 6 6 6q-6 0-6 6q0-6-6-6q6 0 6-6z'/><circle cx='120' cy='60' r='3'/><circle cx='330' cy='240' r='2.5'/><circle cx='68' cy='560' r='3'/><circle cx='300' cy='800' r='3'/></g><g fill='none' stroke='black' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'><path d='M296 752l7-36 18 18 15-26 15 26 18-18 7 36z'/><path d='M296 766h80'/><path d='M24 300q30-14 60 0v52q-30-14-60 0z'/><path d='M84 300q30-14 60 0v52q-30-14-60 0z'/></g></svg>") center / cover no-repeat; }
 
 /* ───────── 17. 動き（止まるものだけ・動きを減らす設定に従う） ───────── */

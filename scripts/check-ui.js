@@ -62,7 +62,8 @@ function hardColors(file) {
     await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await p.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
     await p.goto('https://thinking-online.com/app/ui/');
-    await p.waitForTimeout(150);
+    await p.addStyleTag({ content: '*, *::before, *::after { transition: none !important }' });   // 昼→夜に色が変わる途中を測らない
+    await p.waitForTimeout(250);
     const tag = '見本帳 ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
     // 横にはみ出して、画面ごと横に動いてしまわないか
     const sx = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);

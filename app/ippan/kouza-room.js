@@ -172,7 +172,7 @@
   function dayHTML() {
     var D = days(), ok = D.filter(function (d) { return d.ok; }).length, d = D.filter(function (x) { return !x.ok; })[0];
     if (!d) return '<section class="rm-day fin"><img class="t-ou" src="/app/img/962a635b18.webp" alt=""><div><b>' + D.length + '日ぶん、やりきりました</b><p>のこりの問題と「今日の復習」で、もっと確かにできます</p></div></section>';
-    return '<section class="rm-day"><div class="rm-day-h"><h2>' + esc(d.t) + '</h2><p>' + (ok ? '<b class="t-num">' + ok + '</b>日 達成・' : '') + 'あと<b class="t-num">' + (D.length - ok) + '</b>日ぶん</p></div><ul>' + d.us.map(function (u) { var b = based(u), p = us2(u); return '<li><button type="button" data-u="' + u + '"' + (b ? ' class="ok"' : '') + '><i>' + (b ? ic(I.check) : '') + '</i><span><small>' + p[0] + '</small>' + p[1] + '</span><em>' + (b ? 'きほん済み' : 'きほん5問') + '</em></button></li>'; }).join('') + '</ul><p class="n">3つとも前半の5問が済めば、この日は達成です。日にちは目安なので、休んでも、そのまま続きから始められます。</p></section>';
+    return '<section class="rm-day"><div class="rm-day-h"><h2>' + esc(d.t) + '</h2><p>' + (ok ? '<b class="t-num">' + ok + '</b>日 達成・' : '') + 'あと<b class="t-num">' + (D.length - ok) + '</b>日ぶん</p></div><ul>' + d.us.map(function (u) { var b = based(u), p = us2(u); return '<li><button type="button" data-u="' + u + '"' + (b ? ' class="ok"' : '') + '><i>' + (b ? ic(I.check) : '') + '</i><span><small>' + p[0] + '</small>' + p[1] + '</span><em>' + (b ? 'きほん済み' : 'きほん5問') + '</em></button></li>'; }).join('') + '</ul><p class="n">3つとも前半の5問が済めば、この日は達成です。「1日目」は日付ではなく順番です。何日休んでも、続きの日から始まります。</p></section>';
   }
   function us2(u) { var t = S.home.units[u].t, k = t.indexOf('：'); return k > 0 ? [esc(t.slice(0, k)), esc(t.slice(k + 1))] : ['', esc(t)]; }
   function drawHome() {

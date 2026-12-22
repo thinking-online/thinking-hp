@@ -639,9 +639,10 @@
     return '<section class="kz-owns"><header class="kz-own-t"><h2>あなたの講座</h2>' + (L.length > 1 ? '<span><b class="t-num">' + L.length + '</b>つ</span>' : '') + '</header>' + ownBig(L[0], wait) +
       (R.length ? '<div class="kz-ownrs">' + R.map(function (c) { return ownRow(c, wait); }).join('') + '</div>' : '') + (more ? '<button type="button" class="kz-more" data-kz-all>ほかの ' + (L.length - SHOW) + 'つも見る' + ic('chev') + '</button>' : '') + '</section>';
   }
+  function testRooms() { return ALL.reduce(function (a, c) { return c.room ? a.concat((c.subs || [c]).filter(function (x) { return x.units && x.units.length; }).map(function (x) { return { id: x.id, name: x.name, tag: c.name }; })) : a; }, []); }   // 中身のある部屋の一覧（確かめる人用。mikata.js も使う）
   function testHTML(me) {   // 確かめる人だけ：全部の部屋に、買わなくても入れる（中身の確かめ用）
     if (!(me && me.tester) || !window.KouzaRoom) return '';
-    return '<details class="kz-test-rooms"><summary>講座の中身を見る<span class="t-badge gold">確かめる人だけ</span></summary><div class="kz-test-g">' + ALL.reduce(function (a, c) { return c.room ? a.concat((c.subs || [c]).filter(function (x) { return x.units && x.units.length; })) : a; }, []).map(function (x) { return '<button type="button" class="t-btn ghost sm" data-kz-test="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div></details>';
+    return '<details class="kz-test-rooms"><summary>講座の中身を見る<span class="t-badge gold">確かめる人だけ</span></summary><div class="kz-test-g">' + testRooms().map(function (x) { return '<button type="button" class="t-btn ghost sm" data-kz-test="' + x.id + '">' + esc(x.name) + '</button>'; }).join('') + '</div></details>';
   }
   function full(have, c) { return c.subs ? c.subs.every(function (x) { return have && have[x.id]; }) : !!(have && have[c.id]); }
   function other(c, an, have) {   // まだ買っていない物がある教科：科目の札（✓ひらいている＝部屋へ・鍵＝紹介へ）
@@ -669,7 +670,7 @@
 
   /* ---------- 外から使う所 ---------- */
   var Kouza = {
-    list: LIST, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
+    list: LIST, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     groups: groups, me: null, ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
       if (!el) return;

@@ -32,25 +32,39 @@
     bar.innerHTML = '<div class="mk-in"><div class="t-tabs mk-tabs" role="tablist" aria-label="見え方（確かめる人だけ）">' +
       '<button type="button" role="tab" data-mk="now" aria-selected="' + !inPv + '">いまの画面</button>' +
       '<button type="button" role="tab" data-mk="pv" aria-selected="' + !!inPv + '">生徒の見本</button></div>' +
-      (inPv ? '<button class="mk-who" type="button" data-mk="who" aria-haspopup="dialog"><span>' + cur[1] + '</span><b>変える</b></button>' : '') + '</div>';
+      (inPv ? '<button class="mk-who" type="button" data-mk="who" aria-haspopup="dialog"><span>' + cur[1] + '</span><b>変える</b></button>' : '<button class="mk-who" type="button" data-mk="room" aria-haspopup="dialog"><span>講座の中身（買った人が見る本物）</span><b>開く</b></button>') + '</div>';
     document.body.insertBefore(bar, document.body.firstChild);
     bar.querySelector('[data-mk="now"]').onclick = function () { if (inPv) location.href = '/app/ippan/'; };
     bar.querySelector('[data-mk="pv"]').onclick = function () { if (!inPv) open(kept() || find('d5')); };
-    if (inPv) bar.querySelector('[data-mk="who"]').onclick = pick;
+    if (inPv) bar.querySelector('[data-mk="who"]').onclick = pick; else bar.querySelector('[data-mk="room"]').onclick = rooms;
   }
+  function rooms() {   // いまの画面の時：講座の部屋へまっすぐ（買わなくても入れるのは、サーバーが tester と認めた人だけ）
+    if (!sheet) {
+      var by = {}, tags = []; (window.Kouza && Kouza.testRooms ? Kouza.testRooms() : []).forEach(function (r) { if (!by[r.tag]) { by[r.tag] = []; tags.push(r.tag); } by[r.tag].push(r); });
+      make('講座の中身', '<h3>どの講座の中身を見る？</h3>' + tags.map(function (t) {
+        return '<p class="mk-tag">' + t + '</p><div class="mk-rooms">' + by[t].map(function (r) { return '<button type="button" class="t-btn ghost sm" data-mkr="' + r.id + '">' + r.name + '</button>'; }).join('') + '</div>';
+      }).join('') + '<p class="mk-note">買った人と同じ画面で、本物の問題と解説が出ます。解いた記録は、あなたの記録として残ります</p>');
+      sheet.querySelectorAll('[data-mkr]').forEach(function (b) { b.onclick = function () { shut(); KouzaRoom.open(b.dataset.mkr); }; });
+    }
+    show();
+  }
+  function make(label, html) {
+    scrim = document.createElement('div'); scrim.className = 't-scrim'; scrim.onclick = shut;
+    sheet = document.createElement('section'); sheet.className = 't-sheet mk-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', label);
+    sheet.innerHTML = '<div class="t-grab"></div>' + html + '<button class="t-btn ghost" type="button" data-mkx>閉じる</button>';
+    document.body.appendChild(scrim); document.body.appendChild(sheet);
+    sheet.querySelector('[data-mkx]').onclick = shut;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+  }
+  function show() { void sheet.offsetWidth; scrim.classList.add('on'); sheet.classList.add('on'); }
   function pick() {
     if (!sheet) {
-      scrim = document.createElement('div'); scrim.className = 't-scrim'; scrim.onclick = shut;
-      sheet = document.createElement('section'); sheet.className = 't-sheet mk-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'だれの画面を見るか');
-      sheet.innerHTML = '<div class="t-grab"></div><h3>だれの画面を見る？</h3><div class="t-list">' + SCENES.map(function (s) {
+      make('だれの画面を見るか', '<h3>だれの画面を見る？</h3><div class="t-list">' + SCENES.map(function (s) {
         return '<button class="t-row" type="button" data-mks="' + s[0] + '"' + (s === cur ? ' aria-current="true"' : '') + '><div class="t-main"><div class="t-title">' + s[1] + '</div><div class="t-meta">' + s[2] + '</div></div>' + (s === cur ? '<div class="t-end"><span class="t-badge accent t-nw">いまここ</span></div>' : '') + '</button>';
-      }).join('') + '</div><p class="mk-note">見本の数字と名前は作り物です。押しても、本物の記録は変わりません</p><button class="t-btn ghost" type="button" data-mkx>閉じる</button>';
-      document.body.appendChild(scrim); document.body.appendChild(sheet);
+      }).join('') + '</div><p class="mk-note">見本の数字と名前は作り物です。押しても、本物の記録は変わりません</p>');
       sheet.querySelectorAll('[data-mks]').forEach(function (b) { b.onclick = function () { open(find(b.dataset.mks)); }; });
-      sheet.querySelector('[data-mkx]').onclick = shut;
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
     }
-    void sheet.offsetWidth; scrim.classList.add('on'); sheet.classList.add('on');
+    show();
   }
   function shut() { sheet.classList.remove('on'); scrim.classList.remove('on'); }
 

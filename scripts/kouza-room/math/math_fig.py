@@ -60,7 +60,7 @@ def runs(t):
     return out
 K = .72   # 上つき・下つきの大きさ
 def width(rs):
-    W = {'m': lambda v: IT.get(v, .52) * FS, 'r': lambda v: sum(RM[c] for c in v) * FS, 'j': lambda v: len(v) * JS, 'f': lambda v: max(len(v[0]), len(v[1])) * .5 * FS * .82 + 3,
+    W = {'m': lambda v: IT.get(v, .52) * FS, 'r': lambda v: sum(RM[c] for c in v) * FS, 'j': lambda v: sum(.3 if c == ' ' else .6 if ord(c) < 128 else 1 for c in v) * JS, 'f': lambda v: max(len(v[0]), len(v[1])) * .5 * FS * .82 + 3,
          'F': lambda v: max(width(v[0]), width(v[1])) * .82 + 4, 'u': lambda v: width(v) * K, 'd': lambda v: width(v) * K, 'q': lambda v: width(v) + 10, 'o': width, 'v': lambda v: width(v) + 1}
     return sum(W[k](v) for k, v in rs)
 def size(t): rs = runs(t); return width(rs), (31 if any(k == 'F' for k, _ in rs) else 25 if any(k == 'f' for k, _ in rs) else 17 if any(k in 'uqv' for k, _ in rs) else 13)

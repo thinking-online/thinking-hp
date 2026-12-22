@@ -1,0 +1,145 @@
+/* 古文法・漢文の問題（kouza-koten.js）だけの形。色は var(--名前) だけ。箱・見出し・ヒントは kouza-math.css の .km- を使う。
+   決まり：漢文は1字＝1つの箱（.kt-u）。読みがな・送り仮名（右）・返り点（左下）・句読点は、その箱の中。列の変わり目は原稿が決める。字を縮めて入れない（入らない時は、原稿で列を分ける。check_koten.mjs が止める） */
+.kt-i, .kt-ko, .kt-k, .kt-r, .kt-l, .kt-p { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-feature-settings: normal; }
+.kt-i { font-weight: 700; font-size: 1.06em; }
+.km rt { font-size: .56em; font-weight: 500; line-height: 1; }
+.km .km-w ruby { ruby-position: over; }
+
+/* 縦書きの1文 */
+.kt-v { margin: 16px 0 6px; text-align: center; }
+.kt-v figcaption { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+.kt-ko { display: inline-flex; flex-direction: row-reverse; gap: 9px; max-width: 100%; padding: 20px 22px 20px 16px; border-radius: var(--r-md); background: var(--sunken); text-align: left; font-size: 22px; font-weight: 500; }
+.km .kt-ko p { writing-mode: vertical-rl; margin: 0; line-height: 2; letter-spacing: .06em; white-space: nowrap; }
+.kt-ko rt { font-size: .5em; letter-spacing: 0; }
+.kt-mk { position: relative; font-weight: 700; background: linear-gradient(to left, transparent 24%, var(--gold-soft) 24%, var(--gold-soft) 76%, transparent 76%); padding-right: 2px; }
+.kt-mk::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: var(--crit); }
+.kt-mk + .kt-mk { margin-top: 4px; }
+.kt-mk > i { position: absolute; top: 50%; right: -20px; transform: translateY(-50%); writing-mode: horizontal-tb; font: 700 13px/1 var(--f-ja); color: var(--crit); }
+
+/* 漢文 */
+.kt-kan { display: inline-flex; flex-direction: row-reverse; align-items: flex-start; gap: 6px; padding: 20px 14px; border-radius: var(--r-md); background: var(--sunken); font-size: 30px; text-align: left; }
+.kt-c { display: flex; flex-direction: column; align-items: center; }
+.kt-u { position: relative; display: grid; place-items: start stretch; align-content: start; grid-template-columns: .5em 1em .5em; grid-template-areas: "l k r" "l p r"; grid-template-rows: auto 1fr; min-height: 1.42em; padding: 0; border: 0; border-radius: var(--r-xs); background: none; color: var(--ink); font-size: 1em; line-height: 1; }
+.kt-kan.num .kt-u { grid-template-columns: .5em 1em .5em .62em; grid-template-areas: "l k r n" "l p r n"; }
+.kt-k { grid-area: k; height: 1em; margin-top: var(--up, 0); font-weight: 500; text-align: center; }
+.kt-r { grid-area: r; display: flex; flex-direction: column; align-items: center; }
+.kt-l { grid-area: l; padding-top: var(--up, 0); display: flex; flex-direction: column; align-items: center; }
+.kt-u i { display: block; font-style: normal; font-size: .45em; font-weight: 500; line-height: 1; writing-mode: vertical-rl; white-space: nowrap; }
+.kt-r .f { min-height: 2.23em; text-align: center; }          /* 読みがな：字の横の真ん中 */
+.kt-r .o { padding-bottom: .3em; }
+.kt-r .o:first-child { margin-top: 1.35em; }                    /* 読みがなが無い時の送り仮名：字の右下から */
+.kt-l .f { min-height: 2em; text-align: center; }
+.kt-l .r { margin-top: .12em; writing-mode: horizontal-tb; }
+.kt-l .r:first-child { margin-top: 1.95em; }                    /* 返り点：字の左下 */
+.kt-l u { display: block; text-decoration: none; }
+.kt-l .two u + u { margin-top: -.12em; }
+.kt-p { grid-area: p; display: flex; align-items: flex-end; width: .46em; height: .46em; margin-left: .6em; overflow: hidden; }   /* 句読点：横書きの字は左下にあるので、そこだけを切り取って右上に置く（書体の縦書き用の字にたよらない） */
+.kt-n { grid-area: n; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: calc(var(--up, 0em) + .12em); }
+.kt-n b { display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 12px; line-height: 1; }
+.kt-n b.hid { visibility: hidden; }
+.kt-u.sai .kt-l .f { color: var(--crit); }
+.kt-u.mk .kt-k { background: var(--gold-soft); }
+.kt-u.lit .kt-k, .kt-u.lit .kt-r { background: var(--accent); color: var(--on-accent); }
+.kt-u.was .kt-k { background: var(--accent-soft); }
+.kt-kf .km-hb.kt-go { margin: 12px auto 0; }
+
+/* 読む順に押す */
+.kt-tap { display: grid; justify-items: center; gap: 12px; }
+.kt-kan.tap { gap: 10px; background: var(--surface); box-shadow: var(--sh); }
+.kt-kan.tap .kt-c { gap: 8px; }
+.rm .kt-kan .kt-u { font-size: 1em; line-height: 1; font-weight: 500; }
+.rm .kt-kan.tap .kt-u { min-width: 74px; min-height: 52px; padding: 7px 3px 5px; box-shadow: inset 0 0 0 1.5px var(--line); border-radius: var(--r-sm); cursor: pointer; touch-action: manipulation; }
+.rm .kt-kan.tap .kt-u:disabled { cursor: default; }
+.rm .kt-kan.tap .kt-u.on { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--accent-soft); }
+.rm .kt-kan.tap .kt-u.ok { box-shadow: inset 0 0 0 1.5px var(--good); background: var(--good-soft); }
+.rm .kt-kan.tap .kt-u.ng { box-shadow: inset 0 0 0 1.5px var(--crit); background: var(--crit-soft); }
+.kt-ctl { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.km .kt-ctl p { font-size: 14px; line-height: 1.4; white-space: nowrap; }
+.kt-ctl p b { margin: 0 2px; font-size: 18px; }
+.rm .kt-ctl .km-hb:disabled { opacity: .45; cursor: default; }
+.kt .km-right { margin-top: 12px; }
+
+/* 答えの札（古文・漢文の字の時は明朝） */
+.kt .km-cs.w .km-c { justify-content: flex-start; padding: 10px 14px; text-align: left; line-height: 1.6; }
+.kt .km-cs.w .km-c > span { min-width: 0; }
+.kt .km-c svg { flex: none; }
+.rm .kt .km-c { padding-left: 5px; padding-right: 5px; }
+.rm .kt .km-cs.w .km-c { padding-left: 14px; padding-right: 14px; }
+.kt-f .km-c { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-size: 17px; }
+
+/* 王様の一言 */
+.km .kt-say { align-items: flex-start; margin: 4px 0 14px; }
+.km .kt-say img.t-ou { width: 54px; height: 54px; }
+.km .kt-say .t-bubble { padding: 10px 12px; flex: 1; min-width: 0; box-shadow: none; background: var(--sunken); font: inherit; border-radius: 4px 16px 16px 16px; }
+
+/* 訳・書き下し文 */
+.kt-y { display: grid; gap: 10px; margin: 14px 0; padding: 12px 14px; border-left: 4px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--sunken); }
+.kt-y small { display: block; font-size: 12px; font-weight: 700; line-height: 1.6; color: var(--ink2); }
+
+.km .kt-cap { margin: 0 0 6px; font-size: 13px; font-weight: 700; line-height: 1.6; color: var(--ink2); }
+/* 文の分解 */
+.kt-bk { margin: 16px 0; }
+.kt-bk ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.kt-bk li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+.kt-bk li > b { white-space: nowrap; }
+.kt-bk li > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; min-width: 0; }
+.kt-bk li.lg { grid-template-columns: minmax(0, 1fr); }
+.kt-bk li span { font-size: 14px; line-height: 1.7; }
+.kt-bk li em { font-style: normal; font-size: 14px; line-height: 1.7; color: var(--ink2); }
+.kt-bk li.hi { background: var(--gold-soft); }
+/* 活用表 */
+.kt-cj { margin: 16px 0; }
+.kt-cj table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.kt-cj th, .kt-cj td { height: 40px; padding: 0 2px; border: 1px solid var(--line); text-align: center; vertical-align: middle; line-height: 1.4; font-weight: 500; }
+.kt-cj th { background: var(--sunken); }
+.kt-cj tr > :first-child { width: 4.4em; font-size: 14px; font-weight: 700; }
+.kt-cj td { font-size: 17px; }
+.kt-cj td.hi { background: var(--gold-soft); }
+.kt-cj td.hi .kt-i { color: var(--crit); }
+.kt-bl { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; border: 1.5px dashed var(--ink2); border-radius: var(--r-xs); font: 700 14px/1 var(--f-ja); }
+.kt-cj .kt-cap, .kt-con .kt-cap { margin: 8px 0 0; }
+/* つながり（何形に付くか） */
+.kt-con { display: grid; gap: 8px; margin: 16px 0; }
+.kt-con > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.15fr); align-items: center; gap: 8px; padding: 9px 10px; border-radius: var(--r-md); background: var(--sunken); }
+.kt-con > div.hi { background: var(--gold-soft); }
+.kt-con .v { display: grid; justify-items: center; line-height: 1.5; }
+.kt-con small { font-size: 12px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.kt-con > div > i { font-style: normal; font-weight: 900; color: var(--ink2); }
+.kt-con .j { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.kt-con .j b { display: flex; align-items: center; justify-content: center; min-width: 40px; height: 36px; padding: 0 8px; border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); line-height: 1; white-space: nowrap; }
+/* 見分ける順番 */
+.kt-fl { margin: 16px 0; padding: 0; list-style: none; counter-reset: f; }
+.kt-fl li { position: relative; counter-increment: f; padding: 0 0 16px 34px; }
+.kt-fl li::before { content: counter(f); position: absolute; left: 0; top: 2px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: var(--on-brand); font: 700 13px/1 var(--f-ja); }
+.kt-fl li:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 30px; bottom: 2px; width: 2px; background: var(--line); }
+.kt-fl li:last-child { padding-bottom: 0; }
+.kt-fl li > p { font-weight: 700; line-height: 1.75; }
+.kt-fl li > span { display: block; line-height: 1.8; }
+.kt-fl li > span::before { content: '→ '; font-weight: 900; color: var(--accent); }
+.kt-fl li.hi > span { margin-top: 2px; padding: 2px 10px; border-radius: var(--r-xs); background: var(--gold-soft); }
+/* 敬語の向き：だれから → だれへ */
+.kt-ky { display: grid; gap: 8px; margin: 16px 0; }
+.kt-ky > div { padding: 12px 14px; border-radius: var(--r-md); background: var(--sunken); }
+.km .kt-ky p { margin: 0; font-size: 14px; line-height: 1.7; }
+.km .kt-ky .h { display: flex; align-items: baseline; gap: 10px; font-size: 17px; }
+.kt-ky small { font-size: 13px; font-weight: 700; color: var(--ink2); }
+.km .kt-ky .a { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; }
+.kt-ky .a span { display: flex; align-items: center; justify-content: center; min-height: 34px; padding: 4px 10px; border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--sh); font-weight: 700; line-height: 1.4; white-space: nowrap; }
+.kt-ky .a .to { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.kt-ky .a i { position: relative; flex: 1; min-width: 24px; max-width: 90px; height: 2px; background: var(--accent); }
+.kt-ky .a i::after { content: ''; position: absolute; right: 0; top: -4px; width: 8px; height: 8px; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+/* 時間の線 */
+.kt-tl { margin: 16px 0; padding: 12px 14px; border-radius: var(--r-md); background: var(--sunken); }
+.kt-tl .ax { display: flex; justify-content: space-between; margin-left: 4.4em; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.kt-tl .ro { display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: center; column-gap: .4em; margin-top: 8px; }
+.kt-tl .ro b { font-size: 14px; }
+.kt-tl .ro p { grid-column: 2; font-size: 14px; line-height: 1.7; }
+.kt-tl .ln { position: relative; height: 18px; border-right: 2px solid var(--ink2); }
+.kt-tl .ln::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--line); }
+.kt-tl .ln i { position: absolute; left: 34%; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+.kt-tl .ln.bar i { width: 66%; border-radius: 7px 0 0 7px; }
+.kt-tl .ln.go i { left: auto; right: -8px; background: var(--crit); }
+
+.kt-in { margin-top: 18px; }
+@media (max-width: 359px) { .kt-kan { font-size: 28px; padding: 18px 10px; } .kt-ko { font-size: 21px; padding: 18px 21px 18px 12px; } .kt-bk li { grid-template-columns: 4.2em minmax(0, 1fr); column-gap: 8px; } }
+@media (min-width: 720px) { .kt-ko { font-size: 25px; } .kt-kan { font-size: 34px; } .kt-con { max-width: 460px; } .kt-cj table { max-width: 460px; } .kt-tl { max-width: 520px; } }

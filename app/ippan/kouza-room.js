@@ -226,11 +226,12 @@
   }
 
   /* ---------- 単元 ---------- */
+  function eng(x) { return x.m.koten ? window.KouzaKoten : window.KouzaMath; }   // 1問の画面：数学（文字と数式）は kouza-math.js・古文法と漢文は kouza-koten.js
   function loadUnit(u) {
-    if (pv() && S.c.math && !S.units[u]) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
+    if (pv() && (S.c.math || S.c.koten) && !S.units[u]) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
     if (S.units[u] && Date.now() - S.units[u].at < 5 * 3600e3) return Promise.resolve(S.units[u]);   // 絵のリンクは6時間で切れる
     var p = pv() ? Promise.resolve(sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
-    return p.then(function (v) { return v.items.some(function (x) { return x.m; }) ? window.KouzaMath.load().then(function () { return v; }) : v; }).then(function (v) { v.at = Date.now(); S.units[u] = v; return v; });
+    return p.then(function (v) { var x = v.items.filter(function (x) { return x.m; })[0]; return x ? eng(x).load().then(function () { return v; }) : v; }).then(function (v) { v.at = Date.now(); S.units[u] = v; return v; });
   }
   function openUnit(u, go) {
     var t; wait(); t = tok;
@@ -250,20 +251,21 @@
     var t = top(S.c.name, '') + '<header class="rm-uh"><p>' + esc(v.part || S.c.name) + '</p><h1>' + esc(v.t) + '</h1></header>' +
       '<section class="rm-up' + (p === 100 ? ' fin' : '') + '"><div class="rm-up-h"><p class="rm-pc"><small>この単元の完成度</small><b class="t-num">' + p + '</b><span>％</span></p>' + (p === 100 ? '<span class="cr">' + CROWN + '</span>' : '<p class="rm-up-l">' + (a ? 'あと<b class="t-num">' + (n - C.d) + '</b>問で完成' : '全部で<b class="t-num">' + n + '</b>問') + '</p>') + '</div><span class="rm-seg">' + segs(C, n) + '</span>' +
       '<dl class="rm-facts"><div><dt>できた</dt><dd>' + num(C.d, '/ ' + n + '問') + '</dd></div><div><dt>初回の正答率</dt><dd>' + (a ? num(pct(C.f, a), '%') : '<span class="none">まだ</span>') + '</dd></div><div><dt>やり直し</dt><dd>' + num(w.length, '問') + '</dd></div></dl></section>';
-    if (v.k) t += '<section class="rm-key3"><small>はじめに、ここだけ読む</small><p>' + mx(v.k) + '</p></section>';
+    if (v.k && v.k.b) t += window.KouzaKoten.intro(v.k, p === 100);   // 古文法・漢文：図つき
+    else if (v.k) t += '<section class="rm-key3"><small>はじめに、ここだけ読む</small><p>' + mx(v.k) + '</p></section>';
     t += '<div class="rm-cta">' + (a < n ? '<button type="button" class="t-btn" data-go>' + (chu() && !a ? 'きほんの5問から' : chu() && a === KH ? 'のこりの' + (n - KH) + '問に進む' : a ? 'つづきから（問題 ' + k.filter(function (q) { return !my[q]; })[0] + '）' : 'はじめの1問から') + '</button>' : '') +
       (w.length ? '<button type="button" class="t-btn' + (a < n ? ' ghost' : '') + '" data-redo>' + ic(I.redo) + '<span>×の ' + w.length + '問をやり直す</span></button>' : a >= n ? '<div class="rm-all sm"><img class="t-ou" src="/app/img/962a635b18.webp" alt=""><div><b>この単元は完成です</b><span>テストの前に、もう一度解いてみましょう</span></div></div>' : '') + '</div>';
     t += '<h2 class="t-sec"><span>問題</span></h2><div class="rm-topics">';
     var i = 0;
     while (i < n) {
-      var tx = !!v.items[0].s, j = tx ? n : i; while (j < n && v.items[j].t === v.items[i].t) j++;   // 文字の問題は、テーマの名前を出さずに1つにまとめる
+      var tx = !!v.items[0].s || !!(v.items[0].m && v.items[0].m.koten), j = tx ? n : i; while (j < n && v.items[j].t === v.items[i].t) j++;   // 文字の問題は、テーマの名前を出さずに1つにまとめる
       t += '<div class="rm-topic"><p>' + esc(tx ? '全部で ' + n + '問' : v.items[i].t || '問題') + '</p><div class="rm-nums">';
       for (; i < j; i++) { var st = stat(my[i + 1]); t += '<button type="button" class="rm-q ' + st[0] + '" data-q="' + (i + 1) + '" aria-label="問題' + (i + 1) + '（' + st[1] + '）"><b class="t-num">' + (i + 1) + '</b>' + (st[0] === 'x' ? ic(I.x) : st[0] === 'lv4' ? CROWN : st[0] ? ic(I.check) : '') + '</button>'; }
       t += '</div></div>';
     }
     t += '</div><div class="tg-map-k rm-key4">' + [1, 2, 3, 4].map(function (k) { return '<span><i class="tg-lv' + k + '"></i>' + LV[k] + '</span>'; }).join('') + '<span><i class="rm-lvx"></i>やり直し</span></div>';
     t += '<h2 class="t-sec"><span>印刷して解く</span></h2><div class="rm-pdf"><button type="button" data-pdf="q">' + ic(I.doc) + '<span>問題<small>PDF</small></span></button><button type="button" data-pdf="a">' + ic(I.doc) + '<span>解答・解説<small>PDF</small></span></button></div>' + RULE;
-    var s = show(t);
+    var s = show(t); if (v.k && v.k.b) window.KouzaKoten.wire(s);
     on(s, '[data-back]', drawHome);
     on(s, '[data-go]', function () { if (chu()) goChu(u); else play(u, k, k.filter(function (q) { return !my[q]; })[0] - 1); });
     on(s, '[data-redo]', function () { play(u, w, 0, true); });
@@ -294,7 +296,7 @@
     var at = qs[i], rev = !!at.u || at.u === 0; if (rev) u = at.u;   // 復習は {u, q} の並び（単元をまたぐ）
     var v = S.units[u], q = rev ? at.q : at, it = v.items[q - 1], bs = it.b || [], ans = {}, done = false, was = myOf(u)[q]; if (!log) { log = []; log.p0 = total(true); log.u0 = count(u); }
     var nq = qs[i + 1];
-    if (it.m) return window.KouzaMath.play({ it: it, q: q, name: v.t, rev: rev, was: was, pos: i + 1, all: qs.length, show: show, ic: ic, I: I, LV: LV, day: day, naoshi: naoshi(u, q),   // 数学（文字と数式）：1問の画面は kouza-math.js
+    if (it.m) return eng(it).play({ it: it, q: q, name: v.t, rev: rev, was: was, pos: i + 1, all: qs.length, show: show, ic: ic, I: I, LV: LV, day: day, naoshi: naoshi(u, q),   // 数学（文字と数式）：1問の画面は eng()
       quit: function () { if (rev) drawHome(); else drawUnit(u); }, mark: function (r) { log.push([q, r, u]); mark(u, q, r); }, next: function () { if (i + 1 < qs.length) play(u, qs, i + 1, rd, log); else { log.rev = rev; end(u, log, rd); } } });
     var auto = bs.length > 0 && bs.every(function (b) { return b.c || b.n; });
     var nx = nq && (rev ? S.units[nq.u].items[nq.q - 1] : v.items[nq - 1]); [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
@@ -464,7 +466,7 @@
 
   /* ---------- 見本（?pv=room）：この画面のために作った問題。講座の中身ではない ---------- */
   function svg(lines, h) { return ['data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="' + h + '" font-family="serif" font-size="15">' + lines.map(function (t, i) { return '<text x="0" y="' + (20 + i * 28) + '">' + t + '</text>'; }).join('') + '</svg>'), h]; }
-  function sampleMath(u) { return window.KouzaMath.load().then(function () { return { t: S.home.units[u].t, part: S.home.units[u].part, items: window.KouzaMath.sample(S.home.units[u].n) }; }); }
+  function sampleMath(u) { var K = S.c.koten ? window.KouzaKoten : window.KouzaMath; return K.load().then(function () { return { t: S.home.units[u].t, part: S.home.units[u].part, k: K.sampleK, items: K.sample(S.home.units[u].n) }; }); }
   function sampleUnit(u) {   // window.KouzaDemo … 紹介ページの画面写真を撮る道具（scripts/kouza-room/shots.mjs）が入れる見本問題
     var D = window.KouzaDemo;
     if (X().params.get('text') === '1') return sampleText(u);
@@ -496,7 +498,7 @@
     var D = window.KouzaDemo, u = Math.min(D ? D.u : S.home.last ? S.home.last.u : 1, S.home.units.length - 1);
     if (step === 'home') return drawHome();
     if (step === 'words' || step === 'card' || step === 'list') { S.words = sampleWords(); if (step === 'words') return drawWords(); if (step === 'list') { list(0); el().querySelector('.rm-wl li:nth-child(2) .rm-wt').click(); return; } card(S.words.list.slice(0, 25), 3, []); if (X().params.get('open') === '1') el().querySelector('.rm-card-w').click(); return; }
-    if (S.c.math) return loadUnit(u).then(function () { if (step === 'unit') return drawUnit(u); play(u, all(S.units[u]), +X().params.get('q') || 0); if (step === 'ans') el().querySelector('[data-see]').click(); });
+    if (S.c.math || S.c.koten) return loadUnit(u).then(function () { if (step === 'unit') return drawUnit(u); play(u, all(S.units[u]), +X().params.get('q') || 0); if (step === 'ans') el().querySelector('[data-see]').click(); });
     S.units[u] = sampleUnit(u);
     if (step === 'unit') return drawUnit(u);
     if (step === 'end') { var lg = [[1, true, u], [2, true, u], [3, false, u], [4, true, u]], my = myOf(u), n = S.home.units[u].n; if (X().params.get('fin') === '1') for (var q = 1; q <= n; q++) my[q] = [1, 1, 1, day(3)]; lg.u0 = count(u); lg.p0 = total(true); lg.u0.d = Math.max(0, lg.u0.d - 4); lg.p0.d -= 4; return end(u, lg); }

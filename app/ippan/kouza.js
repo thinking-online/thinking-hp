@@ -220,6 +220,8 @@
   [['butsurik', '物理基礎'], ['kagakuk', '化学基礎'], ['seibutsuk', '生物基礎'], ['chigakuk', '地学基礎'], ['butsuri', '物理'], ['kagaku', '化学'], ['seibutsu', '生物']].forEach(function (x) {
     ALL.push({ id: x[0] + '-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '理', tag: '理科', name: x[1] + '（新しく作っている物）', color: 'var(--s-sc)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'rika'; })[0].art, units: [[x[1], [['見本', 10]]]] });
   });
+  // 古文法・漢文を一から作った物（2026/12/22）。上と同じで、確かめる人とスタッフの確認だけ
+  ALL.push({ id: 'kobun-orig', hidden: true, room: true, koten: true, kind: 'kouza', g: '古', tag: '古典', name: '古典の見本', color: 'var(--s-ja)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'kobun'; })[0].art, units: [['古文法', [['完了の助動詞', 10]]], ['漢文', [['再読文字', 10]]]] });
   var LIST = ALL.filter(function (c) { return !c.hidden; });   // 画面に出す講座
 
   /* ---------- 紹介のページ（古典・数学・理科）の言葉と画面 ----------

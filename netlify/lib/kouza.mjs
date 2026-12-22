@@ -18,20 +18,20 @@ import { slackSales } from './kyotsu-notify.mjs';
 export const COURSES = {
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
   daigaku: { name: '大学・学部別講座', price: 39800, hidden: true },   // hidden … 中身ができるまで出さない（塾長 2026/12/22）。受付中にならず、新しい申込も受けない。出す時は、ここと kouza.js の hidden を消す
-  kobun: { name: '古典講座', price: 4980, room: true },
+  kobun: { name: '古典講座', price: 4980, room: true, okke: true },
   sugaku: { name: '数学講座', price: 4980, group: true },   // まとめの名前。申込は下の科目ごと（塾長 2026/12/21：それぞれ 4,980円）
   rika: { name: '理科講座', price: 4980, group: true },
   // link … 支払いリンク（settings の kouza_pay の名前）。値段が同じなので、数学・理科で1本ずつを科目で共用。どの科目かは申込番号でわかる
-  sugaku1a: { name: '数学1A', price: 4980, link: 'sugaku', room: true },
-  sugaku2bc: { name: '数学2BC', price: 4980, link: 'sugaku', room: true },
-  sugaku3: { name: '数学3', price: 4980, link: 'sugaku', room: true },
-  butsurik: { name: '物理基礎', price: 4980, link: 'rika', room: true },
-  kagakuk: { name: '化学基礎', price: 4980, link: 'rika', room: true },
-  seibutsuk: { name: '生物基礎', price: 4980, link: 'rika', room: true },
-  chigakuk: { name: '地学基礎', price: 4980, link: 'rika', room: true },
-  butsuri: { name: '物理', price: 4980, link: 'rika', room: true },
-  kagaku: { name: '化学', price: 4980, link: 'rika', room: true },
-  seibutsu: { name: '生物', price: 4980, link: 'rika', room: true },
+  sugaku1a: { name: '数学1A', price: 4980, link: 'sugaku', room: true, okke: true },
+  sugaku2bc: { name: '数学2BC', price: 4980, link: 'sugaku', room: true, okke: true },
+  sugaku3: { name: '数学3', price: 4980, link: 'sugaku', room: true, okke: true },
+  butsurik: { name: '物理基礎', price: 4980, link: 'rika', room: true, okke: true },
+  kagakuk: { name: '化学基礎', price: 4980, link: 'rika', room: true, okke: true },
+  seibutsuk: { name: '生物基礎', price: 4980, link: 'rika', room: true, okke: true },
+  chigakuk: { name: '地学基礎', price: 4980, link: 'rika', room: true, okke: true },
+  butsuri: { name: '物理', price: 4980, link: 'rika', room: true, okke: true },
+  kagaku: { name: '化学', price: 4980, link: 'rika', room: true, okke: true },
+  seibutsu: { name: '生物', price: 4980, link: 'rika', room: true, okke: true },
   shakai: { name: '社会講座', price: 4980, group: true, hidden: true },   // 社会：売り出す日が決まるまで隠す（値段は1科目 4,980円で決定。塾長 2026/12/22）。5科目の部屋は、確かめる人とスタッフだけが入れる
   nihonshi: { name: '日本史', price: 4980, link: 'shakai', room: true, hidden: true },
   sekaishi: { name: '世界史', price: 4980, link: 'shakai', room: true, hidden: true },
@@ -45,6 +45,9 @@ export const COURSES = {
   chu3: { name: '中3講座', price: 4980, link: 'chugaku', room: true, hidden: true },
   chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'], hidden: true },   // grants … 払うと、この3つが開く
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
+/* okke … 中身のもとが Dr.okke の解説の講座（塾長 2026/12/22：塾生以外に売ってよいと確かめていない）。印がある間は、kouza_pay.live にリンクがあっても受付中にならず、申し込めない（確かめる人の pre・test は今のまま）。
+   オリジナルに差しかえて、先生が確かめてから外す（手順は scripts/kouza-room/SASHIKAE.md）。リンクを共用する科目（数学・理科）は、全部の印が外れるまで1つも開かない */
+export const mada = link => Object.entries(COURSES).some(([id, c]) => c.okke && (c.link || id) === link);
 const IDS = Object.keys(COURSES), SOON = ['shakai', 'chugaku', 'chuset'];   // SOON … まだ名前を出さない（受付中の一覧にも入れない）。売り出す時は hidden と一緒に外す
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）
    支払いリンクの名前は plans の link（月払い＝honnyubu・年払い＝honnyubu_year）。client_reference_id は年払いだけ最後に -y */
@@ -68,7 +71,7 @@ export async function payCfg() {
 function linkFor(c, id, tester) {
   if (tester && STRIPE(c.test[id])) return { url: c.test[id], test: true };
   if (tester && STRIPE(c.pre[id])) return { url: c.pre[id], test: false, pre: true };   // 本番のリンクを、全員に開く前に確かめる人だけに
-  if (STRIPE(c.live[id])) return { url: c.live[id], test: false };
+  if (STRIPE(c.live[id]) && !mada(id)) return { url: c.live[id], test: false };
   return null;
 }
 /* ログインなしで見られる「受付中」の講座（講座のページが使う） */
@@ -76,7 +79,7 @@ function linkFor(c, id, tester) {
 export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of IDS) if (COURSES[id].room && v && v.open && v.open[id]) o[id] = true; return o; }
 export async function openMap() {
   const c = await payCfg(), o = {};
-  for (const id of IDS) if (!COURSES[id].link && !SOON.includes(id)) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && STRIPE(c.live[p.link]);
+  for (const id of IDS) if (!COURSES[id].link && !SOON.includes(id)) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && !mada(p.link) && STRIPE(c.live[p.link]);
   return o;   // { honnyubu, honnyubu_year, daigaku, … }
 }
 

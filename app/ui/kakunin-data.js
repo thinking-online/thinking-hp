@@ -106,6 +106,8 @@
           ['あなたの講座（1つ買った人）', '完成度の輪と「つづきから」', '/app/ippan/?pv=camp&day=5&plan=1&tab=plus&own=one', '買った人'],
           ['あなたの講座（たくさん買った人）', '「ほかの ◯つも見る」で全部出る', '/app/ippan/?pv=camp&day=5&plan=1&tab=plus&own=many', '買った人'],
           ['支払いが終わった直後', '鍵がひらく。押すと動きを飛ばせる', '/app/ippan/?pv=kouza&c=sugaku1a&st=paid&back=1&own=part', '買った人'],
+          ['本入部した直後', '今日からできること。押すと、計画・英単語帳・自習室へ', '/app/ippan/?pv=kouza&c=honnyubu&st=paid&back=1&camp=1', '買った人'],
+          ['本入部した直後（合宿に申し込んでいない人）', '自習室は出ない。ホームに英単語帳の入口が出る', '/app/ippan/?pv=kouza&c=honnyubu&st=paid&back=1', '買った人'],
           ['支払いの確かめに時間がかかる時', 'もう一度払わせない言い方か', '/app/ippan/?pv=kouza&c=sugaku1a&st=applied&wait=slow', '買った人'],
           ['ためしに3問（日本史の見本）', '登録なしで解ける。解いて、最後の画面まで', '/app/ippan/?pv=tryv&c=nihonshi&open=1', 'お試し'],
           ['ためしに3語（古文単語。本物）', '登録なしで見られる', '/app/ippan/?try=kobun', 'お試し'],

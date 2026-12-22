@@ -545,12 +545,18 @@
       '<p class="kz-exm-n">やめるまでは、' + (yr ? '1年' : '1か月') + 'ごとに自動で更新されます。途中でやめた時の返金はありません。やめる手続きは、マイページから自分でできます</p></div>';
   }
   /* 払い終わった直後：鍵が開いて「あなたの講座」に加わる（3秒くらいで止まる・押すと飛ばせる・動きを減らす設定では、はじめから開いた形） */
+  /* 本入部の「今日からできること」（払い終わった直後と、本入部の画面）。金のボタンは1つだけ。自習室は、専用リンクを持つ人（合宿に申し込んだ人）にだけ出す（ほかの人には入る道がまだ無いので、行き止まりにしない） */
+  function todoHTML() {
+    var s = (Kouza.ctx && Kouza.ctx.bu && Kouza.ctx.bu()) || {}, row = function (k, i, t, d) { return '<button type="button" data-kz-do="' + k + '">' + ic(i) + '<span><b>' + t + '</b><small>' + d + '</small></span>' + ic('chev') + '</button>'; };
+    return '<div class="kz-do"><p>今日からできること</p><button class="kz-own-go" type="button" data-kz-do="plan"><span><small>まずは</small><strong>次の計画を作る</strong><em>' + (s.camp ? '冬休みの教材を引きつげます' : '1週間から、テストの日まで') + '</em></span><i>' + ic('chev') + '</i></button><div class="s">' +
+      row('words', 'doc', '英単語帳をひらく', '中1〜高3の6冊から選べます') + (s.room ? row('room', 'room', '自習室に入る', '24時間ひらいています') : '') + '</div></div>';
+  }
   function unlockHTML(c, v) {
     var bu = c.kind === 'bu', L = c.members || (bu ? [] : [c]), on = bu || (L[0] && L[0].ready) || (v.pv && Kouza.ctx.pvReady !== '0'), art = bu ? DONE_ART : c.art;
     var first = function (x) { var u = x.units && x.units[0] && x.units[0][1][0]; return u ? { t: u[0], n: u[1] } : null; };
     return '<section class="kz-ul' + (bu ? ' bu' : '') + '" data-kz-ul style="--kz-c:' + c.color + '"><div class="kz-ul-s" aria-hidden="true"><i class="r1"></i><i class="r2"></i><img class="k" src="' + art + '" alt=""><span class="kz-ul-k"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="sh" d="M20 30V20a12 12 0 0 1 24 0v10"/><rect x="13" y="30" width="38" height="26" rx="6" fill="currentColor" stroke="none"/><path class="ck" d="M24 43l6 6 11-12"/></svg></span></div>' +
       '<div class="kz-ul-t"><p>お支払いを確かめました</p><h1>' + (bu ? '本入部、<br>おめでとうございます' : esc(c.name) + (on ? 'が、<br>ひらきました' : 'の<br>お申込みができました')) + '</h1></div>' +
-      (bu ? '<div class="kz-ul-c"><p class="kz-ul-n"><b>今日から、部員です</b>本入部の中身は、家勉部のあちこちで開いていきます</p>'
+      (bu ? '<div class="kz-ul-c">' + todoHTML()
         : '<div class="kz-ul-b"><p>あなたの講座</p>' + L.map(function (x) { return '<div class="r">' + (on ? ring({ d: 0, n: 1 }) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<b>' + esc(x.name) + '</b><em>' + ic('check') + (on ? '加わりました' : '申込ずみ') + '</em></div>'; }).join('') + '</div><div class="kz-ul-c">' +
           (on ? L.map(function (x) { var f = first(x); return '<button class="kz-own-go" type="button" data-kz-first="' + x.id + '"><span><small>' + (L.length > 1 ? esc(x.name) + 'を はじめる' : 'はじめる') + '</small><strong>' + esc(f ? f.t : x.name) + '</strong>' + (f ? '<em>' + (c.band === 'chu' ? 'きほん5問から' : f.n + '問') + '</em>' : '') + '</span><i>' + ic('chev') + '</i></button>'; }).join('') : '<p class="kz-ul-n"><b>部屋は、いま準備中です</b>ひらいたら、公式LINEでお知らせします</p>')) +
       '<p class="kz-ul-f">' + (bu ? '' : 'この講座は、ずっと見られます') + (v.appNo ? (bu ? '' : '<br>') + '申込番号 <span class="t-num">' + esc(v.appNo) + '</span>' : '') + '</p><button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div></section>';
@@ -568,7 +574,7 @@
     if (paid) {
       h += '<span class="kz-done">' + ic('check') + '</span><p class="h">お支払いを確かめました</p>' +
         (v.appNo ? '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>' : '') +
-        (c.members ? (c.members[0].ready || v.pv ? c.members.map(function (x) { return '<button class="t-btn" type="button" data-kz-sub="' + x.id + '">' + esc(x.name) + 'をひらく</button>'; }).join('') + '<small>3つとも、ずっと見られます</small>' : '<small>講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます</small>') : c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、ずっと見られます</small>' : '<small>' + (bu ? '本入部の中身は、家勉部のあちこちで開いていきます' : '講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます') + '</small>');
+        (c.members ? (c.members[0].ready || v.pv ? c.members.map(function (x) { return '<button class="t-btn" type="button" data-kz-sub="' + x.id + '">' + esc(x.name) + 'をひらく</button>'; }).join('') + '<small>3つとも、ずっと見られます</small>' : '<small>講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます</small>') : c.ready || (v.pv && c.room) ? '<button class="t-btn" type="button" data-kz-room>講座をひらく</button><small>この講座は、ずっと見られます</small>' : bu ? todoHTML() : '<small>講座の中身は、いま準備中です。開いたら、公式LINEでお知らせします。買った講座は、ずっと見られます</small>');
     } else if (st === 'check') {
       h += '<p class="k">少しお待ちください</p><p class="h">お支払いを確かめています</p>' +
         '<small>ふつうは数秒で開きます。この画面のままお待ちください</small>';
@@ -713,6 +719,7 @@
         s.querySelectorAll('[data-kz-sub]').forEach(function (b) { b.onclick = function () { var id = b.dataset.kzSub; if (Kouza.have && Kouza.have[id]) Kouza.enter(id); else Kouza.open(id); }; });
         s.querySelectorAll('[data-kz-room]').forEach(function (b) { b.onclick = function () { Kouza._t = null; KouzaRoom.open(c.id); }; });
         s.querySelectorAll('[data-kz-first]').forEach(function (b) { b.onclick = function () { Kouza._t = null; Kouza.enter(b.dataset.kzFirst, 'next'); }; });
+        s.querySelectorAll('[data-kz-do]').forEach(function (b) { b.onclick = function () { Kouza._t = null; X.buGo(b.dataset.kzDo); }; });
         var ul = s.querySelector('[data-kz-ul]'); if (ul) ul.onclick = function () { ul.classList.add('end'); };   // 押すと、動きを飛ばす
         var ag = s.querySelector('[data-kz-again]'); if (ag) ag.onclick = function () { tries = 0; draw('check'); load('check'); };
         var ny = s.querySelector('[data-kz-notyet]'); if (ny) ny.onclick = function () { draw(); };

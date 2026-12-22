@@ -87,6 +87,13 @@ ok((await Room.home(st, 'kobun')).units.length === 1 && ans.size === before, '�
 const H = (await import(new URL('../netlify/functions/ippan.mjs', import.meta.url).href)).default, call = async b => { const r = await H(new Request('https://x/', { method: 'POST', body: JSON.stringify(b) })); return [r.status, await r.json()]; };
 ok((await call({ op: 'room', kouza: 'kobun', sk: SK }))[1].room.units.length === 1, '受け口：合いことばで部屋が開く');
 ok((await call({ op: 'room', kouza: 'kobun', sk: 'bad' }))[1].error === 'bad_staff_key' && (await call({ op: 'me', sk: SK }))[0] === 401 && (await call({ op: 'kouza_apply', kouza: 'kobun', sk: SK }))[0] === 401, '受け口：合いことばで使えるのは部屋を見る事だけ');
+// 歯止め：もとが Dr.okke の講座は、live にリンクがあっても受付中にならない・申し込めない（kouza.mjs の okke。塾長 2026/12/22）
+{ const L = Object.keys(K.COURSES).filter(k => K.COURSES[k].okke), om = await K.openMap(), keep = pay.live;
+  console.log('   もとが Dr.okke の講座（まだ売れない）：' + (L.join('・') || 'なし'));
+  for (const k of L) { const n = orders.length; await no(() => K.apply(z, k), 'not_open', k + '：live にリンクがあっても申し込めない'); ok(om[K.COURSES[k].link || k] === false && !(await K.view(z, k)).open && orders.length === n, k + '：受付中にならない'); }
+  if (L.length) { const c = await K.payCfg(); c.pre = { ...c.live }; const v = await K.view(t, L[0]); ok(v.open && v.pre, '確かめる人の pre は、今のまま試せる'); c.pre = {};
+    if (L.includes('sugaku3') && L.includes('sugaku1a')) { K.COURSES.sugaku1a.okke = false; ok(!(await K.openMap()).sugaku && !(await K.view(z, 'sugaku1a')).open, 'リンクを共用する科目は、全部の印が外れるまで開かない'); } }
+  L.forEach(k => { K.COURSES[k].okke = false; }); }   // ここから下は、差しかえが済んだ後の形で確かめる
 // 科目分け：数学・理科は科目を選んでから。支払いリンクは共用・申込番号と講座の名前で科目がわかる
 await no(() => K.apply(z, 'sugaku'), 'bad_kouza', '「数学」のままでは申し込めない（科目を選ぶ）');
 ok((await K.view(z, 'sugaku')).choose === true, 'まだ申し込んでいない時は、科目を選ぶ画面');

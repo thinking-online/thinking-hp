@@ -655,6 +655,7 @@
   </div>
 
   <div id="hmPlan"></div>   <!-- 本入部の人の「今日の計画」（plan.js） -->
+  <div id="hmWords"></div>   <!-- 本入部の人の英単語帳の入口（tango.js。合宿に申し込んでいない人だけ。合宿生は下のタブにある） -->
 
   <div id="hmAsk" hidden>
     <div class="ip-gap"></div>
@@ -1653,6 +1654,7 @@
     $('hmJuku').hidden = !me.juku;
     $('hmAsk').hidden = !!me.target || !!me.juku;
     if (window.IPPlan) IPPlan.home($('hmPlan'));
+    if (window.Tango) Tango.home($('hmWords'), me);
     if (window.Kouza) Kouza.home($('hmKouza'), me);
     if (window.Honbu) Honbu.entry($('meHonbu'), me);   // マイページの「本入部の管理」   // 講座の入口（受付が始まるまでは確かめる人だけ）
     go('home');
@@ -1671,7 +1673,9 @@
   if (window.IPPlan) IPPlan.init({ api: api, go: go, toast: toast, st: st, PV: PV, params: params, showTab: showTab });   // 計画ツール（plan.js）
   if (window.Kouza) Kouza.ctx = {   // 講座の申込の画面（s-kouza）から使う
     go: go, home: function () { if (!(window.CampShell && CampShell.back())) showTab('home'); }, homeLabel: function () { return window.CampShell && CampShell.backLabel(); }, api: PV ? null : api,
-    paid: function (id, set) { if (st.me) { var k = st.me.kouza = st.me.kouza || {}; k[id] = true; (set || []).forEach(function (x) { k[x.id] = true; }); Kouza.prog = null; } },
+    paid: function (id, set) { if (st.me) { var k = st.me.kouza = st.me.kouza || {}; k[id] = true; (set || []).forEach(function (x) { k[x.id] = true; }); Kouza.prog = null; if (id === 'honnyubu') { st.hplan = null; if (st.camp && st.camp.me) st.camp.me.honbu = true; } } },   // 本入部した時は、前に読んだ「見るだけ」の計画を捨てる
+    bu: function () { var j = !!(st.camp || (st.me && st.me.camp && st.me.camp.joined)); return { camp: !!(st.camp && st.camp.plan), room: j }; },
+    buGo: function (k) { if (k === 'plan') return IPPlan.open(); if (k === 'words') return Tango.open(); if (window.CampShell && st.me && st.me.camp && st.me.camp.joined) return CampShell.tab('room'); showTab('win'); },   // 本入部の「今日からできること」の行き先
     pvSt: PV && params.get('wait'), pvReady: PV && params.get('ready'),   // 見本：&wait=check|slow（支払いの確かめ中・遅い時）・&back=1&st=paid（払い終わった直後）
     pv: PV ? function (c) {   // 見本：&st=none（受付準備中）・open・applied・paid、&test=1 でテスト環境
       var x = params.get('st') || 'none';
@@ -1714,7 +1718,7 @@
       Honbu.open({ step: params.get('step') || 'home', reason: R[+(params.get('reason') || 0)], v: { paid: true, plan: params.get('plan') === 'year' ? 'year' : 'month', renewAt: can ? null : '2027-01-21T03:00:00Z', cancel: can ? { at: '2027-01-21T03:00:00Z', state: params.get('admin') === '1' ? 'needs_admin' : 'scheduled' } : null, reasons: R,
         record: z ? { words: {} } : { start: '2026-12-23T00:00:00+09:00', mins: [95, 140, 210, 0, 185, 260, 320, 150, 240, 0, 275, 190, 230, 305, 310], studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
-    else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; own(); drawHome(); Kouza.open(params.get('c') || 'honnyubu', params.get('back') === '1'); }
+    else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; own(); if (params.get('st') === 'paid' && (params.get('c') || 'honnyubu') === 'honnyubu') { st.me.kouza = { honnyubu: true }; if (params.get('camp')) { st.me.camp = { can: true, open: false, joined: true, code: '' }; st.camp = pvCamp(); st.camp.plan = IPPlan.sample(st.camp); } st.hplan = IPPlan.sampleH(function (k) { return k === 'state' ? 'none' : params.get(k); }); } drawHome(); Kouza.open(params.get('c') || 'honnyubu', params.get('back') === '1'); }
     else if (PV === 'try') { st.me = { nickname: '', lineName: '', grade: '', role: '', onboarded: true, juku: false }; drawHome(); if (!KouzaRoom.tryOpen(TRY)) location.replace('/app/ippan/kouza/'); }
     else if (PV === 'tryv') { st.me = { nickname: 'みほん', onboarded: true }; drawHome(); KouzaRoom.trySample(params.get('c') || 'nihonshi', params.get('step'), params.get('open') === '1'); }   // お試しの見本（&step=end・&open=1 受付中）
     else if (PV === 'naoshi') { st.me = { nickname: 'みほん', onboarded: true, tester: true }; drawHome(); NaoshiKanri.open(); }   // 運営の一覧の見本（&zero=1 で空）

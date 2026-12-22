@@ -144,7 +144,14 @@
     if (tab && tab.parentNode) tab.parentNode.insertBefore(d, tab); else document.body.appendChild(d);
     var q = document.createElement('div'); q.className = 'tg-quiz'; q.id = 'tgQuiz'; q.hidden = true; q.setAttribute('role', 'dialog'); q.setAttribute('aria-label', '時間内テスト');
     document.body.appendChild(q);
-    $('tgBack').onclick = function () { flush(); P().showTab('win'); };
+    $('tgBack').onclick = function () { flush(); P().showTab(joined() ? 'win' : 'home'); };
+    if (!joined()) { $('tgBack').lastChild.textContent = 'ホーム'; d.querySelector('.tg-eye').textContent = 'ENGLISH'; }   // 合宿に申し込んでいない本入部の人
+  }
+  function joined() { var s = P().st; return !!(s.camp || (s.me && s.me.camp && s.me.camp.joined)); }
+  /* 家勉部のホームの入口：本入部した人のうち、合宿に申し込んでいない人（合宿生は合宿の下のタブから） */
+  function home(el, me) {
+    if (!el) return;
+    el.innerHTML = me && me.kouza && me.kouza.honnyubu && !joined() ? '<h2 class="t-sec">英単語帳</h2><div class="t-list"><button class="t-row" type="button" data-tango="1"><div class="t-main"><div class="t-title">学年別 英単語1000語</div><div class="t-meta">中1〜高3の6冊から選べます</div></div><div class="t-end"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></button></div>' : '';
   }
   function open(b) {
     shell();
@@ -532,5 +539,5 @@
     $('tgRClose').onclick = function () { closeQuiz(); refresh(); };
   }
 
-  window.Tango = { section: section, mount: mount, open: open, flush: flush };
+  window.Tango = { section: section, mount: mount, open: open, flush: flush, home: home };
 })();

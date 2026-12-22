@@ -26,8 +26,8 @@
   var HOW = [['range', '範囲を終える'], ['daily', '毎日つづける'], ['once', '1回だけ']];
   var GOALS = [[30, '毎日の習慣に'], [50, 'しっかり続ける'], [100, '本気で追い込む'], [150, '限界に挑む']];
   var FACE = { calm: '/app/img/aad78bcbbc.webp', cheer: '/app/img/8b62c44ecf.webp', smile: '/app/img/0ec1a7d67f.webp' };
-  // 場面の絵。ChatGPT の絵ができたら、ここの名前だけ差しかえる（docs/KEIKAKU_E_CHATGPT.md）。今は合宿の絵を仮に使う
-  var ART = { start: '/app/img/96fc0e7715.webp', check: '/app/img/754e3e60f2.webp', carry: '/app/img/77e4baaf32.webp', ready: '/app/img/17c6e5a31e.webp', search: FACE.calm };
+  // 場面の絵（元は docs/chara/plan-*.png。指示書は docs/KEIKAKU_E_CHATGPT.md）。carry だけ、まだ仮（合宿の勉強中の絵）
+  var ART = { start: '/app/img/a825c08d49.webp', check: '/app/img/ee1b8e4f2b.webp', carry: '/app/img/77e4baaf32.webp', ready: '/app/img/fbb29bfd73.webp', search: '/app/img/3982398a42.webp' };
   var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
   var CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg>';
   var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';

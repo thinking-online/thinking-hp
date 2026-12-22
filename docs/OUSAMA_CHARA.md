@@ -78,6 +78,10 @@
 | camp-letter（ミッションが届いた・封筒） | `docs/chara/camp-letter.png` | `/app/img/573ad535ba.webp`（384px・合宿の「次に届くミッション」のカード） |
 | camp-thanks（15日間おつかれさま） | `docs/chara/camp-thanks.png` | `/app/img/80a0d810d3.webp`（384px・1/7 からの合宿の画面のいちばん上） |
 | camp-invite-ogp（紹介のリンクの絵・横長） | `docs/chara/camp-invite-ogp.png`（文字なしの元） | `/app/img/a1b656cd5b.jpg`（1200×630・左に家勉部のロゴと「冬休み合宿、いっしょにやろう」を重ねた。紹介の入口 `/app/ippan/camp/` の og:image） |
+| plan-ready（計画ツール：計画ができた・色のついた計画表） | `docs/chara/plan-ready.png` | `/app/img/fbb29bfd73.webp`（384px・王様の高さを84%にそろえた） |
+| plan-search（計画ツール：候補に無かった時・虫めがねと本） | `docs/chara/plan-search.png` | `/app/img/3982398a42.webp`（384px・王様の高さを84%にそろえた） |
+| plan-check（計画ツール：やったら印・丸が3つのカード） | `docs/chara/plan-check.png` | `/app/img/ee1b8e4f2b.webp`（384px・王様の高さを84%にそろえた） |
+| plan-start（計画ツール：計画を立てよう・ボードとペン） | `docs/chara/plan-start.png` | `/app/img/a825c08d49.webp`（384px・王様の高さを84%にそろえた） |
 | item-ticket（チケット） | `docs/chara/item-ticket.png` | `/app/img/a336321858.webp`（256px） |
 | item-book（本） | `docs/chara/item-book.png` | `/app/img/64f91e37eb.webp`（256px） |
 | item-calendar（カレンダー） | `docs/chara/item-calendar.png` | `/app/img/535b5e0818.webp`（256px） |

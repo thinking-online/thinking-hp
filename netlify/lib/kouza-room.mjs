@@ -33,6 +33,7 @@ async function file(path) {
   return v;
 }
 async function sign(paths) {
+  if (!paths.length) return {};   // 文字だけの単元（社会）。空のまま頼むと置き場がエラーを返す
   const r = await st('sign/kouza', { method: 'POST', body: JSON.stringify({ expiresIn: HOURS * 3600, paths }) });
   if (!r.ok) throw err('not_ready');
   const o = {};

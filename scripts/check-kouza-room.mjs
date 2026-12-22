@@ -5,12 +5,12 @@ import crypto from 'node:crypto';
 const SK = 'staff-key-for-test-0123456789';
 let orders = [], ans = new Map(), signed = 0, open = {};
 const pay = { live: { honnyubu: 'https://buy.stripe.com/h', sugaku: 'https://buy.stripe.com/s', rika: 'https://buy.stripe.com/r', kobun: 'https://buy.stripe.com/k' } };
-const files = { 'kobun/index.json': { units: [{ t: 'A', part: 'P', n: 2 }], words: 3, wimg: true, video: 'v' }, 'kobun/0/unit.json': [{ t: 't', lv: '基礎', q: 10, x: 20, b: [{ k: 'ア', v: '1', c: 3 }], alt: '' }, { t: 't', lv: '', q: 10, x: 20, a: 5, alt: '' }], 'kobun/words.json': [[1, 'a', 'b', 'c'], [2, 'a', 'b', 'c'], [3, 'a', 'b', 'c']], 'sugaku1a/index.json': { units: [{ t: 'B', part: '数学1', n: 1 }] } };
+const files = { 'nihonshi/index.json': { units: [{ t: 'N', part: 'P', n: 1 }] }, 'nihonshi/0/unit.json': [{ t: 't', lv: '', s: '{a→b}', e: 'e', p: 'p', b: [{ k: '答え', v: '2', c: 2 }], alt: '' }], 'kobun/index.json': { units: [{ t: 'A', part: 'P', n: 2 }], words: 3, wimg: true, video: 'v' }, 'kobun/0/unit.json': [{ t: 't', lv: '基礎', q: 10, x: 20, b: [{ k: 'ア', v: '1', c: 3 }], alt: '' }, { t: 't', lv: '', q: 10, x: 20, a: 5, alt: '' }], 'kobun/words.json': [[1, 'a', 'b', 'c'], [2, 'a', 'b', 'c'], [3, 'a', 'b', 'c']], 'sugaku1a/index.json': { units: [{ t: 'B', part: '数学1', n: 1 }] } };
 const R = (d, st = 200) => new Response(d == null ? '' : JSON.stringify(d), { status: st });
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url), q = u.searchParams, m = init.method || 'GET', b = init.body ? JSON.parse(init.body) : null, eq = k => (q.get(k) || '').replace(/^eq\./, '');
   if (u.pathname.startsWith('/storage/v1/object/authenticated/kouza/')) { const f = files[u.pathname.split('/authenticated/kouza/')[1]]; return f ? R(f) : R({}, 404); }
-  if (u.pathname.endsWith('/object/sign/kouza')) { signed++; return R(b.paths.map(p => ({ path: p, signedURL: '/object/sign/kouza/' + p + '?token=t' }))); }
+  if (u.pathname.endsWith('/object/sign/kouza')) { if (!b.paths.length) return R({}, 400); signed++; return R(b.paths.map(p => ({ path: p, signedURL: '/object/sign/kouza/' + p + '?token=t' }))); }
   const t = u.pathname.replace('/rest/v1/', '');
   if (t === 'settings') return R([{ value: eq('key') === 'kouza_room' ? { open, staffHash: crypto.createHash('sha256').update(SK).digest('hex') } : pay }]);
   if (t === 'rpc/kouza_answer') {   // 0069_kouza_steps.sql と同じ決まり
@@ -62,6 +62,7 @@ await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: true }); ok((await Room.hom
 await Room.save(a, { kouza: 'kobun', u: 100, q: 3, ok: true }); ok((await Room.words(a, { kouza: 'kobun' })).my[3][2] === 1 && (await Room.home(a, 'kobun')).my[100][3][2] === 1 && Object.keys((await Room.home(a, 'kobun')).my[0]).length === 1, '古文単語は、問題の数に混ざらない');
 ok(/w\/2\.webp\?token/.test((await Room.words(a, { kouza: 'kobun', ns: [2] })).img[2]), '単語の絵は、使う分だけリンクを渡す');
 await no(() => Room.words(z, { kouza: 'kobun', ns: [2] }), 'not_paid', '買っていない人に、単語の絵を渡さない'); await no(() => Room.words(a, { kouza: 'kobun', ns: ['../x'] }), 'bad_input', '変な番号の絵は断る');
+ok((await Room.unit(t, 'nihonshi', 0)).items[0].s === '{a→b}', '文字だけの単元（社会）も開ける');
 ok(Object.keys((await Room.unit(t, 'kobun', 0)).my).length === 0, '人の記録は見えない');
 for (const [b, m] of [[{ u: 0, q: 3, ok: true }, '無い問題'], [{ u: 5, q: 1, ok: true }, '無い単元'], [{ u: 0, q: 1, ok: 'x' }, '○×でない'], [{ u: '0/../x', q: 1, ok: true }, '変な単元の名前']]) await no(() => Room.save(a, { kouza: 'kobun', ...b }), 'bad_input', m + 'は断る');
 await no(() => Room.home(t, '../kyotsu'), 'bad_kouza', '講座の名前でない物は断る'); await no(() => Room.home(t, 'honnyubu'), 'bad_kouza', '本入部に部屋は無い');

@@ -490,14 +490,37 @@
 .kz-print b { display: block; font-size: 15px; color: var(--on-brand); }
 @media (min-width: 720px) { .kz-scenes, .kz-covers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* 場面の絵（横長。ふちを紺の紙面に溶かす）：紹介のいちばん上・「こんな方に」・申込のすぐ上 */
-.kz-kv { margin: 6px calc(var(--gutter) * -1) 0; overflow: hidden; }
-.kz-kv img { display: block; width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, black 9%, black 78%, transparent), linear-gradient(90deg, transparent, black 9%, black 91%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, black 9%, black 78%, transparent), linear-gradient(90deg, transparent, black 9%, black 91%, transparent); mask-composite: intersect; }
-.kz-kv + .kz-lp-h { position: relative; margin-top: -26px; padding-top: 0; }
-.kz-kv + .kz-list-h { margin-top: -30px; padding-top: 0; text-align: center; }
+/* 場面の絵（横長。ふちを紺の紙面に溶かす）：紹介のいちばん上・「こんな方に」・申込のすぐ上
+   ★ 絵と文字は重ねない・くっつけない。絵が溶けきってから 28px 以上あけて文字を置く（塾長 2026/12/22） */
+.kz-kv { margin: 14px calc(var(--gutter) * -1) 0; overflow: hidden; }
+.kz-kv img { display: block; width: 100%; height: auto; mix-blend-mode: lighten; -webkit-mask-image: linear-gradient(transparent, black 10%, black 82%, transparent), linear-gradient(90deg, transparent, black 8%, black 92%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(transparent, black 10%, black 82%, transparent), linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-composite: intersect; }
+.kz-kv + .kz-lp-h, .kz-kv + .kz-list-h { margin-top: 28px; padding-top: 0; }
+.kz-hero.kz-list-h { text-align: center; }
 .kz-hero.kz-list-h > * { padding-right: 0 !important; }
-.kz-kv.in { margin-top: -6px; margin-bottom: 4px; }
-.kz-kv.end { margin-top: 36px; }
-.kz-kv.end + .kz-close { position: relative; margin-top: -24px; }
+.kz-list-h h1 { margin-top: 0; line-height: 1.4; }
+.kz-list-h .kz-lead { margin-top: 18px; }
+.kz-list-h + .kz-member { margin-top: 40px; }
+.kz-kv.in { margin-top: 4px; }
+.kz-kv.in + .kz-who { margin-top: 20px; }
+.kz-kv.end { margin-top: 56px; }
+.kz-kv.end + .kz-close { margin-top: 24px; }
 @media (min-width: 720px) { .kz-kv img { max-height: 460px; object-fit: cover; } }
 
+/* 紹介のページの間合い：章と章は 64px、見出しと中身は 22px、文と画面は 28px */
+.kz-lp-h h1 { margin-top: 20px; }
+.kz-lp-h .kz-lead { margin-top: 20px; }
+.kz-duo { margin-top: 36px; }
+.kz-shot-n { margin-top: 14px; }
+.kz-shot-n + .kz-facts { margin-top: 32px; }
+.kz-set { margin-top: 24px; }
+.kz-lp-go { margin-top: 24px; }
+.kz-lp-h ~ .kz-sec { margin-top: 64px; }
+.kz-lp-h ~ .kz-sec > .kz-ch { margin-bottom: 22px; }
+.kz-list-h ~ .kz-ch { margin-top: 64px; margin-bottom: 22px; }
+.kz-scenes, .kz-covers { gap: 24px; }
+.kz-scene { padding-top: 34px; }
+.kz-scene-k { margin-bottom: 14px; }
+.kz-scene p { margin: 14px auto 28px; }
+.kz-print { margin-top: 24px; }
+/* 見出しが真ん中の所は、説明も真ん中に（文節で、行の長さをそろえて折る） */
+.kz-lp-h .kz-lead, .kz-scene p { max-width: 22em; text-align: center; text-wrap: balance; }

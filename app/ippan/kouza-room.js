@@ -300,7 +300,8 @@
         row.classList.add(good === null ? 'n' : good ? 'o' : 'x');
         if (b.c) { var vs = b.v.split(','); row.querySelectorAll('.rm-c').forEach(function (y) { if (vs.indexOf(y.dataset.v) >= 0) y.classList.add('ok'); }); }
         if (it.s) { if (!it.cs) s.querySelector('#rmTx').innerHTML = textHTML(it, true); return; }
-        r.className = 'rm-r'; r.innerHTML = good === true ? ic(I.o) : (good === false ? ic(I.x) : '') + '<span>正解 <b>' + esc(b.v.replace(/,/g, '・')) + '</b></span>'; row.appendChild(r);
+        if (good === true) return;   // 合っていれば、選んだ所が緑になるだけ（小さな○を足さない）
+        r.className = 'rm-r'; r.innerHTML = (good === false ? ic(I.x) : '') + '<span>正解 <b>' + esc(b.v.replace(/,/g, '・')) + '</b></span>'; row.appendChild(r);
         var own = row.querySelector('.rm-own'); if (own) own.remove();
       });
       var t = '';

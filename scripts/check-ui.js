@@ -609,6 +609,8 @@ function hardColors(file) {
         await g.addStyleTag({ content: '.kz-bar{position:static!important}' });
       }
       for (const m of await g.evaluate(LOOKS, 'main')) bad.push(gt + m);
+      // 大きな絵と、次の文字・カードの間（塾長 2026/12/22：文字と写真の合間がなくて、プロが作ったように見えない）
+      for (const m of await g.evaluate(() => [...document.querySelectorAll('.kz-kv')].map(k => { const n = k.nextElementSibling; return n ? Math.round(n.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 99; }).filter(d => d < 20))) bad.push(gt + '大きな絵と、下の文字の間が ' + m + 'px しかない（20px 以上あける）');
       const hid = /daigaku/.test(q);   // 大学・学部別は隠している（塾長 2026/12/22）：アドレスを開いても一覧だけ
       if (await g.evaluate(() => /学部別|39,800/.test(document.body.innerText))) bad.push(gt + '隠している大学・学部別の講座が出ている');
       for (const m of await g.$$eval('img', a => a.filter(i => { i.loading = 'eager'; return !i.getAttribute('src'); }).length ? ['絵のアドレスが空'] : [])) bad.push(gt + m);

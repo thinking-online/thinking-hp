@@ -98,6 +98,8 @@
 - 進み具合：記録は `S.home.my[単元][問題] = [初回, いま, 段, つぎの日]`。段の決まりは画面の `upd()` とサーバーの `kouza_answer`（`0069_kouza_steps.sql`）の2か所（変えたら両方と check-kouza-room の見本も）。階段・記録の形は `tango.css` の `.tg-` をそのまま使う（英単語帳を直すと、ここも変わる）。見本：`?pv=room&prog=zero|half|near|full`・`&step=end&fin=1`（単元の完成）。
 - 文字の問題（社会）：`unit.json` の1問は `s`（文。誤りは `{誤→正}`）・`cs`（4択）・`b`・`e`（解説）・`p`（ここを覚える）。答えた後、文の中に「どこがどう違うか」を出す。プリントは `scripts/kouza-room/text_pdf.mjs`。見本：`?pv=room&c=nihonshi&text=1`。中学生の講座は、これに本文（`ps`）・図（`fg`＝SVG）・数字の打ちこみ・分数（`[[1/2]]`）・傍線（`__語__`）と、単元のはじめのポイント（`index.json` の `k`）が加わる。見本：`&text=1&mix=1`。
 - 中学生の講座（`band: 'chu'`）の部屋だけ：1日3教科の「今日のカード」（`dayHTML`）・きほん5問の区切り（`KH`・`based`・`goChu`）。単元の区分（`part`）が「1日目」…になっている。
+- 買った講座の見せ方：`kouza.js` の `mineHTML`・`other`・`unlockHTML`・`Kouza.load`。見本：`?pv=camp&day=5&plan=1&tab=plus&own=none|one|part|all|many`（`&ready=0` 部屋が準備中・`&prog=0` 読みこみ中）、`?pv=kouza&c=sugaku1a&st=paid&back=1`（払い終わった直後）・`&st=applied&wait=check|slow`。
+- 「1問ためす」（案）：`app/ippan/kouza/try.json`・`try/`（`TRY=app/ippan/kouza node scripts/kouza-room/shots.mjs …` で作る。紹介のために書いた見本問題だけ）。
 - 講座の一覧の出し分け（中学生／高校生から上／まだ分からない人）：`kouza.js` の `band()`・`groups()`。
 - 確かめ：`node scripts/check-kouza-room.mjs`（入れる人・記録・科目分け・支払い。外に何も送らない）と `check-ui.js` の `room&…`。
 - 本入部の管理と解約：`app/ippan/honbu.js`（入口はマイページの `#meHonbu`）。理由ごとの一言は `KEEP`。見本は `?pv=honbu&step=home|reason|keep|confirm|done`（`&reason=0〜5`・`&cancel=1`・`&zero=1`・`&plan=year`）。

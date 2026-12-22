@@ -281,7 +281,7 @@
   /* 文の中の印：<br>＝改行、[[1/2]]＝分数、√12＝根号（数の上に線がのびる）、__語__＝傍線（中学生の講座で使う） */
   function mx(t) { return esc(t).replace(/&lt;br&gt;/g, '<br>')
     .replace(/(?:[A-Za-z0-9²³°√＋−×÷＝.]|\[\[[^\[\]]+\]\])+|何[A-Za-z%°]+/g, function (x) { return x.length < 22 && /[＋−×÷＝何√]/.test(x) ? '<span class="rm-nw">' + x + '</span>' : x; })   // 短い式と「何g」は、途中で折らない
-   .replace(/\[\[([^\[\]\/]+)\/([^\[\]\/]+)\]\]/g, '<span class="rm-fr" role="img" aria-label="$2分の$1"><i>$1</i><i>$2</i></span>').replace(/√(\d+|[a-z])/g, '√<span class="rm-rt">$1</span>').replace(/__([^_]+)__/g, '<u>$1</u>'); }
+   .replace(/\[\[([^\[\]\/]+)\/([^\[\]\/]+)\]\]/g, '<span class="rm-fr" role="img" aria-label="$2分の$1"><i>$1</i><i>$2</i></span>').replace(/√(\d+|[a-z△□○])/g, '√<span class="rm-rt">$1</span>').replace(/__([^_]+)__/g, '<u>$1</u>'); }
   function textHTML(it, open) {
     return '<p>' + mx(it.s).replace(/\{([^{}→]+)→([^{}→]+)\}/g, function (_, a, b) { return open ? '<del>' + a + '</del><ins>' + b + '</ins>' : a; }) + '</p>';
   }
@@ -498,15 +498,17 @@
 
   /* ---------- 外から使う所 ---------- */
   window.KouzaRoom = {
-    open: function (id, back) {   // 講座の部屋を開く（id … sugaku1a など）
+    open: function (id, back, go) {   // go … 'next'（つぎにやる所へまっすぐ）・'rev'（今日の復習へ）   // 講座の部屋を開く（id … sugaku1a など）
       var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
       S = { id: id, c: c, units: {}, home: null, words: null, back: back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム') };
+      if (pv() && go) { S.home = sampleHome(id); drawHome(); return true; }
       if (pv()) { S.home = sampleHome(id); pvStep(X().params.get('step') || 'home'); return true; }
       var t; wait(); t = tok; flush();
       api('room', { kouza: id }).then(function (r) { if (t !== tok) return; S.home = r.room;
         if (X().look) { var k = ls('kz_look_' + id); if (k && k.my) { S.home.my = k.my; S.home.days = k.days || []; S.home.last = k.last; } }
         else (ls(KQ) || []).forEach(function (w) { if (w.kouza === id) { var my = myOf(w.u); my[w.q] = upd(my[w.q], w.ok); } });   // まだ送れていない分
-        drawHome(); }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back); }); });
+        var nx = go === 'next' && nextOf(), rv = go === 'rev' && total(true).due; drawHome();
+        if (rv) review(); else if (nx) { if (nx.kind === 'redo') redo(nx.u); else openUnit(nx.u, 'go'); } }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back, go); }); });
       return true;
     }
   };

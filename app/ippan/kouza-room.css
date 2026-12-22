@@ -342,7 +342,7 @@
 .rm-day-h p { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
 .rm-day-h p b { margin: 0 2px; font-size: 17px; color: var(--ink); }
 .rm-day ul { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
-.rm-day li button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--ink); text-align: left; }
+.rm-day li button { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--ink); text-align: left; }
 .rm-day li i { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 2px solid var(--line); border-radius: 50%; }
 .rm-day li i svg { width: 16px; height: 16px; stroke-width: 3; }
 .rm-day li span { font-size: 15px; font-weight: 700; line-height: 1.5; }

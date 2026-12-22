@@ -81,6 +81,42 @@ export async function home(member, id) {
   return { id, units: ix.units.map(u => ({ t: u.t, part: u.part, n: u.n })), my, days: (days || []).map(d => [d.day, d.n, d.ok]), last: last ? { u: last.unit, q: last.q } : null, words: ix.words || 0 };
 }
 
+/* 「あなたの講座」のカード：買った講座ごとの進み具合（問題は渡さない）。{ 講座: { d できた・n 全部・x やり直し・due 今日の復習・fin 完成した単元・un 単元・at 最後にやった時・next つぎにやる所 } }
+   部屋を開いていない講座（kouza_room.open）は入れない → 画面は「準備中」。つぎにやる所の決め方は kouza-room.js の nextOf と同じ */
+export async function mine(member) {
+  const [paid, cfg] = await Promise.all([paidMap(member.id), setting('kouza_room', {}).catch(() => ({}))]);
+  const ids = rooms.filter(id => paid[id] && cfg && cfg.open && cfg.open[id]);
+  if (!ids.length) return {};
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const r = (await db('kouza_answers?select=kouza,unit,q,last,step,due,updated_at&member_id=eq.' + member.id + '&order=kouza,unit,q&limit=1000&offset=' + from)) || [];
+    rows.push(...r); if (r.length < 1000) break;
+  }
+  const o = {}, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  await Promise.all(ids.map(async id => { try { o[id] = sum(await file(id + '/index.json'), rows.filter(r => r.kouza === id), today, id.startsWith('chu')); } catch (e) { console.error('kouza mine', id, e.message); } }));   // 1つ読めなくても、ほかは出す
+  return o;
+}
+const HALF = 5;   // 中学生の講座の「きほん」（kouza-room.js の KH）
+export function sum(ix, rows, today, chu) {
+  const C = ix.units.map(u => ({ n: u.n, a: 0, d: 0, x: 0, b: 0 })), t = { d: 0, x: 0, due: 0 };
+  let last = null, at = '';
+  for (const r of rows) {
+    const c = C[r.unit]; if (r.unit !== WORD_UNIT && !c) continue;
+    if (r.step) t.d++; else if (c) t.x++;
+    if (c) { c.a++; if (r.step) c.d++; else c.x++; if (r.q <= HALF) c.b++; if (r.step && r.step < 4 && r.due && r.due <= today) t.due++; if (!last || r.updated_at > last.updated_at) last = r; }
+    if (r.updated_at > at) at = r.updated_at;
+  }
+  const n = C.length, N = C.reduce((s, c) => s + c.n, 0) + (ix.words || 0), pos = (i, kind) => ({ u: i, t: ix.units[i].t, kind, q: kind === 'redo' ? C[i].x : C[i].a + 1, of: chu && C[i].a < HALF ? HALF : C[i].n });
+  let next = null;
+  if (chu) {
+    if (last && C[last.unit].a > HALF && C[last.unit].a < C[last.unit].n) next = pos(last.unit, 'go');
+    for (let i = 0; i < n && !next; i++) if (C[i].b < Math.min(HALF, C[i].n)) next = pos(i, C[i].a ? 'go' : 'new');
+  } else if (last && C[last.unit].a < C[last.unit].n) next = pos(last.unit, 'go');
+  for (let i = 0; i < n && !next; i++) { const k = last && !chu ? (last.unit + 1 + i) % n : i; if (C[k].a < C[k].n) next = pos(k, C[k].a ? 'go' : 'new'); }
+  for (let i = 0; i < n && !next; i++) if (C[i].x) next = pos(i, 'redo');
+  return { d: t.d, n: N, x: t.x, due: t.due, fin: C.filter(c => c.d >= c.n).length, un: n, at, next };
+}
+
 /* 1単元：問題・答え・絵のリンクと、自分の結果 */
 export async function unit(member, id, u) {
   await enter(member, id);

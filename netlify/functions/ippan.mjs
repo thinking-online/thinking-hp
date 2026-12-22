@@ -16,6 +16,7 @@
  *
  *   { op: 'kouza', kouza }                    → { kouza }  有料講座の申込の画面（受付中か・申込番号・状態・支払いリンク）。netlify/lib/kouza.mjs の view
  *   { op: 'honbu' } / { op: 'honbu_cancel', reason, note } / { op: 'honbu_uncancel' } → { honbu }  本入部の管理と解約（netlify/lib/honbu.mjs）
+ *   { op: 'room_mine' }                       → { mine: { 講座: 進み具合 } }  買った講座のカード（完成度・つぎにやる所・今日の復習）
  *   { op: 'room', kouza } / { op: 'room_unit', kouza, u } / { op: 'room_words', kouza } / { op: 'room_pdf', kouza, u, kind } / { op: 'room_save', kouza, u, q, ok }  買った講座の部屋（netlify/lib/kouza-room.mjs）
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
@@ -228,6 +229,7 @@ export default async (req) => {
       if (origin && !/^https:\/\/((www\.)?thinking-online\.com|main--thinking-hp\.netlify\.app)$/.test(origin)) return json({ error: 'bad_origin' }, 403);
       return json({ honbu: b.op === 'honbu_cancel' ? await Honbu.cancel(r, b) : await Honbu.uncancel(r, b) });
     }          // 有料講座の申込の画面
+    if (b.op === 'room_mine') return json({ mine: await Room.mine(r) });   // 「あなたの講座」のカードの進み具合
     if (b.op === 'room') return json({ room: await Room.home(r, String(b.kouza || '')) });   // 買った講座の部屋（ずっと見られる。本入部は見ない）
     if (b.op === 'room_unit') return json({ unit: await Room.unit(r, String(b.kouza || ''), b.u) });
     if (b.op === 'room_words') return json({ words: await Room.words(r, b) });

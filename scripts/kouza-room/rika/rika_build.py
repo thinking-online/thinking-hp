@@ -68,13 +68,20 @@ def rows(a, w, env):
             R.append({'l': seg(r['l']), **({'g': 1} if r.get('gate') else {}), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(MB.CIR[:n]), 'w': 1 if r['k'] == 'C' and max(MB.em(X.showtext(t)) for t in r['o']) > (4 if len(r['o']) < 3 else 2.5) else 0})
     return B, R
 YK = {'2': r'3つ目の数字を四捨五入して、上から2つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3\to3.0$、$0.4\to0.40$', '3': r'4つ目の数字を四捨五入して、上から3つの数字で答える事。はじめの $0$ は数えず、終わりの $0$ は書く。例：$3\to3.00$、$0.4\to0.400$'}
+def keta(n): a = n.replace('.', '').lstrip('0'); return len(a if '.' in n else a.rstrip('0'))
+def flat(x): return ' '.join(map(flat, x.values() if isinstance(x, dict) else x)) if isinstance(x, (dict, list, tuple)) else x if isinstance(x, str) else ''
+def tochu(q, nd):
+    """途中の桁を決めておく必要がある問題か：≒ の行・答えの桁より長い数・その桁では書ききれない分数が、解説のどこかにある（わり切れるだけの問題に付けると、かえって迷わせる）"""
+    s = re.sub(r'<svg.*?</svg>', '', flat([q[k] for k in ('s', 'h', 'see', 'sol', 'ans')]), flags=re.S)
+    if 'fallingdotseq' in s or any(keta(n) > nd for n in re.findall(r'\d+(?:\.\d+)?', s)): return True
+    return any(float(b) and abs(float(f'{float(a) / float(b):.{nd - 1}e}') - float(a) / float(b)) > 1e-9 * float(a) / float(b) for a, b in re.findall(r'frac\{(\d+(?:\.\d+)?)[^{}]*?(?:\{[^{}]*\})?\}\{(\d+(?:\.\d+)?)', s))
 def close(a, b, r=1e-6): return abs(a - b) <= r * max(abs(a), abs(b), 1e-300)
 def one(i, q, tag):
     bad.clear(); look.clear(); stat.clear(); MB.bad.clear(); MB.SEGS.clear(); w = f'{tag}問{i + 1}'
     yk = re.search(r'有効数字(\d)桁', ' '.join(x for x in q['s'] if isinstance(x, str)))
     if yk and any(r['k'] == 'T' for r in q['a']):   # 途中まで2桁に丸めると答えが変わる問題がある（物理基礎の総点検で24問）。途中の桁を、問題文でいつも決めておく
         n3 = int(yk[1]) + 1; i = max(j for j, x in enumerate(q['s']) if isinstance(x, str) and '有効数字' in x)
-        if '途中' not in ''.join(x for x in q['s'] if isinstance(x, str)): q['s'] = list(q['s']); q['s'][i] += f'途中は{n3}桁で計算します。'
+        if '途中' not in ''.join(x for x in q['s'] if isinstance(x, str)) and tochu(q, int(yk[1])): q['s'] = list(q['s']); q['s'][i] += f'途中は{n3}桁で計算します。'
     if yk and not any('有効数字' in x[0] for x in q['w']): q['w'].append(('有効数字' + yk[1] + '桁', YK[yk[1]]))   # どの問題を1つだけ開いても読めるように
     try:
         n, z = X.mkenv(q['env']); env = (n, z, q['env']); bl = lambda L, m=False: [block(b, env, w, m) for b in L]

@@ -2,7 +2,7 @@
    使い方：node check_math.mjs 出す所/sugaku-orig [写真を置く所]        （部屋の形にした中身を、本物の画面 app/ippan/ に流しこむ。外には何も送らない）
    320・360・390・430・1280px × 昼・夜 で、全問・全ヒント・全解説を開き、次の事が0件かを調べる：
      はみ出し・式の折れ・文節の折れ・最後の行に1〜2文字だけ・句読点で始まる行・文字と線の重なり（図）・文字どうしの重なり・数式の読みこみ失敗・LOOKS（色の差・箱の真ん中など）
-   ONLY=3,7 で問題を・W=320 で幅をしぼる。写真は 320 と 390 の昼（NIGHT=1 で夜） */
+   ONLY=3,7 で問題を・W=320 で幅をしぼる。KARU=1 で夜を1つの幅だけにする（仕上げは付けない）。写真は 320 と 390 の昼（NIGHT=1 で夜） */
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright'), ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '../../..'), [dir, shots] = process.argv.slice(2);
 const src = fs.readFileSync(ROOT + '/scripts/check-app.js', 'utf8'), a0 = src.indexOf('const LOOKS = '), LOOKS = eval('(' + src.slice(a0 + 14, src.indexOf('\n};\n', a0) + 2) + ')');
@@ -42,7 +42,7 @@ const LOOK = () => {   // 数学の画面だけの確かめ
   return bad;
 };
 const b = await chromium.launch(PROXY ? { proxy: { server: PROXY } } : {}), bad = [], jobs = []; let n = 0;
-for (const w of Ws) for (const th of ['light', 'dark']) jobs.push([w, th]);
+for (const w of Ws) for (const th of ['light', 'dark']) if (!process.env.KARU || th === 'light' || w === (Ws.includes(390) ? 390 : Ws[0])) jobs.push([w, th]);   // KARU=1：書いている途中の確かめ。夜は1つの幅だけ（形は昼と同じ、色の差は幅で変わらない）。仕上げは付けずに全部
 async function run([w, th]) {
   const cx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: th, ignoreHTTPSErrors: true, deviceScaleFactor: 1, reducedMotion: 'reduce' }), p = await cx.newPage(), tag = w + 'px・' + (th === 'light' ? '昼' : '夜') + ' ';
   p.on('pageerror', e => bad.push(tag + 'エラー ' + e.message));

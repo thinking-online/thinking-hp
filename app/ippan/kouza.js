@@ -216,7 +216,11 @@
     }
   ];
   // 見本：問題も解説も一から作った数学（塾長 2026/12/22）。売る物ではない（サーバーの COURSES に無い）。確かめる人とスタッフの確認（?look=）だけが中を見られる
-  ALL.push({ id: 'sugaku-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '数', tag: '数学', name: '数学の見本', color: 'var(--s-ma)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'sugaku'; })[0].art, units: [['数学I', [['二次関数', 26]]]] });
+  [['sugaku-orig', '数学1A', [['数学I', [['数と式', 16], ['集合と命題', 9], ['二次関数', 26], ['図形と計量（三角比）', 18], ['データの分析', 11]]], ['数学A', [['場合の数', 12], ['確率', 11], ['図形の性質', 14], ['整数の性質', 12]]]]],
+   ['sugaku2bc-orig', '数学2BC', [['数学II', [['式と証明・複素数と方程式', 23], ['図形と方程式', 21], ['三角関数', 21], ['指数関数・対数関数', 16], ['微分・積分', 22]]], ['数学B', [['数列', 18], ['統計的な推測', 17]]], ['数学C', [['ベクトル', 22], ['複素数平面', 18], ['式と曲線', 18]]]]],
+   ['sugaku3-orig', '数学3', [['数学III', [['極限', 20], ['微分法とその応用', 22], ['積分法とその応用', 22]]]]]].forEach(function (x) {
+    ALL.push({ id: x[0], hidden: true, room: true, math: true, kind: 'kouza', g: '数', tag: '数学', name: x[1] + '（新しく作っている物）', color: 'var(--s-ma)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'sugaku'; })[0].art, units: x[2] });
+  });
   // 理科も同じ（一から作っている7科目。1つの単元ができるごとに、置き場 科目-orig/ に足す）
   [['butsurik', '物理基礎'], ['kagakuk', '化学基礎'], ['seibutsuk', '生物基礎'], ['chigakuk', '地学基礎'], ['butsuri', '物理'], ['kagaku', '化学'], ['seibutsu', '生物']].forEach(function (x) {
     ALL.push({ id: x[0] + '-orig', hidden: true, room: true, math: true, kind: 'kouza', g: '理', tag: '理科', name: x[1] + '（新しく作っている物）', color: 'var(--s-sc)', price: 0, open: false, fix: {}, an: {}, art: ALL.filter(function (c) { return c.id === 'rika'; })[0].art, units: [[x[1], [['見本', 10]]]] });

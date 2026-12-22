@@ -16,7 +16,7 @@ const env = k => (globalThis.process && process.env[k]) || '';
 export const WORD_UNIT = 100;
 const HOURS = 6;   // 絵のリンクの期限（1単元を解き終わるのに十分な長さ）
 const err = code => Object.assign(new Error(code), { code });
-const MIHON = ['sugaku-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig'];   // 見本の部屋（一から作っている数学・理科。塾長 2026/12/22。古典は、できて本物の部屋 kobun に入れたので外した）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
+const MIHON = ['sugaku-orig', 'sugaku2bc-orig', 'sugaku3-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig'];   // 見本の部屋（一から作っている数学・理科。塾長 2026/12/22。古典は、できて本物の部屋 kobun に入れたので外した）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
 const rooms = Object.keys(COURSES).filter(k => COURSES[k].room).concat(MIHON);
 
 const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + path, {

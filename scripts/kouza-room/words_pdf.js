@@ -1,0 +1,11 @@
+/* イラスト古文単語300 の印刷用の一覧（番号・単語・意味・コアイメージ）を PDF にする。2026/12/22
+   使い方：node words_pdf.js 出す所/kobun   （words.json → words.pdf）★ できた物は有料の中身。リポジトリには入れない */
+const fs = require('fs'), { chromium } = require('playwright'), d = process.argv[2], W = JSON.parse(fs.readFileSync(d + '/words.json'));
+const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const RULE = '購入した方だけが使えるプリントです。複製・配布・転載は禁止です。';
+const html = '<meta charset="utf-8"><title>イラスト古文単語300</title><style>body{font:10.5px/1.5 "Noto Sans CJK JP","Noto Sans JP",sans-serif;margin:0;color:#111a2b}h1{font-size:17px;margin:0 0 8px}table{width:100%;border-collapse:collapse}th{background:#1a2a44;color:#fff;font-size:10px;padding:4px}td{border-bottom:1px solid #d5dbe3;padding:4px 6px;vertical-align:middle}tr{break-inside:avoid}td:nth-child(1){width:26px;text-align:right;color:#5f6b7c}td:nth-child(2){width:18px}td:nth-child(2) i{display:block;width:11px;height:11px;border:1px solid #9aa5b4;border-radius:2px}td:nth-child(3){width:120px;font-size:13px;font-weight:700}td:nth-child(3) small{font-weight:400;font-size:10px;color:#5f6b7c;margin-left:4px}td:nth-child(4){color:#c8402f}td:nth-child(5){width:190px;font-weight:700}</style><h1>イラスト古文単語300</h1><table><thead><tr><th>番号</th><th></th><th>単語</th><th>意味</th><th>コアイメージ</th></tr></thead>' +
+  W.map(w => '<tr><td>' + w[0] + '</td><td><i></i></td><td>' + e(w[1]) + (w[2] ? '<small>' + e(w[2]) + '</small>' : '') + '</td><td>' + w[3].map((m, i) => (w[3].length > 1 ? (i + 1) + ' ' : '') + e(m)).join('　') + '</td><td>' + e(w[4]) + '</td></tr>').join('') + '</table>';
+(async () => { const b = await chromium.launch(), p = await b.newPage(); await p.setContent(html);
+  await p.pdf({ path: d + '/words.pdf', format: 'A4', printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>', margin: { top: '12mm', bottom: '18mm', left: '10mm', right: '10mm' },
+    footerTemplate: '<div style="width:100%;padding:0 10mm;font:8px sans-serif;color:#4c596b;display:flex;justify-content:space-between"><span><b style="font-size:9px;color:#1a2a44">THINKING</b>｜イラスト古文単語300<br>' + RULE + '</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>' });
+  await b.close(); console.log(W.length, '語の PDF'); })();

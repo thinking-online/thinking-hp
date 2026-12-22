@@ -56,6 +56,7 @@ orders.push({ id: 'o9', member_id: 'm2', kouza: 'rika', app_no: 'K111111', statu
 r = await send('whsec_test', ev('kz-rika-K111111', 4980, 'cs_2', false)); ok(r[1].skip === 'test_not_tester' && orders[1].status === 'applied', 'テストの支払いでは、ふつうの人の講座は開かない');
 r = await send('whsec_live', ev('kz-rika-K111111', 4980, 'cs_3', true)); ok(orders[1].status === 'paid' && orders[1].test === false, '本番の支払いで開く');
 ok(slack.some(x => x.includes('理科講座') && !x.includes('テスト')), '本番の売上通知');
+ok(slack.some(x => x.includes('理科講座') && x.includes('科目を選ぶ形になる前')), '科目を選ぶ前の申込（理科）も受けて、科目を聞くように知らせる');
 const s = await K.sales('2000-01-01T00:00:00Z', '2100-01-01T00:00:00Z'); ok(s.n >= 0, '売上のまとめが読める');
 // 共通テスト講座はテストの支払いでは何もしない
 r = await send('whsec_test', ev('12345', 19800, 'cs_4', false)); ok(r[1].skip === 'test', '共通テスト講座：テストの支払いは何もしない');
@@ -70,8 +71,8 @@ r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: 
 // pre：本番のリンクを、全員に開く前に確かめる人だけに（設定を読み直すため、別に読みこむ）
 pay = { live: {}, pre: { sugaku: 'https://buy.stripe.com/live_pre' }, test: {} };
 const KP = await import(new URL('../netlify/lib/kouza.mjs?pre', import.meta.url).href);
-ok(!(await KP.view(t2, 'sugaku')).open, 'pre：ふつうの人には受付準備中');
-const vp = await KP.view(t1, 'sugaku'); ok(vp.open && vp.pre && !vp.test, 'pre：確かめる人には本番のリンク');
+ok(!(await KP.view(t2, 'sugaku1a')).open, 'pre：ふつうの人には受付準備中');
+const vp = await KP.view(t1, 'sugaku1a'); ok(vp.open && vp.pre && !vp.test, 'pre：確かめる人には本番のリンク');
 ok(!(await KP.openMap()).sugaku, 'pre：講座のページは受付準備中のまま');
 // 本入部の年払い（9,800円）：月払いと年払いの2つのリンク・年払いは client_reference_id の最後に -y
 pay = { live: { honnyubu: 'https://buy.stripe.com/m', honnyubu_year: 'https://buy.stripe.com/y' }, pre: {}, test: {} };

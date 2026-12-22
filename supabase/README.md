@@ -31,6 +31,7 @@
 | camp_marks（と camp_members の invite・ref_by） | 冬休み合宿のミッションの記録（宣言・Instagram の自己申告・課題・感想。status は ok・check（確かめ待ち）・ng（取り消し）・wip）と、友だち紹介のコード・だれの紹介か。計算は `netlify/lib/camp-mission.mjs`。0057 |
 | camp_members.print_paid_at・print_stripe | 冬休み合宿の計画の印刷（300円）を買った時と、その Stripe の支払いの番号。書くのは Stripe の知らせの受け口（`stripe-kyotsu.mjs` → `netlify/lib/camp-print.mjs`）だけ。0058 |
 | kouza_orders | 家勉部の有料講座（本入部・大学・学部別・古典・数学・理科）の申込と支払い（1人1講座1行。申込番号 K＋6けた・状態・金額・払い方・テストか・Stripe の番号・払った日時）。Slack の売上報告もここから数える。支払いリンクは settings の `kouza_pay`。読み書きは `netlify/lib/kouza.mjs`（`ippan.mjs`・`stripe-kyotsu.mjs` から）だけ。お金の記録なので人の行を消しても消えない。0059、本入部の毎月払いの番号 `stripe_sub` は 0060、払い方の種類 `plan`（month・year）は 0061、本入部の解約（理由・終わる日など）は 0063・0064 |
+| kouza_answers | 家勉部の有料講座の部屋の記録（1問1行。初回の○×・いま・できるようになったか。イラスト古文単語は `unit = 100`）。読み書きは `netlify/lib/kouza-room.mjs` だけ。中身は非公開バケット `kouza`（`0065_kouza_room.sql`） |
 | kouza_audit | 本入部の解約の監査ログ（いつ・どの申込・何をした・結果）。カード・メール・名前は入れない。書くのは `netlify/lib/honbu.mjs`・`kouza.mjs` だけ。0064 |
 | tb_people / tb_tasks / tb_events | 社内のタスクボード（/app/tasks/）。塾生ポータルとは別の話。ログインも別（`netlify/functions/taskboard-auth.mjs`）で、この通行証では上の表は読めない。0038 |
 

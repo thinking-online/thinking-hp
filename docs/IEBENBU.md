@@ -80,6 +80,18 @@
 - 確かめ：`/app/ippan/kouza/?an=1`・`?c=honnyubu&an=1`、家勉部の `?pv=kouza&c=daigaku`・`?pv=home&kz=1`。
 - お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。`kouza_pay.pre` は本番のリンクを確かめる人だけに出す段階、`test` はテスト環境のリンク（確かめる人だけ）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。
 - 申込の画面の見本：`?pv=kouza&c=講座&st=none/open/applied/paid`（`&test=1` でテスト環境の札）。
+- 科目分け：数学・理科は `LIST` の `subs`（`sugaku1a` など）。`Kouza.find('sugaku1a')` で、まとめの講座に名前と単元をかぶせた物が返る。サーバーは `netlify/lib/kouza.mjs` の `COURSES`（`group` … まとめ・`link` … 共用の支払いリンク・`room` … 部屋がある）。
+
+### 講座の部屋（買った人が中で進める画面。2026/12/22）
+- 画面：`app/ippan/kouza-room.js`（`KouzaRoom.open('sugaku1a')`・`s-room`）、形：`kouza-room.css`（`.rm-`）。講座のホーム → 単元 → 1問ずつ → 結果 → やり直し。古典だけイラスト古文単語300（カード・赤シートの一覧）。
+- サーバー：`netlify/lib/kouza-room.mjs`（`ippan.mjs` の op `room`・`room_unit`・`room_words`・`room_pdf`・`room_save`）。入れるのは、その講座を払い終わった人と、確かめる人（`tester`）だけ。**本入部の状態は見ない**（買った講座はずっと見られる）。
+- 開く・閉じる：settings の `kouza_room` の `{ "open": { "sugaku1a": true } }`。入れるまでは、買った人には「準備中」。
+- 見本（ログインなし・中身は見本の問題）：`?pv=room&c=sugaku1a&step=home|unit|play|ans|self|end`、古典は `&c=kobun&step=words|card|list`（`&open=1` で意味を開く・`&zero=1` ではじめての人）。
+- 本物の中身を見る（確かめる人だけ）：家勉部のホームの「講座の中身を見る」、または `/app/ippan/?room=sugaku1a`。
+- 中身の置き場：Supabase の非公開バケット `kouza`。`講座/index.json`（単元）・`講座/単元の番号/unit.json`（1問ごとの答え）・`1q.webp`（問題）・`1x.webp`（解説）・`q.pdf`・`a.pdf`、古典は `words.json`・`w/番号.webp`・`words.pdf`。
+- 中身の作り方（`scripts/kouza-room/`。もとの PDF の一覧・できた物は、公開リポジトリに入れない）：`reflow.py`（A4 の解説 PDF を、1問ずつ・スマホの幅で読める大きさに組み直す）→ `print_pdf.py`（下の帯を消して「THINKING｜単元の名前｜ページ」に）→ `kobun_words.py`・`words_pdf.js`（古文単語）→ `upload.py`。Python は `pymupdf`・`opencv-python-headless` を使う。
+- 答え方：選択肢は押す・数字は打つ → 自動で○×。文字で答える問題は、答えを見てから自分で○×。
+- 確かめ：`node scripts/check-kouza-room.mjs`（入れる人・記録・科目分け・支払い。外に何も送らない）と `check-ui.js` の `room&…`。
 - 本入部の管理と解約：`app/ippan/honbu.js`（入口はマイページの `#meHonbu`）。理由ごとの一言は `KEEP`。見本は `?pv=honbu&step=home|reason|keep|confirm|done`（`&reason=0〜5`・`&cancel=1`・`&zero=1`・`&plan=year`）。
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。`camp-shell.js` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 - 友だち紹介の入口：`app/ippan/camp/index.html`（LINE に出る絵と題だけのページ。開くと `/app/ippan/?ref=…` へ進む）。絵を変える時は og:image のアドレスを変える（LINE は同じアドレスの絵をしばらく覚えている）。

@@ -18,14 +18,25 @@ import { slackSales } from './kyotsu-notify.mjs';
 export const COURSES = {
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
   daigaku: { name: '大学・学部別講座', price: 39800 },
-  kobun: { name: '古典講座', price: 4980 },
-  sugaku: { name: '数学講座', price: 4980 },
-  rika: { name: '理科講座', price: 4980 },
-};
+  kobun: { name: '古典講座', price: 4980, room: true },
+  sugaku: { name: '数学講座', price: 4980, group: true },   // まとめの名前。申込は下の科目ごと（塾長 2026/12/21：それぞれ 4,980円）
+  rika: { name: '理科講座', price: 4980, group: true },
+  // link … 支払いリンク（settings の kouza_pay の名前）。値段が同じなので、数学・理科で1本ずつを科目で共用。どの科目かは申込番号でわかる
+  sugaku1a: { name: '数学1A', price: 4980, link: 'sugaku', room: true },
+  sugaku2bc: { name: '数学2BC', price: 4980, link: 'sugaku', room: true },
+  sugaku3: { name: '数学3', price: 4980, link: 'sugaku', room: true },
+  butsurik: { name: '物理基礎', price: 4980, link: 'rika', room: true },
+  kagakuk: { name: '化学基礎', price: 4980, link: 'rika', room: true },
+  seibutsuk: { name: '生物基礎', price: 4980, link: 'rika', room: true },
+  chigakuk: { name: '地学基礎', price: 4980, link: 'rika', room: true },
+  butsuri: { name: '物理', price: 4980, link: 'rika', room: true },
+  kagaku: { name: '化学', price: 4980, link: 'rika', room: true },
+  seibutsu: { name: '生物', price: 4980, link: 'rika', room: true },
+};   // room … 買った人の部屋がある講座（kouza-room.mjs）
 const IDS = Object.keys(COURSES);
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）
    支払いリンクの名前は plans の link（月払い＝honnyubu・年払い＝honnyubu_year）。client_reference_id は年払いだけ最後に -y */
-const plansOf = id => COURSES[id].plans || { one: { price: COURSES[id].price, link: id, label: '' } };
+const plansOf = id => COURSES[id].plans || { one: { price: COURSES[id].price, link: COURSES[id].link || id, label: '' } };
 const refFor = (id, no, plan) => 'kz-' + id + '-' + no + (plan === 'year' ? '-y' : '');
 const yenStr = n => Number(n || 0).toLocaleString('ja-JP');
 const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -49,9 +60,11 @@ function linkFor(c, id, tester) {
   return null;
 }
 /* ログインなしで見られる「受付中」の講座（講座のページが使う） */
+/* 部屋を開いた講座（settings の kouza_room.open。画面が「準備中」と「ひらく」を分ける） */
+export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of IDS) if (COURSES[id].room && v && v.open && v.open[id]) o[id] = true; return o; }
 export async function openMap() {
   const c = await payCfg(), o = {};
-  for (const id of IDS) for (const p of Object.values(plansOf(id))) o[p.link] = STRIPE(c.live[p.link]);
+  for (const id of IDS) if (!COURSES[id].link) for (const p of Object.values(plansOf(id))) o[p.link] = STRIPE(c.live[p.link]);
   return o;   // { honnyubu, honnyubu_year, daigaku, … }
 }
 
@@ -77,6 +90,11 @@ export async function paidMap(memberId) {
 export async function view(member, id) {
   if (!COURSES[id]) throw err('bad_kouza');
   const [c, rows] = await Promise.all([payCfg(), ordersOf(member.id)]);
+  if (COURSES[id].group) {   // まとめの名前（支払いリンクから戻った時は、数学・理科までしかわからない）→ いちばん新しい申込の科目
+    const o = rows.filter(r => COURSES[r.kouza] && COURSES[r.kouza].link === id).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0];
+    if (!o) return { id, choose: true };
+    id = o.kouza;
+  }
   const o = rows.find(r => r.kouza === id) || null;
   const plans = Object.entries(plansOf(id)).map(([plan, p]) => {
     const l = linkFor(c, p.link, !!member.tester);
@@ -95,12 +113,13 @@ export async function view(member, id) {
 
 /* 申し込む（申込番号を決める）。受付中の講座だけ。2回押しても同じ番号 */
 export async function apply(member, id) {
-  if (!COURSES[id]) throw err('bad_kouza');
+  if (!COURSES[id] || COURSES[id].group) throw err('bad_kouza');   // 数学・理科は科目を選んでから
   const c = await payCfg();
   if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
   const rows = await ordersOf(member.id);
   const o = rows.find(r => r.kouza === id);
   if (o && (o.status === 'canceled' || ended(o))) await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'applied', ...CLEAR_CANCEL, updated_at: new Date().toISOString() }) });
+  else if (o && o.status === 'applied') await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ updated_at: new Date().toISOString() }) });   // 支払いから戻った時に、どの科目だったかを見る
   if (!o) {
     for (let i = 0; i < 6; i++) {
       const no = 'K' + String(crypto.randomInt(100000, 1000000));
@@ -119,7 +138,7 @@ export async function apply(member, id) {
 /* ---------- Stripe の支払い（stripe-kyotsu.mjs が「kz-」で始まる支払いをここへ渡す） ----------
    s … checkout.session、live … 本番の支払いか（テストの支払いは確かめる人の分だけ受ける） */
 export function refOf(s) {
-  const m = /^kz-([a-z]+)-(K\d{6})(-y)?$/.exec(String(s.client_reference_id || ''));
+  const m = /^kz-([a-z0-9]+)-(K\d{6})(-y)?$/.exec(String(s.client_reference_id || ''));
   if (!m || !COURSES[m[1]] || (m[3] && !COURSES[m[1]].plans)) return null;
   return { kouza: m[1], appNo: m[2], plan: COURSES[m[1]].plans ? (m[3] ? 'year' : 'month') : null };
 }
@@ -148,7 +167,8 @@ export async function paid(s, live) {
   const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
   await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
     + `${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
-    + (Number(yen) !== want ? `\n:warning: 金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。` : ''));
+    + (Number(yen) !== want ? `\n:warning: 金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。` : '')
+    + (c.group ? '\n:warning: 科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。' : ''));
   return { ok: true };
 }
 

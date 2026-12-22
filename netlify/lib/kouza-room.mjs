@@ -1,0 +1,125 @@
+/**
+ * 有料講座の部屋（買った人が中で進める画面）。2026/12/22
+ *
+ * 入れる人：その講座を払い終わった人（kouza_orders）と、確かめる人（ippan_members.tester）。
+ *   ★ 買った講座はずっと見られる（塾長 2026/12/22）。本入部の状態（やめた・していない）は、ここでは見ない。
+ *   settings の kouza_room { open: { 講座: true } } に入れた講座だけ、買った人に開く。入れるまでは「準備中」（確かめる人だけ見られる）
+ * 中身：非公開バケット kouza の 講座/index.json（単元の一覧）・講座/単元/unit.json（1問ごとの答え）・絵・PDF。
+ *   作り方は scripts/kouza-room/。中身とリンクは、このリポジトリ（公開）に入れない。渡すのは期限つきのリンクだけ
+ * 記録：kouza_answers（1問1行。初回の○×・できるようになったか）。古文単語帳は unit = 100
+ */
+import { db, setting } from './db.mjs';
+import { paidMap, COURSES } from './kouza.mjs';
+
+const env = k => (globalThis.process && process.env[k]) || '';
+export const WORD_UNIT = 100;
+const HOURS = 6;   // 絵のリンクの期限（1単元を解き終わるのに十分な長さ）
+const err = code => Object.assign(new Error(code), { code });
+const rooms = Object.keys(COURSES).filter(k => COURSES[k].room);
+
+const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + path, {
+  ...opt, headers: { apikey: env('SUPABASE_SECRET_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SECRET_KEY'), 'Content-Type': 'application/json' },
+});
+const cache = new Map();   // 一覧・答えは変わらないので、10分ためる
+async function file(path) {
+  const c = cache.get(path);
+  if (c && Date.now() - c.at < 600e3) return c.v;
+  const r = await st('authenticated/kouza/' + path);
+  if (!r.ok) throw err('not_ready');
+  const v = await r.json();
+  if (cache.size > 200) cache.clear();
+  cache.set(path, { at: Date.now(), v });
+  return v;
+}
+async function sign(paths) {
+  const r = await st('sign/kouza', { method: 'POST', body: JSON.stringify({ expiresIn: HOURS * 3600, paths }) });
+  if (!r.ok) throw err('not_ready');
+  const o = {};
+  for (const x of await r.json()) if (x.signedURL) o[x.path] = env('SUPABASE_URL') + '/storage/v1' + x.signedURL;
+  return o;
+}
+
+/* 入ってよいか。だめな時は止める */
+async function enter(member, id) {
+  if (!rooms.includes(id)) throw err('bad_kouza');
+  if (member.tester) return;
+  const [paid, cfg] = await Promise.all([paidMap(member.id), setting('kouza_room', {}).catch(() => ({}))]);
+  if (!paid[id]) throw err('not_paid');
+  if (!(cfg && cfg.open && cfg.open[id])) throw err('not_ready');
+}
+const int = (v, a, z) => { const n = Number(v); if (!Number.isInteger(n) || n < a || n > z) throw err('bad_input'); return n; };
+const rowsOf = async (m, id, unit) => {
+  const out = [];
+  for (let from = 0; ; from += 1000) {   // PostgREST は1回に1000行まで
+    const r = (await db('kouza_answers?select=unit,q,first,last,done,updated_at&member_id=eq.' + m.id + '&kouza=eq.' + id + (unit == null ? '' : '&unit=eq.' + unit) + '&order=unit,q&limit=1000&offset=' + from)) || [];
+    out.push(...r);
+    if (r.length < 1000) return out;
+  }
+};
+
+/* 講座のホーム：単元の一覧と、自分の進み具合 */
+export async function home(member, id) {
+  await enter(member, id);
+  const [ix, rows] = await Promise.all([file(id + '/index.json'), rowsOf(member, id)]);
+  const units = ix.units.map((u, i) => {
+    const r = rows.filter(x => x.unit === i);
+    return { t: u.t, part: u.part, n: u.n, a: r.length, f: r.filter(x => x.first).length, d: r.filter(x => x.done).length };
+  });
+  const w = rows.filter(x => x.unit === WORD_UNIT);
+  const last = rows.filter(x => x.unit < WORD_UNIT).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0];
+  return { id, units, last: last ? { u: last.unit, q: last.q } : null, words: ix.words ? { n: ix.words, a: w.length, d: w.filter(x => x.last).length } : null };
+}
+
+/* 1単元：問題・答え・絵のリンクと、自分の結果 */
+export async function unit(member, id, u) {
+  await enter(member, id);
+  const ix = await file(id + '/index.json'); u = int(u, 0, ix.units.length - 1);
+  const p = id + '/' + u + '/', [qs, rows] = await Promise.all([file(p + 'unit.json'), rowsOf(member, id, u)]);
+  const paths = [];
+  qs.forEach((q, i) => { for (const k of ['q', 'x', 'a']) if (q[k]) paths.push(p + (i + 1) + k + '.webp'); });
+  const url = await sign(paths), my = {};
+  for (const r of rows) my[r.q] = [r.first ? 1 : 0, r.last ? 1 : 0, r.done ? 1 : 0];
+  return { id, u, t: ix.units[u].t, part: ix.units[u].part, my, items: qs.map((q, i) => {
+    const o = { t: q.t, lv: q.lv, b: q.b, alt: q.alt };
+    for (const k of ['q', 'x', 'a']) if (q[k]) o[k] = [url[p + (i + 1) + k + '.webp'], q[k]];   // [リンク, 高さ]
+    return o;
+  }) };
+}
+
+/* 1問の結果を残す */
+export async function save(member, b) {
+  const id = String(b.kouza || ''); await enter(member, id);
+  const ix = await file(id + '/index.json'), w = Number(b.u) === WORD_UNIT && ix.words;
+  const u = w ? WORD_UNIT : int(b.u, 0, ix.units.length - 1), q = int(b.q, 1, w ? ix.words : ix.units[u].n);
+  if (typeof b.ok !== 'boolean') throw err('bad_input');
+  await db('rpc/kouza_answer', { method: 'POST', body: JSON.stringify({ p_member: member.id, p_kouza: id, p_unit: u, p_q: q, p_ok: b.ok }) });
+  return { ok: true };
+}
+
+/* 印刷用の PDF（kind … q 問題・a 解答と解説・w 単語の一覧） */
+export async function pdf(member, b) {
+  const id = String(b.kouza || ''); await enter(member, id);
+  const ix = await file(id + '/index.json');
+  const p = b.kind === 'w' && ix.words ? id + '/words.pdf' : id + '/' + int(b.u, 0, ix.units.length - 1) + '/' + (b.kind === 'a' ? 'a' : 'q') + '.pdf';
+  const url = (await sign([p]))[p];
+  if (!url) throw err('not_ready');
+  return { url };
+}
+
+/* 古文単語帳（塾のオリジナル「イラスト古文単語300」。順番は動画の番号どおり）：[番号, 単語, 漢字, [意味], コアイメージ, [解説], 動画の開始（秒）] と、覚えたか
+   絵は重いので、使う語の分だけ（ns）リンクを渡す */
+export async function words(member, b) {
+  const id = String(b.kouza || ''); await enter(member, id);
+  const ix = await file(id + '/index.json');
+  if (!ix.words) throw err('bad_kouza');
+  if (b.ns) {
+    if (!ix.wimg) return { img: {} };
+    if (!Array.isArray(b.ns) || b.ns.length > 60) throw err('bad_input');
+    const ns = b.ns.map(n => int(n, 1, ix.words)), u = await sign(ns.map(n => id + '/w/' + n + '.webp')), img = {};
+    for (const n of ns) img[n] = u[id + '/w/' + n + '.webp'];
+    return { img };
+  }
+  const [list, rows] = await Promise.all([file(id + '/words.json'), rowsOf(member, id, WORD_UNIT)]), my = {};
+  for (const r of rows) my[r.q] = r.last ? 1 : 0;
+  return { list, my, video: ix.video || '', wimg: !!ix.wimg };
+}

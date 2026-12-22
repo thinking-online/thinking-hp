@@ -16,6 +16,7 @@
  *
  *   { op: 'kouza', kouza }                    → { kouza }  有料講座の申込の画面（受付中か・申込番号・状態・支払いリンク）。netlify/lib/kouza.mjs の view
  *   { op: 'honbu' } / { op: 'honbu_cancel', reason, note } / { op: 'honbu_uncancel' } → { honbu }  本入部の管理と解約（netlify/lib/honbu.mjs）
+ *   { op: 'room', kouza } / { op: 'room_unit', kouza, u } / { op: 'room_words', kouza } / { op: 'room_pdf', kouza, u, kind } / { op: 'room_save', kouza, u, q, ok }  買った講座の部屋（netlify/lib/kouza-room.mjs）
  *   { op: 'kouza_apply', kouza }              → { kouza }  申し込む（申込番号 K＋6けた。支払いリンクに kz-講座-申込番号 が付く）
  *   { op: 'camp' }                            → { camp }  冬休み合宿の画面の中身（申し込んでいなければ camp: null）。netlify/lib/camp.mjs の view
  *   { op: 'plan_save', plan }                 → { plan }  合宿の計画を残す（netlify/lib/camp-plan.mjs。camp.plan にも入って返る）
@@ -49,6 +50,7 @@ import * as Print from '../lib/camp-print.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 import * as Kouza from '../lib/kouza.mjs';
 import * as Honbu from '../lib/honbu.mjs';
+import * as Room from '../lib/kouza-room.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -199,7 +201,7 @@ export default async (req) => {
       const s = issueIppanSession(r.id);
       return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
     }
-    if (b.op === 'kouza_open') return json({ open: await Kouza.openMap() });   // 受付中の講座（講座のページ。ログインなし）
+    if (b.op === 'kouza_open') return json({ open: await Kouza.openMap(), room: await Kouza.roomMap() });   // 受付中の講座（講座のページ。ログインなし）
     if (b.op === 'zoomcap') {   // Zoom の契約で1つの会議に入れる人数（人数だけ。1時間ためる）
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });
@@ -216,6 +218,11 @@ export default async (req) => {
       if (origin && !/^https:\/\/((www\.)?thinking-online\.com|main--thinking-hp\.netlify\.app)$/.test(origin)) return json({ error: 'bad_origin' }, 403);
       return json({ honbu: b.op === 'honbu_cancel' ? await Honbu.cancel(r, b) : await Honbu.uncancel(r, b) });
     }          // 有料講座の申込の画面
+    if (b.op === 'room') return json({ room: await Room.home(r, String(b.kouza || '')) });   // 買った講座の部屋（ずっと見られる。本入部は見ない）
+    if (b.op === 'room_unit') return json({ unit: await Room.unit(r, String(b.kouza || ''), b.u) });
+    if (b.op === 'room_words') return json({ words: await Room.words(r, b) });
+    if (b.op === 'room_pdf') return json({ pdf: await Room.pdf(r, b) });
+    if (b.op === 'room_save') return json(await Room.save(r, b));
     if (b.op === 'kouza_apply') return json({ kouza: await Kouza.apply(r, String(b.kouza || '')) });   // 申し込む（申込番号・支払いリンク）
     if (b.op === 'camp') {
       const c = await campMe(r);

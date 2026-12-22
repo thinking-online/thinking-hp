@@ -1,0 +1,71 @@
+// 有料講座の部屋（netlify/lib/kouza-room.mjs・kouza.mjs の科目分け）：入れる人・記録・支払いを、にせのデータベースで確かめる。2026/12/22
+// 使い方：node scripts/check-kouza-room.mjs（外には何も送らない）
+process.env.SUPABASE_URL = 'https://db.test'; process.env.SUPABASE_SECRET_KEY = 'x';
+let orders = [], ans = new Map(), signed = 0, open = {};
+const pay = { live: { honnyubu: 'https://buy.stripe.com/h', sugaku: 'https://buy.stripe.com/s', rika: 'https://buy.stripe.com/r', kobun: 'https://buy.stripe.com/k' } };
+const files = { 'kobun/index.json': { units: [{ t: 'A', part: 'P', n: 2 }], words: 3, wimg: true, video: 'v' }, 'kobun/0/unit.json': [{ t: 't', lv: '基礎', q: 10, x: 20, b: [{ k: 'ア', v: '1', c: 3 }], alt: '' }, { t: 't', lv: '', q: 10, x: 20, a: 5, alt: '' }], 'kobun/words.json': [[1, 'a', 'b', 'c'], [2, 'a', 'b', 'c'], [3, 'a', 'b', 'c']], 'sugaku1a/index.json': { units: [{ t: 'B', part: '数学1', n: 1 }] } };
+const R = (d, st = 200) => new Response(d == null ? '' : JSON.stringify(d), { status: st });
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url), q = u.searchParams, m = init.method || 'GET', b = init.body ? JSON.parse(init.body) : null, eq = k => (q.get(k) || '').replace(/^eq\./, '');
+  if (u.pathname.startsWith('/storage/v1/object/authenticated/kouza/')) { const f = files[u.pathname.split('/authenticated/kouza/')[1]]; return f ? R(f) : R({}, 404); }
+  if (u.pathname.endsWith('/object/sign/kouza')) { signed++; return R(b.paths.map(p => ({ path: p, signedURL: '/object/sign/kouza/' + p + '?token=t' }))); }
+  const t = u.pathname.replace('/rest/v1/', '');
+  if (t === 'settings') return R([{ value: eq('key') === 'kouza_room' ? { open } : pay }]);
+  if (t === 'rpc/kouza_answer') { const k = [b.p_member, b.p_kouza, b.p_unit, b.p_q].join(), o = ans.get(k); ans.set(k, o ? { ...o, last: b.p_ok, done: o.done || b.p_ok } : { m: b.p_member, kouza: b.p_kouza, unit: b.p_unit, q: b.p_q, first: b.p_ok, last: b.p_ok, done: b.p_ok, updated_at: String(ans.size) }); return R(null); }
+  if (t === 'kouza_answers') return R([...ans.values()].filter(r => r.m === eq('member_id') && r.kouza === eq('kouza') && (!q.get('unit') || String(r.unit) === eq('unit'))));
+  if (t === 'kouza_orders') {
+    const rows = orders.filter(o => ['member_id', 'app_no', 'id'].every(k => !q.get(k) || String(o[k]) === eq(k)) && !(q.get('status') === 'neq.paid' && o.status === 'paid'));
+    if (m === 'POST') { orders.push({ id: 'o' + orders.length, status: 'applied', updated_at: new Date(Date.now() - 5000 + orders.length).toISOString(), ...b }); return R(null, 201); }
+    if (m === 'PATCH') { rows.forEach(o => Object.assign(o, b)); return R(rows); }
+    return R(rows.map(o => ({ ...o, ippan_members: { tester: false } })));
+  }
+  return R([]);
+};
+const K = await import(new URL('../netlify/lib/kouza.mjs', import.meta.url).href), Room = await import(new URL('../netlify/lib/kouza-room.mjs', import.meta.url).href);
+let ng = 0; const ok = (c, m) => { console.log(c ? 'OK' : 'NG', m); if (!c) { ng++; process.exitCode = 1; } };
+const no = async (f, code, m) => { let e = null; try { await f(); } catch (x) { e = x; } ok(e && e.code === code, m + '（' + (e ? e.code || e.message : '入れてしまった') + '）'); };
+const a = { id: 'a' }, z = { id: 'z' }, t = { id: 't', tester: true };
+// 入れる人
+await no(() => Room.home(a, 'kobun'), 'not_paid', '買っていない人は入れない');
+await no(() => Room.unit(a, 'kobun', 0), 'not_paid', '買っていない人に、問題・絵のリンクを渡さない');
+await no(() => Room.words(a, { kouza: 'kobun' }), 'not_paid', '買っていない人に、単語帳を渡さない');
+await no(() => Room.pdf(a, { kouza: 'kobun', u: 0, kind: 'a' }), 'not_paid', '買っていない人に、プリントを渡さない');
+await no(() => Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: true }), 'not_paid', '買っていない人の記録は残さない');
+ok(signed === 0, '買っていない人のために、リンクを1つも作っていない');
+ok((await Room.home(t, 'kobun')).units.length === 1, '確かめる人は、買わなくても中を見られる');
+orders.push({ id: 'p1', member_id: 'a', kouza: 'kobun', app_no: 'K100001', status: 'paid', paid_at: '2026-12-01', updated_at: '1' });
+await no(() => Room.home(a, 'kobun'), 'not_ready', '部屋を開く前は「準備中」');
+open = { kobun: true, sugaku1a: true };
+ok((await Room.home(a, 'kobun')).units[0].n === 2, '買った人は入れる（部屋を開いた後）');
+await no(() => Room.home(z, 'kobun'), 'not_paid', 'ほかの人は入れないまま');
+await no(() => Room.home(a, 'sugaku1a'), 'not_paid', '買っていない別の講座には入れない');
+// ★ 買った講座はずっと見られる（塾長 2026/12/22）：本入部していない・やめた・期間が終わった、のどれでも
+const honbu = { id: 'h', member_id: 'a', kouza: 'honnyubu', app_no: 'K100002', status: 'paid', stripe_sub: 'sub_1', updated_at: '0' }; orders.push(honbu);
+for (const [s, m] of [[{ status: 'canceled' }, '本入部をやめた'], [{ status: 'paid', cancel_state: 'scheduled', cancel_at: '2026-01-01T00:00:00Z' }, '本入部の期間が終わった'], [{ status: 'applied' }, '本入部の支払いをしていない']]) {
+  Object.assign(honbu, { cancel_state: null, cancel_at: null }, s); const p = await K.paidMap('a');
+  ok(!p.honnyubu && p.kobun && (await Room.unit(a, 'kobun', 0)).items.length === 2, m + '人も、買った講座は見られる');
+}
+// 記録：初回の○×は変わらない・○になったら「できた」のまま
+await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: false }); await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: true }); await Room.save(a, { kouza: 'kobun', u: 0, q: 1, ok: false });
+const un = await Room.unit(a, 'kobun', 0); ok(JSON.stringify(un.my) === '{"1":[0,0,1]}', '初回×・いま×・一度できた');
+ok(/^https:\/\/db\.test\/storage\/v1\/object\/sign\/kouza\/kobun\/0\/1q\.webp\?token=/.test(un.items[0].q[0]) && un.items[1].a, '絵は期限つきのリンク');
+const h = await Room.home(a, 'kobun'); ok(h.units[0].a === 1 && h.units[0].f === 0 && h.units[0].d === 1 && h.last.q === 1, 'ホームの数字');
+await Room.save(a, { kouza: 'kobun', u: 100, q: 3, ok: true }); ok((await Room.words(a, { kouza: 'kobun' })).my[3] === 1 && (await Room.home(a, 'kobun')).words.d === 1 && (await Room.home(a, 'kobun')).units[0].a === 1, '古文単語は、問題の数に混ざらない');
+ok(/w\/2\.webp\?token/.test((await Room.words(a, { kouza: 'kobun', ns: [2] })).img[2]), '単語の絵は、使う分だけリンクを渡す');
+await no(() => Room.words(z, { kouza: 'kobun', ns: [2] }), 'not_paid', '買っていない人に、単語の絵を渡さない'); await no(() => Room.words(a, { kouza: 'kobun', ns: ['../x'] }), 'bad_input', '変な番号の絵は断る');
+ok(Object.keys((await Room.unit(t, 'kobun', 0)).my).length === 0, '人の記録は見えない');
+for (const [b, m] of [[{ u: 0, q: 3, ok: true }, '無い問題'], [{ u: 5, q: 1, ok: true }, '無い単元'], [{ u: 0, q: 1, ok: 'x' }, '○×でない'], [{ u: '0/../x', q: 1, ok: true }, '変な単元の名前']]) await no(() => Room.save(a, { kouza: 'kobun', ...b }), 'bad_input', m + 'は断る');
+await no(() => Room.home(t, '../kyotsu'), 'bad_kouza', '講座の名前でない物は断る'); await no(() => Room.home(t, 'honnyubu'), 'bad_kouza', '本入部に部屋は無い');
+// 科目分け：数学・理科は科目を選んでから。支払いリンクは共用・申込番号と講座の名前で科目がわかる
+await no(() => K.apply(z, 'sugaku'), 'bad_kouza', '「数学」のままでは申し込めない（科目を選ぶ）');
+ok((await K.view(z, 'sugaku')).choose === true, 'まだ申し込んでいない時は、科目を選ぶ画面');
+const v1 = await K.apply(z, 'sugaku1a'), v2 = await K.apply(z, 'sugaku3');
+ok(v1.price === 4980 && v1.cardUrl === 'https://buy.stripe.com/s?client_reference_id=kz-sugaku1a-' + v1.appNo && v1.appNo !== v2.appNo, '数学1A と 数学3 は、別々の申込番号・同じ支払いリンク');
+ok(K.refOf({ client_reference_id: 'kz-sugaku1a-' + v1.appNo }).kouza === 'sugaku1a', '支払いから科目がわかる');
+await K.paid({ id: 'cs_1', client_reference_id: 'kz-sugaku1a-' + v1.appNo, amount_total: 4980 }, true);
+const pm = await K.paidMap('z'); ok(pm.sugaku1a && !pm.sugaku3 && !pm.sugaku2bc, '払った科目だけが開く');
+ok((await Room.home(z, 'sugaku1a')).units[0].t === 'B', '払った科目の部屋に入れる');
+ok((await K.view(z, 'sugaku')).id === 'sugaku1a', '支払いから戻ると、その科目の画面');
+const om = await K.openMap(); ok(om.sugaku && !('sugaku1a' in om), '受付中の一覧は、今までの名前のまま');
+ok(JSON.stringify(await K.roomMap()) === '{"kobun":true,"sugaku1a":true}', '部屋を開いた講座の一覧');
+console.log(ng ? 'NG ' + ng : '全部 OK');

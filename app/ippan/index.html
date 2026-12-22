@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
@@ -801,6 +801,7 @@
 
 <script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
 <script src="/app/ippan/kouza.js"></script>
+<script src="/app/ippan/kouza-room.js"></script><!-- 買った講座の部屋（s-room。1問ずつ解く・やり直し・古文単語帳） -->
 <script src="/app/ippan/honbu.js"></script><!-- 本入部の管理と解約（s-honbu。入口はマイページ） --><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
 <script src="/app/ippan/tango.js"></script><!-- 学年別 英単語1000語（合宿の画面から開く） -->
 <script src="/app/ippan/camp-mission.js"></script>
@@ -850,8 +851,9 @@
   function fromEv() { var e = ls(K.ev); return e && Date.now() - e.t < 3600e3 ? e.ev : ''; }
   /* 講座の申込から来た人（?kouza=名前。講座のページの「申し込む」）：ログインの後に申込の画面を開く */
   if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now(), paid: params.get('paid') === '1' || /(^|\.)stripe\.com\//.test(document.referrer.replace(/^https?:\/\//, '')) });   // Stripe で払い終わって戻ってきた時（paid=1 か、Stripe の画面から来た）
+  if (params.get('room')) ls(K.kz, { id: String(params.get('room')).slice(0, 20), t: Date.now(), room: true });   // 買った講座の部屋へまっすぐ（?room=sugaku1a）
   function fromKz() { var e = ls(K.kz); return e && Date.now() - e.t < 3600e3 ? e.id : ''; }
-  function openKz() { var id = fromKz(); if (!id || !window.Kouza) return false; var e = ls(K.kz); ls(K.kz, null); return Kouza.open(id, !!(e && e.paid)); }
+  function openKz() { var id = fromKz(); if (!id || !window.Kouza) return false; var e = ls(K.kz); ls(K.kz, null); return e && e.room && window.KouzaRoom && KouzaRoom.open(id) || Kouza.open(id, !!(e && e.paid)); }
 
   /* ---------- 受け口 ---------- */
   function post(body, session) {
@@ -945,7 +947,7 @@
   /* 入口の出し方は3つ：まだ入っていない人／はじめての人（のぞいてみる → 説明4枚）／2回目からの人（その日の最初だけ。部室に入る → ホーム） */
   function showLogin(err) {
     var ev = fromEv(), me = st.session && st.me, back = me && me.onboarded;
-    $('lgSub').textContent = ev ? 'イベントの申込は、部室に入ってから' : fromKz() ? '講座のお申込みは、部室に入ってから' : '家で、全国の仲間と勉強する部活';
+    $('lgSub').textContent = ev ? 'イベントの申込は、部室に入ってから' : fromKz() ? (ls(K.kz) || {}).room ? '講座は、部室に入ってから' : '講座のお申込みは、部室に入ってから' : '家で、全国の仲間と勉強する部活';
     $('loginBtn').textContent = back ? '部室に入る' : '部室をのぞいてみる';
     var name = back ? (me.nickname || me.lineName || '') : '';
     $('lgNote').textContent = back ? (name ? 'おかえりなさい、' + name + 'さん' : 'おかえりなさい') : '部長と仲間が、部室で待っています';
@@ -1681,6 +1683,7 @@
         record: z ? { words: {} } : { studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; drawHome(); Kouza.open(params.get('c') || 'honnyubu'); }
+    else if (PV === 'room') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, kouza: { sugaku1a: true, kobun: true } }; drawHome(); KouzaRoom.open(params.get('c') || 'sugaku1a'); }   // 買った講座の部屋：&step=home|unit|play|ans|self|end|words|card|list・&zero=1
     else if (PV === 'err') fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください');
     window.ipGo = go; window.ipTab = showTab; window.ipApply = openApply; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;

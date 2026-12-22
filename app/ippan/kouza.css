@@ -111,7 +111,7 @@
 /* 小さな表紙（講座の字を1つ） */
 .kz-thumb { position: relative; flex: none; width: 76px; height: 96px; border-radius: var(--r-md); overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--kz-c) 42%, var(--brand)), var(--brand2)); box-shadow: inset 0 0 0 1px var(--hair), 0 8px 18px rgba(0, 0, 0, .25); }
 .kz-thumb::before { content: attr(data-g); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 40px/1 var(--f-disp); color: var(--on-brand); }
-.kz-thumb::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 10px; height: 3px; border-radius: 2px; background: var(--kz-c); }
+.kz-thumb::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 10px; height: 3px; border-radius: var(--r-xs); background: var(--kz-c); }
 .kz-thumb.sm { width: 40px; height: 48px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--hair); }
 .kz-thumb.sm::before { font-size: 21px; color: var(--on-brand); }
 .kz-thumb.sm::after { left: 7px; right: 7px; bottom: 6px; height: 2px; }
@@ -308,12 +308,12 @@
 .hb-bar .u, .hb-legend .u { background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
 .hb-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; padding: 0; list-style: none; }
 .hb-legend li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
-.hb-legend i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
+.hb-legend i { width: 10px; height: 10px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--on-brand) 18%, transparent); }
 .hb-words .hb-tiles .hb-tile { background: color-mix(in srgb, var(--on-brand) 5%, transparent); min-height: 72px; }
 .hb-spark { margin-top: 14px; }
 .hb-spark .k { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .hb-bars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); align-items: end; gap: 4px; height: 64px; }
-.hb-bars i { display: block; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
+.hb-bars i { display: block; border-radius: var(--r-xs) var(--r-xs) var(--r-xs) var(--r-xs); background: color-mix(in srgb, var(--yellow) 45%, var(--brand)); }
 .hb-bars i.now { background: var(--yellow); }
 .hb-bars-k { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .hb-empty { display: flex; align-items: center; gap: 12px; padding: var(--pad-y) var(--pad); border-radius: var(--r-lg); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -386,7 +386,7 @@
 .kz-sec { margin-top: 48px; }
 .kz-ch { display: block; margin: 0 0 16px; padding: 0; border: 0; }
 .kz-ch h2 { margin: 0; font: 900 22px/1.4 var(--f-disp); }
-.kz-ch h2::before { content: ""; display: block; width: 28px; height: 3px; margin-bottom: 12px; border-radius: 2px; background: var(--yellow); }
+.kz-ch h2::before { content: ""; display: block; width: 28px; height: 3px; margin-bottom: 12px; border-radius: var(--r-xs); background: var(--yellow); }
 .kz-member + .kz-ch { margin-top: 48px; }
 /* 舞台：画面の幅いっぱい、机の板の上に絵を立たせる（文字とは重ねない） */
 .kz-stage { position: relative; height: 220px; margin: 10px calc(var(--gutter) * -1) 0; overflow: hidden;
@@ -430,3 +430,25 @@
 /* 長い講座名（志望校別 攻略講座）が 390px でも1行に入る大きさに */
 .kz-stage + .kz-hero h1 { font-size: clamp(24px, 7.4vw, 32px); }
 @media (max-width: 359px) { .kz-plans { grid-template-columns: minmax(0, 1fr); gap: 18px; } .kz-plan { min-height: 0; padding: 20px 18px; } }   /* 320px：値段が箱のふちに当たるので縦に並べる */
+
+/* 科目を選ぶ（数学・理科）・入っている単元（2026/12/22） */
+.kz-subs { display: grid; gap: 10px; }
+.kz-subc { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 72px; padding: 12px 12px 12px 18px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--on-brand); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.kz-sub-m { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.kz-sub-m b { font: 900 18px/1.35 var(--f-disp); }
+.kz-sub-m span { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.kz-subc .kz-price small { display: none; }
+.kz-sub-go { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: var(--yellow); color: var(--on-yellow); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.kz-uh { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.kz-uh b { margin-right: 2px; font-size: 22px; color: var(--yellow); }
+.kz-units { border-bottom: 1px solid var(--hair); }
+.kz-units summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; font-size: 16px; font-weight: 900; cursor: pointer; list-style: none; }
+.kz-units summary::-webkit-details-marker { display: none; }
+.kz-units summary svg { width: 18px; height: 18px; transform: rotate(90deg); color: var(--muted); }
+.kz-units[open] summary svg { transform: rotate(-90deg); }
+.kz-units ul { margin: 0; padding: 0 0 14px; list-style: none; }
+.kz-units li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; color: var(--ink2); }
+.kz-mine { cursor: pointer; }
+.kz-test-rooms { margin-top: 24px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh); }
+.kz-test-rooms summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.kz-test-g { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }

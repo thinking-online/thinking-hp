@@ -32,7 +32,7 @@ export const COURSES = {
   butsuri: { name: '物理', price: 4980, link: 'rika', room: true },
   kagaku: { name: '化学', price: 4980, link: 'rika', room: true },
   seibutsu: { name: '生物', price: 4980, link: 'rika', room: true },
-  shakai: { name: '社会講座', price: 4980, group: true, hidden: true },   // 社会：値段・支払いリンクが決まるまで隠す。5科目の部屋は、確かめる人とスタッフだけが入れる
+  shakai: { name: '社会講座', price: 4980, group: true, hidden: true },   // 社会：売り出す日が決まるまで隠す（値段は1科目 4,980円で決定。塾長 2026/12/22）。5科目の部屋は、確かめる人とスタッフだけが入れる
   nihonshi: { name: '日本史', price: 4980, link: 'shakai', room: true, hidden: true },
   sekaishi: { name: '世界史', price: 4980, link: 'shakai', room: true, hidden: true },
   chiri: { name: '地理', price: 4980, link: 'shakai', room: true, hidden: true },

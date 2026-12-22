@@ -180,7 +180,7 @@
         ]
       }
     },
-    {   // 社会：まだ出さない（hidden）。5科目とも部屋はできていて、確かめる人とスタッフだけが入れる。値段・支払いリンクが決まってから出す
+    {   // 社会：まだ出さない（hidden）。5科目とも部屋はできていて、確かめる人とスタッフだけが入れる。値段は1科目 4,980円で決定（塾長 2026/12/22）。支払いリンクと売り出す日が決まってから出す
       id: 'shakai', hidden: true, art: '/app/img/0e10c0847b.webp', item: '/app/img/bf1d961606.webp', g: '社', en: 'SOCIAL STUDIES', kind: 'kouza', tag: '社会', name: '社会講座', color: 'var(--s-so, var(--wood))', price: 4980, open: false,
       fix: {}, room: true,
       subs: [

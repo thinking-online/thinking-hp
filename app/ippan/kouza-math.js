@@ -53,7 +53,7 @@
     return '';
   }
   /* ことばの意味：その問題に出る用語。初めはたたんでおく */
-  function words(w) { return '<details class="km km-wd"><summary><span>ことばの意味</span><small>' + w.map(function (x) { return '<span class="km-w">' + esc(x[0]) + '</span>'; }).join('・<wbr>') + '</small></summary><dl>' + w.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
+  function words(w) { return '<details class="km km-wd"><summary><span>ことばの意味</span><small>' + w.map(function (x) { return txt(x[0]); }).join('・<wbr>') + '</small></summary><dl>' + w.map(function (x) { return '<div><dt>' + txt(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
   /* 手順ごとに変わる図（st）と、指で動かす図（mv）。コマは全部できあがった物が入っている（ここでは計算しない）。ひとりでには動かない */
   var REG = [];
   function reg(b) { REG.push(b); return REG.length - 1; }
@@ -196,7 +196,7 @@
   /* 問題のプリントの最後に付ける「ことばの意味」（単元の中で同じ言葉は1回） */
   function glossary(Q) {
     var seen = {}, L = []; Q.forEach(function (it) { ((it.m && it.m.w) || []).forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; L.push(x); } }); });
-    return L.length ? '<section class="km km-gl"><h2>ことばの意味</h2><dl>' + L.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></section>' : '';
+    return L.length ? '<section class="km km-gl"><h2>ことばの意味</h2><dl>' + L.map(function (x) { return '<div><dt>' + txt(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></section>' : '';
   }
   /* 見本（?pv=room&c=sugaku-orig）：この画面のために作った問題。講座の中身ではない */
   function sample(n) {

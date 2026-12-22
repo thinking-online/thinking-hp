@@ -15,6 +15,17 @@ export async function db(path, init = {}) {
   return d;
 }
 
+/** 全部の行を読む。1回に返るのは1000行までなので、つづきを読み足す。path に、並びが必ず1つに決まる order を付ける（付けないと、同じ行が2回来たり抜けたりする） */
+export async function dbAll(path) {
+  if (!/[?&]order=/.test(path)) throw new Error('dbAll：order が要る ' + path.split('?')[0]);
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const r = (await db(path + '&limit=1000&offset=' + from)) || [];
+    out.push(...r);
+    if (r.length < 1000) return out;
+  }
+}
+
 /** データベースの関数を呼ぶ */
 export const rpc = (name, args = {}) => db('rpc/' + name, { method: 'POST', body: JSON.stringify(args) });
 

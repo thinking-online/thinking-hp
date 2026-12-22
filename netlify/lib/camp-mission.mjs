@@ -11,7 +11,7 @@
  * - 英単語帳は、英単語帳のチャットが作った word_books の mastered（覚えた語の数）を全部の本で足して数える（WORDS 語でクリア）。
  * - 画面の言葉（題・説明）は app/ippan/camp-mission.js の MS。id をそろえる。
  */
-import { db } from './db.mjs';
+import { db, dbAll } from './db.mjs';
 
 export const BONUS = 10;     // ミッション1つで王冠10個（自習1時間ぶん）
 export const REF_MAX = Infinity;   // 紹介の王冠の上限（2026/12/21 塾長：上限なし）
@@ -98,7 +98,7 @@ export function missionMedals(states, p) {
 /* ---------- 記録の読み書き ---------- */
 /** みんなの記録（board でまとめて読む）。表がまだ無い時も止めない */
 export async function allMarks() {
-  const rows = await db('camp_marks?select=member_id,mission,status,value,updated_at').catch(e => { console.error('camp_marks', e.message); return []; });
+  const rows = await dbAll('camp_marks?select=member_id,mission,status,value,updated_at&order=member_id,mission').catch(e => { console.error('camp_marks', e.message); return []; });
   const by = new Map();
   for (const r of rows || []) { if (!by.has(r.member_id)) by.set(r.member_id, {}); by.get(r.member_id)[r.mission] = r; }
   return by;
@@ -106,7 +106,7 @@ export async function allMarks() {
 
 /** 英単語帳で覚えた語の数（全部の本の合計）。表がまだ無い時も止めない */
 export async function allWords() {
-  const rows = await db('word_books?select=member_id,mastered').catch(() => []);
+  const rows = await dbAll('word_books?select=member_id,mastered&order=member_id,book').catch(() => []);
   const by = new Map();
   for (const r of rows || []) by.set(r.member_id, (by.get(r.member_id) || 0) + (r.mastered || 0));
   return by;

@@ -184,15 +184,32 @@ export async function unregisterCoach(meetingId, { pid, registrantId }) {
  * Zoom の名前は「W12345 下の名前」。メールは番号から作る（実在しない・メールは出さない設定）。
  * 会議の後のレポートでは登録番号が消えるので、名前の頭の W番号で見分ける（supabase/migrations/0054_camp.sql の camp_who）。
  */
-export async function registerCamper(meetingId, { code, given }) {
+export async function registerCamper(meetingId, { code, given, again }) {   // again … 前に止めたリンクを出し直す時（止めた時刻）。別のメールにして、新しい登録にする
   if (!/^W\d{5}$/.test(code || '')) throw new Error('合宿の番号は W12345 の形で');
   const r = await call('POST', '/meetings/' + meetingId + '/registrants', {
     first_name: code, last_name: String(given || '').slice(0, 30) || '部員',
-    email: camperEmail(code), auto_approve: true,
+    email: camperEmail(again ? code + '.' + Math.floor(again / 1000) : code), auto_approve: true,
   });
   return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url };
 }
 export const camperEmail = code => code.toLowerCase() + '@camp.thinking-online.com';
+
+/** 合宿・本入部の人の登録（メールが @camp.thinking-online.com の物だけ）：[{ id, email }] */
+export async function listCampers(meetingId) {
+  const out = [];
+  let next = '';
+  do {
+    const d = await call('GET', '/meetings/' + meetingId + '/registrants?status=approved&page_size=300' + (next ? '&next_page_token=' + encodeURIComponent(next) : ''));
+    for (const r of d.registrants || []) if (/@camp\.thinking-online\.com$/i.test(r.email || '')) out.push({ id: r.id, email: r.email });
+    next = d.next_page_token || '';
+  } while (next);
+  return out;
+}
+/** その人たちの専用リンクを止める（1回に30人まで）。塾生・コーチの登録は、まちがって渡しても断る */
+export async function stopCampers(meetingId, people) {
+  if (!people.length || people.length > 30 || people.some(p => !p.id || !/@camp\.thinking-online\.com$/i.test(p.email || ''))) throw new Error('止められるのは、合宿・本入部の登録だけ（1回に1〜30人）');
+  return call('PUT', '/meetings/' + meetingId + '/registrants/status', { action: 'cancel', registrants: people.map(p => ({ id: p.id, email: p.email })) });
+}
 
 /** Zoom の契約で、1つの会議に入れる人数（大規模ミーティングの追加があればその人数）。確かめられない時は null */
 export async function meetingCapacity() {

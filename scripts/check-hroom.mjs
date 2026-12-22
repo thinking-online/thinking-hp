@@ -1,0 +1,48 @@
+// 自習室の使える人（冬休みは合宿の人に開放・1/7 からは本入部した人だけ）と、合宿の人数が多い時に記録が欠けないことを、にせのデータベースと Zoom で確かめる。
+// 使い方：node scripts/check-hroom.mjs（外には何も送らない）
+process.env.SUPABASE_URL = 'https://db.test'; process.env.SUPABASE_SECRET_KEY = 'x'; process.env.ZOOM_CLIENT_ID = process.env.ZOOM_CLIENT_SECRET = process.env.ZOOM_ACCOUNT_ID = 'x'; process.env.IPPAN_SESSION_SECRET = process.env.PORTAL_SESSION_SECRET = 'x'.repeat(40);
+const U = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0'), T = { ippan_members: [], camp_members: [], camp_links: [], honbu_rooms: [], honbu_links: [], kouza_orders: [], zoom_rooms: [{ meeting_id: 11, first_day: '2026-12-01', last_day: '2099-01-01', active: true }], camp_marks: [], word_books: [], settings: [] };
+let regs = [], nReg = 0, stops = [], brokenOrders = false, days = {}; const KEY = { camp_links: ['member_id', 'meeting_id'], honbu_links: ['member_id', 'meeting_id'], honbu_rooms: ['member_id'] };
+const R = (d, s = 200) => new Response(d == null ? null : JSON.stringify(d), { status: s });
+globalThis.fetch = async (url, init = {}) => {
+  const u = new URL(url), m = init.method || 'GET', q = u.searchParams, b = init.body && typeof init.body === 'string' && init.body[0] !== 'g' ? JSON.parse(init.body) : null;
+  if (u.host === 'zoom.us') return R({ access_token: 't', expires_in: 3600 });
+  if (u.host === 'api.zoom.us') {
+    if (m === 'POST') { let r = regs.find(x => x.email === b.email && x.meeting === u.pathname.split('/')[3]); if (!r) regs.push(r = { id: 'r' + ++nReg, email: b.email, first_name: b.first_name, last_name: b.last_name, status: 'approved', meeting: u.pathname.split('/')[3] }); return R({ registrant_id: r.id, join_url: 'https://zoom.us/w/' + r.id }); }
+    if (m === 'PUT') { stops.push(b.registrants); b.registrants.forEach(x => { regs.find(r => r.id === x.id).status = 'cancelled'; }); return R(null, 204); }
+    return R({ registrants: regs.filter(r => r.status === 'approved' && r.meeting === u.pathname.split('/')[3]) });
+  }
+  const t = u.pathname.replace('/rest/v1/', '');
+  if (t === 'rpc/camp_live') return R({ all: 7, camp: 1 }); if (t === 'rpc/camp_days_all') return R(days); if (t === 'rpc/camp_days_of') return R(days[b.p_member] || {});
+  if (t.startsWith('rpc/')) return R([]);
+  if (t === 'kouza_orders' && brokenOrders) return R({ message: 'x' }, 500);
+  const val = v => v === 'null' ? null : v === 'true' ? true : v, rows = (T[t] || []).filter(r => [...q].every(([k, v]) => { const x = /^(eq|is|gte|in|neq)\.(.*)$/.exec(v); if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k) || !x) return true; const c = r[k] === undefined ? null : r[k];
+    return x[1] === 'in' ? x[2].slice(1, -1).split(',').includes(String(c)) : x[1] === 'gte' ? String(c) >= x[2] : x[1] === 'is' ? c === val(x[2]) : x[1] === 'neq' ? String(c) !== x[2] : String(c) === x[2]; }));
+  if (m === 'GET') { const o = +(q.get('offset') || 0); return R(rows.slice(o, o + Math.min(1000, +(q.get('limit') || 1000)))); }   // 本物と同じ：1回に1000行まで
+  if (m === 'PATCH') { rows.forEach(r => Object.assign(r, b)); return R(null, 204); }
+  const old = KEY[t] && T[t].find(r => KEY[t].every(k => String(r[k]) === String(b[k]))); if (old) { if (!q.get('on_conflict')) return R({ code: '23505' }, 409); Object.assign(old, b); } else T[t].push({ ...b }); return R([b], 201);
+};
+const Camp = await import(new URL('../netlify/lib/camp.mjs', import.meta.url).href), H = await import(new URL('../netlify/lib/honbu-room.mjs', import.meta.url).href), Z = await import(new URL('../netlify/lib/zoom.mjs', import.meta.url).href);
+let ng = 0; const ok = (c, m) => { console.log(c ? 'OK' : 'NG', m); if (!c) { ng++; process.exitCode = 1; } };
+const JAN = Date.parse('2027-01-07T00:30:00+09:00'), DEC = Date.parse('2027-01-06T23:30:00+09:00'), hon = (id, o = {}) => T.kouza_orders.push({ id: 'o' + T.kouza_orders.length, member_id: id, kouza: 'honnyubu', status: 'paid', ...o });
+// 人：1 合宿だけ／2 合宿＋本入部／3 本入部だけ／4 本入部をやめた人（期間が終わった）／5 確かめる人（合宿）
+for (const n of [1, 2, 5]) T.camp_members.push({ member_id: U(n), code: 'W1000' + n, pen_name: 'p' + n, given_name: 'g' + n, level: 10, pref: '東京', created_at: '2026-12-22' });
+T.ippan_members.push({ id: U(5), tester: true }, { id: U(1), tester: false }); hon(U(2)); hon(U(3)); hon(U(4), { cancel_state: 'scheduled', cancel_at: '2027-01-06T00:00:00Z' });
+regs.push({ id: 'juku', email: 't0001@students.thinking-online.com', first_name: 'T0001', status: 'approved', meeting: '11' }, { id: 'coach', email: 'coach-1@staff.thinking-online.com', status: 'approved', meeting: '11' });
+for (const n of [1, 2, 5]) await Camp.ensureLink(await Camp.memberOf(U(n)));
+const v3 = await H.view({ id: U(3), nickname: 'ゆい' }, JAN), v4 = await H.view({ id: U(4), nickname: 'や' }, DEC);
+ok(/^https:/.test(v3.link) && /^W\d{5} ゆい$/.test(v3.name) && v3.live === 7, '本入部だけの人：専用リンクと番号が出る（' + v3.name + '）'); ok((await H.view({ id: U(3), nickname: 'ゆい' }, JAN)).link === v3.link && T.honbu_rooms.filter(r => r.member_id === U(3)).length === 1, 'もう一度開いても、同じ番号・同じリンク');
+const L2 = (await H.view({ id: U(2) }, JAN)); ok(L2.name === 'W10002 g2' && !T.honbu_rooms.some(r => r.member_id === U(2)), '合宿の人が本入部：合宿の番号をそのまま使う');
+ok((await H.closeLinks({ now: DEC })).skip === 'winter' && !stops.length, '1/6 まで：だれのリンクも止めない');
+brokenOrders = true; let thrown = false; try { await H.closeLinks({ now: JAN }); } catch (e) { thrown = true; } ok(thrown && !stops.length, '本入部の台帳が読めない時：1人も止めない'); brokenOrders = false;
+const c = await H.closeLinks({ now: JAN }), st = n => regs.find(r => r.email.startsWith('w1000' + n)).status; ok(c.stopped === 2 && st(1) === 'cancelled' && st(2) === 'approved' && st(5) === 'approved', '1/7 から：合宿だけの人は止まり、本入部した人・確かめる人は使える');
+ok(regs.find(r => r.id === 'juku').status === 'approved' && regs.find(r => r.id === 'coach').status === 'approved' && regs.find(r => v3.link.endsWith('/' + r.id)).status === 'approved' && regs.find(r => v4.link.endsWith('/' + r.id)).status === 'cancelled', '塾生・コーチには触らない。やめた人は止まる');
+let refuse = false; try { await Z.stopCampers(11, [{ id: 'juku', email: 't0001@students.thinking-online.com' }]); } catch (e) { refuse = true; } ok(refuse, '塾生の登録を渡しても、止めずに断る');
+ok((await H.closeLinks({ now: JAN })).stopped === 0, '次の回：同じ人を2回止めない');
+hon(U(1)); const v1 = await H.view({ id: U(1) }, JAN); ok(v1.link && regs.find(r => v1.link.endsWith('/' + r.id)).status === 'approved' && v1.name === 'W10001 g1', 'あとから本入部した人：新しいリンクで入れる（番号は同じ）'); ok((await H.closeLinks({ now: JAN })).stopped === 0, 'その後の見回りでも、止まらない');
+days[U(3)] = { [Camp.jstDay(JAN)]: 95, '2027-01-06': 800 }; const t3 = await H.view({ id: U(3), nickname: 'ゆい' }, JAN); ok(t3.today === 95 && t3.week === 95 + 720, '今日とこの7日の時間（1日12時間まで）');
+// 人数が多い時（1200人 × 15日）：1000行で切れない
+T.camp_members = Array.from({ length: 1200 }, (_, i) => ({ member_id: U(10000 + i), code: 'W' + (20000 + i), pen_name: 'x', level: 10, pref: '東京', created_at: '2026-12-22' })); days = Object.fromEntries(T.camp_members.map(m => [m.member_id, Object.fromEntries(Array.from({ length: 15 }, (_, d) => [Camp.jstDay(Date.parse(Camp.CAMP.start) + d * 864e5 + 1), 60]))])); days[U(3)] = { '2026-12-25': 999 };
+T.word_books = T.camp_members.map(m => ({ member_id: m.member_id, book: 'h1', mastered: 60 }));
+const bd = await Camp.board({ fresh: true, now: Date.parse('2027-01-06T12:00:00+09:00') }); ok(bd.n === 1200 && bd.people.every(p => p.total === 900 && p.words === 60), '1200人いても、全員の時間と英単語がそろう（本入部だけの人は、ランキングに混ざらない）');
+console.log(ng ? 'NG ' + ng : '全部 OK');

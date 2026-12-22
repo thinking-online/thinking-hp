@@ -17,7 +17,7 @@
  * - 1/7 からの鍵（本入部していない人）は画面の側。記録は消さない。
  */
 import * as Z from './zoom.mjs';
-import { db, rpc, setting } from './db.mjs';
+import { db, dbAll, rpc, setting } from './db.mjs';
 import * as M from './camp-mission.mjs';
 import { createHash } from 'node:crypto';
 
@@ -88,9 +88,8 @@ let boardCache = null;
 export async function board({ fresh = false, now = Date.now() } = {}) {
   if (!fresh && boardCache && now - boardCache.at < 60e3) return boardCache;
   const [members, days, live, cfg, marks, words] = await Promise.all([
-    db('camp_members?select=member_id,code,pen_name,level,pref,created_at,ref_by&order=created_at')
-      .catch(() => db('camp_members?select=member_id,code,pen_name,level,pref,created_at&order=created_at')),   // 0057 を入れる前
-    rpc('camp_days', { p_from: CAMP.start, p_to: CAMP.end }),
+    dbAll('camp_members?select=member_id,code,pen_name,level,pref,created_at,ref_by&order=created_at,member_id'),
+    rpc('camp_days_all', { p_from: CAMP.start, p_to: CAMP.end }),   // 行で受け取ると1000行で切れる（人数×日数）。{ member_id: { 日付: 分 } } の1つの値で受け取る（0076）
     rpc('camp_live').catch(() => ({ all: 0, camp: 0 })),
     setting('camp', {}),
     M.allMarks(),
@@ -98,9 +97,9 @@ export async function board({ fresh = false, now = Date.now() } = {}) {
   ]);
   const today = dayIndex(now);
   const by = new Map(members.map(m => [m.member_id, new Array(CAMP.days).fill(0)]));
-  for (const d of days || []) {
-    const i = Math.round((Date.parse(d.day + 'T00:00:00+09:00') - startMs()) / 86400e3);
-    const a = by.get(d.member_id); if (a && i >= 0 && i < CAMP.days) a[i] += d.minutes;
+  for (const [id, ds] of Object.entries(days || {})) {
+    const a = by.get(id); if (!a) continue;   // 合宿に申し込んでいない本入部の人の時間は、ランキングに入れない
+    for (const [day, min] of Object.entries(ds)) { const i = Math.round((Date.parse(day + 'T00:00:00+09:00') - startMs()) / 86400e3); if (i >= 0 && i < CAMP.days) a[i] += min; }
   }
   const refs = new Map();
   for (const m of members) if (m.ref_by) refs.set(m.ref_by, (refs.get(m.ref_by) || 0) + 1);
@@ -216,31 +215,37 @@ export async function apply(member, body) {
 /* ---------- 自習室の専用リンク ---------- */
 const activeRooms = () => db('zoom_rooms?select=meeting_id,first_day,last_day&active=is.true&last_day=gte.' + jstDay() + '&order=first_day');
 
-/** その人のリンク（無ければ、使える会議に登録して作る）。返すのは今使うリンク（いちばん古い会議）か null */
-export async function ensureLink(cm) {
+/** その人のリンク（無ければ、使える会議に登録して作る）。返すのは今使うリンク（いちばん古い会議）か null。
+    who = { id, code, given }、table = camp_links（合宿の人）・honbu_links（合宿に申し込まずに本入部した人。honbu-room.mjs）。
+    止めたリンク（revoked_at）は使わず、新しい登録で出し直す（止めた時刻をメールに入れて、別の登録にする） */
+export async function linkFor(who, table = 'camp_links') {
   const rooms = await activeRooms();
-  const links = await db('camp_links?select=meeting_id,join_url&member_id=eq.' + cm.member_id);
-  const have = new Map(links.map(l => [Number(l.meeting_id), l.join_url]));
+  const links = await db(table + '?select=meeting_id,join_url,revoked_at&member_id=eq.' + who.id);
+  const row = new Map(links.map(l => [Number(l.meeting_id), l])), have = new Map(links.filter(l => !l.revoked_at).map(l => [Number(l.meeting_id), l.join_url]));
   for (const r of rooms) {
     if (have.has(Number(r.meeting_id))) continue;
     try {
-      const z = await Z.registerCamper(r.meeting_id, { code: cm.code, given: cm.given_name });
-      await db('camp_links', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify({ member_id: cm.member_id, meeting_id: r.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl }) });
+      const old = row.get(Number(r.meeting_id));
+      const z = await Z.registerCamper(r.meeting_id, { code: who.code, given: who.given, again: old ? Date.parse(old.revoked_at) : 0 });
+      await db(table + '?on_conflict=member_id,meeting_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ member_id: who.id, meeting_id: r.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl, revoked_at: null }) });
       have.set(Number(r.meeting_id), z.joinUrl);
-    } catch (e) { console.error('camp link', cm.code, e.message); }
+    } catch (e) { console.error('camp link', who.code, e.message); }
   }
   const first = rooms.find(r => have.has(Number(r.meeting_id)));
   return first ? have.get(Number(first.meeting_id)) : null;
 }
+export const ensureLink = cm => linkFor({ id: cm.member_id, code: cm.code, given: cm.given_name });
+/** 冬休み（1/6 まで）は合宿の人に開放、1/7 からは本入部した人だけ（塾長 2026/12/22） */
+export const roomFree = (now = Date.now()) => now < Date.parse(CAMP.end);
 
 /** 1時間ごと：まだリンクの無い人・新しい会議を、まとめて登録する。12/24 0時を過ぎたら東西の境目を決める */
 export async function hourly({ budgetMs = 20000 } = {}) {
   const deadline = Date.now() + budgetMs, log = { added: 0, failed: 0 };
   const rooms = await activeRooms();
-  const members = await db('camp_members?select=member_id,code,given_name&order=created_at');
+  const members = await dbAll('camp_members?select=member_id,code,given_name&order=created_at,member_id');
   for (const r of rooms) {
-    const links = await db('camp_links?select=member_id&meeting_id=eq.' + r.meeting_id);
+    const links = await dbAll('camp_links?select=member_id&order=member_id&meeting_id=eq.' + r.meeting_id);
     const have = new Set(links.map(l => l.member_id));
     for (const m of members) {
       if (have.has(m.member_id)) continue;

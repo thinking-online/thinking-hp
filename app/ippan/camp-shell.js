@@ -122,7 +122,7 @@
     paintRoom(quiet);
   }
   function paintRoom(quiet) {
-    var c = X.st.camp, me = c.me, now = Date.now(), t = c.today, pre = t < 0, over = now >= Date.parse(c.end);
+    var c = X.st.camp, me = c.me, now = Date.now(), t = c.today, pre = t < 0, over = now >= Date.parse(c.end) || !!(X.PV && X.params.get('over'));
     var ti = Math.min(Math.max(t, 0), c.days - 1), todayMin = pre ? 0 : me.mins[ti] || 0;
     $('csRoomSub').textContent = me.code + ' ' + me.pen;
     var fx = X.st.campFx; X.st.campFx = false;
@@ -168,10 +168,12 @@
     if (window.CampM) html += '<div class="cs-p" id="csP-ms">' + CampM.missions(c) + '</div><div class="cs-p" id="csP-md">' + CampM.medals(c) + '</div>';
     else html += '<div id="csP-ms"></div><div id="csP-md"></div>';
     if (over) html = '<div class="c-lockbar' + (window.CampM ? ' cm-thxbar"><img class="cm-thx" src="' + CampM.thanks + '" alt="" width="120" height="120">' : '">') + '<b>15日間、おつかれさまでした</b>ためた' + X.unit + '・メダル・スタンプは、消えずに残っています。' +
-      (honbu() ? '本入部しているので、計画も英単語帳も、このまま続きから使えます。' : '本入部すると、このまま続きから使えます。<button class="t-btn brand" type="button" data-honnyubu="1" style="margin-top:12px">本入部について</button>') + '</div>' + (window.Tsumi && me.total ? '<section class="w-ch"><header><h3>15日間で積み上げたもの</h3></header><p class="cs-sum ts-t" data-min="' + me.total + '"><b data-h>' + Math.floor(me.total / 60) + '</b>時間<b data-mi>' + me.total % 60 + '</b>分</p>' + Tsumi.html({ mins: me.mins, start: c.start }) + '</section>' : '') + html;
+      (honbu() ? '本入部しているので、計画も英単語帳も、このまま続きから使えます。' : '自習室は、1/7 からは本入部した人が使えます。計画も英単語帳も、このまま続きから。<button class="t-btn brand" type="button" data-honnyubu="1" style="margin-top:12px">本入部について</button>') + '</div>' + (window.Tsumi && me.total ? '<section class="w-ch"><header><h3>15日間で積み上げたもの</h3></header><p class="cs-sum ts-t" data-min="' + me.total + '"><b data-h>' + Math.floor(me.total / 60) + '</b>時間<b data-mi>' + me.total % 60 + '</b>分</p>' + Tsumi.html({ mins: me.mins, start: c.start }) + '</section>' : '') + html;
+    if (over && honbu()) html = '<div class="ip-gap"></div><div id="csHRoom"></div>' + html;   // 1/7 から：本入部した人の自習室（hroom.js）
     html += '<div class="w-end"></div>';
     var y = window.scrollY;
     $('winBody').innerHTML = html;
+    if (over && honbu() && window.HRoom) HRoom.draw($('csHRoom'));
     if (quiet) window.scrollTo(0, y);
     requestAnimationFrame(function () { var r = $('cRing'); if (r) { r.style.opacity = todayMin ? 1 : 0; r.setAttribute('stroke-dasharray', (ring * Math.min(1, todayMin / goal)).toFixed(1) + ' ' + ring.toFixed(1)); } });
     $('winBody').querySelectorAll('[data-cspane]').forEach(function (b) { b.onclick = function () { toPane(b.dataset.cspane); }; });

@@ -56,6 +56,7 @@ import { meetingCapacity } from '../lib/zoom.mjs';
 import * as Kouza from '../lib/kouza.mjs';
 import * as Honbu from '../lib/honbu.mjs';
 import * as HPlan from '../lib/honbu-plan.mjs';
+import * as HRoom from '../lib/honbu-room.mjs';
 import * as Room from '../lib/kouza-room.mjs';
 import * as Naoshi from '../lib/kouza-naoshi.mjs';
 
@@ -189,7 +190,8 @@ async function campMe(r) {
 async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
 async function campView(r, cm) {
   const hb = await honbuOf(r);
-  const [link, plan, invite, pm] = await Promise.all([Camp.ensureLink(cm).catch(() => null), Plan.get(cm.member_id, hb).catch(() => null), Mission.ensureInvite(cm).catch(() => null), Print.memberPrint(cm.member_id).catch(() => null)]);
+  const [link, plan, invite, pm] = await Promise.all([Camp.roomFree() || hb || r.tester ? Camp.ensureLink(cm).catch(() => null) : null,   // 自習室：冬休みは開放・1/7 からは本入部した人だけ
+     Plan.get(cm.member_id, hb).catch(() => null), Mission.ensureInvite(cm).catch(() => null), Print.memberPrint(cm.member_id).catch(() => null)]);
   const b = await Camp.board();
   return { ...Camp.view(b, cm.member_id, { link, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined }), plan, print: pm ? await Print.info(pm) : null };
 }
@@ -262,6 +264,10 @@ export default async (req) => {
       if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
       const cm = await Camp.apply(r, b);
       return json({ camp: await campView(r, cm) });
+    }
+    if (b.op === 'hroom') {   // 本入部した人の自習室（専用リンク・今日とこの7日の時間）
+      if (!(await honbuOf(r))) return json({ error: 'not_paid' }, 402);
+      return json({ hroom: await HRoom.view(r) });
     }
     if (b.op === 'hplan' || b.op === 'hplan_save' || b.op === 'hplan_done') {   // 本入部の計画（1/7 からも続けて使う。やめた人は見るだけ）
       const hb = await honbuOf(r);

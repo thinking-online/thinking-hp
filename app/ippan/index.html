@@ -211,6 +211,14 @@
   .w-fab-b svg { width: 17px; height: 17px; }
   /* 合宿の申込まで一直線の入口：下のタブの代わりに、申込のボタンだけを出す */
   #dnInv { margin-top: 12px; }
+  /* 本入部した人の自習室（hroom.js） */
+  .hr-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 14px; }
+  .hr-h > b { font-size: 17px; } .hr-h span { font-size: 13px; white-space: nowrap; }
+  .hr-c .hr-n { margin: 14px 0 0; font-size: 13px; line-height: 1.7; color: inherit; } .hr-n b { white-space: nowrap; }
+  .hr-c .t-btn { width: 100%; }
+  .hr-t { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); text-align: center; }
+  .hr-t dt { font-size: 12px; } .hr-t dd { margin: 4px 0 0; font-weight: 800; white-space: nowrap; }
+  .hr-t dd b { font: 800 22px/1.2 var(--f-num); } .hr-t dd small { margin: 0 3px 0 2px; font-size: 12px; }
   .iri-foot { padding: 8px var(--pad) 120px; text-align: center; }
   .iri-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--brand); color: var(--on-brand); text-align: center; }
   .iri-bar .t-btn { width: 100%; max-width: 488px; margin: 0 auto; }
@@ -660,6 +668,7 @@
     </a>
   </div>
 
+  <div id="hmRoom"></div>   <!-- 本入部した人の自習室（hroom.js。合宿に申し込んでいない人だけ） -->
   <div id="hmPlan"></div>   <!-- 本入部の人の「今日の計画」（plan.js） -->
   <div id="hmWords"></div>   <!-- 本入部の人の英単語帳の入口（tango.js。合宿に申し込んでいない人だけ。合宿生は下のタブにある） -->
 
@@ -833,6 +842,7 @@
 <script src="/app/ippan/kinou.js"></script><!-- きのうのがんばり（合宿生が、その日の最初に自習室を開いた時に1回） -->
 <script src="/app/ippan/mikata.js"></script><!-- 確かめる人（塾長の LINE）だけ：いまの画面／生徒の見本 の切りかえ -->
 <script src="/app/ippan/tozai.js"></script><!-- 東西対決の絵（赤と青の王様。camp-shell.js が使う） -->
+<script src="/app/ippan/hroom.js"></script><!-- 本入部した人の自習室（1/7 から） -->
 <script src="/app/ippan/camp-shell.js"></script><!-- 合宿生（申し込んだ人）の画面：下の5つのタブ・自習室・ランキング・＋α強化・メニュー -->
 <script>
 (function () {
@@ -1671,7 +1681,7 @@
       medals: ['h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }) };
   }
   var pvCamp0 = pvCamp;
-  pvCamp = function (a) { var c = pvCamp0(a); return window.CampM ? CampM.pv(c, params) : c; };   // ミッションの見本（camp-mission.js）
+  pvCamp = function (a) { var c = pvCamp0(a); if (params.get('honbu') === '1') c.me.honbu = true; return window.CampM ? CampM.pv(c, params) : c; };   // ミッションの見本（camp-mission.js）
 
   function liveEvents() { var now = Date.now(); return EVENTS.filter(function (e) { return Date.parse(e.end) > now; }); }
   function drawNext() {
@@ -1710,6 +1720,7 @@
     $('hmJuku').hidden = !me.juku;
     var rq = restQ().length; $('hmAsk3').hidden = !rq; $('hmAsk3N').textContent = 'あと' + rq + 'つ';
     $('hmAsk').hidden = !!me.target || !!me.juku || !!rq;
+    if (window.HRoom) HRoom.home($('hmRoom'), me);
     if (window.IPPlan) IPPlan.home($('hmPlan'));
     if (window.Tango) Tango.home($('hmWords'), me);
     if (window.Kouza) Kouza.home($('hmKouza'), me);
@@ -1732,8 +1743,8 @@
   if (window.Kouza) Kouza.ctx = {   // 講座の申込の画面（s-kouza）から使う
     go: go, home: function () { if (!(window.CampShell && CampShell.back())) showTab('home'); }, homeLabel: function () { return window.CampShell && CampShell.backLabel(); }, api: PV ? null : api,
     paid: function (id, set) { if (st.me) { var k = st.me.kouza = st.me.kouza || {}; k[id] = true; (set || []).forEach(function (x) { k[x.id] = true; }); Kouza.prog = null; if (id === 'honnyubu') { st.hplan = null; if (st.camp && st.camp.me) st.camp.me.honbu = true; } } },   // 本入部した時は、前に読んだ「見るだけ」の計画を捨てる
-    bu: function () { var j = !!(st.camp || (st.me && st.me.camp && st.me.camp.joined)); return { camp: !!(st.camp && st.camp.plan), room: j }; },
-    buGo: function (k) { if (k === 'plan') return IPPlan.open(); if (k === 'words') return Tango.open(); if (window.CampShell && st.me && st.me.camp && st.me.camp.joined) return CampShell.tab('room'); showTab('win'); },   // 本入部の「今日からできること」の行き先
+    bu: function () { var j = !!(st.camp || (st.me && st.me.camp && st.me.camp.joined)); return { camp: !!(st.camp && st.camp.plan), room: true, joined: j }; },
+    buGo: function (k) { if (k === 'plan') return IPPlan.open(); if (k === 'words') return Tango.open(); if (window.CampShell && st.me && st.me.camp && st.me.camp.joined) return CampShell.tab('room'); showTab('home'); },   // 本入部の「今日からできること」の行き先
     pvSt: PV && params.get('wait'), pvReady: PV && params.get('ready'),   // 見本：&wait=check|slow（支払いの確かめ中・遅い時）・&back=1&st=paid（払い終わった直後）
     pv: PV ? function (c) {   // 見本：&st=none（受付準備中）・open・applied・paid、&test=1 でテスト環境
       var x = params.get('st') || 'none';

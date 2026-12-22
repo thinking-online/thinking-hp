@@ -12,7 +12,7 @@
  * 値段・名前は画面の app/ippan/kouza.js の LIST と同じにする（変えたら両方）。
  */
 import crypto from 'node:crypto';
-import { db, setting } from './db.mjs';
+import { db, dbAll, setting } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 
 export const COURSES = {
@@ -99,6 +99,11 @@ export async function paidMap(memberId) {
     for (const r of await ordersOf(memberId)) if (r.status === 'paid' && !ended(r, now)) for (const k of [r.kouza, ...((COURSES[r.kouza] || {}).grants || [])]) o[k] = true;   // セットは、中の講座も開く
     return o;
   } catch (e) { console.error('kouza paidMap', e.message); return {}; }
+}
+
+/** 本入部している人の全員（自習室のリンクを止める時に使う）。読めない時は止まる（空と読みちがえて、全員のリンクを止めないように） */
+export async function honbuIds(now = Date.now()) {
+  return new Set((await dbAll('kouza_orders?select=id,member_id,status,cancel_state,cancel_at&kouza=eq.honnyubu&status=eq.paid&order=id')).filter(r => !ended(r, now)).map(r => r.member_id));
 }
 
 /* その講座が入ったセットを払い済みなら、その申込 */

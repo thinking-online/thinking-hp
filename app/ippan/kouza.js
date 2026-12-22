@@ -547,7 +547,7 @@
       '<p class="kz-exm-n">やめるまでは、' + (yr ? '1年' : '1か月') + 'ごとに自動で更新されます。途中でやめた時の返金はありません。やめる手続きは、マイページから自分でできます</p></div>';
   }
   /* 払い終わった直後：鍵が開いて「あなたの講座」に加わる（3秒くらいで止まる・押すと飛ばせる・動きを減らす設定では、はじめから開いた形） */
-  /* 本入部の「今日からできること」（払い終わった直後と、本入部の画面）。金のボタンは1つだけ。自習室は、専用リンクを持つ人（合宿に申し込んだ人）にだけ出す（ほかの人には入る道がまだ無いので、行き止まりにしない） */
+  /* 本入部の「今日からできること」（払い終わった直後と、本入部の画面）。金のボタンは1つだけ。自習室の行き先は、合宿に申し込んだ人＝自習室のタブ・ほかの人＝家勉部のホームのいちばん上（hroom.js） */
   function todoHTML() {
     var s = (Kouza.ctx && Kouza.ctx.bu && Kouza.ctx.bu()) || {}, row = function (k, i, t, d) { return '<button type="button" data-kz-do="' + k + '">' + ic(i) + '<span><b>' + t + '</b><small>' + d + '</small></span>' + ic('chev') + '</button>'; };
     return '<div class="kz-do"><p>今日からできること</p><button class="kz-own-go" type="button" data-kz-do="plan"><span><small>まずは</small><strong>次の計画を作る</strong><em>' + (s.camp ? '冬休みの教材を引きつげます' : '1週間から、テストの日まで') + '</em></span><i>' + ic('chev') + '</i></button><div class="s">' +

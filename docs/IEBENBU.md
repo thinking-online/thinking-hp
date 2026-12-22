@@ -64,7 +64,7 @@
 - **合宿生（申し込んだ人）の画面は `app/ippan/camp-shell.js`・`camp-shell.css`**（2026/12/22〜）：下の5つのタブ `#campbar`（自習室 `s-win`・英単語 `s-tango`・ランキング `s-crank`・計画 `s-planv`／まだの人は `s-cplan`・＋α強化 `s-cplus`）、自習室の中の切りかえ（今日・ミッション・メダル）、右上の「メニュー」。タブを開くのは `CampShell.tab('room'|'words'|'rank'|'plan'|'plus')`。`go(名前)` の終わりの `CampShell.onGo` が、画面の名前（表 `OF`）だけを見て、合宿のタブか家勉部のタブかを切りかえる（合宿のタブに画面を足す時は `OF` に1つ足す）。見本は `?pv=camp` に `&tab=words`・`rank`・`plan`・`plus`・`ms`（ミッション）・`md`（メダル）。
 - 画面：冬イベのタブ（`drawWin`）。申し込んだ人は `drawCamp` → `CampShell.paint`（自習室）、申し込める人は `campJoin`（申込のカード）→ `openApply`（G36 申込）→ G37（W番号）。点の呼び名は `CAMP_UNIT`。
 - サーバー：受け口 `ippan.mjs` の `camp`・`camp_apply`、計算は `netlify/lib/camp.mjs`（数え方の数字は `CAMP`）、見回りは `netlify/functions/camp-hourly.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）。
-- 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。
+- 全員に開く：settings の `camp.open` を true（それまでは台帳の `tester` の人だけ）。12/23 を過ぎても開いていない間は、「開催中」と出さず「申込はもうすぐ始まります」と出す（`winOn`・`winSoon`。見本は `?pv=home&on=1`・`?pv=win&on=1`）。
 - 確かめ：`?pv=apply`・`?pv=campjoin`・`?pv=camp`（`&day=0〜14`・`&zero=1`・`&nolink=1`）。
 - 計画ツール（教材ごと。範囲を終える・毎日つづける・1回だけ）：画面は `app/ippan/plan.js`・`plan.css`（作る `s-plan`・15日間の計画 `s-planv`・合宿の画面の「今日の計画」は `IPPlan.section`）。index.html は読みこみと `IPPlan.init`、合宿の画面とのつなぎは `camp-shell.js`。サーバーは `netlify/lib/camp-plan.mjs`（受け口の `plan_save`・`plan_done`）、表は `camp_plans`。確かめ：`?pv=plan`（作る）・`?pv=planv`（できた計画。`&print=buy` で買える前・`&print=paid` で買ったあと）・`?pv=camp&plan=1`（今日の計画。`&lock=1` で 1/7 からの鍵）。
 - 計画ツールの作る流れ：はじめに → ①何時間 → ②休む日 → ③どの教科 → ④何を使って（`?pv=plan` で頭から見られる。計画がある人の「作り直す」は①から）。

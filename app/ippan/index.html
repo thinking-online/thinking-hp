@@ -23,7 +23,7 @@
   ログインは「受験の王様ポータル」の LINE ログイン（docs/SYSTEM_MAP.md の 1.・5.）。受け口は /.netlify/functions/ippan。
   塾生ポータルのログインには触らない：liff.logout はこのチャネルの分だけ。保存の名前は ip_ で始める。
   部品は thinking-ui.css だけ。この画面だけの形は .ip- で始める。色は var(--名前) だけ。
-  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。honbu は本入部の管理と解約（&step=home・reason・keep・confirm・done）。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
+  ?pv=画面名（login / back / ob / q / home / ev / shelf / kai / me / err / apply / campjoin / camp / plan / planv / kouza。honbu は本入部の管理と解約（&step=home・reason・keep・confirm・done）。kouza は &c=講座の名前（申込の画面）・&st=none/open/applied/paid・&test=1。home は &kz=1 で講座の入口（確かめる人）も出す。camp は &plan=1 で計画あり・&lock=1 で 1/7 からの鍵。q は &i=0〜4 で何問目か。home・win は &on=1 で合宿が始まった後・申込の前。camp は &day=0〜14・&zero=1・&nolink=1）… 見本の中身で画面だけ出す（確かめ用。ログインもデータベースも使わない）
 -->
 <style>
   .ip-scr { display: none; }
@@ -1219,11 +1219,13 @@
       '<div><div class="ip-ev-tags"><span class="t-badge gold">' + b.tag + '</span></div><h3>' + b.title + '</h3><p>' + b.how + '</p>' +
       (b.url ? '<a class="t-btn ip-book-go" href="' + b.url + '" target="_blank" rel="noopener">読む</a>' : '') + '</div></div></div>';
   }
+  // 合宿が始まる日を過ぎたか（見本は &on=1 で過ぎた形）。過ぎても申込を開けていない（camp.can が無い）人には「開催中」と言わず、申込はもうすぐと伝える（塾長 2026/12/22）
+  function winOn() { return Date.now() >= Date.parse(WINTER.start) || !!(PV && params.get('on') === '1'); }
   function winterCard() {
-    var now = Date.now(), on = now >= Date.parse(WINTER.start), done = now >= Date.parse(WINTER.end);
+    var now = Date.now(), on = winOn(), done = now >= Date.parse(WINTER.end);
     if (done) return '';
     return '<div class="t-tile ip-winter">' +
-      '<div class="t-eyebrow">' + (on ? '開催中' : '12/23（水）から15日間') + '</div>' +
+      '<div class="t-eyebrow">' + (!on ? '12/23（水）から15日間' : st.me && st.me.camp && st.me.camp.can ? '開催中' : '申込はもうすぐ始まります') + '</div>' +
       '<h2><span class="t-nw">全国対抗！</span><span class="t-nw">冬休み追い込み合宿</span></h2>' +
       '<p>全国の部員と、冬休みを走りきる15日間です（12/23〜1/6）</p>' +
       '<ul class="ip-pillars">' +
@@ -1285,6 +1287,11 @@
       '<p class="w-gift-k">LIVEで参加した人に、冬休みテキスト2026</p>' +
       '<ul class="d"><li class="full"><b>12/16</b><span>満員</span></li><li><b>12/22</b><span>火 20:00</span></li><li><b>12/23</b><span>水 20:00</span></li><li><b>12/25</b><span>金 20:00</span></li></ul>' +
       '<a class="t-btn" href="' + yoyaku + '">勉強会を無料で予約する</a><small>先行会（12/16）は満員。一般募集の3回は、どれも同じ内容です</small></div>';
+  }
+
+  function winSoon() {   // 始まる日を過ぎたが、申込をまだ開けていない間
+    return '<div class="w-join"><p class="k">参加無料・行ける日だけでOK</p><p class="h">申込は、もうすぐ<span class="t-nw">始まります</span></p>' +
+      '<small>始まったら、ここに申込のボタンが出ます</small></div>';
   }
 
   // 動く見本の中身（数字は見本。12/23 からは参加した人の本物になる）
@@ -1386,7 +1393,7 @@
     var cm = st.me && st.me.camp;
     if (cm && cm.joined) return drawCamp();   // 申し込んだ人は、合宿の画面
     var ev = EVENTS[0], yoyaku = ev && Date.parse(ev.end) > Date.now() ? (ev.yoyaku || ev.page) : '';
-    var now = Date.now(), on = now >= Date.parse(WINTER.start);
+    var now = Date.now(), on = winOn();
     var can = !!(cm && cm.can) && now < Date.parse(WINTER.end);   // 申し込める人（全員に開いた後・確かめる人）
     $('s-win').querySelector('.t-band .t-sub').textContent = '12/23（水）〜1/6（水）・参加無料・行ける日だけでOK';
     var vid = WINTER.video
@@ -1402,7 +1409,7 @@
       '<div class="w-tug-bar"><i id="wTugE"></i><u></u></div>' +
       '<div class="w-tug-n"><span><b id="wEh">0</b><small>時間</small></span><span><b id="wWh">0</b><small>時間</small></span></div><p class="w-tug-lead" id="wLead"></p>';
     var rank = '<ol class="w-rk" id="wRk">' + [1, 2, 3, 4, 5].map(function (n) { return '<li><i>' + n + '</i><span class="av"></span><span class="nm"><b></b><small></small></span><span class="tm"></span></li>'; }).join('') +
-      '<li class="me"><i>-</i><span class="av"></span><span class="nm"><b>あなた</b><small>12/23から参加できます</small></span><span class="tm">-:--:--</span></li></ol>';
+      '<li class="me"><i>-</i><span class="av"></span><span class="nm"><b>あなた</b><small>' + (on ? '申し込むと参加できます' : '12/23から参加できます') + '</small></span><span class="tm">-:--:--</span></li></ol>';
     var bars = ''; for (var k = 0; k < 15; k++) bars += '<i' + (k === 6 ? ' class="t"' : k > 6 ? ' class="f"' : '') + '></i>';
     var rec = '<div class="w-rec-top"><div class="w-rec-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="wRecRing" cx="60" cy="60" r="54" stroke-dasharray="0 ' + C2.toFixed(1) + '"/></svg>' +
         '<div><span class="w-st"><i id="wRecDot"></i>自習中</span><b id="wRecT">0:00:00</b><small>今日／目標3時間</small></div></div>' +
@@ -1432,15 +1439,15 @@
       '<dl class="w-facts"><div><dt>参加費</dt><dd>無料</dd></div><div><dt>対象</dt><dd><span class="t-nw">中高生</span><span class="t-nw">全学年</span></dd></div><div><dt>自習室</dt><dd>24時間</dd></div></dl>' +
       (on ? '' : '<div class="w-cd" id="wCd"><p>スタートまで</p><ol><li><b>0</b><span>日</span></li><li><b>00</b><span>時間</span></li><li><b>00</b><span>分</span></li><li><b>00</b><span>秒</span></li></ol></div>') +
       '<p class="w-lead">冬休みは、ミッションと勉強会を次々に実施。<br><b>一気に「基準値」を引き上げます。</b><br>24時間ひらいている自習室で、全国のライバルと追い込み。<br>中学生も高校生も、学年は関係ありません。<br>全日参加しなくて大丈夫。行ける日に、行ける時間だけ。</p>' +
-      (can ? campJoin() : on ? '' : winJoin(yoyaku)) +
+      (can ? campJoin() : on ? winSoon() : winJoin(yoyaku)) +
       wch('01', '都道府県対抗', '自習室で勉強した時間が、そのまま都道府県の得点に。日本地図が、リアルタイムで塗り変わります。', map, 1) +
       wch('02', '東日本 vs 西日本', '東と西、どっちが勉強したか。全員の時間を合計して競います。', vs, 1) +
       wch('03', '個人戦ランキング', '全国の部員と、勉強時間で順位を競います。順位はリアルタイムで入れ替わります。', rank, 1) +
       wch('04', 'あなたの勉強時間', '自習室で勉強した時間が、毎日ここに記録されます。積み上げはグラフになり、15時間・30時間…とメダルが増えていきます。', rec, 1) +
       wch('05', '学年別 英単語1000語', '学年ごとの1000語を、カード・赤シート・時間内テストで。正解した語は、忘れかけるころにもう一度。記憶の階段を1段ずつ上っていきます。', app, 'app') +
       wch('06', 'ミッションと勉強会', '', sp, 0) +
-      (can ? '<div class="w-end">' + campJoin() + '</div>' : on ? '' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
-    if (can) $('winBody').querySelectorAll('.w-lkcap span').forEach(function (s) { s.textContent = '申し込むと、12/23から見られます'; });
+      (can ? '<div class="w-end">' + campJoin() + '</div>' : on ? '<div class="w-end">' + winSoon() + '</div>' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
+    if (can || on) $('winBody').querySelectorAll('.w-lkcap span').forEach(function (s) { s.textContent = on ? '申し込むと見られます' : '申し込むと、12/23から見られます'; });
     if (can && !PV && st.campN == null) api('camp').then(function (d) {   // 申し込んだ人数（「いま◯人が申し込んでいます」）
       st.campN = d.n || 0;
       if (d.camp) { st.camp = d.camp; st.me.camp.joined = true; if ($('s-win').classList.contains('on')) drawWin(); return; }

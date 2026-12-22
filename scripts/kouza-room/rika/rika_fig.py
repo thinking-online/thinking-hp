@@ -85,7 +85,7 @@ class Fig:
         return Box(x, y, w, h)
     def fill(s, P, cls='kr-soft'): s.back.append(f'<path class="{cls}" d="M' + 'L'.join(f'{n1(a)} {n1(b)}' for a, b in P) + 'Z"/>'); return s
     def circle(s, x, y, r, cls='kr-obj', solid=True, at='mid'):
-        getattr(s, at).append(f'<circle class="{cls}" cx="{n1(x)}" cy="{n1(y)}" r="{n1(r)}"{' fill="none"' if cls.split()[0].startswith('kf-') else ''}/>')   # 線だけの印（kf-d など）は、中をぬらない
+        getattr(s, at).append(f'<circle class="{cls}" cx="{n1(x)}" cy="{n1(y)}" r="{n1(r)}"{' fill="none"' if cls.split()[0].startswith('kf-') or cls.split()[0] in ('kr-ln', 'kr-gr') else ''}/>')   # 線だけの印（kf-d など）は、中をぬらない
         if solid: s._obs([(x + r * math.cos(k * math.pi / 12), y + r * math.sin(k * math.pi / 12)) for k in range(25)])
         return Box(x - r, y - r, 2 * r, 2 * r)
     def dot(s, x, y, cls='kf-p', r=3.5): s.top.append(f'<circle class="{cls}" cx="{n1(x)}" cy="{n1(y)}" r="{r}"/>'); s.obs.append((x, y, r + .5)); return s

@@ -5,8 +5,7 @@
 ## 先に要る物
 
 1. **本番に出ていること**（Stripe の支払いの後にもどる先が thinking-online.com のため。確認用のページだと、最後のお礼の画面だけ出ない）。
-2. **テスト環境の支払いリンク**。2026/12/23 の時点では、まだ1つも入っていない。`docs/STRIPE_KOUZA_CHROME.md` のやり方で、テスト環境に「古典 4,980円・1回だけ」を1つ作る（もどる先は `https://thinking-online.com/app/ippan/?kouza=kobun&paid=1`）。リンクはチャットで担当に渡す（このリポジトリには書かない）。担当が settings の `kouza_pay.test` に入れる。
-3. テスト環境の Webhook と、Netlify の `STRIPE_WEBHOOK_SECRET_TEST`（同じ文書の 5.）。
+2. **テスト環境の支払いリンクと、テスト環境の知らせ（Webhook）**。作り方は `docs/STRIPE_TEST_LINK.md`。リンクは担当が settings の `kouza_pay.test` に入れる（`live`・`pre`・`cancel` は変えない）。
 
 ## 試す
 
@@ -18,4 +17,17 @@
 6. 塾長のスマホの家勉部で、古典がひらいている。Slack の売上通知に「テスト環境・売上に数えない」「保護者のお支払いページから」と出る。
 7. もう一度、送ったリンクを開く →「お支払いは済んでいます」。払うボタンは無い。
 
-終わったら担当に伝える（テストの申込を「取り消し」にもどす）。
+8. もう1回払う試し：4. の支払いの画面を、払う前に2つのタブで開いておき、両方で払う → Slack に「2回払いの可能性」（テスト）と出て、講座はそのまま。
+
+## 終わったら（担当がやる）
+
+- 消すのではなく「申込だけ」の状態にもどす。**確かめる人の、テストの支払いの行だけ**を直す（本物の支払いは `test = false` なので当たらない）。
+
+```sql
+update kouza_orders o set status = 'applied', yen = null, pay_method = null, test = false, stripe_session = null, stripe_link = null,
+  stripe_sub = null, stripe_customer = null, plan = null, paid_at = null, oya_at = null, go_at = null, go_by = null, updated_at = now()
+from ippan_members m where m.id = o.member_id and m.tester and o.test and o.status = 'paid' returning o.app_no, o.kouza;
+```
+
+- settings の `kouza_pay.test` から、試したリンクを外す（`live`・`pre`・`cancel` はそのまま）。
+- Stripe のテスト環境の商品とリンクは、残しておいてよい（本物のお金は動かない）。

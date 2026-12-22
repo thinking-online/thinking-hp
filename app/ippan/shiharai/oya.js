@@ -32,7 +32,7 @@
     if (src && !(old && old.getAttribute('src') === src)) $('oyArt').innerHTML = '<img src="' + src + '" width="1080" height="662" alt=""' + (cut ? ' class="cut"' : '') + '>';
   }
   var PM = '/app/ippan/kouza/pamphlet/';
-  function pamph() { return '<a class="oy-pm" href="' + PM + '?from=oya"><img src="' + PM + 'cover.webp" width="420" height="594" alt=""><span><b>講座案内を見る</b><small>なぜ基礎なのか、毎日の進み方、保護者の方へ。16ページ</small></span></a>'; }
+  function pamph() { return '<a class="oy-pm" href="' + PM + '?from=oya" data-pamphlet="' + (bu() ? '' : esc(D.kouza)) + '" rel="noreferrer"><img src="' + PM + 'cover.webp" width="420" height="594" alt=""><span><b>講座案内を見る</b><small>なぜ基礎なのか、毎日の進み方、保護者の方へ。16ページ</small></span></a>'; }
   function shots(L) { return '<div class="oy-ph">' + L.map(function (x) { return '<figure><img src="' + x[0] + '" width="600" height="980" loading="lazy" alt="' + x[1] + 'の画面"><figcaption>' + x[1] + '</figcaption></figure>'; }).join('') + '</div>'; }
   function put(h) { $('oy').innerHTML = h; }
   function row(k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
@@ -77,7 +77,7 @@
   function must() {
     var p = (D.plans || []).filter(function (x) { return x.plan === plan; })[0], y = plan === 'year', li = function (t) { return '<li>' + t + '</li>'; };
     $('oyMust').innerHTML = bu() ? li('<strong>やめるまで、' + (y ? '毎年' : '毎月') + '自動で' + yen(p.price) + '円のお支払いが続きます。</strong>今日お支払いの時、次は' + next(plan) + 'です。') +
-        li('やめる時は、お子さまの家勉部の画面「マイページ」の「本入部の管理」から手続きできます。') + li('途中でやめても、返金はありません。払った期間の終わりまで使えます。')
+        li('<strong>やめる時は、お子さまのLINEから手続きします。</strong>家勉部の「マイページ」→「本入部の管理」です。お困りの時は、公式LINEかメールにご連絡ください。') + li('途中でやめても、返金はありません。払った期間の終わりまで使えます。')
       : li('デジタルの教材のため、<strong>お支払いのあとの返金はできません。</strong>') + li('先に、お試しの問題で、画面や難しさを確かめられます（無料・登録なし）。');
     $('oyGo').textContent = 'カードで支払う（' + yen(p ? p.price : D.price) + '円）';
   }
@@ -107,9 +107,9 @@
     var now = PV ? PV === 'thanks' : !!mark(), c = window.Kouza ? Kouza.find(D.kouza) : null; clearTimeout(T);
     head(now ? 'お支払いできました' : 'お支払いは済んでいます', now ? 'ありがとうございます。' + what() + 'のお支払いを確かめました。' : what() + 'のお支払いを確かめています。あらためてのお支払いはいりません。', 'done');
     var url = location.origin + '/app/ippan/' + (bu() || (c && c.members) ? '' : '?room=' + D.kouza), t = (bu() ? '本入部' : '「' + D.name + '」') + 'のお支払いが済んだよ。家勉部をひらくと使えます。\n' + url;
-    put(testNote() + '<div class="oy-card oy-big"><span class="oy-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>' + (now ? 'お子さまの画面でひらきます' : 'お子さまの画面でひらいています') + '</h2><p>' + kid() + 'のスマホで家勉部をひらくと、' + (bu() ? '本入部の機能が使えます。' : 'すぐに始められます。') + 'このページは、閉じて大丈夫です。</p>' +
+    put(testNote() + '<div class="oy-card oy-big"><span class="oy-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>' + (now ? 'お子さまの画面でひらきます' : 'お子さまの画面でひらいています') + '</h2><p>' + kid() + 'のスマホで家勉部をひらくと、' + (bu() ? '本入部の機能が使えます。やめる時の手続きも、お子さまのLINEの家勉部「マイページ」から。' : 'すぐに始められます。') + 'このページは、閉じて大丈夫です。</p>' +
       '<a class="t-btn" target="_blank" rel="noopener" href="https://line.me/R/share?text=' + encodeURIComponent(t) + '">LINEで、お子さまに知らせる</a></div>' +
-      '<section class="oy-card" style="margin-top:14px"><dl class="oy-dl" style="margin:0">' + row('お申込み', bu() ? '家勉部 本入部' : esc(D.name)) + (bu() ? row('お支払い方法', D.plan === 'year' ? '年払い' : '月払い') + (D.renewAt ? row('次のお支払い', ymd(D.renewAt)) : '') + row('やめる時', 'お子さまの画面のマイページから') : '') + row('申込番号', '<span class="oy-num">' + esc(D.appNo) + '</span>') + '</dl></section>');
+      '<section class="oy-card" style="margin-top:14px"><dl class="oy-dl" style="margin:0">' + row('お申込み', bu() ? '家勉部 本入部' : esc(D.name)) + (bu() ? row('お支払い方法', D.plan === 'year' ? '年払い' : '月払い') + (D.renewAt ? row('次のお支払い', ymd(D.renewAt)) : '') + row('やめる時', 'お子さまのLINEの家勉部から') : '') + row('申込番号', '<span class="oy-num">' + esc(D.appNo) + '</span>') + '</dl></section>');
     if (now) document.querySelector('.oy-dl div').style.borderTop = 0;
     window.scrollTo(0, 0);
   }

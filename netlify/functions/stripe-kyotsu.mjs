@@ -65,6 +65,10 @@ export default async (req) => {
   if (!live && !test) return new Response('bad signature', { status: 400 });
   let ev;
   try { ev = JSON.parse(raw); } catch { return new Response('bad json', { status: 400 }); }
+  if (ev.type === 'customer.subscription.updated') {   // 家勉部の本入部の解約の予約・期間をそろえる（台帳にある購読だけ。ほかは何もしない）。Webhook にこのイベントを足すのは塾長の確認の後
+    try { return Response.json(await Kouza.subUpdated(ev.data && ev.data.object, live && ev.livemode !== false)); }
+    catch (e) { console.error('stripe kouza sub updated', e.message); return new Response('error', { status: 500 }); }
+  }
   if (ev.type === 'customer.subscription.deleted') {   // 家勉部の本入部（毎月払い）をやめた。ほかの継続は kouza.mjs が何もしない
     try { return Response.json(await Kouza.subEnded(ev.data && ev.data.object, live && ev.livemode !== false)); }
     catch (e) { console.error('stripe kouza sub', e.message); return new Response('error', { status: 500 }); }

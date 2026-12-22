@@ -99,21 +99,21 @@
         '<button class="t-btn" type="button" data-hb="keep">本入部を続ける</button>' +
         '<button class="hb-quit" type="button" data-hb="cancel">' + (end ? esc(end) + 'で' : '') + 'やめる</button>' +
         '<small>返金はありません。' + (end ? esc(end) + 'までは' : '払った期間の終わりまでは') + '今までどおり使えます</small></div>';
-      if (st === 'err' || st.err) h += '<p class="kz-err">うまく進めませんでした。もう一度押してください</p>';
+      if (st.err) h += '<p class="kz-err">' + (st.err === 'busy' ? 'いま手続きをしています。少し待ってから、この画面を開き直してください' : 'うまく進めませんでした。通信を確かめて、もう一度押してください') + '</p>';
       return h;
     }
     // home（本入部の管理）・done（済んだ）
-    var cc = c.cancel, done = step === 'done';
-    h += top('もどる') + hero('MEMBERSHIP ／ 本入部', done ? '手続きが<br>済みました' : '本入部の管理', done ? esc(day(cc && cc.at)) + 'までは、今までどおり使えます' : '', done ? '' : (K.find('honnyubu') || {}).item);
+    var cc = c.cancel, done = step === 'done', wait = !!(cc && cc.state === 'needs_admin');   // wait：自動の確かめが通らず、スタッフが確かめて手続きする
+    h += top('もどる') + hero('MEMBERSHIP ／ 本入部', done ? (wait ? '申し出を<br>受け付けました' : '手続きが<br>済みました') : '本入部の管理', done ? (wait ? 'スタッフが手続きします' : esc(day(cc && cc.at)) + 'までは、今までどおり使えます') : '', done ? '' : (K.find('honnyubu') || {}).item);
     if (!c.paid && !done) {
       h += '<div class="kz-close"><p class="h">本入部していません</p><small>本入部すると、自習室と記録の続きが使えます</small><button class="t-btn" type="button" data-hb="join">本入部の申込へ</button></div>';
       return h;
     }
     h += '<div class="hb-card">' +
       '<div class="hb-row"><span class="k">プラン</span><span class="v">' + (c.plan === 'year' ? '年払い' : '月払い') + '<span class="kz-price sm"><b class="t-num">' + (c.plan === 'year' ? '9,800' : '980') + '</b><span class="u">円<em>／' + (c.plan === 'year' ? '年' : '月') + '</em></span></span></span></div>' +
-      (cc ? '<div class="hb-row warn"><span class="k">終わる日</span><span class="v">' + esc(ymd(cc.at)) + '</span></div>'
+      (cc ? '<div class="hb-row warn"><span class="k">' + (wait ? '解約' : '終わる日') + '</span><span class="v">' + (wait ? '確認中' : esc(ymd(cc.at))) + '</span></div>'
         : c.renewAt ? '<div class="hb-row"><span class="k">次の更新日</span><span class="v">' + esc(ymd(c.renewAt)) + '</span></div>' : '') +
-      (cc ? '<p class="hb-cnote">' + esc(day(cc.at)) + 'に本入部が終わります。それまでは今までどおり使えます。</p><button class="t-btn" type="button" data-hb="uncancel">やめるのを取り消す</button>' : '') +
+      (cc ? '<p class="hb-cnote">' + (wait ? '解約の申し出を受け付けました。スタッフが確かめて手続きし、終わる日をここに出します。それまでは今までどおり使えます。' : esc(day(cc.at)) + 'に本入部が終わります。それまでは今までどおり使えます。') + '</p><button class="t-btn" type="button" data-hb="uncancel">' + (wait ? '申し出を取り下げる' : 'やめるのを取り消す') + '</button>' : '') +
       '</div>';
     if (done) h += '<div class="hb-keep sm"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><p class="d">ここまで、ありがとうございました。記録はそのまま残しておきます。いつでも戻ってきてください。</p></div>';
     h += '<section class="kz-sec">' + chap('01', 'RECORD', '家勉部で積み上げたもの') + recordHTML(r) + '</section>';
@@ -141,15 +141,21 @@
     var n = document.getElementById('hbNote'); if (n) S.note = n.value;
     if (a === 'back') { if (S.step === 'home' || S.step === 'done') { x.home(); return; } S.step = S.step === 'confirm' ? 'keep' : S.step === 'keep' ? 'reason' : 'home'; return draw(); }
     if (a === 'keep') { S.step = 'home'; draw(); if (x.toast) x.toast('本入部を続けます。今日もいっしょにがんばりましょう'); return; }
-    if (a === 'reason' || a === 'confirm') { S.step = a; S.err = false; return draw(); }
+    if (a === 'reason' || a === 'confirm') { S.step = a; S.err = ''; return draw(); }
     if (a === 'join') return K.open('honnyubu');
     if (a === 'cancel' || a === 'uncancel') {
       b.disabled = true;
       if (!x.api) { S.v.cancel = a === 'cancel' ? { at: S.v.renewAt, reason: S.reason } : null; S.step = a === 'cancel' ? 'done' : 'home'; return draw(); }   // 見本
-      x.api(a === 'cancel' ? 'honbu_cancel' : 'honbu_uncancel', { reason: S.reason, note: S.note }).then(function (r) {
-        S.v = r.honbu; S.step = a === 'cancel' ? 'done' : 'home'; draw();
+      if (S.sending) return; S.sending = true;   // 二重送信を止める（サーバーにも鍵がある）
+      // 最終確認の画面から押した時だけ送る印（confirm）。だれの購読かはサーバーが台帳と Stripe で決める（番号は送らない）
+      x.api(a === 'cancel' ? 'honbu_cancel' : 'honbu_uncancel', { reason: S.reason, note: S.note, confirm: a === 'cancel' ? 'honnyubu-cancel' : 'honnyubu-uncancel' }).then(function (r) {
+        S.sending = false; S.err = false; S.v = r.honbu; S.step = a === 'cancel' ? 'done' : 'home'; draw();
         if (a === 'uncancel' && x.toast) x.toast('取り消しました。これからも本入部が続きます');
-      }).catch(function () { S.err = true; b.disabled = false; draw(); });
+      }).catch(function (e) {
+        S.sending = false; b.disabled = false;
+        if (a === 'uncancel' && e && e.message === 'needs_admin') { if (x.toast) x.toast('取り消しの申し出を受け付けました。スタッフが手続きします'); return; }
+        S.err = (e && e.message) || 'err'; draw();
+      });
     }
   }
   var Honbu = {

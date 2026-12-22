@@ -210,8 +210,12 @@ export default async (req) => {
     if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
     if (b.op === 'kouza') return json({ kouza: await Kouza.view(r, String(b.kouza || '')) });
     if (b.op === 'honbu') return json({ honbu: await Honbu.status(r) });                 // 本入部の管理（プラン・次の更新日・積み上げたもの）
-    if (b.op === 'honbu_cancel') return json({ honbu: await Honbu.cancel(r, b) });       // やめる（期間の終わりに。理由つき）
-    if (b.op === 'honbu_uncancel') return json({ honbu: await Honbu.uncancel(r) });      // やめるのを取り消す          // 有料講座の申込の画面
+    if (b.op === 'honbu_cancel' || b.op === 'honbu_uncancel') {   // 本入部の解約・取り消し（最終確認の画面から本人が押した時だけ）
+      // 通行証は Authorization の見出し（Cookie ではない）なので、ほかのサイトからは送れない。念のため、送り元のサイトも確かめる
+      const origin = req.headers.get('origin');
+      if (origin && !/^https:\/\/((www\.)?thinking-online\.com|main--thinking-hp\.netlify\.app)$/.test(origin)) return json({ error: 'bad_origin' }, 403);
+      return json({ honbu: b.op === 'honbu_cancel' ? await Honbu.cancel(r, b) : await Honbu.uncancel(r, b) });
+    }          // 有料講座の申込の画面
     if (b.op === 'kouza_apply') return json({ kouza: await Kouza.apply(r, String(b.kouza || '')) });   // 申し込む（申込番号・支払いリンク）
     if (b.op === 'camp') {
       const c = await campMe(r);

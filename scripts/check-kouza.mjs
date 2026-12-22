@@ -61,10 +61,10 @@ const s = await K.sales('2000-01-01T00:00:00Z', '2100-01-01T00:00:00Z'); ok(s.n 
 r = await send('whsec_test', ev('12345', 19800, 'cs_4', false)); ok(r[1].skip === 'test', '共通テスト講座：テストの支払いは何もしない');
 // 本入部（毎月払い）：最初の支払いで開き、やめた知らせで取り消し
 orders.push({ id: 'o10', member_id: 'm2', kouza: 'honnyubu', app_no: 'K222222', status: 'applied' });
-const evs = ev('kz-honnyubu-K222222', 980, 'cs_5', true); evs.data.object.subscription = 'sub_1';
-r = await send('whsec_live', evs); ok(orders[2].status === 'paid' && orders[2].stripe_sub === 'sub_1', '本入部：最初の支払いで開く（継続の番号を残す）');
+const evs = ev('kz-honnyubu-K222222', 980, 'cs_5', true); evs.data.object.subscription = 'sub_1'; evs.data.object.customer = 'cus_1';
+r = await send('whsec_live', evs); ok(orders[2].status === 'paid' && orders[2].stripe_sub === 'sub_1' && orders[2].stripe_customer === 'cus_1', '本入部：最初の支払いで開く（購読とお客さんの番号を残す）');
 ok((await K.paidMap('m2')).honnyubu === true, 'me.kouza.honnyubu が true');
-r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_1' } } }); ok(orders[2].status === 'canceled', '本入部：やめた知らせで取り消し');
+r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_1', customer: 'cus_1' } } }); ok(orders[2].status === 'canceled', '本入部：やめた知らせで取り消し');
 ok(!(await K.paidMap('m2')).honnyubu, 'me.kouza.honnyubu が外れる');
 r = await send('whsec_live', { type: 'customer.subscription.deleted', livemode: true, data: { object: { id: 'sub_other' } } }); ok(r[1].skip === 'not_kouza', 'ほかの継続は何もしない');
 // pre：本番のリンクを、全員に開く前に確かめる人だけに（設定を読み直すため、別に読みこむ）
@@ -89,18 +89,7 @@ const oy = orders.find(o => o.app_no === vy.appNo);
 ok(oy.status === 'paid' && oy.plan === 'year' && oy.yen === 9800, '年払いで開く（plan が year）');
 ok(slack.slice(n0).some(x => x.includes('年払い') && !x.includes('金額が値段')), 'Slack：年払いと書き、金額の注意は出ない');
 ok(KY.refOf({ client_reference_id: 'kz-kobun-K123456-y' }) === null, '講座に -y は付かない');
-// 本入部の解約（honbu.mjs）：鍵が無い間は Slack で「Stripe で止めて」・期間の終わりまで使える・取り消せる
+// 本入部の解約の確かめは scripts/check-honbu-cancel.mjs（THINKING の契約に書かないことを、にせの Stripe で数えて確かめる）
 const HB = await import(new URL('../netlify/lib/honbu.mjs', import.meta.url).href);
 ok(HB.nextRenew('2026-12-21T03:00:00Z', 'month', Date.parse('2027-02-01T00:00:00Z')) === '2027-02-21T03:00:00.000Z', '次の更新日（月払い）');
 ok(HB.nextRenew('2026-12-21T03:00:00Z', 'year', Date.parse('2027-02-01T00:00:00Z')) === '2027-12-21T03:00:00.000Z', '次の更新日（年払い）');
-orders.push({ id: 'o20', member_id: 'm4', kouza: 'honnyubu', app_no: 'K333333', status: 'paid', plan: 'month', paid_at: new Date(Date.now() - 5 * 86400e3).toISOString(), stripe_sub: 'sub_4' });
-const m4 = { id: 'm4' };
-let hs = await HB.status(m4); ok(hs.paid && hs.renewAt && !hs.cancel, '本入部の管理：次の更新日が出る');
-const n1 = slack.length;
-hs = await HB.cancel(m4, { reason: '忙しくなった' });
-const o20 = orders.find(o => o.id === 'o20');
-ok(hs.cancel && hs.cancel.at && o20.status === 'paid' && o20.cancel_reason === '忙しくなった', 'やめる：期間の終わりまでは本入部のまま');
-ok(slack.slice(n1).some(x => x.includes('解約の申し出') && x.includes('Stripe の管理画面で')), 'Slack：鍵が無い間は「Stripe で止めて」と知らせる');
-ok((await K.paidMap('m4')).honnyubu === true, 'やめても終わる日までは me.kouza.honnyubu が true');
-hs = await HB.uncancel(m4); ok(!hs.cancel && hs.renewAt && !o20.cancel_requested_at, 'やめるのを取り消せる');
-let e2 = null; try { await HB.cancel({ id: 'm9' }, {}); } catch (x) { e2 = x; } ok(e2 && e2.code === 'not_member', '本入部していない人はやめられない');

@@ -58,11 +58,17 @@ export async function openMap() {
 async function ordersOf(memberId) {
   return (await db('kouza_orders?select=*&member_id=eq.' + encodeURIComponent(memberId))) || [];
 }
+/* 解約を予約して、払った期間が終わったか（Webhook が来なくても、日付で分かる） */
+export const ended = (r, now = Date.now()) => !!(r && r.status === 'paid' && r.cancel_state === 'scheduled' && r.cancel_at && Date.parse(r.cancel_at) <= now);
+/* 前の解約の印を消す（もう一度本入部した時。残っていると、払っても鍵が開かない） */
+const CLEAR_CANCEL = { cancel_state: null, cancel_at: null, cancel_requested_at: null, cancel_reason: null, cancel_note: null, cancel_done: false, cancel_lock_at: null, period_end: null };
 /* me.kouza：払い済みの講座 { honnyubu: true, … }。表がまだ無い時なども、ログインを止めないよう {} を返す */
 export async function paidMap(memberId) {
   try {
     const o = {};
-    for (const r of await ordersOf(memberId)) if (r.status === 'paid') o[r.kouza] = true;
+    const now = Date.now();
+    // 解約を予約した人は、払った期間の終わり（cancel_at）までは本入部のまま。過ぎたら Webhook が来なくても外す
+    for (const r of await ordersOf(memberId)) if (r.status === 'paid' && !ended(r, now)) o[r.kouza] = true;
     return o;
   } catch (e) { console.error('kouza paidMap', e.message); return {}; }
 }
@@ -82,7 +88,7 @@ export async function view(member, id) {
     id, name: COURSES[id].name, price: COURSES[id].price,
     open: !!first, test: plans.some(p => p.test), pre: plans.some(p => p.pre),
     plans: COURSES[id].plans ? plans : undefined,   // 本入部だけ（月払い・年払いのうち受付中の物）
-    status: o ? o.status : 'none', appNo: o ? o.app_no : '', plan: o ? o.plan || '' : '', paidAt: o && o.status === 'paid' ? o.paid_at : null,
+    status: o ? (ended(o) ? 'canceled' : o.status) : 'none', appNo: o ? o.app_no : '', plan: o ? o.plan || '' : '', paidAt: o && o.status === 'paid' && !ended(o) ? o.paid_at : null,
     cardUrl: first ? first.cardUrl : '',
   };
 }
@@ -94,7 +100,7 @@ export async function apply(member, id) {
   if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
   const rows = await ordersOf(member.id);
   const o = rows.find(r => r.kouza === id);
-  if (o && o.status === 'canceled') await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'applied', updated_at: new Date().toISOString() }) });
+  if (o && (o.status === 'canceled' || ended(o))) await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'applied', ...CLEAR_CANCEL, updated_at: new Date().toISOString() }) });
   if (!o) {
     for (let i = 0; i < 6; i++) {
       const no = 'K' + String(crypto.randomInt(100000, 1000000));
@@ -137,7 +143,7 @@ export async function paid(s, live) {
   }
   const at = new Date().toISOString();
   const r = await db('kouza_orders?id=eq.' + o.id + '&status=neq.paid', { method: 'PATCH', headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({ status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, stripe_sub: s.subscription || null, plan: ref.plan, paid_at: at, updated_at: at }) });
+    body: JSON.stringify({ ...CLEAR_CANCEL, status: 'paid', yen: Number(yen) || 0, pay_method: 'card', test: !live, stripe_session: s.id, stripe_link: s.payment_link || null, stripe_sub: s.subscription || null, stripe_customer: (s.customer && typeof s.customer === 'object' ? s.customer.id : s.customer) || null, plan: ref.plan, paid_at: at, updated_at: at }) });   // stripe_customer は解約の時の本人の確かめに使う（署名つきの知らせの値だけ）
   if (!r || !r[0]) return { ok: true, already: true };
   const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
   await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
@@ -154,9 +160,31 @@ export async function subEnded(sub, live) {
   if (!o) return { ok: true, skip: 'not_kouza' };   // 家勉部の講座ではない継続（ほかの物）は何もしない
   if (o.status !== 'paid') return { ok: true, already: true };
   if (!live && !o.test) return { ok: true, skip: 'test_for_live' };
+  if (o.stripe_customer && (sub.customer && typeof sub.customer === 'object' ? sub.customer.id : sub.customer) !== o.stripe_customer) return { ok: true, skip: 'customer_mismatch' };
   const at = new Date().toISOString();
-  await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'canceled', updated_at: at }) });
+  await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify({ status: 'canceled', cancel_lock_at: null, updated_at: at }) });
   await slackSales(`:wave: *家勉部の講座：毎月払いが終わりました*${live ? '' : '（テスト）'}\n${esc(COURSES[o.kouza].name)}　申込番号 *${o.app_no}*`);
+  return { ok: true };
+}
+
+/* 購読が変わった：Stripe の customer.subscription.updated（Webhook にこのイベントを足した時だけ届く。足すのは塾長の確認の後）。
+   家勉部の申込の購読（番号とお客さんが台帳と同じ物）だけ、解約の予約・期間の終わり・状態を台帳にそろえる。Stripe には書かない */
+export async function subUpdated(sub, live) {
+  if (!sub || !sub.id) return { ok: true, skip: 'no_sub' };
+  const rows = await db('kouza_orders?select=*&stripe_sub=eq.' + encodeURIComponent(sub.id));
+  const o = rows && rows[0];
+  if (!o) return { ok: true, skip: 'not_kouza' };   // THINKING などほかの購読は何もしない
+  if (!live && !o.test) return { ok: true, skip: 'test_for_live' };
+  const cus = sub.customer && typeof sub.customer === 'object' ? sub.customer.id : sub.customer;
+  if (!o.stripe_customer || cus !== o.stripe_customer) return { ok: true, skip: 'customer_mismatch' };
+  const t = sub.current_period_end || (sub.items && sub.items.data && sub.items.data[0] && sub.items.data[0].current_period_end);
+  const end = t ? new Date(t * 1000).toISOString() : null, now = new Date().toISOString();
+  const patch = { period_end: end, updated_at: now };
+  if (sub.cancel_at_period_end) Object.assign(patch, { cancel_state: 'scheduled', cancel_at: end, cancel_done: true, cancel_requested_at: o.cancel_requested_at || now });
+  else if (o.cancel_state === 'scheduled') Object.assign(patch, { cancel_state: null, cancel_at: null, cancel_done: false, cancel_requested_at: null });
+  await db('kouza_orders?id=eq.' + o.id, { method: 'PATCH', body: JSON.stringify(patch) });
+  try { await db('kouza_audit', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ member_id: o.member_id, order_id: o.id, action: 'webhook_updated', result: 'ok', detail: { status: sub.status, cancel_at_period_end: !!sub.cancel_at_period_end } }) }); } catch (e) { /* 監査ログが書けなくても止めない */ }
+  if (sub.status === 'past_due' || sub.status === 'unpaid') await slackSales(`:warning: *家勉部の本入部：支払いが止まっています*（${sub.status}）\n申込番号 *${o.app_no}*　Stripe の管理画面で確かめてください。`);
   return { ok: true };
 }
 

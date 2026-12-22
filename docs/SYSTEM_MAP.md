@@ -244,6 +244,15 @@ LINE は、プロバイダーが違うと同じ人でも別の番号（userId）
     - 記録：`kouza_orders` に理由・ひとこと・申し出た日時・終わる日時・Stripe を止めたか（`0063_kouza_cancel.sql`。足しただけ・データベースに入れた）。理由は売り方を直す材料にする。
     - Stripe：環境変数 `STRIPE_KOUZA_KEY`（制限付きの鍵・自動払いの書き込みだけ）があれば、その場で「期間の終わりにやめる」にする（取り消しも）。無い間は Slack（arc_売上通知）に「Stripe の管理画面で止めてください」と届く。終わる日に Stripe の `customer.subscription.deleted` で鍵がかかる。**この2つの設定の指示書は `docs/STRIPE_HONBU_CANCEL_CHROME.md`（塾長の OK の後）。**
     - 受け口：`ippan.mjs` の `honbu`・`honbu_cancel`・`honbu_uncancel`（`netlify/lib/honbu.mjs`）。確かめは `node scripts/check-kouza.mjs`（38項目）と、家勉部の `?pv=honbu&step=…`。
+    - **2026/12/22 解約の安全を作り直した（塾長：オンライン塾THINKINGの契約に絶対に影響させないことが最優先）**。上の「Stripe」の行の作りは、これに置きかえ：
+      - 対象は Stripe の「家勉部 本入部」の**月額980円だけ**（Price ID・Product ID は `netlify/lib/honbu.mjs` の `ALLOWED`）。年払いは塾長の確認まで、スタッフの確認に回す。
+      - だれの購読かは、通行証の本人 → 台帳の申込 → 支払いの時に署名つきの知らせから残した購読とお客さんの番号（`stripe_sub`・`stripe_customer`）で決める。ブラウザから来た番号・メールは使わない。
+      - Stripe から購読を取り直し、番号・お客さん・本番か・状態・項目（1つだけ・Price ID・Product ID・円・毎月・980円・数量1）を確かめる。1つでも違う時・混ざっている時・分からない時は、**Stripe に書かずに**スタッフの確認に回す（Slack と監査ログ `kouza_audit`）。
+      - 書くのは、その購読の `cancel_at_period_end` だけ。即時の解約・返金・お客さん単位や一括の更新はしない。共通のカスタマーポータルの公開リンクは無効のまま。
+      - **スイッチ**：settings の `kouza_pay.cancel` が `true` の時だけ Stripe に書く。**今はオフ**（全部スタッフの確認に回る）。入れるのは塾長の OK の後：`update settings set value = value || '{"cancel": true}' where key = 'kouza_pay';`
+      - 終わる日を過ぎたら、Webhook が来なくても日付で鍵がかかる（`kouza.mjs` の `ended`）。もう一度本入部すると、前の解約の印は消える。
+      - Webhook の `customer.subscription.updated`・`deleted` を受ける作りはある（台帳にある購読だけ。ほかの購読は何もしない）。**Webhook の設定にイベントを足すのは塾長の確認の後。**
+      - 表は `0064_kouza_cancel_safe.sql`（足しただけ・データベースに入れた）。確かめは `node scripts/check-honbu-cancel.mjs`（にせの Stripe に届いた書きこみの回数を数える。**この所を直したら必ず流す**）。
     - まだのこと（塾長の答え待ち）：引き止めの特典（なし・1か月無料・半額）・お休み（1か月止める）。今は理由ごとの一言だけ。
   - まだのこと（塾長）：本入部のやめ方の入口（カスタマーポータル）→ 2026/12/21 家勉部の中の「本入部の管理」に変えた（上の行）・講座の名前と中身・講師と開講日・期間・返金の決まり。Stripe の商品とリンクは `docs/STRIPE_KOUZA_CHROME.md` で作る（まずテスト環境）。
 

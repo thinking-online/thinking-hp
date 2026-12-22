@@ -1674,10 +1674,10 @@
       if (PV === 'tango' && window.Tango) Tango.open();
       if (PV === 'camp' && window.CampShell) CampShell.deep();   // 見本：&tab=words・rank・plan・plus・ms（ミッション）・md（メダル）
     }
-    else if (PV === 'honbu') {   // 本入部の管理と解約：&step=home|reason|keep|confirm|done・&reason=0〜5・&cancel=1・&zero=1・&plan=year
+    else if (PV === 'honbu') {   // 本入部の管理と解約：&step=home|reason|keep|confirm|done・&reason=0〜5・&cancel=1・&admin=1（スタッフの確認待ち）・&zero=1・&plan=year
       st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, onboarded: true, kouza: { honnyubu: true } }; drawHome();
       var R = ['忙しくなった', '使いきれていない', '値段が合わない', '目標を達成した', 'ほかの勉強に切りかえる', 'その他'], z = params.get('zero') === '1', can = params.get('cancel') === '1';
-      Honbu.open({ step: params.get('step') || 'home', reason: R[+(params.get('reason') || 0)], v: { paid: true, plan: params.get('plan') === 'year' ? 'year' : 'month', renewAt: can ? null : '2027-01-21T03:00:00Z', cancel: can ? { at: '2027-01-21T03:00:00Z' } : null, reasons: R,
+      Honbu.open({ step: params.get('step') || 'home', reason: R[+(params.get('reason') || 0)], v: { paid: true, plan: params.get('plan') === 'year' ? 'year' : 'month', renewAt: can ? null : '2027-01-21T03:00:00Z', cancel: can ? { at: '2027-01-21T03:00:00Z', state: params.get('admin') === '1' ? 'needs_admin' : 'scheduled' } : null, reasons: R,
         record: z ? { words: {} } : { studyMin: 2910, studyDays: 13, best: 9, crowns: 381, medals: 7, words: { mastered: 312, unsure: 148, size: 1000, books: 1, tested: 640, correct: 517, days: 12, streak: 6, series: [0, 12, 25, 18, 30, 0, 22, 41, 35, 28, 50, 44, 38, 27] } } } });
     }
     else if (PV === 'kouza') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, tester: true }; drawHome(); Kouza.open(params.get('c') || 'honnyubu'); }

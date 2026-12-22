@@ -41,6 +41,9 @@
 .km-opt i { font-style: normal; font-weight: 900; }
 
 /* 図：式から計算した SVG（math_fig.py）。大きさは変えない（縮めて入れない） */
+.km-tab { margin: 14px auto; border-collapse: collapse; font-size: 15px; line-height: 1.6; text-align: center; }
+.km-tab th, .km-tab td { padding: 6px 8px; border: 1px solid var(--line); }
+.km-tab th { background: var(--sunken); font-weight: 700; }
 .km-fig { margin: 16px 0; text-align: center; }
 .km-fig figcaption { margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--ink2); }
 .kf { display: block; max-width: none; margin: 0 auto; overflow: visible; }
@@ -58,6 +61,8 @@
 .kf-ar { stroke: var(--ink2); stroke-width: 1.5; }
 .kf-p { fill: var(--ink); stroke: var(--surface); stroke-width: 1.4; }
 .kf-p.o { fill: var(--surface); stroke: var(--ink); stroke-width: 1.8; }
+.kf-p.ex { fill: var(--crit); }
+.kf .ex text { fill: var(--crit); }
 .kf-p.g { fill: var(--muted); }
 .kf text { fill: var(--ink); font-size: 14px; }
 .kf .j { font-family: var(--f-ja); font-size: 12.5px; font-weight: 700; }
@@ -78,7 +83,41 @@
 .km-wd dt { font-size: 14px; font-weight: 900; line-height: 1.7; }
 .km-wd dd { margin: 0; font-size: 14px; line-height: 1.8; }
 
-/* ヒント */
+/* 手順ごとに変わる図・指で動かす図 */
+.km-fr { min-height: 120px; }
+.km-stb { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; }
+.km-stb span { min-width: 44px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+.rm .km-stb button, .rm .km-mvb button { display: flex; align-items: center; justify-content: center; width: 48px; height: 44px; padding: 0; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.rm .km-stb .nx { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.rm .km-stb button:disabled, .rm .km-mvb button:disabled { border-color: var(--line); background: transparent; color: var(--muted); cursor: default; }
+.km-stb i { width: 9px; height: 9px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateX(2px) rotate(135deg); }
+.km-stb .nx i { transform: translateX(-2px) rotate(-45deg); }
+.km-stb + figcaption, .km-mvb + figcaption { margin-top: 8px; font-size: 14px; color: var(--ink); }
+.km-mv { padding: 12px 0 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); }
+.km .km-mvh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 14px 4px; font-size: 14px; line-height: 1.7; }
+.km-mvv { font-size: 17px; }
+.km-mvb { display: flex; align-items: center; gap: 8px; margin: 4px 10px 0; }
+.km-mvb input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); touch-action: pan-y; }
+.km-mv figcaption { margin-left: 10px; margin-right: 10px; }
+.kf-c.hot { stroke: var(--crit); stroke-width: 3.4; }
+.kf-c.hide { stroke: none; }
+.kf-g { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.kf .kf-g.thin, .kf-g.thin { stroke: var(--ink2); stroke-width: 1.1; }
+.kf .kf-g.d { stroke: var(--ink2); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.kf .kf-g.sub { stroke: var(--accent); stroke-width: 1.8; }
+.kf .kf-g.hot, .kf .kf-g.hotar { stroke: var(--crit); stroke-width: 2.4; }
+.kf .kf-f1 { fill: var(--accent-soft); }
+.kf .kf-f2 { fill: var(--gold-soft); }
+.kf .kf-f3 { fill: var(--good-soft); }
+.kf .kf-f4 { fill: var(--crit-soft); }
+.kf-bx { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+
+/* ヒント（王様は1画面に1人：答える前はヒントの横、答えた後は「よくあるまちがい」） */
+.km-hg { display: flex; align-items: flex-end; gap: 8px; }
+.km-hg[hidden] { display: none; }
+.km-hg img { flex: none; width: 60px; height: 60px; }
+.km-miss > h2 img { flex: none; width: 60px; height: 60px; margin: -14px 0 -6px auto; }
+.rm .km-hb:disabled { border-style: dashed; background: transparent; color: var(--ink2); cursor: default; }
 .km-hs { display: grid; gap: 10px; margin-top: 14px; }
 #kmHs { display: grid; gap: 10px; }
 #kmHs:empty { display: none; }
@@ -105,7 +144,9 @@
 .km-right { display: grid; gap: 4px; }
 .km-right small { font-size: 13px; font-weight: 900; line-height: 1.6; color: var(--good); }
 .km .km-mn { margin-top: -8px; font-size: 12px; font-weight: 700; line-height: 1.7; color: var(--ink2); }
-.km-cs { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
+.km .km-gt { font-size: 13px; line-height: 1.7; color: var(--ink2); }
+.km-cs { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; }
+.km-cs.two { grid-template-columns: 1fr 1fr; }
 .km-cs.w { grid-template-columns: minmax(0, 1fr); }
 .rm .km-c { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 4px 10px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1.4; cursor: pointer; }
 .rm .km-c[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }

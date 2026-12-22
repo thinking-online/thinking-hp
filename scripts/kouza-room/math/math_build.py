@@ -8,14 +8,15 @@ import sys, os, json, re, importlib.util, multiprocessing
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sympy as sp, budoux
 from janome.tokenizer import Tokenizer
-import math_tex as X, math_fig as F
+import itertools, math as pymath
+import math_tex as X, math_fig as F, math_fig2 as F2
 from math_src import Node
 
 ZW, BP = '\u200b', budoux.load_default_japanese_parser()
 TK = Tokenizer()
 ONE = ('上に凸', '下に凸', 'という', 'そのまま', '平行移動', '対称移動', '平方完成', '因数分解', '場合分け', '二次関数', '二次方程式', '二次不等式', '連立不等式', '連立方程式', '実数解', '共有点', '最大値', '最小値', '解の公式', '判別式', '1つ', '2つ', '3つ')   # 途中で折らない言葉（足してよい）
 CIR = '①②③④⑤⑥'
-stat = dict(eq=0, given=0, inline=0, skip=0, fact=0, fig=0, ans=0); bad = []; looklist = []
+stat = dict(eq=0, hand=0, given=0, inline=0, skip=0, fact=0, fig=0, ans=0); bad = []; looklist = []
 
 SEGS = []
 def em(t):   # だいたいの幅（文字いくつ分か）
@@ -98,12 +99,16 @@ def block(b, env, where, miss=False):
         return {'k': 'opt', 'o': [seg(t) for t in b['o']]}
     if k == 'm': return {'k': 'm', 'x': b['x'].split('|')}
     if k == 'sys': return {'k': 'sys', 'l': b['l']}
+    if k == 'tab':
+        for r in b['r']: [inline(t, env, where) for t in r]
+        return {'k': 'tab', 'h': b['head'], 'r': [[seg(t, 6) for t in r] for r in b['r']]}
     if k == 'tb':
         for r in b['r']: [inline(t, env, where) for t in r]
         return {'k': 'tb', 'r': [[seg(r[0]), seg(r[1], 8)] for r in b['r']]}
     if k == 'eq':
-        c = dict(b['chk']); wide = c.pop('wide', 0); e = {**env, **{a: sp.sympify(v, locals={'D': sp.Symbol('D')}) for a, v in c.pop('env', {}).items()}}
+        c = dict(b['chk']); wide = c.pop('wide', 0); hand = c.pop('hand', ''); e = {**env, **{a: sp.sympify(v, locals={'D': sp.Symbol('D')}) for a, v in c.pop('env', {}).items()}}
         for ln, st, why in X.check_eq(b['l'], e, **c):
+            if st == 'NG' and hand and why.startswith('読めない'): stat['hand'] += 1; looklist.append((where, f'機械で読めない式（{hand}） ' + ln)); continue   # hand='どう確かめたか'。facts に、同じ事を数で確かめる式を必ず書く
             stat['given' if st == 'given' else 'eq'] += 1
             if st == 'NG': bad.append(f'{where}：式 {ln} … {why}')
             if st == 'given': looklist.append((where, '始めの式 ' + ln))
@@ -113,8 +118,13 @@ def block(b, env, where, miss=False):
             m = re.match(r'(.*?)\s*#(\S+)$', ln); tag = m[2] if m else ''; ln = m[1] if m else ln
             a, r = ln.split('&', 1); L.append({'a': a.strip(), 'r': r.strip(), **({'g': tag} if tag else {})})
         return {'k': 'eq', 'l': L, **({'w': 1} if wide else {})}
-    svg = F.graph(b['o']) if k == 'fig' else F.numline(b['o'])
-    er, n = F.verify(k, b['o'], svg); stat['fig'] += n; bad.extend(f'{where}：図 {x}' for x in er + F.NG); F.NG.clear()
+    if k == 'st': return {'k': 'st', 'f': [block(f, env, where + f'のコマ{i + 1}') for i, f in enumerate(b['f'])]}
+    if k == 'mv':
+        fs = [(block(f, env, f"{where}の図 {b['var']}={v}"), inline(t, env, where, True) or seg(t)) for v, (f, t) in zip(b['v'], b['f'])]
+        return {'k': 'mv', 'n': b['var'], 'v': b['v'], 'f': [f['v'] for f, _ in fs], 'm': [t for _, t in fs], 'i': b['i'], **({'c': seg(b['cap'])} if b['cap'] else {}), **({'pr': b['pr']} if b['pr'] is not None else {}), **({'l': seg(b['lead'])} if b['lead'] else {})}
+    if k in F2.DRAW: svg, er, n = F2.DRAW[k](b['o'])
+    else: svg = F.graph(b['o']) if k == 'fig' else F.numline(b['o']); er, n = F.verify(k, b['o'], svg)
+    stat['fig'] += n; bad.extend(f'{where}：図 {x}' for x in er + F.NG); F.NG.clear()
     return {'k': 'fig', 'v': svg, **({'c': seg(b['o']['cap'])} if b['o'].get('cap') else {})}
 
 def rows(a, where):
@@ -123,23 +133,23 @@ def rows(a, where):
         if r['k'] == 'T':
             def put(m):
                 v = m[1]; op = v in ('<', '<=', '>', '>=')
-                if not op and not re.fullmatch(r'-?\d+', v): bad.append(f'{where}：箱の答えは整数か不等号だけ {v}')
+                if not op and not re.fullmatch(r'-?\d+(\.\d*[1-9])?', v): bad.append(f'{where}：箱の答えは整数・小数か、不等号だけ {v}')
                 B.append({'k': '', 'v': v, 'o' if op else 'n': 1}); return '[[%d]]' % (len(B) - 1)
             R.append({'l': seg(r['l']), 'x': re.sub(r'\[\[([^\]]+)\]\]', put, r['x']).split('|')})
         else:
             n = len(r['o']) if r['k'] == 'C' else r['n']; B.append({'k': '', 'v': str(r['v']), 'c': n})
-            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(CIR[:n]), 'w': 1 if r['k'] == 'C' and max(em(t) for t in r['o']) > 4 else 0})
+            R.append({'l': seg(r['l']), 'i': len(B) - 1, 'o': [seg(t) for t in r['o']] if r['k'] == 'C' else list(CIR[:n]), 'w': 1 if r['k'] == 'C' and max(em(t) for t in r['o']) > 4 else 0, **({'g': 1} if r.get('gate') else {})})
     return B, R
 
 def one(i, q):
     """1問分（別々のプロセスで同時に動く）"""
     for k in stat: stat[k] = 0
     bad.clear(); looklist.clear(); F.NG.clear()
-    sy = {c: sp.Symbol(c) for c in 'abckmxyD'}; w = f'問{i + 1}'; env = {k: sp.sympify(v, locals=sy) for k, v in q['env'].items()}; bl = lambda L, m=False: [block(b, env, w, m) for b in L]
+    sy = {c: sp.Symbol(c) for c in 'abcdfghjklmnopqrstuvwxyzD'}; sy.update({c: sp.Symbol(c) for c in X.GREEK if c != 'lambda'}); pos = q['env'].pop('>0', ''); X.POS.clear(); X.POS.update(pos.split()); w = f'問{i + 1}'; env = {k: v if k.endswith('_') else sp.sympify(v, locals=sy) for k, v in q['env'].items()}; bl = lambda L, m=False: [block(b, env, w, m) for b in L]
     B, R = rows(q['a'], w); stat['ans'] += len(B)
     for f in q['facts']:
         stat['fact'] += 1
-        try: ok = bool(eval(f, {**vars(sp), **sy}))
+        try: ok = bool(eval(f, {**vars(sp), **sy, 'it': itertools, 'math': pymath, 'five': F2.five, 'R': sp.Rational}))
         except Exception as e: ok = False; f += ' ' + str(e)
         if not ok: bad.append(f'{w}：facts {f}')
     u = {'t': q['t'], 'lv': q['lv'], 'b': B, 'alt': '', 'm': {

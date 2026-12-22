@@ -281,6 +281,7 @@ function hardColors(file) {
       await g.goto('https://thinking-online.com/app/ippan/?pv=' + pv); await g.waitForTimeout(150);
       const gt = '一般生ポータル（' + pv + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       await g.evaluate(() => document.querySelectorAll('.ip-scr.on details').forEach(d => { d.open = true; }));   // 開閉の欄は開いて調べる（閉じた中身を重なりと数えないように）
+      if (/^room&c=sugaku-orig&step=ans/.test(pv)) { await g.setViewportSize({ width, height: 200 + await g.evaluate(() => document.documentElement.scrollHeight) }); await g.waitForTimeout(150); }   // 長い解説：下の固定ボタンの裏に入る文字を、重なりと数えない（全部が見える高さで調べる）
       for (const m of await g.evaluate(LOOKS, '.ip-scr.on')) bad.push(gt + m);
       // きのうのがんばり（kinou.js）：その日の最初に1回。&kinou=2 は動きの終わりの形
       if (/kinou=2/.test(pv)) {

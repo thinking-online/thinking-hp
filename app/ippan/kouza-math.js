@@ -45,12 +45,31 @@
     if (b.k === 'sys') return '<div class="km-d">' + tex('\\begin{cases}' + b.l.join('\\\\[3pt]') + '\\end{cases}') + '</div>';
     if (b.k === 'opt') return '<ol class="km-opt">' + b.o.map(function (o, i) { return '<li><i>' + N[i] + '</i><span>' + txt(o) + '</span></li>'; }).join('') + '</ol>';
     if (b.k === 'tb') return '<dl class="km-tb">' + b.r.map(function (r) { return '<div><dt>' + txt(r[0]) + '</dt><dd>' + txt(r[1]) + '</dd></div>'; }).join('') + '</dl>';
+    if (b.k === 'tab') return '<table class="km-tab">' + b.r.map(function (r, i) { return '<tr>' + r.map(function (x, j) { var t = b.h && !i || !j ? 'th' : 'td'; return '<' + t + '>' + txt(x) + '</' + t + '>'; }).join('') + '</tr>'; }).join('') + '</table>';
     if (b.k === 'fig') return '<figure class="km-fig">' + b.v + (b.c ? '<figcaption>' + txt(b.c) + '</figcaption>' : '') + '</figure>';
+    if (b.k === 'st') return '<figure class="km-fig km-st" data-reg="' + reg(b) + '"><div class="km-fr">' + b.f[0].v + '</div><div class="km-stb"><button type="button" data-go="-1" aria-label="前の図" disabled><i></i></button><span class="t-num">1 / ' + b.f.length + '</span><button type="button" class="nx" data-go="1" aria-label="次の図"><i></i></button></div><figcaption aria-live="polite">' + txt(b.f[0].c || '') + '</figcaption></figure>';
+    if (b.k === 'mv') return (b.l ? '<p>' + txt(b.l) + '</p>' : '') + '<figure class="km-fig km-mv" data-reg="' + reg(b) + '"><p class="km-mvh"><b>動かして見る</b><span class="km-mvv"></span></p><div class="km-fr"></div><div class="km-mvb"><button type="button" data-d="-1" aria-label="小さくする">−</button><input type="range" min="0" max="' + (b.v.length - 1) + '" step="1" value="' + b.i + '" aria-label="' + esc(b.n) + ' の値"><button type="button" data-d="1" aria-label="大きくする">＋</button></div><figcaption aria-live="polite"></figcaption></figure>';
     if (b.k === 'eq') return '<div class="km-eq' + (b.w ? ' wide' : '') + '">' + b.l.map(function (l) { return l.n ? '<p class="km-n"><i aria-hidden="true">↓</i><span>' + txt(l.n) + '</span></p>' : '<span class="km-l">' + (l.a ? tex('\\displaystyle ' + l.a) : '') + '</span><span class="km-r">' + tex('\\displaystyle{}' + l.r) + '</span><span class="km-g">' + (l.g || '') + '</span>'; }).join('') + '</div>';
     return '';
   }
   /* ことばの意味：その問題に出る用語。初めはたたんでおく */
   function words(w) { return '<details class="km km-wd"><summary><span>ことばの意味</span><small>' + w.map(function (x) { return '<span class="km-w">' + esc(x[0]) + '</span>'; }).join('・<wbr>') + '</small></summary><dl>' + w.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + txt(x[1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
+  /* 手順ごとに変わる図（st）と、指で動かす図（mv）。コマは全部できあがった物が入っている（ここでは計算しない）。ひとりでには動かない */
+  var REG = [];
+  function reg(b) { REG.push(b); return REG.length - 1; }
+  function frac(v) { var m = /^(-?)(\d+)\/(\d+)$/.exec(v); return m ? m[1] + String(+m[2] / +m[3]) : v; }
+  function wire(root) {
+    root.querySelectorAll('.km-st').forEach(function (f) {
+      var b = REG[+f.dataset.reg], i = 0, B = f.querySelectorAll('.km-stb button');
+      function go(n) { i = Math.max(0, Math.min(b.f.length - 1, n)); f.querySelector('.km-fr').innerHTML = b.f[i].v; f.querySelector('figcaption').innerHTML = txt(b.f[i].c || ''); f.querySelector('.km-stb span').textContent = (i + 1) + ' / ' + b.f.length; B[0].disabled = !i; B[1].disabled = i === b.f.length - 1; }
+      B.forEach(function (x) { x.onclick = function () { go(i + +x.dataset.go); }; });
+    });
+    root.querySelectorAll('.km-mv').forEach(function (f) {
+      var b = REG[+f.dataset.reg], r = f.querySelector('input'), B = f.querySelectorAll('.km-mvb button');
+      function go(n) { n = Math.max(0, Math.min(b.v.length - 1, n)); r.value = n; r.setAttribute('aria-valuetext', b.n.replace(/\\ /g, ' ') + ' = ' + frac(b.v[n]).replace(/\\ /g, ' ')); f.querySelector('.km-fr').innerHTML = b.f[n]; f.querySelector('.km-mvv').innerHTML = tex(b.n + '=' + frac(b.v[n])); f.querySelector('figcaption').innerHTML = txt(b.m[n]); B[0].disabled = !n; B[1].disabled = n === b.v.length - 1; }
+      r.oninput = function () { go(+r.value); }; B.forEach(function (x) { x.onclick = function () { go(+r.value + +x.dataset.d); }; }); go(b.i);
+    });
+  }
   function blocks(L) { return L.map(block).join(''); }
   /* 答える所の1行。val … 箱ごとの中身、cls … 箱ごとの見え方 */
   function line(r, val, cls) {
@@ -67,7 +86,7 @@
   function explain(m) {
     return SEC.map(function (s) {
       var k = s[0], v = m[k], h = k === 'miss' ? v.map(function (x) { return '<div class="km-ms"><p class="km-ng"><i aria-label="まちがい">×</i><span>' + txt(x[0]) + '</span></p><p>' + txt(x[1]) + '</p></div>'; }).join('') : k === 'key' ? '<ul class="km-k">' + v.map(function (x) { return '<li><span>' + txt(x) + '</span></li>'; }).join('') + '</ul>' : blocks(v);
-      return '<section class="km-s km-' + k + '"><h2>' + s[1] + '</h2>' + h + '</section>';
+      return '<section class="km-s km-' + k + '"><h2>' + s[1] + (k === 'miss' ? '<img class="t-ou" src="/app/img/168490b432.webp" width="60" height="60" alt="">' : '') + '</h2>' + h + '</section>';
     }).join('');
   }
 
@@ -79,30 +98,32 @@
       '<div class="rm-qh"><h1><b>' + (c.rev ? esc(c.name) + ' ' : '問題 ') + '<span class="t-num">' + c.q + '</span></b><span>' + esc(it.t) + '</span></h1>' + (c.rev ? '<span class="t-badge gold">復習</span>' : '<span class="t-badge">' + esc(it.lv) + '</span>') + '</div>' +
       '<div class="km km-s km-q">' + blocks(m.q) + '</div>' +
       (m.w && m.w.length ? words(m.w) : '') +
-      '<section class="km km-hs" aria-label="ヒント"><div id="kmHs" aria-live="polite"></div><button type="button" class="km-hb" id="kmHb"></button></section>' +
+      '<section class="km km-hs" aria-label="ヒント"><div id="kmHs" aria-live="polite"></div><div class="km-hg"><img class="t-ou" src="/app/img/8b62c44ecf.webp" width="60" height="60" alt=""><button type="button" class="km-hb" id="kmHb"></button></div></section>' +
       '<section class="km km-a" id="kmA" aria-label="答えを入れる"></section><div class="km" id="rmRes" aria-live="polite"></div>' +
       '<div class="rm-foot"><div class="km-pad" id="kmPad" hidden></div><div class="rm-foot-in" id="rmFoot"></div></div>';
     var s = c.show(h, 'rm-play'), A = s.querySelector('#kmA'), pad = s.querySelector('#kmPad'), foot = s.querySelector('#rmFoot'), res = s.querySelector('#rmRes'), hb = s.querySelector('#kmHb');
     s.querySelector('[data-quit]').onclick = c.quit;
 
+    var gate = m.r.map(function (r) { return r.g ? r.i : -1; });   // 先に選ぶ所（g）：選ぶまで、それより下の答えの欄は出さない。選んだら変えられない
+    function rows() { var z = gate.findIndex(function (i) { return i >= 0 && ans[i] === ''; }); return done || z < 0 ? m.r : m.r.slice(0, z + 1); }
     function good(k) { var b = bs[k]; return ans[k] !== '' && (b.n ? +ans[k] === +b.v : ans[k] === b.v); }
     function rough(k) { return bs[k].d && good(k) && ans[k] !== bs[k].v; }   // 数は合っているが、有効数字の書き方がちがう（2 と 2.0）
-    function drawHint() { hb.hidden = done || hint >= m.h.length; hb.innerHTML = '<span>ヒントを見る</span><small class="t-num">' + (hint + 1) + ' / ' + m.h.length + '</small>'; }
+    function drawHint() { hb.parentNode.hidden = done; hb.disabled = hint >= m.h.length; if (hint >= m.h.length) { hb.innerHTML = '<span>ヒントは、ここまでです</span>'; return; }  hb.innerHTML = '<span>ヒントを見る</span><small class="t-num">' + (hint + 1) + ' / ' + m.h.length + '</small>'; }
     hb.onclick = function () { var d = document.createElement('div'); d.className = 'km-hc'; d.innerHTML = '<b>ヒント' + (hint + 1) + '</b>' + block(m.h[hint]); s.querySelector('#kmHs').appendChild(d); hint++; drawHint(); };
 
     function drawAns() {
-      A.innerHTML = m.r.map(function (r) {
+      A.innerHTML = rows().map(function (r) {
         var t = '<div class="km-row' + (r.l ? '' : ' nl') + '">' + (r.l ? '<p class="km-lb">' + txt(r.l) + '</p>' : ''), ks, ng;
         if (r.x) {
           ks = (r.x.join('').match(/\[\[\d+\]\]/g) || []).map(function (x) { return +x.slice(2, -2); }); ng = done && done !== 'gave' && ks.some(function (k) { return !good(k); });
           t += line(r, function (k) { return done === 'gave' ? bs[k].v : ans[k]; }, function (k) { return done ? (done === 'gave' ? ' on' : good(k) ? ' ok' : ' ng') : k === at ? ' at' : ans[k] ? ' on' : ''; });
           var rf = done && !ng && done !== 'gave' && ks.some(rough);
           if (ng || rf) t += '<div class="km-right"><small>' + (rf ? '正解です。有効数字に合わせて書くと' : '正解') + '</small>' + line(r, function (k) { return bs[k].v; }, function () { return ' ok'; }) + '</div>';
-        } else t += '<div class="km-cs' + (r.w ? ' w' : '') + '">' + r.o.map(function (o, z) {
-          var v = String(z + 1), p = ans[r.i] === v, R = bs[r.i].v === v;
-          return '<button type="button" class="km-c' + (done ? (R ? ' ok' : p ? ' ng' : '') : '') + '" data-c="' + r.i + '" data-v="' + v + '" aria-pressed="' + p + '"' + (done ? ' disabled' : '') + '>' + (done && R ? c.ic(c.I.check) : done && p ? c.ic(c.I.x) : '') + '<span>' + txt(o) + '</span></button>'; }).join('') + '</div>';
+        } else t += '<div class="km-cs' + (r.w ? ' w' : r.o.length === 4 && r.o[0].length > 2 ? ' two' : '') + '">' + r.o.map(function (o, z) {
+          var v = String(z + 1), p = ans[r.i] === v, R = bs[r.i].v === v, fin = done || r.g && ans[r.i] !== '';
+          return '<button type="button" class="km-c' + (fin ? (R ? ' ok' : p ? ' ng' : '') : '') + '" data-c="' + r.i + '" data-v="' + v + '" aria-pressed="' + p + '"' + (fin ? ' disabled' : '') + '>' + (fin && R ? c.ic(c.I.check) : fin && p ? c.ic(c.I.x) : '') + '<span>' + txt(o) + '</span></button>'; }).join('') + '</div>' + (r.g && !done && ans[r.i] === '' ? '<p class="km-gt">選ぶと、答えを入れる所が出ます</p>' : '');
         return t + '</div>';
-      }).join('') + (!done && m.r.some(minus) ? MINUS : '');
+      }).join('') + (!done && rows().some(minus) ? MINUS : '');
       if (done) return;
       A.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { ans[b.dataset.c] = b.dataset.v; at = -1; draw(); }; });
       A.querySelectorAll('[data-box]').forEach(function (b) { b.tabIndex = 0; b.setAttribute('role', 'button'); b.setAttribute('aria-label', '答えの箱 ' + (+b.dataset.box + 1) + (ans[b.dataset.box] ? '（' + ans[b.dataset.box] + '）' : '（まだ）')); b.onclick = function (e) { e.stopPropagation(); pick(+b.dataset.box); }; });
@@ -114,19 +135,21 @@
     function pick(k) {
       if (done) return; at = bs[k].c ? -1 : k; draw();
       var e = A.querySelector(bs[k].c ? '[data-c="' + k + '"]' : '[data-box="' + k + '"]'), y = e && e.getBoundingClientRect(), lim = s.querySelector('.rm-foot').getBoundingClientRect().top;
+      if (!e) return;
       if (y && (y.bottom > lim - 12 || y.top < 64)) window.scrollBy({ top: y.bottom > lim - 12 ? y.bottom - lim + 40 : y.top - 90, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       if (at < 0 && e) e.focus({ preventScroll: true });
     }
     function key(v) {
       if (done || at < 0) return; var a = ans[at];
       if (bs[at].o) a = v === 'del' ? '' : v;
-      else if (v === 'del') a = a.slice(0, -1); else if (v === '-') a = a[0] === '-' ? a.slice(1) : '-' + a; else if (v === '.') a = a.indexOf('.') >= 0 ? a : a === '' || a === '-' ? a + '0.' : a + '.'; else if (a.replace(/[-.]/g, '').length < (bs[at].d ? 6 : 5)) a = a === '0' ? v : a === '-0' ? '-' + v : a + v;
+      else if (v === 'del') a = a.slice(0, -1); else if (v === '-') a = a[0] === '-' ? a.slice(1) : '-' + a; else if (v === '.') a = a.indexOf('.') >= 0 ? a : a === '' || a === '-' ? a + '0.' : a + '.'; else if (a.replace(/[-.]/g, '').length < (point() ? 6 : 5)) a = a === '0' ? v : a === '-0' ? '-' + v : a + v;
       ans[at] = a; draw();
     }
+    function point() { return bs[at].d || bs.some(function (b) { return b.n && /\./.test(b.v); }); }   // 「.」を出すか：単位つきの数（d）と、答えに小数がある問題だけ
     function drawPad() {
       var o = at >= 0 && bs[at].o; pad.hidden = done || at < 0; s.classList.toggle('km-open', !pad.hidden); if (pad.hidden) return;
-      var K = o ? [['<', '＜'], ['<=', '≦'], ['>', '＞'], ['>=', '≧']] : (bs[at].d ? ['1', '2', '3', '4', '5', '.', 'del', '6', '7', '8', '9', '0', '-'] : ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '-']).map(function (k) { return [k, k === '-' ? '−' : k]; });
-      pad.className = 'km-pad' + (o ? ' op' : bs[at].d ? ' dec' : '');
+      var K = o ? [['<', '＜'], ['<=', '≦'], ['>', '＞'], ['>=', '≧']] : (point() ? ['1', '2', '3', '4', '5', '.', 'del', '6', '7', '8', '9', '0', '-'] : ['1', '2', '3', '4', '5', 'del', '6', '7', '8', '9', '0', '-']).map(function (k) { return [k, k === '-' ? '−' : k]; });
+      pad.className = 'km-pad' + (o ? ' op' : point() ? ' dec' : '');
       pad.innerHTML = K.map(function (k) { return '<button type="button" data-k="' + k[0] + '"' + (k[0] === 'del' ? ' aria-label="1文字消す"' : k[0] === '-' ? ' aria-label="マイナス"' : k[0] === '.' ? ' aria-label="小数点"' : '') + '>' + (k[0] === '.' ? '．' : k[0] === 'del' ? c.ic('<path d="M9 5h11v14H9l-6-7z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/>') : k[1]) + '</button>'; }).join('');
       pad.querySelectorAll('button').forEach(function (b) { b.onclick = function () { key(b.dataset.k); }; });
     }
@@ -143,7 +166,7 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-box]') : null;
       if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return pick(+b.dataset.box); }
       if (at < 0) return;
-      if (/^[0-9]$/.test(e.key) && bs[at].n || e.key === '.' && bs[at].d || e.key === '-' && bs[at].n || (e.key === '<' || e.key === '>') && bs[at].o) { e.preventDefault(); key(e.key); }
+      if (/^[0-9]$/.test(e.key) && bs[at].n || e.key === '.' && bs[at].n && point() || e.key === '-' && bs[at].n || (e.key === '<' || e.key === '>') && bs[at].o) { e.preventDefault(); key(e.key); }
       else if (e.key === 'Backspace') { e.preventDefault(); key('del'); }
       else if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); var l = left(); if (l < 0) check('yes'); else pick(l); }
     }
@@ -155,7 +178,7 @@
       drawAns(); drawPad(); drawHint();
       res.innerHTML = (how === 'gave' ? '' : '<div class="rm-judge ' + (ok ? 'o' : 'x') + '">' + c.ic(ok ? c.I.o : c.I.x) + '<div><b>' + (ok ? '正解' : 'おしい') + '</b><span>' + (ok ? (was && !was[2] ? 'できるようになりました' : up ? '「' + c.LV[was[2] + 1] + '」に上がりました' : '考え方も、解説で確かめましょう') : '解説を読んで、あとでもう一度解きます') + '</span></div></div>') + explain(m);
       foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next;
-      c.mark(ok);
+      wire(res); c.mark(ok);
       var y = (how === 'gave' ? A : res).getBoundingClientRect().top + window.scrollY - 70;
       window.scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
@@ -163,10 +186,12 @@
   }
 
   /* ---------- 印刷用（scripts/kouza-room/math/math_pdf.mjs が使う）と、確かめ用 ---------- */
+  function flat(m) { var o = {}; for (var k in m) o[k] = m[k]; ['see', 'sol'].forEach(function (k) { o[k] = m[k].filter(function (b) { return b.k !== 'mv' || b.pr != null; }).map(function (b) { return b.k === 'st' ? b.f[b.f.length - 1] : b.k === 'mv' ? { k: 'fig', v: b.f[b.pr], c: b.m[b.pr] } : b; }); }); return o; }   // 紙：動かす図は出さず、手順の図は最後の1枚
   function print(it, n, a) {
     var m = it.m, b = it.b;
-    var box = m.r.map(function (r) { return '<div class="km-row">' + (r.l ? '<p class="km-lb">' + txt(r.l) + '</p>' : '') + (r.x ? line(r, function (k) { return a ? b[k].v : ''; }) : '<div class="km-pc">' + r.o.map(function (o, z) { return '<span' + (a && b[r.i].v === String(z + 1) ? ' class="ok"' : '') + '>' + txt(o) + '</span>'; }).join('') + '</div>') + '</div>'; }).join('');
-    return '<article class="km"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + '</div><div class="km-a">' + box + (!a && m.r.some(minus) ? MINUS : '') + '</div>' + (a ? explain(m) : '') + '</article>';
+    var gt = a ? -1 : m.r.findIndex(function (r) { return r.g; });   // 問題のプリント：先に選ぶ所より下の欄は、形で答えがわかるので出さない
+    var box = (gt < 0 ? m.r : m.r.filter(function (r) { return r.g; })).map(function (r) { return '<div class="km-row' + (r.g ? ' g' : '') + '">' + (r.l ? '<p class="km-lb">' + txt(r.l) + '</p>' : '') + (r.x ? line(r, function (k) { return a ? b[k].v : ''; }) : '<div class="km-pc">' + r.o.map(function (o, z) { return '<span' + (a && b[r.i].v === String(z + 1) ? ' class="ok"' : '') + '>' + txt(o) + '</span>'; }).join('') + '</div>') + '</div>'; }).join('');
+    return '<article class="km"><header><b>' + n + '</b><span>' + esc(it.t) + '</span><small>' + esc(it.lv) + '</small></header><div class="km-q">' + blocks(m.q) + '</div><div class="km-a">' + box + (gt >= 0 ? '<p class="km-gt">選んだら、下の空いた所に、分けて答えを書きます</p>' : !a && m.r.some(minus) ? MINUS : '') + '</div>' + (a ? explain(flat(m)) : '') + '</article>';
   }
   /* 見本（?pv=room&c=sugaku-orig）：この画面のために作った問題。講座の中身ではない */
   function sample(n) {

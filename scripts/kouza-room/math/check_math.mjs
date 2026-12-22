@@ -16,8 +16,8 @@ const LOOK = () => {   // 数学の画面だけの確かめ
   if (document.documentElement.scrollWidth > vw) bad.push('横にはみ出している ' + document.documentElement.scrollWidth);
   if (root.querySelector('.km-err')) bad.push('数式の読みこみ失敗 ' + T(root.querySelector('.km-err')));
   for (const f of ['KaTeX_Main', 'KaTeX_Math']) if (![...document.fonts].some(x => x.family.replace(/"/g, '') === f && x.status === 'loaded')) bad.push('式の字が読めていない ' + f);
-  root.querySelectorAll('.km-s, .km-t, .km-hc, .km-tb, .km-opt, .km-c, .km-hb, .km-wd').forEach(b => { if (!seen(b)) return; const r = b.getBoundingClientRect(), cs = getComputedStyle(b), L = r.left + parseFloat(cs.paddingLeft) - 1, R = r.right - parseFloat(cs.paddingRight) + 1;
-    b.querySelectorAll('.km-w, .km-m, .kf, .km-eq, .km-g').forEach(n => { const q = n.getBoundingClientRect(); if (q.width && (q.right > R || q.left < L)) bad.push('箱からはみ出している（' + Math.round(Math.max(q.right - R, L - q.left)) + 'px）' + T(n)); }); });
+  root.querySelectorAll('.km-s, .km-t, .km-hc, .km-tb, .km-tab, .km-mv, .km-fig, .km-opt, .km-c, .km-hb, .km-wd').forEach(b => { if (!seen(b)) return; const r = b.getBoundingClientRect(), cs = getComputedStyle(b), L = r.left + parseFloat(cs.paddingLeft) - 1, R = r.right - parseFloat(cs.paddingRight) + 1;
+    b.querySelectorAll('.km-w, .km-m, .km-tab, .kf, .km-eq, .km-g').forEach(n => { const q = n.getBoundingClientRect(); if (q.width && (q.right > R || q.left < L)) bad.push('箱からはみ出している（' + Math.round(Math.max(q.right - R, L - q.left)) + 'px）' + T(n)); }); });
   root.querySelectorAll('.km-m').forEach(m => { if (!seen(m)) return; const b = [...m.querySelectorAll('.katex-html > .base')].map(x => x.getBoundingClientRect()); for (let i = 1; i < b.length; i++) if (b[i].left < b[i - 1].left) { bad.push('式が折れている ' + T(m)); break; } });
   // 文の行：文節ごとの場所から、行の終わり・始まりを見る
   root.querySelectorAll('.km p, .km li > span, .km dd, .km dt, .km figcaption, .km h3, .km-n > span, .km-ng > span, .km-c > span').forEach(p => { if (!seen(p)) return;
@@ -32,9 +32,9 @@ const LOOK = () => {   // 数学の画面だけの確かめ
   // 等号の位置
   root.querySelectorAll('.km-eq').forEach(e => { const x = [...e.querySelectorAll('.km-r')].map(r => Math.round(r.getBoundingClientRect().left)); if (new Set(x).size > 1) bad.push('等号がそろっていない ' + T(e)); });
   // 図：文字と、線・点・ほかの文字
-  root.querySelectorAll('svg.kf').forEach((g, gi) => { if (!seen(g)) return; const tx = [...g.querySelectorAll('.kf-t')].map(t => [t.dataset.t || t.textContent, t.getBBox()]), lab = '図' + (gi + 1) + 'の「', B = g.viewBox.baseVal;
+  root.querySelectorAll('svg.kf').forEach((g, gi) => { if (!seen(g)) return; const tx = [...g.querySelectorAll('.kf-t')].map(t => { const q = t.getBBox(), z = t.querySelector('g') ? 6 : 0; return [t.dataset.t || t.textContent, { x: q.x, y: q.y + z, width: q.width, height: q.height - 2 * z }]; }), lab = '図' + (gi + 1) + 'の「', B = g.viewBox.baseVal;
     tx.forEach(([t, b], i) => { if (b.x < -1 || b.y < B.y - 3 || b.x + b.width > B.width + 1 || b.y + b.height > B.y + B.height + 3) bad.push(lab + t + '」が図の外'); tx.slice(i + 1).forEach(([u, c]) => { const ox = Math.min(b.x + b.width, c.x + c.width) - Math.max(b.x, c.x), oy = Math.min(b.y + b.height, c.y + c.height) - Math.max(b.y, c.y); if (ox > 1 && oy > 7) bad.push(lab + t + '」と「' + u + '」が重なる'); }); });
-    g.querySelectorAll('.kf-c, .kf-ax, .kf-hi, .kf-ar').forEach(p => { const n = p.getTotalLength(); for (let s = 0; s <= n; s += 1.5) { const q = p.getPointAtLength(s); for (const [t, b] of tx) { const pad = b.height * .24; if (q.x > b.x && q.x < b.x + b.width && q.y > b.y + pad && q.y < b.y + b.height - pad) { bad.push(lab + t + '」が線と重なる'); return; } } } });
+    g.querySelectorAll('.kf-c, .kf-ax, .kf-hi, .kf-ar, .kf-g').forEach(p => { const n = p.getTotalLength(); for (let s = 0; s <= n; s += 1.5) { const q = p.getPointAtLength(s); for (const [t, b] of tx) { const pad = b.height * .24; if (q.x > b.x && q.x < b.x + b.width && q.y > b.y + pad && q.y < b.y + b.height - pad) { bad.push(lab + t + '」が線と重なる'); return; } } } });
   });
   return bad;
 };
@@ -52,16 +52,30 @@ async function run([w, th]) {
   /* LOOKS のうち KaTeX の中の作り（見えない2px・ルートの線の切り取り・≠ の重ね字）は数えない。見えるはみ出しは LOOK が調べる */
   const look = async (q, st) => { n++; await p.setViewportSize({ width: w, height: 200 + await p.evaluate(() => { scrollTo(0, 0); return document.documentElement.scrollHeight; }) }); for (const m of new Set([...await p.evaluate(LOOK), ...(await p.evaluate(LOOKS, '#s-room')).filter(m => !/^文字が箱からはみ出している span\.(km-m|base|mord|vlist)|^文字が箱からはみ出している text|^枠からはみ出している path|^文字が重なっている span\.mrel「[^」]?」/.test(m))])) bad.push(tag + '問' + q + st + '：' + m); await p.setViewportSize({ width: w, height: 900 }); };
   const snap = async (q, st) => { if (shots && (w === 320 || w === 390) && th === (process.env.NIGHT ? 'dark' : 'light')) { const H = await p.evaluate(() => { const f = document.querySelector('.rm-foot'); if (f) f.style.position = 'static'; return document.documentElement.scrollHeight; }); await p.screenshot({ path: `${shots}/${String(q).padStart(2, 0)}-${st}-${w}.png`, fullPage: true }); await p.evaluate(() => { const f = document.querySelector('.rm-foot'); if (f) f.style.position = ''; }); } };
+  const snapFig = async (h, q, st) => { if (shots && w === 320 && th === 'light') await h.screenshot({ path: `${shots}/fig-${String(q).padStart(2, 0)}-${st}.png` }); };
   for (const q of only) {
     await p.click(`[data-q="${q}"]`); await p.waitForSelector('#kmA .km-row');
     if (await p.$('.km-wd')) await p.click('.km-wd summary');
-    while (await p.isVisible('#kmHb')) await p.click('#kmHb');
+    while (await p.$('#kmHb:not([disabled])')) await p.click('#kmHb');
     const it = items[q - 1];   // 答えを本当に押して入れる（奇数番は全部正しく、偶数番は1つだけまちがえる）
     for (let k = 0; k < it.b.length; k++) { const B = it.b[k], v = q % 2 === 0 && k === 0 ? (B.c ? String(+B.v % B.c + 1) : B.o ? (B.v === '<' ? '>' : '<') : '8') : B.v;
-      if (B.c) await p.click(`#kmA [data-c="${k}"][data-v="${v}"]`); else { const bx = p.locator(`#kmA [data-box="${k}"] .fbox`); await bx.evaluate(e => scrollBy(0, e.getBoundingClientRect().top - 330)); const r = await bx.boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); if (!(await p.$(`#kmA [data-box="${k}"].at, #kmA .at [data-box="${k}"], #kmA [data-box="${k}"] .at`))) bad.push(tag + '問' + q + '：箱' + (k + 1) + 'を押しても、そこが選ばれない'); for (const c of B.o ? [v] : v) await p.click(`#kmPad [data-k="${c}"]`); } }
+      if (B.c) { await p.click(`#kmA [data-c="${k}"][data-v="${v}"]`); if (k === 0 && it.m.r[0].g) { n++; for (const m of await p.evaluate(LOOK)) bad.push(tag + '問' + q + '（選んだ後）：' + m); } } else { const bx = p.locator(`#kmA [data-box="${k}"] .fbox`); await bx.evaluate(e => scrollBy(0, e.getBoundingClientRect().top - 330)); const r = await bx.boundingBox(); await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2); if (!(await p.$(`#kmA [data-box="${k}"].at, #kmA .at [data-box="${k}"], #kmA [data-box="${k}"] .at`))) bad.push(tag + '問' + q + '：箱' + (k + 1) + 'を押しても、そこが選ばれない'); for (const c of B.o ? [v] : v) await p.click(`#kmPad [data-k="${c}"]`); } }
     await look(q, '（問題）'); await snap(q, 'q'); await p.evaluate(() => { document.activeElement && document.activeElement.blur(); }); if ((await p.textContent('[data-go]')) !== '答え合わせ') { bad.push(tag + '問' + q + '：全部入れても答え合わせにならない'); }
     await p.click('[data-go]'); await p.waitForSelector('.rm-judge'); const o = await p.$('.rm-judge.o'); if (!!o !== (q % 2 === 1)) bad.push(tag + '問' + q + '：丸つけがおかしい');
-    await look(q, '（解説）'); await snap(q, 'x'); await p.click('[data-quit]'); await p.waitForSelector('.rm-nums');
+    await look(q, '（解説）'); await snap(q, 'x');
+    // 手順の図は最後まで、動かす図は端から端まで：1コマずつ、図と下の文を調べる
+    for (const [i, st] of (await p.$$('.km-st')).entries()) for (let z = 2; await st.$('.nx:not([disabled])'); z++) {
+      await (await st.$('.nx')).click(); n++; for (const m of await p.evaluate(LOOK)) bad.push(tag + '問' + q + '（手順の図' + (i + 1) + 'の' + z + 'コマ目）：' + m);
+      await snapFig(st, q, 's' + (i + 1) + '-' + z);
+    }
+    for (const [i, mv] of (await p.$$('.km-mv')).entries()) {
+      while (await mv.$('[data-d="-1"]:not([disabled])')) await (await mv.$('[data-d="-1"]')).click();
+      for (let z = 1; ; z++) {
+        n++; const v = await mv.$eval('input', e => e.getAttribute('aria-valuetext')); for (const m of await p.evaluate(LOOK)) bad.push(tag + '問' + q + '（動かす図 ' + v + '）：' + m);
+        await snapFig(mv, q, 'm' + (i + 1) + '-' + String(z).padStart(2, 0)); const nx = await mv.$('[data-d="1"]:not([disabled])'); if (!nx) break; await nx.click();
+      }
+    }
+    await p.click('[data-quit]'); await p.waitForSelector('.rm-nums');
   }
   await cx.close();
 }

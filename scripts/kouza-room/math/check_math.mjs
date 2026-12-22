@@ -32,9 +32,12 @@ const LOOK = () => {   // 数学の画面だけの確かめ
   // 等号の位置
   root.querySelectorAll('.km-eq').forEach(e => { const x = [...e.querySelectorAll('.km-r')].map(r => Math.round(r.getBoundingClientRect().left)); if (new Set(x).size > 1) bad.push('等号がそろっていない ' + T(e)); });
   // 図：文字と、線・点・ほかの文字
-  root.querySelectorAll('svg.kf').forEach((g, gi) => { if (!seen(g)) return; const tx = [...g.querySelectorAll('.kf-t')].map(t => { const q = t.getBBox(), z = t.querySelector('g') ? 6 : 0; return [t.dataset.t || t.textContent, { x: q.x, y: q.y + z, width: q.width, height: q.height - 2 * z }]; }), lab = '図' + (gi + 1) + 'の「', B = g.viewBox.baseVal;
+  /* 図の中の結果は、図の中身・字の読みこみが同じ間は使い回す（同じ図を何度もたどると重いため。幅と昼夜ごとにページが別なので、そのたびに1回は必ず調べる） */
+  const KF = window.__kf ||= new WeakMap(), fonts = [...document.fonts].filter(x => x.status === 'loaded').length;
+  root.querySelectorAll('svg.kf').forEach((g, gi) => { if (!seen(g)) return; const key = fonts + '|' + g.getBoundingClientRect().width + g.getAttribute('viewBox') + g.innerHTML, old = KF.get(g); if (old && old.key === key) { bad.push(...old.r.map(m => '図' + (gi + 1) + m)); return; } const n0 = bad.length; const tx = [...g.querySelectorAll('.kf-t')].map(t => { const q = t.getBBox(), z = t.querySelector('g') ? 6 : 0; return [t.dataset.t || t.textContent, { x: q.x, y: q.y + z, width: q.width, height: q.height - 2 * z }]; }), lab = '図' + (gi + 1) + 'の「', B = g.viewBox.baseVal;
     tx.forEach(([t, b], i) => { if (b.x < -1 || b.y < B.y - 3 || b.x + b.width > B.width + 1 || b.y + b.height > B.y + B.height + 3) bad.push(lab + t + '」が図の外'); tx.slice(i + 1).forEach(([u, c]) => { const ox = Math.min(b.x + b.width, c.x + c.width) - Math.max(b.x, c.x), oy = Math.min(b.y + b.height, c.y + c.height) - Math.max(b.y, c.y); if (ox > 1 && oy > 7) bad.push(lab + t + '」と「' + u + '」が重なる'); }); });
-    g.querySelectorAll('.kf-c, .kf-ax, .kf-hi, .kf-ar, .kf-g').forEach(p => { const n = p.getTotalLength(); for (let s = 0; s <= n; s += 1.5) { const q = p.getPointAtLength(s); for (const [t, b] of tx) { const pad = b.height * .24; if (q.x > b.x && q.x < b.x + b.width && q.y > b.y + pad && q.y < b.y + b.height - pad) { bad.push(lab + t + '」が線と重なる'); return; } } } });
+    g.querySelectorAll('.kf-c, .kf-ax, .kf-hi, .kf-ar, .kf-g').forEach(p => { const e = p.getBBox(), near = tx.filter(([, b]) => b.x < e.x + e.width + 1 && b.x + b.width > e.x - 1 && b.y < e.y + e.height + 1 && b.y + b.height > e.y - 1); if (!near.length) return; const n = p.getTotalLength(); for (let s = 0; s <= n; s += 1.5) { const q = p.getPointAtLength(s); for (const [t, b] of near) { const pad = b.height * .24; if (q.x > b.x && q.x < b.x + b.width && q.y > b.y + pad && q.y < b.y + b.height - pad) { bad.push(lab + t + '」が線と重なる'); return; } } } });
+    KF.set(g, { key, r: bad.slice(n0).map(m => m.replace(/^図\d+/, '')) });
   });
   return bad;
 };

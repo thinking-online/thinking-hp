@@ -74,7 +74,7 @@
 /* メニュー（下から出る） */
 .cs-who { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 4px 0 14px; }
 .cs-who .av { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); font: 900 20px/1 var(--f-disp); }
-.cs-who .av .d-face { width: 48px; height: 48px; background: none; }
+.cs-who .av { background: none; } .cs-who .av .d-face { width: 48px; height: 48px; background: var(--yellow); }
 .cs-who > div { min-width: 0; }
 .cs-who b { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 16px; line-height: 1.4; white-space: nowrap; }
 .cs-who small { display: block; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--muted); white-space: nowrap; }

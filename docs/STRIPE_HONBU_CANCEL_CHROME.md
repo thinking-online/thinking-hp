@@ -5,6 +5,7 @@
 しくみは `docs/SYSTEM_MAP.md` の 5.（2026/12/21 本入部の解約）、作りは `netlify/lib/honbu.mjs`。
 
 > **2026/12/22 塾長：THINKING の契約に絶対に影響させない。Webhook の設定は、塾長の確認があるまで変えない（下の 1. は、塾長が「足して」と言った時だけ）。**
+> **→ 2026/12/22 塾長「足して進めて」：下の 1.（`customer.subscription.deleted` を1つ足す）と 2.（鍵を作る）を進めてよい。`customer.subscription.updated` はまだ足さない。スイッチ（`kouza_pay.cancel`）は、直した版が本番に出たのを確かめてから、もう一度塾長に聞く。**
 > 鍵を入れても、settings の `kouza_pay.cancel` を入れるまでは Stripe に何も書かない。制限付きの鍵は商品ごとには分けられない（ほかの購読にも届く鍵）なので、鍵は Netlify の環境変数にだけ入れ、ほかの用途に使い回さない。どの購読に書くかは `netlify/lib/honbu.mjs` の `ALLOWED` が守る。
 
 この設定が無くても解約の画面は動く（その時は Slack に「Stripe で止めてください」と届き、スタッフが Stripe で止める）。**この2つを入れると、全部自動になる。**

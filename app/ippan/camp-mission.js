@@ -479,5 +479,5 @@
     return c;
   }
 
-  window.CampM = { brief: brief, thanks: IMG.thanks, person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
+  window.CampM = { invite: invite, brief: brief, thanks: IMG.thanks, person: openPerson, missions: missions, medals: medals, pv: pv, ref: ref, share: openShare, draw: draw, MD: MD };
 })();

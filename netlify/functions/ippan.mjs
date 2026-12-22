@@ -209,6 +209,7 @@ export default async (req) => {
       return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
     }
     if (b.op === 'kouza_open') return json({ open: await Kouza.openMap(), room: await Kouza.roomMap() });   // 受付中の講座（講座のページ。ログインなし）
+    if (b.op === 'camp_open') return json({ open: await campOpen() && Date.now() < Date.parse(Camp.CAMP.end) });   // 合宿の申込が開いているか（入口の出し分け。ログインなし）
     if (b.op === 'zoomcap') {   // Zoom の契約で1つの会議に入れる人数（人数だけ。1時間ためる）
       if (!capCache || Date.now() - capCache.at > 3600e3) capCache = { at: Date.now(), v: await meetingCapacity() };
       return json({ zoom: { capacity: capCache.v.capacity, meeting: capCache.v.meeting, large: capCache.v.large, largeCapacity: capCache.v.largeCapacity, userType: capCache.v.userType, error: capCache.v.error ? 'unreadable' : undefined } });

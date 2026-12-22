@@ -209,6 +209,12 @@
   .w-fab-t i.on { box-shadow: 0 0 0 5px color-mix(in srgb, var(--crit) 22%, transparent); }
   .w-fab-b { display: inline-flex; align-items: center; gap: 6px; font: 900 15px/1.2 var(--f-disp); white-space: nowrap; }
   .w-fab-b svg { width: 17px; height: 17px; }
+  /* 合宿の申込まで一直線の入口：下のタブの代わりに、申込のボタンだけを出す */
+  #dnInv { margin-top: 12px; }
+  .iri-foot { padding: 8px var(--pad) 120px; text-align: center; }
+  .iri-bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--brand); color: var(--on-brand); text-align: center; }
+  .iri-bar .t-btn { width: 100%; max-width: 488px; margin: 0 auto; }
+  .iri-bar small { display: block; margin-top: 8px; font-size: 13px; line-height: 1.4; }
   #s-win .t-band { border-bottom: 0; padding-bottom: 20px; }
   #s-win .t-band .w-eye { margin: 16px 0 0; font: 700 11px/1 var(--f-num); letter-spacing: .28em; color: var(--yellow); }
   #s-win .t-band h1 { margin: 10px 0 0; font: 900 clamp(26px, 8vw, 32px)/1.25 var(--f-disp); letter-spacing: .01em; }
@@ -657,6 +663,14 @@
   <div id="hmPlan"></div>   <!-- 本入部の人の「今日の計画」（plan.js） -->
   <div id="hmWords"></div>   <!-- 本入部の人の英単語帳の入口（tango.js。合宿に申し込んでいない人だけ。合宿生は下のタブにある） -->
 
+  <div id="hmAsk3" hidden>   <!-- 合宿から入った人：アンケートの残り（申込の時に聞いていない問いだけ） -->
+    <div class="ip-gap"></div>
+    <div class="t-card">
+      <div class="t-say"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div class="t-bubble"><span id="hmAsk3N"></span>だけ教えてください。おすすめの教材とイベントを合わせます</div></div>
+      <div class="ip-gap"></div>
+      <button class="t-btn line" type="button" id="hmAsk3Btn">答える</button>
+    </div>
+  </div>
   <div id="hmAsk" hidden>
     <div class="ip-gap"></div>
     <div class="t-card">
@@ -707,6 +721,8 @@
 <div class="t-wrap ip-scr ip-main" id="s-win">
   <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><p class="w-eye">WINTER EVENT 2026</p><h1><span>全国対抗！</span><span>冬休み追い込み合宿</span></h1><p class="t-sub">12/23（水）〜1/6（水）・参加無料・行ける日だけでOK</p></header>
   <div id="winBody"></div>
+  <div class="iri-foot" id="iriFoot" hidden><button type="button" class="t-btn ghost" id="iriOut">家勉部を見る</button></div>
+  <div class="iri-bar" id="iriBar" hidden><button class="t-btn go" type="button" data-apply="1">無料で申し込む</button><small>1分で終わります・行ける日だけでOK</small></div>
   <a class="w-fab" id="wFab" href="#" aria-hidden="true" tabindex="-1"><span class="w-fab-t"><i id="wFabDot"></i>先行会は即満員</span><span class="w-fab-b">勉強会を予約する<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 </div>
 
@@ -758,6 +774,7 @@
     </div>
     <p class="dn-note">番号はおぼえなくて大丈夫です。合宿の画面にいつも出ています</p>
     <button class="t-btn go" type="button" id="dnGo">合宿の画面へ</button>
+    <button class="t-btn ghost" type="button" id="dnInv">友だちをさそう</button>
   </div>
 </div>
 
@@ -822,7 +839,7 @@
   var LIFF_ID = '2013201392-QDD1RK9n';           // 受験の王様ポータル（docs/SYSTEM_MAP.md の 1.）
   var API = '/.netlify/functions/ippan';
   var FRIEND_URL = 'https://line.me/R/ti/p/@499yrupi';   // 公式LINE「受験の王様｜THINKING」の友だち追加
-  var K = { s: 'ip_session', relog: 'ip_relog', ev: 'ip_from_ev', day: 'ip_top_day', kz: 'ip_from_kouza' };
+  var K = { s: 'ip_session', relog: 'ip_relog', ev: 'ip_from_ev', day: 'ip_top_day', kz: 'ip_from_kouza', iri: 'ip_iri_out', ap: 'ip_want_apply' };
   var root = document.documentElement;
   try { var th = localStorage.getItem('tui_theme'); if (th) root.setAttribute('data-theme', th); } catch (e) {}
 
@@ -844,7 +861,8 @@
   function go(name) {
     document.querySelectorAll('.ip-scr').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + name); });
     var tab = TABS.indexOf(name) >= 0;
-    $('tabbar').hidden = !tab;
+    var iriOn = !!st.iri && name === 'win';
+    $('tabbar').hidden = !tab || iriOn; $('iriBar').hidden = $('iriFoot').hidden = !iriOn;
     if (tab) {
       st.tab = name;
       $('tabbar').querySelectorAll('button').forEach(function (b) { if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -918,6 +936,25 @@
   }
   function cleanUrl() { var u = new URL(location.href); u.searchParams.delete('code'); u.searchParams.delete('state'); u.searchParams.delete('liffClientId'); u.searchParams.delete('liffRedirectUri'); return u.toString(); }
 
+  /* ---------- 合宿の申込まで一直線の入口（塾長 2026/12/22）----------
+     合宿の申込が開いている間（settings の camp.open・1/6 まで）、まだ申し込んでいない中高生・既卒の人には、合宿のページと申込だけを見せる（下のタブ・説明4枚・アンケートは出さない）。
+     ログインしていない人にも先に見せて、「申し込む」を押した時に LINE でログインする。アンケートの残りは、申込の後に家勉部のホームで聞く。
+     出さない人：イベント・講座から来た人／塾生／小学生・保護者・大学生・社会人と答えた人／きょう「家勉部を見る」を押した人。1/7 の 0時から自動でふつうの画面にもどる */
+  function iriOk() {
+    if (Date.now() >= Date.parse('2027-01-07T00:00:00+09:00') || fromEv() || fromKz() || fromNk() || ls(K.iri) === today()) return false;   // WINTER.end と同じ日
+    var me = st.me, c = me && me.camp; if (!me) return !!st.campOpen;
+    return !!(c && c.open && !c.joined && !me.juku && (!me.onboarded || ['中学生', '高校生', '既卒生'].indexOf(me.role) >= 0));
+  }
+  function iriShow() { st.iri = true; $('iriOut').textContent = st.me ? '家勉部を見る' : '部員の方はこちら'; showTab('win'); }
+  function wantApply() { var t = +(ls(K.ap) || 0); ls(K.ap, null); return Date.now() - t < 900e3; }
+  function inClub(me) { return !!(me && (me.onboarded || (me.camp && me.camp.joined))); }   // アンケートの前でも、合宿に申し込んだ人は部員として扱う
+  $('iriOut').onclick = function () {
+    st.iri = false; $('wFab').classList.remove('show');
+    if (!st.me) return showLogin();
+    ls(K.iri, today()); ls(K.day, today());
+    if (st.me.onboarded) drawHome(true); else startOb();
+  };
+
   function byLine() {
     $('loadSub').textContent = 'LINEで確かめています';
     go('load');
@@ -957,12 +994,15 @@
     $('loadSub').textContent = 'ひらいています';
     return liffReady().then(function () {
       if (liff.isLoggedIn()) return byLine();
-      showLogin();
+      return outside();
     }).catch(function () { showLogin(); });
+  }
+  function outside() {   // まだログインしていない人：合宿の申込が開いていれば、合宿のページから
+    return post({ op: 'camp_open' }).then(function (d) { st.campOpen = !!d.open; }).catch(function () {}).then(function () { if (iriOk()) iriShow(); else showLogin(); });
   }
   /* 入口の出し方は3つ：まだ入っていない人／はじめての人（のぞいてみる → 説明4枚）／2回目からの人（その日の最初だけ。部室に入る → ホーム） */
   function showLogin(err) {
-    var ev = fromEv(), me = st.session && st.me, back = me && me.onboarded;
+    var ev = fromEv(), me = st.session && st.me, back = inClub(me);
     $('lgSub').textContent = ev ? 'イベントの申込は、部室に入ってから' : fromKz() ? (ls(K.kz) || {}).room ? '講座は、部室に入ってから' : '講座のお申込みは、部室に入ってから' : '家で、全国の仲間と勉強する部活';
     $('loginBtn').textContent = back ? '部室に入る' : '部室をのぞいてみる';
     var name = back ? (me.nickname || me.lineName || '') : '';
@@ -980,7 +1020,7 @@
   // 開いた時の最初の画面：冬休みの間（〜1/6）は冬イベ、それ以外はホーム（塾長 2026/12/17）
   function land(enter) { drawHome(enter); if (fromNk()) { ls('ip_naoshi', null); if (st.me.tester) return NaoshiKanri.open(); } if (window.CampShell && fromKz()) CampShell.from('plus'); if (openKz()) return; if (window.CampShell && CampShell.land(enter)) return; if (Date.now() < Date.parse('2027-01-07T00:00:00+09:00')) showTab('win'); }   // WINTER.end と同じ日
   $('loginBtn').onclick = function () {
-    if (st.session && st.me) { if (st.me.onboarded) enterRoom(); else startOb(); return; }   // LINE で入り済み
+    if (st.session && st.me) { if (inClub(st.me)) enterRoom(); else startOb(); return; }   // LINE で入り済み
     if (PV) return;
     var b = this; b.disabled = true; b.textContent = 'ひらいています…';
     ls(K.relog, null);
@@ -995,7 +1035,9 @@
   /* ログインの後：はじめてなら質問、済んでいればホーム */
   function route() {
     if (!st.me) return showLogin();
-    if (!st.me.onboarded) { showLogin(); return; }   // はじめての人は、まず家勉部の入口から
+    var want = wantApply();
+    if (iriOk()) { iriShow(); if (want) openApply(); return; }   // まだ申し込んでいない人は、合宿のページだけ
+    if (!inClub(st.me)) { showLogin(); return; }   // はじめての人は、まず家勉部の入口から
     if (ls(K.day) !== today() && !fromEv() && !fromKz() && !fromNk()) { showLogin(); return; }   // その日の最初だけ入口から（同じ日の2回目からはすぐホーム。冬休みの間は冬イベ）
     land();
   }
@@ -1071,7 +1113,12 @@
     if (editing) return steps[0] === 'role' ? ['role'].concat(LVQ[role] ? [LVQ[role]] : []) : steps;
     return ['role'].concat(BR[role] || [], ['nickname']);
   }
+  /* 合宿から入った人（説明とアンケートの前に申し込んだ人）：まだ聞いていない問いだけ */
+  function restQ() { var me = st.me || {}; return me.onboarded || !(me.camp && me.camp.joined) || !BR[me.role] ? [] : BR[me.role].filter(function (k) { return Q[k].ans; }); }
+  function startRest() { startQ(); rest = true; steps = restQ(); qi = 0; drawQ(0); }
+  var rest = false;
   function startQ(at) {
+    rest = false;
     var me = st.me || {};
     ans = { role: me.role || '', level: me.level || null, target: me.target || '', nickname: (me.nickname || me.lineName || '').slice(0, 20), from: [] };
     editing = at != null;
@@ -1148,7 +1195,7 @@
     save({ role: ans.role, level: LVQ[ans.role] ? ans.level : null, nickname: ans.nickname, answers: mine, done: true }).then(function () {
       var ev = fromEv(); ls(K.ev, null); ls(K.day, today());
       drawHome(true); openKz();
-      toast(ev ? 'イベントのページは、もうすぐ開けるようになります' : 'ようこそ、家勉部へ。今日から部員です');
+      toast(rest ? 'ありがとうございます。おすすめを合わせました' : ev ? 'イベントのページは、もうすぐ開けるようになります' : 'ようこそ、家勉部へ。今日から部員です');
     }).catch(function () { b.disabled = false; b.textContent = '家勉部をはじめる'; toast('保存できませんでした。もう一度押してください'); });
   }
   $('qNext').onclick = function () { var k = steps[qi]; if (typeof ans[k] === 'string') ans[k] = ans[k].trim(); next(); };
@@ -1156,6 +1203,7 @@
   $('qBack').onclick = function () {
     if (qi > 0) { qi--; drawQ(-1); return; }
     if (editing) { var back = st.tab; drawHome(); if (back === 'me') go('me'); return; }
+    if (rest) return drawHome();
     obI = OB.length - 1; drawOb(); go('ob');   // 1問目でもどる：説明の最後の1枚へ
   };
   function save(body) {
@@ -1411,7 +1459,7 @@
     if (cm && cm.joined) return drawCamp();   // 申し込んだ人は、合宿の画面
     var ev = EVENTS[0], yoyaku = ev && Date.parse(ev.end) > Date.now() ? (ev.yoyaku || ev.page) : '';
     var now = Date.now(), on = winOn();
-    var can = !!(cm && cm.can) && now < Date.parse(WINTER.end);   // 申し込める人（全員に開いた後・確かめる人）
+    var can = !!((cm && cm.can) || (!st.me && st.campOpen)) && now < Date.parse(WINTER.end);   // 申し込める人（全員に開いた後・確かめる人）
     $('s-win').querySelector('.t-band .t-sub').textContent = '12/23（水）〜1/6（水）・参加無料・行ける日だけでOK';
     var vid = WINTER.video
       ? (/\.mp4$/.test(WINTER.video) ? '<video id="wVid" src="' + WINTER.video + '" poster="' + WINTER.poster + '" autoplay muted loop playsinline preload="metadata"></video><button class="w-snd" type="button" id="wSnd">' + SND[0] + '</button>'
@@ -1465,7 +1513,7 @@
       wch('06', 'ミッションと勉強会', '', sp, 0) +
       (can ? '<div class="w-end">' + campJoin() + '</div>' : on ? '<div class="w-end">' + winSoon() + '</div>' : '<div class="w-end">' + winJoin(yoyaku) + '</div>');
     if (can || on) $('winBody').querySelectorAll('.w-lkcap span').forEach(function (s) { s.textContent = on ? '申し込むと見られます' : '申し込むと、12/23から見られます'; });
-    if (can && !PV && st.campN == null) api('camp').then(function (d) {   // 申し込んだ人数（「いま◯人が申し込んでいます」）
+    if (can && !PV && st.me && st.campN == null) api('camp').then(function (d) {   // 申し込んだ人数（「いま◯人が申し込んでいます」）
       st.campN = d.n || 0;
       if (d.camp) { st.camp = d.camp; st.me.camp.joined = true; if ($('s-win').classList.contains('on')) drawWin(); return; }
       if (st.campN) $('winBody').querySelectorAll('.c-join small').forEach(function (x) { x.innerHTML = 'いま <span class="n">' + comma(st.campN) + '</span>人が申し込んでいます・1分で終わります'; });
@@ -1488,7 +1536,7 @@
       rk: [['そうま', '東京', 66431, 0], ['ひなた', '大阪', 66402, 1], ['ゆい', '福岡', 66378, 2], ['れん', '北海道', 66351, 3], ['あおい', '愛知', 66320, 4]],
       today: 6128, past: [3.2, 4.5, 2.8, 5.1, 4.0, 3.6], L: 230, V: 140, td: 24, k: 1, set: 0, tt: 30 };
     wMapPaint(); wRkPaint(-1); wRecPaint(true); wAppPaint(true); if (window.Tozai) Tozai.watch(document.querySelector('#s-win .tz'));
-    $('wFab').setAttribute('href', can ? '#apply' : yoyaku && !on ? yoyaku : '#'); winFab();
+    $('wFab').setAttribute('href', st.iri ? '#' : can ? '#apply' : yoyaku && !on ? yoyaku : '#'); winFab();
     $('wFab').querySelector('.w-fab-t').lastChild.textContent = can ? '参加無料・1分で完了' : '先行会は即満員';
     $('wFab').querySelector('.w-fab-b').firstChild.textContent = can ? '合宿に申し込む' : '勉強会を予約する';
     clearInterval(winT); winT = setInterval(winTick, 1000); setTimeout(winTick, 0);
@@ -1529,6 +1577,7 @@
   /* 申込のフォーム */
   var AP = { level: null };
   function openApply() {
+    if (!st.me && !PV) { ls(K.ap, Date.now()); st.iri = false; return byLine().catch(function () { showLogin(true); }); }   // ログインの前に押した人：LINE で入ったら、そのまま申込の画面へ
     var me = st.me || {};
     if (!AP.level && me.level >= 7 && me.level <= 13) AP.level = me.level === 14 ? 13 : me.level;
     $('apLv').innerHTML = CLV.map(function (l) { return '<button type="button" data-lv="' + l[1] + '" aria-pressed="' + (AP.level === l[1]) + '">' + l[0] + '</button>'; }).join('');
@@ -1562,6 +1611,11 @@
     var b = this, a = apVals(); b.disabled = true; b.textContent = '申し込んでいます…';
     var done = function (camp) {
       st.camp = camp; st.me.camp = Object.assign({}, st.me.camp, { joined: true, code: camp.me.code });
+      st.iri = false; ls(K.day, today());
+      if (!st.me.onboarded && !st.me.role) {   // アンケートの前に申し込んだ人：申込の答えから、学年と呼び名を入れておく（だめでも申込は済んでいる）
+        var lv = camp.me.lv || a.level, p = { role: lv <= 9 ? '中学生' : lv <= 12 ? '高校生' : '既卒生', level: lv, nickname: a.pen };
+        if (PV) Object.assign(st.me, p); else api('profile', p).then(function (r) { st.me = Object.assign(r.me, { camp: st.me.camp, kouza: st.me.kouza }); }).catch(function () {});
+      }
       b.textContent = '無料で申し込む';
       $('dnCode').textContent = camp.me.code; $('dnPen').textContent = camp.me.pen;
       $('dnZoom').textContent = camp.me.code + ' ' + (camp.me.given || a.given);
@@ -1576,6 +1630,7 @@
     });
   };
   $('dnGo').onclick = function () { st.campFx = true; showTab('win'); };
+  $('dnInv').onclick = function () { if (window.CampM) CampM.invite(); };
 
   /* 合宿の画面 */
   var campT = 0;
@@ -1652,7 +1707,8 @@
     $('hmV1').textContent = me.target || 'まだ';
     $('hmV2').textContent = me.nickname || 'まだ';
     $('hmJuku').hidden = !me.juku;
-    $('hmAsk').hidden = !!me.target || !!me.juku;
+    var rq = restQ().length; $('hmAsk3').hidden = !rq; $('hmAsk3N').textContent = 'あと' + rq + 'つ';
+    $('hmAsk').hidden = !!me.target || !!me.juku || !!rq;
     if (window.IPPlan) IPPlan.home($('hmPlan'));
     if (window.Tango) Tango.home($('hmWords'), me);
     if (window.Kouza) Kouza.home($('hmKouza'), me);
@@ -1662,6 +1718,7 @@
     if (enter) { void h.offsetWidth; h.classList.add('ip-in'); }
   }
   $('hmAskBtn').onclick = function () { startQ(1); };
+  $('hmAsk3Btn').onclick = startRest;
   document.querySelectorAll('[data-fix]').forEach(function (b) { b.onclick = function () { startQ(+b.dataset.fix); }; });
   $('logoutBtn').onclick = function () {
     if (PV) return toast('見本ではログアウトしません');   // 見本から、本物のログインを消さない
@@ -1691,6 +1748,7 @@
     var own = function () { if (params.get('own') && window.Kouza) Kouza.sample(params.get('own'), st.me, params.get('ready'), params.get('prog')); };   // 買った講座の見本
     st.friend = false;
     if (PV === 'login') showLogin();
+    else if (PV === 'iri') { if (params.get('out')) { st.me = null; st.campOpen = true; } else st.me.camp = { can: true, open: true, joined: false, code: '' }; st.campN = 1284; iriShow(); }   // 合宿の申込まで一直線の入口（&out=1 ログインの前）
     else if (PV === 'back') { st.session = 'pv'; st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false }; showLogin(); }
     else if (PV === 'ob') startOb();
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }

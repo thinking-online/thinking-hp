@@ -46,7 +46,7 @@ export const COURSES = {
   chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'], hidden: true },   // grants … 払うと、この3つが開く
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
 /* okke … 中身のもとが Dr.okke の解説の講座（塾長 2026/12/22：塾生以外に売ってよいと確かめていない）。印がある間は、kouza_pay.live にリンクがあっても受付中にならず、申し込めない（確かめる人の pre・test は今のまま）。
-   オリジナルに差しかえて、先生が確かめてから外す（手順は scripts/kouza-room/SASHIKAE.md）。リンクを共用する科目（数学・理科）は、全部の印が外れるまで1つも開かない */
+   オリジナルに差しかえて、別の担当の確かめが0件になってから外す（手順は scripts/kouza-room/SASHIKAE.md）。リンクを共用する科目（数学・理科）は、全部の印が外れるまで1つも開かない */
 export const mada = link => Object.entries(COURSES).some(([id, c]) => c.okke && (c.link || id) === link);
 const IDS = Object.keys(COURSES), SOON = ['shakai', 'chugaku', 'chuset'];   // SOON … まだ名前を出さない（受付中の一覧にも入れない）。売り出す時は hidden と一緒に外す
 /* 払い方の種類（本入部だけ月払い・年払い。2026/12/21 塾長：年払い 9,800円・途中でやめても返金なし・期間の終わりまで使える）

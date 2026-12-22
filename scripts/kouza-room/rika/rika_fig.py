@@ -14,7 +14,7 @@ def font(k): f = TTFont(FD + {'r': 'KaTeX_Main-Regular.woff2', 'm': 'KaTeX_Math-
 def cw(k, c):
     if k == 'j' or ord(c) > 0x2e80: return (.6 if ord(c) < 256 else 1) * 12.5 / 14
     m, h, u = font(k)
-    return h[m[ord(c)]][0] / u if ord(c) in m else .6
+    return h[m[ord(c)]][0] / u if ord(c) in m else 1.0 if ord(c) > 0x2000 else .6   # 字に無い記号（℃ など）は全角の幅
 FS, JS = 14, 12.5
 SYM = {'\\times': '×', '\\cdot': '·', '\\circ': '°', '\\Delta': 'Δ', '\\theta': 'θ', '\\lambda': 'λ', '\\mu': 'μ', '\\rho': 'ρ', '\\Omega': 'Ω', '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\pi': 'π', '\\omega': 'ω', '\\phi': 'φ', '\\varphi': 'φ', '\\nu': 'ν', '\\sigma': 'σ', '\\leqq': '≦', '\\geqq': '≧', '\\fallingdotseq': '≒', '\\longrightarrow': ' → ', '\\rightarrow': '→', '\\rightleftarrows': ' ⇄ ', '\\ ': ' ', '\\,': ' ', '\\%': '%', '\\pm': '±', '\\!': '', '\\sin': 'sin', '\\cos': 'cos', '\\tan': 'tan', '\\infty': '∞', '\\left': '', '\\right': '', '\\bullet': '•'}
 def runs(t):

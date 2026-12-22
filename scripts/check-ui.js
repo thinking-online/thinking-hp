@@ -389,7 +389,7 @@ function hardColors(file) {
         for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テスト：' + m);
         await g.click('#tgQx'); await g.waitForTimeout(150);
       }
-      if (pv === 'tango&free=c1') {   // 単語帳：カード → 赤シート → テスト10問 → 結果 → ほかの学年（鍵）
+      if (pv === 'tango&free=c1') {   // 単語帳：カード → 赤シート → テスト10問 → 結果
         if (!(await g.$('#tgRev'))) bad.push(gt + '今日の復習のボタンが出ていない');
         else { await g.click('#tgRev'); await g.waitForTimeout(300); if (await g.isHidden('#tgQuiz')) bad.push(gt + '復習テストが開かない'); for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + '復習テスト：' + m); await g.click('#tgQx'); await g.waitForTimeout(150); }
         if (!(await g.$('#tgWeak .tg-weak'))) bad.push(gt + '苦手な語が出ていない');
@@ -414,9 +414,8 @@ function hardColors(file) {
         if (!(await g.$('#tgQuiz .tg-res'))) bad.push(gt + 'テストの結果が出ない');
         for (const m of await g.evaluate(LOOKS, '#tgQuiz')) bad.push(gt + 'テストの結果：' + m);
         await g.click('#tgRClose'); await g.waitForTimeout(200);
-        await g.click('[data-tgbk="h3"]'); await g.waitForTimeout(200);
-        if (!(await g.$('#tgBody .tg-lock'))) bad.push(gt + 'ほかの学年に鍵が出ない');
-        for (const m of await g.evaluate(LOOKS, '#s-tango')) bad.push(gt + 'ほかの学年：' + m);
+        if (await g.isVisible('#tgBooks')) bad.push(gt + '使える冊が1つなのに、学年を選ぶ所が出ている');
+        if (/ほかの学年|500円|円で買う/.test(await g.innerText('#s-tango'))) bad.push(gt + 'ほかの学年を売る案内が残っている（2026/12/22 にやめた）');
       }
       if (pv === 'apply') {   // 申込：4つ答えると押せる → W番号の画面 → 合宿の画面
         if (!(await g.isDisabled('#apGo'))) bad.push(gt + '何も入れていないのに、申込のボタンが押せる');

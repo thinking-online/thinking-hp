@@ -342,6 +342,14 @@ def main():
                 else:
                     lab = f'大問{no}'
                 typ = re.sub(r'（選択）$', '', plain(typ))
+                if not written and A.get('answers_compact'):  # 続く小問（問1(1)(2)…・問4①②…）を1行に
+                    m = re.fullmatch(r'(.*\d)\s*([(（]\w+[)）]|[①-⑳])', qid)
+                    if m and sel and sel[-1].startswith(f'大問{no} {m[1]}（') and sel_typ == typ:
+                        sel[-1] += f'／{m[2]} {a}'
+                    else:
+                        sel.append(f'大問{no} {m[1]}（{re.sub("（.*?）$", "", typ)}）：{m[2]} {a}' if m else f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}')
+                    sel_typ = typ
+                    continue
                 if not written:
                     sel.append(f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}')
                     continue
@@ -391,7 +399,10 @@ def main():
     rows = []
     for r in tp:
         mins = int(re.sub(r'\D', '', r[2]))
-        rows.append([plain(r[1]), A['f07_desc'].get(plain(r[1]), ''), mins])
+        nm = plain(r[1]).replace(*A['f07_rename']) if A.get('f07_rename') else plain(r[1])
+        rows.append([nm, A['f07_desc'].get(nm, ''), mins])
+        if nm not in A['f07_desc']:
+            print(f'見る：f07_desc に「{nm}」の説明が無い')
     f07 = 'F07_大問の並びと目安時間.png'
     total = sum(r[2] for r in rows)
     unit = A.get('time_unit', '分')  # 試験時間が確かめられていない年度は '%'（全体を100とした割合）

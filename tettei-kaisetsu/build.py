@@ -404,12 +404,13 @@ def render_question(q, anchor: str = "") -> str:
     # 出題意図（短い）も塊に入れる：見出し＋要約だけがページ末に残るのを防ぐ
     if q.get("intent"):
         out.append(callout("navy", "【出題意図】", paras(q["intent"])))
-    out.append("</div></div>")  # q-body と q-top（見出し＋設問の要約＋出題意図を割らない塊）を閉じる
-    out.append('<div class="q-body q-rest">')
+    # 記述：下線部と満点の答案例も見出しと同じ塊に入れる（答案例だけが次のページに送られて、下に大きな空白ができるのを防ぐ）
     if q.get("underline"):
         out.append(render_underline(q))
     if q.get("kijutsu_v3"):
         out.append(render_top_answer(q))
+    out.append("</div></div>")  # q-body と q-top（見出し＋設問の要約＋出題意図を割らない塊）を閉じる
+    out.append('<div class="q-body q-rest">')
     if q.get("asks"):
         # 記述：何が問われているか（答えること・条件・字数・採点で見られる物）
         out.append(callout("navy", "【何が問われているか】",

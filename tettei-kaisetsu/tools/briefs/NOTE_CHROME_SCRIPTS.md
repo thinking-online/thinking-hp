@@ -268,3 +268,69 @@ const ed = document.querySelector('.ProseMirror[contenteditable="true"]');
 ```
 
 うまくいかない時：note が貼り付けた img を受け付けず画像が消える／別の画像になる時は、その記事はやり直さずに本文を流し込み直し、8.3（Drive から1枚ずつ）に戻る。
+
+---
+
+## 差分で直す（NOTE_DIFF_UPDATE.md。変更票の所だけを直し、ほかは触らない）
+
+変更票（票.md）と ops.json は、Q列（まとめ記事は P列）の「変更票：」の文書にある。ops.json の文書の中身を「本文の流し込み」の手順1〜3と同じやり方でクリップボードから受け取り、`window.__ops = JSON.parse(受け取った文字)` にする。
+
+### 手順D1：note の本文を、原稿と同じ単位に並べる
+```js
+window.__flat = () => {
+  const ed = document.querySelector('.ProseMirror[contenteditable="true"]'), out = [];
+  const T = s => s.replace(/\s+/g, ' ').trim();
+  const walk = (el) => { for (const c of el.children) { const t = c.tagName;
+    if (t === 'BLOCKQUOTE') { walk(c); continue; }
+    if (t === 'UL' || t === 'OL') { for (const li of c.children) out.push({ k: 'li', t: T(li.textContent), el: li }); continue; }
+    if (t === 'FIGURE') { const img = c.querySelector('img[src*="st-note.com"]'), cap = c.querySelector('figcaption');
+      out.push(img && !c.querySelector('iframe') ? { k: 'img', t: T(cap ? cap.textContent : ''), el: c } : { k: 'card', t: '', el: c }); continue; }
+    if (t === 'H2' || t === 'H3') { out.push({ k: t.toLowerCase(), t: T(c.textContent), el: c }); continue; }
+    if (t === 'HR') { out.push({ k: 'hr', t: '', el: c }); continue; }
+    const x = T(c.textContent); if (x) out.push({ k: t === 'P' ? 'p' : 'other', t: x, el: c });
+  } };
+  walk(ed); return out;
+};
+```
+
+### 手順D2：変更のまとまりを1つずつ直す（文だけのまとまり）
+`hand` が空のまとまりだけをコードで直す。`hand` に画像・カード・引用などがあるまとまりは、票.md を見て手で直す（画像は Drive から、カードは URL を打って Enter）。キャプションだけのまとまり（kind が caption）は、その画像のキャプション欄を書きかえる。
+```js
+window.__applyOp = async (op) => {
+  const T = s => s.replace(/\s+/g, ' ').trim();
+  const f = __flat(), txt = x => ['p', 'h2', 'h3', 'li'].includes(x.k);
+  // 目印の段落（同じ文が2つ以上なら anchor_nth 番目）
+  let ai = -1, seen = 0;
+  if (op.anchor) for (let i = 0; i < f.length; i++) if (txt(f[i]) && f[i].t === T(op.anchor) && ++seen === op.anchor_nth) { ai = i; break; }
+  if (op.anchor && ai < 0) return '目印が見つからない：' + op.anchor.slice(0, 30);
+  // 目印の後ろに、消す段落が票どおりに並んでいるか
+  const olds = op.old.filter(t => ['p', 'h2', 'h3', 'li'].includes(t[0]));
+  const rest = f.slice(ai + 1).filter(txt).slice(0, olds.length);
+  if (olds.some((t, i) => !rest[i] || rest[i].t !== T(t[1]))) return '消す段落が票と合わない（止めて報告）';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tag = t => t[0] === 'li' ? '<ul><li><p>' + esc(t[1]) + '</p></li></ul>' : '<' + t[0] + '>' + esc(t[1]) + '</' + t[0] + '>';
+  const first = ai >= 0 ? f[ai].el : (rest[0] || {}).el, last = rest.length ? rest[rest.length - 1].el : first;
+  // 目印の段落＋消す段落 を、目印の段落＋入れる段落 に置きかえる（目印は同じ文を入れ直すだけ）
+  const html = (ai >= 0 ? tag([f[ai].k, f[ai].t]) : '') + op.new.filter(t => ['p', 'h2', 'h3', 'li'].includes(t[0])).map(tag).join('');
+  const ed = document.querySelector('.ProseMirror[contenteditable="true"]'); ed.focus();
+  const r = document.createRange(); r.setStart(first, 0); r.setEnd(last, last.childNodes.length);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  await new Promise(res => setTimeout(res, 300));
+  const dt = new DataTransfer(); dt.setData('text/html', html); dt.setData('text/plain', 'x');
+  ed.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  return 'OK';
+};
+// 例：for (const op of __ops.ops.filter(o => !o.hand.length && o.kind !== 'caption')) console.log(await __applyOp(op));
+```
+目印の段落が太字やリンクを含む時は、置きかえで太字・リンクが消えることがある。その時は Ctrl+Z で戻し、そのまとまりは手で直す。
+
+### 手順D3：見比べ（差0なら OK。全部直した後）
+```js
+const T = s => s.replace(/\s+/g, ' ').trim();
+const got = __flat().filter(x => ['p', 'h2', 'h3', 'li', 'img'].includes(x.k)).map(x => x.k + '|' + x.t);
+const exp = [].concat(...Object.values(__ops.expected)).filter(t => ['p', 'h2', 'h3', 'li', 'img'].includes(t[0]))
+  .map(t => t[0] === 'img' ? 'img|' + T(t[2]) : t[0] + '|' + T(t[1]));
+const d = []; for (let i = 0; i < Math.max(got.length, exp.length); i++) if (got[i] !== exp[i]) d.push([i, got[i], exp[i]]);
+[got.length, exp.length, d.length, d.slice(0, 5)];   // 差の数が0なら OK
+```
+有料ラインより後ろ（有料部分）も note の編集画面では同じ本文の中に続いているので、同じ見比べで確かめられる。差が0にならない時は「更新する」を押さずに報告する。

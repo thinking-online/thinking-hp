@@ -54,3 +54,11 @@ python3 retro_v2.py --matome まとめ記事.html patch.json 出力フォルダ 
 ```
 
 入力の html は DB の文書の HTML 書き出し。出力は新しい原稿（free.html・paid.html／matome.html）、直す所の一覧（changes.md）、検査（check.txt）。patch.json に書く物は retro_v2.py の頭の説明を見る。F07a は cards.json（kind: textbox）を作って noteimg.py で。
+
+## notediff.py（公開中の記事を「変わった所だけ」直す変更票）
+
+NOTE_DIFF_UPDATE.md の道具。note に今入っている版（note反映版）と直した後の原稿を比べ、変わった所だけを並べた変更票（票.md）と、Chrome のコードが読む ops.json を出す。変わった物が全体の25%以下・まとまりが15か所以下なら「差分で直す」、それより多ければ「まるごと入れかえる（8.3b）」と判定する。
+
+```
+python3 notediff.py note反映版_無料.html 今の無料.html 出力フォルダ note反映版_有料.html 今の有料.html
+```

@@ -53,7 +53,7 @@ THINKING（学部別・逆算個別戦略塾。運営：受験の王様）の「
 | 年度の note 記事を作る（私立・国公立とも。v2） | NOTE_TEMPLATE.md（国公立は「国公立（記述中心）の版」も）→ 道具 tools/note/ → NOTE_REVIEW_BRIEF.md → NOTE_PUBLISH_CHROME.md |
 | 学部のまとめ記事を作る | MATOME_BRIEF.md → NOTE_MATOME_CHROME.md |
 | 悩み記事を作る | NAYAMI_BRIEF.md（→ NOTE_TEMPLATE.md・MATOME_BRIEF.md の該当の所） |
-| 公開中の記事を直す（Chrome） | NOTE_UPDATE_CHROME.md・NOTE_CHROME_SCRIPTS.md |
+| 公開中の記事を直す（Chrome） | まず NOTE_DIFF_UPDATE.md（直す前に note反映版を残す・道具 notediff.py の変更票で「差分」か「まるごと」かを決める）→ 差分なら NOTE_CHROME_SCRIPTS.md の「差分で直す」、まるごとなら NOTE_UPDATE_CHROME.md の 8.3b |
 | 決まり・道具を新しく作る、数字・状態を変える | KEEP_CONSISTENT.md（先に） |
 | 子チャットを動かす・大きい仕事を始める・やり方を良くする | EFFICIENCY_BRIEF.md（先に） |
 | 本を作る子チャットに頼む（共通の進め方） | CHILD_BRIEF.md |

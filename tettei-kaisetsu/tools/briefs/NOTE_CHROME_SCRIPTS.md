@@ -228,6 +228,7 @@ window.__oldImgs.length;   // この数を控える
 控えた数が、原稿の［画像 …］の目印の数から F07a の数（年度記事は1、まとめ記事は0）を引いた数と同じか確かめる。違えば 8.3 に戻る。
 
 ### 手順B：組み直した HTML の［画像 …］の行を、控えた画像に置きかえる（手順4の後、手順5の前）
+Q列（まとめ記事は P列）に「【Chrome へ】…は使い回さず…貼り直す」があれば、先にその番号を `window.__redo = ['P14a'];` のように打つ（無ければ `window.__redo = [];`）。その画像は P02 と同じ扱い（控えた数には入る。目印のまま残し、Drive のフォルダから貼る）。
 ```js
 window.__useOld = (html) => {
   let k = 0, marks = 0;   // 無料部分と有料部分をつないで1回で処理する（別々に動かすと番号が0に戻り、違う画像が入る）
@@ -235,7 +236,7 @@ window.__useOld = (html) => {
     if (/^F07a/.test(no)) return m;              // F07a は Drive から貼るので目印のまま残す
     const src = window.__oldImgs[k++];
     if (!src) return m;
-    if (/^P02/.test(no)) return m;               // P02 は作り直した記事があるので、数だけ数えて Drive から貼る
+    if (/^P02/.test(no) || (window.__redo || []).includes(no)) return m;   // P02 と、Q列（まとめ記事は P列）の【Chrome へ】に書いた貼り直す画像は、数だけ数えて Drive から貼る
     marks++;
     // note は figure に id と幅・高さが無いと本文ごと空になる。早稲田法2023 で動いた形：id はランダム、width=620、height は縦横の比で、空の figcaption を付ける
     const im = window.__oldMeta && window.__oldMeta[k - 1] || {};

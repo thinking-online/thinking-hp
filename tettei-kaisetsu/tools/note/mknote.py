@@ -111,7 +111,7 @@ def with_word(q):
     """選択の答え。記号だけの時は、短い選択肢の語句を足す（「(い)」→「(い) halt」）。"""
     a = plain(q.get('answer_display') or q.get('answer', ''))
     for c in q.get('choices') or []:
-        if isinstance(c, dict) and c.get('key') == a and 0 < len(c.get('en', '')) <= 40:
+        if isinstance(c, dict) and c.get('key') == a and plain(c.get('en', '')) != a and 0 < len(c.get('en', '')) <= 40:  # 選択肢の記号が語そのものの時は重ねない
             return f'{a} {plain(c["en"])}'
     return a
 
@@ -315,6 +315,8 @@ def main():
 
     # 解答一覧
     al = answer_lines(B, kind)
+    if kind == 'kokkouritsu':  # 設定ファイルで指定した答えの表示（ans_over）は国公立でも使う
+        al = [(no, ti, [(it[0], A.get('ans_over', {}).get(f'{no}-{it[0]}') or it[1], *it[2:]) for it in items]) for no, ti, items in al]
     if kind == 'kokkouritsu':
         d.h2(f'解答例の一覧（{ALL}）')
         d.p(A['answers_lead'])
@@ -492,7 +494,7 @@ def main():
             for qq in part['questions']:
                 if qq.get('rubric'):
                     q.h3(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
-                    q.ul([f'{plain(r["element"])}（{pts(r["points"])}）' for r in qq['rubric']])
+                    q.ul([P.get('rubric_over', {}).get(f'{part["no"]}-{qq["id"]}-{k}') or f'{plain(r["element"])}（{pts(r["points"])}）' for k, r in enumerate(qq['rubric'], 1)])  # 本の中の「下の表」などを指す言葉は設定で書き直す
     q.h2('正解の確かめ方')
     for t in P['check']:
         q.p(t)

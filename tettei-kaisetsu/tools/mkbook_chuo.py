@@ -5,7 +5,8 @@
   <年度フォルダ>/content/data/<id>.py に書く。年度フォルダ・cfg.py は scratchpad に置く（中身はリポジトリに入れない）。
 cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_src, howto_ans, lead,
   rows（大問ごとの material・min・〔points_official の時〕pt）, time_plan, diff_points, answer_notes, sources,
-  任意で univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls。
+  任意で exam_head（冒頭の試験情報の1行目を置き換える。学部で配点が違う時など）、time_note（冒頭の注の1行目を置き換える）、
+  univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
 import sys, runpy, pprint, importlib.util, os, re
@@ -33,7 +34,7 @@ total = 0
 nq = 0
 for (n, P), row in zip(parts, CFG["rows"]):
     qs = P["questions"]
-    k = len(qs)
+    k = sum(int(q.get("marks", 1)) for q in qs)  # 1つの設問でマークが2つ以上（整序など）の時は設問に "marks"
     nq += k
     pt = sum(pts(q) for q in qs) if not CFG.get("points_official") else row["pt"]
     total += pt
@@ -43,7 +44,7 @@ for (n, P), row in zip(parts, CFG["rows"]):
 src_name = CFG["answer_src"]  # 例: "大学公表の解答"
 # 3行に分けて出す（list → 段落ごと）。ラベル【…】の途中や、ラベルと数字の間で改行しないように
 # （CLAUDE.md：短い言葉を途中で改行しない）。】の後ろは改行しない空白（U+00A0）。
-exam_line = [f"【試験時間】{CFG['minutes']}分\u3000【英語の配点】{CFG['eng_points']}点"
+exam_line = [CFG["exam_head"] if CFG.get("exam_head") else f"【試験時間】{CFG['minutes']}分\u3000【英語の配点】{CFG['eng_points']}点"
              f"（{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}による。{CFG['date']}実施）",
              f"【大問数】{len(parts)}\u3000【解答数】{nq}（すべてマーク）",
              (f"【配点】{CFG['points_note']}" if CFG.get("points_official") else
@@ -62,7 +63,7 @@ BOOK = {
                  "structure_head": ["大問", "素材（出典）", "語数", "設問数", "配点" if CFG.get("points_official") else "自己採点の点", "目安時間"],
                  "structure_cls": CFG.get("structure_cls", ["c key nowrap", "", "c nowrap", "", "c nowrap", "c nowrap"]),
                  "structure": struct, "time_plan": CFG["time_plan"], "diff_points": CFG["diff_points"],
-                 "notes": [f"※ 試験時間{CFG['minutes']}分・英語の配点{CFG['eng_points']}点は、大学の{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}によります。",
+                 "notes": [CFG.get("time_note") or f"※ 試験時間{CFG['minutes']}分・英語の配点{CFG['eng_points']}点は、大学の{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}によります。",
                            pt_note, "※ 語数は概算（±10％程度）です。"] + CFG.get("notes_extra", [])},
     "parts": "__PARTS__",
     "summary": {"lead": "まず自己採点。落とした設問を「型」（A〜E）で分けて、型ごとに復習する。知識の不足ではなく、どの手がかりを見落としたかで分けるのがこの本の方針です。",

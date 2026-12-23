@@ -21,7 +21,7 @@ def masked(src, n, areas, fd):
     f = ImageFont.truetype(fd + '/MPLUSRounded1c-Medium.ttf', 30)
     for y0, y1 in areas:
         d.rectangle([0, int(H * y0), W, int(H * y1)], fill='white')
-        d.text((W / 2, H * (y0 + y1) / 2), '（前の設問の解説のつづき。サンプルでは省いています）', font=f, fill='#555555', anchor='mm')
+        d.text((W / 2, H * (y0 + y1) / 2), '（ほかの設問の解説です。サンプルでは省いています）', font=f, fill='#555555', anchor='mm')
     b = io.BytesIO(); im.save(b, 'PDF', resolution=200.0, quality=88)
     b.seek(0); return PdfReader(b).pages[0]
 

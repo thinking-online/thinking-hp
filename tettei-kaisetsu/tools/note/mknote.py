@@ -29,7 +29,7 @@ def load_book(datafile, partsdir):
 
 def plain(s):
     s = re.sub(r'\{\{(.+?)\}\}', r'\1', str(s))
-    s = s.replace('**', '').replace('【推定】', '（THINKING の推定）')
+    s = s.replace('\u2060', '').replace('**', '').replace('【推定】', '（THINKING の推定）')
     return s
 
 
@@ -95,7 +95,7 @@ def answer_lines(B, kind):
     for part in B['parts']:
         items = []
         for q in part['questions']:
-            qid = str(q['id'])
+            qid = plain(q['id'])
             if kind == 'kokkouritsu':
                 written = bool(q.get('rubric'))  # 採点基準がある設問＝記述。無い設問（選択）は答えの語句まで見せる
                 a = strip_marks(plain(q['answer'])) if written else with_word(q)
@@ -130,16 +130,18 @@ def koku_answers(B, no, items, mark):
     """国公立の解答例の一覧。採点基準（rubric）のある設問は1問ずつ、選択・正誤などの設問は組ごとに1行にまとめる。
     mark：{'I/Question 1(D)': '※'} のように、答えの後ろに付ける印（手元に無い資料がある設問など）。"""
     part = next(p for p in B['parts'] if p['no'] == no)
-    kij = {str(q['id']) for q in part['questions'] if q.get('rubric')}
+    kij = {plain(q['id']) for q in part['questions'] if q.get('rubric')}
     out, grp = [], None
-    raw = {str(q['id']): plain(q.get('answer_display') or q.get('answer', '')) for q in part['questions']}
+    raw = {plain(q['id']): plain(q.get('answer_display') or q.get('answer', '')) for q in part['questions']}
     for qid, a, typ, *_ in items:
         a = (a if qid in kij else raw[qid]) + mark.get(f'{no}/{qid}', '')  # 組にまとめる時は、大学の書き方のまま記号だけ
         if qid in kij:
-            if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
+            if len(items) > 1 and re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
                 lab = f'{no}-{qid}'
             elif len(items) == 1 or re.fullmatch(r'[ぁ-ん一-龥]+', qid):
                 lab = f'大問{no}'
+            elif qid.startswith(f'{no}-'):  # 「III-1」のように、大問の番号が入っている名前
+                lab = f'大問{qid}'
             else:
                 lab = f'大問{no} {qid}'
             out.append(f'{lab}（{plain(typ)}）：{a}'); grp = None
@@ -149,6 +151,8 @@ def koku_answers(B, no, items, mark):
         if m is None and not re.fullmatch(r'Q\.?\s*\d+|\d+', qid):
             out.append(f'大問{no} {qid}（{plain(typ)}）：{a}'); grp = None
             continue
+        if not m:  # 「Q.1」のような通し番号は、大問ごとに1行
+            head, typ = '', '選択'
         if grp and grp[0] == (head or typ):
             grp[1].append(f'{sub} {a}'); out[grp[2]] = grp[3] + ' ／ '.join(grp[1])
         else:
@@ -289,6 +293,8 @@ def main():
         d.h3(S['pre_steps']['h'])
         for t in S['pre_steps'].get('p', []):
             d.p(t)
+        if S['pre_steps'].get('ul'):  # 根拠の英文など
+            d.ul(S['pre_steps']['ul'])
     d.h3(S['steps_heading'])
     d.img('F03_1問まるごと_考え方の手順.png', S['f03_caption'])
     cards.append(dict(file='F03_1問まるごと_考え方の手順.png', kind='steps', title=S['steps_heading'], sub=S['f03_sub'], steps=S['steps']))
@@ -336,6 +342,14 @@ def main():
                 else:
                     lab = f'大問{no}'
                 typ = re.sub(r'（選択）$', '', plain(typ))
+                if not written and A.get('answers_compact'):  # 続く小問（問1(1)(2)…・問4①②…）を1行に
+                    m = re.fullmatch(r'(.*\d)\s*([(（]\w+[)）]|[①-⑳])', qid)
+                    if m and sel and sel[-1].startswith(f'大問{no} {m[1]}（') and sel_typ == typ:
+                        sel[-1] += f'／{m[2]} {a}'
+                    else:
+                        sel.append(f'大問{no} {m[1]}（{re.sub("（.*?）$", "", typ)}）：{m[2]} {a}' if m else f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}')
+                    sel_typ = typ
+                    continue
                 if not written:
                     sel.append(f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}')
                     continue
@@ -385,7 +399,10 @@ def main():
     rows = []
     for r in tp:
         mins = int(re.sub(r'\D', '', r[2]))
-        rows.append([plain(r[1]), A['f07_desc'].get(plain(r[1]), ''), mins])
+        nm = plain(r[1]).replace(*A['f07_rename']) if A.get('f07_rename') else plain(r[1])
+        rows.append([nm, A['f07_desc'].get(nm, ''), mins])
+        if nm not in A['f07_desc']:
+            print(f'見る：f07_desc に「{nm}」の説明が無い')
     f07 = 'F07_大問の並びと目安時間.png'
     total = sum(r[2] for r in rows)
     unit = A.get('time_unit', '分')  # 試験時間が確かめられていない年度は '%'（全体を100とした割合）
@@ -397,9 +414,10 @@ def main():
                       sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else A.get('f07_sub') or '（目安時間は THINKING の推定）', unit=unit,
                       rows=rows, short=A['f07_short']))
     for p_ in A['parts_text']:
-        h3, _, rest = p_['head'].partition('・')  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ
+        m_ = re.search(r'・(?=\d+点)', p_['head'])  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ。題の中に「・」があっても点の所で切る
+        h3, rest = (p_['head'][:m_.start()], p_['head'][m_.end():]) if m_ else p_['head'].partition('・')[::2]
         d.h3(h3.split('（')[0])
-        d.p(('・'.join(p_['head'].split('・')[1:]) + '。' if rest else '') + p_['text'])
+        d.p((rest + '。' if rest else '') + p_['text'])
     d.p(A['time_note'])
 
     # 書いた人・合格者の声
@@ -493,7 +511,11 @@ def main():
         for part in B['parts']:
             for qq in part['questions']:
                 if qq.get('rubric'):
-                    q.h3(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
+                    no, qi = str(part['no']), plain(qq['id'])  # 大問に1問だけ（III・III-1 型）の時は「大問III III」と重ねない
+                    if qi == no or qi.startswith(no + '-'):
+                        q.h3(f'大問{qi} {re.sub("（(.*)）", chr(12539) + chr(92) + "1", plain(qq.get("type", "")))}・{pts(qq.get("points", ""))}')
+                    else:
+                        q.h3(f'大問{no} {qi}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
                     q.ul([P.get('rubric_over', {}).get(f'{part["no"]}-{qq["id"]}-{k}') or f'{plain(r["element"])}（{pts(r["points"])}）' for k, r in enumerate(qq['rubric'], 1)])  # 本の中の「下の表」などを指す言葉は設定で書き直す
     q.h2('正解の確かめ方')
     for t in P['check']:

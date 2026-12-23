@@ -31,8 +31,8 @@ h1{font-weight:800;font-size:58px;margin:40px 0 10px;line-height:1.3}
 .row:last-child{border-bottom:none}
 .chk{flex:none;width:50px;height:50px;border:3px solid #222;border-radius:10px;background:#f9e4a2;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px}
 .steps{display:grid;grid-template-columns:max-content 1fr;gap:22px 24px}
-.stepk{flex:none;min-width:190px;padding:0 18px;border:3.5px solid #222;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:36px;text-align:center;line-height:1.35;white-space:nowrap}
-.stepv{flex:1;border:3.5px solid #222;border-radius:20px;padding:22px 28px;font-size:31px;line-height:1.65}
+.stepk{flex:none;min-width:190px;padding:14px 18px;border:3.5px solid #222;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:36px;text-align:center;line-height:1.35;white-space:nowrap}
+.stepv{flex:1;display:flex;align-items:center;border:3.5px solid #222;border-radius:20px;padding:22px 28px;font-size:31px;line-height:1.65}
 table{width:100%%;border-collapse:separate;border-spacing:0;font-size:28px;line-height:1.5}
 th{background:#f9e4a2;font-weight:800;padding:14px 16px;border-bottom:3px solid #222;text-align:left;white-space:nowrap}
 td{padding:14px 16px;border-bottom:2px dashed #ccc;vertical-align:top}
@@ -93,7 +93,8 @@ def steps(c):
     out += '<div class="steps">'  # 左の箱の幅を全部の段でそろえる
     for i, (k, v) in enumerate(c['steps']):
         hl = ' y' if i == n - 1 else ''
-        out += f'<div class="stepk{hl}">{"" if c.get("nonum") else f"{i + 1}<br>"}{e(k)}</div><div class="stepv">{e(v)}</div>'
+        num = '' if c.get('nonum') else f'{i + 1}<br>'
+        out += f'<div class="stepk{hl}">{num}{e(k)}</div><div class="stepv"><div>{e(v)}</div></div>'
     return out + '</div>'
 
 
@@ -152,6 +153,26 @@ def timebar(c):
     return out
 
 
+def stack(c):
+    """年度ごとの積み上げの帯（まとめ記事用）。rows＝[[名前, [値, …]], …]・series＝[凡例, …]・unit・totals（右の合計を概算で書く時の文字）。"""
+    out = head(c)
+    top = max(sum(v) for _, v in c['rows']); u = c.get('unit', '')
+    out += '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:26px">'
+    out += ''.join(f'<div class="label {COLORS[i]}" style="margin:0;font-size:27px;padding:6px 18px">{e(k)}</div>' for i, k in enumerate(c['series'])) + '</div>'
+    for n, (name, vals) in enumerate(c['rows']):
+        tot = sum(vals)
+        out += f'<div style="display:flex;align-items:center;gap:18px;margin-bottom:22px"><div class="nw" style="flex:none;width:180px;font-weight:800;font-size:34px">{e(name)}</div>'
+        out += f'<div style="flex:1;min-width:0"><div class="bar" style="height:92px;margin:0;width:{tot / top * 100:.2f}%">'
+        for i, v in enumerate(vals):
+            if v:
+                w = v / top * 100
+                out += f'<div class="seg {COLORS[i]}" style="width:{v / tot * 100:.3f}%;font-size:29px">{f"{v:,}" if w >= c.get("min_w", 7) else ""}</div>'
+        out += f'</div></div><div class="nw" style="flex:none;width:{c.get("total_w", 200)}px;text-align:right;font-weight:800;font-size:32px">{c.get("total_pre", "")}{e(c["totals"][n]) if c.get("totals") else f"{tot:,}"}{u}</div></div>'
+    if c.get('note'):
+        out += f'<div class="cap">{e(c["note"])}</div>'
+    return out
+
+
 def shot(c):
     out = head(c)
     for s in c['images']:
@@ -185,7 +206,7 @@ def cover(c):
 
 
 RENDER = dict(timebars=timebars, cover=cover, checklist=checklist, steps=steps, table=table, grades=grades, textbox=textbox,
-              answers=answers, timebar=timebar, shot=shot)
+              answers=answers, timebar=timebar, stack=stack, shot=shot)
 
 CHECK_JS = """() => {
   const bad = [];

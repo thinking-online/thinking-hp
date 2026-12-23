@@ -326,6 +326,9 @@ def toc_entries(b):
         # 精読（core）は小さく扱う：目次には出さない（本文では設問の前に短く置く）
         trans_label = ("全訳（段落ごとの全訳と「つまり」）" if is_v2_translation(p)
                        else "全訳（原文に忠実な訳・かみくだいた訳）")
+        if p.get("omitted"):
+            ents.append((f"part{i}", f"大問{p['no']}　{p['title']}", [(f"p{i}-identity", "設問の形と配点")]))
+            continue
         subs = [
             (f"p{i}-identity", "この文章の正体／設問タイプと攻め方"),
             (f"p{i}-map", p.get("map_toc", "英文マップ")),
@@ -731,6 +734,13 @@ def render_part(i, p) -> str:
     if p.get("source"):
         out.append(f'<div class="part-source"><span class="src-lbl">出典</span>{md(p["source"])}</div>')
     out.append(f'<div class="chapter-lead">{md(p["lead"])}</div>')
+    if p.get("omitted"):
+        # 本文が手元に無い大問（大学も本文を非公開など）：設問の形と配点だけを示し、解説・全訳は作らない
+        out.append(f'<h2 id="p{i}-identity">設問の形と配点</h2>')
+        out.append(table(["設問", "形式", "メモ"], p["types"], "types", ["key c", "nowrap", ""]))
+        if p.get("types_note"):
+            out.append(paras(p["types_note"]))
+        return "".join(out)
 
     out.append(f'<h2 id="p{i}-identity">この文章の正体</h2>')
     out.append(f'<div class="identity">{md(p["identity"])}</div>')
@@ -1332,10 +1342,12 @@ def check_pdf(pdf: Path, b, rep: Report):
         flat = re.sub(r"\s+", "", txt)
         if "�" in txt:
             rep.err("PDF から抜いた文字に U+FFFD（文字化け）があります")
-        must = [b["univ"], SERIES_NAME, "この年度の全体像", "設問ごとの解説", "自己採点表"]
+        must = [b["univ"], SERIES_NAME, "この年度の全体像", "自己採点表"]
+        if any(not p.get("omitted") for p in b["parts"]):  # 扱わない大問（omitted）だけの試し刷りでは探さない
+            must.append("設問ごとの解説")
         if any(p.get("translation") for p in b["parts"]):  # 全訳の無い大問だけの本（和文英訳だけの試し刷りなど）では探さない
             must.append("全訳")
-        must += [re.sub(r"\s+", "", re.sub(r"[*_\[\]]", "", p["identity"]))[:12] for p in b["parts"]]
+        must += [re.sub(r"\s+", "", re.sub(r"[*_\[\]]", "", p["identity"]))[:12] for p in b["parts"] if not p.get("omitted")]
         lost = [m for m in must if re.sub(r"\s+", "", m) not in flat]
         if lost:
             rep.err("PDF から読み戻せない文字列: " + " / ".join(lost))

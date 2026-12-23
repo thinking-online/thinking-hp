@@ -737,3 +737,5 @@ table.answers td.ans.ans-long { font-weight: 400; color: var(--ink); font-size: 
 .emk-legend { font-size: 7.8pt; color: var(--ink); margin-top: 1mm; }
 .ex-ref { font-size: 8.4pt; color: var(--ink); }
 .ev-loc .ev-el { margin-left: 2mm; font-weight: 700; color: var(--verm-d); white-space: nowrap; }
+/* 英語の答案・下線部は両端そろえにしない（語の間が大きく空くため） */
+.top-ans.ex-en, .ex-text.ex-en, .underline-co .ul-text.ul-en { text-align: left; }

@@ -211,3 +211,47 @@ const stale = ['フォロワー', '月時点', '作成中', '準備中', '12月�
 ```
 
 文の一部だけを直した段落（頭の30字が「消す」と「足す」で同じ）は、`stillThere` から外してある。そうした段落は、直した所（一覧で「消す」と「足す」を見比べて違う語）が本文で新しい方になっているかを目で見る。
+
+---
+
+## 画像を使い回す（速いやり方。NOTE_UPDATE_CHROME.md の 8.3b）
+
+### 手順A：本文を消す前に、今の画像の URL を順番に控える（note の編集画面）
+```js
+const ed = document.querySelector('.ProseMirror[contenteditable="true"]');
+// 本文の画像だけ（リンクのカードの中の画像・見出し画像は入れない）
+const imgs = [...ed.querySelectorAll('figure img')]
+  .filter(i => /assets\.st-note\.com/.test(i.src) && !i.closest('[data-embed], .embed, iframe, a[href*="note.com/"]'));
+window.__oldImgs = imgs.map(i => i.src.split('?')[0]);
+window.__oldImgs.length;   // この数を控える
+```
+控えた数が、原稿の［画像 …］の目印の数から F07a の数（年度記事は1、まとめ記事は0）を引いた数と同じか確かめる。違えば 8.3 に戻る。
+
+### 手順B：組み直した HTML の［画像 …］の行を、控えた画像に置きかえる（手順4の後、手順5の前）
+```js
+window.__useOld = (html) => {
+  let k = 0, marks = 0;
+  const out = html.replace(/<p>(?:<strong>)?［画像 ([^］\s]+) ([^］]+)］(?:<\/strong>)?<\/p>/g, (m, no, file) => {
+    if (/^F07a/.test(no)) return m;              // F07a は Drive から貼るので目印のまま残す
+    const src = window.__oldImgs[k++];
+    if (!src) return m;
+    marks++;
+    return '<figure><img src="' + src + '"></figure>';
+  });
+  return { out, used: k, marks };
+};
+const a = __useOld(window.__free), b = __useOld(window.__paid || '');
+[a.used + b.used, window.__oldImgs.length];   // 2つが同じなら OK。違えば置きかえを使わず 8.3 に戻る
+// window.__free = a.out; window.__paid = b.out;   // 同じだった時だけ動かす
+```
+見比べ（手順6）では、置きかえた画像の所（marks の数）は、原稿の［画像 …］の段落が figure になっただけなので差に数えない。
+
+### 手順C：キャプションを入れる
+各画像（figure）のすぐ下の「キャプション：…」の段落の文を、その画像のキャプション欄（画像をクリック →「キャプションを入力」）に入れ、段落を消す。全部終わったら、キャプションの数＝画像の数を確かめる。
+```js
+const ed = document.querySelector('.ProseMirror[contenteditable="true"]');
+[ed.querySelectorAll('figure').length, ed.querySelectorAll('figure figcaption').length,
+ [...ed.children].filter(e => e.textContent.startsWith('キャプション：')).length];  // 画像の数・キャプションの数・残っている「キャプション：」の行（最後は 0）
+```
+
+うまくいかない時：note が貼り付けた img を受け付けず画像が消える／別の画像になる時は、その記事はやり直さずに本文を流し込み直し、8.3（Drive から1枚ずつ）に戻る。

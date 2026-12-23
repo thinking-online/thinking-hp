@@ -12,7 +12,7 @@ for f in sorted(x for x in glob.glob(f"{d}/content/parts/part*.py") if re.fullma
     for q in qs:
         a = html.escape(re.sub(r"\*\*", "", str(q["answer"]))).replace("\n", "<br>")
         out.append(f"<div class='q'><b>{html.escape(str(q['id']))}</b><span>{a}</span></div>")
-css = "@page{size:A4;margin:18mm}body{font-family:'Noto Serif CJK JP','Liberation Serif';font-size:10.5pt;line-height:1.7}h1{font-size:15pt;font-family:'Noto Sans CJK JP'}h2{font-size:12pt;font-family:'Noto Sans CJK JP';border-bottom:1px solid #333;margin:14pt 0 6pt}.q{display:flex;gap:10pt;margin:4pt 0}.q b{flex:0 0 52pt;font-family:'Noto Sans CJK JP'}.q span{flex:1}p.n{font-size:8.5pt;color:#444}"
+css = "@page{size:A4;margin:18mm}body{font-family:'Noto Serif CJK JP','Liberation Serif';font-size:10.5pt;line-height:1.7}h1{font-size:15pt;font-family:'Noto Sans CJK JP'}h2{font-size:12pt;font-family:'Noto Sans CJK JP';border-bottom:1px solid #333;margin:14pt 0 6pt}.q{display:flex;gap:10pt;margin:4pt 0}.q b{flex:0 0 auto;min-width:52pt;white-space:nowrap;font-family:'Noto Sans CJK JP'}.q span{flex:1}p.n{font-size:8.5pt;color:#444}"
 h = f"<html lang=ja><style>{css}</style><h1>{univ} {fac} {year}年度 英語　THINKING解答</h1><p class=n>記述と英作文は THINKING が書いた解答例です（別の書き方でも、内容の要素がそろっていれば正解です）。</p>{''.join(out)}</html>"
 os.makedirs(f"{d}/up_ans", exist_ok=True); o = f"{d}/up_ans/{univ}_{fac}_{year}_英語_THINKING解答.pdf"
 HTML(string=h).write_pdf(o); print(o, os.path.getsize(o))

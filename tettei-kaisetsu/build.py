@@ -490,8 +490,11 @@ def render_question(q, anchor: str = "") -> str:
                            table(["表現", "使い方と例", "どこで使うか"], q["en_tools"], "ktools", ["en-sk", "", ""])))
     if q.get("rubric"):
         deduct = any(r.get("deduct") for r in q["rubric"])
-        lbl = "【採点の要素】" if _OFFICIAL else "【採点基準（THINKING の推定）】"
-        head = ["要素", "配点" if _OFFICIAL else "自己採点の点", "ここまで書けていれば可"]
+        # 記述（kijutsu_v3）は、設問の配点を大学が公表していても、要素ごとの内訳は THINKING の推定（東京外国語大学など）
+        est_split = _OFFICIAL and q.get("kijutsu_v3")
+        lbl = ("【採点基準（要素の内訳は THINKING の推定）】" if est_split
+               else "【採点の要素】" if _OFFICIAL else "【採点基準（THINKING の推定）】")
+        head = ["要素", "要素の点" if est_split else "配点" if _OFFICIAL else "自己採点の点", "ここまで書けていれば可"]
         rows = [[r["element"], self_points(r["points"], _OFFICIAL), r["criteria"]] + ([r.get("deduct", "")] if deduct else [])
                 for r in q["rubric"]]
         if deduct:
@@ -511,7 +514,7 @@ def render_question(q, anchor: str = "") -> str:
         inner = "".join(f'<p>{md(ex.get("label", ""))}　{md(ex["text"])}</p>' for ex in q["examples"])
         out.append(callout("teal", "【答案例】", inner))
     if q.get("ng"):
-        out.append(callout("verm", "【減点される書き方】",
+        out.append(callout("verm", f'【{q.get("ng_label", "減点される書き方")}】',
                            table(["答案", "どこが足りないか"], [[n["text"], n["why"]] for n in q["ng"]], "ng",
                                  ["", ""])))
     if q.get("pitfalls"):
@@ -553,7 +556,9 @@ def render_underline(q) -> str:
         lab, t = (it.get("label", ""), it.get("text", "")) if isinstance(it, dict) else ("", it)
         cls = "ul-text ul-en" if is_mostly_english(t) else "ul-text"
         rows.append((f'<div class="ul-lbl">{md(lab)}</div>' if lab else "") + f'<div class="{cls}">{md(t)}</div>')
-    return callout("navy", "【下線部】", "".join(rows), "underline-co nobreak")
+    # 下線部の無い設問は、設問の文を label「設問の文」で載せる → 札も【設問】にする
+    is_q = bool(items) and all(isinstance(it, dict) and it.get("label", "").startswith("設問の文") for it in items)
+    return callout("navy", "【設問】" if is_q else "【下線部】", "".join(rows), "underline-co nobreak")
 
 
 def full_examples(q):
@@ -759,7 +764,7 @@ def render_part(i, p) -> str:
     out.append('<h2>設問タイプと攻め方</h2>')
     out.append(table(["設問", "タイプ", "攻め方"], p["types"], "types", ["key c", "nowrap", ""]))
     if p.get("types_note"):
-        out.append(callout("verm", "【要注意の罠】", paras(p["types_note"]), "trap"))
+        out.append(callout("verm", f'【{p.get("types_note_label", "要注意の罠")}】', paras(p["types_note"]), "trap"))
 
     out.append(f'<h2 id="p{i}-map">{md(p.get("map_title", "英文マップ ― 段落の流れと設問の在りか"))}</h2>')
     if p.get("map_flow"):

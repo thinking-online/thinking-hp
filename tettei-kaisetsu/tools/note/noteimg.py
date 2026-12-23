@@ -18,7 +18,7 @@ CSS = """
 @font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-Bold.ttf');font-weight:700}
 @font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-ExtraBold.ttf');font-weight:800}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:%dpx;background:#fff;font-family:R,sans-serif;color:#222;font-weight:500}
+body{width:%dpx;background:#fff;font-family:R,sans-serif;color:#222;font-weight:500;line-break:strict;text-wrap:pretty}
 .page{padding:28px 56px 40px;position:relative}
 .tag{display:inline-flex;align-items:center;border:3px solid #222;border-radius:12px;padding:6px 22px;opacity:.38;font-weight:800;font-size:30px;white-space:nowrap}
 .wm{text-align:right;opacity:.38;font-weight:800;font-size:30px;margin-top:36px;white-space:nowrap}

@@ -35,9 +35,11 @@ def main():
     ov = PdfReader(io.BytesIO(pdf)); assert len(ov.pages) == len(pages)
     w = PdfWriter()
     for n, o in zip(pages, ov.pages):
-        g = r.pages[n - 1]; g.merge_page(o); w.add_page(g)
+        g = w.add_page(r.pages[n - 1]); g.merge_page(o)  # 先に写してから重ねる（元のページに重ねると、表示が消えるページがある）
     w.compress_identical_objects(remove_unreferenced=True)
     w.write(out)
+    miss = [n for n, g in zip(pages, PdfReader(out).pages) if 'サンプル（' not in g.extract_text()]
+    assert not miss, f'下の「サンプル」の表示が無いページ：本編の{miss}ページ'
     print(out, len(pages), 'ページ', os.path.getsize(out) // 1024, 'KB')
 
 

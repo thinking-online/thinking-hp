@@ -430,7 +430,7 @@ def main():
     else:
         d.img(f07, A.get('f07_caption') or f'{Y}年度 {U} {F} 英語：すすめる解く順番と目安時間（合計{total}分。THINKING の推定）。')
     if A.get('f07_bars'):  # 冊子（試験）が2つある大学：帯を冊子ごとに1本ずつ
-        cards.append(dict(file=f07, kind='timebars', title='解く順番と目安時間', sub='（どちらの冊子も合計90分の練習。THINKING の推定）' if A.get('f07_unknown') else '（どちらの冊子も合計90分。目安は THINKING の推定）', bars=A['f07_bars'], note=A.get('f07_note', '')))
+        cards.append(dict(file=f07, kind='timebars', title='解く順番と目安時間', sub=A.get('f07_sub') or ('（どちらの冊子も合計90分の練習。THINKING の推定）' if A.get('f07_unknown') else '（どちらの冊子も合計90分。目安は THINKING の推定）'), bars=A['f07_bars'], note=A.get('f07_note', '')))
     else: cards.append(dict(file=f07, kind='timebar', title='解く順番と時間の割合' if unit == '%' else f'解く順番と目安時間（合計{total}分）',
                       sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else A.get('f07_sub') or '（目安時間は THINKING の推定）', unit=unit,
                       rows=rows, short=A['f07_short']))

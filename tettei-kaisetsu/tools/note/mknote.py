@@ -126,6 +126,37 @@ def miss_where(B, key):
     return '、'.join(out)
 
 
+def koku_answers(B, no, items, mark):
+    """国公立の解答例の一覧。採点基準（rubric）のある設問は1問ずつ、選択・正誤などの設問は組ごとに1行にまとめる。
+    mark：{'I/Question 1(D)': '※'} のように、答えの後ろに付ける印（手元に無い資料がある設問など）。"""
+    part = next(p for p in B['parts'] if p['no'] == no)
+    kij = {str(q['id']) for q in part['questions'] if q.get('rubric')}
+    out, grp = [], None
+    raw = {str(q['id']): plain(q.get('answer_display') or q.get('answer', '')) for q in part['questions']}
+    for qid, a, typ, *_ in items:
+        a = (a if qid in kij else raw[qid]) + mark.get(f'{no}/{qid}', '')  # 組にまとめる時は、大学の書き方のまま記号だけ
+        if qid in kij:
+            if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
+                lab = f'{no}-{qid}'
+            elif len(items) == 1 or re.fullmatch(r'[ぁ-ん一-龥]+', qid):
+                lab = f'大問{no}'
+            else:
+                lab = f'大問{no} {qid}'
+            out.append(f'{lab}（{plain(typ)}）：{a}'); grp = None
+            continue
+        m = re.fullmatch(r'(.+?)\s*([(（]\w+[)）])', qid)
+        head, sub = (m.group(1), m.group(2)) if m else ('', qid)
+        if m is None and not re.fullmatch(r'Q\.?\s*\d+|\d+', qid):
+            out.append(f'大問{no} {qid}（{plain(typ)}）：{a}'); grp = None
+            continue
+        if grp and grp[0] == (head or typ):
+            grp[1].append(f'{sub} {a}'); out[grp[2]] = grp[3] + ' ／ '.join(grp[1])
+        else:
+            grp = [head or typ, [f'{sub} {a}'], len(out), f'大問{no} {head}（{plain(typ)}）：' if head else f'大問{no}（{plain(typ)}）：']
+            out.append(grp[3] + grp[1][0])
+    return out
+
+
 def pts(p):
     """「12【推定】」→「12点（THINKING の推定）」。数字でない物（「0（加えてよい）」）はそのまま。"""
     p = str(p); est = '【推定】' in p; n = p.replace('【推定】', '')
@@ -198,6 +229,7 @@ def main():
     ALL = A.get('n_label') or f'全{nq}問'  # 扱わない大問がある年度は「大問VII以外の45問」のように書く
     ov = B['overview']
     cards = []
+    MT = A.get('matome_text', '学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')  # 日程単位の国公立は「◯◯大学 前期 英語のまとめ記事…」
 
     # ---------- 無料部分 ----------
     d = Doc()
@@ -212,7 +244,10 @@ def main():
     d.p('解説データの外の数字・言葉の出どころ（確かめる係が照合する所）：' + A['sources_memo'])
     d.hr()
     d.mark('［見出し画像：本文には貼らず、noteの一番上の「見出し画像」の枠に入れる（上のメモの画像）］')
-    d.p(A['summary'] + 'この記事は、学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。')
+    sm = A['summary'] if isinstance(A['summary'], list) else [A['summary']]  # 長い時は2段落に分ける（1段落250字まで）
+    for t in sm[:-1]:
+        d.p(t)
+    d.p(sm[-1] + 'この記事は、学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。')
     d.mark('［シリーズ紹介の動画：Chrome が DB の設定タブから、ここ（最初の段落のすぐ下）に入れる］')
     d.mark('［引用ここから］')
     d.p('【この記事を書いているのは】')
@@ -229,7 +264,7 @@ def main():
         d.p('・' + t)
     d.mark('［引用ここまで］')
     d.p(A['who_for'])
-    d.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')
+    d.p(MT)
     d.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
     d.h2('この記事で手に入るもの')
     f01 = 'F01_この記事で手に入るもの.png'
@@ -285,6 +320,10 @@ def main():
         d.p(A['answers_lead'])
         for no, title, items in al:
             d.p(f'大問{no}：{plain(title)}', bold=True)
+            if A.get('answers_group'):  # 選択・正誤の設問を組（Question 1 など）ごとに1行へ。採点基準のある設問は1問ずつ
+                for q_ in koku_answers(B, no, items, A.get('answer_mark', {})):
+                    d.quote([q_])  # 1問ずつ囲みにする（1スクロールの密度）。選択の設問は組ごとに1つ
+                continue
             sel = []  # 選択の設問（採点基準が無い設問）は、続く分を1つの囲みにまとめる
             for qid, a, typ, written in items:
                 if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
@@ -302,6 +341,8 @@ def main():
                 d.quote([f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}'])  # 記述は1問ずつ囲みにする（1スクロールの密度）
             if sel:
                 d.quote(sel)
+        if A.get('answer_mark_note'):
+            d.p(A['answer_mark_note'])
     else:
         f06 = 'F06_解答一覧.png'
         d.h2(f'解答一覧（{ALL}）')
@@ -331,6 +372,9 @@ def main():
     cards.append(dict(file='F07a_基本データ.png', kind='textbox', title=f'{Y}年度の基本データ', sub=f'{U} {F} 英語',
                       boxes=[dict(paras=['・' + t for t in A.get('basic_img') or [x.split('（')[0] for x in bd if len(x.split('（')[0]) <= 30]])]))  # 画像は要点だけ（詰めすぎない）
     d.ul(bd[half:])
+    for g in A.get('basic_groups', []):  # 学部・学類ごとの配点など、短い箇条書きで見せる物（小見出し＋1項目40字まで）
+        d.h3(g['h'])
+        d.ul(g['items'])
 
     # 目安時間
     d.h2('大問ごとの目安時間と解く順番')
@@ -341,8 +385,13 @@ def main():
         rows.append([plain(r[1]), A['f07_desc'].get(plain(r[1]), ''), mins])
     f07 = 'F07_大問の並びと目安時間.png'
     total = sum(r[2] for r in rows)
-    d.img(f07, f'{Y}年度 {U} {F} 英語：すすめる解く順番と目安時間（合計{total}分。THINKING の推定）。')
-    cards.append(dict(file=f07, kind='timebar', title=f'解く順番と目安時間（合計{total}分）', sub='（目安時間は THINKING の推定）',
+    unit = A.get('time_unit', '分')  # 試験時間が確かめられていない年度は '%'（全体を100とした割合）
+    if unit == '%':
+        d.img(f07, f'{Y}年度 {U} {F} 英語：すすめる解く順番と時間の割合（試験時間全体を100とした割合。THINKING の推定）。')
+    else:
+        d.img(f07, f'{Y}年度 {U} {F} 英語：すすめる解く順番と目安時間（合計{total}分。THINKING の推定）。')
+    cards.append(dict(file=f07, kind='timebar', title='解く順番と時間の割合' if unit == '%' else f'解く順番と目安時間（合計{total}分）',
+                      sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else '（目安時間は THINKING の推定）', unit=unit,
                       rows=rows, short=A['f07_short']))
     for p_ in A['parts_text']:
         h3, _, rest = p_['head'].partition('・')  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ
@@ -424,14 +473,14 @@ def main():
     if diffs:
         q.img('P03_差がつく設問の一覧.png', f'{Y}年度 {U} {F} 英語で、とくに差がつく設問の一覧。')
         cards.append(dict(file='P03_差がつく設問の一覧.png', kind='checklist', title='差がつく設問の一覧', sub=f'{Y}年度 {F} 英語',
-                          groups=[dict(label='とくに差がつく', color='y', items=P.get('p03_items') or [f'{a.split()[0]} {b[len("差がつく設問："):]}' if b.startswith('差がつく設問：') else f'{a}：{b}' for a, b in diffs])]))
+                          groups=[dict(label='とくに差がつく', color='y', items=P.get('p03_items') or P.get('diff_card') or [f'{a.split()[0]} {b[len("差がつく設問："):]}' if b.startswith('差がつく設問：') else f'{a}：{b}' for a, b in diffs])]))
     for pp in P['parts']:
         q.h3(pp['h'])
         q.p(pp['lead'])
         for item in pp.get('diffs', []):
             q.p(item[0], bold=True)
             for t in item[1:]:
-                q.p(t)
+                q.quote([t]) if P.get('diff_quote') and t.startswith('直し方') else q.p(t)
         if pp.get('pdf_image'):
             q.p(pp['pdf_image'][1])
             q.img(pp['pdf_image'][0], pp['pdf_image'][1])
@@ -449,15 +498,22 @@ def main():
     q.h2('失点の型と復習の順番')
     q.p(P.get('miss_lead') or plain(B['summary']['review_lead']))
     nmiss = {m['key']: sum(m['key'] in qq.get('miss_types', []) for pp in B['parts'] for qq in pp['questions']) for m in B['summary']['miss_types']}
-    q.p('かっこの中は、この年度で当てはまる設問の数と、その設問です。')
+    for t in P.get('review_order', []):  # この年度の復習の順番（設問番号と数つきで）
+        q.p(t)
+    if not P.get('miss_examples'):
+        q.p('かっこの中は、この年度で当てはまる設問の数と、その設問です。')
     q.img('P04_失点の型.png', f'{Y}年度 {U} {F} 英語の失点の型（足りない力の名前）。')
     cards.append(dict(file='P04_失点の型.png', kind='checklist', title='失点の型', sub=f'{Y}年度 {F} 英語',
                       groups=[dict(label='自分の型を数える', color='y', items=[f'{m["key"]} {plain(m["name"])}（{nmiss[m["key"]]}問）' for m in B['summary']['miss_types']])]))
     for m_ in B['summary']['miss_types']:
+        if P.get('miss_examples'):  # 設問を全部並べる代わりに、この年度の例を1つ
+            ex = P.get('miss_examples', {}).get(m_['key'])  # この年度の例（設問番号つき）
+            q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問）' + (f'（例：{ex}）' if ex else '') + '：' + plain(m_['action']).replace('この本の', '解説PDFの')])
+            continue
         w = miss_where(B, m_['key'])
         q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問' + (f'：{w}' if w else '') + f'）：{plain(m_["action"]).replace("この本の", "解説PDFの")}'])
     q.h2('ほかの年度')
-    q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')
+    q.p(MT)
     q.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
     q.h2('修正があった時・ご利用の注意')
     q.p('解説に直す所が見つかった時は、同じリンクのフォルダの PDF を新しい版に差し替えます（リンクは変わりません）。')
@@ -495,6 +551,11 @@ def main():
     for bad in [r'\d+年\d+月時点', '準備中', '作成中', '12月から', r'あと\d+か月']:
         if re.search(bad, re.sub(r'<p style="background[^"]*">.*?</p>', '', free + q.html(''))):
             chk.append(f'NG 古くなる言葉「{bad}」がある（NOTE_TEMPLATE の決まり）')
+    for nm, h in [('無料', free), ('有料', q.html(''))]:
+        for t in re.findall(r'<p>(.*?)</p>', re.sub(r'(［引用ここから］</p>).*?(<p style="[^"]*">［引用ここまで］)', r'\1\2', h.split('<hr>', 1)[-1], flags=re.S), flags=re.S):
+            t = html.unescape(re.sub(r'<[^>]+>', '', t))
+            if len(t) > 250:
+                chk.append(f'密度：{nm}部分に{len(t)}字の段落（250字まで）… {t[:30]}')
     if len(A['title']) > 60:
         chk.append(f'NG タイトルが長い（{len(A["title"])}字）')
     (out / 'check.txt').write_text('\n'.join(chk), encoding='utf-8')

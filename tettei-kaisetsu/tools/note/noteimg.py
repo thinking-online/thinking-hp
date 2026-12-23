@@ -137,17 +137,17 @@ def answers(c):
 
 def timebar(c):
     out = head(c)
-    total = sum(m for _, _, m in c['rows'])
+    total = sum(m for _, _, m in c['rows']); u = c.get('unit', '分')
     out += '<div class="bar">'
     for i, (k, _, m) in enumerate(c['rows']):
         w = m / total * 100
-        txt = f'{e(c["short"][i])}<br>{m}分' if w >= 9 else ''  # 細すぎる区切り（見直しなど）は文字を入れない（下の一覧に書く）
+        txt = f'{e(c["short"][i])}<br>{m}{u}' if w >= 9 else ''  # 細すぎる区切り（見直しなど）は文字を入れない（下の一覧に書く）
         out += f'<div class="seg {COLORS[i] if k != "見直し" else ""}" style="width:{w:.3f}%">{txt}</div>'
-    small = [f'{k}{m}分' for (k, _, m) in c['rows'] if m / total * 100 < 9]
+    small = [f'{k}{m}{u}' for (k, _, m) in c['rows'] if m / total * 100 < 9]
     mid = f'<span>右端の白い所＝{"・".join(small)}</span>' if small else ''
-    out += f'</div><div class="ends"><span>0分</span>{mid}<span>{total}分</span></div>'
+    out += f'</div><div class="ends"><span>0{u}</span>{mid}<span>{total}{u}</span></div>'
     for i, (k, d, m) in enumerate(c['rows']):
-        out += f'<div class="tl"><div class="circ {COLORS[i] if k != "見直し" else ""}">{i + 1}</div><div class="nm">{e(k)}</div><div class="ds">{e(d)}</div><div class="mn">{m}分</div></div>'
+        out += f'<div class="tl"><div class="circ {COLORS[i] if k != "見直し" else ""}">{i + 1}</div><div class="nm">{e(k)}</div><div class="ds">{e(d)}</div><div class="mn">{m}{u}</div></div>'
     return out
 
 
@@ -195,6 +195,8 @@ def main():
             for x in bad:
                 print('NG', c['file'], x); problems += 1
             pg.screenshot(path=str(outdir / c['file']), full_page=True)
+            if (outdir / c['file']).stat().st_size < 40000 or c['title'] not in pg.inner_text('body'):  # 真っ白・別の記事の中身を止める
+                print('NG', c['file'], '画像が白いか、題が違う'); problems += 1
             print('ok', c['file'])
         b.close()
     tmp.unlink(missing_ok=True)  # 同時に何冊も作れるよう、仮のファイルは番号つき

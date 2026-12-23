@@ -19,6 +19,9 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 
 - Python の playwright が要る（`pip install playwright`。ブラウザは入っている物を使う。場所が違う時は環境変数 CHROMIUM_PATH）。
 - フォント：M PLUS Rounded 1c の Medium・Bold・ExtraBold（Google Fonts。OFL）。リポジトリには入れない。
+- `summary` は文の並び（リスト）にもできる（1段落250字まで）。`answers_group: true` で、国公立の解答例の一覧が、選択・正誤の設問は組（Question 1 など）ごとに1行、採点基準のある設問は1問ずつの囲みになる。
+- `paid` に足せる物：`diff_quote`（「直し方：」を囲みにする）・`diff_card`（P03 の文を短く書く）・`review_order`（この年度の復習の順番）・`miss_examples`（失点の型ごとの設問の例）。
+- Drive に画像・PDF を上げる時は、Google の形式への変換を必ず止める（`disableConversionToGoogleType`。止めないと文書に変わる。2026-12-23）。原稿の html だけは変換する。
 - 書き出したら、画像は必ず目で見る（とくに解答一覧・目安時間の図）。
 - F08〜F10（書いた人・合格者の声・手書きの感想）は全記事で共通の画像。公開中の年度記事の画像フォルダから写す（作らない）。
 - 解説PDFのページの画像は、`pdftotext` で設問のページを探し、`pdftoppm -r 220` で書き出して、必要な所を切り取る（PIL）。cards.json の `shot` に画像の場所を書く。
@@ -47,6 +50,10 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | faq・faq_other・series_extra | よくある質問（シリーズの Q は道具が最後に足す） |
 | paid.p03_items | P03（差がつく設問の一覧）の行を短く書く時だけ（無ければ大問の見出しと設問から作る） |
 | last_line | 有料ラインの直前の1行 |
+| matome_text | まとめ記事のカードの前の1文（日程が単位の国公立は「◯◯大学 前期 英語のまとめ記事…」。無ければ「学部のまとめ記事…」） |
+| answer_mark・answer_mark_note | 解答例の一覧で答えに付ける印と、その説明（手元に無い資料で決まる設問など。例 `{"I/Question 1(D)": "※"}`） |
+| basic_groups | 基本データの下の短い箇条書き（学部・学類ごとの英語の配点など。`[{h, items}]`、1項目40字まで） |
+| time_unit | `%` にすると、目安時間の図を「試験時間全体を100とした割合」で出す（試験時間が確かめられていない年度） |
 | paid | 有料部分：pdf_lead・howto（P01）・points30・parts（大問ごとの lead と diffs）・rubric_list（国公立は true：採点の要素の一覧をデータから出す）・check |
 
 見本：中央大学 法学部 2026（私立）と奈良女子大学 前期 2026（国公立）の article.json は、DB「徹底解説」タブのその行の Q列に置き場所を書いてある（Drive の作業フォルダ）。

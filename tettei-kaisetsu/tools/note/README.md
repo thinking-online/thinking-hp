@@ -7,6 +7,7 @@
 |---|---|
 | `mknote.py` | 解説データ（BOOK：data の .py と parts フォルダ）と記事の設定（article.json）から、無料部分 `free.html`・有料部分 `paid.html`（Google ドキュメントに上げる版。黄色い行＝note で作る目印、画像の次の行＝キャプション）、画像の中身 `cards.json`、検査 `check.txt`（無料部分の字数・ハッシュタグの数・禁止の言葉）を作る。問数・答え・目安時間・採点の要素はデータから入れる |
 | `noteimg.py` | `cards.json` の画像を、決まった見た目（名札・透かし・丸ゴシック・2倍）で PNG にする。短い言葉の途中改行・はみ出しを数え、0件でなければ止まる |
+| `mksample.py` | 本の PDF から、サンプルPDF（6〜10ページ。各ページの下に「サンプル（全◯ページ中…）」）を作る。リンクは作らない |
 
 ## 使い方
 
@@ -35,10 +36,12 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | who_for | だれ向けかの1段落 |
 | showcase | 1問まるごと：lead・F02 の中身（f02_card）・手順（steps：[段の名前, 中身]）・sections（h・p・ul・img）・解説PDFの見本の画像（pdf_images・extra_cards） |
 | kijutsu | 私立の記事で、答えが文の設問（例 `I-(a)`）。解答一覧では「記述（解答例は有料部分の解説PDF）」になる |
+| ans_over | 解答一覧で、記号・語がうまく取れない設問だけ、出す文字を指定する（例 `{"III-4": "march"}`） |
 | answers_lead・check_para・basic_data | 解答一覧の説明・正解の確かめ方・基本データ（数字ごとに出どころ） |
 | f07_desc・f07_short | 目安時間の図の説明と、帯の中の短い名前（time_plan の順） |
 | parts_text・time_note | 大問ごとの見出しと1〜2文 |
 | faq・faq_other・series_extra | よくある質問（シリーズの Q は道具が最後に足す） |
+| paid.p03_items | P03（差がつく設問の一覧）の行を短く書く時だけ（無ければ大問の見出しと設問から作る） |
 | last_line | 有料ラインの直前の1行 |
 | paid | 有料部分：pdf_lead・howto（P01）・points30・parts（大問ごとの lead と diffs）・rubric_list（国公立は true：採点の要素の一覧をデータから出す）・check |
 

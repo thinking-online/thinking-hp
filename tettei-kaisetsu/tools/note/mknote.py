@@ -277,7 +277,7 @@ def main():
                 if f'{no}-{q}' in A.get('kijutsu', []):  # 和訳・英作文など、答えが文の設問（設定ファイルで指定）
                     short.append(f'{q} 記述'); full.append(f'{q} {kij}')
                     continue
-                lab = ans_label(a)
+                lab = A.get('ans_over', {}).get(f'{no}-{q}') or ans_label(a)  # 記号がうまく取れない答えだけ、設定ファイルで指定
                 short.append(f'{q} {lab}'); full.append(f'{q} {lab}')  # 文字と画像は同じ規則（ans_label）で作る
             parts.append((f'大問{no}', short))
             d.quote([f'大問{no}：' + ' ／ '.join(full)])  # 大問ごとに囲み（1スクロールの密度）
@@ -386,7 +386,7 @@ def main():
     if diffs:
         q.img('P03_差がつく設問の一覧.png', f'{Y}年度 {U} {F} 英語で、とくに差がつく設問の一覧。')
         cards.append(dict(file='P03_差がつく設問の一覧.png', kind='checklist', title='差がつく設問の一覧', sub=f'{Y}年度 {F} 英語',
-                          groups=[dict(label='とくに差がつく', color='y', items=[f'{a}：{b}' for a, b in diffs])]))
+                          groups=[dict(label='とくに差がつく', color='y', items=P.get('p03_items') or [f'{a}：{b}' for a, b in diffs])]))
     for pp in P['parts']:
         q.h3(pp['h'])
         q.p(pp['lead'])

@@ -1,10 +1,11 @@
-"""中央大学（全問マーク式の学部）の年度の本の data ファイルを、parts と設定ファイルから作る。
+"""全問マーク式の本（中央大学で作り、ほかの私立にも使う）の年度の data ファイルを、parts と設定ファイルから作る。
+大学名は CFG の univ（無ければ「中央大学」）、要項の呼び名は youkou（無ければ「一般選抜要項」）。
 使い方: python3 mkbook_chuo.py <年度フォルダ> <cfg.py>
   <年度フォルダ>/content/parts/part1.py〜 を読み、設問数・語数・点を数えて冒頭の表を作り、
   <年度フォルダ>/content/data/<id>.py に書く。年度フォルダ・cfg.py は scratchpad に置く（中身はリポジトリに入れない）。
 cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_src, howto_ans, lead,
   rows（大問ごとの material・min・〔points_official の時〕pt）, time_plan, diff_points, answer_notes, sources,
-  任意で cover_color, points_official, points_note, points_note2, notes_extra, structure_cls。
+  任意で univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
 import sys, runpy, pprint, importlib.util, os, re
@@ -43,7 +44,7 @@ src_name = CFG["answer_src"]  # 例: "大学公表の解答"
 # 3行に分けて出す（list → 段落ごと）。ラベル【…】の途中や、ラベルと数字の間で改行しないように
 # （CLAUDE.md：短い言葉を途中で改行しない）。】の後ろは改行しない空白（U+00A0）。
 exam_line = [f"【試験時間】{CFG['minutes']}分\u3000【英語の配点】{CFG['eng_points']}点"
-             f"（{CFG['year']}年度 一般選抜要項による。{CFG['date']}実施）",
+             f"（{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}による。{CFG['date']}実施）",
              f"【大問数】{len(parts)}\u3000【解答数】{nq}（すべてマーク）",
              (f"【配点】{CFG['points_note']}" if CFG.get("points_official") else
               f"【自己採点用の点】合計{total}点（設問ごとの配点は非公表のため【推定】）")]
@@ -51,7 +52,7 @@ exam_line = [l.replace("】", "】\u00a0") for l in exam_line]
 pt_note = (CFG.get("points_note2") or
            f"※ 設問ごとの配点は大学が公表していません。自己採点表の点（マーク各1点）はTHINKINGの【推定】で、合計は大学の配点（{CFG['eng_points']}点）と一致しません。目安時間もTHINKINGの推定です。")
 BOOK = {
-    "id": CFG["id"], "univ": "中央大学", "faculty": CFG["faculty"], "year": CFG["year"], "subject": "英語",
+    "id": CFG["id"], "univ": CFG.get("univ", "中央大学"), "faculty": CFG["faculty"], "year": CFG["year"], "subject": "英語",
     "cover_color": CFG.get("cover_color", "#1d3b5e"), "cover_sub": "", "footer_note": "",
     "howto": ["問題冊子を印刷して手元に置いてください。この解説には問題文・英文本文を載せていません。設問の下線部と短い引用だけを示します。",
               "まず時間を計って通して解き、総まとめの解答一覧で採点してから、各大問の解説を読んでください。各大問は「この文章の正体 → 設問タイプと攻め方 → 英文マップ → 設問ごとの解説 → 全訳」の順です。",
@@ -61,7 +62,7 @@ BOOK = {
                  "structure_head": ["大問", "素材（出典）", "語数", "設問数", "配点" if CFG.get("points_official") else "自己採点の点", "目安時間"],
                  "structure_cls": CFG.get("structure_cls", ["c key nowrap", "", "c nowrap", "", "c nowrap", "c nowrap"]),
                  "structure": struct, "time_plan": CFG["time_plan"], "diff_points": CFG["diff_points"],
-                 "notes": [f"※ 試験時間{CFG['minutes']}分・英語の配点{CFG['eng_points']}点は、大学の{CFG['year']}年度 一般選抜要項によります。",
+                 "notes": [f"※ 試験時間{CFG['minutes']}分・英語の配点{CFG['eng_points']}点は、大学の{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}によります。",
                            pt_note, "※ 語数は概算（±10％程度）です。"] + CFG.get("notes_extra", [])},
     "parts": "__PARTS__",
     "summary": {"lead": "まず自己採点。落とした設問を「型」（A〜E）で分けて、型ごとに復習する。知識の不足ではなく、どの手がかりを見落としたかで分けるのがこの本の方針です。",
@@ -73,7 +74,7 @@ BOOK = {
                                {"key": "C", "name": "向き・程度・数字を取り違えた", "lack": "大小・肯否・因果・程度・割合の照合", "action": "選択肢の述語と数字に＋／−や割合を書き込み、本文と向き・程度だけを照合し直す"},
                                {"key": "D", "name": "字面・連想で選んだ", "lack": "同じ語が入っているだけの選択肢を先に疑う習慣。文脈の中での意味の確認", "action": "誤答の語と正解の語を並べ、文脈で置き換えて意味が通るかを確かめる"},
                                {"key": "E", "name": "文の骨格・語形を確かめなかった", "lack": "品詞・語法・構文、綴りや発音の規則", "action": "間違えた文を S・V・O／C・M に区切り直す。語彙・綴り・発音は、誤答と正解を並べて違いを書き出す"}],
-                "closing": []},
+                "closing": CFG.get("closing", [])},
     "sources": CFG["sources"],
     "copyright": ["本書は学習用の解説です。設問・英文の著作権は出題者・原著者に帰属します。和訳・解説はTHINKINGによるオリジナルです。"],
 }
@@ -81,7 +82,7 @@ if "points_official" in CFG:
     BOOK["summary"]["points_official"] = bool(CFG["points_official"])
 
 names = [f"PART{n}" for n, _ in parts]
-head = f'"""中央大学 {CFG["faculty"]} {CFG["year"]}年度 英語｜THINKINGの徹底解説シリーズ（mkbook_chuo.py で生成）"""\n'
+head = f'"""{CFG.get("univ", "中央大学")} {CFG["faculty"]} {CFG["year"]}年度 英語｜THINKINGの徹底解説シリーズ（mkbook_chuo.py で生成）"""\n'
 head += "import sys\nfrom pathlib import Path\n_PARTS_DIR = Path(__file__).resolve().parent.parent / \"parts\"\nif str(_PARTS_DIR) not in sys.path:\n    sys.path.insert(0, str(_PARTS_DIR))\n"
 for n, _ in parts:
     head += f"from part{n} import PART as PART{n}  # noqa: E402\n"

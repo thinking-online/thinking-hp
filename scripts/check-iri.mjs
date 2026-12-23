@@ -40,4 +40,8 @@ one((async () => { const u = await user({ linein: true, q: '?ev=x' }); ok((await
 one((async () => { const u = await user({ linein: true, q: '?kouza=sugaku1a' }); ok((await u.at()).s === 's-login', '講座から来た人：今までどおり'); })()),
 one((async () => { const u = await user({ linein: true, me: { onboarded: true, role: '高校生', level: 12 }, camp: { joined: true, code: 'W1' } }); ok(!(await u.at()).bar, '申し込んだ人：今までどおり'); })()),
 one((async () => { const u = await user({ linein: true, time: '2027-01-07T00:00:05+09:00', me: { onboarded: true, role: '高校生', level: 12 } }); ok(!(await u.at()).bar, '1/7 の 0時から：自動でふつうの画面'); })()),
+// 本入部の案内は 1/6 21:00 から（塾長 2026/12/23）。それまでは、確かめる人のマイページにも出さない。もう本入部した人の管理は、いつも出す
+one((async () => { for (const [time, me, want] of [['2026-12-23T15:00:00+09:00', { tester: true }, ''], ['2026-12-23T15:00:00+09:00', {}, ''], ['2027-01-06T20:59:30+09:00', { tester: true }, ''], ['2027-01-06T21:00:05+09:00', {}, '本入部する'], ['2026-12-23T15:00:00+09:00', { kouza: { honnyubu: true } }, '本入部の管理']]) {
+  const u = await user({ linein: true, time, me: { onboarded: true, role: '高校生', level: 12 } }), t = await u.p.evaluate(m => { const e = document.createElement('div'); document.body.append(e); Honbu.entry(e, m); return (e.querySelector('.t-title') || {}).textContent || e.textContent; }, me);
+  ok(t === want, '本入部の案内 ' + time.slice(5, 16) + (me.tester ? '・確かめる人' : me.kouza ? '・本入部ずみ' : '') + '：' + (want || '出ない')); } })()),
 ]); await b.close(); s.close(); console.log(ng ? 'NG ' + ng : '全部 OK'); process.exitCode = ng ? 1 : 0;

@@ -33,7 +33,7 @@
   function n2(n) { return ('0' + n).slice(-2); }
   function hm(min) { min = Math.max(0, Math.round(min)); return Math.floor(min / 60) + ':' + n2(min % 60); }
   function hrs(min) { return (Math.floor(min / 6) / 10).toFixed(1); }
-  function buOn() { return !!(window.Kouza && Kouza.buShow()); }   // 本入部の案内を出してよいか（1/7 から。塾長 2026/12/22）
+  function buOn() { return !!(window.Kouza && Kouza.buShow()); }   // 本入部の案内を出してよいか（1/6 21:00 から。塾長 2026/12/23）
   function honbu() { var c = X.st.camp, m = X.st.me; return !!((c && c.me && c.me.honbu) || (m && m.kouza && m.kouza.honnyubu)); }   // 本入部した人は、1/7 からも鍵なし
 
   /* ---------- 画面の入れもの ---------- */

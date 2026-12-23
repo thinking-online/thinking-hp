@@ -683,6 +683,22 @@ function hardColors(file) {
     for (const e of qe) bad.push('印刷ページ（' + k + '）：エラー ' + e);
     await q.close();
   }
+  for (const k of ['day&a=3&b=3', 'range&a=0&b=14', 'week&m=h&state=sun&ws=2027-01-18']) {   // スマホ：ページの中で PDF を作って「共有」に渡す（2026/12/23：iPhone で window.print が動かなかった）
+    const c = await b.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1', viewport: { width: 390, height: 844 } });
+    const q = await c.newPage(), t = 'スマホの印刷（' + k + '）：';
+    await q.route('https://thinking-online.com/**', r => { const f = ROOT + new URL(r.request().url()).pathname; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });
+    await q.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await q.addInitScript(() => { navigator.canShare = () => true; navigator.share = async d => { window._pdf = d.files[0]; }; window.print = () => { window._print = 1; }; });
+    try {
+      await q.goto('https://thinking-online.com/app/ippan/print.html#t=pv&k=' + k);
+      await q.waitForFunction(() => document.querySelector('.pp-page') && !document.getElementById('ppGo').disabled, null, { timeout: 60000 });
+      await q.click('#ppGo'); await q.waitForTimeout(100);
+      const o = await q.evaluate(async () => ({ p: window._print, n: window._pdf && window._pdf.name, k: window._pdf && window._pdf.size, t: window._pdf ? await window._pdf.slice(0, 300).text() : '', pages: document.querySelectorAll('.pp-page').length }));
+      if (o.p || !o.n || !/\.pdf$/.test(o.n) || !o.t.startsWith('%PDF') || !o.t.includes('/Count ' + o.pages + ' ') || o.k < 60000 * o.pages) bad.push(t + 'PDF が「共有」に渡っていない ' + JSON.stringify([o.p, o.n, o.k, o.pages]));
+      for (const m of await q.evaluate(LOOKS, '#ppBar')) bad.push(t + m);
+    } catch (e) { bad.push(t + e.message.split('\n')[0]); }
+    await c.close();
+  }
   await b.close();
   const k = await kk; if (k.ng) bad.push(k.out.trim()); else console.log(k.out.trim());
   if (bad.length) { console.log('見た目の正：直す所があります'); bad.forEach(x => console.log(' - ' + x)); process.exit(1); }

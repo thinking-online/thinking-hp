@@ -130,7 +130,7 @@
   .pp-todo .tm small u { display: inline-block; width: 46px; border-bottom: 1px solid var(--ink2); text-decoration: none; }
   .pp-day > div { display: flex; flex-direction: column; min-height: 0; }
   .pp-memo { flex: 1; display: flex; flex-direction: column; margin: 22px 0 0; }
-  .pp-lines { flex: 1; min-height: 120px; border-top: 1.5px solid var(--brand); background: repeating-linear-gradient(to bottom, transparent 0 33px, var(--line) 33px 34px); }
+  .pp-lines { flex: 1; min-height: 120px; border-top: 1.5px solid var(--brand); background: linear-gradient(to bottom, transparent 33px, var(--line) 33px) 0 0 / 100% 34px; }
   .pp-tl { flex: 1; display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-auto-rows: 1fr; border-top: 1.5px solid var(--brand); }
   .pp-tl div { border-bottom: 1px solid var(--hair); }
   .pp-tl div:nth-child(odd) { display: flex; align-items: flex-start; justify-content: flex-end; padding: 3px 6px 0 0; font: 700 10.5px/1 var(--f-num); color: var(--muted); border-right: 1px solid var(--line); }
@@ -182,6 +182,9 @@
   body.demo .pp-stage { padding: 0; }
   body.demo .pp-fit { margin: 0 auto; }
   body.demo.big .pp-stage { padding: 14px 0 24px; }
+  body.shot .pp-fit { transform: none !important; margin: 0 !important; height: auto !important; }   /* PDF を作る時の写し（makePdf）。縮小と影を外す */
+  body.shot .pp-page { background: none; box-shadow: none; }
+  .pp-bar .t-btn[disabled] { opacity: .7; }
   @page { size: A4 portrait; margin: 0; }
   @media print {
     body.pp { background: none; }
@@ -344,12 +347,59 @@
     if (DEMO && !h.own) pages = pages.map(function (pg) { return pg.replace(/<\/section>$/, '<div class="pp-wm" aria-hidden="true"><span>見本</span><i>SAMPLE</i></div></section>'); });
     $('ppStage').innerHTML = pages.map(function (pg) { return '<div class="pp-fit">' + pg + '</div>'; }).join('');
     $('ppBar').hidden = DEMO;
-    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    $('ppHint').textContent = ios ? 'iPhone：「印刷・PDFで保存」→ 右上の共有 →「ファイルに保存」で PDF にできます。A4 の縦で' + pages.length + '枚に出ます' : 'A4 の縦で' + pages.length + '枚に出ます。ずれる時は、印刷の画面で「用紙 A4・余白 なし・倍率 100」にしてください。PDF にする時は、プリンターで「PDFに保存」を選んでください';
+    $('ppHint').textContent = PHONE ? 'A4 で' + pages.length + '枚。押すと「印刷・保存・LINEで送る」がえらべます' : 'A4 の縦で' + pages.length + '枚に出ます。ずれる時は、印刷の画面で「用紙 A4・余白 なし・倍率 100」にしてください。PDF にする時は、プリンターで「PDFに保存」を選んでください';
     document.title = (kind === 'week' ? '今週の1枚' : kind === 'month' ? '月の記録' : kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : span() + 'の計画') + '｜家勉部';
     fit(); addEventListener('resize', fit);
+    if (PHONE && !DEMO) makePdf();
   }
-  $('ppGo').onclick = function () { window.print(); };
+
+  /* スマホ：印刷の命令（window.print）が動かない iPhone がある（2026/12/23）。ページの中で PDF を作り、スマホの「共有」を開く（印刷・保存・LINE）。
+     共有は、押したすぐ後でないと開けないので、PDF は開いた時に先に作っておく。パソコンは今までどおり window.print */
+  var UA = navigator.userAgent, PHONE = /iPhone|iPad|iPod|Android/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), PDF = null;
+  function busy(on, t) { $('ppGo').disabled = on; $('ppGo').textContent = t; }
+  function makePdf() {
+    busy(true, '準備しています…');
+    var pgs = [].slice.call(document.querySelectorAll('.pp-page')), out = [];
+    new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = '/app/vendor/html2canvas-pro-2.6.9/html2canvas-pro.min.js'; s.onload = ok; s.onerror = ng; document.head.appendChild(s); })
+      .then(function () { return Promise.race([document.fonts.ready, new Promise(function (ok) { setTimeout(ok, 6000); })]); })
+      .then(function () {
+        return pgs.reduce(function (q, el) {
+          return q.then(function () {
+            return window.html2canvas(el, { scale: 3, width: 794, height: 1123, windowWidth: 900, windowHeight: 1200, backgroundColor: '#ffffff', logging: false,
+              onclone: function (doc) { doc.body.classList.add('shot'); } });
+          }).then(function (c) {
+            return new Promise(function (ok, ng) { c.toBlob(function (b) { if (!b) return ng(new Error('blob')); var w = c.width, hh = c.height; c.width = c.height = 0; b.arrayBuffer().then(function (a) { ok({ a: a, w: w, h: hh }); }, ng); }, 'image/jpeg', .92); });
+          }).then(function (x) { out.push(x); });
+        }, Promise.resolve());
+      })
+      .then(function () { PDF = new File([pdfOf(out)], document.title.split('｜')[0] + '.pdf', { type: 'application/pdf' }); busy(false, '印刷・PDFで保存'); })
+      .catch(function (e) { console.warn('pdf', e); busy(false, '印刷'); $('ppHint').textContent = 'ボタンで印刷の画面が出ない時は、ブラウザの「共有」から「プリント」をえらんでください'; });
+  }
+  function pdfOf(imgs) {   // A4 縦に、1枚ずつ画像をいっぱいに置いただけの PDF
+    var parts = [], n = 0, off = [], te = new TextEncoder();
+    function put(x) { var b = typeof x === 'string' ? te.encode(x) : x; parts.push(b); n += b.byteLength; }
+    function obj(i, x) { off[i] = n; put(i + ' 0 obj\n' + x); }
+    put('%PDF-1.4\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    obj(2, '<< /Type /Pages /Count ' + imgs.length + ' /Kids [' + imgs.map(function (x, i) { return 3 + i * 3 + ' 0 R'; }).join(' ') + '] >>\nendobj\n');
+    imgs.forEach(function (x, i) {
+      var k = 3 + i * 3, c = 'q 595.28 0 0 841.89 0 0 cm /I Do Q';
+      obj(k, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /I ' + (k + 1) + ' 0 R >> >> /Contents ' + (k + 2) + ' 0 R >>\nendobj\n');
+      obj(k + 1, '<< /Type /XObject /Subtype /Image /Width ' + x.w + ' /Height ' + x.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + x.a.byteLength + ' >>\nstream\n'); put(x.a); put('\nendstream\nendobj\n');
+      obj(k + 2, '<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream\nendobj\n');
+    });
+    var st = n, m = 3 + imgs.length * 3, t = 'xref\n0 ' + m + '\n0000000000 65535 f \n';
+    for (var i = 1; i < m; i++) t += ('0000000000' + off[i]).slice(-10) + ' 00000 n \n';
+    put(t + 'trailer\n<< /Size ' + m + ' /Root 1 0 R >>\nstartxref\n' + st + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function openPdf() { location.href = URL.createObjectURL(PDF); }   // 共有が無い時は、PDF をそのまま開く
+  $('ppGo').onclick = function () {
+    if (!PDF) return window.print();
+    var ok = false; try { ok = !!(navigator.canShare && navigator.canShare({ files: [PDF] })); } catch (e) {}
+    if (!ok) return openPdf();
+    navigator.share({ files: [PDF] }).catch(function (e) { if (!e || e.name !== 'AbortError') openPdf(); });
+  };
 
   if (DEMO) {   // 家勉部の中の見本：計画は localStorage（plan.js の demoUrl が入れる）
     var dd = null; try { dd = JSON.parse(localStorage.getItem('ip_print_demo') || 'null'); } catch (e) {}

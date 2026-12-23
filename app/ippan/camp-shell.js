@@ -145,7 +145,7 @@
     html += JK ? Juku.room() : '<div class="c-go">' + (me.link
       ? '<a class="t-btn go" href="' + esc(me.link) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>自習室に入る</a>'
       : '<button class="t-btn go" type="button" disabled>' + (me.full ? 'いま満員です。空いたら入れます' : '自習室のリンクを準備しています') + '</button>') +
-      '<p>Zoom の名前は <b>' + esc(me.code + ' ' + (me.given || '')) + '</b>。入っている時間が、自動でここに記録されます（数分おくれて出ます）</p></div>';
+      '<p>Zoom の名前は <b>' + esc(me.code + ' ' + (me.pen || '')) + '</b>。入っている時間が、自動でここに記録されます（数分おくれて出ます）</p></div>';
     if (JK) html += Juku.todo();   // 塾のやること・小テスト（通常メニューの大事な物を見落とさない）
     if (pre) html += '<p class="c-pre">記録は <b>12/23（水）0:00</b> から始まります。自習室には、いまも入れます（試しに入ってみてください）</p>';
     // 2. 切りかえ（今日・ミッション・メダル）

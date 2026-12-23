@@ -441,7 +441,7 @@ function hardColors(file) {
         if (await g.isDisabled('#apGo')) bad.push(gt + '4つ答えても、申込のボタンが押せない');
         await g.click('#apGo'); await g.waitForTimeout(300);
         for (const m of await g.evaluate(LOOKS, '#s-done')) bad.push(gt + '申込のあと：' + m);
-        if ((await g.textContent('#dnZoom')) !== 'W38271 太郎') bad.push(gt + 'Zoom の名前が「W番号 下の名前」になっていない');
+        if ((await g.textContent('#dnZoom')) !== 'W38271 みかん大好きです') bad.push(gt + 'Zoom の名前が「W番号 ペンネーム」になっていない');
         await g.click('#dnGo'); await g.waitForTimeout(300);
         if (!(await g.$('#s-win.on .c-hero'))) bad.push(gt + '申し込んだあと、合宿の画面に切りかわらない');
       }

@@ -89,20 +89,20 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
   // 4. 登録をそろえる
   //    zoom.only に番号の並び（例 ["T0001"]）があれば、その生徒だけ登録する（切り替え前の試し用）
   //    自習室だけの人は、使える最後の日（room_until）を過ぎたら外す
-  let students = (await db('students?select=person_id,code,room_until,people!students_person_id_fkey(name)&status=eq.enrolled&order=code'))
+  let students = (await db('students?select=person_id,code,room_until,pen_name&status=eq.enrolled&order=code'))
     .filter(s => !s.room_until || s.room_until >= today);
   if (Array.isArray(cfg.only)) students = students.filter(s => cfg.only.includes(s.code));
   const enrolled = new Map(students.map(s => [s.person_id, s]));
   for (const room of rooms) {
-    const links = await db('zoom_links?select=student_id,registrant_id&meeting_id=eq.' + room.meeting_id);
+    const links = await db('zoom_links?select=student_id,registrant_id,reg_email,old_regs&meeting_id=eq.' + room.meeting_id);
     const have = new Set(links.map(l => l.student_id));
     for (const s of students) {
       if (have.has(s.person_id)) continue;
       if (!left()) { log.unfinished = true; break; }
       try {
-        const r = await Z.registerStudent(room.meeting_id, { code: s.code, name: s.people && s.people.name });
+        const pen = String(s.pen_name || '').trim() || '塾生', r = await Z.registerStudent(room.meeting_id, { code: s.code, name: pen });   // 本名は出さない（塾長 2026/12/23）
         await db('zoom_links', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ student_id: s.person_id, meeting_id: room.meeting_id, registrant_id: r.registrantId, join_url: r.joinUrl }) });
+          body: JSON.stringify({ student_id: s.person_id, meeting_id: room.meeting_id, registrant_id: r.registrantId, join_url: r.joinUrl, zname: s.code + ' ' + pen, reg_email: null, old_regs: [] }) });
         log.added++;
       } catch (e) { log.failed.push({ step: 'register', code: s.code, error: e.message }); }
     }
@@ -111,7 +111,8 @@ export async function tick({ budgetMs = 20000, today = Z.jstToday(), now = Date.
       if (!left()) { log.unfinished = true; break; }
       try {
         const code = await codeOfPerson(l.student_id);
-        await Z.unregisterStudent(room.meeting_id, { code, registrantId: l.registrant_id });
+        for (const o of l.old_regs || []) await Z.unregisterStudent(room.meeting_id, { code, registrantId: o.id, email: o.email });   // 名前を変える前のリンクも止める
+        await Z.unregisterStudent(room.meeting_id, { code, registrantId: l.registrant_id, email: l.reg_email });
         await db('zoom_links?meeting_id=eq.' + room.meeting_id + '&student_id=eq.' + l.student_id, { method: 'DELETE' });
         log.removed++;
       } catch (e) { log.failed.push({ step: 'unregister', error: e.message }); }

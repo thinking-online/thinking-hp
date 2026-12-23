@@ -7,10 +7,15 @@
  */
 import { patrol, roomFree } from '../lib/camp.mjs';
 import { closeLinks } from '../lib/honbu-room.mjs';
+import { syncNames } from '../lib/zoom-names.mjs';
 
 export default async () => {
+  const t0 = Date.now();
   try { console.log('camp', JSON.stringify(roomFree() ? await patrol() : await closeLinks())); }
   catch (e) { console.error('camp', e.message); }
+  // 自習室に出る名前を「番号＋ペンネーム」にそろえる（塾生・合宿生。直す人がいない時は何もしない）
+  try { console.log('names', JSON.stringify(await syncNames({ budgetMs: Math.max(3000, 24000 - (Date.now() - t0)) }))); }
+  catch (e) { console.error('names', e.message); }
 };
 
 export const config = { schedule: '*/5 * * * *' };

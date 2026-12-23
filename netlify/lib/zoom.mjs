@@ -150,7 +150,7 @@ export async function deleteRoom(meetingId) { return call('DELETE', '/meetings/'
 /* ---------- 生徒の登録 ---------- */
 /**
  * 生徒を登録して専用リンクをもらう。
- * code は生徒番号（T1001）、name は表示名。Zoom の表示名は「T1001 名前」になる。
+ * code は生徒番号（T1001）、name はペンネーム（本名は渡さない。塾長 2026/12/23）。Zoom の表示名は「T1001 ペンネーム」になる。
  * email は Zoom が登録に必須。実在のアドレスでなくてよい（メールは出さない設定）。番号から作る。
  */
 export async function registerStudent(meetingId, { code, name }) {
@@ -162,7 +162,25 @@ export async function registerStudent(meetingId, { code, name }) {
   return { code, registrantId: r.registrant_id || r.id, joinUrl: r.join_url };
 }
 export const studentEmail = code => code.toLowerCase() + '@students.thinking-online.com';
-export const codeFromEmail = e => { const m = /^(t\d{4,})@students\.thinking-online\.com$/i.exec(e || ''); return m ? m[1].toUpperCase() : null; };
+/** 番号から登録のメール。tag を付けると、同じ人の別の登録（新しいリンク）になる */
+export const emailOf = (code, tag) => (code + (tag ? '.' + tag : '')).toLowerCase() + (/^T/.test(code) ? '@students.thinking-online.com' : '@camp.thinking-online.com');
+/** 「番号＋ペンネーム」で登録する。同じメールなら同じリンク（zoom-names.mjs が使う） */
+export async function registerNamed(meetingId, { code, pen, email }) {
+  if (!/^(T\d{4,}|W\d{5})$/.test(code || '') || !pen) throw new Error('番号かペンネームがありません');
+  const r = await call('POST', '/meetings/' + meetingId + '/registrants', { first_name: code, last_name: String(pen).slice(0, 30), email, auto_approve: true });
+  return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url, email };
+}
+/** いまの登録の名前とメール：Map(登録番号 → { name, email }) */
+export async function registrantNames(meetingId) {
+  const out = new Map(); let next = '';
+  do {
+    const d = await call('GET', '/meetings/' + meetingId + '/registrants?status=approved&page_size=300' + (next ? '&next_page_token=' + encodeURIComponent(next) : ''));
+    for (const r of d.registrants || []) out.set(r.id, { name: ((r.first_name || '') + ' ' + (r.last_name || '')).trim(), email: r.email });
+    next = d.next_page_token || '';
+  } while (next);
+  return out;
+}
+export const codeFromEmail = e => { const m = /^(t\d{4,})(?:\.[a-z0-9]+)?@students\.thinking-online\.com$/i.exec(e || ''); return m ? m[1].toUpperCase() : null; };
 
 /** コーチ（スタッフ）を登録して、専用リンクを返す。Zoom の名前は「THINKINGコーチ 名字」 */
 export async function registerCoach(meetingId, { pid, name }) {
@@ -181,16 +199,16 @@ export async function unregisterCoach(meetingId, { pid, registrantId }) {
 
 /**
  * 冬休み合宿の人（家勉部・一般の世界）を登録して、専用リンクを返す。2026/12/21 に足した（塾生の登録には触らない）。
- * Zoom の名前は「W12345 下の名前」。メールは番号から作る（実在しない・メールは出さない設定）。
+ * Zoom の名前は「W12345 ペンネーム」（pen。前は下の名前。塾長 2026/12/23）。メールは番号から作る（実在しない・メールは出さない設定）。
  * 会議の後のレポートでは登録番号が消えるので、名前の頭の W番号で見分ける（supabase/migrations/0054_camp.sql の camp_who）。
  */
-export async function registerCamper(meetingId, { code, given, again, quick }) {   // again … 前に止めたリンクを出し直す時（止めた時刻）。別のメールにして、新しい登録にする
+export async function registerCamper(meetingId, { code, pen, again, quick }) {   // again … 前に止めたリンクを出し直す時（止めた時刻）。別のメールにして、新しい登録にする
   if (!/^W\d{5}$/.test(code || '')) throw new Error('合宿の番号は W12345 の形で');
   const r = await call('POST', '/meetings/' + meetingId + '/registrants', {
-    first_name: code, last_name: String(given || '').slice(0, 30) || '部員',
+    first_name: code, last_name: String(pen || '').slice(0, 30) || '部員',
     email: camperEmail(again ? code + '.' + Math.floor(again / 1000) : code), auto_approve: true,
   }, { quick });
-  return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url };
+  return { registrantId: r.registrant_id || r.id, joinUrl: r.join_url, name: code + ' ' + (String(pen || '').slice(0, 30) || '部員') };
 }
 export const camperEmail = code => code.toLowerCase() + '@camp.thinking-online.com';
 
@@ -227,9 +245,9 @@ export async function meetingCapacity() {
 }
 
 /** 退塾した生徒を外す（専用リンクが使えなくなる） */
-export async function unregisterStudent(meetingId, { code, registrantId }) {
+export async function unregisterStudent(meetingId, { code, registrantId, email }) {
   return call('PUT', '/meetings/' + meetingId + '/registrants/status', {
-    action: 'cancel', registrants: [{ id: registrantId, email: studentEmail(code) }],
+    action: 'cancel', registrants: [{ id: registrantId, email: email || studentEmail(code) }],
   });
 }
 

@@ -747,11 +747,11 @@
   <div class="ap-lv" id="apLv" role="group" aria-label="学年"></div>
   <div class="ap-sec"><b>02</b><h2>ペンネーム</h2><span>ランキングに出ます</span></div>
   <div class="t-field"><label class="t-sr" for="apPen">ペンネーム</label><input class="t-input" id="apPen" maxlength="12" autocomplete="off" placeholder="例：みかん大好き"></div>
-  <p class="ap-help" id="apPenHelp">12文字まで。本名・学校名は入れないでください</p>
+  <p class="ap-help" id="apPenHelp">12文字まで。ランキングと自習室（Zoom）に出ます。本名・学校名は入れないでください</p>
   <div class="ap-sec"><b>03</b><h2>出身都道府県</h2><span>都道府県・東西の対抗戦に</span></div>
   <div class="t-field"><label class="t-sr" for="apPref">出身都道府県</label><select class="t-input" id="apPref"></select></div>
   <p class="ap-help">迷ったら、いま住んでいる都道府県を選んでください</p>
-  <div class="ap-sec"><b>04</b><h2>名前とふりがな</h2><span>ランキングには出ません</span></div>
+  <div class="ap-sec"><b>04</b><h2>名前とふりがな</h2><span>ランキングにも自習室にも出ません</span></div>
   <div class="ap-two">
     <div class="t-field"><label for="apFam">姓</label><input class="t-input" id="apFam" maxlength="20" autocomplete="family-name" placeholder="山田"></div>
     <div class="t-field"><label for="apGiv">名</label><input class="t-input" id="apGiv" maxlength="20" autocomplete="given-name" placeholder="太郎"></div>
@@ -1504,7 +1504,7 @@
     var left = [!!a.level, !!a.pen, !!a.pref, !!(a.family && a.given && a.familyKana && a.givenKana && !kanaBad)].filter(function (x) { return !x; }).length;
     $('apKanaHelp').textContent = kanaBad ? 'ふりがなは、ひらがなで入れてください' : 'ふりがなは、ひらがなで';
     $('apKanaHelp').classList.toggle('bad', !!kanaBad);
-    $('apZoom').innerHTML = '自習室（Zoom）には、<b class="t-nw">番号と下の名前</b>で入ります（例：<b class="t-nw">W12345 ' + esc(a.given || 'たろう') + '</b>）。番号は申し込むと決まります';
+    $('apZoom').innerHTML = '自習室（Zoom）には、<b class="t-nw">番号とペンネーム</b>で入ります（例：<b class="t-nw">W12345 ' + esc(a.pen || 'みほん') + '</b>）。本名は出ません。番号は申し込むと決まります';
     $('apGo').disabled = left > 0;
     var cw = st.me && st.me.camp && st.me.camp.wait;
     $('apLeft').textContent = left ? 'あと' + left + 'つ' : cw ? '申し込むと、合宿の番号が出ます。自習室は ' + cw + 'に開きます' : '申し込むと、合宿の番号と自習室のリンクが出ます';
@@ -1529,7 +1529,7 @@
       }
       b.textContent = '無料で申し込む';
       $('dnCode').textContent = camp.me.code; $('dnPen').textContent = camp.me.pen;
-      $('dnZoom').textContent = camp.me.code + ' ' + (camp.me.given || a.given);
+      $('dnZoom').textContent = camp.me.code + ' ' + (camp.me.pen || a.pen);
       var t = teamOf(camp.me.pref, camp.ew);
       $('dnTeam').innerHTML = esc(camp.me.pref) + (t ? ' ・ <span class="c-team ' + t + '">' + (t === 'e' ? '東日本' : '西日本') + '</span>' : '');
       go('done');

@@ -285,16 +285,16 @@ export async function linkFor(who, table = 'camp_links') {
     if (have.has(Number(r.meeting_id))) continue;
     try {
       const old = row.get(Number(r.meeting_id));
-      const z = await Z.registerCamper(r.meeting_id, { code: who.code, given: who.given, again: old ? Date.parse(old.revoked_at) : 0, quick: true });   // 混んでいる時は待たない：申込は通し、リンクは見回りと次の読みこみで取り直す
+      const z = await Z.registerCamper(r.meeting_id, { code: who.code, pen: who.pen, again: old ? Date.parse(old.revoked_at) : 0, quick: true });   // 混んでいる時は待たない：申込は通し、リンクは見回りと次の読みこみで取り直す
       await db(table + '?on_conflict=member_id,meeting_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify({ member_id: who.id, meeting_id: r.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl, revoked_at: null }) });
+        body: JSON.stringify({ member_id: who.id, meeting_id: r.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl, revoked_at: null, zname: z.name, reg_email: null, old_regs: [] }) });
       have.set(Number(r.meeting_id), z.joinUrl);
     } catch (e) { console.error('camp link', who.code, e.message); }
   }
   const first = rooms.find(r => have.has(Number(r.meeting_id)));
   return first ? have.get(Number(first.meeting_id)) : null;
 }
-export const ensureLink = cm => linkFor({ id: cm.member_id, code: cm.code, given: cm.given_name });
+export const ensureLink = cm => linkFor({ id: cm.member_id, code: cm.code, pen: cm.pen_name });
 /** 冬休み（1/6 まで）は合宿の人に開放、1/7 からは本入部した人だけ（塾長 2026/12/22） */
 export const roomFree = (now = Date.now()) => now < Date.parse(CAMP.end);
 
@@ -313,14 +313,14 @@ export async function patrol({ budgetMs = 20000 } = {}) {
     log.split = autoSplit((await rebuild()).counts);
     await rpc('camp_setting', { p_patch: { split: log.split } });
   }
-  const todo = await rpc('camp_unlinked', { p_limit: 400 });
+  const todo = await rpc('camp_unlinked_pen', { p_limit: 400 });
   log.left = todo.length;
   const work = async () => {
     for (let m; Date.now() < deadline && (m = todo.shift());) {
       try {
-        const z = await Z.registerCamper(m.meeting_id, { code: m.code, given: m.given_name });
+        const z = await Z.registerCamper(m.meeting_id, { code: m.code, pen: m.pen_name });
         await db('camp_links?on_conflict=member_id,meeting_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
-          body: JSON.stringify({ member_id: m.member_id, meeting_id: m.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl }) });
+          body: JSON.stringify({ member_id: m.member_id, meeting_id: m.meeting_id, registrant_id: z.registrantId, join_url: z.joinUrl, zname: z.name }) });
         log.added++;
       } catch (e) { log.failed++; console.error('camp patrol', m.code, e.message); }
     }

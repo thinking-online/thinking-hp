@@ -851,7 +851,7 @@
     if (bh.length) h += '<div class="pl-behind"><div><b>やり残し ' + bh.length + 'こ</b><small>' + esc(bh.slice(0, 2).map(function (x) { return matName(x.m) + (x.x.from != null ? ' ' + rangeText(x.m.unit, x.x.from, x.x.to) : ''); }).join('・')) + (bh.length > 2 ? ' ほか' : '') + '</small></div><button class="t-btn sm" type="button" id="plCarry">今日からの日に配り直す</button></div>';
     var mini = ''; for (var q = 0; q < Math.min(15, DAYS); q++) { var big = p.days[q].slice().sort(function (a, b) { return b.min - a.min; })[0], bm = big && matOf(p, big.id); mini += '<i' + (bm ? ' class="pl-k-' + bm.k + '"' : '') + '></i>'; }
     var pi = printInfo();
-    h += '<button class="pl-print" type="button" id="plPrint"><span class="pl-paper" aria-hidden="true"><u></u><span>' + mini + '</span></span><span class="pl-pt"><b>印刷する</b><small>' + (peek || (lock && !HON) ? '印刷できるのは1/6まででした' : lock ? '印刷できるのは、本入部しているあいだです' : HON ? '今週の1枚・月の記録など。何回でも' : '300円で3つの形すべて。1/6まで何回でも') + '</small></span><span class="pl-price">' + (lock ? '<em>' + LOCK + '終了</em>' : pi.paid ? '<em class="ok">' + CK + (HON ? '本入部' : '購入ずみ') + '</em>' : '<b>300<small>円</small></b>' + (pi.url ? '' : '<em>' + LOCK + '準備中</em>')) + '</span></button>';
+    h += '<button class="pl-print" type="button" id="plPrint"><span class="pl-paper" aria-hidden="true"><u></u><span>' + mini + '</span></span><span class="pl-pt"><b>印刷する</b><small>' + (peek || (lock && !HON) ? '印刷できるのは1/6まででした' : lock ? '印刷できるのは、本入部しているあいだです' : HON ? '今週の1枚・月の記録など。何回でも' : pi.paid ? '3つの形で、1/6まで何回でも' : '机に貼れる、A4の1枚に') + '</small></span><span class="pl-price">' + (lock ? '<em>' + LOCK + '終了</em>' : pi.paid ? '<em class="ok">' + CK + (HON ? '本入部' : '購入ずみ') + '</em>' : CHEV) + '</span></button>';
     h += '<div class="pl-tabs" role="tablist">' + [['day', '日ごと'], ['mat', '教材ごと']].map(function (x) { return '<button type="button" role="tab" data-ptab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if (!lock) h += '<p class="pl-tabk">' + (tab === 'day' ? '日を押すと、<b>その日だけ</b>直せます' : '教材を押すと、<b>ページ数・時間・期間</b>を直せます') + '</p>';
     h += tab === 'day' ? dayList(P, t, lock) : matList(P, t, lock);
@@ -881,7 +881,7 @@
     ['時間が多すぎる・少なすぎる', '1日だけなら、その日を押して −／＋ で直します。ずっと変えるなら、教材を押して「1日にどのくらいやる？」を直します', 'mat', '教材ごとを開く'],
     ['最初から作り直したい', 'いちばん下の「目標と休みから作り直す」を押します。選んだ教材は残っています。自習室の記録は消えません', '', ''],
     ['計画の時間は、ランキングに入る？', '入りません。ランキングと王冠に数えるのは、自習室に入っていた時間だけです', '', ''],
-    ['紙で見たい', '300円で、1日・期間・15日間の3つの形を印刷できます。使えるのは1/6まで。それまでは何回でも印刷できます', 'print', '見本を見る'],
+    ['紙で見たい', '1日・期間・15日間の3つの形で、A4の紙にできます。使えるのは1/6まで。値段は、印刷の画面で見られます', 'print', '紙の形を見る'],
     ['冬休みが終わったら？', '1/7からは見るだけになります。計画も記録も消えません', '', '']
   ];
   var HELP_H = {   // 本入部の計画の時だけ、答えを入れかえる
@@ -1009,7 +1009,7 @@
       if (heavy(tot)) h += '<p class="pl-hv hv' + heavy(tot) + '">' + HEAVY[heavy(tot)] + '</p>';
     }
     var pi0 = printInfo();
-    h += '<button class="pl-pday" type="button" id="plShPr">' + (pi0.paid ? '' : LOCK) + 'この日を印刷する' + (pi0.paid ? '' : '<small>300円' + (pi0.url ? '' : '・準備中') + '</small>') + '</button>';
+    h += '<button class="pl-pday" type="button" id="plShPr">' + 'この日を印刷する</button>';
     h += '<div class="pl-sh-f"><button class="t-btn ghost" type="button" id="plShNo">やめる</button><button class="t-btn" type="button" id="plShGo">この日を保存</button></div>';
     $('plSheet').innerHTML = h;
     var S = $('plSheet');
@@ -1057,7 +1057,10 @@
     saveEdit(p, dayName(i) + 'の予定を直しました');
   }
 
-  /* ---------- 印刷（300円・1回買えば 1/6 まで何回でも） ---------- */
+  /* ---------- 印刷（300円・1回買えば 1/6 まで何回でも） ----------
+     買う前の流れ（塾長 2026/12/23：いきなり値段を見せない・いやらしくなく「これなら印刷したい」に）：
+     ① 自分の計画が紙になった姿と、形えらび（値段は出さない）→ ②「この形で印刷する」→ ③「印刷を、使えるようにする」：できる事 → 300円（1回だけ）→ 支払い。
+     値段は、支払いの画面へ進む前に必ず大きく出す。買わなくても計画は全部使える事も書く */
   var PK = [['day', '1日の予定', '今日やることのチェック表'], ['range', '期間をえらぶ', '3日・1週間など、好きな日から日まで'], ['all', '15日間のカレンダー', '冬休み全体を、1枚に']];
   function paper(kind) {   // 小さな紙の絵（中身の形だけ）
     var p = plan().plan, cells = '', d0 = p.days.filter(function (d) { return d.length; })[0] || [];
@@ -1081,12 +1084,32 @@
     PS = { k: kind, ws: HON ? (kind === 'week' && v) || weekNow() : '', ym: HON ? (kind === 'month' && v) || months()[0] : '', d: day != null ? day : t, a: t, b: Math.min(DAYS - 1, t + 6) };
     drawPrint(); openSheet();
   }
+  function kindName() { return pk().filter(function (x) { return x[0] === PS.k; })[0][1]; }
+  function drawOpen() {   // ③ 印刷を使えるようにする（ここで初めて値段）
+    var pi = printInfo(), y = pi.yen || 300;
+    $('plSheet').innerHTML = GRAB + '<div class="pl-sh-h"><button class="pl-op-b" type="button" id="plOpBack">' + BACK + '形をえらぶ</button><span></span></div>' +
+      '<div class="pl-op"><div class="pl-op-p">' + paper(PS.k) + '</div><h3><span>印刷を、</span><span>使えるようにする</span></h3><p>一度使えるようにすると、合宿のあいだずっと使えます</p>' +
+      '<ul><li>' + CK + '<span><b>3つの形ぜんぶ</b><small>1日の予定・期間・15日間のカレンダー</small></span></li>' +
+      '<li>' + CK + '<span><b>1/6まで、何回でも</b><small>なくしても、汚れても、また刷れます</small></span></li>' +
+      '<li>' + CK + '<span><b>計画を直したら、直した形で</b><small>予定が変わった日に、新しい1枚を</small></span></li></ul>' +
+      '<div class="pl-op-y"><span><b>1回だけのお支払い</b><small>あとから引かれることはありません</small></span><strong><b>' + y + '</b>円<small>税込</small></strong></div></div>' +
+      (pi.url ? '<button class="t-btn" type="button" id="plBuy">' + y + '円で使えるようにする</button>' : '<button class="t-btn" type="button" id="plBuy" disabled>' + LOCK + 'お支払いは準備中です</button>') +
+      '<button class="t-btn ghost pl-op-no" type="button" data-x>いまは印刷しない</button>' +
+      '<p class="pl-pr-note">印刷しなくても、計画はこの画面で全部使えます</p><p class="pl-pr-note">カード払い専門の会社「Stripe（ストライプ）」の画面が開きます。カード番号は家勉部には見えず、残りません</p>';
+    $('plSheet').scrollTop = 0;
+    $('plOpBack').onclick = function () { drawPrint(); $('plSheet').scrollTop = 0; };
+    if (pi.url) $('plBuy').onclick = function () {
+      if (IP.PV) return IP.toast('見本なので、支払いの画面は開きません');
+      try { localStorage.setItem('ip_print_buy', String(Date.now())); localStorage.setItem('ip_print_ps', JSON.stringify(PS)); } catch (e) {}   // 戻った時に「買えたか」を確かめる（戻り先に ?paid=print が無くても）・えらんだ形から続ける
+      location.href = pi.url;
+    };
+  }
   function drawPrint() {
     var pi = printInfo(), lock = isLocked();
-    var h = GRAB + '<div class="pl-sh-h"><h3>印刷する</h3><span>' + (pi.paid ? '<em class="pl-paid">' + CK + (HON ? '本入部' : pi.free ? '塾生は無料' : '購入ずみ') + '</em>' : 'PDF・A4') + '</span></div>' +
+    var h = GRAB + '<div class="pl-sh-h"><h3>' + (pi.paid || lock ? '印刷する' : 'あなたの計画を、紙に') + '</h3><span>' + (pi.paid ? '<em class="pl-paid">' + CK + (HON ? '本入部' : pi.free ? '塾生は無料' : '購入ずみ') + '</em>' : 'PDF・A4') + '</span></div>' +
       (HON ? '<p class="pl-pr-lead">どの形も、本入部しているあいだ<b>何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>' : lock ? '<p class="pl-pr-lead">印刷できるのは<b>1/6まで</b>でした。計画と記録は、消えずに残っています</p>' : pi.paid ? '<p class="pl-pr-lead">3つの形すべてが、<b>1/6まで何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>'
-        : '<p class="pl-pr-lead">300円で、下の3つの形すべてを<b>1/6まで何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>') +
-      '<button class="pl-pvbox" type="button" id="plPvOpen" aria-label="見本を大きく見る"><iframe src="' + demoUrl() + '" tabindex="-1" aria-hidden="true" title="見本"></iframe><span class="pl-pvtag">' + (pi.paid ? 'あなたの計画・タップで大きく' : 'あなたの計画で作った見本・タップで大きく') + '</span></button>' +
+        : '<p class="pl-pr-lead">机に貼っておくと、スマホを開かなくても<b>今日やること</b>が見えます。終わったら、ペンで線を引こう</p>') +
+      '<button class="pl-pvbox" type="button" id="plPvOpen" aria-label="見本を大きく見る"><iframe src="' + demoUrl() + '" tabindex="-1" aria-hidden="true" title="見本"></iframe><span class="pl-pvtag">' + (pi.paid ? 'あなたの計画・タップで大きく' : 'あなたの計画です・タップで大きく') + '</span></button>' +
       '<div class="pl-pk" role="radiogroup" aria-label="印刷する形">' + pk().map(function (x) {
         return '<button type="button" role="radio" data-pk="' + x[0] + '" aria-checked="' + (x[0] === PS.k) + '">' + paper(x[0]) + '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><i class="pl-pk-mk" aria-hidden="true"></i></button>';
       }).join('') + '</div>';
@@ -1096,8 +1119,7 @@
     if (PS.k === 'month') h += '<div class="pl-pick"><label for="plPm">どの月</label><select class="t-input" id="plPm">' + months().map(function (m) { return '<option value="' + m + '"' + (m === PS.ym ? ' selected' : '') + '>' + m.slice(0, 4) + '年' + ymName(m) + '</option>'; }).join('') + '</select></div>';
     if (lock) h += '<button class="t-btn" type="button" disabled>' + LOCK + (HON ? '本入部すると印刷できます' : '1/7からは印刷できません') + '</button>';
     else if (pi.paid) h += '<button class="t-btn" type="button" id="plGoPrint">印刷ページを開く</button><p class="pl-pr-note">LINE の外のブラウザで開きます。「印刷・PDFで保存」を押してください</p>';
-    else if (pi.url) h += '<button class="t-btn" type="button" id="plBuy">' + (pi.yen || 300) + '円で印刷できるようにする</button><p class="pl-pr-note">カード払い専門の会社「Stripe（ストライプ）」の画面が開きます。カード番号は家勉部には見えず、残りません。払い終わると、すぐ印刷できます</p>';
-    else h += '<button class="t-btn" type="button" id="plBuy" disabled>' + LOCK + '300円で印刷できるようにする</button><p class="pl-pr-note">お支払いは準備中です。できたら、ここから買えるようになります</p>';
+    else h += '<button class="t-btn" type="button" id="plWant">この形で印刷する</button><p class="pl-pr-note">家にプリンターが無くても、PDFで保存して、コンビニで印刷できます（印刷代は別）</p>';
     $('plSheet').innerHTML = h;
     $('plSheet').querySelectorAll('[data-pk]').forEach(function (b) { b.onclick = function () { PS.k = b.dataset.pk; drawPrint(); }; });
     if ($('plPw')) $('plPw').onchange = function () { PS.ws = this.value; drawPrint(); };
@@ -1105,11 +1127,7 @@
     if ($('plPd')) $('plPd').onchange = function () { PS.d = +this.value; drawPrint(); };
     if ($('plPa')) $('plPa').onchange = function () { PS.a = +this.value; if (PS.b < PS.a) PS.b = PS.a; drawPrint(); };
     if ($('plPb')) $('plPb').onchange = function () { PS.b = +this.value; drawPrint(); };
-    if ($('plBuy') && pi.url) $('plBuy').onclick = function () {
-      if (IP.PV) return IP.toast('見本なので、支払いの画面は開きません');
-      try { localStorage.setItem('ip_print_buy', String(Date.now())); } catch (e) {}   // 戻った時に「買えたか」を確かめる（戻り先に ?paid=print が無くても）
-      location.href = pi.url;
-    };
+    if ($('plWant')) $('plWant').onclick = drawOpen;
     if ($('plGoPrint')) $('plGoPrint').onclick = openPrint;
     $('plPvOpen').onclick = bigPreview;
   }
@@ -1125,12 +1143,11 @@
     el.innerHTML = '<div class="pl-pv-h"><button type="button" class="ap-back" data-x>' + BACK + 'もどる</button><b>' + (pi.paid ? '' : '見本：') + name + '</b><span></span></div>' +
       '<iframe src="' + demoUrl() + '&big=1" title="見本"></iframe>' +
       '<div class="pl-pv-f">' + (pi.paid ? '<button class="t-btn go" type="button" data-go>印刷ページを開く</button>'
-        : pi.url ? '<button class="t-btn go" type="button" data-buy>' + (pi.yen || 300) + '円で印刷できるようにする</button><small>3つの形（1日・期間・15日間）すべてが、1/6まで何回でも</small>'
-        : '<button class="t-btn go" type="button" disabled>' + LOCK + 'お支払いは準備中です</button>') + '</div>';
+        : '<button class="t-btn go" type="button" data-want>この形で印刷する</button>') + '</div>';
     document.body.appendChild(el);
     var close = function () { el.remove(); };
     el.querySelector('[data-x]').onclick = close;
-    if (el.querySelector('[data-buy]')) el.querySelector('[data-buy]').onclick = function () { close(); $('plBuy').click(); };
+    if (el.querySelector('[data-want]')) el.querySelector('[data-want]').onclick = function () { close(); drawOpen(); };
     if (el.querySelector('[data-go]')) el.querySelector('[data-go]').onclick = function () { close(); openPrint(); };
   }
   function openPrint() {
@@ -1156,7 +1173,8 @@
       if (!IP.st.session || !IP.st.me) return void setTimeout(tick, 600);
       IP.api('camp').then(function (d) {
         if (d.camp) IP.st.camp = d.camp;
-        if (d.camp && d.camp.print && d.camp.print.paid) { forget(); view(); printSheet('all'); IP.toast('購入できました。1/6まで何回でも印刷できます'); return; }
+        if (d.camp && d.camp.print && d.camp.print.paid) { forget(); view(); var q = null; try { q = JSON.parse(localStorage.getItem('ip_print_ps') || 'null'); localStorage.removeItem('ip_print_ps'); } catch (e) {}
+          printSheet(q && ['day', 'range', 'all'].indexOf(q.k) >= 0 ? q.k : 'all', q ? q.d : null); if (q && q.k === 'range') { PS.a = q.a; PS.b = q.b; drawPrint(); } IP.toast('印刷が使えるようになりました。1/6まで何回でも使えます'); return; }
         if (++n < 12) setTimeout(tick, 2500); else { forget(); if (!quiet) IP.toast('支払いの確かめに時間がかかっています。少したってから開き直してください'); }
       }).catch(function () { if (++n < 12) setTimeout(tick, 2500); });
     };

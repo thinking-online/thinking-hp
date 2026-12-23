@@ -83,7 +83,7 @@
           ['本入部：計画が終わった時', '「つづきの計画を作る」で、次がすぐできる', '/app/ippan/?pv=hplan&state=end&camp=1', '本入部の計画（1/7 から）'],
           ['本入部：ホームの「今日の計画」', '', '/app/ippan/?pv=hplan&at=home', '本入部の計画（1/7 から）'],
           ['本入部：やめた人', '見るだけになる', '/app/ippan/?pv=hplan&state=lock', '本入部の計画（1/7 から）'],
-          ['印刷を買う前', '300円。その人の計画の見本つき', '/app/ippan/?pv=planv&print=buy', '印刷（有料）'],
+          ['印刷を買う前', '自分の計画が紙になった姿 → 形をえらぶ → 使えるようにする（ここで300円）', '/app/ippan/?pv=planv&print=buy', '印刷（有料）'],
           ['印刷を買ったあと', '1日・期間・15日間から選ぶ', '/app/ippan/?pv=planv&print=paid', '印刷（有料）'],
           ['印刷ページ：15日間', 'A4 縦1枚のカレンダー', '/app/ippan/print.html#t=pv&k=all', '印刷（有料）'],
           ['印刷ページ：期間', '長い時は何枚かに分かれる', '/app/ippan/print.html#t=pv&k=range&a=2&b=10', '印刷（有料）'],

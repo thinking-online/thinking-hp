@@ -33,7 +33,11 @@ git log --oneline "$R..$M"
 WT=$(mktemp -d)
 git worktree add -q --detach "$WT" "$M"
 trap 'git worktree remove --force "$WT" >/dev/null 2>&1 || true' EXIT
-( cd "$WT" && node scripts/check-ui.js )
+# 4つ（390・320 × 昼・夜）に分けて同時に流す（中身は同じ。2026/12/23）。1つでもだめなら出さない
+PIDS=(); for p in 390-light 390-dark 320-light 320-dark; do ( cd "$WT" && ONLY=$p node scripts/check-ui.js > "$WT/.ui-$p.log" 2>&1 ) & PIDS+=($!); done
+NG=0; for i in "${PIDS[@]}"; do wait "$i" || NG=1; done
+if [ "$NG" = 1 ]; then cat "$WT"/.ui-*.log; echo "止めました：check-ui で直す所が見つかりました。本番には出していません。"; exit 1; fi
+tail -n 1 "$WT/.ui-390-light.log"
 
 git push -q origin "$M:refs/heads/release"
 echo "出しました：release を ${M:0:8} に合わせました（本番の出し直しが1回、15クレジット）。"

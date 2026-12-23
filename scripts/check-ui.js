@@ -507,7 +507,8 @@ function hardColors(file) {
           if (!c.mats.some(m => /青チャート/.test(m.name))) bad.push(gt + 'ほかの教材から足した青チャートが入っていない');
         } catch (e) { bad.push(gt + '画面が作った計画を、受け口が断る（' + e.message + ' ' + (e.fields || '') + '）'); }
         await g.click('#plPrint'); await pt('print', '#plSheet');   // 印刷：1日・期間・15日間（300円・冬休み中は何回でも）
-        if ((await g.$$('#plSheet [data-pk]')).length !== 3 || !(await g.isDisabled('#plBuy'))) bad.push(gt + '印刷の3つの形が出ていない・まだ買えないはずのボタンが押せる');
+        const np = (await g.$$('#plSheet [data-pk]')).length; await g.click('#plWant'); await pt('print-open', '#plSheet');   // 支払いリンクがまだ無い時は、値段は見えるが押せない
+        if (np !== 3 || !(await g.isDisabled('#plBuy'))) bad.push(gt + '印刷の3つの形が出ていない・まだ買えないはずのボタンが押せる');
         await g.mouse.click(20, 20); await g.waitForTimeout(400);   // 上の暗い所を押すと閉じる
         await g.click('[data-ptab="mat"]'); await pt('view-mats', '#s-planv');
         if ((await g.$$('.pl-mcard')).length !== 4) bad.push(gt + '教材ごとの見方に、教材が4つ並ばない');
@@ -542,16 +543,21 @@ function hardColors(file) {
         await g.click('[data-day="2"]'); await g.waitForTimeout(400); await g.click('#plSheet [data-x]'); await g.waitForTimeout(400);
         if (await g.$('#plSheet.on')) bad.push(gt + '下から出る画面が、× で閉じない');
       }
-      if (pv === 'planv&print=buy') {   // 印刷を買う前：その人の計画で作った見本（透かし）→ 大きく → 300円のボタン
+      if (pv === 'planv&print=buy') {   // 印刷を買う前：その人の計画が紙になった姿（値段は出さない）→ 大きく →「この形で印刷する」→「印刷をひらく」で300円
         await g.click('#plPrint'); await g.waitForTimeout(700);
         for (const m of await g.evaluate(LOOKS, '#plSheet')) bad.push(gt + '印刷（買う前）：' + m);
         const fr = g.frames().find(f => /print\.html/.test(f.url()));
         if (!fr || !(await fr.$('.pp-page .pp-wm'))) bad.push(gt + '印刷の見本が出ていない・透かしが無い');
-        if (await g.isDisabled('#plBuy')) bad.push(gt + '支払いリンクがあるのに、300円のボタンが押せない');
+        if (/\d+\s*円/.test(await g.innerText('#plSheet')) || /円/.test(await g.innerText('.pl-price'))) bad.push(gt + '形を選ぶ前に、印刷の値段が出ている');
         await g.click('#plPvOpen'); await g.waitForTimeout(600);
-        if (!(await g.$('.pl-pv [data-buy]'))) bad.push(gt + '見本を大きくしても、下に300円のボタンが無い');
+        if (!(await g.$('.pl-pv [data-want]'))) bad.push(gt + '見本を大きくしても、下に「この形で印刷する」が無い');
         for (const m of await g.evaluate(LOOKS, '.pl-pv')) bad.push(gt + '印刷の見本（大きく）：' + m);
         if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-plan-preview-' + width + '-' + theme + '.png') });
+        await g.click('.pl-pv [data-want]'); await g.waitForTimeout(400); const op = await g.innerText('#plSheet');
+        if (!/300\s*円/.test(op) || !/1回だけのお支払い/.test(op) || !/計画はこの画面で全部使えます/.test(op) || await g.isDisabled('#plBuy')) bad.push(gt + '「印刷をひらく」に、値段・1回だけ・買わなくても使える、のどれかが無い（またはボタンが押せない）');
+        for (const m of await g.evaluate(LOOKS, '#plSheet')) bad.push(gt + '印刷をひらく：' + m);
+        if (process.env.SHOTS) await g.screenshot({ path: path.join(process.env.SHOTS, 'ippan-plan-open-' + width + '-' + theme + '.png') });
+        await g.click('#plOpBack'); await g.waitForTimeout(200); if (!(await g.$('#plWant'))) bad.push(gt + '「形をえらぶ」にもどれない');
       }
       if (pv.startsWith('hplan')) {   // 本入部の計画（1/7 から）：いつまで → 平日・土日 → 休む日 → 教科 → 教材 → 計画。終わったら、つづき
         const look = async (name, sel) => { await g.waitForTimeout(420); const H = await g.evaluate(() => document.documentElement.scrollHeight); await g.setViewportSize({ width, height: Math.max(1400, H + 200) }); await g.evaluate(() => scrollTo(0, 0)); await g.waitForTimeout(120); for (const m of await g.evaluate(LOOKS, sel)) bad.push(gt + name + '：' + m); await g.setViewportSize({ width, height: 1400 }); };

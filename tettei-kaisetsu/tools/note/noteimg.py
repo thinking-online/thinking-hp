@@ -152,6 +152,26 @@ def timebar(c):
     return out
 
 
+def stack(c):
+    """年度ごとの積み上げの帯（まとめ記事用）。rows＝[[名前, [値, …]], …]・series＝[凡例, …]・unit・totals（右の合計を概算で書く時の文字）。"""
+    out = head(c)
+    top = max(sum(v) for _, v in c['rows']); u = c.get('unit', '')
+    out += '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:26px">'
+    out += ''.join(f'<div class="label {COLORS[i]}" style="margin:0;font-size:27px;padding:6px 18px">{e(k)}</div>' for i, k in enumerate(c['series'])) + '</div>'
+    for n, (name, vals) in enumerate(c['rows']):
+        tot = sum(vals)
+        out += f'<div style="display:flex;align-items:center;gap:18px;margin-bottom:22px"><div class="nw" style="flex:none;width:180px;font-weight:800;font-size:34px">{e(name)}</div>'
+        out += f'<div style="flex:1;min-width:0"><div class="bar" style="height:92px;margin:0;width:{tot / top * 100:.2f}%">'
+        for i, v in enumerate(vals):
+            if v:
+                w = v / top * 100
+                out += f'<div class="seg {COLORS[i]}" style="width:{v / tot * 100:.3f}%;font-size:29px">{f"{v:,}" if w >= c.get("min_w", 7) else ""}</div>'
+        out += f'</div></div><div class="nw" style="flex:none;width:{c.get("total_w", 200)}px;text-align:right;font-weight:800;font-size:32px">{c.get("total_pre", "")}{e(c["totals"][n]) if c.get("totals") else f"{tot:,}"}{u}</div></div>'
+    if c.get('note'):
+        out += f'<div class="cap">{e(c["note"])}</div>'
+    return out
+
+
 def shot(c):
     out = head(c)
     for s in c['images']:
@@ -185,7 +205,7 @@ def cover(c):
 
 
 RENDER = dict(timebars=timebars, cover=cover, checklist=checklist, steps=steps, table=table, grades=grades, textbox=textbox,
-              answers=answers, timebar=timebar, shot=shot)
+              answers=answers, timebar=timebar, stack=stack, shot=shot)
 
 CHECK_JS = """() => {
   const bad = [];

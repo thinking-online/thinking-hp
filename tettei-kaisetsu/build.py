@@ -155,7 +155,7 @@ def run_title(p) -> str:
     （CLAUDE.md：短い言葉を途中で改行しない。柱は1行に収める）。"""
     t = re.sub(r"\*\*|\[\[|\]\]|__", "", str(p.get("title", "")))
     t = re.split(r"\s*[―—]\s*", t)[0].strip()
-    head = f"大問{p.get('no', '')}\u3000"
+    head = part_label(p) + "\u3000"
     room = RUN_MAX - len(head)
     if len(t) > room:
         cut = max((t.rfind(ch, 0, room) for ch in "・、，　 「（"), default=-1)
@@ -340,6 +340,12 @@ def render_notice(b) -> str:
     ])
 
 
+def part_label(p) -> str:
+    """大問の呼び名。既定は「大問」＋ no。冊子が2つある本（例：東京都立大 文系・理系の「第1問」）は、大問に
+    `label`（例「文系 第1問」）を書くと、見出し・目次・解答一覧・復習動線・自己採点表がその呼び名になる。"""
+    return p.get("label") or f"大問{p.get('no', '')}"
+
+
 def toc_entries(b):
     ents = [("overview", "この年度の全体像", [])]
     for i, p in enumerate(b["parts"], 1):
@@ -347,14 +353,14 @@ def toc_entries(b):
         trans_label = ("全訳（段落ごとの全訳と「つまり」）" if is_v2_translation(p)
                        else "全訳（原文に忠実な訳・かみくだいた訳）")
         if p.get("omitted"):
-            ents.append((f"part{i}", f"大問{p['no']}　{p['title']}", [(f"p{i}-identity", "設問の形と配点")]))
+            ents.append((f"part{i}", f"{part_label(p)}　{p['title']}", [(f"p{i}-identity", "設問の形と配点")]))
             continue
         subs = [
             (f"p{i}-identity", "この文章の正体／設問タイプと攻め方"),
             (f"p{i}-map", p.get("map_toc", "英文マップ")),
             (f"p{i}-qs", "設問ごとの解説"),
         ] + ([(f"p{i}-trans", trans_label)] if p.get("translation") else [])
-        ents.append((f"part{i}", f"大問{p['no']}　{p['title']}", subs))
+        ents.append((f"part{i}", f"{part_label(p)}　{p['title']}", subs))
     ents.append(("summary", "総まとめ", [
         ("sum-answers", "解答一覧"),
         ("sum-review", "失点の型別の復習動線"),
@@ -780,7 +786,7 @@ def render_core(i, p) -> str:
 
 
 def render_part(i, p) -> str:
-    out = [f'<h1 id="part{i}" data-run="{esc(run_title(p))}"><span class="h1-eyebrow">大問{md(p["no"])}&#x3000;</span>{md(p["title"])}</h1>']
+    out = [f'<h1 id="part{i}" data-run="{esc(run_title(p))}"><span class="h1-eyebrow">{md(part_label(p))}&#x3000;</span>{md(p["title"])}</h1>']
     if p.get("source"):
         out.append(f'<div class="part-source"><span class="src-lbl">出典</span>{md(p["source"])}</div>')
     out.append(f'<div class="chapter-lead">{md(p["lead"])}</div>')
@@ -819,7 +825,7 @@ def render_part(i, p) -> str:
         out.append(render_question(q, q_anchor(i, qi)))
 
     if p.get("translation"):
-        out.append(f'<h2 id="p{i}-trans" class="pagebreak">全訳 ― 大問{md(p["no"])}</h2>')
+        out.append(f'<h2 id="p{i}-trans" class="pagebreak">全訳 ― {md(part_label(p))}</h2>')
         out.append(render_translation_v2(p) if is_v2_translation(p) else render_translation_legacy(p))
     return "".join(out)
 
@@ -887,7 +893,7 @@ def render_summary(b) -> str:
         a = str(q.get("answer_display", q["answer"]))
         # 記述の長い答案（和訳・説明・英作文）は、マークの答えと同じ太字の色にすると重いので普通の文字で出す
         a = "{{LONG}}" + a if len(a) > 40 else a
-        rows.append([f'大問{p["no"]}', q["id"], a,
+        rows.append([part_label(p), q["id"], a,
                      self_points(q.get("points", "—"), official), q.get("checked", "未照合")])
     html_t = table(["大問", "設問", "解答", pts_head, "照合（資料との一致・不一致・推定の別）"], rows, "answers",
                    ["key nowrap", "c nowrap qid", "ans", "c nowrap", "chk"])
@@ -912,7 +918,7 @@ def render_summary(b) -> str:
         for p in b["parts"]:
             ids = [q["id"] for q in p["questions"] if t["key"] in q.get("miss_types", [])]
             if ids:
-                groups.append(f'<div class="hit-grp"><span class="hit-part">大問{md(p["no"])}：</span>'
+                groups.append(f'<div class="hit-grp"><span class="hit-part">{md(part_label(p))}：</span>'
                               f'{"　".join('<span class="nw">' + md(re.sub(r"^Question (?=[0-9])", "Q", str(x))) + "</span>" for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
@@ -926,7 +932,7 @@ def render_summary(b) -> str:
     out.append('<div><h2 id="sum-self">自己採点表</h2>')
     rows = []
     for p, q in all_questions(b):
-        rows.append(f'<tr><td class="key nowrap">大問{md(p["no"])}</td><td class="c{" nowrap" if len(str(q["id"])) <= 8 or re.fullmatch(r"Question [0-9A-Z()]{1,5}", str(q["id"])) else ""}">{md(q["id"])}</td>'
+        rows.append(f'<tr><td class="key nowrap">{md(part_label(p))}</td><td class="c{" nowrap" if len(str(q["id"])) <= 8 or re.fullmatch(r"Question [0-9A-Z()]{1,5}", str(q["id"])) else ""}">{md(q["id"])}</td>'
                     f'<td>{md(q["type"])}</td><td class="c nowrap">{md(self_points(q.get("points", "—"), official))}</td>'
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')
@@ -1137,6 +1143,9 @@ def check_part_english(p, rep: Report):
     if p.get("body_lang") == "ja":
         # 和文英訳など本文が日本語の大問：載せる英語は THINKING の答案例・語法だけ（英文の転載は起きない）
         rep.ok(f"大問{no}: 本文が日本語の大問（英語の量の検査は対象外）")
+        return
+    if p.get("omitted"):
+        rep.ok(f"大問{no}: 本文が手元に無い大問（扱わない。英語の量の検査は対象外）")
         return
     quotes = part_quotes(p)
     # 1 引用ごと

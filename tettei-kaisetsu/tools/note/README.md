@@ -18,7 +18,7 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 ```
 
 - Python の playwright が要る（`pip install playwright`。ブラウザは入っている物を使う。場所が違う時は環境変数 CHROMIUM_PATH）。
-- フォント：M PLUS Rounded 1c の Medium・Bold・ExtraBold（Google Fonts。OFL）。リポジトリには入れない。
+- フォント：M PLUS Rounded 1c の Medium・Bold・ExtraBold（Google Fonts。OFL）。リポジトリには入れない。Drive の「99_作業用バックアップ」に同じ名前の ttf 3つと OFL.txt がある（無い環境では、名前で探してそれを使う）。
 - `summary` は文の並び（リスト）にもできる（1段落250字まで）。`answers_group: true` で、国公立の解答例の一覧が、選択・正誤の設問は組（Question 1 など）ごとに1行、採点基準のある設問は1問ずつの囲みになる。
 - 「答案例を段階で」に英語の答案の訳を付ける時は、訳と採点の説明を別の行にする。画像（`grades` の `why`）は `"訳：…\n採点：…"`、本文（`quotes`）は `"部分点（3点）：英文\n訳：…\n採点：…"` と、JSON の改行（`\n`）で区切る。つながっていると check.txt に「見る」が出る。訳の無い答案は今までどおり。
 - 冊子（試験）が学部で2つある大学（例：教育学部の冊子と、経法・医の冊子）は `part_labels: true`：大問の名前がデータの `label`（「経法・医 大問1」）になり、選択・空所は大問ごとに1行にまとまる。目安時間の図は `f07_bars`（`[[冊子の名前, [分, …], [短い名前, …]], …]`）と `f07_caption`。

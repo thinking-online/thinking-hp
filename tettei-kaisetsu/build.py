@@ -570,7 +570,7 @@ def render_question(q, anchor: str = "") -> str:
         out.append(callout("teal", "【答案例】", inner))
     if q.get("ng"):
         out.append(callout("verm", f'【{q.get("ng_label", "減点される書き方")}】',
-                           table(["答案", "どこが足りないか"], [[n["text"], n["why"]] for n in q["ng"]], "ng",
+                           table(q.get("ng_head") or ["答案", "どこが足りないか"], [[n["text"], n["why"]] for n in q["ng"]], "ng",
                                  ["", ""])))
     if q.get("pitfalls"):
         out.append(callout("verm", "【減点されやすい誤り】",

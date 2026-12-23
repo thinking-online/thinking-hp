@@ -65,7 +65,7 @@ class Mato:
     def save(self, out, memo, title):
         """memo: 公開用メモの行（本文には出ない）。{CHARS} は字数に置きかえる。"""
         out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)
-        n = len(re.sub(r'\s', '', self.text())); chars = f'{round(n, -3):,}'
+        n = len(re.sub(r'\s', '', self.text())); chars = f'{n // 100 * 100:,}'  # 百の位で切り捨て
         body = '\n'.join(h for _, h, _ in self.b).replace('{CHARS}', chars).replace('{FAQS}', str(self.faqs))
         head = '\n'.join(f'<p>{html.escape(x)}</p>' for x in memo)
         (out / 'matome.html').write_text(f'<html><head><meta charset="utf-8"><title>{html.escape(title)}</title></head><body>{head}\n<hr>\n{body}</body></html>', encoding='utf-8')

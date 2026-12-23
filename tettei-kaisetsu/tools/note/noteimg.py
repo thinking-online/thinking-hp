@@ -93,7 +93,7 @@ def steps(c):
     out += '<div class="steps">'  # 左の箱の幅を全部の段でそろえる
     for i, (k, v) in enumerate(c['steps']):
         hl = ' y' if i == n - 1 else ''
-        out += f'<div class="stepk{hl}">{i + 1}<br>{e(k)}</div><div class="stepv">{e(v)}</div>'
+        out += f'<div class="stepk{hl}">{"" if c.get("nonum") else f"{i + 1}<br>"}{e(k)}</div><div class="stepv">{e(v)}</div>'
     return out + '</div>'
 
 

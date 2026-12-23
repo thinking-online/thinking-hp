@@ -349,7 +349,7 @@ def main():
     else:
         f06 = 'F06_解答一覧.png'
         d.h2(f'解答一覧（{ALL}）')
-        d.img(f06, f'{Y}年度 {U} {F} 英語 {ALL}の解答（記述の設問は「記述」。解答例の扱いは本文に）。')
+        d.img(f06, A.get('f06_cap') or f'{Y}年度 {U} {F} 英語 {ALL}の解答（記述の設問は「記述」。解答例の扱いは本文に）。')  # f06_cap：全問マークの年度など
         d.p('設問番号のすぐ右が答えです（画像と同じ内容です）。')
         parts = []
         kij = A.get('kijutsu_label', '記述（解答例は有料部分の解説PDF）')
@@ -506,7 +506,7 @@ def main():
     if not P.get('miss_examples'):
         q.p('かっこの中は、この年度で当てはまる設問の数と、その設問です。')
     q.img('P04_失点の型.png', f'{Y}年度 {U} {F} 英語の失点の型（足りない力の名前）。')
-    cards.append(dict(file='P04_失点の型.png', kind='checklist', title='失点の型', sub=f'{Y}年度 {F} 英語',
+    cards.append(dict(file='P04_失点の型.png', kind='checklist', title='失点の型', sub=A.get('p04_sub') or f'{Y}年度 {F} 英語',
                       groups=[dict(label='自分の型を数える', color='y', items=[f'{m["key"]} {plain(m["name"])}（{nmiss[m["key"]]}問）' for m in B['summary']['miss_types']])]))
     for m_ in B['summary']['miss_types']:
         if P.get('miss_examples'):  # 設問を全部並べる代わりに、この年度の例を1つ

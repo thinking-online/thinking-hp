@@ -33,6 +33,7 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | matome_label・matome_ref・magazine_ref・magazine_text | まとめ記事の題とカードの URL（公開前は「［URL：まとめ記事タブ ◯◯ の M列］」）、マガジン（あれば） |
 | summary | 本文の最初の段落（答えを先に。名前の紐づけの1文は道具が足す） |
 | free_items・paid_items・f01_free・f01_paid・paid_toc | 冒頭の囲み・F01・F11 の項目 |
+| box_paid | 冒頭の囲みの「有料部分でわかること」を短く書く時（無ければ paid_items と同じ） |
 | who_for | だれ向けかの1段落 |
 | showcase | 1問まるごと：lead・F02 の中身（f02_card）・手順（steps：[段の名前, 中身]）・sections（h・p・ul・img）・解説PDFの見本の画像（pdf_images・extra_cards） |
 | kijutsu | 私立の記事で、答えが文の設問（例 `I-(a)`）。解答一覧では「記述（解答例は有料部分の解説PDF）」になる |

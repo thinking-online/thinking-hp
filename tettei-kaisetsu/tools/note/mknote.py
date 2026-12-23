@@ -203,7 +203,7 @@ def main():
     for t in A['free_items']:
         d.p('・' + t)
     d.p('【有料部分でわかること】')
-    for t in A['paid_items']:
+    for t in A.get('box_paid') or A['paid_items']:  # 囲みは短く（下の「手に入るもの」と同じ文を続けて出さない）
         d.p('・' + t)
     d.mark('［引用ここまで］')
     d.p(A['who_for'])
@@ -410,11 +410,13 @@ def main():
         q.p(t)
     q.h2('失点の型と復習の順番')
     q.p(plain(B['summary']['review_lead']))
+    nmiss = {m['key']: sum(m['key'] in qq.get('miss_types', []) for pp in B['parts'] for qq in pp['questions']) for m in B['summary']['miss_types']}
+    q.p('かっこの中は、この年度で当てはまる設問の数です。どの設問かは、解説PDFの総まとめに大問ごとに並べています。')
     q.img('P04_失点の型.png', f'{Y}年度 {U} {F} 英語の失点の型（足りない力の名前）。')
     cards.append(dict(file='P04_失点の型.png', kind='checklist', title='失点の型', sub=f'{Y}年度 {F} 英語',
-                      groups=[dict(label='自分の型を数える', color='y', items=[f'{m["key"]} {plain(m["name"])}' for m in B['summary']['miss_types']])]))
+                      groups=[dict(label='自分の型を数える', color='y', items=[f'{m["key"]} {plain(m["name"])}（{nmiss[m["key"]]}問）' for m in B['summary']['miss_types']])]))
     for m_ in B['summary']['miss_types']:
-        q.quote([f'{m_["key"]} {plain(m_["name"])}：{plain(m_["action"])}'])
+        q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問）：{plain(m_["action"])}'])
     q.h2('ほかの年度')
     q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')
     q.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')

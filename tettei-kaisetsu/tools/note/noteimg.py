@@ -30,7 +30,7 @@ h1{font-weight:800;font-size:58px;margin:40px 0 10px;line-height:1.3}
 .row{display:flex;align-items:center;gap:22px;padding:16px 0;border-bottom:2px dashed #ccc;font-size:32px;line-height:1.5}
 .row:last-child{border-bottom:none}
 .chk{flex:none;width:50px;height:50px;border:3px solid #222;border-radius:10px;background:#f9e4a2;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px}
-.step{display:flex;gap:24px;margin-bottom:22px;align-items:stretch}
+.steps{display:grid;grid-template-columns:max-content 1fr;gap:22px 24px}
 .stepk{flex:none;min-width:190px;padding:0 18px;border:3.5px solid #222;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:36px;text-align:center;line-height:1.35;white-space:nowrap}
 .stepv{flex:1;border:3.5px solid #222;border-radius:20px;padding:22px 28px;font-size:31px;line-height:1.65}
 table{width:100%%;border-collapse:separate;border-spacing:0;font-size:28px;line-height:1.5}
@@ -89,10 +89,11 @@ def checklist(c):
 def steps(c):
     out = head(c)
     n = len(c['steps'])
+    out += '<div class="steps">'  # 左の箱の幅を全部の段でそろえる
     for i, (k, v) in enumerate(c['steps']):
         hl = ' y' if i == n - 1 else ''
-        out += f'<div class="step"><div class="stepk{hl}">{i + 1}<br>{e(k)}</div><div class="stepv">{e(v)}</div></div>'
-    return out
+        out += f'<div class="stepk{hl}">{i + 1}<br>{e(k)}</div><div class="stepv">{e(v)}</div>'
+    return out + '</div>'
 
 
 def table(c):

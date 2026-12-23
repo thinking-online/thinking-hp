@@ -171,10 +171,30 @@ def table(head, rows, cls="", col_cls=None) -> str:
     return f'<table class="{cls}"><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table>'
 
 
+EMK_RE = re.compile(r"〔([①-⑳])(.+?)〕")
+
+
+def plain_answer(text: str) -> str:
+    """答案の文から採点の要素の印（〔①…〕）を外した物。字数はこれで数える。"""
+    return EMK_RE.sub(lambda m: m.group(2), text or "")
+
+
+def masu_cells(text: str):
+    """マス目に入れる (文字, 要素の色の番号 or None) の並び。〔①…〕の中の字はその要素の色のマスになる。"""
+    out, pos = [], 0
+    for m in EMK_RE.finditer(text or ""):
+        out += [(c, None) for c in text[pos:m.start()]]
+        k = (ord(m.group(1)) - 0x2460) % 4
+        out += [(c, k) for c in m.group(2)]
+        pos = m.end()
+    out += [(c, None) for c in (text or "")[pos:]]
+    return out
+
+
 def masu(chars: int, text: str = "", per_row: int = 20, caption: str = "", example: bool = False) -> str:
-    """字数指定の記述用マス目。text を入れると答案例として 1 字 1 マスで埋める。"""
+    """字数指定の記述用マス目。text を入れると答案例として 1 字 1 マスで埋める。〔①…〕は要素の色のマス（印は字数に入れない）。"""
     rows = -(-chars // per_row)
-    cells = list(text or "")
+    cells = masu_cells(text)
     out = [f'<div class="masu-wrap{" example" if example else ""}">']
     if caption:
         out.append(f'<div class="masu-caption">{md(caption)}</div>')
@@ -183,8 +203,9 @@ def masu(chars: int, text: str = "", per_row: int = 20, caption: str = "", examp
         tds = []
         for c in range(per_row):
             i = r * per_row + c
-            ch = esc(cells[i]) if i < len(cells) else ""
-            cls = ' class="dead"' if i >= chars else ""
+            ch = esc(cells[i][0]) if i < len(cells) else ""
+            k = cells[i][1] if i < len(cells) else None
+            cls = ' class="dead"' if i >= chars else (f' class="emkc{k}"' if k is not None else "")
             tds.append(f"<td{cls}>{ch}</td>")
         upto = min((r + 1) * per_row, chars)
         tds.append(f'<td class="count">{upto}</td>')
@@ -1148,10 +1169,11 @@ def check_answers(b, rep: Report):
                         if not q.get(k):
                             rep.warn(f"{tag}: 記述（国公立）の {name}（{k}）がない")
             for ex in q.get("examples", []):
-                if q.get("chars") and len(ex["text"]) > q["chars"]:
-                    rep.err(f"{tag}: 答案例が {len(ex['text'])} 字（指定 {q['chars']} 字）")
-                if q.get("chars") and min_chars(q) and len(ex["text"]) < min_chars(q):
-                    rep.err(f"{tag}: 答案例が {len(ex['text'])} 字（指定 {chars_rule(q)}）")
+                n_ch = len(plain_answer(ex["text"]))
+                if q.get("chars") and n_ch > q["chars"]:
+                    rep.err(f"{tag}: 答案例が {n_ch} 字（指定 {q['chars']} 字。〔①…〕の印は数えない）")
+                if q.get("chars") and min_chars(q) and n_ch < min_chars(q):
+                    rep.err(f"{tag}: 答案例が {n_ch} 字（指定 {chars_rule(q)}。〔①…〕の印は数えない）")
 
 
 def check_clipping(doc, rep: Report):

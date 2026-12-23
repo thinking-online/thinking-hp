@@ -467,6 +467,8 @@ table.masu tbody tr td.count {
   padding-left: 1.2mm;
 }
 table.masu tbody tr td.dead { border-color: #ddd; }
+table.masu tbody tr td.emkc0 { background: #f6ecd2; } table.masu tbody tr td.emkc1 { background: #dcefe8; }
+table.masu tbody tr td.emkc2 { background: #e1e9f4; } table.masu tbody tr td.emkc3 { background: #f7e3dc; }
 
 /* ---------- 全訳 ---------- */
 .trans-note { font-size: 8.3pt; color: var(--muted); margin-bottom: 2.5mm; }

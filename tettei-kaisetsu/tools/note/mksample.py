@@ -6,6 +6,7 @@
 各ページの下に「サンプル（全◯ページ中◯ページ｜このページは本編の◯ページ）｜本編は note で販売中」を入れる。
 --mask 22:0.064:0.364 … 本編の22ページの上から6.4%〜36.4%（となりの設問の採点チェックなど、有料の所）を白くする。
 そのページは画像にするので、下の文字も残らない。何か所でも書ける。
+白い所に入れる文は、4つめに書くと変えられる（例 15:0.45:0.93:次の設問の解説です。空にすると文は入らない）。
 ページは表紙・注意・目次・全体像・時間配分と、1問まるごとで公開した1問だけ（合わせて6〜10ページ）。
 """
 import sys, os, io, pathlib
@@ -19,9 +20,9 @@ def masked(src, n, areas, fd):
     png = subprocess.run(['pdftoppm', '-r', '200', '-f', str(n), '-l', str(n), '-png', src], capture_output=True, check=True).stdout
     im = Image.open(io.BytesIO(png)).convert('RGB'); d = ImageDraw.Draw(im); W, H = im.size
     f = ImageFont.truetype(fd + '/MPLUSRounded1c-Medium.ttf', 30)
-    for y0, y1 in areas:
+    for y0, y1, t in areas:
         d.rectangle([0, int(H * y0), W, int(H * y1)], fill='white')
-        d.text((W / 2, H * (y0 + y1) / 2), '（ほかの設問の解説です。サンプルでは省いています）', font=f, fill='#555555', anchor='mm')
+        d.text((W / 2, H * (y0 + y1) / 2), f'（{t}）' if t else '', font=f, fill='#555555', anchor='mm')
     b = io.BytesIO(); im.save(b, 'PDF', resolution=200.0, quality=88)
     b.seek(0); return PdfReader(b).pages[0]
 
@@ -52,7 +53,7 @@ def main():
     masks = {}
     for i, a in enumerate(sys.argv):
         if a == '--mask':
-            n, y0, y1 = sys.argv[i + 1].split(':'); masks.setdefault(int(n), []).append((float(y0), float(y1)))
+            n, y0, y1, *t = sys.argv[i + 1].split(':', 3); masks.setdefault(int(n), []).append((float(y0), float(y1), t[0] if t else 'ほかの設問の解説です。サンプルでは省いています'))
     assert all(n in pages for n in masks), '--mask のページがサンプルに無い'
     w = PdfWriter()
     for n, o in zip(pages, ov.pages):

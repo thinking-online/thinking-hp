@@ -696,7 +696,7 @@ table.asks td.key { width: 22%; }
 table.kparse td.en { width: 30%; }
 table.kparse td.role { width: 1%; font-weight: 700; color: var(--gold-d); }
 table.kwords td.key { width: 24%; white-space: normal; }
-table.krephrase td.en-sk, table.ktools td.en-sk { font-family: "Liberation Serif", serif; font-size: 9.2pt; }
+table.krephrase td.en-sk, table.ktools td.en-sk { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 9.2pt; }
 table.ktools td.en-sk { width: 30%; }
 table.kpit td.key { width: 17%; white-space: normal; color: var(--verm-d); }
 table.kpit td.pt { width: 1%; white-space: nowrap; font-weight: 700; color: var(--verm-d); }
@@ -721,4 +721,4 @@ table.selfcheck td.blank { width: 17mm; background: #fff !important; border: 0.6
 table.selfcheck tr.chk td { color: var(--ink); }
 table.selfcheck tr.total td { font-weight: 700; color: var(--navy); background: #fff !important; border-top: 1pt solid var(--navy); }
 table.selfcheck tr.total td.blank { border: 0.8pt solid var(--navy); }
-.ex-text.ex-en { font-family: "Liberation Serif", serif; font-size: 10pt; line-height: 1.7; }
+.ex-text.ex-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10pt; line-height: 1.7; }

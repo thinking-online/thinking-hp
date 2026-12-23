@@ -1224,7 +1224,9 @@ def check_pdf(pdf: Path, b, rep: Report):
         flat = re.sub(r"\s+", "", txt)
         if "�" in txt:
             rep.err("PDF から抜いた文字に U+FFFD（文字化け）があります")
-        must = [b["univ"], SERIES_NAME, "この年度の全体像", "設問ごとの解説", "全訳", "自己採点表"]
+        must = [b["univ"], SERIES_NAME, "この年度の全体像", "設問ごとの解説", "自己採点表"]
+        if any(p.get("translation") for p in b["parts"]):  # 全訳の無い大問だけの本（和文英訳だけの試し刷りなど）では探さない
+            must.append("全訳")
         must += [re.sub(r"\s+", "", re.sub(r"[*_\[\]]", "", p["identity"]))[:12] for p in b["parts"]]
         lost = [m for m in must if re.sub(r"\s+", "", m) not in flat]
         if lost:

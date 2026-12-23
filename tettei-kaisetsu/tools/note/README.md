@@ -38,6 +38,7 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | showcase | 1問まるごと：lead・F02 の中身（f02_card）・手順（steps：[段の名前, 中身]）・sections（h・p・ul・img）・解説PDFの見本の画像（pdf_images・extra_cards） |
 | kijutsu | 私立の記事で、答えが文の設問（例 `I-(a)`）。解答一覧では「記述（解答例は有料部分の解説PDF）」になる |
 | ans_over | 解答一覧で、記号・語がうまく取れない設問だけ、出す文字を指定する（例 `{"III-4": "march"}`） |
+| showcase の h2・steps_ul、paid の miss_lead（任意） | 1問まるごとの見出し（設問と「解答例・採点基準」を入れる）・手順の要点の箇条書き（画像 F03 と同じ中身を文字でも）・失点の型の前置き |
 | answers_lead・check_para・basic_data | 解答一覧の説明・正解の確かめ方・基本データ（数字ごとに出どころ） |
 | f07_desc・f07_short | 目安時間の図の説明と、帯の中の短い名前（time_plan の順） |
 | parts_text・time_note | 大問ごとの見出しと1〜2文 |

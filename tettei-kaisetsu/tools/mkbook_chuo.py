@@ -8,7 +8,8 @@ cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_sr
   任意で exam_head（冒頭の試験情報の1行目を置き換える。学部で配点が違う時など）、time_note（冒頭の注の1行目を置き換える）、
   univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls,
   cover_sub（表紙の大学名・学部の下の小さな行。学部名が長くて表紙で途中改行する時に、日程などをこちらへ）、
-  miss_types（総まとめの失点の型 A〜E を、その本の設問に合わせて書き直す時。key・name・lack・action の辞書のリスト）。
+  miss_types（総まとめの失点の型 A〜E を、その本の設問に合わせて書き直す時。key・name・lack・action の辞書のリスト）、
+  daimon（冊子の大問数が parts の数と違う時。例：第4問が長文3つで parts を3つに分けた時）。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
 import sys, runpy, pprint, importlib.util, os, re
@@ -48,7 +49,7 @@ src_name = CFG["answer_src"]  # 例: "大学公表の解答"
 # （CLAUDE.md：短い言葉を途中で改行しない）。】の後ろは改行しない空白（U+00A0）。
 exam_line = [CFG["exam_head"] if CFG.get("exam_head") else f"【試験時間】{CFG['minutes']}分\u3000【英語の配点】{CFG['eng_points']}点"
              f"（{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}による。{CFG['date']}実施）",
-             f"【大問数】{len(parts)}\u3000【解答数】{nq}（すべてマーク）",
+             f"【大問数】{CFG.get('daimon', len(parts))}\u3000【解答数】{nq}（すべてマーク）",
              (f"【配点】{CFG['points_note']}" if CFG.get("points_official") else
               f"【自己採点用の点】合計{total}点（設問ごとの配点は非公表のため【推定】）")]
 exam_line = [l.replace("】", "】\u00a0") for l in exam_line]

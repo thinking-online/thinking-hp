@@ -951,7 +951,7 @@ def render_summary(b) -> str:
     for p, q in all_questions(b):
         a = str(q.get("answer_display", q["answer"]))
         # 記述の長い答案（和訳・説明・英作文）は、マークの答えと同じ太字の色にすると重いので普通の文字で出す
-        a = "{{LONG}}" + a if len(a) > 40 else a
+        a = "{{LONG}}" + a if len(a) > 40 or q.get("sum_type") else a
         rows.append([part_label(p), q["id"], a,
                      self_points(q.get("sum_points", q.get("points", "—")), official), q.get("checked", "未照合")])
     html_t = table(["大問", "設問", "解答", pts_head, "照合（資料との一致・不一致・推定の別）"], rows, "answers",

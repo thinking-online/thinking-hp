@@ -535,42 +535,42 @@
   status = 404
   force = true
 [[redirects]]
-  from = "/kakomon-portal/開発ガイド.md"
+  from = "/kakomon-portal/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/kakomon-portal/セットアップ手順.md"
+  from = "/kakomon-portal/%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/kakomon-portal/教材の納品ルール.md"
+  from = "/kakomon-portal/%E6%95%99%E6%9D%90%E3%81%AE%E7%B4%8D%E5%93%81%E3%83%AB%E3%83%BC%E3%83%AB.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/parent/開発ガイド.md"
+  from = "/parent/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/portal/開発ガイド.md"
+  from = "/portal/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/club/開発ガイド.md"
+  from = "/club/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/club/家勉部_リーグ設計書.md"
+  from = "/club/%E5%AE%B6%E5%8B%89%E9%83%A8_%E3%83%AA%E3%83%BC%E3%82%B0%E8%A8%AD%E8%A8%88%E6%9B%B8.md"
   to = "/"
   status = 404
   force = true
 [[redirects]]
-  from = "/club/家勉部_完成形マスター設計書.md"
+  from = "/club/%E5%AE%B6%E5%8B%89%E9%83%A8_%E5%AE%8C%E6%88%90%E5%BD%A2%E3%83%9E%E3%82%B9%E3%82%BF%E3%83%BC%E8%A8%AD%E8%A8%88%E6%9B%B8.md"
   to = "/"
   status = 404
   force = true

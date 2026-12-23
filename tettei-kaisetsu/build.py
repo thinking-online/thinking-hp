@@ -400,6 +400,13 @@ def render_overview(b) -> str:
     out.append(table(ov.get("structure_head", ["大問", "形式・テーマ", "設問", pts_head, "目安時間"]),
                      ov["structure"], "structure",
                      ov.get("structure_cls", ["c key", "", "", "c nowrap", "c nowrap"])))
+    if ov.get("tables"):
+        # 任意：学部ごとの配点・解く大問の違いなどの表（国公立で学部により違う大学。title・head・rows・cls・note）
+        for tb in ov["tables"]:
+            out.append(f'<h2>{md(tb["title"])}</h2>')
+            out.append(table(tb["head"], tb["rows"], "structure", tb.get("cls")))
+            if tb.get("note"):
+                out.append(paras(tb["note"]))
     out.append('<h2>時間配分</h2>')
     out.append(table(["順番", "やること", "時間", "ねらい"], ov["time_plan"], "", ["c key", "", "c nowrap", ""]))
     out.append('<h2>差がつく所</h2>')

@@ -146,8 +146,8 @@ def timebar(c):
         txt = f'{e(c["short"][i])}<br>{m}{u}' if w >= 9 else ''  # 細すぎる区切り（見直しなど）は文字を入れない（下の一覧に書く）
         out += f'<div class="seg {COLORS[i] if k != "見直し" else ""}" style="width:{w:.3f}%">{txt}</div>'
     n = len(c['rows'])
-    small = [f'{k}{m}{u}' for i, (k, _, m) in enumerate(c['rows']) if m / total * 100 < 9 and (i == n - 1 or k == '見直し')]
-    thin = [f'{k}{m}{u}' for i, (k, _, m) in enumerate(c['rows']) if m / total * 100 < 9 and not (i == n - 1 or k == '見直し')]  # 途中の細い帯（放送の先読みなど）
+    small = [f'{k}：{m}{u}' for i, (k, _, m) in enumerate(c['rows']) if m / total * 100 < 9 and (i == n - 1 or k == '見直し')]
+    thin = [f'{k}：{m}{u}' for i, (k, _, m) in enumerate(c['rows']) if m / total * 100 < 9 and not (i == n - 1 or k == '見直し')]  # 途中の細い帯（放送の先読みなど）
     mid = '<span>' + '　'.join(([f'途中の細い帯＝{"・".join(thin)}'] if thin else []) + ([f'右端の白い所＝{"・".join(small)}'] if small else [])) + '</span>' if small or thin else ''
     out += f'</div><div class="ends"><span>0{u}</span>{mid}<span>{total}{u}</span></div>'
     for i, (k, d, m) in enumerate(c['rows']):

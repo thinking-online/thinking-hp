@@ -1645,6 +1645,7 @@ function onOpen() {
     .addItem('画像フォルダのオーナーを渡す（依頼。今のオーナーが押す）', 'menuOwnerRequest')
     .addItem('オーナーの依頼をまとめて受ける（渡される側が押す）', 'menuOwnerAccept')
     .addItem('完成した徹底解説を今すぐポータルに載せる', 'menuSyncKaisetsu')
+    .addItem('入試要項のPDFを控えに保存（入試の基本情報・選んだ行）', 'menuSaveYoukou')
     .addItem('利用状況のまとめを今すぐ作る', 'menuReport')
     .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')
     .addSeparator()
@@ -2602,4 +2603,170 @@ function getChunked_(cache, key) {
     out += parts[key + ':' + j];
   }
   return out;
+}
+
+/* ======================================================================
+ * 入試要項の控え（「入試の基本情報」タブ。手順は tettei-kaisetsu/tools/briefs/YOUKOU_BRIEF.md・YOUKOU_CHROME.md）
+ *   選んだ行（同じ大学・同じ年度）の要項PDFを、URL から Drive「06_入試要項…」に保存し、L列（控え）にリンクを入れる。
+ *   ・ファイル名は「要項_<大学>_<年度>_<種類>.pdf」。同じ名前がもうあれば、新しく作らずにそれを使う
+ *   ・リンク共有はしない（フォルダの共有のまま）。ファイルを消さない・上書きしない
+ *   ・L列に別のリンクがもう入っている行は書きかえない（結果に出す）
+ *   ・PDF でない（中身の先頭が %PDF でない）・取れない・大きすぎる時は何も保存しない
+ * ==================================================================== */
+
+var YOUKOU = {
+  SHEET: '入試の基本情報',
+  FOLDER_PREFIX: '06_入試要項',
+  FIRST_ROW: 5,
+  COL_L: 12,
+  MAX_BYTES: 45 * 1024 * 1024   // UrlFetchApp の上限（50MB）より少し小さく
+};
+
+/** 保存するファイルの名前。中身がおかしい時は null */
+function youkouFileName_(uni, year, kind) {
+  uni = String(uni || '').trim();
+  year = String(year || '').trim();
+  kind = String(kind || '').trim() || '一般選抜';
+  if (!uni || !/^20\d\d$/.test(year)) return null;
+  if (/[\/\\]/.test(uni + kind)) return null;
+  return '要項_' + uni + '_' + year + '_' + kind + '.pdf';
+}
+
+/**
+ * 選んだ行（A〜C列の値）が、1つの大学・1つの年度だけか。
+ * 戻り値：{ uni, year } または { error: '人に見せる文' }
+ */
+function youkouCheckRows_(rows) {
+  if (!rows || !rows.length) return { error: '行が選ばれていません。' };
+  var uni = String(rows[0][0] || '').trim(), year = String(rows[0][2] || '').trim();
+  for (var i = 0; i < rows.length; i++) {
+    var u = String(rows[i][0] || '').trim(), y = String(rows[i][2] || '').trim();
+    if (!u || !y) return { error: '大学（A列）か年度（C列）が空の行が入っています。' };
+    if (u !== uni) return { error: '選んだ行に、ちがう大学が入っています（' + uni + '／' + u + '）。1つの大学の行だけを選んでください。' };
+    if (y !== year) return { error: '選んだ行に、ちがう年度が入っています（' + year + '／' + y + '）。1つの年度の行だけを選んでください。' };
+  }
+  if (!/^20\d\d$/.test(year)) return { error: '年度（C列）が「2027」のような4けたの数字ではありません：' + year };
+  return { uni: uni, year: year };
+}
+
+/**
+ * 貼られた URL を、取りに行ける形にする。
+ *   ・web.archive.org の記録は、そのままだと帯のついたページ（HTML）が返るので、時刻の後ろに id_ を入れて元のファイルを取る
+ *   ・日本語などがそのまま入っていたら、その部分だけ %XX にする（すでに %XX の所はそのまま）
+ */
+function youkouFetchUrl_(url) {
+  url = String(url || '').trim();
+  url = url.replace(/^(https?:\/\/web\.archive\.org\/web\/\d+)(?:[a-z]{2}_)?\//, '$1id_/');
+  return url.replace(/[^\x00-\x7F]+/g, function (m) { return encodeURIComponent(m); });
+}
+
+/** 選んだ所が1か所（つながった行）か。離れた所を選んでいたら false */
+function youkouOneBlock_(rangeCount) {
+  return rangeCount === 1;
+}
+
+/** 取ってきた中身が PDF か（先頭が %PDF） */
+function youkouIsPdf_(bytes) {
+  return !!bytes && bytes.length > 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+}
+
+function youkouFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var saved = props.getProperty('youkouFolderId');
+  if (saved) {
+    try {
+      var f0 = DriveApp.getFolderById(saved);
+      if (!f0.isTrashed() && f0.getName().indexOf(YOUKOU.FOLDER_PREFIX) === 0) return f0;
+    } catch (err) { /* 探し直す */ }
+  }
+  var it = DriveApp.searchFolders("title contains '" + YOUKOU.FOLDER_PREFIX + "' and trashed = false");
+  var found = [];
+  while (it.hasNext()) {
+    var f = it.next();
+    if (f.getName().indexOf(YOUKOU.FOLDER_PREFIX) === 0) found.push(f);
+  }
+  if (found.length !== 1) {
+    var e = new Error('「' + YOUKOU.FOLDER_PREFIX + '」で始まるフォルダが、このアカウントから ' + found.length + ' 個見えます（1個のはず）。共有の設定かフォルダの名前を塾長に確かめてもらってください。何も保存していません。');
+    e.youkouFolder = true;
+    throw e;
+  }
+  props.setProperty('youkouFolderId', found[0].getId());
+  return found[0];
+}
+
+function youkouViewUrl_(file) {
+  return 'https://drive.google.com/file/d/' + file.getId() + '/view';
+}
+
+function menuSaveYoukou() {
+  var ui = SpreadsheetApp.getUi();
+  var sh = SpreadsheetApp.getActiveSheet();
+  if (sh.getName() !== YOUKOU.SHEET) {
+    ui.alert('「' + YOUKOU.SHEET + '」タブで、控えを入れたい行（同じ大学・同じ年度）を選んでから押してください。');
+    return;
+  }
+  var list = sh.getActiveRangeList();
+  if (!youkouOneBlock_(list ? list.getRanges().length : 1)) {
+    ui.alert('離れた所を2か所以上選んでいます。同じ要項を使う行が離れている時は、1行ずつ選んで、このメニューを1回ずつ押してください（2回目からは同じ名前のファイルが使われます）。');
+    return;
+  }
+  var range = sh.getActiveRange();
+  var top = range.getRow(), n = range.getNumRows();
+  if (top < YOUKOU.FIRST_ROW) { ui.alert(YOUKOU.FIRST_ROW + '行目より下の行を選んでください（1〜4行目は見出しと自動の欄です）。'); return; }
+  var rows = sh.getRange(top, 1, n, 3).getValues();
+  var chk = youkouCheckRows_(rows);
+  if (chk.error) { ui.alert(chk.error); return; }
+
+  var a = ui.prompt('要項のPDFのURL（' + chk.uni + '・' + chk.year + '年度）',
+    '大学の公式サイト（または web.archive.org）の、PDF そのもののアドレスを貼ってください。', ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var url = String(a.getResponseText() || '').trim();
+  if (!/^https?:\/\/\S+$/.test(url)) { ui.alert('URL の形ではありません：' + url); return; }
+  var fetchUrl = youkouFetchUrl_(url);
+
+  var b = ui.prompt('要項の種類', '空のままなら「一般選抜」。ほかの時だけ書く（例：一般選抜_前期日程）。', ui.ButtonSet.OK_CANCEL);
+  if (b.getSelectedButton() !== ui.Button.OK) return;
+  var name = youkouFileName_(chk.uni, chk.year, b.getResponseText());
+  if (!name) { ui.alert('ファイル名を作れませんでした（種類に / などが入っていないか見てください）。'); return; }
+
+  var folder, file, note;
+  try {
+    folder = youkouFolder_();
+    var same = folder.getFilesByName(name);
+    while (same.hasNext()) {
+      var c = same.next();
+      if (!c.isTrashed()) { file = c; break; }
+    }
+    if (file) {
+      note = '同じ名前のファイルがもうあったので、新しく保存せずにそれを使いました（今回の URL は取っていません）。\nリンクを開いて、表紙の大学名・年度がこの行と同じか確かめてください。';
+    } else {
+      var r = UrlFetchApp.fetch(fetchUrl, { muteHttpExceptions: true, followRedirects: true });
+      var code = r.getResponseCode();
+      if (code !== 200) { ui.alert('PDF を取れませんでした（応答 ' + code + '）。何も保存していません。\n人が保存する一覧に入れてください。'); return; }
+      var blob = r.getBlob();
+      var bytes = blob.getBytes();
+      if (!youkouIsPdf_(bytes)) { ui.alert('取ってきた中身が PDF ではありませんでした（ページや別のファイルの URL かもしれません）。何も保存していません。'); return; }
+      if (bytes.length > YOUKOU.MAX_BYTES) { ui.alert('PDF が大きすぎます（' + Math.round(bytes.length / 1048576) + 'MB）。何も保存していません。\n人が保存する一覧に入れてください。'); return; }
+      file = folder.createFile(blob.setName(name).setContentType('application/pdf'));
+      note = '保存しました（' + (Math.round(bytes.length / 104857.6) / 10) + 'MB）。';
+    }
+  } catch (err) {
+    if (err && err.youkouFolder) { ui.alert(err.message); return; }
+    ui.alert('保存できませんでした：' + (err && err.message || err) + '\n何も書いていません。人が保存する一覧に入れてください。');
+    return;
+  }
+
+  var link = youkouViewUrl_(file);
+  var cells = sh.getRange(top, YOUKOU.COL_L, n, 1);
+  var now = cells.getValues();
+  var wrote = [], kept = [];
+  for (var i = 0; i < n; i++) {
+    var cur = String(now[i][0] || '').trim();
+    if (!cur) { now[i][0] = link; wrote.push(top + i); }
+    else if (cur !== link) kept.push(top + i);
+  }
+  cells.setValues(now);
+  ui.alert(note + '\nファイル名：' + name + '\nリンク：' + link +
+    '\nL列に入れた行：' + (wrote.length ? wrote.join('・') : 'なし') +
+    (kept.length ? '\nL列に別のリンクがもう入っていたので触らなかった行：' + kept.join('・') : ''));
 }

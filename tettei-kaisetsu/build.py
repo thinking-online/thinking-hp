@@ -688,7 +688,7 @@ def render_choices(choices) -> str:
         mark = "○" if ok else "×"
         en = f'<div class="c-en">{md(c.get("en", ""))}</div>' if c.get("en") else ""
         ja = f'<div class="c-ja">{md(c["ja"])}</div>' if c.get("ja") else ""
-        why_lbl = "なぜ正解か" if ok else "どこがずれるか"
+        why_lbl = c.get("why_label") or ("なぜ正解か" if ok else "どこがずれるか")
         why = f'<div class="c-why"><span class="c-lbl">{why_lbl}</span>{md(c.get("why", ""))}</div>'
         who = ""
         if not ok and c.get("who"):

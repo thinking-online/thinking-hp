@@ -214,8 +214,8 @@ export async function paid(s, live) {
   const warn = [Number(yen) !== want && `金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。`,
     over.length && `同じ中身を、もう持っています（${over.join('・')}）。重ねて払った可能性があります。本人か保護者に確かめてください。`,
     c.group && '科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。'].filter(Boolean);
-  await tellSold({ kind: o.kouza === 'honnyubu' ? '家勉部の本入部' : '家勉部の講座', item: c.name + (pl ? '（' + pl.label + '）' : ''), yen, name, lv: mem.level, at, test: !live, warn,
-    lines: ['申込番号 ' + o.app_no, 'カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール ' + (who || 'なし')],
+  await tellSold({ item: c.name + (pl ? '（' + pl.label + '）' : ''), yen, name, lv: mem.level, test: !live, warn,
+    lines: ['申込番号　*' + o.app_no + '*', '支払い　カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール　' + esc(who || 'なし')],
     text: `家勉部の講座　+${yenStr(yen)}円${live ? '' : '　（テスト環境・売上に数えない）'}　${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 ${o.app_no}`
       + (o.go_by === 'oya' ? '　保護者のお支払いページから' : '') + warn.map(w => '\n:warning: ' + esc(w)).join('') });
   return { ok: true };

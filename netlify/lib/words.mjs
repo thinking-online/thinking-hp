@@ -137,7 +137,7 @@ export async function paid(s) {
   }
   await db('word_books?on_conflict=member_id,book', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
     body: JSON.stringify({ member_id: cm.member_id, book, paid_at: new Date().toISOString(), paid_stripe: s.id }) });
-  await tellSold({ kind: '英単語帳', item: '英単語帳 ' + NAMES[book], yen, name: cm.pen_name, lv: cm.level, lines: [cm.code, 'カード', '名前・メール ' + (who || 'なし')],
+  await tellSold({ item: '英単語帳 ' + NAMES[book], yen, name: cm.pen_name, lv: cm.level, lines: ['番号　*' + cm.code + '*', '支払い　カード', '名前・メール　' + slackEsc(who || 'なし')],
     warn: yen !== WORD_YEN ? ['値段が ' + WORD_YEN + '円と違います。Stripe の値段の設定を確かめてください。'] : [], text: '家勉部：英単語帳 ' + NAMES[book] + ' が売れました　+' + yen.toLocaleString('ja-JP') + '円　' + cm.code });
   return { ok: true };
 }

@@ -18,13 +18,27 @@ const URL_KYOTSU = 'https://thinking-online.com/app/kyotsu/';
 const yen = n => Number(n || 0).toLocaleString('ja-JP');
 const slackEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** text … ふつうの文（blocks がある時は、電話の通知などに出る短い文）。blocks … Slack の並び（netlify/lib/uriage.mjs）。並びが断られた時は、文だけで送り直す（売れた知らせを落とさない） */
-export async function slackSales(text, blocks) {
+/** 売上通知を送る。text だけ … ふつうの文（注意など）。
+    x = { top, detail } … 売れた知らせ：チャンネルには top（2〜3行）だけ、くわしい物（detail）はスレッドに（塾長 2026/12/23：長くて見づらいため）。
+      スレッドには「投稿する鍵」が要る：環境変数 SLACK_SALES_BOT_TOKEN（xoxb-…・chat:write）と SLACK_SALES_CHANNEL（チャンネルのID）。作り方は docs/SLACK_URIAGE.md。
+      鍵が無い間・送れなかった時は、今までの Incoming Webhook で、detail を下の灰色の枠（長いと Slack が自動でたたむ）に入れて送る。それも断られたら、文だけで送る（売れた知らせを落とさない） */
+export async function slackSales(text, x) {
+  const say = t => ({ type: 'section', text: { type: 'mrkdwn', text: String(t).slice(0, 2900) } }), J = { 'Content-Type': 'application/json; charset=utf-8' };
+  const top = x && x.top.map(l => (typeof l === 'object' ? { type: 'context', elements: [{ type: 'mrkdwn', text: l.small.slice(0, 1900) }] } : say(l)));
+  const bot = env('SLACK_SALES_BOT_TOKEN'), ch = env('SLACK_SALES_CHANNEL');
+  if (x && /^xoxb-/.test(bot) && ch) {
+    const api = async b => { const r = await fetch('https://slack.com/api/chat.postMessage', { method: 'POST', headers: { ...J, Authorization: 'Bearer ' + bot }, body: JSON.stringify({ channel: ch, unfurl_links: false, ...b }) }), d = await r.json().catch(() => ({})); if (!d.ok) throw new Error(d.error || 'http' + r.status); return d; };
+    let sent = null;
+    try { sent = await api({ text, blocks: top }); } catch (e) { console.error('slack bot', e.message); }
+    if (sent) { try { await api({ text: 'くわしい内訳', thread_ts: sent.ts, blocks: x.detail.map(say) }); } catch (e) { console.error('slack thread', e.message); } return; }
+  }
   const hook = env('SLACK_SALES_WEBHOOK_URL');
   if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return;
   const post = b => fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
-  try { const r = await post(blocks ? { text, blocks } : { text }); if (blocks && r.status >= 400 && r.status < 500) { console.error('slack blocks', r.status); await post({ text }); } }
-  catch (e) { console.error('kyotsu slack', e.message); }
+  try {
+    const r = await post(x ? { text, blocks: top, attachments: [{ color: '#d5dbe3', mrkdwn_in: ['text'], fallback: 'くわしい内訳', text: x.detail.join('\n\n') }] } : { text });
+    if (x && r.status >= 400 && r.status < 500) { console.error('slack blocks', r.status); await post({ text }); }
+  } catch (e) { console.error('kyotsu slack', e.message); }
 }
 
 async function token(ch) {
@@ -81,23 +95,12 @@ export async function kyotsuOpened(m, info = {}) {
   }
   const msg = openedText(m);
   const line = await kyotsuLine(m, msg, 'opened');
-  // 売上の通知は「売上が確定した時」だけ（カードの決済完了・スタッフの振込確認）。累計と今日の分も添える
-  let sum = null;
-  try {
-    const rows = await db('kyotsu_members?select=report,paid_at&status=eq.paid&via=in.(apply,code)');
-    const day = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10), today = day(new Date().toISOString());
-    sum = { n: 0, yen: 0, tn: 0, tyen: 0 };
-    for (const r of rows) {
-      const y = Number(r.report && r.report.yen) || 0;
-      sum.n++; sum.yen += y;
-      if (r.paid_at && day(r.paid_at) === today) { sum.tn++; sum.tyen += y; }
-    }
-  } catch { /* 数えられなくても送る */ }
-  await slackSales(`:moneybag: *共通テスト講座｜売れました！　+${yen(info.yen)}円*\n`
-    + `${slackEsc(m.name)} さん（${slackEsc(m.grade)}）・申込番号 ${slackEsc(m.app_no)}・${info.card ? 'クレジットカード' : '銀行振込'}\n`
-    + (sum ? `:chart_with_upwards_trend: 累計 *${sum.n}件　${yen(sum.yen)}円*　（今日 ${sum.tn}件　${yen(sum.tyen)}円）\n` : '')
-    + (info.card ? '講座は自動で開きました。\n' : '講座を開きました。\n')
-    + (line.sent === 'live' && line.ok ? '本人の LINE に「講座が開きました」を送りました'
-      : (line.sent === 'test' && line.ok ? '（試しの送信：スタッフにだけ届きました）\n' : line.sent === 'live' ? 'LINE を自動で送れませんでした。\n' : '')
-        + `:point_right: Lステップで *LINE名「${slackEsc(m.line_name)}」* を探して、下の文を送ってください\n\`\`\`${slackEsc(msg)}\`\`\``));
+  // 売上の通知は「売上が確定した時」だけ（カードの決済完了・スタッフの振込確認）。形は家勉部と同じ（netlify/lib/uriage.mjs）
+  const auto = line.sent === 'live' && line.ok, { tell } = await import('./uriage.mjs');
+  await tell({ item: '共通テスト講座', yen: info.yen, name: m.name, grade: m.grade,
+    todo: auto ? '' : 'LINEを1通送ってください（文はくわしい内訳に）',
+    lines: ['申込番号　*' + slackEsc(m.app_no) + '*', '支払い　' + (info.card ? 'クレジットカード（講座は自動で開きました）' : '銀行振込（講座を開きました）'),
+      auto ? '本人の LINE に「講座が開きました」を送りました' : (line.sent === 'live' ? 'LINE を自動で送れませんでした\n' : '') + `Lステップで *LINE名「${slackEsc(m.line_name)}」* を探して、この文を送ってください\n\`\`\`${slackEsc(msg)}\`\`\``],
+    text: `共通テスト講座　+${yen(info.yen)}円　${slackEsc(m.name)} さん` },
+  async () => (await db('kyotsu_members?select=report,paid_at&status=eq.paid&via=in.(apply,code)')).map(r => ({ name: '共通テスト講座', yen: Number(r.report && r.report.yen) || 0, at: r.paid_at })).filter(r => r.at), '共通テスト講座');
 }

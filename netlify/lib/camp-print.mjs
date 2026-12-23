@@ -59,7 +59,7 @@ export async function paid(s) {
   const r = await db('camp_members?code=eq.' + code + '&print_paid_at=is.null', { method: 'PATCH', headers: { Prefer: 'return=representation' },
     body: JSON.stringify({ print_paid_at: new Date().toISOString(), print_stripe: s.id }) });
   if (!r || !r[0]) return { ok: true, already: true };
-  await tellSold({ kind: '計画の印刷', item: '冬休み合宿 計画の印刷', yen, name: cm.pen_name, lv: cm.level, lines: [cm.code, 'カード', '名前・メール ' + (who || 'なし')],
+  await tellSold({ item: '計画の印刷', yen, name: cm.pen_name, lv: cm.level, lines: ['番号　*' + cm.code + '*', '支払い　カード', '名前・メール　' + slackEsc(who || 'なし')],
     warn: yen !== PRINT_YEN ? ['値段が ' + PRINT_YEN + '円と違います。Stripe の値段の設定を確かめてください。'] : [], text: '家勉部：冬休み合宿の計画の印刷が売れました　+' + yen.toLocaleString('ja-JP') + '円　' + cm.code });
   return { ok: true };
 }

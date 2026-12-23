@@ -1633,23 +1633,32 @@ function weeklyReport(e) {
  * ==================================================================== */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('過去問ポータル')
-    .addItem('フォルダから取り込み（目次どおりに登録）', 'menuImport')
-    .addItem('教材を1つ追加・差し替え', 'menuUpload')
+  // ジャンルごとに分ける（2026-12-23 塾長）。項目の名前は手順書に書いた名前のまま（探せるように）。
+  // よく使う物を上に、ふだんは自動で動く物は「管理」にまとめる。
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('過去問ポータル')
+    .addSubMenu(ui.createMenu('徹底解説・note')
+      .addItem('完成した徹底解説を今すぐポータルに載せる', 'menuSyncKaisetsu')
+      .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
+      .addItem('作るリストの画像フォルダを作る（徹底解説）', 'menuMakeImageFolders'))
+    .addSubMenu(ui.createMenu('入試の基本情報')
+      .addItem('入試要項のPDFを控えに保存（入試の基本情報・選んだ行）', 'menuSaveYoukou'))
+    .addSubMenu(ui.createMenu('教材（ポータル）')
+      .addItem('フォルダから取り込み（目次どおりに登録）', 'menuImport')
+      .addItem('教材を1つ追加・差し替え', 'menuUpload')
+      .addItem('点検（リンク切れ・設定ミスを探す）', 'menuCheck'))
+    .addSubMenu(ui.createMenu('生徒・利用状況')
+      .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')
+      .addItem('利用状況のまとめを今すぐ作る', 'menuReport'))
     .addSeparator()
-    .addItem('点検（リンク切れ・設定ミスを探す）', 'menuCheck')
-    .addItem('問題集リストを最新にする', 'menuSyncBooks')
-    .addItem('今すぐ全員に反映', 'menuPublish')
-    .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
-    .addItem('作るリストの画像フォルダを作る（徹底解説）', 'menuMakeImageFolders')
-    .addItem('画像フォルダのオーナーを渡す（依頼。今のオーナーが押す）', 'menuOwnerRequest')
-    .addItem('オーナーの依頼をまとめて受ける（渡される側が押す）', 'menuOwnerAccept')
-    .addItem('完成した徹底解説を今すぐポータルに載せる', 'menuSyncKaisetsu')
-    .addItem('入試要項のPDFを控えに保存（入試の基本情報・選んだ行）', 'menuSaveYoukou')
-    .addItem('利用状況のまとめを今すぐ作る', 'menuReport')
-    .addItem('生徒の進み具合を見る（名前で探す）', 'menuStudent')
-    .addSeparator()
-    .addItem('初期セットアップ（通常は自動）', 'menuSetup')
+    .addSubMenu(ui.createMenu('管理（ふだんは自動・困った時だけ）')
+      .addItem('今すぐ全員に反映', 'menuPublish')
+      .addItem('問題集リストを最新にする', 'menuSyncBooks')
+      .addSeparator()
+      .addItem('画像フォルダのオーナーを渡す（依頼。今のオーナーが押す）', 'menuOwnerRequest')
+      .addItem('オーナーの依頼をまとめて受ける（渡される側が押す）', 'menuOwnerAccept')
+      .addSeparator()
+      .addItem('初期セットアップ（通常は自動）', 'menuSetup'))
     .addToUi();
 }
 
@@ -2611,7 +2620,7 @@ function getChunked_(cache, key) {
  *   ・ファイル名は「要項_<大学>_<年度>_<種類>.pdf」。同じ名前がもうあれば、新しく作らずにそれを使う
  *   ・リンク共有はしない（フォルダの共有のまま）。ファイルを消さない・上書きしない
  *   ・L列に別のリンクがもう入っている行は書きかえない（結果に出す）
- *   ・PDF でない（中身の先頭が %PDF でない）・取れない・大きすぎる時は何も保存しない
+ *   ・PDF でない（中身の先頭が %PDF でない）・取れない・50MB を超える時は何も保存しない
  * ==================================================================== */
 
 var YOUKOU = {
@@ -2619,7 +2628,7 @@ var YOUKOU = {
   FOLDER_PREFIX: '06_入試要項',
   FIRST_ROW: 5,
   COL_L: 12,
-  MAX_BYTES: 45 * 1024 * 1024   // UrlFetchApp の上限（50MB）より少し小さく
+  MAX_BYTES: 50 * 1024 * 1024   // Apps Script で取って保存できる上限（UrlFetchApp・DriveApp.createFile とも 50MB）
 };
 
 /** 保存するファイルの名前。中身がおかしい時は null */
@@ -2746,7 +2755,7 @@ function menuSaveYoukou() {
       var blob = r.getBlob();
       var bytes = blob.getBytes();
       if (!youkouIsPdf_(bytes)) { ui.alert('取ってきた中身が PDF ではありませんでした（ページや別のファイルの URL かもしれません）。何も保存していません。'); return; }
-      if (bytes.length > YOUKOU.MAX_BYTES) { ui.alert('PDF が大きすぎます（' + Math.round(bytes.length / 1048576) + 'MB）。何も保存していません。\n人が保存する一覧に入れてください。'); return; }
+      if (bytes.length > YOUKOU.MAX_BYTES) { ui.alert('PDF が大きすぎます（' + Math.round(bytes.length / 1048576) + 'MB。メニューで保存できるのは 50MB まで）。何も保存していません。\n人が保存する一覧に入れてください。'); return; }
       file = folder.createFile(blob.setName(name).setContentType('application/pdf'));
       note = '保存しました（' + (Math.round(bytes.length / 104857.6) / 10) + 'MB）。';
     }

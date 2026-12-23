@@ -43,6 +43,7 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | free_items・paid_items・f01_free・f01_paid・paid_toc | 冒頭の囲み・F01・F11 の項目 |
 | box_paid | 冒頭の囲みの「有料部分でわかること」を短く書く時（無ければ paid_items と同じ） |
 | n_label | 資料がなくて扱わない大問がある年度だけ（例「大問VII以外の45問」）。見出し・画像の「全◯問」の代わりに出る |
+| ans_heading | 解答一覧の見出しだけ `n_label` と違う書き方にしたい時（答えは全問載せるが、英文が非公開で解説しない設問がある年度。例「全37問」） |
 | who_for | だれ向けかの1段落 |
 | showcase | 1問まるごと：lead・F02 の中身（f02_card）・手順（steps：[段の名前, 中身]）・sections（h・p・ul・img）・解説PDFの見本の画像（pdf_images・extra_cards） |
 | kijutsu | 私立の記事で、答えが文の設問（例 `I-(a)`）。解答一覧では「記述（解答例は有料部分の解説PDF）」になる |

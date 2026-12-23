@@ -698,7 +698,9 @@
 .kz-covers .kz-cover-s { align-content: flex-start; padding: 4px 160px 18px 0; }
 @media (min-width: 640px) { .kz-covers .kz-cover-b { position: static; min-height: 58px; } .kz-covers .kz-cover .kz-ph { right: 34px; top: 26px; width: 172px; } .kz-covers .kz-cover-s { padding-right: 216px; } }   /* 広い画面：写真を右に大きく */
 .kz-cover-go { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 700; color: var(--yellow); white-space: nowrap; }
+.kz-cover-go { margin-left: auto; }
 .kz-cover-go svg { width: 18px; height: 18px; }
+.kz-member-f.end { justify-content: flex-end; }
 .kz-hero + .kz-list-f { margin-top: 28px; }
 .kz-list-h .kz-lead { max-width: 23em; margin-left: auto; margin-right: auto; text-wrap: balance; }
 .kz-list-h h1 { font-size: clamp(19px, 6.3vw, 34px); }

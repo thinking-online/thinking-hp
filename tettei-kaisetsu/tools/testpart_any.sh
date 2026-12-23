@@ -13,7 +13,7 @@ BOOK = {"id": "test-part$N", "univ": "テスト大学", "faculty": "テスト", 
   "structure": [["$N"]], "time_plan": [], "diff_points": [], "notes": []},
   "parts": [PART],
   "summary": {"lead": "テスト", "total_points": "—", "answer_notes": [], "review_lead": "テスト",
-   "miss_types": [{"key": k, "name": k, "lack": k, "action": k} for k in "ABCDE"], "closing": []},
+   "miss_types": [{"key": k, "name": k, "lack": k, "action": k} for k in "ABCDEF"], "closing": []},
   "sources": [], "copyright": ["テスト"]}
 PY
 cd "$(dirname "$0")/.."

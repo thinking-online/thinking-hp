@@ -633,7 +633,9 @@ def render_evidence(q, ans) -> str:
     for ev in q["evidence"]:
         blk = ['<div class="ev">']
         if ev.get("loc"):
-            el = f'<span class="ev-el">→ 要素{md(ev["el"])}</span>' if ev.get("el") else ""
+            # el が①②…を含まない時（「（加えてよい）」「（名前が出る所）」など）は「要素」を付けない
+            pre = "要素" if re.search(r"[①-⑳]", str(ev.get("el", ""))) else ""
+            el = f'<span class="ev-el">→ {pre}{md(ev["el"])}</span>' if ev.get("el") else ""
             blk.append(f'<div class="ev-loc">{md(ev["loc"])}{el}</div>')
         blk.append('<table class="ev-pair"><tbody><tr>'
                    f'<td class="ev-en">{md(ev.get("en", ""))}</td>'

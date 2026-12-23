@@ -12,6 +12,7 @@ import { AuthError, verifySession } from './session.mjs';
 import { db } from './db.mjs';
 import * as Camp from './camp.mjs';
 import { COURSES } from './kouza.mjs';
+import { stopCampers, camperEmail } from './zoom.mjs';
 
 const GRADE = { 中1: 7, 中2: 8, 中3: 9, 高1: 10, 高2: 11, 高3: 12, 既卒: 13 };
 export const levelOf = grade => GRADE[grade] || null;
@@ -97,6 +98,17 @@ export async function roomLink(pid) {
   const r = (await db('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + pid)) || [], d = jstDay();
   const L = r.filter(x => x.zoom_rooms && x.zoom_rooms.active && x.zoom_rooms.last_day >= d).sort((a, b) => (a.zoom_rooms.first_day < b.zoom_rooms.first_day ? -1 : 1));
   return L[0] ? L[0].join_url : null;
+}
+
+/** まとめた塾生の、前のW番号のリンクを止める（残すと、そこから入った時間が塾の記録に入らず、ずれる）。塾のリンクがある時だけ止める＝入れない時間を作らない。だめでも画面は出し、次に開いた時にもう一度 */
+export async function stopOld(s, cm) {
+  const L = (await db('camp_links?select=meeting_id,registrant_id&revoked_at=is.null&member_id=eq.' + cm.member_id)) || [];
+  if (!L.length || !(await roomLink(s.pid))) return 0;
+  for (const l of L) {
+    await stopCampers(l.meeting_id, [{ id: l.registrant_id, email: camperEmail(cm.code) }]);
+    await db('camp_links?member_id=eq.' + cm.member_id + '&meeting_id=eq.' + l.meeting_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ revoked_at: new Date().toISOString() }) });
+  }
+  return L.length;
 }
 
 /** 参加する。学年・ペンネーム・都道府県は塾の記録が正（無い物だけ、本人の答えを使う）。本名は申込の表に残るだけで、画面・ランキングには出さない */

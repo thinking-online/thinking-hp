@@ -536,7 +536,7 @@ def render_selfcheck(q) -> str:
                f'<td class="pt"><span class="nw">{total}</span></td><td class="blank"></td></tr>')
     t = ('<table class="selfcheck"><thead><tr><th class="c">確認</th><th>自分の答案にあるか（採点の要素・見直し）</th>'
          '<th class="c">点</th><th class="c">自分の点</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
-    return callout("gold", "【自己採点チェック】", t, "selfcheck-co")
+    return callout("gold", "【自己採点チェック】", t, "selfcheck-co nobreak")
 
 
 def render_evidence(q, ans) -> str:
@@ -757,10 +757,14 @@ def render_summary(b) -> str:
     out.append('<h2 id="sum-answers">解答一覧</h2>')
     rows = []
     for p, q in all_questions(b):
-        rows.append([f'大問{p["no"]}', q["id"], q.get("answer_display", q["answer"]),
+        a = str(q.get("answer_display", q["answer"]))
+        # 記述の長い答案（和訳・説明・英作文）は、マークの答えと同じ太字の色にすると重いので普通の文字で出す
+        a = "{{LONG}}" + a if len(a) > 40 else a
+        rows.append([f'大問{p["no"]}', q["id"], a,
                      self_points(q.get("points", "—"), official), q.get("checked", "未照合")])
     html_t = table(["大問", "設問", "解答", pts_head, "照合（資料との一致・不一致・推定の別）"], rows, "answers",
                    ["key nowrap", "c nowrap qid", "ans", "c nowrap", "chk"])
+    html_t = re.sub(r'<td class="ans"><span class="nw">LONG</span>', '<td class="ans ans-long">', html_t)
     # 資料と食い違った設問の行を目立たせる
     html_t = re.sub(r'<tr>(<td class="key nowrap">(?:(?!</tr>).)*?不一致)', r'<tr class="mismatch">\1', html_t)
     out.append(html_t)

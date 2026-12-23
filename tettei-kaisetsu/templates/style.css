@@ -722,3 +722,5 @@ table.selfcheck tr.chk td { color: var(--ink); }
 table.selfcheck tr.total td { font-weight: 700; color: var(--navy); background: #fff !important; border-top: 1pt solid var(--navy); }
 table.selfcheck tr.total td.blank { border: 0.8pt solid var(--navy); }
 .ex-text.ex-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10pt; line-height: 1.7; }
+/* 記述の長い答案（解答一覧）：普通の太さ・本文の色で読みやすく */
+table.answers td.ans.ans-long { font-weight: 400; color: var(--ink); font-size: 8.4pt; line-height: 1.7; }

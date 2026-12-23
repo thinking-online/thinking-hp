@@ -207,7 +207,7 @@ def main():
         d.p('・' + t)
     d.mark('［引用ここまで］')
     d.p(A['who_for'])
-    d.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）：' + A['matome_label'])
+    d.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')
     d.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
     d.h2('この記事で手に入るもの')
     f01 = 'F01_この記事で手に入るもの.png'
@@ -289,7 +289,7 @@ def main():
     d.h2(f'{Y}年度の基本データ')
     bd = A['basic_data']; half = (len(bd) + 1) // 2
     d.ul(bd[:half])
-    d.img('F07a_基本データ.png', f'{Y}年度 {U} {F} 英語の基本データ（数字ごとに出どころ）。')
+    d.img('F07a_基本データ.png', f'{Y}年度 {U} {F} 英語の基本データの要点（出どころは本文）。')
     cards.append(dict(file='F07a_基本データ.png', kind='textbox', title=f'{Y}年度の基本データ', sub=f'{U} {F} 英語',
                       boxes=[dict(paras=['・' + t for t in A.get('basic_img') or [x.split('（')[0] for x in bd if len(x.split('（')[0]) <= 30]])]))  # 画像は要点だけ（詰めすぎない）
     d.ul(bd[half:])
@@ -416,7 +416,7 @@ def main():
     for m_ in B['summary']['miss_types']:
         q.quote([f'{m_["key"]} {plain(m_["name"])}：{plain(m_["action"])}'])
     q.h2('ほかの年度')
-    q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）：' + A['matome_label'])
+    q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')
     q.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
     q.h2('修正があった時・ご利用の注意')
     q.p('解説に直す所が見つかった時は、同じリンクのフォルダの PDF を新しい版に差し替えます（リンクは変わりません）。')

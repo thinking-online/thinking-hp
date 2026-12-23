@@ -3,7 +3,7 @@ import sys, importlib.util, glob, html, os, re
 from weasyprint import HTML
 d, univ, fac, year = sys.argv[1:5]
 out = []
-for f in sorted(glob.glob(f"{d}/content/parts/part*.py")):
+for f in sorted(x for x in glob.glob(f"{d}/content/parts/part*.py") if re.fullmatch(r"part\d+\.py", os.path.basename(x))):  # part1_qa.py などの分割ファイルは飛ばす
     sp = importlib.util.spec_from_file_location("p", f); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); P = m.PART
     out.append(f"<h2>大問{html.escape(str(P['no']))}</h2>")
     qs = P["questions"]

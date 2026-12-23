@@ -447,7 +447,7 @@ def chars_rule(q) -> str:
 
 
 _OFFICIAL = False  # render_html が本ごとに決める（配点を大学が公表している本だけ True）
-_KIJUTSU_BOOK = False  # render_html が本ごとに決める（記述の設問がある本だけ True）
+_KIJUTSU_BOOK = False  # render_html が本ごとに決める（記述の設問がある本と、data に nerai_heading: True がある本だけ True）
 
 
 def render_question(q, anchor: str = "") -> str:
@@ -965,7 +965,8 @@ def nowrap_short_th(src: str) -> str:
 
 def render_html(b) -> str:
     global _OFFICIAL, _KIJUTSU_BOOK
-    _KIJUTSU_BOOK = any(q.get("kijutsu_v3") for _, q in all_questions(b))
+    # 本の data に "nerai_heading": True（任意）と書くと、記述の設問が1つもない国公立の本（マーク式）でも同じ見出しになる
+    _KIJUTSU_BOOK = b.get("nerai_heading") is True or any(q.get("kijutsu_v3") for _, q in all_questions(b))
     _OFFICIAL = points_official(b)  # 採点の要素の表の見出し（render_question は本 b を受け取らないのでここで決める）
     css = CSS_PATH.read_text(encoding="utf-8")
     color = b.get("cover_color", "#1f2d3d")

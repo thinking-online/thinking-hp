@@ -237,9 +237,11 @@ window.__useOld = (html) => {
     if (!src) return m;
     if (/^P02/.test(no)) return m;               // P02 は作り直した記事があるので、数だけ数えて Drive から貼る
     marks++;
-    // note は figure に id と幅・高さが無いと本文ごと空になる（2026-12-23 早稲田法2023で判明）。値は控えた画像の物を使う
+    // note は figure に id と幅・高さが無いと本文ごと空になる。早稲田法2023 で動いた形：id はランダム、width=620、height は縦横の比で、空の figcaption を付ける
     const im = window.__oldMeta && window.__oldMeta[k - 1] || {};
-    return '<figure name="' + (im.name || ('img' + k)) + '" id="' + (im.name || ('img' + k)) + '"><img src="' + src + '" alt="" width="' + (im.w || 620) + '" height="' + (im.h || 324) + '"></figure>';
+    const w = Number(im.w) || 620, h = Number(im.h) || 324, H = Math.round(620 * h / w);
+    const id = crypto.randomUUID();
+    return '<figure name="' + id + '" id="' + id + '"><img src="' + src + '" alt="" width="620" height="' + H + '"><figcaption></figcaption></figure>';
   });
   return { out, used: k, marks };
 };

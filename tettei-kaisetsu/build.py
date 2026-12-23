@@ -439,7 +439,7 @@ def render_question(q, anchor: str = "") -> str:
     if q.get("official"):
         # 大学が公表した出題意図・採点基準（公式）。THINKING の推定と見分けがつくように別の囲みにする
         src = q.get("official_src", "大学公表の「出題意図・採点基準」による")
-        out.append(f'<div class="co co-official"><div class="co-lbl">大学の出題意図・採点基準'
+        out.append(f'<div class="co co-official"><div class="co-lbl">{esc(q.get("official_label", "大学の出題意図・採点基準"))}'
                    f'<span class="off-src">（{md(src)}）</span></div>{paras(q["official"])}</div>')
     if q.get("steps"):
         lis = "".join(f"<li>{md(s)}</li>" for s in q["steps"])

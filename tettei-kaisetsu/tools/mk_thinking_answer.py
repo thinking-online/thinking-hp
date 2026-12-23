@@ -7,6 +7,8 @@ for f in sorted(glob.glob(f"{d}/content/parts/part*.py")):
     sp = importlib.util.spec_from_file_location("p", f); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); P = m.PART
     out.append(f"<h2>大問{html.escape(str(P['no']))}</h2>")
     qs = P["questions"]
+    if P.get("omitted"):  # 扱わない大問（放送文のないリスニングなど）は、答えがないことを1行で書く
+        out.append("<p class=n>この大問は、放送文・本文が手元にないため、解答はありません。</p>")
     for q in qs:
         a = html.escape(re.sub(r"\*\*", "", str(q["answer"]))).replace("\n", "<br>")
         out.append(f"<div class='q'><b>{html.escape(str(q['id']))}</b><span>{a}</span></div>")

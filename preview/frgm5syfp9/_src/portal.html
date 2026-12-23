@@ -5036,7 +5036,7 @@ function fyPaint(){const c=$('#fyCard'),d=FY.st;c.classList.toggle('new',!!(d&&d
 /* はじめての時に1回だけ、自動で出す。もう何か始めている時は、じゃまをせず、次に開いた時に */
 function fyFirst(d){if(!d.on||store.get('fyIntro',0)||FY.open||OV.length)return false;const staff=window.TP&&TP.role==='staff';if(d.state!=='new'&&!staff)return false;
   if(!$('#p-home').classList.contains('on')&&!$('html').classList.contains('roomonly'))return false;if(['#fs','#tut','#mr','#tour'].some(x=>{const e=$(x);return e&&!e.hidden}))return false;
-  if(/[?&]print=/.test(location.search))return false;fyOpen(false,true);return true}
+  if(/[?&]print=/.test(location.search)||!window.TP&&!/[?&]fuyu=1/.test(location.search))return false;fyOpen(false,true);return true}
 function fySky(){const d=FY.st,n=d&&d.camp?Math.max(0,Math.min(d.camp.today,14))+1:0;$('#fySky').innerHTML=(FY.intro?'':FY_OU)+'<b>冬休み合宿</b>'+(n?'<span>'+n+'日目</span>':'')}
 /* 入口のカードの場所（見えていない時は、下のメニューの右はし＝「通常メニュー」のある所） */
 function fyRect(){const v=$('#fy').getBoundingClientRect(),c=$('#fyCard').getBoundingClientRect(),ok=c.width&&c.bottom>v.top+20&&c.top<v.bottom-70;

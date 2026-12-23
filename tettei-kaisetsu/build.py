@@ -372,7 +372,7 @@ def render_toc(b) -> str:
     return f"""
 <h1 id="toc">目次</h1>
 <div class="chapter-lead">{md(b['univ'])} {md(b.get('faculty', ''))} {md(b['year'])}年度 {md(b['subject'])}</div>
-<div class="toc"><ul>{''.join(items)}</ul></div>
+<div class="toc{' tight' if b.get('toc_tight') else ''}"><ul>{''.join(items)}</ul></div>
 """
 
 
@@ -393,6 +393,12 @@ def render_overview(b) -> str:
     if ov.get("lead"):
         out.append(f'<div class="chapter-lead">{md(ov["lead"])}</div>')
     out.append(render_howto(b))
+    if ov.get("guide"):  # 学部で冊子が違う大学など：自分がどこを読むかの表（任意。title・head・rows・cls・note）
+        g = ov["guide"]
+        out.append(f'<h2>{md(g["title"])}</h2>')
+        out.append(table(g["head"], g["rows"], "", g.get("cls", ["key"] + [""] * (len(g["head"]) - 1))))
+        if g.get("note"):
+            out.append(paras(g["note"]))
     out.append('<h2>大問構成</h2>')
     out.append(f'<div class="hero">{md(ov["exam_line"])}</div>')
     # 見出し・列の書式は data で上書きできる（structure_head / structure_cls）

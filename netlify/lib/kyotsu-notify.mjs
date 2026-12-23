@@ -30,15 +30,16 @@ export async function slackSales(text, x) {
     const api = async b => { const r = await fetch('https://slack.com/api/chat.postMessage', { method: 'POST', headers: { ...J, Authorization: 'Bearer ' + bot }, body: JSON.stringify({ channel: ch, unfurl_links: false, ...b }) }), d = await r.json().catch(() => ({})); if (!d.ok) throw new Error(d.error || 'http' + r.status); return d; };
     let sent = null;
     try { sent = await api({ text, blocks: top }); } catch (e) { console.error('slack bot', e.message); }
-    if (sent) { try { await api({ text: 'くわしい内訳', thread_ts: sent.ts, blocks: x.detail.map(say) }); } catch (e) { console.error('slack thread', e.message); } return; }
+    if (sent) { try { await api({ text: 'くわしい内訳', thread_ts: sent.ts, blocks: x.detail.map(say) }); } catch (e) { console.error('slack thread', e.message); } return true; }
   }
   const hook = env('SLACK_SALES_WEBHOOK_URL');
-  if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return;
+  if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return false;
   const post = b => fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
   try {
     const r = await post(x ? { text, blocks: top, attachments: [{ color: '#d5dbe3', mrkdwn_in: ['text'], fallback: 'くわしい内訳', text: x.detail.join('\n\n') }] } : { text });
-    if (x && r.status >= 400 && r.status < 500) { console.error('slack blocks', r.status); await post({ text }); }
-  } catch (e) { console.error('kyotsu slack', e.message); }
+    if (x && r.status >= 400 && r.status < 500) { console.error('slack blocks', r.status); return (await post({ text })).status < 300; }
+    return r.status < 300;
+  } catch (e) { console.error('kyotsu slack', e.message); return false; }
 }
 
 async function token(ch) {

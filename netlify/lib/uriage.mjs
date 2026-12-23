@@ -54,7 +54,7 @@ export function milestone(rows, t, now = Date.now()) {
 /** 売れた時の通知の中身。x = { item 何が, yen, name だれ, lv か grade 学年, todo やる事, lines くわしい事（Slack の書き方のまま）, warn 気をつける事, test }、label … 累計の名前 */
 export function parts(x, rows, label, now = Date.now()) {
   const t = rows && tally(rows, now), g = x.grade || LV[x.lv], m = t && !x.test ? milestone(rows, t, now) : '';
-  const top = [`:tada: *${yen(x.yen)}円*　${esc(x.item)}${x.noName ? '' : '　' + esc(x.name || '呼び名なし') + ' さん'}${g ? '（' + esc(g) + '）' : ''}${x.test ? '\n（テスト環境・売上に数えない）' : ''}`];
+  const top = [`${x.icon || ':tada:'} *${x.yen === null ? '金額は確かめ中' : yen(x.yen) + '円'}*　${esc(x.item)}${x.noName ? '' : '　' + esc(x.name || '呼び名なし') + ' さん'}${g ? '（' + esc(g) + '）' : ''}${x.test ? '\n（テスト環境・売上に数えない）' : ''}`];
   if (t) top.push({ small: `${label}　${t.month}月 *${t.m.n}件 / ${yen(t.m.yen)}円*　·　今日 *${t.d.n}件 / ${yen(t.d.yen)}円*` });
   if (m) top.push(m);
   if (x.todo) top.push(`:point_right: *${esc(x.todo)}*`);
@@ -68,6 +68,6 @@ export function parts(x, rows, label, now = Date.now()) {
 }
 export async function tell(x, read, label) {
   let rows = null; try { rows = await read(); } catch (e) { console.error('uriage', e.message); }
-  const now = Date.now(); await slackSales(x.text, parts(x, rows, label, now));
+  const now = Date.now(); return slackSales(x.text, parts(x, rows, label, now));
 }
 export const tellSold = x => tell(x, sold, '家勉部');

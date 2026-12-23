@@ -187,6 +187,8 @@ def ans_label(a):
 
 def note_url(key, label):
     """下書きで取った番号（n…）から本物の URL。番号がまだ無い時は仮置きの目印（NOTE_TEMPLATE「公開までの順番」の2）。"""
+    if key and key.startswith('http'):  # note 以外のページ（過去問解説の一覧など）はそのまま
+        return key
     if key:
         return 'https://note.com/king_of_juken/n/' + (key if key.startswith('n') else 'n' + key)
     return f'［URL：{label} の下書きの番号（n…）。番号を取ってから作り直す］'

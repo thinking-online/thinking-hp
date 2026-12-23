@@ -393,12 +393,17 @@ def render_overview(b) -> str:
     if ov.get("lead"):
         out.append(f'<div class="chapter-lead">{md(ov["lead"])}</div>')
     out.append(render_howto(b))
-    if ov.get("guide"):  # 学部で冊子が違う大学など：自分がどこを読むかの表（任意。title・head・rows・cls・note）
-        g = ov["guide"]
-        out.append(f'<h2>{md(g["title"])}</h2>')
-        out.append(table(g["head"], g["rows"], "", g.get("cls", ["key"] + [""] * (len(g["head"]) - 1))))
-        if g.get("note"):
-            out.append(paras(g["note"]))
+    def extra_tables(first):
+        # 任意：学部ごとの配点・解く大問の違いなどの表（国公立で学部により違う大学。title・head・rows・cls・note）
+        # "first": True の表だけ、大問構成の前に出す（学部で問題冊子が違い、最初に読む章を選んでほしい本）
+        for tb in ov.get("tables", []):
+            if bool(tb.get("first")) == first:
+                out.append(f'<h2>{md(tb["title"])}</h2>')
+                out.append(table(tb["head"], tb["rows"], "structure", tb.get("cls")))
+                if tb.get("note"):
+                    out.append(paras(tb["note"]))
+
+    extra_tables(True)
     out.append('<h2>大問構成</h2>')
     out.append(f'<div class="hero">{md(ov["exam_line"])}</div>')
     # 見出し・列の書式は data で上書きできる（structure_head / structure_cls）
@@ -406,13 +411,7 @@ def render_overview(b) -> str:
     out.append(table(ov.get("structure_head", ["大問", "形式・テーマ", "設問", pts_head, "目安時間"]),
                      ov["structure"], "structure",
                      ov.get("structure_cls", ["c key", "", "", "c nowrap", "c nowrap"])))
-    if ov.get("tables"):
-        # 任意：学部ごとの配点・解く大問の違いなどの表（国公立で学部により違う大学。title・head・rows・cls・note）
-        for tb in ov["tables"]:
-            out.append(f'<h2>{md(tb["title"])}</h2>')
-            out.append(table(tb["head"], tb["rows"], "structure", tb.get("cls")))
-            if tb.get("note"):
-                out.append(paras(tb["note"]))
+    extra_tables(False)
     out.append('<h2>時間配分</h2>')
     out.append(table(["順番", "やること", "時間", "ねらい"], ov["time_plan"], "", ["c key", "", "c nowrap", ""]))
     out.append('<h2>差がつく所</h2>')

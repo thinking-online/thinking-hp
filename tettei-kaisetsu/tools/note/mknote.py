@@ -392,6 +392,8 @@ def main():
                     continue
                 lab = A.get('ans_over', {}).get(f'{no}-{q}') or ans_label(a)  # 記号がうまく取れない答えだけ、設定ファイルで指定
                 short.append(f'{q} {lab}'); full.append(f'{q} {lab}')  # 文字と画像は同じ規則（ans_label）で作る
+            if not items:  # 手元の資料に問題が載っていない大問（omitted）。空の囲みにしない
+                short, full = ['掲載なし（扱わない）'], ['手元の資料に問題の掲載がないため、扱っていません']
             parts.append((f'大問{no}', short))
             d.quote([f'大問{no}：' + ' ／ '.join(full)])  # 大問ごとに囲み（1スクロールの密度）
         cards.append(dict(file=f06, kind='answers', title=f'解答一覧（{ALL}）', sub=A['f06_sub'], parts=parts))

@@ -935,6 +935,11 @@ def render_html(b) -> str:
         raise SystemExit(f"cover_color は #RRGGBB で指定してください: {color}")
     book_title = f'{b["univ"]} {b.get("faculty", "")} {b["year"]}年度 {b["subject"]}｜{SERIES_NAME}'
     foot = b.get("footer_note", "")
+    # 柱（各ページ上の書名）：学部名が長い本は「シリーズ」の途中で折り返さないよう、
+    # シリーズ名の前で改行する（CLAUDE.md：短い言葉を途中で改行しない）
+    head_title = css_str(book_title)
+    if len(book_title) > 40:
+        head_title = head_title.replace("｜", "\\A ")
     body = [
         render_cover(b),
         render_notice(b),
@@ -949,7 +954,7 @@ def render_html(b) -> str:
 <title>{esc(book_title)}</title>
 <meta name="author" content="THINKING">
 <style>{css}
-@page {{ @top-left {{ content: "{css_str(book_title)}"; }} @bottom-right {{ content: "{css_str(foot)}"; }} }}
+@page {{ @top-left {{ content: "{head_title}"; white-space: pre; }} @bottom-right {{ content: "{css_str(foot)}"; }} }}
 @page cover {{ background: {color}; @top-left {{ content: none; }} @bottom-right {{ content: none; }} }}
 </style></head>
 <body>{nowrap_short_th(''.join(body))}</body></html>"""

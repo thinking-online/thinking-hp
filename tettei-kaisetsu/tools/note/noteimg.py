@@ -36,6 +36,7 @@ h1{font-weight:800;font-size:58px;margin:40px 0 10px;line-height:1.3}
 table{width:100%%;border-collapse:separate;border-spacing:0;font-size:28px;line-height:1.5}
 th{background:#f9e4a2;font-weight:800;padding:14px 16px;border-bottom:3px solid #222;text-align:left;white-space:nowrap}
 td{padding:14px 16px;border-bottom:2px dashed #ccc;vertical-align:top}
+table.mid td{vertical-align:middle}
 td.n{white-space:nowrap;text-align:center;vertical-align:middle;font-weight:800}
 .grade{display:flex;gap:20px;align-items:center;margin-bottom:10px}
 .pts{display:inline-flex;align-items:baseline;justify-content:center;white-space:nowrap}
@@ -98,7 +99,7 @@ def steps(c):
 
 def table(c):
     out = head(c)
-    out += '<div class="box"><table><tr>' + ''.join(f'<th>{e(h)}</th>' for h in c['head']) + '</tr>'
+    out += f'<div class="box"><table{" class=mid" if c.get("mid") else ""}><tr>' + ''.join(f'<th>{e(h)}</th>' for h in c['head']) + '</tr>'
     for r in c['rows']:
         out += '<tr>' + ''.join(f'<td class="{"n" if j in c.get("num_cols", []) else ""}"{" style=\"white-space:nowrap\"" if j in c.get("nowrap_cols", []) else ""}>{e(x)}</td>' for j, x in enumerate(r)) + '</tr>'
     out += '</table></div>'
@@ -160,7 +161,30 @@ def shot(c):
     return out
 
 
-RENDER = dict(checklist=checklist, steps=steps, table=table, grades=grades, textbox=textbox,
+def timebars(c):
+    """年度ごとの帯を縦に並べる（まとめ記事用）。bars: [[年度, [分, …]], …]、short: 帯の中の短い名前。"""
+    out = head(c)
+    for name, mins in c['bars']:
+        total = sum(mins)
+        out += f'<div class="label y" style="margin:14px 0 6px">{e(name)}</div><div class="bar" style="height:120px">'
+        for i, m in enumerate(mins):
+            last = i == len(mins) - 1
+            txt = f'{e(c["short"][i])}<br>{m}分' if m / total * 100 >= 9 else ''
+            out += f'<div class="seg {"" if last else COLORS[i]}" style="width:{m / total * 100:.3f}%">{txt}</div>'
+        out += '</div>'
+    if c.get('note'):
+        out += f'<div class="cap">{e(c["note"])}</div>'
+    return out
+
+
+def cover(c):
+    """仮の見出し画像（1280×670）。サムネが届くまで使う。"""
+    return (f'<div style="height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">'
+            f'<div class="label y" style="font-size:40px">{e(c["label"])}</div><div class="nw" style="font-weight:800;font-size:84px;line-height:1.35">{e(c["title"])}</div>'
+            f'<div class="nw" style="font-weight:800;font-size:52px;margin-top:14px">{e(c["sub"])}</div></div>')
+
+
+RENDER = dict(timebars=timebars, cover=cover, checklist=checklist, steps=steps, table=table, grades=grades, textbox=textbox,
               answers=answers, timebar=timebar, shot=shot)
 
 CHECK_JS = """() => {
@@ -186,6 +210,7 @@ def main():
         b = p.chromium.launch(executable_path=exe) if os.path.exists(exe) and os.path.isfile(exe) else p.chromium.launch()
         pg = b.new_page(viewport={'width': W, 'height': 800}, device_scale_factor=2)
         for c in cards:
+            pg.set_viewport_size({'width': W, 'height': 670 if c['kind'] == 'cover' else 800})
             body = RENDER[c['kind']](c) + '<div class="wm">受験の王様 @king_of_juken｜THINKING</div>'
             tmp = pathlib.Path(fontdir) / f'_noteimg_tmp_{os.getpid()}.html'  # file:// で開く（set_content だとフォントが読めない）
             tmp.write_text(f'<html><head><meta charset="utf-8"><style>{css}</style></head><body><div class="page">{body}</div></body></html>', encoding='utf-8')

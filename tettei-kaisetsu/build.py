@@ -475,7 +475,7 @@ def render_question(q, anchor: str = "") -> str:
                 for r in q["parse"]]
         out.append(callout("navy", "【英文の骨組み】",
                            table(["英語のまとまり", "働き", "訳", "ここで差がつく"], rows, "kparse",
-                                 ["en", "role nowrap", "", ""])))
+                                 ["en", "role", "", ""])))
     if q.get("words"):
         out.append(callout("navy", "【語句の訳し分け】",
                            table(["語句", "この文脈での訳", "避けたい訳とその理由"], q["words"], "kwords",

@@ -700,7 +700,9 @@ table.asks td.key { width: 22%; }
 .co.co-official .co-lbl { color: var(--navy); }
 .co.co-official .off-src { font-weight: 400; font-size: 7.8pt; color: var(--ink); margin-left: 1mm; }
 table.kparse td.en { width: 30%; }
-table.kparse td.role { width: 1%; font-weight: 700; color: var(--gold-d); }
+/* 「働き」は長い時に折り返す（nowrap にすると訳の列が2〜3文字幅につぶれる。神戸 2024 大問3 問1 で発見 2026-12-23） */
+table.kparse td.role { width: 17%; font-weight: 700; color: var(--gold-d); }
+table.kparse td:nth-child(3) { width: 22%; }
 table.kwords td.key { width: 24%; white-space: normal; }
 table.krephrase td.en-sk, table.ktools td.en-sk { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 9.2pt; }
 table.ktools td.en-sk { width: 30%; }

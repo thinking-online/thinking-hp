@@ -7,7 +7,7 @@
 .jk #campbar [data-ct="exit"] { color: var(--on-brand); }
 .jk #campbar [data-ct="exit"]::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
 .jk #campbar [data-ct="exit"] > span:not(.jk-bd) { font-size: 10.5px; letter-spacing: -.03em; white-space: nowrap; }
-.jk-bd { position: absolute; top: 0; left: calc(50% + 6px); display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--east); color: var(--on-brand); font: 800 11px/1 var(--f-num); box-shadow: 0 0 0 2px var(--brand); }
+.jk-bd { position: absolute; top: 0; left: calc(50% + 6px); display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--east); color: var(--on-brand); font: 800 11px/1 var(--f-num); box-shadow: 0 0 0 2px var(--brand); }
 
 /* 塾のやること（自習室のボタンの下に1行） */
 .jk-todo { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 16px 0 0; padding: 10px 16px; border: 0; border-radius: var(--r-md); background: var(--on-brand); color: var(--brand); text-align: left; }

@@ -403,6 +403,7 @@ def build_matome(B, P):
         for u, lb in P['magazines']:
             w.card(u, lb)
     if P.get('siblings'):
+        w.mark('［ここから記事の最後まで：同じ系統のほかの学部のまとめ記事へのカード。塾長が OK した時だけ入れる。OK が無ければ、この黄色い行から最後まで入れない］')
         w.h2(P['siblings_head'])
         w.p(P['siblings_text'])
         for u, lb in P['siblings']:

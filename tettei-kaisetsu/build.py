@@ -857,15 +857,18 @@ def render_html(b) -> str:
 # ---------------------------------------------------------------- 検査
 class Report:
     def __init__(self):
-        self.errors, self.warns, self.oks = [], [], []
+        self.errors, self.warns, self.oks, self.notes = [], [], [], []
 
     def err(self, m): self.errors.append(m)
     def warn(self, m): self.warns.append(m)
     def ok(self, m): self.oks.append(m)
+    def note(self, m): self.notes.append(m)  # 参考：止めない・直せるなら直す
 
     def print(self):
         for m in self.oks:
             print(f"  OK    {m}")
+        for m in self.notes:
+            print(f"  参考  {m}")
         for m in self.warns:
             print(f"  WARN  {m}")
         for m in self.errors:
@@ -1150,7 +1153,9 @@ SPARSE_PAGE_FILL = 0.20  # 本文領域の 2 割未満しか使っていない�
 def check_sparse_pages(doc, rep: Report):
     """ほぼ空のページの検査（2026-12-23 塾長）。大問の終わりの小さな箱だけが次のページに送られて、
     ほとんど空のページができるのを見つける。本文領域の上から、いちばん下の文字・画像・背景／枠つきの箱の下端までが
-    本文領域の高さの SPARSE_PAGE_FILL 未満なら WARN。表紙は対象外。直し方：前の箱を小さくする・改ページの位置を変える。"""
+    本文領域の高さの SPARSE_PAGE_FILL 未満なら知らせる。表紙は対象外。直し方：前の箱を小さくする・改ページの位置を変える。
+    次のページが新しい章（大問など。CSS の break-before: page）から始まる「章の終わりのページ」は、構成上ある程度しかたが
+    ないので「参考」（できれば直す）。章の途中のほぼ空のページだけを WARN にする（2026-12-23 塾長）。"""
     from weasyprint.formatting_structure import boxes as B
 
     def bottom_of(box, acc):
@@ -1172,6 +1177,21 @@ def check_sparse_pages(doc, rep: Report):
             acc = bottom_of(ch, acc)
         return acc
 
+    FORCED = {"page", "left", "right", "recto", "verso"}
+
+    def starts_chapter(page):
+        pb2 = page._page_box
+        top2 = pb2.content_box_y()
+
+        def find(box):
+            if isinstance(box, B.MarginBox):
+                return False
+            st = getattr(box, "style", None)
+            if st is not None and str(st["break_before"]) in FORCED and abs(box.position_y - top2) < 4:
+                return True
+            return any(find(ch) for ch in (getattr(box, "children", []) or []))
+        return any(find(ch) for ch in pb2.children)
+
     sparse = []
     n = len(doc.pages)
     for pno, page in enumerate(doc.pages, 1):
@@ -1190,8 +1210,12 @@ def check_sparse_pages(doc, rep: Report):
             sparse.append((pno, fill))
     if sparse:
         for pno, fill in sparse[:20]:
-            last = "（最後のページ）" if pno == n else ""
-            rep.warn(f"p.{pno}{last}: ほぼ空のページ（本文領域の {fill:.0%} しか使っていない。小さな箱だけが送られていないか見る）")
+            if pno == n:
+                rep.note(f"p.{pno}（最後のページ）: 本文領域の {fill:.0%} だけ使用（最後のページなので問題なし）")
+            elif starts_chapter(doc.pages[pno]):
+                rep.note(f"p.{pno}: 章の終わりのページが本文領域の {fill:.0%} だけ（次のページから新しい章。構成上しかたない所もあるので、うまく詰められるなら直す）")
+            else:
+                rep.warn(f"p.{pno}: 章の途中にほぼ空のページ（本文領域の {fill:.0%} しか使っていない。小さな箱だけが送られていないか見る）")
     else:
         rep.ok(f"ほぼ空のページの検査：本文領域の {SPARSE_PAGE_FILL:.0%} 未満のページなし")
 

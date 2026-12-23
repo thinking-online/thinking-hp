@@ -414,7 +414,7 @@ def main():
                       sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else A.get('f07_sub') or '（目安時間は THINKING の推定）', unit=unit,
                       rows=rows, short=A['f07_short']))
     for p_ in A['parts_text']:
-        m_ = re.search(r'・(?=\d+点)', p_['head'])  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ。題の中に「・」があっても点の所で切る
+        m_ = re.search(r'・(?=\d+点)', p_['head']) if kind == 'kokkouritsu' else None  # 私立は最初の「・」で切る（点の所で切ると、題のかっこの後ろ〔語数・問数〕が消える）。 見出しは短く（大問の名前と形式）、細かい数字は本文へ。題の中に「・」があっても点の所で切る
         h3, rest = (p_['head'][:m_.start()], p_['head'][m_.end():]) if m_ else p_['head'].partition('・')[::2]
         d.h3(h3.split('（')[0])
         d.p((rest + '。' if rest else '') + p_['text'])

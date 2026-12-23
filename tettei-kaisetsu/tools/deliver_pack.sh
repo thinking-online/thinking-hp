@@ -15,5 +15,5 @@ for f in sorted(glob.glob('cmpa*.png')):
 print('visual_diff_pages_over_1pct', bad)"
 rm -f cmp*.png
 echo "pages $NP -> $NO ; size $(stat -c%s "$F") -> $(stat -c%s "$O")"; sha256sum "$O"
-B=$D/bundle/$NAME; rm -rf $D/bundle $D/pack; mkdir -p $B; cp -r $D/content/data $D/content/parts $B/; cp $D/work/answer_key_final.md $B/; find $B -name __pycache__ -prune -exec rm -rf {} +
-python3 "$TOOLS/drive_pack.py" pack "$NAME" $D/pack $B >/dev/null; sha256sum $D/pack/*
+B="$D/bundle/$NAME"; rm -rf $D/bundle $D/pack; mkdir -p "$B"; cp -r $D/content/data $D/content/parts "$B"/; cp $D/work/answer_key_final.md "$B"/; find "$B" -name __pycache__ -prune -exec rm -rf {} +
+python3 "$TOOLS/drive_pack.py" pack "$NAME" $D/pack "$B" >/dev/null; sha256sum $D/pack/*

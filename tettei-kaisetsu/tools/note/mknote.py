@@ -343,6 +343,13 @@ def main():
                     lab = f'大問{no}'
                 typ = re.sub(r'（選択）$', '', plain(typ))
                 if not written and A.get('answers_compact'):  # 続く小問（問1(1)(2)…・問4①②…）を1行に
+                    if re.fullmatch(r'[(（]\d+[)）]', qid):  # 「(1)」だけの空所が続く大問（会話文の空所20か所など）は10個ずつ1行
+                        n_ = len(re.findall('／', sel[-1])) + 1 if sel else 0
+                        if sel and sel[-1].startswith(f'大問{no}（空所）') and n_ < 10:
+                            sel[-1] += f'／{qid} {a}'
+                        else:
+                            sel.append(f'大問{no}（空所）：{qid} {a}')
+                        continue
                     m = re.fullmatch(r'(.*\d)\s*([(（]\w+[)）]|[①-⑳])', qid)
                     if m and sel and sel[-1].startswith(f'大問{no} {m[1]}（') and sel_typ == typ:
                         sel[-1] += f'／{m[2]} {a}'

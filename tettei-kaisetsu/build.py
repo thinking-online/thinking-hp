@@ -1144,6 +1144,58 @@ def check_clipping(doc, rep: Report):
         rep.ok("欠けの検査：負の text-indent 内の inline-block なし、はみ出した背景・枠なし")
 
 
+SPARSE_PAGE_FILL = 0.20  # 本文領域の 2 割未満しか使っていないページ → WARN（小さな箱だけが送られた等）
+
+
+def check_sparse_pages(doc, rep: Report):
+    """ほぼ空のページの検査（2026-12-23 塾長）。大問の終わりの小さな箱だけが次のページに送られて、
+    ほとんど空のページができるのを見つける。本文領域の上から、いちばん下の文字・画像・背景／枠つきの箱の下端までが
+    本文領域の高さの SPARSE_PAGE_FILL 未満なら WARN。表紙は対象外。直し方：前の箱を小さくする・改ページの位置を変える。"""
+    from weasyprint.formatting_structure import boxes as B
+
+    def bottom_of(box, acc):
+        if isinstance(box, B.MarginBox):
+            return acc
+        is_leaf = isinstance(box, (B.TextBox, B.ReplacedBox))
+        st = getattr(box, "style", None)
+        vis = False
+        if st is not None and not isinstance(box, B.PageBox):
+            bg = st["background_color"]
+            vis = (bg is not None and getattr(bg, "alpha", 0) > 0) or any(
+                getattr(box, f"border_{s}_width", 0) > 0 for s in ("top", "right", "bottom", "left"))
+        if (is_leaf or vis) and getattr(box, "height", None) not in (None, "auto"):
+            try:
+                acc = max(acc, box.position_y + box.margin_height())
+            except TypeError:
+                pass
+        for ch in getattr(box, "children", []) or []:
+            acc = bottom_of(ch, acc)
+        return acc
+
+    sparse = []
+    n = len(doc.pages)
+    for pno, page in enumerate(doc.pages, 1):
+        pb = page._page_box
+        if pb.page_type.name == "cover":
+            continue
+        top = pb.content_box_y()
+        h = pb.height
+        if not h:
+            continue
+        low = top
+        for ch in pb.children:
+            low = bottom_of(ch, low)
+        fill = (low - top) / h
+        if fill < SPARSE_PAGE_FILL:
+            sparse.append((pno, fill))
+    if sparse:
+        for pno, fill in sparse[:20]:
+            last = "（最後のページ）" if pno == n else ""
+            rep.warn(f"p.{pno}{last}: ほぼ空のページ（本文領域の {fill:.0%} しか使っていない。小さな箱だけが送られていないか見る）")
+    else:
+        rep.ok(f"ほぼ空のページの検査：本文領域の {SPARSE_PAGE_FILL:.0%} 未満のページなし")
+
+
 def check_pdf(pdf: Path, b, rep: Report):
     if shutil.which("pdffonts"):
         out = subprocess.run(["pdffonts", str(pdf)], capture_output=True, text=True).stdout.splitlines()[2:]
@@ -1239,6 +1291,7 @@ def main():
     logging.getLogger("weasyprint").setLevel(logging.ERROR)
     doc = HTML(string=src, base_url=str(HERE)).render()
     check_clipping(doc, rep)
+    check_sparse_pages(doc, rep)
     doc.write_pdf(str(out))
     print(f"PDF: {out}")
 

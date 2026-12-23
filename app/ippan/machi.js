@@ -49,7 +49,7 @@
           return '<button type="button" data-mc="' + q[0] + '" aria-pressed="' + !!g[q[0]] + '"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19.5 7"/></svg></i><span><b>' + q[1] + '</b><small>' + q[2] + '</small></span></button>';
         }).join('') + '</div></section>' +
       '<section class="mc-yobu sk-in"><span class="mc-bg" aria-hidden="true" data-t="+10"></span><h2>' + nw(['友だちが申し込んだ', 'その瞬間、']) + '<br>' + nw(['君の王冠が増える。']) + '</h2><p>友だち1人で、王冠<b>10</b>個。自習1時間ぶんが、<span class="t-nw">ランキングに足されます。</span></p>' +
-        '<ol class="mc-pile">' + pile(1, 'a') + pile(3, 'b') + pile(5, 'c') + '</ol><p class="s">' + nw(['何人でも。', '開いた時には、もう差がついている。']) + '</p>' +
+        '<ol class="mc-pile">' + pile(1, 'a') + pile(3, 'b') + pile(5, 'c') + '</ol><p class="s">' + nw(['王冠になるのは、5人分まで。', 'それより多く誘うと、特別なメダルも。']) + '</p>' +
         (c.refs ? '<div class="mc-ref"><p>君の紹介で申し込んだ友だち</p><b>' + c.refs + '<small>人</small></b><em>王冠 +' + c.refs * 10 + '</em></div>' : '') +
         '<button class="t-btn go" type="button" data-mc-yobu>友だちに送る</button><small class="m">' + nw(['友だちも呼んで、', 'めざせ500人超え！']) + '</small>' + (c.invite ? '<small>申し込む時に、君の紹介コード <b>' + esc(c.invite) + '</b> が入っていると数えます。送るリンクには、はじめから入っています</small>' : '') + '</section>' +
       '<section class="mc-owari sk-in"><img src="' + I + 'minna.webp" alt="" width="900" height="1025" loading="lazy"><h2>' + nw(['準備ができたら、', 'ここで会おう。']) + '</h2></section><p class="sk-note">スマホの画面と数字は見本です</p>';

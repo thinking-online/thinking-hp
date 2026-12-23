@@ -210,7 +210,7 @@
       '<p><span class="t-nw">' + X.unit + 'の数で競います。</span><span class="t-nw">自習' + c.rules.minPerCrown + '分で1個（1時間で10個）</span></p>' +
       '<div id="cRkBody"></div></section>' +
       '<section class="w-ch"><header><h3>ランキングの決まり</h3></header><ul class="c-rules">' +
-      '<li>' + DOT + '<span>都道府県は、<b>1人あたりの' + X.unit + '</b>で競います。' + c.rules.prefMin + '人以上の都道府県から順位が出ます</span></li>' +
+      '<li>' + DOT + '<span>都道府県は、<b>1人あたりの' + X.unit + '</b>で競います。人数の多い県も少ない県も公平になるように、どの県にも<b>「全国平均の助っ人」が' + c.rules.helper + '人</b>いるとして計算します。1人の県から参加できます</span></li>' +
       '<li>' + DOT + '<span>東西は、申し込んだ人数がほぼ半分ずつになる所で分け、<b>1人あたりの' + X.unit + '</b>で競います</span></li>' +
       '<li>' + DOT + '<span>ランキングに出るのは、ペンネームと学年だけです</span></li></ul></section>';
     $('csRank').querySelectorAll('[data-rk]').forEach(function (b) { b.onclick = function () { rkTab = b.dataset.rk; $('csRank').querySelectorAll('[data-rk]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); }); paintRank(); }; });
@@ -238,15 +238,15 @@
       if (mine && mine.r > 10) list2 += '<li class="gap">・・・</li>' + row2(mine);
       var note = me.pref === '海外' ? '海外から参加の人は、個人戦で競います'
         : mine && mine.r ? '<b>' + me.pref + '</b>は <b>' + mine.r + '位</b>（' + mine.n + '人・1人あたり ' + mine.avg.toFixed(1) + '個）'
-        : '<b>' + me.pref + '</b>は、いま ' + (mine ? mine.n : 1) + '人。<b>あと' + Math.max(1, c.rules.prefMin - (mine ? mine.n : 1)) + '人</b>で順位に入ります。友だちを誘おう';
+        : '<b>' + me.pref + '</b>は、だれかが<b>30分</b>勉強すると、順位に入ります';
       if (window.Gotochi) {   // ご当地の王様（gotochi.js）。順位が上がっていたら、抜いた瞬間を1回だけ見せる
         el.innerHTML = Gotochi.view(c, { unit: X.unit, map: map });
         if (cur === 'rank') Gotochi.after(c, X.PV ? +X.params.get('up') : 0);
         if (X.PV) X.params.delete('up');
         return;
       }
-      el.innerHTML = map + '<p class="c-mine">' + note + '</p>' + (ranked.length ? '<ol class="c-rk" style="margin-top:14px">' + list2 + '</ol>' : '<p class="c-empty">' + c.rules.prefMin + '人以上の都道府県が出ると、順位が出ます</p>') +
-        '<p class="c-rk-k">1人あたりの' + X.unit + 'の数 ・ ' + c.rules.prefMin + '人以上の都道府県</p>';
+      el.innerHTML = map + '<p class="c-mine">' + note + '</p>' + (ranked.length ? '<ol class="c-rk" style="margin-top:14px">' + list2 + '</ol>' : '<p class="c-empty">だれかが30分勉強すると、順位が出ます</p>') +
+        '<p class="c-rk-k">1人あたりの' + X.unit + 'の数（どの県にも全国平均の助っ人が' + c.rules.helper + '人）</p>';
       return;
     }
     var e = c.ew.e, w = c.ew.w, sum = e.avg + w.avg, eP = sum ? e.avg / sum * 100 : 50, mS = e.medalAvg + w.medalAvg, mP = mS ? e.medalAvg / mS * 100 : 50;

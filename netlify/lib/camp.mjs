@@ -11,7 +11,8 @@
  * - スタンプ：1日に30分以上で1つ。連続はスタンプの続いた日数。
  * - ミッション（次々に届く）は netlify/lib/camp-mission.mjs。クリアでメダル1つ＋王冠（ランキングに入る）。
  * - メダルの数は personStats の medals（ミッション・宣言の達成・時間・連続）。都道府県・東西の「メダルの数」もこれを数える。
- * - 都道府県：1人あたりの王冠の平均。3人以上の県だけ順位。
+ * - 都道府県：1人あたりの王冠の平均。ただし、どの県にも「全国平均の助っ人」が helper 人いるとして計算する（塾長 2026/12/23：人数の少ない県が有利になるのをなくす）。
+ *   (県の王冠の合計 ＋ helper×全国の平均) ÷ (県の人数 ＋ helper)。1人の県から参加でき、県のだれかが合計30分勉強したら順位が付く。人数と1位になりやすさの試算は docs/SYSTEM_MAP.md の 5.
  * - 東西：都道府県の番号の順（北海道→沖縄）で、申込の人数が半分ずつに近くなる所で分ける。
  *   12/24 0時（日本時間）に境目を決めて settings の camp.split に残す（それまでは今の人数で動く）。1人あたりの王冠の平均で競う。
  * - 1/7 からの鍵（本入部していない人）は画面の側。記録は消さない。
@@ -23,7 +24,7 @@ import { createHash } from 'node:crypto';
 
 export const CAMP = {
   start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', days: 15,
-  capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 3,
+  capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 1, helper: 7,
 };
 // 都道府県（番号の順：北海道 → 沖縄）。東西はこの順で前から k 県が東
 export const PREFS = ['北海道', '青森', '岩手', '宮城', '秋田', '山形', '福島', '茨城', '栃木', '群馬', '埼玉', '千葉', '東京', '神奈川',
@@ -39,6 +40,7 @@ export const MEDALS = [
   { id: 'h15', kind: 'hour', need: 15 }, { id: 'h30', kind: 'hour', need: 30 }, { id: 'h50', kind: 'hour', need: 50 },
   { id: 'h100', kind: 'hour', need: 100 }, { id: 'h150', kind: 'hour', need: 150 }, { id: 'h200', kind: 'hour', need: 200 },
   { id: 's3', kind: 'streak', need: 3 }, { id: 's7', kind: 'streak', need: 7 }, { id: 's15', kind: 'stamps', need: 15 },
+  { id: 'r5', kind: 'ref', need: 5 }, { id: 'r10', kind: 'ref', need: 10 },
 ];
 
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -66,7 +68,7 @@ export function personStats(mins, today, ex = {}) {
   const p = { mins: capped, total, marks: ex.marks || {}, refs: ex.refs || 0, words: ex.words || 0 };
   const missions = M.missionStates(p, today), bonus = M.bonusOf(missions, p.refs);
   const medals = [...M.missionMedals(missions, p), ...MEDALS.filter(m => m.kind === 'hour' ? total >= m.need * 60
-    : m.kind === 'streak' ? best >= m.need : m.kind === 'stamps' ? stamps >= m.need : false).map(m => m.id)];
+    : m.kind === 'streak' ? best >= m.need : m.kind === 'stamps' ? stamps >= m.need : m.kind === 'ref' ? p.refs >= m.need : false).map(m => m.id)];
   const study = Math.floor(total / CAMP.minPerCrown);
   return { mins: capped, total, study, bonus, crowns: study + bonus, stamp, streak, best, stamps, medals, missions, refs: p.refs, words: p.words };
 }
@@ -110,11 +112,12 @@ export function compute(src, now = Date.now()) {
   const of = new Map(PREFS.map(p => [p, []]));
   for (const x of people) if (of.has(x.pref)) of.get(x.pref).push(x);
   const counts = PREFS.map(p => of.get(p).length);
+  const all = PREFS.flatMap(p => of.get(p)), mean = all.length ? all.reduce((a, x) => a + x.crowns, 0) / all.length : 0, H = CAMP.helper;   // mean … 全国の1人あたり（海外はのぞく）
   const prefs = PREFS.map(p => {
     const xs = of.get(p), sum = xs.reduce((a, x) => a + x.crowns, 0);
-    return { p, n: xs.length, avg: xs.length ? Math.round(sum / xs.length * 10) / 10 : 0, r: null, medals: xs.reduce((a, x) => a + x.medals.length, 0) };
+    return { p, n: xs.length, avg: xs.length ? Math.round((sum + H * mean) / (xs.length + H) * 10) / 10 : 0, on: xs.some(x => x.total >= CAMP.stampMin), r: null, medals: xs.reduce((a, x) => a + x.medals.length, 0) };
   });
-  const rp = prefs.filter(x => x.n >= CAMP.prefMin).sort((a, b) => b.avg - a.avg);
+  const rp = prefs.filter(x => x.n >= CAMP.prefMin && x.on).sort((a, b) => b.avg - a.avg);
   rp.forEach((x, i) => { x.r = i && rp[i - 1].avg === x.avg ? rp[i - 1].r : i + 1; });
   // 東西
   const cfg = src.cfg || {}, fixed = Number.isInteger(cfg.split) ? cfg.split : null, split = fixed || autoSplit(counts);
@@ -176,14 +179,14 @@ export function view(b, memberId, extra = {}, now = Date.now()) {
   const s = b.shared, me = personOf(b.person, now), mine = memberId ? keyOf(memberId) : '', mark = p => p.k === mine ? { ...p, me: true } : p;
   return {
     today: dayIndex(now), days: CAMP.days, start: CAMP.start, end: CAMP.end, n: s.n, live: s.live,
-    rules: { capMin: CAMP.capMin, minPerCrown: CAMP.minPerCrown, stampMin: CAMP.stampMin, prefMin: CAMP.prefMin },
+    rules: { capMin: CAMP.capMin, minPerCrown: CAMP.minPerCrown, stampMin: CAMP.stampMin, prefMin: CAMP.prefMin, helper: CAMP.helper },
     me: me ? { code: me.code, pen: me.pen, lv: me.lv, pref: me.pref, mins: me.mins, total: me.total, crowns: me.crowns, stamp: me.stamp,
       streak: me.streak, best: me.best, stamps: me.stamps, medals: me.medals, rank: me.rank || s.n,
       study: me.study, bonus: me.bonus, missions: me.missions, refs: me.refs, ...extra } : null,
     top: s.top.map(mark), near: me ? me.near.map(mark) : [],
     prefs: s.prefs, ew: s.ew,
     medals: MEDALS,
-    mission: { bonus: M.BONUS, refMax: null, words: M.WORDS },   // refMax：null は上限なし
+    mission: { bonus: M.BONUS, refMax: M.REF_MAX, words: M.WORDS },
   };
 }
 
@@ -196,7 +199,7 @@ export function personView(b, k, now = Date.now()) {
   const p = personOf(b.person, now);
   if (!p) return null;
   return { k, pen: p.pen, lv: p.lv, r: p.total || p.crowns ? p.rank : null, n: b.shared.n, crowns: p.crowns, study: p.study, bonus: p.bonus,
-    min: p.total, mins: p.mins, today: dayIndex(now), start: CAMP.start, stamps: p.stamps, streak: p.streak, best: p.best, words: p.words || 0, medals: p.medals };
+    min: p.total, mins: p.mins, today: dayIndex(now), start: CAMP.start, stamps: p.stamps, streak: p.streak, best: p.best, words: p.words || 0, medals: p.medals.filter(m => !/^r\d/.test(m)) };   // 仲間5人・10人のメダルは、何人誘ったか分かるので出さない
 }
 
 /* ---------- 申込 ---------- */

@@ -48,25 +48,24 @@
     var by = {}, me = c.me; if (c.ew && c.ew.split) SP = c.ew.split; c.prefs.forEach(function (p) { by[p.p] = p; });
     var R = c.prefs.filter(function (p) { return p.r; }).sort(function (a, b) { return a.r - b.r || b.n - a.n; }), top = R.length ? R[0].avg : 0, m = by[me.pref], up = null, dn = null;
     if (m && m.r) R.forEach(function (p) { if (p.avg > m.avg) up = p; else if (!dn && p.avg < m.avg) dn = p; });
-    return { R: R, top: top, m: m, up: up, dn: dn, me: me, min: c.rules.prefMin, per: c.rules.minPerCrown };
+    return { R: R, top: top, m: m, up: up, dn: dn, me: me, min: c.rules.prefMin, per: c.rules.minPerCrown, h: c.rules.helper || 0 };   // h … どの県にもいる「全国平均の助っ人」の人数（camp.mjs の helper）
   }
   /* 次の県を抜くのに、県のみんなで あと何分か（1人あたりは小数1けたで競うので、0.1個こえるまで） */
-  function need(i) { return (i.up.avg - i.m.avg + .1) * i.m.n * i.per; }
+  function need(i) { return (i.up.avg - i.m.avg + .1) * (i.m.n + i.h) * i.per; }
 
   function view(c, o) {
     var i = info(c), me = i.me, m = i.m, k = K[me.pref], h = '';
     if (me.pref === '海外' || !k) h += '<p class="g-goal">海外から参加の人は、個人戦で競います</p>';
     else if (!m || !m.r) {
-      var left = Math.max(1, i.min - (m ? m.n : 1));
-      h += '<div class="g-race solo"><div class="m">' + king(me.pref, 0) + '</div></div><p class="g-goal">あと<b> ' + left + '人</b>で、' + esc(me.pref) + 'に<br><b>' + k[1] + '</b>が届きます</p><p class="g-mine">いま ' + (m ? m.n : 1) + '人。' + i.min + '人そろうと、都道府県の対決に参加できます。<br>同じ県の友だちを、さそってみよう</p>';
+      h += '<div class="g-race solo"><div class="m">' + king(me.pref, 0) + '</div></div><p class="g-goal">あと<b> 30分</b>の勉強で、' + esc(me.pref) + 'に<br><b>' + k[1] + '</b>が届きます</p><p class="g-mine">いま ' + (m ? m.n : 1) + '人。だれかが30分勉強すると、' + esc(me.pref) + 'も対決に参加します。<br>最初の1人になろう</p>';
     } else if (!i.top) {
       h += '<div class="g-race solo"><div class="m">' + king(me.pref, 300) + '</div></div><p class="g-goal">勉強するほど、<b>' + esc(me.pref) + 'の' + k[1] + '</b>が育ちます</p><p class="g-mine">まだどの県も記録がありません。いちばん最初の1時間が、県を1位にします</p>';
     } else {
-      var one = !i.up, r = i.up || i.dn, mine = me.crowns / m.n;
+      var one = !i.up, r = i.up || i.dn, mine = me.crowns / (m.n + i.h);
       h += '<div class="g-race' + (r ? '' : ' solo') + '"><div class="m">' + king(me.pref, size(m.avg, i.top)) + '</div>' + (r ? '<div class="o">' + king(r.p, size(r.avg, i.top)) + '</div>' : '') + '</div>' +
         '<div class="g-two' + (r ? '' : ' solo') + '"><div class="m"><p><i>' + m.r + '位</i>' + esc(me.pref) + '</p><small>' + k[1] + ' <b>' + len(m.avg) + '</b></small></div>' + (r ? '<div class="o"><p><i>' + r.r + '位</i>' + esc(r.p) + '</p><small>' + K[r.p][1] + ' <b>' + len(r.avg) + '</b></small></div>' : '') + '</div>' +
         (one ? '<p class="g-goal"><b>' + esc(me.pref) + 'の' + k[1] + '</b>が、日本一の大きさです</p>' : '<p class="g-goal">' + esc(me.pref) + 'のみんなで あと<b> 約' + hm(need(i)) + '</b>勉強すると、<span class="t-nw">' + esc(i.up.p) + 'を抜けます</span></p>') +
-        '<p class="g-mine">' + (me.crowns ? '<span class="t-nw">このうち、あなたが育てた分は <b>' + len(mine) + '</b></span>' : '<span class="t-nw">あなたの最初の1時間で、' + k[1] + 'が <b>' + len(60 / i.per / m.n) + '</b> 育ちます</span>') + '<br><span class="t-nw">' + m.n + '人で育てています</span></p>';
+        '<p class="g-mine">' + (me.crowns ? '<span class="t-nw">このうち、あなたが育てた分は <b>' + len(mine) + '</b></span>' : '<span class="t-nw">あなたの最初の1時間で、' + k[1] + 'が <b>' + len(60 / i.per / (m.n + i.h)) + '</b> 育ちます</span>') + '<br><span class="t-nw">' + m.n + '人で育てています</span></p>';
     }
     if (i.top) {
       var P = i.R.slice(0, 3), cell = function (p, n) { return p ? '<div class="p' + n + '">' + king(p.p, size(p.avg, i.top)) + '<div class="st"><b><i>' + p.r + '位</i>' + esc(p.p) + '</b><small>' + len(p.avg) + '</small></div></div>' : '<div></div>'; };
@@ -74,7 +73,7 @@
       var row = function (p) { return '<li class="' + (p.p === me.pref ? 'me' : '') + '"><i>' + p.r + '</i><img src="' + DIR + K[p.p][0] + '.webp" alt="" width="40" height="40" loading="lazy"><span class="nm"><b>' + esc(p.p) + '</b><small>' + p.n + '人</small></span><span class="v">' + len(p.avg) + '</span></li>'; };
       var L = i.R.slice(3, 10).map(row).join(''); if (m && m.r > 10) L += '<li class="gap">・・・</li>' + row(m);
       if (L) h += '<ol class="c-rk g-rk">' + L + '</ol>';
-      h += '<p class="g-note"><span class="t-nw">1人あたりの' + o.unit + '1個で、名物が10cm育ちます。</span> <span class="t-nw">順位が付くのは' + i.min + '人以上の都道府県です</span></p>';
+      h += '<p class="g-note"><b>1人の県も、大人数の県も、同じ条件です。</b><br>名物の大きさは、1人あたりの' + o.unit + '（1個で10cm）。どの県にも「全国平均の助っ人」が' + i.h + '人いるとして計算するので、人数で得も損もしません</p>';
     }
     return h + (o.map ? '<h4 class="g-h">日本地図で見る</h4>' + o.map : '');
   }
@@ -93,7 +92,7 @@
     var P = i.R.filter(function (p) { return p.r > m.r && p.r <= from + 1 && p.p !== m.p; }).sort(function (a, b) { return b.r - a.r; }).slice(-6);   // 抜いた県。多い時は、上の6つだけ
     var el = document.createElement('div'); el.className = 'gu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', m.p + 'が ' + from + '位から ' + m.r + '位に上がりました');
     el.innerHTML = '<div class="gu-in"><div class="gu-gold"></div><div class="gu-gr"></div><div class="gu-rk"><b>' + from + '</b><span>位</span></div><div class="gu-ps"></div><div class="gu-me">' + king(m.p, sz) + '</div>' +
-      '<div class="gu-tl">' + esc(m.p) + '<b>' + m.r + '</b>位</div><div class="gu-tx"><p>' + (one ? esc(m.p) + 'の' + k[1] + 'が、日本一の大きさに' : k[1] + 'が ' + len(m.avg) + ' に育ちました') + '</p><small>' + m.n + '人で育てました' + (me.crowns ? '・あなたの分 ' + len(me.crowns / m.n) : '') + '</small></div>' +
+      '<div class="gu-tl">' + esc(m.p) + '<b>' + m.r + '</b>位</div><div class="gu-tx"><p>' + (one ? esc(m.p) + 'の' + k[1] + 'が、日本一の大きさに' : k[1] + 'が ' + len(m.avg) + ' に育ちました') + '</p><small>' + m.n + '人で育てました' + (me.crowns ? '・あなたの分 ' + len(me.crowns / (m.n + i.h)) : '') + '</small></div>' +
       '<button class="gu-go" type="button">' + (one ? 'この1位を守る' : '次の県も抜く') + '</button></div>';
     document.body.appendChild(el); var ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
     var q = function (s) { return el.querySelector(s); }, T = [], box = q('.gu-in'), man = q('.gu-me'), hat = q('.gu-me .hat'), num = q('.gu-rk b'), ps = q('.gu-ps'), t = 700, s0 = .62, big = one ? 1.42 : 1.12, step = (.96 - s0) / Math.max(1, P.length);

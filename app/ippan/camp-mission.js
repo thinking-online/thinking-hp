@@ -18,7 +18,7 @@
      絵が入ったら ART に '/app/img/<名前>.webp' を書くだけで、メダルの画像のまん中が絵になる（メダルは右下の小さな印に）。空の間はメダル */
   var ART = { study: '/app/img/77e4baaf32.webp', streak: '/app/img/754e3e60f2.webp', goal: '/app/img/17c6e5a31e.webp', friends: '/app/img/65a105c399.webp', words: '/app/img/28349c4c37.webp', share: '/app/img/1c306263ee.webp', task: '/app/img/96fc0e7715.webp', newyear: '/app/img/13d544234f.webp', finish: '/app/img/a7fe7fb155.webp' };
   function artOf(id) {
-    var k = /^h\d+$|^m_(first|h3|week)$/.test(id) ? 'study' : /^s\d+$|^m_last3$/.test(id) ? 'streak' : /^(goal|m_decl|m_half)$/.test(id) ? 'goal'
+    var k = /^h\d+$|^m_(first|h3|week)$/.test(id) ? 'study' : /^s\d+$|^m_last3$/.test(id) ? 'streak' : /^r\d+$/.test(id) ? 'friends' : /^(goal|m_decl|m_half)$/.test(id) ? 'goal'
       : { m_invite: 'friends', m_words: 'words', m_insta: 'share', m_task: 'task', m_nye: 'newyear', m_review: 'finish' }[id];
     return k && ART[k] || '';
   }
@@ -27,7 +27,7 @@
   var MS = {
     first: { t: '自習室で、30分勉強する', d: '自習室（Zoom）に入るだけ。時間は自動で記録されます。' },
     decl: { t: '15日間の目標時間を宣言する', d: '15日間で何時間勉強するか決めよう。全部できたら「目標達成」のメダルも。' },
-    invite: { t: '友だちを合宿に誘う', d: '紹介コードで友だちが申し込んだらクリア。1人誘うごとに王冠10個（何人でも）。' },
+    invite: { t: '友だちを合宿に誘う', d: '紹介コードで友だちが申し込んだらクリア。1人誘うごとに王冠10個（5人分まで）。5人・10人誘うと、特別なメダルも。' },
     words: { t: '英単語を50語覚える', d: '下のタブの「英単語」で、覚えた語が50語になったらクリア。' },
     h3: { t: '1日で3時間勉強する', d: 'どの日でもOK。1日の自習が3時間になったらクリア。' },
     insta: { t: 'メダルをストーリーに載せる', d: 'メダルの画像をストーリーに載せて、@' + IG + ' をメンション。公開のアカウント（鍵なし）で、24時間消さずに載せておくのが条件です。' },
@@ -46,6 +46,7 @@
     goal: ['目標達成', 'GOAL', '目標達成'],
     h15: ['15時間', '15', '時間'], h30: ['30時間', '30', '時間'], h50: ['50時間', '50', '時間'], h100: ['100時間', '100', '時間'], h150: ['150時間', '150', '時間'], h200: ['200時間', '200', '時間'],
     s3: ['3日連続', '3', '日連続'], s7: ['7日連続', '7', '日連続'], s15: ['皆勤', '15', '皆勤'],
+    r5: ['仲間5人', '5', '人の仲間'], r10: ['仲間10人', '10', '人の仲間'],
   };
   ORDER.forEach(function (id, i) { MD['m_' + id].push(('0' + (i + 1)).slice(-2), 'MISSION'); });   // ミッションのメダルの面は、番号と MISSION（どれも同じ形）
   /* メダルの画像の見出し：何を達成したかを1目で（前の一言・大きな言葉・後ろの一言） */
@@ -61,6 +62,7 @@
     }[id];
     if (!H && /^h\d+$/.test(id)) H = [id.slice(1) + '時間', '勉強しました'];
     if (!H && /^s\d+$/.test(id)) H = [id.slice(1) + '日連続', '勉強しました'];
+    if (!H && /^r\d+$/.test(id)) H = [id.slice(1) + '人', '友だちを合宿に誘いました'];
     if (id === 'goal') lead = '冬休み合宿で';
     return { lead: lead, hero: H ? H[0] : '', tail: H ? H[1] : '' };
   }
@@ -474,7 +476,7 @@
     me.study = Math.floor(tot / 6); me.crowns = me.study + me.bonus;
     me.medals = got.map(function (s) { return 'm_' + s.id; }).concat(['h15', 'h30', 'h50'].filter(function (h) { return tot >= +h.slice(1) * 60; })).concat(me.best >= 3 ? ['s3'] : []);
     c.medals = ORDER.map(function (id) { return { id: 'm_' + id }; }).concat(['goal', 'h15', 'h30', 'h50', 'h100', 'h150', 'h200', 's3', 's7', 's15'].map(function (id) { return { id: id }; }));
-    c.mission = { bonus: 10, refMax: null, words: 50 };
+    c.mission = { bonus: 10, refMax: 5, words: 50 };
     c.near.forEach(function (r, i) { r.crowns = c.me.crowns + [3, 0, -2][i]; });   // となりの人は、自分の王冠（ミッションの分も足した数）のすぐ上と下
     c.top.concat(c.near).forEach(function (r, i) { r.k = r.me ? 'pvme' : 'pv' + i; });
     return c;

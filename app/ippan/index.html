@@ -1593,10 +1593,10 @@
     var streak = 0, li = Math.min(Math.max(t, 0), 14); for (var k = stamp[li] ? li : li - 1; k >= 0 && stamp[k]; k--) streak++;
     var pens = ['そうま', 'ひなた', 'とても長いペンネーム', 'れん', 'あおい', 'みかん', 'ゆうと', 'さくら', 'はると', 'こはる'];
     var top = pens.map(function (p, k) { return { r: k + 1, pen: p, lv: 7 + (k % 7), crowns: params.get('zero') ? 0 : 1480 - k * 97 }; });
-    var prefs = CPREFS.map(function (p, k) { var n = [12, 1, 2, 3, 0, 4][k % 6] + (k === 12 ? 30 : k === 26 ? 18 : 0); return { p: p, n: n, avg: n >= 3 ? 40 + (k * 37 % 90) + .5 : 0, r: null, medals: n * 2 }; });
-    prefs.filter(function (p) { return p.n >= 3; }).sort(function (x, y) { return y.avg - x.avg; }).forEach(function (p, k) { p.r = k + 1; });
+    var prefs = CPREFS.map(function (p, k) { var n = [12, 1, 2, 3, 0, 4][k % 6] + (k === 12 ? 30 : k === 26 ? 18 : 0); return { p: p, n: n, avg: n >= 1 ? 40 + (k * 37 % 90) + .5 : 0, r: null, medals: n * 2 }; });
+    prefs.filter(function (p) { return p.n >= 1; }).sort(function (x, y) { return y.avg - x.avg; }).forEach(function (p, k) { p.r = k + 1; });
     return { today: t, days: 15, start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', n: 1284, live: { all: 186, camp: 121 },
-      rules: { capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 3 },
+      rules: { capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 1, helper: 7 },
       me: { code: 'W38271', pen: (a && a.pen) || 'みほん', lv: (a && a.level) || 11, pref: (a && a.pref) || params.get('ken') || '東京', given: (a && a.given) || 'たろう', link: params.get('nolink') ? null : 'https://zoom.us/', mins: mins, total: tot, crowns: Math.floor(tot / 6), stamp: stamp,
         streak: streak, best: Math.max(streak, 3), stamps: stamp.filter(Boolean).length, medals: ['first', 's3', 'h15'].filter(function (m) { return tot >= 30 && (m !== 'h15' || tot >= 900); }), rank: tot ? 128 : 0 },
       top: top, near: tot ? [{ r: 127, pen: 'ゆず', lv: 10, crowns: Math.floor(tot / 6) + 3 }, { r: 128, pen: (a && a.pen) || 'みほん', lv: 11, crowns: Math.floor(tot / 6), me: true }, { r: 129, pen: 'あさひ', lv: 12, crowns: Math.floor(tot / 6) - 2 }] : [],

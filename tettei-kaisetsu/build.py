@@ -1023,7 +1023,8 @@ def check_glyphs(html_src: str, rep: Report):
         rep.warn("fontTools が無いので収録文字の検査を省略")
         return
     text = visible_text(html_src)
-    missing = sorted({ch for ch in text if not ch.isspace() and ord(ch) not in cov})
+    # U+2060（改行させない印。幅も形もない）はフォントに無くてよい：「80字」などの数字と単位を割らない時に data に入れる
+    missing = sorted({ch for ch in text if not ch.isspace() and ch != "\u2060" and ord(ch) not in cov})
     if missing:
         desc = ", ".join(f"{c}(U+{ord(c):04X} {unicodedata.name(c, '?')})" for c in missing[:20])
         rep.err(f"Noto CJK JP に無い文字が {len(missing)} 種: {desc}")

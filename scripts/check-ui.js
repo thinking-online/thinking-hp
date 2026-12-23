@@ -672,6 +672,11 @@ function hardColors(file) {
     await q.route('https://thinking-online.com/**', r => { const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' }); r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' }); });
     await q.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     await q.goto('https://thinking-online.com/app/ippan/print.html#t=pv&k=' + k); await q.waitForTimeout(300);
+    // 紙に出した時：画面の幅に関係なく、紙の左上にぴったり・A4 の大きさ・地の色なし（2026/12/23：広い画面で開くと、画面用の余白が残って紙がずれていた）
+    { const v = q.viewportSize(); for (const w of [390, 1440]) { await q.setViewportSize({ width: w, height: 900 }); await q.waitForTimeout(150); await q.emulateMedia({ media: 'print' });
+      const r = await q.evaluate(() => [...document.querySelectorAll('.pp-page')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.width), Math.round(b.height), getComputedStyle(e).backgroundColor].join(); }));
+      if (!r.length || r.some(x => x !== '0,794,1123,rgba(0, 0, 0, 0)')) bad.push('印刷ページ ' + k + '（画面 ' + w + 'px から）：紙に合っていない ' + r[0]);
+      await q.emulateMedia({ media: 'screen' }); } await q.setViewportSize(v); await q.waitForTimeout(150); }
     const over = await q.evaluate(() => { const ps = [...document.querySelectorAll('.pp-page')]; if (!ps.length) return 'no'; return ps.some(p => [...p.querySelectorAll('*')].some(c => c.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 1)) ? 'over' : ''; });
     if (over === 'no') bad.push('印刷ページ（' + k + '）：中身が出ていない');
     if (over === 'over') bad.push('印刷ページ（' + k + '）：A4 からはみ出している');

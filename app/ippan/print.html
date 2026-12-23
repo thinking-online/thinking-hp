@@ -187,8 +187,9 @@
     body.pp { background: none; }
     .pp-bar { display: none; }
     .pp-stage { padding: 0; }
-    .pp-fit { width: auto; height: auto !important; margin: 0; transform: none !important; }
-    .pp-page { width: 210mm; height: 297mm; box-shadow: none; page-break-after: always; break-after: page; }
+    .pp-fit { width: auto; height: auto !important; margin: 0 !important; transform: none !important; }   /* margin … fit() が画面用に付けた左の余白を消す（残ると紙がずれて縮む） */
+    .pp-page { width: 210mm; height: 297mm; background: none; box-shadow: none; page-break-after: always; break-after: page; }   /* 地の色は刷らない（インクを使わない） */
+    .pp-fit:last-child .pp-page { page-break-after: auto; break-after: auto; }
     body.demo .pp-stage { display: none; }
   }
 </style>
@@ -344,7 +345,7 @@
     $('ppStage').innerHTML = pages.map(function (pg) { return '<div class="pp-fit">' + pg + '</div>'; }).join('');
     $('ppBar').hidden = DEMO;
     var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    $('ppHint').textContent = ios ? 'iPhone：「印刷・PDFで保存」→ 右上の共有 →「ファイルに保存」で PDF にできます。A4 の縦で' + pages.length + '枚に出ます' : 'A4 の縦で' + pages.length + '枚に出ます。PDF にする時は、プリンターで「PDFに保存」を選んでください';
+    $('ppHint').textContent = ios ? 'iPhone：「印刷・PDFで保存」→ 右上の共有 →「ファイルに保存」で PDF にできます。A4 の縦で' + pages.length + '枚に出ます' : 'A4 の縦で' + pages.length + '枚に出ます。ずれる時は、印刷の画面で「用紙 A4・余白 なし・倍率 100」にしてください。PDF にする時は、プリンターで「PDFに保存」を選んでください';
     document.title = (kind === 'week' ? '今週の1枚' : kind === 'month' ? '月の記録' : kind === 'day' ? '1日の予定' : kind === 'range' ? '期間の計画' : span() + 'の計画') + '｜家勉部';
     fit(); addEventListener('resize', fit);
   }

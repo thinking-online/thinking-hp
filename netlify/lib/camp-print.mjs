@@ -19,6 +19,7 @@ const until = () => Date.parse(CAMP.end);   // 1/7 0時まで
 
 /** 画面に返す形：{ paid, url（買う時に開くリンク。無ければ準備中）, yen } */
 export async function info(cm, now = Date.now()) {
+  if (cm.juku) return { paid: now < until(), bought: true, url: '', yen: PRINT_YEN, free: true };   // 塾生は無料（塾長 2026/12/23）
   const cfg = await setting('camp', {}).catch(() => ({}));
   const raw = String(cfg && cfg.printUrl || '');
   const url = /^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com)\//.test(raw) ? raw + (raw.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=campprint_' + cm.code : '';
@@ -26,14 +27,14 @@ export async function info(cm, now = Date.now()) {
 }
 
 export async function memberPrint(memberId) {
-  const r = await db('camp_members?select=member_id,code,pen_name,level,print_paid_at&member_id=eq.' + encodeURIComponent(memberId));
+  const r = await db('camp_members?select=member_id,code,pen_name,level,print_paid_at,juku&member_id=eq.' + encodeURIComponent(memberId));
   return r && r[0];
 }
 
 /** 印刷ページの通行証（30分）。買っていない・冬休みが終わった時は断る */
 export async function token(memberId, now = Date.now()) {
   const cm = await memberPrint(memberId);
-  if (!cm || !cm.print_paid_at) { const e = new Error('not_paid'); e.code = 'not_paid'; throw e; }
+  if (!cm || !(cm.print_paid_at || cm.juku)) { const e = new Error('not_paid'); e.code = 'not_paid'; throw e; }
   if (now >= until()) { const e = new Error('locked'); e.code = 'locked'; throw e; }
   return issueIppanSession(memberId, { ttl: 1800 }).token;
 }

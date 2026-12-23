@@ -97,6 +97,8 @@ repRe(/const KAKO_URL=[^;]*;/, "const KAKO_URL='/kakomon-portal/?in=portal';");
 repRe(/const KYOTSU_URL=[^;]*;/, "const KYOTSU_URL='/app/kyotsu/?in=portal';");
 rep('<button class="rowi" type="button" id="kyotsuOpen">', '<button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden>');
 
+rep('<button class="rowi" type="button" id="jkzOpen">', '<button class="rowi" type="button" id="jkzOpen" data-ft="jkouza" hidden>');   // 講座（塾生に開いている物だけ。app/ippan/juku.js）
+
 /* ---------- 印刷：「印刷する」で印刷の画面を出す（LINE の中では印刷できないので、端末のブラウザで開く） ---------- */
 rep("$('#prSave').onclick=savePDF;", "$('#prSave').onclick=()=>TP.print(prKind,prMono);window.__TP_PAGES=(k,m)=>prPages(k,m);");
 rep('<button class="btn" type="button" id="prSave">PDFを保存する</button>', '<button class="btn" type="button" id="prSave">印刷する</button>');

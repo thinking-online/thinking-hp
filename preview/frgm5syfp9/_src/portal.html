@@ -365,6 +365,30 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 
 
 /* 教材（ポータルの中で全部開く） */
+/* 冬合宿：ホームの入口（.fyc）と、切りかわる時の空の幕（.fy）。色は合宿の画面（app/ippan/juku.css・machi.css）と同じ 紺→青→うすい水色→桜色。昼も夜も同じ */
+.fyc,.fy{--n:#1c1f3d;--b:#3e7bfa;--w:#fffaf0;--ao:color-mix(in srgb,var(--b) 58%,var(--n));--so:color-mix(in srgb,var(--b) 54%,var(--w));--sa:color-mix(in srgb,#e5484d 24%,var(--w))}
+.fyc{position:relative;display:block;width:100%;overflow:hidden;border:none;border-radius:16px;padding:14px 16px 13px;background:linear-gradient(168deg,var(--n) 8%,var(--ao) 74%,color-mix(in srgb,var(--b) 84%,var(--n)));color:var(--w);text-align:left;-webkit-tap-highlight-color:transparent}
+.fyc:active{filter:brightness(1.08)}
+.fyc>*{position:relative}
+.fy-yama{position:absolute!important;left:0;right:0;bottom:0;width:100%;height:62%;fill:var(--w);opacity:.09;pointer-events:none}
+.fyc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;line-height:1.4;white-space:nowrap}
+.fyc-h small{font-size:12px;font-weight:600}
+.fyc-n{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:10px}
+.fyc-n small{display:block;font-size:12px;line-height:1.4;white-space:nowrap}
+.fyc-n b{display:flex;align-items:baseline;gap:2px;font:700 25px/1.25 var(--f-num);letter-spacing:-.01em;white-space:nowrap}
+.fyc-n b i{font:600 12px/1 var(--f-ja);letter-spacing:0}
+.fyc-f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--w) 24%,transparent);font-size:13px;font-weight:600;line-height:1.5}
+.fyc-f svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fyc-lead{display:block;margin-top:6px;font-size:18px;font-weight:700;line-height:1.5}
+.fy{position:absolute;inset:0;z-index:47;overflow:hidden;background:var(--n)}
+.fy iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--n)}
+.fy-sky{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(var(--n),var(--ao) 34%,color-mix(in srgb,var(--b) 84%,var(--n)) 56%,var(--so) 78%,var(--sa));color:var(--w);text-align:center;transition:opacity .22s}
+.fy-sky .fy-yama{height:26%;opacity:.5}
+.fy-sky b{position:relative;font:900 30px/1.4 var(--f-char)}
+.fy-sky span{position:relative;font-size:15px;font-weight:700}
+.fy.up .fy-sky{opacity:0;pointer-events:none}
+.fy-sky button{position:relative;margin-top:18px;min-height:46px;padding:0 20px;border:none;border-radius:12px;background:var(--w);color:var(--n);font-size:15px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.fy-sky{transition:none}}
 .vw{position:absolute;inset:0;z-index:46;background:var(--canvas);display:flex;flex-direction:column;opacity:0;transform:translateY(16px);transition:opacity .22s,transform .22s}
 .vw.on{opacity:1;transform:none}
 /* 上の帯：左に「‹ 戻り先」（iPhone の標準と同じ形・同じ場所）、まん中に今いる所。× は使わない（何が閉じるのか分かりにくいため） */
@@ -2242,6 +2266,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <span class="wl-g" id="wkGauge"></span><span class="wl-tx"><span class="wl-k">今週のやること</span><span class="wl-v"><b class="num" id="wkPct">0</b><small>%</small></span><span class="wl-p" id="wkProj"></span></span><span class="wl-s" id="wkNeed"></span><span class="wl-days" id="wlDays"></span>
         </button>
 
+        <button class="fyc" type="button" id="fyCard" hidden></button>
         <p class="wkgoal" id="wkGoal" hidden></p>
         <button class="mrcard" type="button" id="mrHome" hidden></button>
         <section class="focus" id="focus" aria-label="今やる"></section>
@@ -2254,6 +2279,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <button class="rowi stkrow" type="button" id="stkHome"><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kyotsuOpen"><span class="tx"><b>共通テスト講座</b><small>動画講義・過去問の解説・絶対語</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi" type="button" id="jkzOpen"><span class="tx"><b>講座</b><small>古典・数学・理科・社会を1問ずつ</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="sheetGo" hidden><span class="tx"><b>THINKINGシート</b><small>これまでの記録・ブラウザで開きます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b><small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span class="val">あと<span class="num">4</span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -2609,6 +2635,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       </div>
       <div class="prfoot"><button class="btn" type="button" id="prSave">PDFを保存する</button><p class="prmsg" id="prMsg" role="status"></p><p class="prnote">A4サイズ。家のプリンターでも、コンビニのネットプリントでも印刷できます。</p></div>
     </section>
+    <section class="fy" id="fy" hidden tabindex="-1" aria-label="冬休み合宿"><div class="fy-sky" id="fySky"></div></section>
     <section class="vw" id="vw" hidden tabindex="-1" aria-label="教材">
       <div class="vw-top"><button class="vw-back" type="button" id="vwX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="vwBackL">戻る</span></button><div class="vw-ttl"><b id="vwT"></b><small id="vwS"></small></div><span aria-hidden="true"></span></div>
       <div class="vw-seg" id="vwSeg" hidden></div>
@@ -4945,7 +4972,7 @@ async function showPdf(url){const body=$('#vwBody'),tok=++vwTok;body.innerHTML='
 let vwClosing=0,vwTimer=0;
 function vwBackStep(){clearTimeout(vwTimer);if(!vwClosing)return;vwTimer=setTimeout(vwBackStep,350);try{history.back()}catch(e){vwClosing=0}}
 function showPage(url,title){const body=$('#vwBody');vwTok++;
-  const h=location.hostname,live=/thinking-online\.com$/.test(h)||h==='localhost'||h==='127.0.0.1';
+  const h=location.hostname,live=/thinking-online\.com$/.test(h)||h==='localhost'||h==='127.0.0.1'||/at=kouza/.test(url);   // 講座は、確認用のページでも見本が動く
   if(!live){body.innerHTML='<div class="vw-ph"><b>'+esc(title)+'</b><p>ここに「'+esc(title)+'」がそのまま開きます。サイトの見本ページ（thinking-online.com）では実物が表示されます。</p></div>';return}
   body.innerHTML='<div class="vw-load">開いています…</div><iframe title="'+esc(title)+'" src="'+esc(url)+'"></iframe>';
   const fr=body.querySelector('iframe');fr.style.opacity='0';
@@ -4978,6 +5005,59 @@ $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url
 const KYOTSU_URL=location.protocol==='file:'?'../../../app/kyotsu/index.html?in=portal':'/app/kyotsu/?in=portal';
 $('#kyotsuOpen').onclick=()=>openVw({kind:'page',title:'共通テスト講座',url:KYOTSU_URL});
 $('#vwX').onclick=()=>closeVw();
+/* ===== 冬合宿への切りかえ（2026/12/23 塾長）=====
+   合宿の画面（/app/ippan/?in=portal）を、ポータルの上に重ねて開く。行きは入口のカードが空になって広がり、帰りは同じ場所へたたまれる。
+   中の画面（app/ippan/juku.js）は window.__FY とだけ話す。本番は TP.fuyu（app-real.js）が受け口 juku_… を呼ぶ。見本は下の FY_DEMO。
+   どちら側を開いていたかは fySide に残し、次に開いた時もその側から */
+const FY_YAMA='<svg class="fy-yama" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V78l46-30 34 22 52-46 60 52 40-26 54 38 48-34 66 44v22z"/><path d="M0 120V98l70-22 62 18 74-26 72 26 60-16 62 18v24z"/></svg>';
+const FY_DEMO={isNew:()=>!store.get('fyIn',0),camp:{today:0,n:1284,live:{all:186},rules:{stampMin:30},me:{rank:128,total:22,pref:'東京',mins:[22],missions:[{state:'open'},{state:'open'}]},prefs:[{p:'東京',n:42,r:3}]}};
+const FY={st:null,up:false,open:false,fr:null,t:0,at:0};
+const fyReal=()=>window.TP&&TP.fuyu;
+const fyCan=k=>!window.TP||!TP.on||TP.on(k);
+function fyDoor(){if(!fyReal())return Promise.resolve(FY_DEMO.isNew()?{on:true,state:'new',n:1284,live:186,today:0}:{on:true,state:'in',camp:FY_DEMO.camp});return TP.fuyu('door')}
+function fyPaint(){const c=$('#fyCard'),d=FY.st;c.hidden=!(d&&d.on);if(c.hidden)return;
+  const day=x=>'冬休み合宿 '+(x+1)+'日目',live=n=>n?'<small>いま '+n+'人が自習中</small>':'',ch='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+  if(d.state!=='in'){c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>冬休み合宿</span>'+live(d.live)+'</span><span class="fyc-lead">全国の'+d.n+'人と、<wbr>冬休みを走りきろう</span><span class="fyc-f"><span>塾生は、申し込みなしで参加</span>'+ch+'</span>';return}
+  const k=d.camp,m=k.me,t=Math.max(0,Math.min(k.today,14)),min=m.mins[t]||0,p=(k.prefs||[]).find(x=>x.p===m.pref),left=Math.max(0,k.rules.stampMin-min),ms=(m.missions||[]).filter(x=>x.state==='open'||x.state==='wip').length;
+  const num=(l,v,u)=>'<span><small>'+l+'</small><b>'+v+'<i>'+u+'</i></b></span>';
+  c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>'+day(t)+'</span>'+live(k.live&&k.live.all)+'</span><span class="fyc-n">'+
+    num('全国',m.total?m.rank:'-','位 / '+k.n+'人')+num(esc(m.pref),p&&p.r?p.r:'-','位')+num('今日の自習',Math.floor(min/60)+':'+String(min%60).padStart(2,'0'),'')+'</span>'+
+    '<span class="fyc-f"><span>'+(left?'今日のスタンプまで あと'+left+'分':ms?'挑戦できるミッション '+ms+'こ':'今日のスタンプ、もらいました')+'</span>'+ch+'</span>'}
+function fySky(){const d=FY.st,n=d&&d.camp?Math.max(0,Math.min(d.camp.today,14))+1:0;$('#fySky').innerHTML=FY_YAMA+'<b>冬休み合宿</b>'+(n?'<span>'+n+'日目</span>':'')}
+/* 入口のカードの場所（見えていない時は、下のメニューの右はし＝「通常メニュー」のある所） */
+function fyRect(){const v=$('#fy').getBoundingClientRect(),c=$('#fyCard').getBoundingClientRect(),ok=c.width&&c.bottom>v.top+20&&c.top<v.bottom-70;
+  return ok?'inset('+Math.max(0,c.top-v.top)+'px '+(v.right-c.right)+'px '+Math.max(0,v.bottom-c.bottom)+'px '+(c.left-v.left)+'px round 16px)':'inset('+(v.height-56)+'px 0px 0px '+(v.width*.8)+'px round 16px)'}
+function fyMove(a,b,ms){const v=$('#fy');if(RM()||!v.animate)return Promise.resolve();
+  return new Promise(ok=>{const go=()=>ok(),an=v.animate([{clipPath:a},{clipPath:b}],{duration:ms,easing:'cubic-bezier(.3,.7,.2,1)',fill:'both'});an.onfinish=()=>{an.cancel();go()};setTimeout(go,ms+200)})}
+function fyFrame(){if(FY.fr)return;FY.up=false;const f=document.createElement('iframe');f.title='冬休み合宿';f.src='/app/ippan/?in=portal'+(fyReal()?'':'&pv=camp&day=0&plan=1');FY.fr=f;$('#fy').insertBefore(f,$('#fySky'))}
+function fyDrop(){if(FY.fr){FY.fr.remove();FY.fr=null}FY.up=false}
+function fyChild(){try{return FY.fr&&FY.fr.contentWindow.Juku}catch(e){return null}}
+function fyLift(){clearTimeout(FY.t);if(FY.open&&FY.up&&FY.grown){$('#fy').classList.add('up')}}
+function fyOpen(quiet){if(FY.open)return;FY.open=true;FY.grown=false;const v=$('#fy');v.classList.remove('up');fySky();v.hidden=false;store.set('fySide','fuyu');
+  ovPush('fuyu',fyShut);const j=fyChild();if(j&&FY.up)j.wake();fyFrame();
+  (quiet?Promise.resolve():fyMove(fyRect(),'inset(0px 0px 0px 0px round 0px)',420)).then(()=>{FY.grown=true;fyLift()});
+  clearTimeout(FY.t);FY.t=setTimeout(()=>{if(!FY.open||FY.up)return;$('#fySky').insertAdjacentHTML('beforeend','<span>読みこみに時間がかかっています</span><button type="button" id="fyBack">通常メニューへもどる</button>');$('#fyBack').onclick=()=>{fyDrop();fyClose()}},7000);
+  v.focus({preventScroll:true})}
+function fyShut(){if(!FY.open)return;FY.open=false;clearTimeout(FY.t);store.set('fySide','home');const v=$('#fy'),j=fyChild();if(j)j.asleep=true;
+  try{const c=FY.fr&&FY.fr.contentWindow.ipCamp.st.camp;if(c&&FY.st){FY.st={...FY.st,state:'in',camp:c}}}catch(e){}
+  fyPaint();fySky();v.classList.remove('up');
+  fyMove('inset(0px 0px 0px 0px round 0px)',fyRect(),380).then(()=>{if(!FY.open)v.hidden=true})}
+function fyClose(){fyShut();ovPop('fuyu')}
+window.__FY={view:window.TP&&TP.view||'mihon',isNew:FY_DEMO.isNew,
+  pass:(at,again)=>{if(!fyReal())return Promise.resolve({});if(at==='kouza')return TP.fuyu('open');if(!again&&FY.st&&FY.st.session&&FY.st.at>performance.now()-60e3)return Promise.resolve(FY.st);return TP.fuyu('door').then(d=>{d.at=performance.now();if(!d.on)throw new Error('off');FY.st=d;return d})},
+  join:v=>{if(!fyReal()){store.set('fyIn',1);const c=JSON.parse(JSON.stringify(FY_DEMO.camp));c.me.pref=v.pref;FY.st={on:true,state:'in',camp:c};return Promise.resolve({camp:FY.fr.contentWindow.__jkCamp(v)})}return TP.fuyu('join',v).then(d=>{d.at=performance.now();FY.st=d;return d})},
+  ready:()=>{FY.up=true;fyLift()},
+  exit:p=>{if(p&&p!=='home')go(p);else go('home');fyClose()},
+  room:()=>{if(fyReal())TP.openRoom();else toast('見本なので、Zoom は開きません')},
+  todo:()=>{const q=$('#p-home [data-go="test"].rowi'),t=q&&!q.hidden?q.querySelector('.val').textContent.trim():'';return{left:todayList().filter(x=>!done.has(x.key)).length,test:t}},
+  out:u=>{if(window.TP&&TP.openExt)TP.openExt(u);else window.open(u,'_blank','noopener')},
+  inLine:()=>!!(window.TP&&TP.inLine&&TP.inLine())};
+$('#fyCard').onclick=()=>fyOpen();
+{const on=fyCan('fuyu');if(on){const back=store.get('fySide','home')==='fuyu';
+  if(back){fySky();$('#fy').hidden=false;FY.t=setTimeout(()=>{if(!FY.open)$('#fy').hidden=true},7000)}   // 前に開いていたのが合宿なら、はじめから空の幕を出しておく（通常の画面をちらっと見せない）
+  fyDoor().then(d=>{d.at=performance.now();FY.st=d;fyPaint();if(!back||FY.open)return;if(d.on&&d.state==='in'&&!$('#fy').hidden)fyOpen(true);else $('#fy').hidden=true}).catch(()=>{if(!FY.open)$('#fy').hidden=true})}}
+/* 講座（塾生に開いている物だけ）：共通テスト講座と同じ開き方 */
+$('#jkzOpen').onclick=()=>openVw({kind:'page',title:'講座',url:'/app/ippan/?in=portal&at=kouza'+(fyReal()?'':'&pv=camp')});
 
 {const _o=openRk,_c=closeRk;openRk=function(){_o();ovPush('rk',_c)};closeRk=function(){_c();ovPop('rk')}}
 {const _o=openQin,_c=closeQin;openQin=function(){_o();ovPush('qin',_c)};closeQin=function(){_c();ovPop('qin')}}

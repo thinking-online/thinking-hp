@@ -236,6 +236,7 @@
   function invite(c) {
     var t = inviteText(c);
     if (navigator.share) return navigator.share({ text: t.text, url: t.url }).catch(function () {});
+    if (window.Juku && Juku.on) return Juku.out('https://line.me/R/share?text=' + encodeURIComponent(t.text + '\n' + t.url));   // ポータルの中（iframe）では、LINE の画面は開けない
     location.href = 'https://line.me/R/share?text=' + encodeURIComponent(t.text + '\n' + t.url);
   }
   function copy() {

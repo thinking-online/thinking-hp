@@ -608,6 +608,12 @@
         window.TP.beta = !!(r[6] && r[6][0] && r[6][0].beta);
         window.TP.ft = {}; (r[8] || []).forEach(function (f) { window.TP.ft[f.key] = f.stage; });
         window.TP.on = function (k) { var st = window.TP.ft[k]; return st === 'all' || (st === 'beta' && window.TP.beta); };
+        // 冬合宿・講座（家勉部の受け口）：ポータルの通行証を渡すだけ。LINE のログインには触らない（netlify/lib/juku.mjs）
+        window.TP.fuyu = function (op, body) {
+          return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(Object.assign({}, body || {}, { op: 'juku_' + op, as: p.role === 'staff' ? view : undefined })) })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'http' + r.status); return d; }); });
+        };
+        window.TP.openExt = openExternal; window.TP.inLine = inLine;
         // シンクのひとこと（毎晩、記録を分析して作っておいたもの）
         window.TP.buddy = r[7] && r[7][0] ? r[7][0].lines : null;
         notesSetup(r[9], p.role === 'student' && view === p.pid);

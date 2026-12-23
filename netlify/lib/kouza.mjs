@@ -101,6 +101,9 @@ export async function paidMap(memberId) {
   } catch (e) { console.error('kouza paidMap', e.message); return {}; }
 }
 
+/** 入れる講座：払い済み ＋ 塾生に無料で開いている講座（member.jkouza。netlify/lib/juku.mjs の courses） */
+export const haveMap = async member => ({ ...(member.jkouza || {}), ...(await paidMap(member.id)) });
+
 /** 本入部している人の全員（自習室のリンクを止める時に使う）。読めない時は止まる（空と読みちがえて、全員のリンクを止めないように） */
 export async function honbuIds(now = Date.now()) {
   return new Set((await dbAll('kouza_orders?select=id,member_id,status,cancel_state,cancel_at&kouza=eq.honnyubu&status=eq.paid&order=id')).filter(r => !ended(r, now)).map(r => r.member_id));

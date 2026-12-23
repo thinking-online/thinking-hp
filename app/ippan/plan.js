@@ -1083,7 +1083,7 @@
   }
   function drawPrint() {
     var pi = printInfo(), lock = isLocked();
-    var h = GRAB + '<div class="pl-sh-h"><h3>印刷する</h3><span>' + (pi.paid ? '<em class="pl-paid">' + CK + (HON ? '本入部' : '購入ずみ') + '</em>' : 'PDF・A4') + '</span></div>' +
+    var h = GRAB + '<div class="pl-sh-h"><h3>印刷する</h3><span>' + (pi.paid ? '<em class="pl-paid">' + CK + (HON ? '本入部' : pi.free ? '塾生は無料' : '購入ずみ') + '</em>' : 'PDF・A4') + '</span></div>' +
       (HON ? '<p class="pl-pr-lead">どの形も、本入部しているあいだ<b>何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>' : lock ? '<p class="pl-pr-lead">印刷できるのは<b>1/6まで</b>でした。計画と記録は、消えずに残っています</p>' : pi.paid ? '<p class="pl-pr-lead">3つの形すべてが、<b>1/6まで何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>'
         : '<p class="pl-pr-lead">300円で、下の3つの形すべてを<b>1/6まで何回でも</b>印刷できます。計画を直したら、直した形で出ます</p>') +
       '<button class="pl-pvbox" type="button" id="plPvOpen" aria-label="見本を大きく見る"><iframe src="' + demoUrl() + '" tabindex="-1" aria-hidden="true" title="見本"></iframe><span class="pl-pvtag">' + (pi.paid ? 'あなたの計画・タップで大きく' : 'あなたの計画で作った見本・タップで大きく') + '</span></button>' +
@@ -1135,13 +1135,13 @@
   }
   function openPrint() {
     var q = rangeQ();
-    var inLine = !!(window.liff && liff.isInClient && liff.isInClient());
+    var jk = window.Juku && Juku.on, inLine = jk ? Juku.inLine() : !!(window.liff && liff.isInClient && liff.isInClient());
     var w = inLine || IP.PV ? null : window.open('', '_blank');   // 押した時に開いておく（あとで開くと止められるブラウザがある）
     var b = $('plGoPrint'); b.disabled = true; b.textContent = '準備しています…';
     var done = function (t) {
       var url = location.origin + '/app/ippan/print.html#t=' + encodeURIComponent(t) + '&k=' + PS.k + q + (HON ? '&m=h' : '');
       b.disabled = false; b.textContent = '印刷ページを開く';
-      if (inLine) liff.openWindow({ url: url, external: true });
+      if (inLine) jk ? Juku.out(url) : liff.openWindow({ url: url, external: true });
       else if (w) w.location.href = url; else window.open(url, '_blank');
     };
     if (HON && (PS.k === 'week' || PS.k === 'month')) printed(PS.k, PS.k === 'week' ? PS.ws : PS.ym);

@@ -41,7 +41,7 @@
   function show(html, cls) { var s = el(); tok++; s.className = 't-wrap ip-scr rm ' + (cls || '') + (s.classList.contains('on') ? ' on' : ''); s.innerHTML = html; X().go('room'); window.scrollTo(0, 0); return s; }
   function on(s, q, f) { s.querySelectorAll(q).forEach(function (b) { b.onclick = function (e) { f(b, e); }; }); }
   function top(label, title, right) { return '<div class="rm-top"><button type="button" class="rm-back" data-back aria-label="' + esc(label) + 'へもどる">' + ic(I.back) + '<span>' + esc(label) + '</span></button>' + (title ? '<span class="rm-top-t">' + esc(title) + '</span>' : '') + (right || '') + '</div>'; }
-  var RULE = '<p class="rm-rule">問題・解説・プリントは、購入した方だけが使えます。複製・配布・転載・SNSへの投稿は禁止です。</p>';
+  var RULE = '<p class="rm-rule">問題・解説・プリントは、' + (window.Juku && Juku.on ? '塾生' : '購入した方') + 'だけが使えます。複製・配布・転載・SNSへの投稿は禁止です。</p>';
   function wait(t) { show(top('もどる', '') + '<div class="rm-wait" role="status"><i></i><p>' + esc(t || '開いています') + '</p></div>'); on(el(), '[data-back]', leave); }
   function fail(e, again) {
     var code = e && (e.code || e.error || e.message), sk = code === 'bad_staff_key', nr = code === 'not_ready', np = code === 'not_paid';
@@ -274,9 +274,9 @@
   }
   function pdf(b, u, kind) {
     if (pv()) return X().toast('見本では、プリントは開きません');
-    var win = window.open('', '_blank');   // 押した時に開いておく（あとからだと止められる）
+    var jl = window.Juku && Juku.on && Juku.inLine(), win = jl ? null : window.open('', '_blank');   // 押した時に開いておく（あとからだと止められる）
     b.disabled = true;
-    api('room_pdf', { kouza: S.id, u: u, kind: kind }).then(function (r) { b.disabled = false; if (win) win.location.href = r.pdf.url; else location.href = r.pdf.url; }).catch(function () { b.disabled = false; if (win) win.close(); X().toast('開けませんでした。もう一度押してください'); });
+    api('room_pdf', { kouza: S.id, u: u, kind: kind }).then(function (r) { b.disabled = false; if (jl) return Juku.out(r.pdf.url); if (win) win.location.href = r.pdf.url; else location.href = r.pdf.url; }).catch(function () { b.disabled = false; if (win) win.close(); X().toast('開けませんでした。もう一度押してください'); });
   }
 
   /* ---------- 1問ずつ解く ----------

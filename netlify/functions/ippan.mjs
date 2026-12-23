@@ -40,6 +40,8 @@
  *   { op: 'print_view' }                      → { plan, pen, code, lv }  印刷ページの中身（買った人だけ）
  * だれでも
  *   { op: 'kouza_open' } → { open: { 講座: true/false } }  受付中の講座（講座のページ。ログインなし）
+ * 塾生ポータルから（通行証は塾生ポータルの物）
+ *   { op: 'juku_door' | 'juku_join' | 'juku_open', as?, pref?, pen?, level? } … jukuOp・netlify/lib/juku.mjs
  *   { op: 'zoomcap' } → { zoom }  Zoom の契約で1つの会議に入れる人数（確かめ用・人数だけ）
  *
  * me = { nickname, lineName, picture, grade, role, level, target, onboarded, juku, tester, camp: { can, open, joined, code }, kouza: { 払い済みの講座: true } }
@@ -62,12 +64,13 @@ import * as HRoom from '../lib/honbu-room.mjs';
 import * as Oya from '../lib/kouza-oya.mjs';
 import * as Room from '../lib/kouza-room.mjs';
 import * as Yomu from '../lib/yomu.mjs';
+import * as Juku from '../lib/juku.mjs';
 import * as Naoshi from '../lib/kouza-naoshi.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 export const GRADES = ['中学生', '高1', '高2', '高3', '既卒', 'その他'];
-const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers,role,level,level_year,tester';
+const COLS = 'id,nickname,line_name,picture,grade,target,onboarded_at,person_id,stopped,answers,role,level,level_year,tester,ou_line_id';
 
 /* ---------- どんな人か・学年（毎年4月1日に自動で繰り上がる）。形は supabase/migrations/0052_ippan_level.sql ---------- */
 export const ROLES = ['小学生', '中学生', '高校生', '既卒生', '大学生', '社会人', '保護者', 'その他'];
@@ -146,7 +149,15 @@ async function upsertByLine(line) {
 
 async function readMe(id) {
   const rows = await db('ippan_members?select=' + COLS + '&id=eq.' + encodeURIComponent(id));
-  return rows && rows[0];
+  return withJuku(rows && rows[0]);
+}
+/* 塾生と結んだ行だけ：いまも在籍しているか・開いている講座を足す（結んでいない人は、何も読まない）。塾生ポータルから作った行（juku:…）で、もう在籍していない人は入れない */
+async function withJuku(r) {
+  if (!r || !r.person_id) return r;
+  r.jk = await Juku.student(r.person_id);
+  if (r.jk) r.jkouza = await Juku.courses(r.jk);
+  else if (String(r.ou_line_id).startsWith('juku:')) return null;
+  return r;
 }
 
 export function profilePatch(b) {
@@ -187,7 +198,7 @@ async function campOpen() {
   return !!(campCfg.v && campCfg.v.open);
 }
 /* 申込だけ先に受けている間（settings の camp.wait に「12/23（水）の朝」のような文字。塾長 2026/12/22）：申し込んだ人には合宿の中身を出さず、「申込完了・準備ができたら入れます」の画面だけ。wait を消すと、そのまま合宿の画面になる。確かめる人（tester）はいつも中身が見える */
-async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && r.tester) ? w.slice(0, 30) : ''; }
+async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && (r.tester || (r.jk && r.jk.beta))) ? w.slice(0, 30) : ''; }
 /* 冬休みテキスト（ポータルの中だけで読む本）：settings の camp.text を true にすると、申し込んだ人が読める。確かめる人は、いつでも */
 const textOk = (cm, r) => !!r.tester || !!(cm && campCfg && campCfg.v && campCfg.v.text === true);
 async function campMe(r) {
@@ -200,14 +211,35 @@ async function campMe(r) {
 // 本入部しているか（有料講座の印 me.kouza.honnyubu）。1/7 からの鍵（計画・英単語帳・合宿）を、本入部した人だけ外す
 async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
 async function campView(r, cm, lite) {   // lite … 開いている間の読み直し（時間・順位・人数・リンクだけ。計画・紹介コード・印刷は、画面が持っている物をそのまま使う）
-  const hb = await honbuOf(r), may = Camp.roomFree() || hb || !!r.tester;   // 自習室：冬休みは開放・1/7 からは本入部した人だけ
-  const [b, link, plan, invite, pm] = await Promise.all([Camp.read(cm.member_id), may ? Camp.ensureLink(cm).catch(() => null) : null,
+  const hb = await honbuOf(r), may = !cm.juku && (Camp.roomFree() || hb || !!r.tester);   // 塾生（cm.juku）はいつもの塾のリンク（画面がポータルのボタンを呼ぶ）。自習室：冬休みは開放・1/7 からは本入部した人だけ
+  const [b, link, plan, invite, pm] = await Promise.all([cm.mihon ? Camp.readMihon(cm) : Camp.read(cm.member_id), may ? Camp.ensureLink(cm).catch(() => null) : null,
     lite ? null : Plan.get(cm.member_id, hb).catch(() => null), lite ? cm.invite || null : Mission.ensureInvite(cm).catch(() => null), lite ? null : Print.memberPrint(cm.member_id).catch(() => null)]);
   const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
-  const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined });
+  const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
   return lite ? { ...v, lite: true } : { ...v, plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;
+
+/* ---------- 塾生ポータルから（netlify/lib/juku.mjs）。通行証はポータルの物（Authorization）。as … 先生が見本の生徒を開いている時 ----------
+   juku_door … 入口のカードに出す数字と、参加ずみなら合宿の通行証（何も作らない）／ juku_join … 参加する（1回だけ）／ juku_open … 講座へ入る通行証 */
+async function jukuOp(b, header) {
+  const s = await Juku.whose(header, b.as), [fuyu, kz] = await Promise.all([Juku.can(s, 'fuyu'), Juku.can(s, 'jkouza')]);
+  const on = fuyu && Date.now() < Date.parse(Camp.CAMP.end) && Date.now() >= Date.parse(Camp.CAMP.start);
+  const pass = async r => { const x = issueIppanSession(r.id); return { session: x.token, expiresAt: x.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.haveMap(r) } }; };
+  if (b.op === 'juku_open') {
+    if (!kz) return json({ error: 'not_open' }, 403);
+    const r = await withJuku(await Juku.ensure(s, COLS));
+    return r.stopped ? json({ error: 'stopped' }, 403) : json(await pass(r));
+  }
+  if (!on) return b.op === 'juku_door' ? json({ on: false }) : json({ error: 'not_open' }, 403);
+  let r = await withJuku(b.op === 'juku_join' ? await Juku.ensure(s, COLS) : await Juku.find(s.pid, COLS));
+  if (r && r.stopped) return json({ on: false });
+  let cm = r && await Camp.memberOf(r.id);
+  if (b.op === 'juku_join' && !cm) cm = await Juku.join(r, s, b);
+  if (cm && await campWait(r)) return json({ on: false });   // 合宿の画面がまだ開いていない間（自分の LINE で申し込んだ人）
+  if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen }, n: shared.n, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }
+  return json({ on: true, state: 'in', ...(await pass(r)), camp: await campView(r, cm) });
+}
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
@@ -220,7 +252,7 @@ export default async (req) => {
       if (!r) throw new Error('upsert');
       if (r.stopped) return json({ status: 'stopped' });
       const s = issueIppanSession(r.id);
-      return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
+      return json({ status: 'ok', session: s.token, expiresAt: s.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.haveMap(r) } });
     }
     if (b.op === 'kouza_open') return json({ open: await Kouza.openMap(), room: await Kouza.roomMap() });   // 受付中の講座（講座のページ。ログインなし）
     if (b.op === 'camp_open') return json({ open: await campOpen() && Date.now() < Date.parse(Camp.CAMP.end), wait: await campWait() || undefined });   // 合宿の申込が開いているか（入口の出し分け。ログインなし）
@@ -243,10 +275,11 @@ export default async (req) => {
       if (b.op === 'naoshi_done') return json(await Naoshi.done(m, b));
       return json(await Room.save(m, b));
     }
+    if (b.op === 'juku_door' || b.op === 'juku_join' || b.op === 'juku_open') return await jukuOp(b, req.headers.get('authorization'));
     const who = verifyIppanSession(req.headers.get('authorization'));
     const r = await readMe(who.id);
     if (!r || r.stopped) return json({ error: 'relogin' }, 401);
-    if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.paidMap(r.id) } });
+    if (b.op === 'me') return json({ me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.haveMap(r) } });
     if (b.op === 'kouza') return json({ kouza: await Kouza.view(r, String(b.kouza || '')) });
     if (b.op === 'honbu') return json({ honbu: await Honbu.status(r) });                 // 本入部の管理（プラン・次の更新日・積み上げたもの）
     if (b.op === 'honbu_cancel' || b.op === 'honbu_uncancel') {   // 本入部の解約・取り消し（最終確認の画面から本人が押した時だけ）
@@ -281,6 +314,7 @@ export default async (req) => {
       return json(await Yomu.pages(String(b.book || '')));
     }
     if (b.op === 'camp_apply') {
+      if (String(r.ou_line_id).startsWith('juku:')) return json({ error: 'not_open' }, 403);   // 塾生は juku_join だけ（ここから入ると、2本目のリンクができて、見本の生徒もランキングに混ざる）
       const c = await campMe(r);
       if (!c.can) return json({ error: 'not_open' }, 403);
       if (Date.now() >= Date.parse(Camp.CAMP.end)) return json({ error: 'closed' }, 400);
@@ -344,7 +378,7 @@ export default async (req) => {
     if (b.op === 'camp_person') {
       const c = await campMe(r);
       if (!c.can) return json({ error: 'not_open' }, 403);
-      const k = String(b.k || '').slice(0, 12), person = Camp.personView(await Camp.read(null, k), k);
+      const k = String(b.k || '').slice(0, 12), cm = r.jk && r.jk.beta ? await Camp.memberOf(r.id) : null, person = Camp.personView(cm && cm.mihon ? await Camp.readMihon(cm, k) : await Camp.read(null, k), k);
       return person ? json({ person }) : json({ error: 'not_found' }, 404);
     }
     if (b.op === 'camp_checks' || b.op === 'camp_judge') {

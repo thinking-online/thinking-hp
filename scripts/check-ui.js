@@ -18,7 +18,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 // thinking-ui.css で作っている画面（色の直書きを調べる）
-const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/kouza-room.css', 'app/ippan/kouza-math.css', 'app/ippan/kouza-naoshi.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/kouza-lp.css', 'app/ippan/kouza/mekuri.css', 'app/ippan/kouza/pamphlet/pamphlet.css', 'app/ippan/tango.css', 'app/ui/kakunin.html'];
+const SCREENS = ['app/ui/index.html', 'app/ui/ippan-mihon.html', 'app/ui/tsuzuke-mihon.html', 'app/ui/ippan-sekkei.html', 'app/ippan/index.html', 'app/ippan/print.html', 'app/ippan/camp-mission.css', 'app/ippan/camp-shell.css', 'app/ippan/juku.css', 'app/ippan/kouza-room.css', 'app/ippan/kouza-math.css', 'app/ippan/kouza-naoshi.css', 'app/ippan/camp/index.html', 'app/kyotsu/pay.html', 'app/ippan/kouza/index.html', 'app/ippan/kouza/tokushoho.html', 'app/ippan/kouza.css', 'app/ippan/kouza-lp.css', 'app/ippan/kouza/mekuri.css', 'app/ippan/kouza/pamphlet/pamphlet.css', 'app/ippan/tango.css', 'app/ui/kakunin.html'];
 
 const src = fs.readFileSync(path.join(__dirname, 'check-app.js'), 'utf8');
 const LOOKS = eval('(' + src.slice(src.indexOf('const LOOKS = ') + 'const LOOKS = '.length, src.indexOf('\n};\n', src.indexOf('const LOOKS = ')) + 2) + ')');

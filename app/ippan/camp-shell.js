@@ -23,6 +23,8 @@
     ['plan', '計画', '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 15.3l2.3 2.2 4.4-4.4"/>'],
     ['plus', '＋α強化', '<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c1.4 1.3 3.3 2 5.5 2s4.1-.7 5.5-2v-4.5"/><path d="M21.5 9.5V15"/>']
   ];
+  var JK = !!(window.Juku && Juku.on);   // 塾生（塾生ポータルの中。juku.js）：いちばん右は「通常メニュー」
+  if (JK) TABS[4] = ['exit', '通常メニュー', '<path d="M4 9h13a3.5 3.5 0 0 1 0 7H9"/><path d="M8 5L4 9l4 4"/>'];
   var OF = { win: 'room', tango: 'words', crank: 'rank', cplan: 'plan', planv: 'plan', cplus: 'plus' };   // 画面の名前 → 合宿のタブ
   var cur = '', last = '', pane = 'today', rkTab = /[?&]pv=/.test(location.search) && (/[?&]rk=(pref|ew)/.exec(location.search) || [])[1] || 'me', KEY = 'ip_ctab', saved = null;
   try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}   // 開いた時の、さっきのタブ（すぐ上書きされるので先に読む）
@@ -44,7 +46,7 @@
       '<div class="t-wrap ip-scr cs-navy" id="s-crank">' + band('csRankSub', 'ランキング') + '<div id="csRank"></div></div>' +
       '<div class="t-wrap ip-scr cs-navy" id="s-cplan">' + band('csPlanSub', '冬休みの計画') + '<div id="csPlan"></div></div>' +
       '<div class="t-wrap ip-scr cs-navy kz kz-paper" id="s-cplus">' + band('csPlusSub', '＋α強化') + '<div id="csHonbu"></div><div id="csPlus"></div></div>' +
-      '<nav class="t-tabbar ip-tabbar cs-bar" id="campbar" aria-label="合宿のタブ" hidden>' + TABS.map(function (t) { return '<button type="button" data-ct="' + t[0] + '">' + svg(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
+      '<nav class="t-tabbar ip-tabbar cs-bar" id="campbar" aria-label="合宿のタブ" hidden>' + TABS.map(function (t) { return '<button type="button" data-ct="' + t[0] + '">' + svg(t[2]) + '<span>' + t[1] + '</span>' + (t[0] === 'exit' ? Juku.badge() : '') + '</button>'; }).join('') + '</nav>';
     while (d.firstChild) bar.parentNode.insertBefore(d.firstChild, bar);
     var w = document.createElement('div'); w.innerHTML = band('csRoomSub', '自習室');
     $('s-win').insertBefore(w.firstChild, $('winBody'));
@@ -86,6 +88,8 @@
     return false;
   }
   function tab(t) {
+    if (JK && t === 'exit') return Juku.exit();
+    if (JK && t === 'plus') return Juku.kouza();
     if (!on()) return;
     if (t === 'words' && window.Tango) return Tango.open();
     if (t === 'rank') { if (!need('crank', 'csRank')) return; X.go('crank'); return paintRankTab(); }
@@ -124,7 +128,7 @@
   function paintRoom(quiet) {
     var c = X.st.camp, me = c.me, now = Date.now(), t = c.today, pre = t < 0, over = now >= Date.parse(c.end) || !!(X.PV && X.params.get('over'));
     var ti = Math.min(Math.max(t, 0), c.days - 1), todayMin = pre ? 0 : me.mins[ti] || 0;
-    $('csRoomSub').textContent = me.code + ' ' + me.pen;
+    $('csRoomSub').textContent = JK ? [me.pen, X.lvName(me.lv), me.pref].filter(Boolean).join('・') : me.code + ' ' + me.pen;
     var fx = X.st.campFx; X.st.campFx = false;
     var pg = window.IPPlan && IPPlan.goal(c);   // 計画ツール（plan.js）があれば、輪の目標は今日の計画の時間
     var ring = 2 * Math.PI * 58, goal = pg && pg.min ? pg.min : 180;
@@ -138,10 +142,11 @@
       '<div><dt>合計</dt><dd>' + hrs(me.total) + '<small>時間</small></dd></div>' +
       '<div><dt>連続</dt><dd>' + me.streak + '<small>日</small></dd></div>' +
       '<div><dt>全国</dt><dd>' + (me.total ? me.rank : '-') + '<small>位／' + X.comma(c.n) + '人</small></dd></div></dl></div>';
-    html += '<div class="c-go">' + (me.link
+    html += JK ? Juku.room() : '<div class="c-go">' + (me.link
       ? '<a class="t-btn go" href="' + esc(me.link) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>自習室に入る</a>'
       : '<button class="t-btn go" type="button" disabled>' + (me.full ? 'いま満員です。空いたら入れます' : '自習室のリンクを準備しています') + '</button>') +
       '<p>Zoom の名前は <b>' + esc(me.code + ' ' + (me.given || '')) + '</b>。入っている時間が、自動でここに記録されます（数分おくれて出ます）</p></div>';
+    if (JK) html += Juku.todo();   // 塾のやること・小テスト（通常メニューの大事な物を見落とさない）
     if (pre) html += '<p class="c-pre">記録は <b>12/23（水）0:00</b> から始まります。自習室には、いまも入れます（試しに入ってみてください）</p>';
     // 2. 切りかえ（今日・ミッション・メダル）
     var br = window.CampM ? CampM.brief(c) : null;
@@ -267,13 +272,13 @@
     }
     var me = X.st.camp && X.st.camp.me;
     var row = function (t, ic, a, b) { return '<button class="t-row" type="button" data-cstab="' + t + '"><span class="ip-ic">' + svg(ic) + '</span><div class="t-main"><div class="t-title">' + a + '</div><div class="t-meta">' + b + '</div></div><div class="t-end"><span class="ip-chev">' + CHEV + '</span></div></button>'; };
-    sheet.innerHTML = '<div class="t-grab"></div>' + (me ? '<div class="cs-who"><span class="av">' + Dan.face() + '</span><div><b>' + esc(me.pen) + '</b><small>' + esc([X.lvName(me.lv), me.pref].filter(Boolean).join('・')) + '</small></div><div class="no"><small>合宿番号</small><b>' + esc(me.code) + '</b></div></div>' : '') +
-      '<div class="t-list">' +
+    sheet.innerHTML = '<div class="t-grab"></div>' + (me ? '<div class="cs-who"><span class="av">' + Dan.face() + '</span><div><b>' + esc(me.pen) + '</b><small>' + esc([X.lvName(me.lv), me.pref].filter(Boolean).join('・')) + '</small></div>' + (JK ? '' : '<div class="no"><small>合宿番号</small><b>' + esc(me.code) + '</b></div>') + '</div>' : '') +
+      (JK ? Juku.menu(row) : '<div class="t-list">' +
       row('me', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', 'マイページ', buOn() || honbu() ? '学年・志望校・本入部' : '学年・志望校') +
       row('home', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', '家勉部のホーム', 'イベント・特典の本棚') +
       row('kai', '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>', '過去問の解説', '大学・学部・年度別') +
-      '</div><p class="cs-back">合宿には、下のまん中の<b>「合宿」</b>でいつでも戻れます</p><button class="t-btn ghost" type="button" data-csx>閉じる</button>';
-    sheet.querySelectorAll('[data-cstab]').forEach(function (b) { b.onclick = function () { shut(); X.showTab(b.dataset.cstab); }; });
+      '</div><p class="cs-back">合宿には、下のまん中の<b>「合宿」</b>でいつでも戻れます</p>') + '<button class="t-btn ghost" type="button" data-csx>閉じる</button>';
+    sheet.querySelectorAll('[data-cstab]').forEach(function (b) { b.onclick = function () { shut(); if (JK) return tab(b.dataset.cstab); X.showTab(b.dataset.cstab); }; });
     sheet.querySelector('[data-csx]').onclick = shut;
     void sheet.offsetWidth; scrim.classList.add('on'); sheet.classList.add('on');
   }

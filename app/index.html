@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-3574f4ed3a.css">
+<link rel="stylesheet" href="p-e14870657b.css">
 </head>
 <body>
 
@@ -120,6 +120,7 @@
           <span class="wl-g" id="wkGauge"></span><span class="wl-tx"><span class="wl-k">今週のやること</span><span class="wl-v"><b class="num" id="wkPct">0</b><small>%</small></span><span class="wl-p" id="wkProj"></span></span><span class="wl-s" id="wkNeed"></span><span class="wl-days" id="wlDays"></span>
         </button>
 
+        <button class="fyc" type="button" id="fyCard" hidden></button>
         <p class="wkgoal" id="wkGoal" hidden></p>
         <button class="mrcard" type="button" id="mrHome" hidden></button>
         <section class="focus" id="focus" aria-label="今やる"></section>
@@ -132,6 +133,7 @@
           <button class="rowi stkrow" type="button" id="stkHome" data-ft="streak" hidden><span class="tx"><b>継続の記録</b><small id="stkHomeS">週80%でつながる</small></span><span class="val" id="stkHomeV"></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kakoOpen"><span class="tx"><b>過去問ポータル</b><small>学部別対策ライブラリー</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden><span class="tx"><b>共通テスト講座</b><small>動画講義・過去問の解説・絶対語</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="rowi" type="button" id="jkzOpen" data-ft="jkouza" hidden><span class="tx"><b>講座</b><small>古典・数学・理科・社会を1問ずつ</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="sheetGo" hidden><span class="tx"><b>THINKINGシート</b><small>これまでの記録・ブラウザで開きます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS"></small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="test" id="qtRow" hidden><span class="tx"><b>次の小テスト</b><small><span id="qtDay"></span>・<span id="qcSubj">7</span>科目</small></span><span class="val" id="qtVal">あと<span class="num" id="qtLeft"></span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -487,6 +489,7 @@
       </div>
       <div class="prfoot"><button class="btn" type="button" id="prSave">印刷する</button><p class="prmsg" id="prMsg" role="status"></p><p class="prnote">A4サイズ。家のプリンターでも、コンビニのネットプリントでも印刷できます。</p></div>
     </section>
+    <section class="fy" id="fy" hidden tabindex="-1" aria-label="冬休み合宿"><div class="fy-sky" id="fySky"></div></section>
     <section class="vw" id="vw" hidden tabindex="-1" aria-label="教材">
       <div class="vw-top"><button class="vw-back" type="button" id="vwX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="vwBackL">戻る</span></button><div class="vw-ttl"><b id="vwT"></b><small id="vwS"></small></div><span aria-hidden="true"></span></div>
       <div class="vw-seg" id="vwSeg" hidden></div>
@@ -542,7 +545,7 @@
   </div>
 </div>
 
-<script src="p-fa88ccba74.js" defer></script>
-<script src="p-d85f397ff7.js" defer></script>
+<script src="p-55da917202.js" defer></script>
+<script src="p-dfb0511290.js" defer></script>
 </body>
 </html>

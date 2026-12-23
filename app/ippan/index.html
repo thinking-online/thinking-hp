@@ -829,6 +829,7 @@
 
 <div class="t-toast" id="toastEl" role="status"></div>
 
+<script src="/app/ippan/juku.js"></script><!-- 塾生（塾生ポータルの中で開いた時 ?in=portal だけ動く）。ほかの物より先に読む -->
 <script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
 <script src="/app/ippan/kouza.js"></script>
 <script src="/app/ippan/kouza-naoshi.js"></script><!-- 1問ごとの「まちがいかも」 -->
@@ -920,6 +921,7 @@
   }
   function api(op, body) {
     return post(Object.assign({ op: op }, body || {}), st.session).then(function (d) {
+      if (d._status === 401 && window.Juku && Juku.on && !(body && body._again)) return Juku.renew().then(function () { return api(op, Object.assign({ _again: 1 }, body || {})); });   // 塾生：通行証をポータルから取り直して、1回だけやり直す
       if (d._status === 401) { if (!PV) ls(K.s, null); throw new Error('relogin'); }
       if (d._status >= 400) throw new Error(d.error || 'http');
       return d;
@@ -1575,7 +1577,7 @@
     var me = st.camp && st.camp.me, wait = bad ? Math.min(300, 60 * Math.pow(2, bad)) : me && !me.link && !me.full && CampShell.needLink() ? 10 : 60;
     campT = setTimeout(function () {
       if (!(window.CampShell && CampShell.live()) || !(st.me && st.me.camp && st.me.camp.joined)) { campT = 0; return; }
-      if (document.hidden) return campTick(bad);
+      if (document.hidden || (window.Juku && Juku.asleep)) return campTick(bad);   // asleep … 塾生が通常メニューにいる間
       loadCamp().then(function () { paintCamp(true); campTick(0); }).catch(function () { campTick(bad + 1); });
     }, wait * (1 + Math.random() * (wait === 10 ? 1 : .5)) * 1000);
   }
@@ -1662,7 +1664,7 @@
 
   if (window.IPPlan) IPPlan.init({ api: api, go: go, toast: toast, st: st, PV: PV, params: params, showTab: showTab });   // 計画ツール（plan.js）
   if (window.Kouza) Kouza.ctx = {   // 講座の申込の画面（s-kouza）から使う
-    go: go, home: function () { if (!(window.CampShell && CampShell.back())) showTab('home'); }, homeLabel: function () { return window.CampShell && CampShell.backLabel(); }, api: PV ? null : api,
+    go: go, home: function () { if (window.Juku && Juku.on) return Juku.home(); if (!(window.CampShell && CampShell.back())) showTab('home'); }, homeLabel: function () { return window.Juku && Juku.on ? 'もどる' : window.CampShell && CampShell.backLabel(); }, api: PV ? null : api,
     paid: function (id, set) { if (st.me) { var k = st.me.kouza = st.me.kouza || {}; k[id] = true; (set || []).forEach(function (x) { k[x.id] = true; }); Kouza.prog = null; if (id === 'honnyubu') { st.hplan = null; if (st.camp && st.camp.me) st.camp.me.honbu = true; } } },   // 本入部した時は、前に読んだ「見るだけ」の計画を捨てる
     bu: function () { var j = !!(st.camp || (st.me && st.me.camp && st.me.camp.joined)); return { camp: !!(st.camp && st.camp.plan), room: true, joined: j }; },
     buGo: function (k) { if (k === 'plan') return IPPlan.open(); if (k === 'words') return Tango.open(); if (window.CampShell && st.me && st.me.camp && st.me.camp.joined) return CampShell.tab('room'); showTab('home'); },   // 本入部の「今日からできること」の行き先
@@ -1676,6 +1678,7 @@
   window.IPB = { api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う
 
   /* ---------- 見本の中身（?pv=）。ログインもデータベースも使わない ---------- */
+  if (PV && window.Juku && Juku.on) return Juku.pv({ st: st, go: go, showTab: showTab, api: api, post: post, fail: fail, toast: toast, CLV: CLV, CPREFS: CPREFS, REGIONS: REGIONS, camp: pvCamp });   // 見本のポータルの中
   if (PV) {
     st.me = { nickname: '', lineName: 'みほん', grade: '', target: '', onboarded: false, juku: false };
     var own = function () { if (params.get('own') && window.Kouza) Kouza.sample(params.get('own'), st.me, params.get('ready'), params.get('prog')); };   // 買った講座の見本
@@ -1731,6 +1734,7 @@
     window.ipGo = go; window.ipTab = showTab; window.ipApply = openApply; window.ipStartQ = startQ; window.ipQ = function (i) { qi = i; drawQ(0); }; window.ipOb = function (i) { obI = i; drawOb(); };
     return;
   }
+  if (window.Juku && Juku.on) return Juku.start({ st: st, go: go, showTab: showTab, api: api, post: post, fail: fail, toast: toast, CLV: CLV, CPREFS: CPREFS, REGIONS: REGIONS });   // 塾生ポータルの中（juku.js）。LINE のログインは通らない
   start();
 })();
 </script>

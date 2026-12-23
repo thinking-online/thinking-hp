@@ -10,7 +10,7 @@
  */
 import crypto from 'node:crypto';
 import { db, dbAll, setting } from './db.mjs';
-import { paidMap, COURSES } from './kouza.mjs';
+import { haveMap, COURSES } from './kouza.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
 export const WORD_UNIT = 100;
@@ -55,7 +55,7 @@ export async function staffLook(sk) {
 export async function enter(member, id) {
   if (!rooms.includes(id)) throw err('bad_kouza');
   if (member.tester) return;
-  const [paid, cfg] = await Promise.all([paidMap(member.id), setting('kouza_room', {}).catch(() => ({}))]);
+  const [paid, cfg] = await Promise.all([haveMap(member), setting('kouza_room', {}).catch(() => ({}))]);
   if (!paid[id]) throw err('not_paid');
   if (!(cfg && cfg.open && cfg.open[id])) throw err('not_ready');
 }
@@ -85,7 +85,7 @@ export async function home(member, id) {
 /* 「あなたの講座」のカード：買った講座ごとの進み具合（問題は渡さない）。{ 講座: { d できた・n 全部・x やり直し・due 今日の復習・fin 完成した単元・un 単元・at 最後にやった時・next つぎにやる所 } }
    部屋を開いていない講座（kouza_room.open）は入れない → 画面は「準備中」。つぎにやる所の決め方は kouza-room.js の nextOf と同じ */
 export async function mine(member) {
-  const [paid, cfg] = await Promise.all([paidMap(member.id), setting('kouza_room', {}).catch(() => ({}))]);
+  const [paid, cfg] = await Promise.all([haveMap(member), setting('kouza_room', {}).catch(() => ({}))]);
   const ids = rooms.filter(id => paid[id] && cfg && cfg.open && cfg.open[id]);
   if (!ids.length) return {};
   const rows = [];

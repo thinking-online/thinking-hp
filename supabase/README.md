@@ -27,6 +27,7 @@
 | settings | 設定 |
 | ippan_members | 一般生ポータル（/app/ippan/）の人の台帳。1人1行で、世界ごとの番号を列で持つ（形の正は `docs/SYSTEM_MAP.md` の 3.）。読み書きは `netlify/functions/ippan.mjs` だけ。0050・0051（はじめのアンケートの答え `answers`）・0052（どんな人か `role`・4月1日に自動で上がる学年 `level`・`level_year`）・0054（確かめる人の印 `tester`） |
 | camp_members・camp_links | 冬休み合宿（2026/12/23〜1/6）の申込（W番号・ペンネーム・学年・都道府県・名前とふりがな）と、合宿生の自習室の専用リンク。時間は `room_sessions` から `camp_days()` で数える（塾生の表・関数は変えていない）。読み書きは `netlify/functions/ippan.mjs`（`netlify/lib/camp.mjs`）だけ。0054 |
+| camp_members.juku・mihon | 塾生ポータルから参加した塾生（juku）と、本物のランキングに数えない見本（mihon）。塾生の時間は `camp_juku_days()` が `room_sessions.student_id` から数える。読み書きは `netlify/lib/juku.mjs`・`camp.mjs`。0079 |
 | camp_plans | 冬休み合宿の計画ツール（1人1行）。plan（目標の時間・休む日・教科と教材・15日分の予定）と done（今日やることの「やった」の印）。形の確かめは `netlify/lib/camp-plan.mjs`、読み書きは `netlify/functions/ippan.mjs` だけ。0055 |
 | camp_marks（と camp_members の invite・ref_by） | 冬休み合宿のミッションの記録（宣言・Instagram の自己申告・課題・感想。status は ok・check（確かめ待ち）・ng（取り消し）・wip）と、友だち紹介のコード・だれの紹介か。計算は `netlify/lib/camp-mission.mjs`。0057 |
 | camp_members.print_paid_at・print_stripe | 冬休み合宿の計画の印刷（300円）を買った時と、その Stripe の支払いの番号。書くのは Stripe の知らせの受け口（`stripe-kyotsu.mjs` → `netlify/lib/camp-print.mjs`）だけ。0058 |

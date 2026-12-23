@@ -1,0 +1,39 @@
+/* 塾生（塾生ポータルの中で開いた合宿・講座）の画面だけの形。.jk- で始める。juku.js が ?in=portal の時だけ読む。
+   空の色は machi.css と同じ：紺 → 青 → うすい水色 → ほんのり桜色（切りかえの幕 portal.html の .fy-sky と同じ並び。ここだけ変えない） */
+.jk body { --jk-ao: color-mix(in srgb, var(--west) 58%, var(--brand)); --jk-so: color-mix(in srgb, var(--west) 54%, var(--on-brand)); --jk-bl: color-mix(in srgb, var(--east) 24%, var(--on-brand)); }
+/* 帯のロゴ：塾生の画面には「家勉部」を出さない */
+.jk .t-brandline .t-logo { display: none; }
+.jk .t-brandline::before { content: "冬休み合宿"; margin-right: auto; font: 900 15px/1 var(--f-disp); letter-spacing: .04em; color: var(--on-brand); }
+.jk #campbar [data-ct="exit"] { color: var(--on-brand); }
+.jk #campbar [data-ct="exit"]::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
+.jk #campbar [data-ct="exit"] > span:not(.jk-bd) { font-size: 10.5px; letter-spacing: -.03em; white-space: nowrap; }
+.jk-bd { position: absolute; top: 0; left: calc(50% + 6px); display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--east); color: var(--on-brand); font: 800 11px/1 var(--f-num); box-shadow: 0 0 0 2px var(--brand); }
+
+/* 塾のやること（自習室のボタンの下に1行） */
+.jk-todo { display: grid; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin: 16px 0 0; padding: 10px 16px; border: 0; border-radius: var(--r-md); background: var(--on-brand); color: var(--brand); text-align: left; }
+.jk-todo small { display: block; font-size: 12px; font-weight: 700; line-height: 1.5; color: color-mix(in srgb, var(--brand) 74%, var(--on-brand)); }
+.jk-todo b { display: block; font-size: 15px; font-weight: 900; line-height: 1.45; }
+.jk-todo em { font-style: normal; font-size: 12px; font-weight: 700; white-space: nowrap; } .jk-todo em b { display: inline; margin: 0 1px 0 3px; font: 800 22px/1 var(--f-num); }
+.jk-todo svg { width: 18px; height: 18px; }
+
+/* はじめの1回：この内容で参加 */
+#s-jjoin.on { min-height: 100vh; min-height: 100svh; padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(var(--brand), var(--jk-ao) 30%, var(--jk-so) 74%, var(--jk-bl)); color: var(--on-brand); }
+.jk-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -6px; padding: 0 10px 0 0; border: 0; background: none; color: var(--on-brand); font-size: 14px; font-weight: 700; } .jk-back svg { width: 20px; height: 20px; }
+.jk-h { margin: 18px 0 0; font: 900 clamp(27px, 8vw, 34px)/1.4 var(--f-disp); }
+.jk-p { margin: 10px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.8; }
+.jk-tk { margin: 24px 0 0; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); }
+.jk-tk dl { margin: 0; padding: 4px 18px; }
+.jk-tk dl > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 14%, var(--on-brand)); }
+.jk-tk dl > div:last-child { border-bottom: 0; }
+.jk-tk dt { flex: none; font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--brand) 74%, var(--on-brand)); }
+.jk-tk dd { min-width: 0; margin: 0; font-size: 17px; font-weight: 900; text-align: right; overflow-wrap: anywhere; }
+.jk-tk :is(select, input) { width: 172px; min-height: 44px; padding: 0 12px; border: 2px solid var(--west); border-radius: var(--r-sm); background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 700; }
+.jk-ok { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; color: var(--brand); } .jk-ok li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.6; } .jk-ok svg { width: 20px; height: 20px; margin-top: 1px; }
+#s-jjoin .t-btn { min-height: 58px; margin: 22px 0 0; background: var(--brand); color: var(--on-brand); font-size: 17px; font-weight: 900; }
+#s-jjoin .t-btn:disabled { background: color-mix(in srgb, var(--on-brand) 62%, transparent); color: var(--brand); box-shadow: none; }
+.jk-er { margin: 12px 0 0; font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--brand); text-align: center; } .jk-er:empty { display: none; }
+
+/* 講座 */
+#s-jkz.on { min-height: 100vh; min-height: 100svh; } #s-jkz .jk-kh { padding: 16px 0 0; } #s-jkz .jk-kh h1 { margin: 0; font: 900 24px/1.4 var(--f-disp); color: var(--ink); } #s-jkz .jk-kh p { margin: 4px 0 0; font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--ink2); }
+#s-jkz .jk-back { color: var(--ink); }
+.jk-more { margin: 26px 0 0; border-top: 1px solid var(--line); } .jk-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-size: 15px; font-weight: 900; cursor: pointer; list-style: none; } .jk-more summary::-webkit-details-marker { display: none; } .jk-more[open] summary .kz-chev { transform: rotate(90deg); }

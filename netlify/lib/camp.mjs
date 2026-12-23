@@ -30,6 +30,7 @@ export const PREFS = ['北海道', '青森', '岩手', '宮城', '秋田', '山�
   '新潟', '富山', '石川', '福井', '山梨', '長野', '岐阜', '静岡', '愛知', '三重', '滋賀', '京都', '大阪', '兵庫', '奈良', '和歌山',
   '鳥取', '島根', '岡山', '広島', '山口', '徳島', '香川', '愛媛', '高知', '福岡', '佐賀', '長崎', '熊本', '大分', '宮崎', '鹿児島', '沖縄'];
 export const ABROAD = '海外';   // 個人戦だけ（都道府県・東西には入らない）
+export const schoolYearOf = d => { const j = new Date(d.getTime() + 9 * 3600e3); return j.getUTCMonth() < 3 ? j.getUTCFullYear() - 1 : j.getUTCFullYear(); };   // 年度（4月1日に変わる・日本時間）
 export const LEVELS = [7, 8, 9, 10, 11, 12, 13];   // 中1〜高3・既卒
 // メダルの一覧（画面の並び順）。ミッションのメダルは m_<ミッションの id>、宣言した時間を全部できたら goal
 export const MEDALS = [
@@ -149,6 +150,20 @@ export async function read(memberId = null, k = null) {
   if (!r.shared) throw new Error('camp board empty');
   return r;
 }
+/** 見本の生徒（camp_members.mihon）が見る分：本物の記録に、その場で自分だけを足して計算する。どこにも残さないので、ほかの人の画面・順位・人数には出ない（30秒ためる） */
+const mihonCache = new Map();
+export async function readMihon(cm, k = null) {
+  let c = mihonCache.get(cm.member_id);
+  if (!c || Date.now() - c.at > 30e3) {
+    const [src, mine] = await Promise.all([rpc('camp_source', { p_from: CAMP.start, p_to: CAMP.end }), rpc('camp_juku_days', { p_from: CAMP.start, p_to: CAMP.end, p_member: cm.member_id })]);
+    if (!src || !Array.isArray(src.members)) throw new Error('camp_source');
+    const b = compute({ ...src, members: [...src.members, { id: cm.member_id, pen: cm.pen_name, lv: cm.level, pref: cm.pref, ref: null }], days: { ...src.days, ...mine } });
+    c = { at: Date.now(), b }; mihonCache.set(cm.member_id, c);
+  }
+  // 自分のミッションの印・英単語は、いつもその場の値
+  const p = c.b.people.find(x => (k ? x.k === k : x.id === cm.member_id)); if (!p) return { shared: c.b.shared, person: null };
+  return { shared: c.b.shared, person: { ...(await rpc('camp_person_row', { p_member: p.id })), ...p.body, k: p.k } };
+}
 /** その人の細かい値（いまの日にち・本人の印で計算） */
 export function personOf(x, now = Date.now()) {
   if (!x) return null;
@@ -206,7 +221,7 @@ export function applyPatch(b) {
 
 export async function memberOf(id) {
   const q = 'camp_members?select=member_id,code,pen_name,level,pref,given_name';
-  const r = await db(q + ',invite&member_id=eq.' + encodeURIComponent(id)).catch(() => db(q + '&member_id=eq.' + encodeURIComponent(id)));   // invite は 0057
+  const r = await db(q + ',invite,juku,mihon&member_id=eq.' + encodeURIComponent(id)).catch(() => db(q + '&member_id=eq.' + encodeURIComponent(id)));   // invite は 0057
   return r && r[0];
 }
 
@@ -214,7 +229,7 @@ export async function memberOf(id) {
 export async function refsOf(id) { return ((await db('camp_members?select=code&ref_by=eq.' + encodeURIComponent(id)).catch(() => [])) || []).length; }
 
 const newCode = () => 'W' + String(10000 + Math.floor(Math.random() * 90000));
-export async function apply(member, body) {
+export async function apply(member, body, extra = {}) {   // extra … 塾生の印（juku・mihon。netlify/lib/juku.mjs だけが渡す。画面から来た body では付かない）
   const have = await memberOf(member.id);
   if (have) return have;
   const p = applyPatch(body);
@@ -222,9 +237,9 @@ export async function apply(member, body) {
   if (ref && ref !== member.id) p.ref_by = ref;
   for (let i = 0; i < 8; i++) {
     try {
-      const rows = await db('camp_members?select=member_id,code,pen_name,level,pref,given_name,invite', {
+      const rows = await db('camp_members?select=member_id,code,pen_name,level,pref,given_name,invite,juku,mihon', {
         method: 'POST', headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({ member_id: member.id, code: newCode(), invite: M.newInvite(), line_name: clean(member.line_name, 100), ...p }),
+        body: JSON.stringify({ member_id: member.id, code: newCode(), invite: M.newInvite(), line_name: clean(member.line_name, 100), ...p, ...extra }),
       });
       return rows[0];
     } catch (e) {

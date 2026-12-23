@@ -1,0 +1,83 @@
+/**
+ * 塾生が、塾生ポータル（/app/）から冬休み合宿・講座へ入る所（2026/12/23 塾長）— 家勉部の受け口 ippan.mjs から使う
+ *
+ * LINE の番号は塾生と家勉部でちがうので、ログインはしない。ポータルの通行証（verifySession。読むだけ）を確かめて、家勉部の台帳にその塾生の行を作り、家勉部の通行証を渡す。
+ *   ★ 塾生のログイン（auth-line・session.mjs）と people・students は、読むだけで書きかえない。
+ * - 台帳の行：person_id で結ぶ。LINE でつないだ行が無い塾生は ou_line_id = 'juku:<people.id>'（LINE の番号は U で始まるので重ならない）。
+ * - 出してよい人：features の fuyu（合宿）・jkouza（講座）。beta は見本の生徒（students.beta）だけ。
+ * - 先生が入れるのは、見本の生徒の画面からだけ（ほかの生徒では断る＝本人の記録を作らない）。
+ * - 見本の生徒は camp_members.mihon。本物のランキング・人数には数えない（0079）。
+ */
+import { AuthError, verifySession } from './session.mjs';
+import { db, setting } from './db.mjs';
+import * as Camp from './camp.mjs';
+import { COURSES } from './kouza.mjs';
+
+const GRADE = { 中1: 7, 中2: 8, 中3: 9, 高1: 10, 高2: 11, 高3: 12, 既卒: 13 };
+export const levelOf = grade => GRADE[grade] || null;
+const roleOf = lv => (!lv ? '' : lv <= 9 ? '中学生' : lv <= 12 ? '高校生' : '既卒生');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const jstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+/** 在籍の塾生（自習室だけの人・退塾した人は null） */
+export async function student(pid) {
+  const r = await db('students?select=person_id,grade,pen_name,status,beta,membership,room_until,people!students_person_id_fkey(name,name_kana)&person_id=eq.' + encodeURIComponent(pid));
+  const s = r && r[0];
+  if (!s || s.status !== 'enrolled' || (s.membership && s.membership !== 'full') || (s.room_until && s.room_until < jstDay())) return null;
+  const p = Array.isArray(s.people) ? s.people[0] : s.people || {};
+  return { pid: s.person_id, level: levelOf(s.grade), pen: String(s.pen_name || '').trim().slice(0, 12), beta: !!s.beta, name: p.name || '', kana: p.name_kana || '' };
+}
+/** ポータルの通行証 → その塾生。as … 先生が開いている生徒（見本の生徒だけ） */
+export async function whose(header, as) {
+  const p = verifySession(header);
+  if (p.role !== 'student' && !(p.role === 'staff' && !p.ro && UUID.test(String(as || '')))) throw new AuthError('no_role');
+  const s = await student(p.role === 'student' ? p.pid : as);
+  if (!s || (p.role === 'staff' && !s.beta)) throw new AuthError('no_role');
+  return s;
+}
+
+let ftCache = null;
+async function stages() {
+  if (!ftCache || Date.now() - ftCache.at > 30e3) ftCache = { at: Date.now(), v: Object.fromEntries((await db('features?select=key,stage&key=in.(fuyu,jkouza)') || []).map(f => [f.key, f.stage])) };
+  return ftCache.v;
+}
+export async function can(s, key) { const v = (await stages())[key]; return v === 'all' || (v === 'beta' && s.beta); }
+
+/** 塾生に無料で開いている講座 { 講座: true }。どれを開くかは settings の juku_kouza（{ open: 'all' か [講座の id] }）。入れるまでは、見本の生徒にだけ全部 */
+export async function courses(s) {
+  if (!(await can(s, 'jkouza'))) return {};
+  const all = Object.keys(COURSES).filter(k => COURSES[k].room && !COURSES[k].hidden);
+  const v = await setting('juku_kouza', null).catch(() => null), open = v && v.open;
+  const L = open === 'all' ? all : Array.isArray(open) ? all.filter(k => open.includes(k)) : s.beta ? all : [];
+  return Object.fromEntries(L.map(k => [k, true]));
+}
+
+const rowOf = async (pid, cols) => ((await db('ippan_members?select=' + cols + '&person_id=eq.' + pid)) || [])[0] || null;
+export const find = rowOf;
+/** 台帳の行（無ければ作る。2回押しても1行） */
+export async function ensure(s, cols) {
+  const have = await rowOf(s.pid, cols);
+  if (have) return have;
+  const now = new Date();
+  const r = await db('ippan_members?on_conflict=ou_line_id&select=' + cols, {
+    method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ ou_line_id: 'juku:' + s.pid, person_id: s.pid, nickname: s.pen, role: roleOf(s.level), level: s.level,
+      level_year: s.level ? Camp.schoolYearOf(now) : null, onboarded_at: now.toISOString(), notify: false }),
+  });
+  return r[0];
+}
+
+/** 同じ名前の人が、もう自分の LINE で合宿に申し込んでいるか（1人が2人に数えられるのを防ぐ） */
+async function already(s) {
+  const nm = v => String(v || '').replace(/[\s　]/g, ''), [f, ...g] = String(s.name).trim().split(/[\s　]+/);
+  if (!f) return false;
+  const rows = await db('camp_members?select=member_id,family_name,given_name&juku=is.false&family_name=like.' + encodeURIComponent(f.slice(0, 1)) + '*');
+  return (rows || []).some(r => nm(r.family_name + r.given_name) === nm([f, ...g].join('')));
+}
+
+/** 参加する。学年とペンネームは塾の記録が正（無い物だけ、本人の答えを使う）。本名は申込の表に残るだけで、画面・ランキングには出さない */
+export async function join(member, s, b) {
+  if (!s.beta && await already(s)) throw Object.assign(new Error('same_name'), { code: 'same_name' });
+  const [f, ...g] = String(s.name).trim().split(/[\s　]+/), [fk, ...gk] = String(s.kana).trim().split(/[\s　]+/), fam = f || '塾生', giv = g.join('') || fam;
+  return Camp.apply(member, { pen: s.pen || b.pen, level: s.level || b.level, pref: b.pref, family: fam, given: giv, familyKana: fk || 'みとうろく', givenKana: gk.join('') || 'みとうろく' }, { juku: true, mihon: s.beta });
+}

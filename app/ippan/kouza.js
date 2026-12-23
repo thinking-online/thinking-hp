@@ -727,6 +727,22 @@
       if (!Kouza._openP) Kouza._openP = openFetch().catch(function () {});
       Kouza._openP.then(function () { el._kz(); return Kouza.load(me && me.kouza); }).then(el._kz);
     },
+    jukuShelf: function (el, me) {   // 塾生の「講座」（juku.js）：塾生に開いている講座だけ。売り込み・値段は出さない。学年に合う物が先
+      Kouza.me = me; var have = me.kouza || {};
+      var draw = function () {
+        var wait = !Kouza.prog && !Kouza.progNg, L = owned(have), P = Kouza.prog || {}, now = L.filter(function (c) { return (P[c.id] || {}).at; })[0], chu = me.level && me.level <= 9;
+        var cat = ALL.filter(function (c) { return c.kind !== 'bu'; }).map(function (c) { return { c: c, L: (c.subs || [c]).filter(function (x) { return have[x.id]; }).map(function (x) { return find(x.id); }) }; }).filter(function (g) { return g.L.length; });
+        var sec = function (g) { return '<h2 class="t-sec">' + esc(g.c.tag) + '</h2><div class="kz-ownrs">' + g.L.map(function (c) { return ownRow(c, wait); }).join('') + '</div>'; };
+        var A = cat.filter(function (g) { return (g.c.band === 'chu') === !!chu; }), B = cat.filter(function (g) { return A.indexOf(g) < 0; });
+        el.innerHTML = !L.length ? '<div class="t-empty"><b>いま開いている講座はありません</b></div>'
+          : (now ? '<section class="kz-owns"><header class="kz-own-t"><h2>つづきから</h2></header>' + ownBig(now, wait) + '</section>' : '') + A.map(sec).join('') +
+            (B.length ? '<details class="jk-more"><summary>' + (chu ? '高校の講座' : '中学の復習') + '<span class="kz-chev">' + ic('chev') + '</span></summary>' + B.map(sec).join('') + '</details>' : '');
+        mineOn(el);
+      };
+      el._kz = draw; draw();
+      if (!Kouza._openP) Kouza._openP = openFetch().catch(function () {});
+      Kouza._openP.then(function () { draw(); return Kouza.load(have); }).then(draw);
+    },
     shelf: function (el, have) {   // 合宿の「＋α強化」のタブ（camp-shell.js）：本入部のカードと講座の一覧
       if (have) Kouza.have = have; if (window.IPB && IPB.st && IPB.st.me) Kouza.me = IPB.st.me;
       var draw = function () { el.innerHTML = mineHTML(have) + itemsHTML(false, have) + '<nav class="kz-foot"><a href="' + PAGE + 'tokushoho.html">特定商取引法に基づく表記</a></nav>'; mineOn(el); };

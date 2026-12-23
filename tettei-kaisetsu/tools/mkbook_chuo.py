@@ -51,10 +51,10 @@ exam_line = [CFG["exam_head"] if CFG.get("exam_head") else f"【試験時間】{
              f"（{CFG['year']}年度 {CFG.get('youkou', '一般選抜要項')}による。{CFG['date']}実施）",
              f"【大問数】{CFG.get('daimon', len(parts))}\u3000【解答数】{nq}（すべてマーク）",
              (f"【配点】{CFG['points_note']}" if CFG.get("points_official") else
-              f"【自己採点用の点】合計{total}点（設問ごとの配点は非公表のため【推定】）")]
+              f"【自己採点用の点】合計{total}点（設問ごとの配点は確かめられていないため【推定】）")]
 exam_line = [l.replace("】", "】\u00a0") for l in exam_line]
 pt_note = (CFG.get("points_note2") or
-           f"※ 設問ごとの配点は大学が公表していません。自己採点表の点（マーク各1点）はTHINKINGの【推定】で、合計は大学の配点（{CFG['eng_points']}点）と一致しません。目安時間もTHINKINGの推定です。")
+           f"※ 設問ごとの配点は確かめられていません。自己採点表の点（マーク各1点）はTHINKINGの【推定】で、合計は大学の配点（{CFG['eng_points']}点）と一致しません。目安時間もTHINKINGの推定です。")
 BOOK = {
     "id": CFG["id"], "univ": CFG.get("univ", "中央大学"), "faculty": CFG["faculty"], "year": CFG["year"], "subject": "英語",
     "cover_color": CFG.get("cover_color", "#1d3b5e"), "cover_sub": CFG.get("cover_sub", ""), "footer_note": "",

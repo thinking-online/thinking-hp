@@ -1155,6 +1155,13 @@ def check_banned_and_english(b, html_src: str, rep: Report):
         rep.err(f"禁止語が入っています: {'、'.join(hit)}")
     else:
         rep.ok("禁止語（他社シリーズ名など）なし")
+    # 「大学は公表していない」と言い切らない（司令塔の決まり 2026-12-23・24）。見た資料の名前で書くか「確かめられていない」に
+    ngs = []
+    for m in re.finditer(r"非公表|公表していま?せん|公表していない|公表されていま?せん|公表されていない", text):
+        ngs.append(re.sub(r"\s+", " ", text[max(0, m.start() - 18):m.end() + 6]))
+    if ngs:
+        rep.warn(f"「公表していない」と言い切っている所が {len(ngs)} か所。「大学の◯◯（見た資料の名前）には載っていません」か"
+                 f"「確かめられていません」に直す（大学の発表そのものを写した文ならそのままでよい）：{'／'.join(ngs[:5])}")
     for p in b["parts"]:
         check_part_english(p, rep)
         if not str(p.get("source") or "").strip():

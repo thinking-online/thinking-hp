@@ -69,17 +69,39 @@ export async function ensure(s, cols) {
   return r[0];
 }
 
-/** 同じ名前の人が、もう自分の LINE で合宿に申し込んでいるか（1人が2人に数えられるのを防ぐ） */
-async function already(s) {
+/** 同じ名前で、もう自分の LINE で合宿に申し込んでいる人（1人が2人に数えられるのを防ぐ） */
+async function sameName(s) {
   const nm = v => String(v || '').replace(/[\s　]/g, ''), [f, ...g] = String(s.name).trim().split(/[\s　]+/);
-  if (!f) return false;
-  const rows = await db('camp_members?select=member_id,family_name,given_name&juku=is.false&family_name=like.' + encodeURIComponent(f.slice(0, 1)) + '*');
-  return (rows || []).some(r => nm(r.family_name + r.given_name) === nm([f, ...g].join('')));
+  if (!f) return [];
+  const rows = await db('camp_members?select=member_id,family_name,given_name,pen_name,level,pref&juku=is.false&family_name=like.' + encodeURIComponent(f.slice(0, 1)) + '*');
+  return (rows || []).filter(r => nm(r.family_name + r.given_name) === nm([f, ...g].join('')));
+}
+
+/** 自分の LINE で申し込んだ合宿の行を、塾生の行としてまとめる（塾長 2026/12/23：塾生の方を正として）。王冠・ミッション・計画・英単語は、そのまま引きつぐ。
+    本人と決めるのは、名前とペンネームの両方が同じ人が、ちょうど1人の時だけ。まとめたら true。塾生の行がもうある時は何もしない（join が止めて、先生が見る） */
+export async function claim(s) {
+  if (s.beta || !s.pen || await rowOf(s.pid, 'id')) return false;
+  const hit = (await sameName(s)).filter(r => String(r.pen_name).trim() === s.pen);
+  if (hit.length !== 1) return false;
+  const r = await db('ippan_members?id=eq.' + hit[0].member_id + '&person_id=is.null', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ person_id: s.pid }) });
+  if (!r || !r.length) return false;
+  await own(s, hit[0]);
+  return true;
+}
+/** まとめた行の学年・ペンネーム・都道府県を塾の記録に合わせ、塾生の印を付ける（途中で切れても、次に開いた時にもう一度） */
+export async function own(s, cm) {
+  await db('camp_members?member_id=eq.' + cm.member_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ juku: true, pen_name: s.pen || cm.pen_name, level: s.level || cm.level, pref: s.pref || cm.pref }) });
+}
+/** いつもの塾のリンク（家勉部の側から合宿を開いた塾生にも、W番号ではなくこちらを出す） */
+export async function roomLink(pid) {
+  const r = (await db('zoom_links?select=join_url,zoom_rooms(first_day,last_day,active)&student_id=eq.' + pid)) || [], d = jstDay();
+  const L = r.filter(x => x.zoom_rooms && x.zoom_rooms.active && x.zoom_rooms.last_day >= d).sort((a, b) => (a.zoom_rooms.first_day < b.zoom_rooms.first_day ? -1 : 1));
+  return L[0] ? L[0].join_url : null;
 }
 
 /** 参加する。学年・ペンネーム・都道府県は塾の記録が正（無い物だけ、本人の答えを使う）。本名は申込の表に残るだけで、画面・ランキングには出さない */
 export async function join(member, s, b) {
-  if (!s.beta && await already(s)) throw Object.assign(new Error('same_name'), { code: 'same_name' });
+  if (!s.beta && (await sameName(s)).length) throw Object.assign(new Error('same_name'), { code: 'same_name' });
   const [f, ...g] = String(s.name).trim().split(/[\s　]+/), [fk, ...gk] = String(s.kana).trim().split(/[\s　]+/), fam = f || '塾生', giv = g.join('') || fam;
   return Camp.apply(member, { pen: s.pen || b.pen, level: s.level || b.level, pref: s.pref || b.pref, family: fam, given: giv, familyKana: fk || 'みとうろく', givenKana: gk.join('') || 'みとうろく' }, { juku: true, mihon: s.beta });
 }

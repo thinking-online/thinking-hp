@@ -212,7 +212,7 @@ async function campMe(r) {
 async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
 async function campView(r, cm, lite) {   // lite … 開いている間の読み直し（時間・順位・人数・リンクだけ。計画・紹介コード・印刷は、画面が持っている物をそのまま使う）
   const hb = await honbuOf(r), may = !cm.juku && (Camp.roomFree() || hb || !!r.tester);   // 塾生（cm.juku）はいつもの塾のリンク（画面がポータルのボタンを呼ぶ）。自習室：冬休みは開放・1/7 からは本入部した人だけ
-  const [b, link, plan, invite, pm] = await Promise.all([cm.mihon ? Camp.readMihon(cm) : Camp.read(cm.member_id), may ? Camp.ensureLink(cm).catch(() => null) : null,
+  const [b, link, plan, invite, pm] = await Promise.all([cm.mihon ? Camp.readMihon(cm) : Camp.read(cm.member_id), may ? Camp.ensureLink(cm).catch(() => null) : cm.juku && r.person_id && !cm.mihon ? Juku.roomLink(r.person_id).catch(() => null) : null,
     lite ? null : Plan.get(cm.member_id, hb).catch(() => null), lite ? cm.invite || null : Mission.ensureInvite(cm).catch(() => null), lite ? null : Print.memberPrint(cm.member_id).catch(() => null)]);
   const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
   const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
@@ -228,13 +228,16 @@ async function jukuOp(b, header) {
   const pass = async r => { const x = issueIppanSession(r.id); return { session: x.token, expiresAt: x.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.haveMap(r) } }; };
   if (b.op === 'juku_open') {
     if (!kz) return json({ error: 'not_open' }, 403);
+    await Juku.claim(s);
     const r = await withJuku(await Juku.ensure(s, COLS));
     return r.stopped ? json({ error: 'stopped' }, 403) : json(await pass(r));
   }
   if (!on) return b.op === 'juku_door' ? json({ on: false }) : json({ error: 'not_open' }, 403);
+  if (b.op === 'juku_join') await Juku.claim(s);
   let r = await withJuku(b.op === 'juku_join' ? await Juku.ensure(s, COLS) : await Juku.find(s.pid, COLS));
   if (r && r.stopped) return json({ on: false });
   let cm = r && await Camp.memberOf(r.id);
+  if (cm && !cm.juku) { await Juku.own(s, cm); cm = await Camp.memberOf(r.id); }   // 自分の LINE で申し込んだ行と、もう結ばれている人
   if (b.op === 'juku_join' && !cm) cm = await Juku.join(r, s, b);
   if (cm && await campWait(r)) return json({ on: false });   // 合宿の画面がまだ開いていない間（自分の LINE で申し込んだ人）
   if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen, pref: s.pref }, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }

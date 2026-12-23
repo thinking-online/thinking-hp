@@ -50,7 +50,7 @@ THINKING（学部別・逆算個別戦略塾。運営：受験の王様）の「
 | 入試要項を集めて数字を確定する | YOUKOU_BRIEF.md（Chrome に頼む時は YOUKOU_CHROME.md をそのまま貼る） |
 | 確定した数字を公開中の記事にそろえる | KIHON_SYNC_BRIEF.md → NOTE_UPDATE_CHROME.md |
 | 年度の解説 PDF を作る | WRITER_BRIEF.md（明治は WRITER_BRIEF_MEIJI.md も。記述が中心の本〔国公立など〕は WRITER_BRIEF_KIJUTSU.md も）→ SOLVER_BRIEF.md → QA_BRIEF.md → DELIVERY_POLICY.md |
-| 年度の note 記事を作る | NOTE_TEMPLATE.md → NOTE_REVIEW_BRIEF.md → NOTE_PUBLISH_CHROME.md |
+| 年度の note 記事を作る（私立・国公立とも。v2） | NOTE_TEMPLATE.md（国公立は「国公立（記述中心）の版」も）→ 道具 tools/note/ → NOTE_REVIEW_BRIEF.md → NOTE_PUBLISH_CHROME.md |
 | 学部のまとめ記事を作る | MATOME_BRIEF.md → NOTE_MATOME_CHROME.md |
 | 悩み記事を作る | NAYAMI_BRIEF.md（→ NOTE_TEMPLATE.md・MATOME_BRIEF.md の該当の所） |
 | 公開中の記事を直す（Chrome） | NOTE_UPDATE_CHROME.md・NOTE_CHROME_SCRIPTS.md |

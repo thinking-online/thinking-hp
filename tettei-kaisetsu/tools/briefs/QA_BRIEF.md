@@ -33,6 +33,8 @@
    - 自己採点チェックの見直しの項目（`checks`）が、その設問で本当に落としやすい所か。
    - 設問のすぐ下の下線部（`underline`）が冊子と一字一句同じか。満点の答案例の〔①…〕の区切りが rubric の要素①…と中身で合っているか（区切りの中に、その要素の「ここまで書けていれば可」の中身がある）。evidence の `el` が正しい要素を指しているか。
 
+11. **アドバイスが本質の実力養成になっているか（WRITER_BRIEF の「アドバイスは本質の実力養成に」）**：types・diff_points・miss_types・time_plan・closing を読み、理由のない決め打ち・裏技になっている所、失点の型が力の名前でなく作業の名前になっている所、ふだんの練習の書き方が無い所を直す。closing に大学の言葉を引く時は出どころがあるか。
+
 ## 直し方
 客観的な誤りは .py を Edit で直す（スキーマを守る。英語の量の制限を守る）。答えは変えない（答えが誤りだと思えば根拠つきで報告）。直したら再ビルド：
 `cd /home/user/thinking-hp/tettei-kaisetsu && python3 build.py <id> --content-dir <年度フォルダ>/content --out <年度フォルダ>/content/out/<id>.pdf --png <年度フォルダ>/out_png`

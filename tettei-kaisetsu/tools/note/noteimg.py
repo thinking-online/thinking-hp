@@ -114,7 +114,7 @@ def grades(c):
     for g in c['grades']:
         out += f'<div class="box"><div class="grade"><div class="label {g["color"]}" style="margin:0">{e(g["label"])}</div>'
         out += f'<div class="pts"><b>{e(g["score"])}</b><span>{e(g["unit"])}</span></div></div>'
-        out += f'<div class="ans">{e(g["text"])}</div><div class="why">{e(g["why"])}</div></div>'
+        out += f'<div class="ans">{e(g["text"])}</div>' + ''.join(f'<div class="why">{e(w)}</div>' for w in g["why"].split('\n')) + '</div>'  # why を「訳：…（改行）採点：…」と書くと、別の行になる
     return out
 
 

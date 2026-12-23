@@ -312,7 +312,7 @@ def main():
         if sec.get('ul'):
             d.ul(sec['ul'])
         for qq in sec.get('quotes', []):
-            d.quote(qq if isinstance(qq, list) else [qq])
+            d.quote(qq if isinstance(qq, list) else qq.split('\n'))  # 「…答案…（改行）訳：…（改行）採点：…」と書くと、別の行になる
         if sec.get('img'):
             d.img(sec['img']['file'], sec['img']['caption'])
             cards.append(dict(file=sec['img']['file'], **sec['img']['card']))
@@ -571,6 +571,11 @@ def main():
         mm = re.search(r'よくある質問(\d+)個', t)
         if mm and int(mm.group(1)) != nfaq:
             chk.append(f'NG 冒頭の「よくある質問{mm.group(1)}個」が、実際の数（{nfaq}個）と違う')
+    for sec in S.get('sections', []):  # 英語の答案の訳と採点の説明が1行につながっていないか
+        ws = [x for x in sec.get('quotes', []) if isinstance(x, str)] + [g.get('why', '') for g in ((sec.get('img') or {}).get('card') or {}).get('grades', [])]
+        for w_ in ws:
+            if any('訳：' in l and re.search('[①-⑳]|→ ?\\d+点', l.split('訳：', 1)[1]) for l in w_.split('\n')):
+                chk.append(f'見る：訳と採点の説明が1行につながっている（改行して「採点：」を付ける）：{w_[:24]}…')
     chk.append(f'無料部分の字数（目安）：{n}')
     chk.append(f'ハッシュタグ：{len(A["hashtags"])}個' + ('' if 8 <= len(A['hashtags']) <= 10 else '  ← 8〜10個にする'))
     for t in ['#THINKING', '#受験の王様', '#学部別徹底解説']:

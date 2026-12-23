@@ -197,8 +197,8 @@ async function campOpen() {
   if (!campCfg || Date.now() - campCfg.at > 60e3) campCfg = { at: Date.now(), v: await setting('camp', {}).catch(() => ({})) };
   return !!(campCfg.v && campCfg.v.open);
 }
-/* 申込だけ先に受けている間（settings の camp.wait に「12/23（水）の朝」のような文字。塾長 2026/12/22）：申し込んだ人には合宿の中身を出さず、「申込完了・準備ができたら入れます」の画面だけ。wait を消すと、そのまま合宿の画面になる。確かめる人（tester）はいつも中身が見える */
-async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && (r.tester || (r.jk && r.jk.beta))) ? w.slice(0, 30) : ''; }
+/* 申込だけ先に受けている間（settings の camp.wait に「12/23（水）の朝」のような文字。塾長 2026/12/22）：申し込んだ人には合宿の中身を出さず、「申込完了・準備ができたら入れます」の画面だけ。wait を消すと、そのまま合宿の画面になる。確かめる人（tester）と塾生（r.jk。自習室はもう使っているため。塾長 2026/12/23）は、待たずに入れる */
+async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && (r.tester || r.jk)) ? w.slice(0, 30) : ''; }
 /* 冬休みテキスト（ポータルの中だけで読む本）：settings の camp.text を true にすると、申し込んだ人が読める。確かめる人は、いつでも */
 const textOk = (cm, r) => !!r.tester || !!(cm && campCfg && campCfg.v && campCfg.v.text === true);
 async function campMe(r) {
@@ -239,7 +239,6 @@ async function jukuOp(b, header) {
   let cm = r && await Camp.memberOf(r.id);
   if (cm && !cm.juku) { await Juku.own(s, cm); cm = await Camp.memberOf(r.id); }   // 自分の LINE で申し込んだ行と、もう結ばれている人
   if (b.op === 'juku_join' && !cm) cm = await Juku.join(r, s, b);
-  if (cm && await campWait(r)) return json({ on: false });   // 合宿の画面がまだ開いていない間（自分の LINE で申し込んだ人）
   if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen, pref: s.pref }, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }
   if (!cm.mihon) await Juku.stopOld(s, cm).catch(e => console.error('juku stop link', e.message));
   return json({ on: true, state: 'in', ...(await pass(r)), camp: await campView(r, cm) });

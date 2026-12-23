@@ -77,7 +77,7 @@
 - 計画の印刷（300円）：買うのは `netlify/lib/camp-print.mjs`（Stripe の知らせは `stripe-kyotsu.mjs` から渡る）、印刷ページは `app/ippan/print.html`（見本は `print.html#t=pv&k=day|range|all`）。支払いリンクは settings の `camp.printUrl`（空なら「準備中」）。
 - 学年別 英単語1000語：画面は `tango.js`・`tango.css`（index.html には読みこみだけ。合宿の「英単語」のタブが `Tango.open` を呼ぶ）。単語は `words/<冊>.json`、記録は受け口の `words`・`words_save`（`netlify/lib/words.mjs`）。確かめ：`?pv=tango`（`&free=h1` で自分の学年の冊・`&zero=1`・`&lock=1`・`&cell=マスの番号`・`&after=1` で合宿のあと）。覚えた語の見せ方は「記憶の階段」と「1000語の地図」（段はサーバーの `steps`）。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21・12/22）。
 
-### 塾生が塾生ポータルから開く合宿・講座（2026/12/23。いまは見本 太郎だけ）
+### 塾生が塾生ポータルから開く合宿・講座（2026/12/23）
 - ポータルの側：`preview/frgm5syfp9/_src/portal.html` の `__FY`（入口のカード `#fyCard`・空の幕 `.fy`・講座の行 `#jkzOpen`）。直したら `node scripts/build-app.js` と `node scripts/build-preview.js`。本番の受け口とのつなぎは `scripts/app-real.js` の `TP.fuyu`。
 - 合宿の側：`app/ippan/juku.js`・`juku.css`（`?in=portal` の時だけ動く。はじめの1回の確かめ・塾のやること・講座の一覧）。ほかの合宿生とちがう所は `camp-shell.js` の `JK`。**合宿の画面を直す時は、塾生の側も見る。**
 - 受け口：`netlify/lib/juku.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/23）。

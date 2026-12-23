@@ -4,10 +4,26 @@
 使い方: python3 mksample.py <本.pdf> <ページ 例 1-6,98,99> <出力.pdf> --font-dir <フォント>
 
 各ページの下に「サンプル（全◯ページ中◯ページ｜このページは本編の◯ページ）｜本編は note で販売中」を入れる。
+--mask 22:0.064:0.364 … 本編の22ページの上から6.4%〜36.4%（となりの設問の採点チェックなど、有料の所）を白くする。
+そのページは画像にするので、下の文字も残らない。何か所でも書ける。
 ページは表紙・注意・目次・全体像・時間配分と、1問まるごとで公開した1問だけ（合わせて6〜10ページ）。
 """
 import sys, os, io, pathlib
 from pypdf import PdfReader, PdfWriter
+
+
+def masked(src, n, areas, fd):
+    """本編の n ページを画像にし、areas（上からの割合）を白くした1ページ。"""
+    import subprocess
+    from PIL import Image, ImageDraw, ImageFont
+    png = subprocess.run(['pdftoppm', '-r', '200', '-f', str(n), '-l', str(n), '-png', src], capture_output=True, check=True).stdout
+    im = Image.open(io.BytesIO(png)).convert('RGB'); d = ImageDraw.Draw(im); W, H = im.size
+    f = ImageFont.truetype(fd + '/MPLUSRounded1c-Medium.ttf', 30)
+    for y0, y1 in areas:
+        d.rectangle([0, int(H * y0), W, int(H * y1)], fill='white')
+        d.text((W / 2, H * (y0 + y1) / 2), '（前の設問の解説のつづき。サンプルでは省いています）', font=f, fill='#555555', anchor='mm')
+    b = io.BytesIO(); im.save(b, 'PDF', resolution=200.0, quality=88)
+    b.seek(0); return PdfReader(b).pages[0]
 
 
 def main():
@@ -33,9 +49,14 @@ def main():
         pdf = pg.pdf(prefer_css_page_size=True); b.close()
     tmp.unlink()
     ov = PdfReader(io.BytesIO(pdf)); assert len(ov.pages) == len(pages)
+    masks = {}
+    for i, a in enumerate(sys.argv):
+        if a == '--mask':
+            n, y0, y1 = sys.argv[i + 1].split(':'); masks.setdefault(int(n), []).append((float(y0), float(y1)))
+    assert all(n in pages for n in masks), '--mask のページがサンプルに無い'
     w = PdfWriter()
     for n, o in zip(pages, ov.pages):
-        g = w.add_page(r.pages[n - 1]); g.merge_page(o)  # 先に写してから重ねる（元のページに重ねると、表示が消えるページがある）
+        g = w.add_page(masked(src, n, masks[n], fd) if n in masks else r.pages[n - 1]); g.merge_page(o)  # 先に写してから重ねる（元のページに重ねると、表示が消えるページがある）
     w.compress_identical_objects(remove_unreferenced=True)
     w.write(out)
     miss = [n for n, g in zip(pages, PdfReader(out).pages) if 'サンプル（' not in g.extract_text()]

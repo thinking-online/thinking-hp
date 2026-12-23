@@ -137,7 +137,7 @@ def koku_answers(B, no, items, mark):
     for qid, a, typ, *_ in items:
         a = (a if qid in kij else raw[qid]) + mark.get(f'{no}/{qid}', '')  # 組にまとめる時は、大学の書き方のまま記号だけ
         if qid in kij:
-            if len(items) > 1 and re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
+            if (len(items) > 1 or (B.get('_ql') and qid.isdigit())) and re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
                 lab = f'{big} {B["_ql"]}{qid}' if B.get('_ql') else f'{no}-{qid}'
             elif len(items) == 1 or re.fullmatch(r'[ぁ-ん一-龥]+', qid):
                 lab = big

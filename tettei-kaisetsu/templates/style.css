@@ -743,7 +743,7 @@ table.answers td.ans.ans-long { font-weight: 400; color: var(--ink); font-size: 
 .underline-co .ul-text { font-size: 9.6pt; line-height: 1.8; color: var(--ink); }
 .underline-co .ul-text.ul-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10.4pt; line-height: 1.65; }
 /* 満点の答案例（設問のすぐ下）と、答案の中の採点の要素の色の帯 */
-.top-ans { font-size: 10pt; line-height: 2.0; color: var(--ink); font-weight: 400; }
+.top-ans { font-size: 10pt; line-height: 2.0; color: var(--ink); font-weight: 400; text-align: left; } /* 両端そろえにしない（色の帯の区切りの所で字の間が大きく空くため） */
 .top-ans.ex-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10.4pt; line-height: 1.9; }
 .emk { padding: 0.3mm 0.6mm; border-radius: 2pt; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .emk0 { background: #f6ecd2; } .emk1 { background: #dcefe8; } .emk2 { background: #e1e9f4; } .emk3 { background: #f7e3dc; }

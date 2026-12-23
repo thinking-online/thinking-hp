@@ -235,6 +235,7 @@ window.__useOld = (html) => {
     if (/^F07a/.test(no)) return m;              // F07a は Drive から貼るので目印のまま残す
     const src = window.__oldImgs[k++];
     if (!src) return m;
+    if (/^P02/.test(no)) return m;               // P02 は作り直した記事があるので、数だけ数えて Drive から貼る
     marks++;
     return '<figure><img src="' + src + '"></figure>';
   });

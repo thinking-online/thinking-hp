@@ -265,12 +265,16 @@ def cover_year_line(b) -> str:
 
 def render_cover(b) -> str:
     fac = b.get("faculty", "")
+    # cover_faculty（任意）：表紙の学部名だけを、語の切れ目で行に分けて出す（行のリスト）。
+    # 学部名が長くて「B・C方式」などが途中で改行する時に使う（CLAUDE.md：短い言葉を途中で改行しない）。
+    cf = b.get("cover_faculty")
+    fac_html = ("<br>".join(f'<span class="nw">{esc(x)}</span>' for x in cf) if cf else esc(fac))
     return f"""
 <section class="cover">
   <div class="c-top">{esc(COVER_TOP_LINE)}</div>
   <div class="c-title">
     <div class="c-univ">{esc(b['univ'])}</div>
-    {f'<div class="c-faculty">{esc(fac)}</div>' if fac else ''}
+    {f'<div class="c-faculty">{fac_html}</div>' if fac else ''}
     <div class="c-year">{cover_year_line(b)}</div>
   </div>
   <div class="c-band"></div>

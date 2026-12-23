@@ -11,6 +11,7 @@
 import { db, setting } from './db.mjs';
 import { issueIppanSession } from './ippan-session.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
+import { tellSold } from './uriage.mjs';
 import { CAMP } from './camp.mjs';
 
 export const PRINT_YEN = 300;
@@ -45,7 +46,7 @@ const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(
 export async function paid(s) {
   const m = REF.exec(String(s.client_reference_id || '')), code = m && m[1], yen = Number(s.amount_total || 0);
   const who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
-  const rows = code ? await db('camp_members?select=member_id,code,pen_name,print_paid_at,print_stripe&code=eq.' + code) : [];
+  const rows = code ? await db('camp_members?select=member_id,code,pen_name,level,print_paid_at,print_stripe&code=eq.' + code) : [];
   const cm = rows[0];
   if (!cm) {
     await slackSales(':warning: 家勉部：冬休み合宿の計画の印刷が払われましたが、合宿の番号が見つかりません\n番号 ' + slackEsc(code) + '　金額：' + yen.toLocaleString('ja-JP') + '円　名前・メール：' + slackEsc(who) + '\nStripe の入金一覧で確かめてください。');
@@ -58,6 +59,7 @@ export async function paid(s) {
   const r = await db('camp_members?code=eq.' + code + '&print_paid_at=is.null', { method: 'PATCH', headers: { Prefer: 'return=representation' },
     body: JSON.stringify({ print_paid_at: new Date().toISOString(), print_stripe: s.id }) });
   if (!r || !r[0]) return { ok: true, already: true };
-  await slackSales(':printer: 家勉部：冬休み合宿の計画の印刷が売れました（' + yen.toLocaleString('ja-JP') + '円' + (yen !== PRINT_YEN ? '・値段が ' + PRINT_YEN + '円と違います' : '') + '）\n' + cm.code + '（ペンネーム ' + slackEsc(cm.pen_name) + '）。冬休みのあいだ印刷できるようにしました。');
+  await tellSold({ kind: '計画の印刷', item: '冬休み合宿 計画の印刷', yen, name: cm.pen_name, lv: cm.level, lines: [cm.code, 'カード', '名前・メール ' + (who || 'なし')],
+    warn: yen !== PRINT_YEN ? ['値段が ' + PRINT_YEN + '円と違います。Stripe の値段の設定を確かめてください。'] : [], text: '家勉部：冬休み合宿の計画の印刷が売れました　+' + yen.toLocaleString('ja-JP') + '円　' + cm.code });
   return { ok: true };
 }

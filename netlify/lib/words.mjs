@@ -12,6 +12,7 @@
  */
 import { db, rpc } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
+import { tellSold } from './uriage.mjs';
 import { CAMP, jstDay } from './camp.mjs';
 
 export const BOOKS = ['c1', 'c2', 'c3', 'h1', 'h2', 'h3'];
@@ -123,7 +124,7 @@ const slackEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(
 export async function paid(s) {
   const m = REF.exec(String(s.client_reference_id || '')), code = m && m[1], book = m && m[2], yen = Number(s.amount_total || 0);
   const who = (s.customer_details && (s.customer_details.name || s.customer_details.email)) || '';
-  const rows = code ? await db('camp_members?select=member_id,code,pen_name&code=eq.' + code) : [];
+  const rows = code ? await db('camp_members?select=member_id,code,pen_name,level&code=eq.' + code) : [];
   const cm = rows && rows[0];
   if (!cm) {
     await slackSales(':warning: 家勉部：英単語帳（ほかの学年）が払われましたが、合宿の番号が見つかりません\n番号 ' + slackEsc(code) + '・冊 ' + slackEsc(book) + '　金額：' + yen.toLocaleString('ja-JP') + '円　名前・メール：' + slackEsc(who) + '\nStripe の入金一覧で確かめてください。');
@@ -136,6 +137,7 @@ export async function paid(s) {
   }
   await db('word_books?on_conflict=member_id,book', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
     body: JSON.stringify({ member_id: cm.member_id, book, paid_at: new Date().toISOString(), paid_stripe: s.id }) });
-  await slackSales(':books: 家勉部：英単語帳 ' + NAMES[book] + ' が売れました（' + yen.toLocaleString('ja-JP') + '円' + (yen !== WORD_YEN ? '・値段が ' + WORD_YEN + '円と違います' : '') + '）\n' + cm.code + '（ペンネーム ' + slackEsc(cm.pen_name) + '）。その冊を使えるようにしました。');
+  await tellSold({ kind: '英単語帳', item: '英単語帳 ' + NAMES[book], yen, name: cm.pen_name, lv: cm.level, lines: [cm.code, 'カード', '名前・メール ' + (who || 'なし')],
+    warn: yen !== WORD_YEN ? ['値段が ' + WORD_YEN + '円と違います。Stripe の値段の設定を確かめてください。'] : [], text: '家勉部：英単語帳 ' + NAMES[book] + ' が売れました　+' + yen.toLocaleString('ja-JP') + '円　' + cm.code });
   return { ok: true };
 }

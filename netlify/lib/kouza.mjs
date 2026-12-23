@@ -14,6 +14,7 @@
 import crypto from 'node:crypto';
 import { db, dbAll, setting } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
+import { tellSold } from './uriage.mjs';
 
 export const COURSES = {
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
@@ -186,7 +187,7 @@ export async function paid(s, live) {
     await slackSales(`:warning: *家勉部の講座：申込番号の読めないカード払い　+${yenStr(yen)}円*${live ? '' : '（テスト）'}\n名前・メール：${esc(who || 'なし')}\nStripe の入金一覧で確かめてください。`);
     return { ok: true, unknown: true };
   }
-  const rows = await db('kouza_orders?select=*,ippan_members(nickname,line_name,tester)&app_no=eq.' + ref.appNo);
+  const rows = await db('kouza_orders?select=*,ippan_members(nickname,line_name,tester,level)&app_no=eq.' + ref.appNo);
   const o = rows && rows[0];
   if (!o || o.kouza !== ref.kouza) {
     await slackSales(`:warning: *家勉部の講座：申込の見つからないカード払い　+${yenStr(yen)}円*${live ? '' : '（テスト）'}\n申込番号 ${ref.appNo}（${ref.kouza}）　名前・メール：${esc(who || 'なし')}\nStripe の入金一覧で確かめてください。`);
@@ -210,12 +211,13 @@ export async function paid(s, live) {
   const over = mine.filter(x => g.includes(x.kouza) || (COURSES[x.kouza].grants || []).includes(o.kouza)).map(x => COURSES[x.kouza].name);   // セットと学年を重ねて買った（別の申込番号なので、上の「もう開いている」では見つからない）
   if (over.length) await twice(o, s, 'set');
   const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
-  await slackSales(`:tada: *家勉部の講座　+${yenStr(yen)}円*${live ? '' : '　（テスト環境・売上に数えない）'}\n`
-    + `${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 *${o.app_no}*　カード\n呼び名：${esc(name || 'なし')}　名前・メール：${esc(who || 'なし')}`
-    + (Number(yen) !== want ? `\n:warning: 金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。` : '')
-    + (o.go_by === 'oya' ? '\n保護者のお支払いページから' : '')
-    + (over.length ? `\n:warning: 同じ中身を、もう持っています（${esc(over.join('・'))}）。重ねて払った可能性があります。本人か保護者に確かめてください。` : '')
-    + (c.group ? '\n:warning: 科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。' : ''));
+  const warn = [Number(yen) !== want && `金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。`,
+    over.length && `同じ中身を、もう持っています（${over.join('・')}）。重ねて払った可能性があります。本人か保護者に確かめてください。`,
+    c.group && '科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。'].filter(Boolean);
+  await tellSold({ kind: o.kouza === 'honnyubu' ? '家勉部の本入部' : '家勉部の講座', item: c.name + (pl ? '（' + pl.label + '）' : ''), yen, name, lv: mem.level, at, test: !live, warn,
+    lines: ['申込番号 ' + o.app_no, 'カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール ' + (who || 'なし')],
+    text: `家勉部の講座　+${yenStr(yen)}円${live ? '' : '　（テスト環境・売上に数えない）'}　${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 ${o.app_no}`
+      + (o.go_by === 'oya' ? '　保護者のお支払いページから' : '') + warn.map(w => '\n:warning: ' + esc(w)).join('') });
   return { ok: true };
 }
 

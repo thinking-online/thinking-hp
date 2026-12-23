@@ -18,10 +18,12 @@ const URL_KYOTSU = 'https://thinking-online.com/app/kyotsu/';
 const yen = n => Number(n || 0).toLocaleString('ja-JP');
 const slackEsc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export async function slackSales(text) {
+/** text … ふつうの文（blocks がある時は、電話の通知などに出る短い文）。blocks … Slack の並び（netlify/lib/uriage.mjs）。並びが断られた時は、文だけで送り直す（売れた知らせを落とさない） */
+export async function slackSales(text, blocks) {
   const hook = env('SLACK_SALES_WEBHOOK_URL');
   if (!/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) return;
-  try { await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); }
+  const post = b => fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+  try { const r = await post(blocks ? { text, blocks } : { text }); if (blocks && r.status >= 400 && r.status < 500) { console.error('slack blocks', r.status); await post({ text }); } }
   catch (e) { console.error('kyotsu slack', e.message); }
 }
 

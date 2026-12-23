@@ -81,7 +81,7 @@
 - ポータルの側：`preview/frgm5syfp9/_src/portal.html` の `__FY`（入口のカード `#fyCard`・空の幕 `.fy`・講座の行 `#jkzOpen`）。直したら `node scripts/build-app.js` と `node scripts/build-preview.js`。本番の受け口とのつなぎは `scripts/app-real.js` の `TP.fuyu`。
 - 合宿の側：`app/ippan/juku.js`・`juku.css`（`?in=portal` の時だけ動く。はじめの1回の確かめ・塾のやること・講座の一覧）。ほかの合宿生とちがう所は `camp-shell.js` の `JK`。**合宿の画面を直す時は、塾生の側も見る。**
 - 受け口：`netlify/lib/juku.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/23）。
-- 見本（ログインなし）：`/preview/frgm5syfp9/portal/`。確かめ：`node scripts/check-juku.mjs`（にせのデータベースで通し。20秒くらい）。
+- 見本（ログインなし）：`/preview/frgm5syfp9/portal/?fuyu=1`（はじめの設定と案内をとばす）。確かめ：`node scripts/check-juku.mjs`（にせのデータベースで通し。20秒くらい）。
 
 ### 有料講座（本入部・講座）のページ
 - 中身・名前・値段は `app/ippan/kouza.js` の `LIST` だけを直す（一覧・紹介・家勉部の中の申込の画面・ホームの入口が全部ここから出る）。決まった事は `fix`、案は `an` に書く（`an` は `?an=1` の時だけ「案」の札つきで出る）。`open` は受付中かどうか（サーバーの `kouza_pay.live` から自動で入る。手で書かない）。

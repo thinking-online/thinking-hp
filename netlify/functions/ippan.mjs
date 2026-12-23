@@ -237,7 +237,7 @@ async function jukuOp(b, header) {
   let cm = r && await Camp.memberOf(r.id);
   if (b.op === 'juku_join' && !cm) cm = await Juku.join(r, s, b);
   if (cm && await campWait(r)) return json({ on: false });   // 合宿の画面がまだ開いていない間（自分の LINE で申し込んだ人）
-  if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen, pref: s.pref }, n: shared.n, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }
+  if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen, pref: s.pref }, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }
   return json({ on: true, state: 'in', ...(await pass(r)), camp: await campView(r, cm) });
 }
 

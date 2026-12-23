@@ -6,6 +6,7 @@
 .jk .t-brandline::before { content: "冬休み合宿"; margin-right: auto; font: 900 15px/1 var(--f-disp); letter-spacing: .04em; color: var(--on-brand); }
 .jk #campbar [data-ct="exit"] { color: var(--on-brand); }
 .jk #campbar [data-ct="exit"]::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: color-mix(in srgb, var(--on-brand) 22%, transparent); }
+.jk #campbar { grid-auto-columns: auto; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(76px, 1.16fr); padding-right: 4px; }   /* 「通常メニュー」は6文字なので、右はしに余白が残る幅に */
 .jk #campbar [data-ct="exit"] > span:not(.jk-bd) { font-size: 10.5px; letter-spacing: -.03em; white-space: nowrap; }
 .jk-bd { position: absolute; top: 0; left: calc(50% + 6px); display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill); background: var(--east); color: var(--on-brand); font: 800 11px/1 var(--f-num); box-shadow: 0 0 0 2px var(--brand); }
 

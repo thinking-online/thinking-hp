@@ -5023,10 +5023,10 @@ const FY_DEMO={isNew:()=>!store.get('fyIn',0),camp:{today:0,n:1284,live:{all:186
 const FY={st:null,up:false,open:false,fr:null,t:0,at:0};
 const fyReal=()=>window.TP&&TP.fuyu;
 const fyCan=k=>!window.TP||!TP.on||TP.on(k);
-function fyDoor(){if(!fyReal())return Promise.resolve(FY_DEMO.isNew()?{on:true,state:'new',n:1284,live:186,today:0}:{on:true,state:'in',camp:FY_DEMO.camp});return TP.fuyu('door')}
+function fyDoor(){if(!fyReal())return Promise.resolve(FY_DEMO.isNew()?{on:true,state:'new',live:186,today:0}:{on:true,state:'in',camp:FY_DEMO.camp});return TP.fuyu('door')}
 function fyPaint(){const c=$('#fyCard'),d=FY.st;c.hidden=!(d&&d.on);if(c.hidden)return;
   const day=x=>'冬休み合宿 '+(x+1)+'日目',live=n=>n?'<small>いま '+n+'人が自習中</small>':'',ch='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
-  if(d.state!=='in'){c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>冬休み合宿</span>'+live(d.live)+'</span><span class="fyc-lead">全国の'+d.n+'人と、<wbr>冬休みを走りきろう</span><span class="fyc-f"><span>塾生は、申し込みなしで参加</span>'+ch+'</span>';return}
+  if(d.state!=='in'){c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>冬休み合宿</span>'+live(d.live)+'</span><span class="fyc-lead">全国の仲間と、<wbr>冬休みを走りきろう</span><span class="fyc-f"><span>塾生は、申し込みなしで参加</span>'+ch+'</span>';return}
   const k=d.camp,m=k.me,t=Math.max(0,Math.min(k.today,14)),min=m.mins[t]||0,p=(k.prefs||[]).find(x=>x.p===m.pref),left=Math.max(0,k.rules.stampMin-min),ms=(m.missions||[]).filter(x=>x.state==='open'||x.state==='wip').length;
   const num=(l,v,u)=>'<span><small>'+l+'</small><b>'+v+'<i>'+u+'</i></b></span>';
   c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>'+day(t)+'</span>'+live(k.live&&k.live.all)+'</span><span class="fyc-n">'+
@@ -5234,6 +5234,7 @@ function tutAuto(){if(!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f
 if(tutOn())$('#tutRow').hidden=false;
 setTimeout(tutAuto,1400);
 applyBuddy();
+if(!window.TP&&/[?&]fuyu=1/.test(location.search)){store.set('setup1',1);store.set('tut1',1)}   // 見本：?fuyu=1 は、はじめの設定と案内をとばして冬合宿を見せる
 if(!store.get('setup1',0)&&!(window.TP&&TP.real))setTimeout(openFs,600);
 
 $('#rkX').onclick=()=>closeRk();$('#lvCard').onclick=()=>openRk();renderLv();

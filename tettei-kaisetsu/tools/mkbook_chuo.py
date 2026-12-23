@@ -6,7 +6,8 @@
 cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_src, howto_ans, lead,
   rows（大問ごとの material・min・〔points_official の時〕pt）, time_plan, diff_points, answer_notes, sources,
   任意で exam_head（冒頭の試験情報の1行目を置き換える。学部で配点が違う時など）、time_note（冒頭の注の1行目を置き換える）、
-  univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls。
+  univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls,
+  miss_types（総まとめの失点の型 A〜E を、その本の設問に合わせて書き直す時。key・name・lack・action の辞書のリスト）。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
 import sys, runpy, pprint, importlib.util, os, re
@@ -70,7 +71,7 @@ BOOK = {
                 "total_points": f"{total}" + ("" if CFG.get("points_official") else "【推定】"),
                 "answer_notes": CFG["answer_notes"],
                 "review_lead": "該当設問は、各設問の解説で付けた失点の型を集めたものです（1つの設問に複数の型が付くことがあります）。自分が落とした設問がどの型に多いかを数え、多い型の「次にやること」から始めてください。",
-                "miss_types": [{"key": "A", "name": "前後一文の手がかりを見落とした", "lack": "答えは下線部・空所の外にある、という前提。直前・直後の一文、特に言い換えと呼応の語", "action": "間違えた設問の前後一文に印をつけ、根拠になる語を書き出してから選び直す"},
+                "miss_types": CFG.get("miss_types") or [{"key": "A", "name": "前後一文の手がかりを見落とした", "lack": "答えは下線部・空所の外にある、という前提。直前・直後の一文、特に言い換えと呼応の語", "action": "間違えた設問の前後一文に印をつけ、根拠になる語を書き出してから選び直す"},
                                {"key": "B", "name": "別の箇所・別の人物から答えを持ってきた", "lack": "「本文に書いてある」と「この設問の根拠である」を分けること。設問文の人物・主体・時点の確認", "action": "選んだ誤答の出どころの段落番号と人物を書き、設問が指す段落・人物と比べる"},
                                {"key": "C", "name": "向き・程度・数字を取り違えた", "lack": "大小・肯否・因果・程度・割合の照合", "action": "選択肢の述語と数字に＋／−や割合を書き込み、本文と向き・程度だけを照合し直す"},
                                {"key": "D", "name": "字面・連想で選んだ", "lack": "同じ語が入っているだけの選択肢を先に疑う習慣。文脈の中での意味の確認", "action": "誤答の語と正解の語を並べ、文脈で置き換えて意味が通るかを確かめる"},

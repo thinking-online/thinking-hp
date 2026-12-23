@@ -187,7 +187,7 @@ def main():
         pg = b.new_page(viewport={'width': W, 'height': 800}, device_scale_factor=2)
         for c in cards:
             body = RENDER[c['kind']](c) + '<div class="wm">受験の王様 @king_of_juken｜THINKING</div>'
-            tmp = pathlib.Path(fontdir) / '_noteimg_tmp.html'  # file:// で開く（set_content だとフォントが読めない）
+            tmp = pathlib.Path(fontdir) / f'_noteimg_tmp_{os.getpid()}.html'  # file:// で開く（set_content だとフォントが読めない）
             tmp.write_text(f'<html><head><meta charset="utf-8"><style>{css}</style></head><body><div class="page">{body}</div></body></html>', encoding='utf-8')
             pg.goto('file://' + str(tmp.resolve()))
             pg.wait_for_load_state('networkidle'); pg.evaluate('document.fonts.ready')
@@ -197,6 +197,7 @@ def main():
             pg.screenshot(path=str(outdir / c['file']), full_page=True)
             print('ok', c['file'])
         b.close()
+    tmp.unlink(missing_ok=True)  # 同時に何冊も作れるよう、仮のファイルは番号つき
     if problems:
         print(f'見た目の問題 {problems} 件。直してから使う'); sys.exit(1)
 

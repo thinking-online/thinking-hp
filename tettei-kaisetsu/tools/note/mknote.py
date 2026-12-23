@@ -195,6 +195,7 @@ def main():
     nq = sum(len(p['questions']) for p in B['parts'])
     assert nq == A['n_questions'], f'問数がデータ（{nq}）と設定（{A["n_questions"]}）で違う'
     Y, U, F = A['year'], A['univ'], A['faculty']
+    ALL = A.get('n_label') or f'全{nq}問'  # 扱わない大問がある年度は「大問VII以外の45問」のように書く
     ov = B['overview']
     cards = []
 
@@ -234,7 +235,7 @@ def main():
     f01 = 'F01_この記事で手に入るもの.png'
     d.img(f01, f'{Y}年度 {U} {F} 英語の記事で、無料で読めるものと、購入すると読めるもの。')
     d.ul(['無料：' + t for t in A['f01_free']] + ['有料：' + t for t in A['f01_paid']])  # 画像と同じ短い項目（くわしくは上の囲み）
-    cards.append(dict(file=f01, kind='checklist', title='この記事で手に入るもの', sub=f'{Y}年度 {F} 英語・全{nq}問',
+    cards.append(dict(file=f01, kind='checklist', title='この記事で手に入るもの', sub=f'{Y}年度 {F} 英語・{ALL}',
                       groups=[dict(label='無料で読める', color='y', items=A['f01_free']),
                               dict(label='購入すると読める', color='p', items=A['f01_paid'])]))
     d.mark('［目次を入れる］')
@@ -280,7 +281,7 @@ def main():
     # 解答一覧
     al = answer_lines(B, kind)
     if kind == 'kokkouritsu':
-        d.h2(f'解答例の一覧（全{nq}問）')
+        d.h2(f'解答例の一覧（{ALL}）')
         d.p(A['answers_lead'])
         for no, title, items in al:
             d.p(f'大問{no}：{plain(title)}', bold=True)
@@ -303,8 +304,8 @@ def main():
                 d.quote(sel)
     else:
         f06 = 'F06_解答一覧.png'
-        d.h2(f'解答一覧（全{nq}問）')
-        d.img(f06, f'{Y}年度 {U} {F} 英語 全{nq}問の解答（記述の設問は「記述」。解答例の扱いは本文に）。')
+        d.h2(f'解答一覧（{ALL}）')
+        d.img(f06, f'{Y}年度 {U} {F} 英語 {ALL}の解答（記述の設問は「記述」。解答例の扱いは本文に）。')
         d.p('設問番号のすぐ右が答えです（画像と同じ内容です）。')
         parts = []
         kij = A.get('kijutsu_label', '記述（解答例は有料部分の解説PDF）')
@@ -318,7 +319,7 @@ def main():
                 short.append(f'{q} {lab}'); full.append(f'{q} {lab}')  # 文字と画像は同じ規則（ans_label）で作る
             parts.append((f'大問{no}', short))
             d.quote([f'大問{no}：' + ' ／ '.join(full)])  # 大問ごとに囲み（1スクロールの密度）
-        cards.append(dict(file=f06, kind='answers', title=f'解答一覧（全{nq}問）', sub=A['f06_sub'], parts=parts))
+        cards.append(dict(file=f06, kind='answers', title=f'解答一覧（{ALL}）', sub=A['f06_sub'], parts=parts))
         d.p(A['answers_lead'])
     d.quote([A['check_para']])
 
@@ -390,7 +391,7 @@ def main():
     f11 = 'F11_有料部分の中身.png'
     d.img(f11, '購入すると読める有料部分の見出しの並び。')
     d.ul(A['paid_toc'])
-    cards.append(dict(file=f11, kind='checklist', title='有料部分の中身', sub=f'{Y}年度 {F} 英語・全{nq}問',
+    cards.append(dict(file=f11, kind='checklist', title='有料部分の中身', sub=f'{Y}年度 {F} 英語・{ALL}',
                       groups=[dict(label='購入すると読める', color='p', items=A['paid_toc'])]))
     if A.get('magazine_ref'):
         d.p(A['magazine_text'])

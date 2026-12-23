@@ -97,12 +97,33 @@ def answer_lines(B, kind):
         for q in part['questions']:
             qid = str(q['id'])
             if kind == 'kokkouritsu':
-                a = strip_marks(plain(q.get('answer', '')))
+                written = bool(q.get('rubric'))  # 採点基準がある設問＝記述。無い設問（選択）は答えの語句まで見せる
+                a = strip_marks(plain(q['answer'])) if written else with_word(q)
+                items.append((qid, a, q.get('type', ''), written))
             else:
                 a = plain(q.get('answer_display') or q.get('answer', ''))
-            items.append((qid, a, q.get('type', '')))
+                items.append((qid, a, q.get('type', '')))
         out.append((part['no'], part.get('title', ''), items))
     return out
+
+
+def with_word(q):
+    """選択の答え。記号だけの時は、短い選択肢の語句を足す（「(い)」→「(い) halt」）。"""
+    a = plain(q.get('answer_display') or q.get('answer', ''))
+    for c in q.get('choices') or []:
+        if isinstance(c, dict) and c.get('key') == a and 0 < len(c.get('en', '')) <= 40:
+            return f'{a} {plain(c["en"])}'
+    return a
+
+
+def miss_where(B, key):
+    """失点の型ごとに、この年度で当てはまる設問（データの miss_types）。"""
+    out = []
+    for part in B['parts']:
+        ids = [str(q['id']) for q in part['questions'] if key in (q.get('miss_types') or [])]
+        if ids:
+            out.append(f'大問{part["no"]} ' + '・'.join(ids))
+    return '、'.join(out)
 
 
 def pts(p):
@@ -198,7 +219,7 @@ def main():
     for t in ['英語の個別指導講座の受講者は累計2,000名超', '全落ちから早慶に全勝した生徒を指導',
               '2026年度入試の受験生で、河合塾の全統模試・私立志望者の全国1位になった生徒を指導']:
         d.p('・' + t)
-    d.p('合格者との対談動画と受講生の手書きの感想は、記事の後半の「書いた人」から見られます。')
+    d.p('合格者との対談動画と受講生の手書きの感想は、記事の後半の「合格者の声」から見られます。')
     d.p('【無料部分でわかること】（約{FREELEN}字）')
     for t in A['free_items']:
         d.p('・' + t)
@@ -212,7 +233,7 @@ def main():
     d.h2('この記事で手に入るもの')
     f01 = 'F01_この記事で手に入るもの.png'
     d.img(f01, f'{Y}年度 {U} {F} 英語の記事で、無料で読めるものと、購入すると読めるもの。')
-    d.ul(['無料：' + '・'.join(A['f01_free'])] + A['paid_items'])
+    d.ul(['無料：' + t for t in A['f01_free']] + ['有料：' + t for t in A['f01_paid']])  # 画像と同じ短い項目（くわしくは上の囲み）
     cards.append(dict(file=f01, kind='checklist', title='この記事で手に入るもの', sub=f'{Y}年度 {F} 英語・全{nq}問',
                       groups=[dict(label='無料で読める', color='y', items=A['f01_free']),
                               dict(label='購入すると読める', color='p', items=A['f01_paid'])]))
@@ -263,9 +284,23 @@ def main():
         d.p(A['answers_lead'])
         for no, title, items in al:
             d.p(f'大問{no}：{plain(title)}', bold=True)
-            for qid, a, typ in items:
-                lab = f'{no}-{qid}' if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid) else f'大問{no}'
-                d.quote([f'{lab}（{plain(typ)}）：{a}'])  # 1問ずつ囲みにする（1スクロールの密度）
+            sel = []  # 選択の設問（採点基準が無い設問）は、続く分を1つの囲みにまとめる
+            for qid, a, typ, written in items:
+                if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
+                    lab = f'{no}-{qid}'
+                elif re.search(r'\d', qid):  # 「問1」「(1)」など、番号のある名前はそのまま見せる
+                    lab = f'大問{no} {qid}'
+                else:
+                    lab = f'大問{no}'
+                typ = re.sub(r'（選択）$', '', plain(typ))
+                if not written:
+                    sel.append(f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}')
+                    continue
+                if sel:
+                    d.quote(sel); sel = []
+                d.quote([f'{lab} {typ}：{a}' if '（' in typ else f'{lab}（{typ}）：{a}'])  # 記述は1問ずつ囲みにする（1スクロールの密度）
+            if sel:
+                d.quote(sel)
     else:
         f06 = 'F06_解答一覧.png'
         d.h2(f'解答一覧（全{nq}問）')
@@ -388,7 +423,7 @@ def main():
     if diffs:
         q.img('P03_差がつく設問の一覧.png', f'{Y}年度 {U} {F} 英語で、とくに差がつく設問の一覧。')
         cards.append(dict(file='P03_差がつく設問の一覧.png', kind='checklist', title='差がつく設問の一覧', sub=f'{Y}年度 {F} 英語',
-                          groups=[dict(label='とくに差がつく', color='y', items=P.get('p03_items') or [f'{a}：{b}' for a, b in diffs])]))
+                          groups=[dict(label='とくに差がつく', color='y', items=P.get('p03_items') or [f'{a.split()[0]} {b[len("差がつく設問："):]}' if b.startswith('差がつく設問：') else f'{a}：{b}' for a, b in diffs])]))
     for pp in P['parts']:
         q.h3(pp['h'])
         q.p(pp['lead'])
@@ -413,12 +448,13 @@ def main():
     q.h2('失点の型と復習の順番')
     q.p(P.get('miss_lead') or plain(B['summary']['review_lead']))
     nmiss = {m['key']: sum(m['key'] in qq.get('miss_types', []) for pp in B['parts'] for qq in pp['questions']) for m in B['summary']['miss_types']}
-    q.p('かっこの中は、この年度で当てはまる設問の数です。どの設問かは、解説PDFの総まとめに大問ごとに並べています。')
+    q.p('かっこの中は、この年度で当てはまる設問の数と、その設問です。')
     q.img('P04_失点の型.png', f'{Y}年度 {U} {F} 英語の失点の型（足りない力の名前）。')
     cards.append(dict(file='P04_失点の型.png', kind='checklist', title='失点の型', sub=f'{Y}年度 {F} 英語',
                       groups=[dict(label='自分の型を数える', color='y', items=[f'{m["key"]} {plain(m["name"])}（{nmiss[m["key"]]}問）' for m in B['summary']['miss_types']])]))
     for m_ in B['summary']['miss_types']:
-        q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問）：{plain(m_["action"]).replace("この本の", "解説PDFの")}'])
+        w = miss_where(B, m_['key'])
+        q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問' + (f'：{w}' if w else '') + f'）：{plain(m_["action"]).replace("この本の", "解説PDFの")}'])
     q.h2('ほかの年度')
     q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）は、下のカードから読めます。')
     q.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
@@ -434,6 +470,11 @@ def main():
 
     # ---------- 検査 ----------
     chk = []
+    nfaq = len(A['faq']) + 2  # 「ほかの年度は？」「シリーズとは？」は道具が足す
+    for t in A['free_items']:
+        mm = re.search(r'よくある質問(\d+)個', t)
+        if mm and int(mm.group(1)) != nfaq:
+            chk.append(f'NG 冒頭の「よくある質問{mm.group(1)}個」が、実際の数（{nfaq}個）と違う')
     chk.append(f'無料部分の字数（目安）：{n}')
     chk.append(f'ハッシュタグ：{len(A["hashtags"])}個' + ('' if 8 <= len(A['hashtags']) <= 10 else '  ← 8〜10個にする'))
     for t in ['#THINKING', '#受験の王様', '#学部別徹底解説']:

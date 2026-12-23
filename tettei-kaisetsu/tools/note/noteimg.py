@@ -99,7 +99,7 @@ def table(c):
     out = head(c)
     out += '<div class="box"><table><tr>' + ''.join(f'<th>{e(h)}</th>' for h in c['head']) + '</tr>'
     for r in c['rows']:
-        out += '<tr>' + ''.join(f'<td class="{"n" if j in c.get("num_cols", []) else ""}">{e(x)}</td>' for j, x in enumerate(r)) + '</tr>'
+        out += '<tr>' + ''.join(f'<td class="{"n" if j in c.get("num_cols", []) else ""}"{" style=\"white-space:nowrap\"" if j in c.get("nowrap_cols", []) else ""}>{e(x)}</td>' for j, x in enumerate(r)) + '</tr>'
     out += '</table></div>'
     if c.get('note'):
         out += f'<div class="cap">{e(c["note"])}</div>'
@@ -142,7 +142,9 @@ def timebar(c):
         w = m / total * 100
         txt = f'{e(c["short"][i])}<br>{m}分' if w >= 9 else ''  # 細すぎる区切り（見直しなど）は文字を入れない（下の一覧に書く）
         out += f'<div class="seg {COLORS[i] if k != "見直し" else ""}" style="width:{w:.3f}%">{txt}</div>'
-    out += f'</div><div class="ends"><span>0分</span><span>{total}分</span></div>'
+    small = [f'{k}{m}分' for (k, _, m) in c['rows'] if m / total * 100 < 9]
+    mid = f'<span>右端の白い所＝{"・".join(small)}</span>' if small else ''
+    out += f'</div><div class="ends"><span>0分</span>{mid}<span>{total}分</span></div>'
     for i, (k, d, m) in enumerate(c['rows']):
         out += f'<div class="tl"><div class="circ {COLORS[i] if k != "見直し" else ""}">{i + 1}</div><div class="nm">{e(k)}</div><div class="ds">{e(d)}</div><div class="mn">{m}分</div></div>'
     return out

@@ -99,6 +99,24 @@ def answer_lines(B, kind):
     return out
 
 
+def pts(p):
+    """「12【推定】」→「12点（THINKING の推定）」。数字でない物（「0（加えてよい）」）はそのまま。"""
+    p = str(p); est = '【推定】' in p; n = p.replace('【推定】', '')
+    if re.fullmatch(r'\d+', n):
+        return f'{n}点' + ('（THINKING の推定）' if est else '')
+    return n
+
+
+def ans_label(a):
+    """解答一覧に出す答え。16字までは answer_display のまま、長い物は記号だけ（文字と画像で同じ）。"""
+    if len(a) <= 16:
+        return a
+    marks = re.findall(r'([ア-ン]?\s?\([a-z]\))', a)  # 「ア (a) had・イ (d) our way」→「ア(a)・イ(d)」
+    if marks:
+        return '・'.join(m.replace(' ', '') for m in marks)
+    return a.split('　')[0][:16]  # 「i　you can't …」→「i」
+
+
 def main():
     datafile, partsdir, art, outdir = sys.argv[1:5]
     B = load_book(datafile, partsdir)
@@ -121,6 +139,7 @@ def main():
     d.p('画像フォルダ：DB「徹底解説」タブの U列（F00〜・P01〜。黄色の［画像 …］の場所に、同じ名前の画像を貼る。すぐ下の「キャプション：…」は画像のキャプション欄に入れて、その行は消す）')
     d.p('見出し画像：Y列が OK ならサムネ（Z列の名前の画像）、まだなら F00_見出し画像.png')
     d.p('有料ライン：この文書の最後まで無料部分。有料部分は「有料部分」の文書をそのまま続けて貼る。')
+    d.p('解説データの外の数字・言葉の出どころ（確かめる係が照合する所）：' + A['sources_memo'])
     d.hr()
     d.mark('［見出し画像：本文には貼らず、noteの一番上の「見出し画像」の枠に入れる（上のメモの画像）］')
     d.p(A['summary'] + 'この記事は、学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。')
@@ -161,6 +180,10 @@ def main():
     cards.append(dict(file='F02_1問まるごと_問題の場面.png', **S['f02_card']))
     for t in S.get('after_f02', []):
         d.p(t)
+    if S.get('pre_steps'):  # 国公立：F02 → 大学の出題意図 → F03 の順
+        d.h3(S['pre_steps']['h'])
+        for t in S['pre_steps'].get('p', []):
+            d.p(t)
     d.h3(S['steps_heading'])
     d.img('F03_1問まるごと_考え方の手順.png', S['f03_caption'])
     cards.append(dict(file='F03_1問まるごと_考え方の手順.png', kind='steps', title=S['steps_heading'], sub=S['f03_sub'], steps=S['steps']))
@@ -194,7 +217,7 @@ def main():
     else:
         f06 = 'F06_解答一覧.png'
         d.h2(f'解答一覧（全{nq}問）')
-        d.img(f06, f'{Y}年度 {U} {F} 英語 全{nq}問の解答（記述は解答例の要点）。')
+        d.img(f06, f'{Y}年度 {U} {F} 英語 全{nq}問の解答（記述の設問は「記述」。解答例の扱いは本文に）。')
         d.p('設問番号のすぐ右が答えです（画像と同じ内容です）。')
         parts = []
         kij = A.get('kijutsu_label', '記述（解答例は有料部分の解説PDF）')
@@ -204,12 +227,8 @@ def main():
                 if f'{no}-{q}' in A.get('kijutsu', []):  # 和訳・英作文など、答えが文の設問（設定ファイルで指定）
                     short.append(f'{q} 記述'); full.append(f'{q} {kij}')
                     continue
-                head_ = a.split('　')[0]  # 「i　you can't …」は記号だけ
-                if len(head_) > 16:
-                    marks = re.findall(r'([ア-ン]?\s?\([a-z]\))', head_)  # 「ア (a) had・イ (d) our way」→「ア(a)・イ(d)」
-                    head_ = '・'.join(m.replace(' ', '') for m in marks) if marks else head_[:16]
-                short.append(f'{q} {head_}')
-                full.append(f'{q} {a}' if len(a) <= 30 else f'{q} {head_}')  # 長い選択肢の文は記号だけ（無料部分を長くしない）
+                lab = ans_label(a)
+                short.append(f'{q} {lab}'); full.append(f'{q} {lab}')  # 文字と画像は同じ規則（ans_label）で作る
             parts.append((f'大問{no}', short))
             d.p(f'大問{no}', bold=True)
             d.p(' ／ '.join(full))
@@ -242,7 +261,7 @@ def main():
     d.h2('書いた人')
     d.img('F08_書いた人_この教材を作った人.png', 'この教材を作った人：学部別・逆算個別戦略塾 THINKING の塾長（受験の王様）。')
     for t in ['学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。',
-              'THINKING の塾長は「受験の王様」（朝倉徹大）。Instagram「受験の王様」（フォロワー約9万人・2026年12月時点）、YouTube「英語の王様」も同じ運営です。',
+              'THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。Instagram「受験の王様」（フォロワー約9万人・2026年12月時点）、YouTube「英語の王様」も同じ運営です。',
               '受験の王様の英語の個別指導講座は、受講した人が累計2,000名を超えています（2026年12月時点）。',
               '指導した生徒には、全落ちから早慶に全勝した生徒や、2026年度入試の受験生で河合塾の全統模試・私立志望者の全国1位になった生徒もいます。']:
         d.p(t)
@@ -306,8 +325,18 @@ def main():
         q.p(k, bold=True); q.p(v)
     q.h2(f'30秒でわかる{Y}年度の要点')
     q.ul(P['points30'])
+    q.h2(f'{Y}年度の基本データ')
+    q.img('P02_基本データ.png', f'{Y}年度 {U} {F} 英語の基本データ（数字ごとに出どころ）。')
+    q.ul(A['basic_data'])
+    cards.append(dict(file='P02_基本データ.png', kind='textbox', title=f'{Y}年度の基本データ', sub=f'{U} {F} 英語',
+                      boxes=[dict(paras=['・' + t for t in A['basic_data']])]))
     q.h2('大問ごとのポイント')
     q.p(P['parts_lead'])
+    diffs = [(pp['h'].split('—')[0].strip(), it[0]) for pp in P['parts'] for it in pp.get('diffs', [])]
+    if diffs:
+        q.img('P03_差がつく設問の一覧.png', f'{Y}年度 {U} {F} 英語で、とくに差がつく設問の一覧。')
+        cards.append(dict(file='P03_差がつく設問の一覧.png', kind='checklist', title='差がつく設問の一覧', sub=f'{Y}年度 {F} 英語',
+                          groups=[dict(label='とくに差がつく', color='y', items=[f'{a}：{b}' for a, b in diffs])]))
     for pp in P['parts']:
         q.h3(pp['h'])
         q.p(pp['lead'])
@@ -324,8 +353,8 @@ def main():
         for part in B['parts']:
             for qq in part['questions']:
                 if qq.get('rubric'):
-                    q.p(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{plain(qq.get("points", ""))}点）', bold=True)
-                    q.ul([f'{plain(r["element"])}（{plain(r["points"])}点）' for r in qq['rubric']])
+                    q.p(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）', bold=True)
+                    q.ul([f'{plain(r["element"])}（{pts(r["points"])}）' for r in qq['rubric']])
     q.h2('正解の確かめ方')
     for t in P['check']:
         q.p(t)
@@ -354,7 +383,7 @@ def main():
             chk.append(f'NG ハッシュタグに {t} がない')
     imgs = re.findall(r'［画像 (\S+) (\S+)］', free + q.html(''))
     chk.append(f'画像の目印：{len(imgs)}（無料 {len(re.findall("［画像 F", free))}）')
-    for bad in ['円', '準備中', '近日公開', '解いた', '最新', '日本一']:
+    for bad in ['円', '準備中', '近日公開', '解いた', '解き直', '答えを見ずに', '最新', '日本一', '赤本より']:
         for nm, h in [('無料', free), ('有料', q.html(''))]:
             body = re.sub(r'<[^>]+>', '', h)
             for mm in re.finditer(bad, body):

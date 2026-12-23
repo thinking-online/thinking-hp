@@ -9,7 +9,7 @@
  * - 見本の生徒は camp_members.mihon。本物のランキング・人数には数えない（0079）。
  */
 import { AuthError, verifySession } from './session.mjs';
-import { db, setting } from './db.mjs';
+import { db } from './db.mjs';
 import * as Camp from './camp.mjs';
 import { COURSES } from './kouza.mjs';
 
@@ -19,13 +19,13 @@ const roleOf = lv => (!lv ? '' : lv <= 9 ? '中学生' : lv <= 12 ? '高校生' 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const jstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
-/** 在籍の塾生（自習室だけの人・退塾した人は null） */
+/** 在籍の塾生（退塾した人・自習室だけの期限が過ぎた人は null）。full … 自習室だけの人ではない（講座は full の人だけ） */
 export async function student(pid) {
-  const r = await db('students?select=person_id,grade,pen_name,status,beta,membership,room_until,people!students_person_id_fkey(name,name_kana)&person_id=eq.' + encodeURIComponent(pid));
+  const r = await db('students?select=person_id,grade,pen_name,status,beta,membership,room_until,pref,people!students_person_id_fkey(name,name_kana)&person_id=eq.' + encodeURIComponent(pid));
   const s = r && r[0];
-  if (!s || s.status !== 'enrolled' || (s.membership && s.membership !== 'full') || (s.room_until && s.room_until < jstDay())) return null;
+  if (!s || s.status !== 'enrolled' || (s.room_until && s.room_until < jstDay())) return null;
   const p = Array.isArray(s.people) ? s.people[0] : s.people || {};
-  return { pid: s.person_id, level: levelOf(s.grade), pen: String(s.pen_name || '').trim().slice(0, 12), beta: !!s.beta, name: p.name || '', kana: p.name_kana || '' };
+  return { pid: s.person_id, level: levelOf(s.grade), pen: String(s.pen_name || '').trim().slice(0, 12), beta: !!s.beta, full: !s.membership || s.membership === 'full', pref: Camp.PREFS.includes(s.pref) || s.pref === Camp.ABROAD ? s.pref : '', name: p.name || '', kana: p.name_kana || '' };
 }
 /** ポータルの通行証 → その塾生。as … 先生が開いている生徒（見本の生徒だけ） */
 export async function whose(header, as) {
@@ -43,13 +43,15 @@ async function stages() {
 }
 export async function can(s, key) { const v = (await stages())[key]; return v === 'all' || (v === 'beta' && s.beta); }
 
-/** 塾生に無料で開いている講座 { 講座: true }。どれを開くかは settings の juku_kouza（{ open: 'all' か [講座の id] }）。入れるまでは、見本の生徒にだけ全部 */
-export async function courses(s) {
-  if (!(await can(s, 'jkouza'))) return {};
+/** その学年に合う講座（塾長 2026/12/23：学年に合う物だけ）：中学生はその学年の1つ、高校生・既卒・学年の決まっていない人は高校の講座の全部 */
+export function forLevel(lv) {
   const all = Object.keys(COURSES).filter(k => COURSES[k].room && !COURSES[k].hidden);
-  const v = await setting('juku_kouza', null).catch(() => null), open = v && v.open;
-  const L = open === 'all' ? all : Array.isArray(open) ? all.filter(k => open.includes(k)) : s.beta ? all : [];
-  return Object.fromEntries(L.map(k => [k, true]));
+  return lv && lv <= 9 ? all.filter(k => k === 'chu' + (lv - 6)) : all.filter(k => !/^chu\d$/.test(k));
+}
+/** 塾生に無料で開いている講座 { 講座: true }。在籍している間（退塾すると student() が null になり閉じる）。受付・支払い（kouza_pay）とは関係しない */
+export async function courses(s) {
+  if (!s.full || !(await can(s, 'jkouza'))) return {};
+  return Object.fromEntries(forLevel(s.level).map(k => [k, true]));
 }
 
 const rowOf = async (pid, cols) => ((await db('ippan_members?select=' + cols + '&person_id=eq.' + pid)) || [])[0] || null;
@@ -75,9 +77,9 @@ async function already(s) {
   return (rows || []).some(r => nm(r.family_name + r.given_name) === nm([f, ...g].join('')));
 }
 
-/** 参加する。学年とペンネームは塾の記録が正（無い物だけ、本人の答えを使う）。本名は申込の表に残るだけで、画面・ランキングには出さない */
+/** 参加する。学年・ペンネーム・都道府県は塾の記録が正（無い物だけ、本人の答えを使う）。本名は申込の表に残るだけで、画面・ランキングには出さない */
 export async function join(member, s, b) {
   if (!s.beta && await already(s)) throw Object.assign(new Error('same_name'), { code: 'same_name' });
   const [f, ...g] = String(s.name).trim().split(/[\s　]+/), [fk, ...gk] = String(s.kana).trim().split(/[\s　]+/), fam = f || '塾生', giv = g.join('') || fam;
-  return Camp.apply(member, { pen: s.pen || b.pen, level: s.level || b.level, pref: b.pref, family: fam, given: giv, familyKana: fk || 'みとうろく', givenKana: gk.join('') || 'みとうろく' }, { juku: true, mihon: s.beta });
+  return Camp.apply(member, { pen: s.pen || b.pen, level: s.level || b.level, pref: s.pref || b.pref, family: fam, given: giv, familyKana: fk || 'みとうろく', givenKana: gk.join('') || 'みとうろく' }, { juku: true, mihon: s.beta });
 }

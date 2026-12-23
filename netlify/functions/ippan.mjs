@@ -223,7 +223,7 @@ let capCache = null;
 /* ---------- 塾生ポータルから（netlify/lib/juku.mjs）。通行証はポータルの物（Authorization）。as … 先生が見本の生徒を開いている時 ----------
    juku_door … 入口のカードに出す数字と、参加ずみなら合宿の通行証（何も作らない）／ juku_join … 参加する（1回だけ）／ juku_open … 講座へ入る通行証 */
 async function jukuOp(b, header) {
-  const s = await Juku.whose(header, b.as), [fuyu, kz] = await Promise.all([Juku.can(s, 'fuyu'), Juku.can(s, 'jkouza')]);
+  const s = await Juku.whose(header, b.as), [fuyu, kz] = await Promise.all([Juku.can(s, 'fuyu'), s.full && Juku.can(s, 'jkouza')]);
   const on = fuyu && Date.now() < Date.parse(Camp.CAMP.end) && Date.now() >= Date.parse(Camp.CAMP.start);
   const pass = async r => { const x = issueIppanSession(r.id); return { session: x.token, expiresAt: x.expiresAt, me: { ...meOf(r), camp: await campMe(r), kouza: await Kouza.haveMap(r) } }; };
   if (b.op === 'juku_open') {
@@ -237,7 +237,7 @@ async function jukuOp(b, header) {
   let cm = r && await Camp.memberOf(r.id);
   if (b.op === 'juku_join' && !cm) cm = await Juku.join(r, s, b);
   if (cm && await campWait(r)) return json({ on: false });   // 合宿の画面がまだ開いていない間（自分の LINE で申し込んだ人）
-  if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen }, n: shared.n, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }
+  if (!cm) { const { shared } = await Camp.read(); return json({ on: true, state: 'new', pre: { level: s.level, pen: s.pen, pref: s.pref }, n: shared.n, live: shared.live && shared.live.all, today: Camp.dayIndex() }); }
   return json({ on: true, state: 'in', ...(await pass(r)), camp: await campView(r, cm) });
 }
 

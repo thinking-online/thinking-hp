@@ -18,7 +18,7 @@ const T = { ippan_members: [], camp_members: [], camp_links: [], camp_marks: [],
   zoom_rooms: [{ meeting_id: 11, first_day: '2026-12-01', last_day: '2099-01-01', active: true }],
   features: [{ key: 'fuyu', stage: 'beta' }, { key: 'jkouza', stage: 'beta' }, { key: 'nav2', stage: 'all' }, { key: 'kyotsu', stage: 'all' }],
   settings: [{ key: 'camp', value: { open: true, wait: '12/23（水）の夕方ごろ', split: 22 } }, { key: 'kouza_room', value: { open: { sugaku1a: true, kobun: true, nihonshi: true } } }, { key: 'kouza_pay', value: {} }],
-  students: [[TARO, '高3', null, true, 'full', '見本 太郎'], [HANA, '高2', 'はなまる', false, 'full', '山本 花'], [ROOMONLY, '高2', 'へや', false, 'room', '自習 子'], [SAME, '高1', 'おなじ', false, 'full', '合宿 一']].map(([person_id, grade, pen_name, beta, membership, name]) => ({ person_id, grade, pen_name, beta, membership, room_until: null, status: 'enrolled', people: { name, name_kana: null } })) };
+  students: [[TARO, '高3', null, true, 'full', '見本 太郎'], [HANA, '高2', 'はなまる', false, 'full', '山本 花'], [ROOMONLY, '高2', 'へや', false, 'room', '自習 子'], [SAME, '高1', 'おなじ', false, 'full', '合宿 一']].map(([person_id, grade, pen_name, beta, membership, name]) => ({ person_id, grade, pen_name, beta, membership, room_until: null, pref: person_id === HANA ? '北海道' : null, status: 'enrolled', people: { name, name_kana: null } })) };
 for (let i = 0; i < 12; i++) { const id = U(100 + i); T.ippan_members.push({ id, ou_line_id: 'U' + i, person_id: null, tester: false, stopped: false, nickname: '', line_name: '', picture: '', role: '高校生', level: 11, level_year: 2026 }); T.camp_members.push({ member_id: id, code: 'W2000' + (i % 10) + '', pen_name: 'ぺん' + i, level: 11, pref: ['東京', '大阪', '北海道'][i % 3], family_name: i ? '名' : '合宿', given_name: i ? '前' : '一', juku: false, mihon: false, created_at: '2026-12-22T0' + (i % 10), invite: 'ABCDE' + 'FGHJKLMNPQRS'[i] }); }
 const board = { shared: null, people: {} }, bad = [], ok = (c, m) => { console.log(c ? 'OK' : 'NG', m); if (!c) { bad.push(m); process.exitCode = 1; } }, zoom = [], writes = [];
 const JD = { [TARO]: 90 }, DEF = { ippan_members: () => ({ id: crypto.randomUUID(), tester: false, stopped: false, line_name: '', picture: '', target: '', answers: {} }), camp_members: () => ({ juku: false, mihon: false, created_at: new Date().toISOString() }) };
@@ -59,7 +59,6 @@ ok((await call({ op: 'juku_door', as: HANA }, staff)).s === 400 && (await call({
 ok((await call({ op: 'juku_door', as: TARO }, tk(RO, 'staff', true))).s === 400, '見るだけのスタッフは入れない');
 ok((await call({ op: 'juku_door', as: TARO }, tk(HANA, 'student'))).d.on === false, '生徒が as を付けても、自分の分だけ（stage が beta の間は、ふつうの塾生には出さない）');
 for (const op of ['juku_join', 'juku_open']) ok((await call({ op, pref: '東京' }, tk(HANA, 'student'))).s === 403, 'beta の間：ふつうの塾生の ' + op + ' は断る');
-ok((await call({ op: 'juku_door' }, tk(ROOMONLY, 'student'))).s === 400, '自習室だけの人には出さない');
 ok(!writes.filter(w => !/camp_board/.test(w)).length, 'ここまで、データベースに何も書いていない');
 const before = JSON.stringify((await call({ op: 'camp' }, IS.issueIppanSession(U(100)).token)).d), n0 = T.camp_members.length;
 let r = await call({ op: 'juku_door', as: TARO }, staff);
@@ -77,13 +76,19 @@ ok(r.d.camp.n === 12 && r.d.camp.me.rank === 1 && !JSON.stringify(r.d).includes(
 const k = r.d.camp.top[0].k; ok((await call({ op: 'camp_person', k }, im)).d.person.pen === r.d.camp.top[0].pen, 'ランキングの人を押すと詳細が出る（太郎から）');
 ok((await call({ op: 'camp_apply', pen: 'x' }, im)).s === 403, '塾生の行からは、ふつうの申込はできない');
 ok((await call({ op: 'print_token' }, im)).d.token, '印刷ページを開ける（無料）');
-r = await call({ op: 'juku_open', as: TARO }, staff); ok(r.d.me.kouza.sugaku1a && !r.d.me.kouza.daigaku && !r.d.me.kouza.honnyubu, '講座：部屋のある講座が開く（隠している講座・本入部は開かない）');
+r = await call({ op: 'juku_open', as: TARO }, staff); ok(r.d.me.kouza.sugaku1a && !r.d.me.kouza.chu3 && !r.d.me.kouza.daigaku && !r.d.me.kouza.honnyubu, '講座：高3には高校の講座が開く（中学の講座・隠している講座・本入部は開かない）');
 ok((await call({ op: 'room', kouza: 'sugaku1a' }, im)).d.room.units.length === 2, '講座の部屋に入れる'); ok((await call({ op: 'room', kouza: 'sugaku1a' }, IS.issueIppanSession(U(100)).token)).s === 400, '払っていない一般の人は、今までどおり講座に入れない');
 ok(JSON.stringify(await Kz.haveMap({ id: U(100) })) === '{}', '一般の人の me.kouza は変わらない');
 const T0 = T.students[0]; T0.status = 'left'; ok((await call({ op: 'me' }, im)).s === 401, '退塾したら、残った通行証でも入れない'); T0.status = 'enrolled';
-Date.now = () => rn + 200e3; T.features[0].stage = 'all'; r = await call({ op: 'juku_join', pref: '北海道', pen: 'かえたい' }, tk(HANA, 'student')); ok(r.d.state === 'in' && r.d.camp.me.pen === 'はなまる' && r.d.camp.n === 13 && !T.camp_members.find(x => x.pen_name === 'はなまる').mihon, '全員に出した後：塾生は本物のランキングに入る・ペンネームは塾の記録が正');
+Date.now = () => rn + 200e3; T.features[0].stage = 'all'; r = await call({ op: 'juku_join', pref: '沖縄', pen: 'かえたい' }, tk(HANA, 'student')); ok(r.d.state === 'in' && r.d.camp.me.pen === 'はなまる' && r.d.camp.n === 13 && !T.camp_members.find(x => x.pen_name === 'はなまる').mihon, '全員に出した後：塾生は本物のランキングに入る・ペンネームは塾の記録が正');
+ok(r.d.camp.me.pref === '北海道', '都道府県は塾の記録が正');
+{ const J = await import('../netlify/lib/juku.mjs'), HI = 'kobun,sugaku1a,sugaku2bc,sugaku3,butsurik,kagakuk,seibutsuk,chigakuk,butsuri,kagaku,seibutsu,nihonshi,sekaishi,chiri,seikei,rinri'; ok(J.forLevel(7).join() === 'chu1' && J.forLevel(9).join() === 'chu3' && [10, 12, 13, null].every(l => J.forLevel(l).join() === HI), '講座は学年に合う物だけ（中学生はその学年の1つ・高校生と既卒は高校の16）');
+  JD[HANA] = 300; Date.now = () => rn + 270e3; await call({ op: 'camp' }, IS.issueIppanSession(U(100)).token); const o = await call({ op: 'camp' }, IS.issueIppanSession(U(100)).token), me = o.d.camp.top.find(x => x.pen === 'はなまる'), other = o.d.camp.top.find(x => x.pen === 'ぺん1'), tok = IS.issueIppanSession(U(100)).token;
+  const a = (await call({ op: 'camp_person', k: me.k }, tok)).d.person, b2 = (await call({ op: 'camp_person', k: other.k }, tok)).d.person;
+  ok(Object.keys(me).join() === Object.keys(other).join() && Object.keys(a).join() === Object.keys(b2).join() && !/juku|mihon|T\d{4}|W\d{5}|塾生/.test(JSON.stringify([o.d.camp.top, o.d.camp.near, o.d.camp.prefs, o.d.camp.ew, a])), 'ほかの人に返すデータでは、塾生と合宿生の見分けがつかない（順位・人の詳細・県・東西）');
+  r = await call({ op: 'juku_door' }, tk(ROOMONLY, 'student')); ok(r.d.state === 'new' && r.d.pre.pref === '' && (await call({ op: 'juku_open' }, tk(ROOMONLY, 'student'))).s === 403, '自習室だけの人：合宿は足りない物だけ聞く・講座は開かない'); }
 r = await call({ op: 'juku_join', pref: '北海道' }, tk(SAME, 'student')); ok(r.s === 400 && r.d.error === 'same_name', '自分の LINE で申し込んだ人と同じ名前の塾生は、2人目を作らずに止める');
-T.camp_members = T.camp_members.filter(m => !m.juku); T.features[0].stage = 'beta'; Date.now = () => rn + 300e3; await call({ op: 'juku_door', as: TARO }, staff); Date.now = NOW;
+T.camp_members = T.camp_members.filter(m => !m.juku); T.features[0].stage = 'beta'; Date.now = () => rn + 340e3; await call({ op: 'juku_door', as: TARO }, staff); Date.now = NOW;
 
 /* ---------- 画面（本番の app/ と、見本のポータル） ---------- */
 const b = await chromium.launch(), SH = process.env.SHOTS, MIME = { '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2' };

@@ -704,6 +704,8 @@ def render_choices(choices) -> str:
     # 冊子に記号が無く語そのものを key にした表（会話文の空所など）は、記号の欄を広くする（2026-12-23）
     wide = any(len(str(c.get("key", "")).strip("()（）")) > 4 for c in choices)
     cls, head = ("choices choices-word", "語") if wide else ("choices", "記号")
+    if any(re.match(r"[(（].{1,3}[)）]\s*→", str(c.get("key", ""))) for c in choices):
+        head = "記号"  # 記号の並べかえ（例「(c)→(a)→(b)」）は語ではない
     t = (f'<table class="{cls}"><thead><tr><th class="c">{head}</th><th>選択肢と訳</th>'
          '<th>正解・不正解の理由</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
     return callout("navy", "【全選択肢の検討】", t, "choices-co")

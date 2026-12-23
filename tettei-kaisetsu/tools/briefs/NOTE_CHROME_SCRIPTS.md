@@ -230,21 +230,31 @@ window.__oldImgs.length;   // この数を控える
 ### 手順B：組み直した HTML の［画像 …］の行を、控えた画像に置きかえる（手順4の後、手順5の前）
 ```js
 window.__useOld = (html) => {
-  let k = 0, marks = 0;
+  let k = 0, marks = 0;   // 無料部分と有料部分をつないで1回で処理する（別々に動かすと番号が0に戻り、違う画像が入る）
   const out = html.replace(/<p>(?:<strong>)?［画像 ([^］\s]+) ([^］]+)］(?:<\/strong>)?<\/p>/g, (m, no, file) => {
     if (/^F07a/.test(no)) return m;              // F07a は Drive から貼るので目印のまま残す
     const src = window.__oldImgs[k++];
     if (!src) return m;
     if (/^P02/.test(no)) return m;               // P02 は作り直した記事があるので、数だけ数えて Drive から貼る
     marks++;
-    return '<figure><img src="' + src + '"></figure>';
+    // note は figure に id と幅・高さが無いと本文ごと空になる（2026-12-23 早稲田法2023で判明）。値は控えた画像の物を使う
+    const im = window.__oldMeta && window.__oldMeta[k - 1] || {};
+    return '<figure name="' + (im.name || ('img' + k)) + '" id="' + (im.name || ('img' + k)) + '"><img src="' + src + '" alt="" width="' + (im.w || 620) + '" height="' + (im.h || 324) + '"></figure>';
   });
   return { out, used: k, marks };
 };
-const a = __useOld(window.__free), b = __useOld(window.__paid || '');
-[a.used + b.used, window.__oldImgs.length];   // 2つが同じなら OK。違えば置きかえを使わず 8.3 に戻る
-// window.__free = a.out; window.__paid = b.out;   // 同じだった時だけ動かす
+const SEP = '<!--__PAID__-->';
+const r = __useOld(window.__free + SEP + (window.__paid || ''));
+[r.used, window.__oldImgs.length];   // 2つが同じなら OK。違えば置きかえを使わず 8.3 に戻る
+// [window.__free, window.__paid] = r.out.split(SEP);   // 同じだった時だけ動かす
 ```
+手順A で、幅・高さ・id も一緒に控えておく：
+```js
+window.__oldMeta = imgs.map(i => { const f = i.closest('figure'); return { name: f && (f.getAttribute('name') || f.id) || '', w: i.getAttribute('width') || i.naturalWidth, h: i.getAttribute('height') || i.naturalHeight }; });
+```
+（Chrome がこの記事で動いた figure の書き方を見つけたら、その形にそろえてこの節を直す。）
+- **消してはいけない行**：「解説PDFのサンプルを見る」（サンプルPDFのリンク）は本文の行。黄色い目印・キャプション・「▶ …」の行以外は消さない。
+
 見比べ（手順6）では、置きかえた画像の所（marks の数）は、原稿の［画像 …］の段落が figure になっただけなので差に数えない。
 
 ### 手順C：キャプションを入れる

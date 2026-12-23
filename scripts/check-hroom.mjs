@@ -32,14 +32,14 @@ regs.push({ id: 'juku', email: 't0001@students.thinking-online.com', first_name:
 for (const n of [1, 2, 5]) await Camp.ensureLink(await Camp.memberOf(U(n)));
 const v3 = await H.view({ id: U(3), nickname: 'ゆい' }, JAN), v4 = await H.view({ id: U(4), nickname: 'や' }, DEC);
 ok(/^https:/.test(v3.link) && /^W\d{5} ゆい$/.test(v3.name) && v3.live === 7, '本入部だけの人：専用リンクと番号が出る（' + v3.name + '）'); ok((await H.view({ id: U(3), nickname: 'ゆい' }, JAN)).link === v3.link && T.honbu_rooms.filter(r => r.member_id === U(3)).length === 1, 'もう一度開いても、同じ番号・同じリンク');
-const L2 = (await H.view({ id: U(2) }, JAN)); ok(L2.name === 'W10002 g2' && !T.honbu_rooms.some(r => r.member_id === U(2)), '合宿の人が本入部：合宿の番号をそのまま使う');
+const L2 = (await H.view({ id: U(2) }, JAN)); ok(L2.name === 'W10002 p2' && !T.honbu_rooms.some(r => r.member_id === U(2)), '合宿の人が本入部：合宿の番号をそのまま使う');
 ok((await H.closeLinks({ now: DEC })).skip === 'winter' && !stops.length, '1/6 まで：だれのリンクも止めない');
 brokenOrders = true; let thrown = false; try { await H.closeLinks({ now: JAN }); } catch (e) { thrown = true; } ok(thrown && !stops.length, '本入部の台帳が読めない時：1人も止めない'); brokenOrders = false;
 const c = await H.closeLinks({ now: JAN }), st = n => regs.find(r => r.email.startsWith('w1000' + n)).status; ok(c.stopped === 2 && st(1) === 'cancelled' && st(2) === 'approved' && st(5) === 'approved', '1/7 から：合宿だけの人は止まり、本入部した人・確かめる人は使える');
 ok(regs.find(r => r.id === 'juku').status === 'approved' && regs.find(r => r.id === 'coach').status === 'approved' && regs.find(r => v3.link.endsWith('/' + r.id)).status === 'approved' && regs.find(r => v4.link.endsWith('/' + r.id)).status === 'cancelled', '塾生・コーチには触らない。やめた人は止まる');
 let refuse = false; try { await Z.stopCampers(11, [{ id: 'juku', email: 't0001@students.thinking-online.com' }]); } catch (e) { refuse = true; } ok(refuse, '塾生の登録を渡しても、止めずに断る');
 ok((await H.closeLinks({ now: JAN })).stopped === 0, '次の回：同じ人を2回止めない');
-hon(U(1)); const v1 = await H.view({ id: U(1) }, JAN); ok(v1.link && regs.find(r => v1.link.endsWith('/' + r.id)).status === 'approved' && v1.name === 'W10001 g1', 'あとから本入部した人：新しいリンクで入れる（番号は同じ）'); ok((await H.closeLinks({ now: JAN })).stopped === 0, 'その後の見回りでも、止まらない');
+hon(U(1)); const v1 = await H.view({ id: U(1) }, JAN); ok(v1.link && regs.find(r => v1.link.endsWith('/' + r.id)).status === 'approved' && v1.name === 'W10001 p1', 'あとから本入部した人：新しいリンクで入れる（番号は同じ）'); ok((await H.closeLinks({ now: JAN })).stopped === 0, 'その後の見回りでも、止まらない');
 days[U(3)] = { [Camp.jstDay(JAN)]: 95, '2027-01-06': 800 }; const t3 = await H.view({ id: U(3), nickname: 'ゆい' }, JAN); ok(t3.today === 95 && t3.week === 95 + 720, '今日とこの7日の時間（1日12時間まで）');
 // Zoom の人数を増やした時
 { const z = { capacity: 500, was: 100, since: '2026-12-22T09:00:00Z' }, m = t => [{ started_at: t }]; ok(Camp.roomCap(z, m('2026-12-21T23:58:00Z')) === 100 && Camp.roomCap(z, m('2026-12-22T21:00:00Z')) === 500 && Camp.roomCap(z, []) === 500 && Camp.roomCap({ capacity: 100 }, m('2026-12-21T23:58:00Z')) === 100, '人数を増やす前から開いている会議は、開き直されるまで前の人数で数える'); }

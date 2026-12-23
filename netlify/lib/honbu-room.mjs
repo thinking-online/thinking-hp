@@ -2,7 +2,7 @@
  * 自習室の使える人（塾長 2026/12/22）：冬休み（1/6 まで）は合宿の人に無料で開放、1/7 からは本入部した人だけ。
  *
  * - 本入部した人の専用リンク：合宿に申し込んだ人は、合宿の番号とリンク（camp_links）をそのまま使う。
- *   合宿に申し込んでいない人には、番号（honbu_rooms）とリンク（honbu_links）を作る。Zoom の名前は「W番号 呼び名」。
+ *   合宿に申し込んでいない人には、番号（honbu_rooms）とリンク（honbu_links）を作る。Zoom の名前は「W番号 呼び名」（合宿の人はペンネーム。呼び名が無い人は「部員」。LINE の名前は本名の人がいるので出さない）。
  * - 1/7 から：本入部していない合宿の人・本入部をやめた人のリンクは、画面に出さず、Zoom の登録も止める（closeLinks。1時間に1回）。
  *   行は消さない（revoked_at を入れるだけ）。もう一度本入部したら、linkFor が新しいリンクを出す。
  * - 塾生（zoom_links）・コーチの登録には触らない。止めるのは、この2つの表にあって、メールが @camp.thinking-online.com の登録だけ。
@@ -18,8 +18,8 @@ const DAY = 86400e3;
 /** 自習室の番号と名前。合宿の人は合宿の番号、ほかの人は1回だけ作る */
 async function who(member) {
   const cm = await Camp.memberOf(member.id);
-  if (cm) return { id: cm.member_id, code: cm.code, given: cm.given_name, table: 'camp_links' };
-  const given = String(member.nickname || member.line_name || '').trim().slice(0, 12), get = () => db('honbu_rooms?select=code&member_id=eq.' + member.id).then(r => r && r[0]);
+  if (cm) return { id: cm.member_id, code: cm.code, pen: cm.pen_name, table: 'camp_links' };
+  const pen = String(member.nickname || '').trim().slice(0, 12), get = () => db('honbu_rooms?select=code&member_id=eq.' + member.id).then(r => r && r[0]);
   let row = await get();
   for (let i = 0; !row && i < 8; i++) {
     const code = 'W' + crypto.randomInt(10000, 100000);
@@ -29,7 +29,7 @@ async function who(member) {
     row = await get();
   }
   if (!row) throw new Error('honbu room code');
-  return { id: member.id, code: row.code, given, table: 'honbu_links' };
+  return { id: member.id, code: row.code, pen, table: 'honbu_links' };
 }
 
 /** 本入部した人の自習室：{ link, code, name, live（いま入っている人数）, today, week（この7日。分） }。本入部しているかは、呼ぶ側が先に確かめる */
@@ -42,7 +42,7 @@ export async function view(member, now = Date.now()) {
   ]);
   const cap = m => Math.min(m || 0, Camp.CAMP.capMin), d = days || {};
   const { full } = await Camp.seats(live && live.all);
-  return { link: full ? null : link, full: full || undefined, code: w.code, name: w.code + ' ' + (w.given || '部員'), live: live ? live.all : null,
+  return { link: full ? null : link, full: full || undefined, code: w.code, name: w.code + ' ' + (w.pen || '部員'), live: live ? live.all : null,
     today: days ? cap(d[Camp.jstDay(now)]) : null, week: days ? Object.values(d).reduce((a, m) => a + cap(m), 0) : null };
 }
 
@@ -53,7 +53,7 @@ export async function closeLinks({ now = Date.now(), budgetMs = 20000 } = {}) {
   const testers = new Set((await dbAll('ippan_members?select=id&tester=is.true&order=id')).map(r => r.id));   // 確かめる人は残す
   for (const table of ['camp_links', 'honbu_links']) {
     const by = new Map();
-    for (const r of await dbAll(table + '?select=member_id,meeting_id,registrant_id&revoked_at=is.null&order=member_id,meeting_id')) {
+    for (const r of await dbAll(table + '?select=member_id,meeting_id,registrant_id,old_regs&revoked_at=is.null&order=member_id,meeting_id')) {
       if (keep.has(r.member_id) || testers.has(r.member_id)) continue;
       by.set(r.meeting_id, [...(by.get(r.meeting_id) || []), r]);
     }
@@ -63,9 +63,9 @@ export async function closeLinks({ now = Date.now(), budgetMs = 20000 } = {}) {
       catch (e) { if (e.status !== 404) { log.failed += rows.length; console.error('close list', e.message); continue; } zoom = new Map(); }   // 会議がもう無い時は、印だけ付ける
       for (let i = 0; i < rows.length; i += 30) {
         if (Date.now() > deadline) { log.unfinished = true; return log; }   // つづきは次の回
-        const part = rows.slice(i, i + 30), live = part.filter(r => zoom.has(r.registrant_id));
+        const part = rows.slice(i, i + 30), ids = part.flatMap(r => [r.registrant_id, ...(r.old_regs || []).map(o => o.id)]).filter(x => zoom.has(x));   // 名前を変える前のリンクも止める
         try {
-          if (live.length) await Z.stopCampers(meeting, live.map(r => ({ id: r.registrant_id, email: zoom.get(r.registrant_id) })));
+          for (let j = 0; j < ids.length; j += 30) await Z.stopCampers(meeting, ids.slice(j, j + 30).map(id => ({ id, email: zoom.get(id) })));
           await db(table + '?meeting_id=eq.' + meeting + '&member_id=in.(' + part.map(r => r.member_id).join(',') + ')', { method: 'PATCH', body: JSON.stringify({ revoked_at: new Date(now).toISOString() }) });
           log.stopped += part.length;
         } catch (e) { log.failed += part.length; console.error('close links', e.message); }

@@ -102,10 +102,10 @@ export async function roomLink(pid) {
 
 /** まとめた塾生の、前のW番号のリンクを止める（残すと、そこから入った時間が塾の記録に入らず、ずれる）。塾のリンクがある時だけ止める＝入れない時間を作らない。だめでも画面は出し、次に開いた時にもう一度 */
 export async function stopOld(s, cm) {
-  const L = (await db('camp_links?select=meeting_id,registrant_id&revoked_at=is.null&member_id=eq.' + cm.member_id)) || [];
+  const L = (await db('camp_links?select=meeting_id,registrant_id,reg_email,old_regs&revoked_at=is.null&member_id=eq.' + cm.member_id)) || [];
   if (!L.length || !(await roomLink(s.pid))) return 0;
   for (const l of L) {
-    await stopCampers(l.meeting_id, [{ id: l.registrant_id, email: camperEmail(cm.code) }]);
+    await stopCampers(l.meeting_id, [{ id: l.registrant_id, email: l.reg_email || camperEmail(cm.code) }, ...(l.old_regs || [])]);
     await db('camp_links?member_id=eq.' + cm.member_id + '&meeting_id=eq.' + l.meeting_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ revoked_at: new Date().toISOString() }) });
   }
   return L.length;

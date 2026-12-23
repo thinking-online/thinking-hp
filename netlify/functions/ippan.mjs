@@ -221,7 +221,7 @@ async function campView(r, cm, lite) {   // lite … 開いている間の読み
   const [b, link, plan, invite, pm] = await Promise.all([cm.mihon ? Camp.readMihon(cm) : Camp.read(cm.member_id), may ? Camp.ensureLink(cm).catch(() => null) : cm.juku && r.person_id && !cm.mihon ? Juku.roomLink(r.person_id).catch(() => null) : null,
     lite ? null : Plan.get(cm.member_id, hb).catch(() => null), lite ? cm.invite || null : Mission.ensureInvite(cm).catch(() => null), lite ? null : Print.memberPrint(cm.member_id).catch(() => null)]);
   const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
-  const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, given: cm.given_name, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
+  const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
   return lite ? { ...v, lite: true } : { ...v, plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;

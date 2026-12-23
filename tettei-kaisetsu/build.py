@@ -1162,6 +1162,12 @@ def check_banned_and_english(b, html_src: str, rep: Report):
     if ngs:
         rep.warn(f"「公表していない」と言い切っている所が {len(ngs)} か所。「大学の◯◯（見た資料の名前）には載っていません」か"
                  f"「確かめられていません」に直す（大学の発表そのものを写した文ならそのままでよい）：{'／'.join(ngs[:5])}")
+    # 解説の作り方（だれがどう答えを出したか）は本に書かない
+    mk = [re.sub(r"\s+", " ", text[max(0, m.start() - 14):m.end() + 14])
+          for m in re.finditer(r"答えを見ずに|解答を見ずに|見ないで(?:解|作)|私たちが解|別の係", text)]
+    if mk:
+        rep.warn(f"解説の作り方を書いた所が {len(mk)} か所。読者には要らないので消すか「参考の解答と照合し、本文の根拠で確かめています」の形に直す："
+                 f"{'／'.join(mk[:5])}")
     for p in b["parts"]:
         check_part_english(p, rep)
         if not str(p.get("source") or "").strip():

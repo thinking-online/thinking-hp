@@ -5,7 +5,7 @@ d, univ, fac, year = sys.argv[1:5]
 out = []
 for f in sorted(x for x in glob.glob(f"{d}/content/parts/part*.py") if re.fullmatch(r"part\d+\.py", os.path.basename(x))):  # part1_qa.py などの分割ファイルは飛ばす
     sp = importlib.util.spec_from_file_location("p", f); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); P = m.PART
-    out.append(f"<h2>大問{html.escape(str(P['no']))}</h2>")
+    out.append(f"<h2>{html.escape(str(P.get('label') or '大問' + str(P['no'])))}</h2>")
     qs = P["questions"]
     if P.get("omitted"):  # 扱わない大問（放送文のないリスニングなど）は、答えがないことを1行で書く
         out.append("<p class=n>この大問は、放送文・本文が手元にないため、解答はありません。</p>")

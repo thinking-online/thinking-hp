@@ -515,7 +515,7 @@ def render_question(q, anchor: str = "") -> str:
         out.append(callout("teal", "【正解の根拠】", head + paras(q["basis"]), "basis"))
     if q.get("choices"):
         # v2：全選択肢の表。旧の誤答表（wrong）が残っていても出さない（重複させない）
-        out.append(render_choices(q["choices"]))
+        out.append(render_choices(q["choices"], q.get("why_label", "")))
     elif q.get("wrong"):
         rows = [[f'× {w["choice"]}', w["why"], w["lack"]] for w in q["wrong"]]
         # 誤答が語句・文（整序の誤答例など）のときは選択肢の列を折り返せる幅にする（nowrap だと他の列が潰れる）
@@ -705,15 +705,16 @@ def render_evidence(q, ans) -> str:
     return callout("teal", "", head + "".join(inner[n_head:]), "evidence")
 
 
-def render_choices(choices) -> str:
-    """全選択肢の表：記号（正解＝緑の ○、誤答＝朱の ×）｜英語と訳｜理由（誤答は「選ぶ人の思考」も）。"""
+def render_choices(choices, ng_label="") -> str:
+    """ng_label：設問に書いた why_label。×の行のうち、選択肢ごとの why_label が無い行の見出しに使う。
+    全選択肢の表：記号（正解＝緑の ○、誤答＝朱の ×）｜英語と訳｜理由（誤答は「選ぶ人の思考」も）。"""
     trs = []
     for c in choices:
         ok = bool(c.get("ok"))
         mark = "○" if ok else "×"
         en = f'<div class="c-en">{md(c.get("en", ""))}</div>' if c.get("en") else ""
         ja = f'<div class="c-ja">{md(c["ja"])}</div>' if c.get("ja") else ""
-        why_lbl = c.get("why_label") or ("なぜ正解か" if ok else "どこがずれるか")
+        why_lbl = c.get("why_label") or ("なぜ正解か" if ok else ng_label or "どこがずれるか")
         why = f'<div class="c-why"><span class="c-lbl">{why_lbl}</span>{md(c.get("why", ""))}</div>'
         who = ""
         if not ok and c.get("who"):

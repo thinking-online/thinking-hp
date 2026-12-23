@@ -15,7 +15,8 @@ def walk(o,p=''):
         for i,v in enumerate(o): yield from walk(v,p+f'[{i}]')
     elif isinstance(o,str): yield p,o
 for f in sorted(glob.glob(D+'/content/parts/part*.py')):
-    P=runpy.run_path(f)['PART']; c=0;bad=0
+    P=runpy.run_path(f).get('PART'); c=0;bad=0
+    if P is None: print(f[-8:],'PART がまだ無い（書きかけ）ので飛ばした'); continue
     for p,s in walk(P):
         if re.search(r'/(evidence\[\d+\]/en|underline\[\d+\]/text|parse\[\d+\]/en)$',p) and '/examples' not in p:
             for seg in re.split(r'…|\.\.\.|／|\( ?[A-Za-z] ?\)|[ぁ-んァ-ヶ一-龥。、（）「」]+',re.sub(r'\*\*|__|\[\[|\]\]','',s)):

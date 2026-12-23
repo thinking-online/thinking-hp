@@ -903,7 +903,8 @@ def render_summary(b) -> str:
 
     out.append('<h2 id="sum-review">失点の型別の復習動線</h2>')
     if s.get("review_lead"):
-        out.append(paras(s["review_lead"]))
+        # 見出しと前置きだけがページ末に残らないよう、次の表と離さない
+        out.append(paras(s["review_lead"]).replace("<p", '<p style="break-after: avoid"'))
     # 該当設問は大問ごとに 1 行にまとめ、行の中では折り返してよい（nowrap にしない＝はみ出し防止）
     trs = []
     for t in s["miss_types"]:
@@ -912,7 +913,7 @@ def render_summary(b) -> str:
             ids = [q["id"] for q in p["questions"] if t["key"] in q.get("miss_types", [])]
             if ids:
                 groups.append(f'<div class="hit-grp"><span class="hit-part">大問{md(p["no"])}：</span>'
-                              f'{"　".join('<span class="nw">' + md(x) + "</span>" for x in ids)}</div>')
+                              f'{"　".join('<span class="nw">' + md(re.sub(r"^Question (?=[0-9])", "Q", str(x))) + "</span>" for x in ids)}</div>')
         n = sum(1 for _p, q in all_questions(b) if t["key"] in q.get("miss_types", []))
         hits = "".join(groups) + f'<div class="hit-n">計{n}問</div>' if groups else "—"
         trs.append(f'<tr><td class="key">{md("【" + t["key"] + "】")}{md(type_name_chunks(t["name"]))}</td><td class="hits">{hits}</td>'
@@ -925,7 +926,7 @@ def render_summary(b) -> str:
     out.append('<div><h2 id="sum-self">自己採点表</h2>')
     rows = []
     for p, q in all_questions(b):
-        rows.append(f'<tr><td class="key nowrap">大問{md(p["no"])}</td><td class="c{" nowrap" if len(str(q["id"])) <= 8 else ""}">{md(q["id"])}</td>'
+        rows.append(f'<tr><td class="key nowrap">大問{md(p["no"])}</td><td class="c{" nowrap" if len(str(q["id"])) <= 8 or re.fullmatch(r"Question [0-9A-Z()]{1,5}", str(q["id"])) else ""}">{md(q["id"])}</td>'
                     f'<td>{md(q["type"])}</td><td class="c nowrap">{md(self_points(q.get("points", "—"), official))}</td>'
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')

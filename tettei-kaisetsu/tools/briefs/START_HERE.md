@@ -47,7 +47,7 @@ THINKING（学部別・逆算個別戦略塾。運営：受験の王様）の「
 | やりたいこと | 読む順 |
 |---|---|
 | 届いた問題・解答をシートに入れる（過去問シートを埋める） | INTAKE_BRIEF.md → ANSWER_POLICY.md |
-| 入試要項を集めて数字を確定する | YOUKOU_BRIEF.md |
+| 入試要項を集めて数字を確定する | YOUKOU_BRIEF.md（Chrome に頼む時は YOUKOU_CHROME.md をそのまま貼る） |
 | 確定した数字を公開中の記事にそろえる | KIHON_SYNC_BRIEF.md → NOTE_UPDATE_CHROME.md |
 | 年度の解説 PDF を作る | WRITER_BRIEF.md（明治は WRITER_BRIEF_MEIJI.md も）→ SOLVER_BRIEF.md → QA_BRIEF.md → DELIVERY_POLICY.md |
 | 年度の note 記事を作る | NOTE_TEMPLATE.md → NOTE_REVIEW_BRIEF.md → NOTE_PUBLISH_CHROME.md |

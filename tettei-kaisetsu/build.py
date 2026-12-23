@@ -745,7 +745,7 @@ def render_part(i, p) -> str:
     out.append(f'<h2 id="p{i}-map">{md(p.get("map_title", "英文マップ ― 段落の流れと設問の在りか"))}</h2>')
     if p.get("map_flow"):
         out.append(f'<div class="flow">{md(p["map_flow"])}</div>')
-    out.append(table(["段落", "役割", "内容", "設問"], p["map"], "map", ["para", "role", "", "qs"]))
+    out.append(table(p.get("map_head", ["段落", "役割", "内容", "設問"]), p["map"], "map", ["para", "role", "", "qs"]))
     if p.get("map_note"):
         out.append(callout("navy", "", paras(p["map_note"])))
 

@@ -441,6 +441,7 @@ def chars_rule(q) -> str:
 
 
 _OFFICIAL = False  # render_html が本ごとに決める（配点を大学が公表している本だけ True）
+_KIJUTSU_BOOK = False  # render_html が本ごとに決める（記述の設問がある本だけ True）
 
 
 def render_question(q, anchor: str = "") -> str:
@@ -460,7 +461,8 @@ def render_question(q, anchor: str = "") -> str:
     # 出題意図（短い）も塊に入れる：見出し＋要約だけがページ末に残るのを防ぐ
     if q.get("intent"):
         # 記述（国公立）では「出題意図」が大学の公表した物に見えるので、THINKING の読みだと分かる見出しにする
-        lbl = "【この設問のねらい（THINKING の読み）】" if q.get("kijutsu_v3") else "【出題意図】"
+        # 同じ本の選択問題も同じ見出しにそろえる（_KIJUTSU_BOOK。記述の設問が1つもない本＝私立は前のまま）
+        lbl = "【この設問のねらい（THINKING の読み）】" if (_KIJUTSU_BOOK or q.get("kijutsu_v3")) else "【出題意図】"
         out.append(callout("navy", lbl, paras(q["intent"])))
     # 記述：下線部と満点の答案例も見出しと同じ塊に入れる（答案例だけが次のページに送られて、下に大きな空白ができるのを防ぐ）
     if q.get("underline"):
@@ -955,7 +957,8 @@ def nowrap_short_th(src: str) -> str:
 
 
 def render_html(b) -> str:
-    global _OFFICIAL
+    global _OFFICIAL, _KIJUTSU_BOOK
+    _KIJUTSU_BOOK = any(q.get("kijutsu_v3") for _, q in all_questions(b))
     _OFFICIAL = points_official(b)  # 採点の要素の表の見出し（render_question は本 b を受け取らないのでここで決める）
     css = CSS_PATH.read_text(encoding="utf-8")
     color = b.get("cover_color", "#1f2d3d")

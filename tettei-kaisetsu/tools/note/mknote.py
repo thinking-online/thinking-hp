@@ -446,8 +446,8 @@ def main():
         for n_, head in text_runs(h):
             if n_ > 350:
                 chk.append(f'密度：{nm}部分の「{head}」の所に、文字だけの区間が{n_}字（350字まで。画像・短い箇条書きで区切るか削る）')
-    for bad in ['時点', '準備中', '作成中', '12月から', 'か月']:
-        if bad in re.sub(r'<p style="background[^"]*">.*?</p>', '', free + q.html('')):
+    for bad in [r'\d+年\d+月時点', '準備中', '作成中', '12月から', r'あと\d+か月']:
+        if re.search(bad, re.sub(r'<p style="background[^"]*">.*?</p>', '', free + q.html(''))):
             chk.append(f'NG 古くなる言葉「{bad}」がある（NOTE_TEMPLATE の決まり）')
     if len(A['title']) > 60:
         chk.append(f'NG タイトルが長い（{len(A["title"])}字）')

@@ -192,3 +192,22 @@ HTMLInputElement.prototype.click = function () {
 ```
 
 サムネの大きさが 1280×670 でなくても、縦横の比率がほぼ同じなら切り抜き画面でそのまま保存してよい。
+
+---
+
+## さかのぼりの直し（v2）の確認（NOTE_UPDATE_CHROME.md の 8.4）
+
+「直す所の一覧」の文書から、「消す：」の段落を `window.__del`、「足す（…）：」の段落を `window.__add` に、文字列の並びで入れる（一覧の行は120字で切れているので、各行の頭の30字だけを使う）。黄色い目印（［…］で始まる行）・キャプション・カードの「▶」の行は、入れたあとで消える物なので入れない。
+
+```js
+const ed = document.querySelector('.ProseMirror[contenteditable="true"]');
+const body = ed.innerText.replace(/\s+/g, '');
+const key = s => s.replace(/\s+/g, '').slice(0, 30);
+const addKeys = new Set((window.__add || []).map(key));
+const stillThere = (window.__del || []).filter(s => body.includes(key(s)) && !addKeys.has(key(s)));   // 0個なら OK
+const missing = (window.__add || []).filter(s => !body.includes(key(s)));     // 0個なら OK
+const stale = ['フォロワー', '月時点', '作成中', '準備中', '12月から'].filter(w => ed.innerText.includes(w)); // 0個なら OK
+[stillThere, missing, stale];
+```
+
+文の一部だけを直した段落（頭の30字が「消す」と「足す」で同じ）は、`stillThere` から外してある。そうした段落は、直した所（一覧で「消す」と「足す」を見比べて違う語）が本文で新しい方になっているかを目で見る。

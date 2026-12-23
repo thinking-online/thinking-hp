@@ -43,3 +43,14 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | paid | 有料部分：pdf_lead・howto（P01）・points30・parts（大問ごとの lead と diffs）・rubric_list（国公立は true：採点の要素の一覧をデータから出す）・check |
 
 見本：中央大学 法学部 2026（私立）と奈良女子大学 前期 2026（国公立）の article.json は、DB「徹底解説」タブのその行の Q列に置き場所を書いてある（Drive の作業フォルダ）。
+
+## retro_v2.py（公開中の記事を v2 に作り直す）
+
+NOTE_TEMPLATE.md「さかのぼりの直し」の道具。
+
+```
+python3 retro_v2.py 無料部分.html 有料部分.html patch.json 出力フォルダ      # 年度記事
+python3 retro_v2.py --matome まとめ記事.html patch.json 出力フォルダ         # まとめ記事
+```
+
+入力の html は DB の文書の HTML 書き出し。出力は新しい原稿（free.html・paid.html／matome.html）、直す所の一覧（changes.md）、検査（check.txt）。patch.json に書く物は retro_v2.py の頭の説明を見る。F07a は cards.json（kind: textbox）を作って noteimg.py で。

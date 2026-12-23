@@ -7,6 +7,7 @@ cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_sr
   rows（大問ごとの material・min・〔points_official の時〕pt）, time_plan, diff_points, answer_notes, sources,
   任意で exam_head（冒頭の試験情報の1行目を置き換える。学部で配点が違う時など）、time_note（冒頭の注の1行目を置き換える）、
   univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls,
+  cover_sub（表紙の大学名・学部の下の小さな行。学部名が長くて表紙で途中改行する時に、日程などをこちらへ）、
   miss_types（総まとめの失点の型 A〜E を、その本の設問に合わせて書き直す時。key・name・lack・action の辞書のリスト）。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
@@ -55,7 +56,7 @@ pt_note = (CFG.get("points_note2") or
            f"※ 設問ごとの配点は大学が公表していません。自己採点表の点（マーク各1点）はTHINKINGの【推定】で、合計は大学の配点（{CFG['eng_points']}点）と一致しません。目安時間もTHINKINGの推定です。")
 BOOK = {
     "id": CFG["id"], "univ": CFG.get("univ", "中央大学"), "faculty": CFG["faculty"], "year": CFG["year"], "subject": "英語",
-    "cover_color": CFG.get("cover_color", "#1d3b5e"), "cover_sub": "", "footer_note": "",
+    "cover_color": CFG.get("cover_color", "#1d3b5e"), "cover_sub": CFG.get("cover_sub", ""), "footer_note": "",
     "howto": ["問題冊子を印刷して手元に置いてください。この解説には問題文・英文本文を載せていません。設問の下線部と短い引用だけを示します。",
               "まず時間を計って通して解き、総まとめの解答一覧で採点してから、各大問の解説を読んでください。各大問は「この文章の正体 → 設問タイプと攻め方 → 英文マップ → 設問ごとの解説 → 全訳」の順です。",
               "落とした設問は、総まとめの「失点の型別の復習動線」で型（A〜E）に分け、型ごとに復習します。",

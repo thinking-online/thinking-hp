@@ -185,12 +185,13 @@ def shot(c):
 def timebars(c):
     """年度ごとの帯を縦に並べる（まとめ記事用）。bars: [[年度, [分, …]], …]、short: 帯の中の短い名前。"""
     out = head(c)
-    for name, mins in c['bars']:
+    for name, mins, *sh in c['bars']:  # 3つ目に、その帯だけの短い名前を書ける
+        short = sh[0] if sh else c['short']
         total = sum(mins)
         out += f'<div class="label y" style="margin:14px 0 6px">{e(name)}</div><div class="bar" style="height:120px">'
         for i, m in enumerate(mins):
             last = i == len(mins) - 1
-            txt = f'{e(c["short"][i])}<br>{m}分' if m / total * 100 >= 9 else ''
+            txt = f'{e(short[i])}<br>{m}分' if m / total * 100 >= 9 else ''
             out += f'<div class="seg {"" if last else COLORS[i]}" style="width:{m / total * 100:.3f}%">{txt}</div>'
         out += '</div>'
     if c.get('note'):

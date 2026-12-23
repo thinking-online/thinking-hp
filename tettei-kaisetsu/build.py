@@ -524,7 +524,11 @@ def render_question(q, anchor: str = "") -> str:
     if q.get("rubric") and q.get("selfcheck", True):
         out.append(render_selfcheck(q))
     if q.get("note"):
-        out.append(callout("verm", "【要注意の罠】", paras(q["note"]), "trap"))
+        # 罠でない補足（配点の理由・語の説明など）は note_label で見出しを変える（紺の枠。例 "補足"）
+        if q.get("note_label"):
+            out.append(callout("navy", f'【{q["note_label"]}】', paras(q["note"])))
+        else:
+            out.append(callout("verm", "【要注意の罠】", paras(q["note"]), "trap"))
     if q.get("alt_note"):
         # 市販の解答と異なる読みも成り立つ場合の補足（正解の説明より目立たせない）
         out.append(callout("navy", "【別の解釈について】", paras(q["alt_note"]), "small"))

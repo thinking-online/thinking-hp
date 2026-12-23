@@ -431,7 +431,9 @@ def render_question(q, anchor: str = "") -> str:
         out.append(f'<p class="q-target">{md(q["target"])}</p>')
     # 出題意図（短い）も塊に入れる：見出し＋要約だけがページ末に残るのを防ぐ
     if q.get("intent"):
-        out.append(callout("navy", "【出題意図】", paras(q["intent"])))
+        # 記述（国公立）では「出題意図」が大学の公表した物に見えるので、THINKING の読みだと分かる見出しにする
+        lbl = "【この設問のねらい（THINKING の読み）】" if q.get("kijutsu_v3") else "【出題意図】"
+        out.append(callout("navy", lbl, paras(q["intent"])))
     # 記述：下線部と満点の答案例も見出しと同じ塊に入れる（答案例だけが次のページに送られて、下に大きな空白ができるのを防ぐ）
     if q.get("underline"):
         out.append(render_underline(q))

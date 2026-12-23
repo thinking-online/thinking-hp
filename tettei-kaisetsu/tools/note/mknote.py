@@ -326,6 +326,7 @@ def main():
                 continue
             sel = []  # 選択の設問（採点基準が無い設問）は、続く分を1つの囲みにまとめる
             for qid, a, typ, written in items:
+                a = A.get('ans_over', {}).get(f'{no}-{qid}') or a  # 全員正解の設問など、書き方を指定したい時だけ
                 if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
                     lab = f'{no}-{qid}'
                 elif re.search(r'\d', qid):  # 「問1」「(1)」など、番号のある名前はそのまま見せる
@@ -391,7 +392,7 @@ def main():
     else:
         d.img(f07, f'{Y}年度 {U} {F} 英語：すすめる解く順番と目安時間（合計{total}分。THINKING の推定）。')
     cards.append(dict(file=f07, kind='timebar', title='解く順番と時間の割合' if unit == '%' else f'解く順番と目安時間（合計{total}分）',
-                      sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else '（目安時間は THINKING の推定）', unit=unit,
+                      sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else A.get('f07_sub') or '（目安時間は THINKING の推定）', unit=unit,
                       rows=rows, short=A['f07_short']))
     for p_ in A['parts_text']:
         h3, _, rest = p_['head'].partition('・')  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ

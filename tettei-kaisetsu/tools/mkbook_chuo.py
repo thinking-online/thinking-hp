@@ -42,7 +42,7 @@ for (n, P), row in zip(parts, CFG["rows"]):
     pt = sum(pts(q) for q in qs) if not CFG.get("points_official") else row["pt"]
     total += pt
     struct.append([P["no"], row["material"], f"約{P['body_words']:,}語" if P.get("body_words") else "—",
-                   f"マーク{k}", f"{pt}" + ("" if CFG.get("points_official") else "【推定】"), row["min"]])
+                   (f"マーク{k}" if k == len(qs) else f"設問{len(qs)}・マーク{k}"), f"{pt}" + ("" if CFG.get("points_official") else "【推定】"), row["min"]])
 
 src_name = CFG["answer_src"]  # 例: "大学公表の解答"
 # 3行に分けて出す（list → 段落ごと）。ラベル【…】の途中や、ラベルと数字の間で改行しないように

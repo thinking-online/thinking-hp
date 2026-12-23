@@ -147,6 +147,22 @@ def maru(n: int) -> str:
     return MARU[n - 1] if 1 <= n <= len(MARU) else f"({n})"
 
 
+RUN_MAX = 26  # 右上の柱（章名）の最大の字数。これを超えると柱が語の途中で折り返すので短くする
+
+
+def run_title(p) -> str:
+    """右上の柱に出す章名。題の「 ― 」より前（主題）だけにし、まだ長ければ「・」「、」などの切れ目で切って「…」を付ける
+    （CLAUDE.md：短い言葉を途中で改行しない。柱は1行に収める）。"""
+    t = re.sub(r"\*\*|\[\[|\]\]|__", "", str(p.get("title", "")))
+    t = re.split(r"\s*[―—]\s*", t)[0].strip()
+    head = f"大問{p.get('no', '')}\u3000"
+    room = RUN_MAX - len(head)
+    if len(t) > room:
+        cut = max((t.rfind(ch, 0, room) for ch in "・、，　 「（"), default=-1)
+        t = (t[:cut] if cut >= room // 2 else t[:room - 1]).rstrip("・、，　 「（") + "…"
+    return head + t
+
+
 def css_str(s) -> str:
     return str(s).replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
 
@@ -750,7 +766,7 @@ def render_core(i, p) -> str:
 
 
 def render_part(i, p) -> str:
-    out = [f'<h1 id="part{i}"><span class="h1-eyebrow">大問{md(p["no"])}&#x3000;</span>{md(p["title"])}</h1>']
+    out = [f'<h1 id="part{i}" data-run="{esc(run_title(p))}"><span class="h1-eyebrow">大問{md(p["no"])}&#x3000;</span>{md(p["title"])}</h1>']
     if p.get("source"):
         out.append(f'<div class="part-source"><span class="src-lbl">出典</span>{md(p["source"])}</div>')
     out.append(f'<div class="chapter-lead">{md(p["lead"])}</div>')

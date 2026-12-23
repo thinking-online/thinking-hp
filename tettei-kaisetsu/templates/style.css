@@ -116,6 +116,12 @@ h1, h2, h3, h4 {
 /* 章：紺の帯＋金の下線 */
 h1 {
   string-set: chapter content(text);
+}
+/* 大問の章は短い章名（build.py の run_title）を柱に使う。長い題が柱で語の途中で折り返さないように */
+h1[data-run] {
+  string-set: chapter attr(data-run);
+}
+h1 {
   page-break-before: always;
   break-before: page;
   font-family: "Noto Serif CJK JP", serif;

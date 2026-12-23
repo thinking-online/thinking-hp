@@ -54,12 +54,12 @@ export function milestone(rows, t, now = Date.now()) {
 /** 売れた時の通知の中身。x = { item 何が, yen, name だれ, lv か grade 学年, todo やる事, lines くわしい事（Slack の書き方のまま）, warn 気をつける事, test }、label … 累計の名前 */
 export function parts(x, rows, label, now = Date.now()) {
   const t = rows && tally(rows, now), g = x.grade || LV[x.lv], m = t && !x.test ? milestone(rows, t, now) : '';
-  const top = [`:tada: *${yen(x.yen)}円*　${esc(x.item)}　${esc(x.name || '呼び名なし')} さん${g ? '（' + esc(g) + '）' : ''}${x.test ? '\n（テスト環境・売上に数えない）' : ''}`];
+  const top = [`:tada: *${yen(x.yen)}円*　${esc(x.item)}${x.noName ? '' : '　' + esc(x.name || '呼び名なし') + ' さん'}${g ? '（' + esc(g) + '）' : ''}${x.test ? '\n（テスト環境・売上に数えない）' : ''}`];
   if (t) top.push({ small: `${label}　${t.month}月 *${t.m.n}件 / ${yen(t.m.yen)}円*　·　今日 *${t.d.n}件 / ${yen(t.d.yen)}円*` });
   if (m) top.push(m);
   if (x.todo) top.push(`:point_right: *${esc(x.todo)}*`);
   for (const w of x.warn || []) top.push(':warning: ' + esc(w));
-  const detail = [(x.lines || []).concat('日時　' + md(now)).join('\n')];
+  const detail = [(x.lines || []).concat('日時　' + md(x.at || now)).join('\n')];
   if (t) {
     const L = t.by.slice(0, 12), w = Math.max(...L.map(r => yen(r.yen).length)), c = Math.max(...L.map(r => String(r.n).length));   // 数字をそろえる（名前は最後なので、全角でもずれない）
     detail.push((L.length > 1 ? `:bar_chart: *${t.month}月の内訳*\n` + '```' + L.map(r => yen(r.yen).padStart(w) + '円  ' + String(r.n).padStart(c) + '件  ' + esc(r.name)).join('\n') + (t.by.length > 12 ? '\nほか ' + (t.by.length - 12) + '種類' : '') + '```\n' : '') + `${label}の全部の累計　*${t.all.n}件 / ${yen(t.all.yen)}円*`);

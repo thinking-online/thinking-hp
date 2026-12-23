@@ -15,7 +15,8 @@
 ## 2. Netlify に入れる
 1. Netlify → thinking-hp → Project configuration → Environment variables。
 2. `SLACK_SALES_BOT_TOKEN` に鍵（`xoxb-…`）、`SLACK_SALES_CHANNEL` にチャンネルID を入れる。前からある `SLACK_SALES_WEBHOOK_URL` は消さない（鍵がだめな時の逃げ道）。
-3. 次に本番に出した時から効く。
+3. note の通知もつなぐ時は、`NOTE_SALES_KEY` も足す（自分で決めた、英数字32文字くらいの長い合いことば。同じ物を、受験の王様の GAS のスクリプト プロパティにも入れる）。
+4. 次に本番に出した時から効く。
 
 ## 3. 確かめる
 次に売れた時、チャンネルに2〜3行、「1件の返信」の中にくわしい内訳が出れば終わり。

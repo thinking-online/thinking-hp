@@ -1,0 +1,369 @@
+#!/usr/bin/env python3
+"""年度記事（note）の原稿と画像の中身を、解説データ（BOOK）と記事の設定ファイルから作る（NOTE_TEMPLATE.md v2）。
+
+使い方:
+  python3 mknote.py <data.py> <partsフォルダ> <article.json> <出力フォルダ>
+
+出力:
+  free.html  … 無料部分の原稿（Google ドキュメントに上げる。黄色い行＝note で作る目印）
+  paid.html  … 有料部分の原稿
+  cards.json … 画像の中身（noteimg.py に渡す）
+  check.txt  … 無料部分の字数・ハッシュタグの数・画像の数などの検査
+
+数字（問数・答え・目安時間・配点の行）はデータから入れる。文章（要約・大問ごとの説明・1問まるごと）は
+書く係が article.json に書く。article.json の書き方は README.md。ID・URL は article.json と出力にだけ置き、
+リポジトリには入れない。
+"""
+import sys, json, re, html, importlib.util, pathlib
+
+MARK = 'background:#fff2a8'
+
+
+def load_book(datafile, partsdir):
+    sys.path.insert(0, partsdir)
+    spec = importlib.util.spec_from_file_location('bk', datafile)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    sys.path.pop(0)
+    return m.BOOK
+
+
+def plain(s):
+    s = re.sub(r'\{\{(.+?)\}\}', r'\1', str(s))
+    s = s.replace('**', '').replace('【推定】', '（THINKING の推定）')
+    return s
+
+
+def esc(s):
+    s = html.escape(plain(s))
+    return s
+
+
+def strip_marks(s):
+    return re.sub(r'[〔〕]|[①-⑳]', '', s)
+
+
+class Doc:
+    def __init__(self):
+        self.h = []
+
+    def p(self, t, bold=False):
+        t = esc(t)
+        self.h.append(f'<p>{"<b>" + t + "</b>" if bold else t}</p>')
+
+    def raw(self, x):
+        self.h.append(x)
+
+    def h2(self, t): self.h.append(f'<h2>{esc(t)}</h2>')
+    def h3(self, t): self.h.append(f'<h3>{esc(t)}</h3>')
+
+    def ul(self, items):
+        self.h.append('<ul>' + ''.join(f'<li>{esc(i)}</li>' for i in items) + '</ul>')
+
+    def mark(self, t):
+        self.h.append(f'<p style="{MARK}">{html.escape(t)}</p>')
+
+    def img(self, f, cap):
+        self.mark(f'［画像 {f.split("_")[0]} {f}］')
+        self.mark(f'キャプション：{cap}')
+
+    def link(self, label, url):
+        self.h.append(f'<p><a href="{html.escape(url)}">{esc(label)}</a></p>')
+
+    def hr(self): self.h.append('<hr>')
+
+    def html(self, title):
+        return f'<html><head><meta charset="utf-8"><title>{html.escape(title)}</title></head><body>' + '\n'.join(self.h) + '</body></html>'
+
+
+def note_text_len(h):
+    """note に表示される文字数（目印・生の URL・空白を除く）の目安。"""
+    h = re.sub(r'<p style="background[^"]*">.*?</p>', '', h, flags=re.S)
+    h = h.split('<hr>', 1)[1] if '<hr>' in h else h
+    t = html.unescape(re.sub(r'<[^>]+>', '', h))
+    t = re.sub(r'https?://\S+', '', t)
+    return len(re.sub(r'\s', '', t))
+
+
+def answer_lines(B, kind):
+    out = []
+    for part in B['parts']:
+        items = []
+        for q in part['questions']:
+            qid = str(q['id'])
+            if kind == 'kokkouritsu':
+                a = strip_marks(plain(q.get('answer', '')))
+            else:
+                a = plain(q.get('answer_display') or q.get('answer', ''))
+            items.append((qid, a, q.get('type', '')))
+        out.append((part['no'], part.get('title', ''), items))
+    return out
+
+
+def main():
+    datafile, partsdir, art, outdir = sys.argv[1:5]
+    B = load_book(datafile, partsdir)
+    A = json.load(open(art, encoding='utf-8'))
+    out = pathlib.Path(outdir); out.mkdir(parents=True, exist_ok=True)
+    kind = A['kind']  # shiritsu / kokkouritsu
+    nq = sum(len(p['questions']) for p in B['parts'])
+    assert nq == A['n_questions'], f'問数がデータ（{nq}）と設定（{A["n_questions"]}）で違う'
+    Y, U, F = A['year'], A['univ'], A['faculty']
+    ov = B['overview']
+    cards = []
+
+    # ---------- 無料部分 ----------
+    d = Doc()
+    d.p('【公開用メモ（ここから下の線まではnoteに貼らない）】', bold=True)
+    d.p(f'v2（NOTE_TEMPLATE.md 2026-12-23 の形。シリーズ紹介の動画は、最初の段落のすぐ下に入れる）')
+    d.p(f'タイトル：{A["title"]}')
+    d.p('価格：DB「徹底解説」タブの W列（note価格）の値段（原稿には書かない）')
+    d.p('ハッシュタグ：' + ' '.join(A['hashtags']))
+    d.p('画像フォルダ：DB「徹底解説」タブの U列（F00〜・P01〜。黄色の［画像 …］の場所に、同じ名前の画像を貼る。すぐ下の「キャプション：…」は画像のキャプション欄に入れて、その行は消す）')
+    d.p('見出し画像：Y列が OK ならサムネ（Z列の名前の画像）、まだなら F00_見出し画像.png')
+    d.p('有料ライン：この文書の最後まで無料部分。有料部分は「有料部分」の文書をそのまま続けて貼る。')
+    d.hr()
+    d.mark('［見出し画像：本文には貼らず、noteの一番上の「見出し画像」の枠に入れる（上のメモの画像）］')
+    d.p(A['summary'] + 'この記事は、学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。')
+    d.mark('［シリーズ紹介の動画：Chrome が DB の設定タブから、ここ（最初の段落のすぐ下）に入れる］')
+    d.mark('［引用ここから］')
+    d.p('【この記事を書いているのは】')
+    d.p('学部別・逆算個別戦略塾 THINKING（運営：受験の王様。Instagram フォロワー約9万人・2026年12月時点）')
+    for t in ['英語の個別指導講座の受講者は累計2,000名超（2026年12月時点）', '全落ちから早慶に全勝した生徒を指導',
+              '2026年度入試の受験生で、河合塾の全統模試・私立志望者の全国1位になった生徒を指導']:
+        d.p('・' + t)
+    d.p('合格者との対談動画と受講生の手書きの感想は、記事の後半の「書いた人」から見られます。')
+    d.p('【無料部分でわかること】（約{FREELEN}字）')
+    for t in A['free_items']:
+        d.p('・' + t)
+    d.p('【有料部分でわかること】')
+    for t in A['paid_items']:
+        d.p('・' + t)
+    d.mark('［引用ここまで］')
+    d.p(A['who_for'])
+    d.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）：' + A['matome_label'])
+    d.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
+    d.h2('この記事で手に入るもの')
+    f01 = 'F01_この記事で手に入るもの.png'
+    d.img(f01, f'{Y}年度 {U} {F} 英語の記事で、無料で読めるものと、購入すると読めるもの。')
+    d.ul(['無料：' + '・'.join(A['f01_free'])] + A['paid_items'])
+    cards.append(dict(file=f01, kind='checklist', title='この記事で手に入るもの', sub=f'{Y}年度 {F} 英語・全{nq}問',
+                      groups=[dict(label='無料で読める', color='y', items=A['f01_free']),
+                              dict(label='購入すると読める', color='p', items=A['f01_paid'])]))
+    d.mark('［目次を入れる］')
+    d.hr()
+
+    # 1問まるごと
+    S = A['showcase']
+    d.h2('1問まるごと解説（見本）')
+    for t in S['lead']:
+        d.p(t)
+    d.img('F02_1問まるごと_問題の場面.png', S['f02_caption'])
+    cards.append(dict(file='F02_1問まるごと_問題の場面.png', **S['f02_card']))
+    for t in S.get('after_f02', []):
+        d.p(t)
+    d.h3(S['steps_heading'])
+    d.img('F03_1問まるごと_考え方の手順.png', S['f03_caption'])
+    cards.append(dict(file='F03_1問まるごと_考え方の手順.png', kind='steps', title=S['steps_heading'], sub=S['f03_sub'], steps=S['steps']))
+    for sec in S['sections']:
+        d.h3(sec['h'])
+        for t in sec.get('p', []):
+            d.p(t)
+        if sec.get('ul'):
+            d.ul(sec['ul'])
+        if sec.get('img'):
+            d.img(sec['img']['file'], sec['img']['caption'])
+            cards.append(dict(file=sec['img']['file'], **sec['img']['card']))
+    d.h3('解説PDFの見本')
+    d.p(S['pdf_note'])
+    for f, cap in S['pdf_images']:
+        d.img(f, cap)
+    d.link('▶ 解説PDFのサンプルを見る', A.get('sample_url') or '［サンプルPDF：R列のリンク］')
+    d.p('表紙・目次・この年度の全体像・1問まるごと解説のページを、そのまま見られます。')
+    d.mark('［合格者の対談動画：DB の設定タブに URL と説明文の両方がある大学だけ、Chrome がここに入れる（NOTE_PUBLISH_CHROME.md 6.6）］')
+
+    # 解答一覧
+    al = answer_lines(B, kind)
+    if kind == 'kokkouritsu':
+        d.h2(f'解答例の一覧（全{nq}問）')
+        d.p(A['answers_lead'])
+        for no, title, items in al:
+            d.p(f'大問{no}：{plain(title)}', bold=True)
+            for qid, a, typ in items:
+                lab = f'{no}-{qid}' if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid) else f'大問{no}'
+                d.p(f'{lab}（{plain(typ)}）：{a}')
+    else:
+        f06 = 'F06_解答一覧.png'
+        d.h2(f'解答一覧（全{nq}問）')
+        d.img(f06, f'{Y}年度 {U} {F} 英語 全{nq}問の解答（記述は解答例の要点）。')
+        d.p('設問番号のすぐ右が答えです（画像と同じ内容です）。')
+        parts = []
+        kij = A.get('kijutsu_label', '記述（解答例は有料部分の解説PDF）')
+        for no, title, items in al:
+            short, full = [], []
+            for q, a, typ in items:
+                if f'{no}-{q}' in A.get('kijutsu', []):  # 和訳・英作文など、答えが文の設問（設定ファイルで指定）
+                    short.append(f'{q} 記述'); full.append(f'{q} {kij}')
+                    continue
+                head_ = a.split('　')[0]  # 「i　you can't …」は記号だけ
+                if len(head_) > 16:
+                    marks = re.findall(r'([ア-ン]?\s?\([a-z]\))', head_)  # 「ア (a) had・イ (d) our way」→「ア(a)・イ(d)」
+                    head_ = '・'.join(m.replace(' ', '') for m in marks) if marks else head_[:16]
+                short.append(f'{q} {head_}')
+                full.append(f'{q} {a}' if len(a) <= 30 else f'{q} {head_}')  # 長い選択肢の文は記号だけ（無料部分を長くしない）
+            parts.append((f'大問{no}', short))
+            d.p(f'大問{no}', bold=True)
+            d.p(' ／ '.join(full))
+        cards.append(dict(file=f06, kind='answers', title=f'解答一覧（全{nq}問）', sub=A['f06_sub'], parts=parts))
+        d.p(A['answers_lead'])
+    d.p(A['check_para'])
+
+    # 基本データ
+    d.h2(f'{Y}年度の基本データ')
+    d.ul(A['basic_data'])
+
+    # 目安時間
+    d.h2('大問ごとの目安時間と解く順番')
+    tp = ov['time_plan']
+    rows = []
+    for r in tp:
+        mins = int(re.sub(r'\D', '', r[2]))
+        rows.append([plain(r[1]), A['f07_desc'].get(plain(r[1]), ''), mins])
+    f07 = 'F07_大問の並びと目安時間.png'
+    total = sum(r[2] for r in rows)
+    d.img(f07, f'{Y}年度 {U} {F} 英語：すすめる解く順番と目安時間（合計{total}分。THINKING の推定）。')
+    cards.append(dict(file=f07, kind='timebar', title=f'解く順番と目安時間（合計{total}分）', sub='（目安時間は THINKING の推定）',
+                      rows=rows, short=A['f07_short']))
+    for p_ in A['parts_text']:
+        d.p(p_['head'], bold=True)
+        d.p(p_['text'])
+    d.p(A['time_note'])
+
+    # 書いた人・合格者の声
+    d.h2('書いた人')
+    d.img('F08_書いた人_この教材を作った人.png', 'この教材を作った人：学部別・逆算個別戦略塾 THINKING の塾長（受験の王様）。')
+    for t in ['学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。',
+              'THINKING の塾長は「受験の王様」（朝倉徹大）。Instagram「受験の王様」（フォロワー約9万人・2026年12月時点）、YouTube「英語の王様」も同じ運営です。',
+              '受験の王様の英語の個別指導講座は、受講した人が累計2,000名を超えています（2026年12月時点）。',
+              '指導した生徒には、全落ちから早慶に全勝した生徒や、2026年度入試の受験生で河合塾の全統模試・私立志望者の全国1位になった生徒もいます。']:
+        d.p(t)
+    for lab, url in [('▶ THINKING のサイト', 'https://thinking-online.com'), ('▶ 受験の王様（Instagram）', 'https://www.instagram.com/king_of_juken/'),
+                     ('▶ 受験の王様（note）', 'https://note.com/king_of_juken'), ('▶ 英語の王様（YouTube）', 'https://www.youtube.com/@eigo-king')]:
+        d.link(lab, url)
+    d.p('内容を直した時は、ここに日付と直した所を書きます。')
+    d.h3('合格者の声')
+    d.img('F09_合格者の声.png', 'THINKING で学んだ合格者へのインタビュー（対談動画）より。')
+    d.p('THINKING で学んだ合格者へのインタビューです。対談の動画は、下の再生リストから見られます。')
+    d.mark('［カード：https://www.youtube.com/playlist?list=PLe1Lus8pQKOSWIKGd1VlF3q12vdsXAxm3 だけを1行に打って Enter］')
+    d.link('▶ 合格者との対談動画（YouTube）', 'https://www.youtube.com/playlist?list=PLe1Lus8pQKOSWIKGd1VlF3q12vdsXAxm3')
+    d.img('F10_受講生の手書きの感想.png', '英語講座の受講生の手書きの感想（一部）。')
+    d.p('英語講座の受講生の手書きの感想（一部）です。')
+    d.link('受講生の手書きの感想をもっと見る', 'https://assaaa-blog.com/post_lp/tsakansou/')
+
+    # FAQ
+    d.h2('買う前によくある質問')
+    for q, a in A['faq']:
+        d.p('Q. ' + q, bold=True)
+        d.p('A. ' + a)
+    d.p('Q. ほかの年度は？', bold=True)
+    d.p('A. ' + A['faq_other'])
+    d.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
+    d.p('Q. THINKING 学部別徹底解説シリーズとは？', bold=True)
+    d.p('A. THINKING 学部別徹底解説シリーズは、学部別・逆算個別戦略塾 THINKING が、大学・学部・年度ごとに過去問の全問を1問ずつ解説するシリーズです。'
+        '英語の過去問から1年度ずつ記事にしていて、対象の大学・学部は順に増やしています（第1号：早稲田大学 商学部 英語 2026）。'
+        '公開中の記事は、THINKING の過去問解説の一覧にまとめています。THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。'
+        + A.get('series_extra', ''))
+    d.mark('［カード：https://thinking-online.com/kaisetsu/ だけを1行に打って Enter］')
+
+    # 有料部分の中身
+    d.h2('有料部分の中身')
+    f11 = 'F11_有料部分の中身.png'
+    d.img(f11, '購入すると読める有料部分の見出しの並び。')
+    d.ul(A['paid_toc'])
+    cards.append(dict(file=f11, kind='checklist', title='有料部分の中身', sub=f'{Y}年度 {F} 英語・全{nq}問',
+                      groups=[dict(label='購入すると読める', color='p', items=A['paid_toc'])]))
+    if A.get('magazine_ref'):
+        d.p(A['magazine_text'])
+        d.mark(f'［カード：{A["magazine_ref"]} だけを1行に打って Enter］')
+    d.hr()
+    d.p(A['last_line'])
+    d.mark('［有料ライン：ここに有料エリアの線を引き、この下に「有料部分」の文書を貼る］')
+    free = d.html(A['title'] + '（無料部分）')
+    n = note_text_len(free)
+    free = free.replace('{FREELEN}', f'{n // 100 * 100:,}')
+    (out / 'free.html').write_text(free, encoding='utf-8')
+
+    # ---------- 有料部分 ----------
+    P = A['paid']
+    q = Doc()
+    q.h2('解説PDFのリンクと使い方')
+    q.p(P['pdf_lead'])
+    q.link('▶ 解説PDFを開く', A.get('pdf_folder_url') or '［K列のフォルダのリンク］')
+    q.p('リンクは Google ドライブのフォルダです。中の PDF を開いたら、右上の「ダウンロード」で、スマホ・タブレット・パソコンに保存できます。')
+    q.h3('おすすめの使い方')
+    q.img('P01_解説PDFの使い方の流れ.png', P['p01_caption'])
+    cards.append(dict(file='P01_解説PDFの使い方の流れ.png', kind='steps', title='解説PDFの使い方', sub=P['p01_sub'], steps=P['howto']))
+    for k, v in P['howto']:
+        q.p(k, bold=True); q.p(v)
+    q.h2(f'30秒でわかる{Y}年度の要点')
+    q.ul(P['points30'])
+    q.h2('大問ごとのポイント')
+    q.p(P['parts_lead'])
+    for pp in P['parts']:
+        q.h3(pp['h'])
+        q.p(pp['lead'])
+        for item in pp.get('diffs', []):
+            q.p(item[0], bold=True)
+            for t in item[1:]:
+                q.p(t)
+        if pp.get('pdf_image'):
+            q.p(pp['pdf_image'][1])
+            q.img(pp['pdf_image'][0], pp['pdf_image'][1])
+    if P.get('rubric_list'):
+        q.h2('設問ごとの採点の要素（自己採点の点）')
+        q.p(P['rubric_lead'])
+        for part in B['parts']:
+            for qq in part['questions']:
+                if qq.get('rubric'):
+                    q.p(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{plain(qq.get("points", ""))}点）', bold=True)
+                    q.ul([f'{plain(r["element"])}（{plain(r["points"])}点）' for r in qq['rubric']])
+    q.h2('正解の確かめ方')
+    for t in P['check']:
+        q.p(t)
+    q.h2('失点の型と復習の順番')
+    q.p(plain(B['summary']['review_lead']))
+    q.ul([f'{m["key"]} {plain(m["name"])}：{plain(m["action"])}' for m in B['summary']['miss_types']])
+    q.h2('ほかの年度')
+    q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）：' + A['matome_label'])
+    q.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
+    q.h2('修正があった時・ご利用の注意')
+    q.p('解説に直す所が見つかった時は、同じリンクのフォルダの PDF を新しい版に差し替えます（リンクは変わりません）。')
+    q.p('解説PDF・この記事の文章や画像の転載・配布・共有はご遠慮ください。')
+    q.p('THINKING への学習相談は公式LINEから受け付けています。')
+    q.link('▶ THINKING 公式LINE', 'https://liff.line.me/1656043253-rkMxPZMQ/landing?follow=%40499yrupi&lp=zjdeuM&liff_id=1656043253-rkMxPZMQ')
+    (out / 'paid.html').write_text(q.html(A['title'] + '（有料部分）'), encoding='utf-8')
+    cards += P.get('cards', [])
+    cards += S.get('extra_cards', [])
+    (out / 'cards.json').write_text(json.dumps(cards, ensure_ascii=False, indent=1), encoding='utf-8')
+
+    # ---------- 検査 ----------
+    chk = []
+    chk.append(f'無料部分の字数（目安）：{n}')
+    chk.append(f'ハッシュタグ：{len(A["hashtags"])}個' + ('' if 8 <= len(A['hashtags']) <= 10 else '  ← 8〜10個にする'))
+    for t in ['#THINKING', '#受験の王様', '#学部別徹底解説']:
+        if t not in A['hashtags']:
+            chk.append(f'NG ハッシュタグに {t} がない')
+    imgs = re.findall(r'［画像 (\S+) (\S+)］', free + q.html(''))
+    chk.append(f'画像の目印：{len(imgs)}（無料 {len(re.findall("［画像 F", free))}）')
+    for bad in ['円', '準備中', '近日公開', '解いた', '最新', '日本一']:
+        for nm, h in [('無料', free), ('有料', q.html(''))]:
+            body = re.sub(r'<[^>]+>', '', h)
+            for mm in re.finditer(bad, body):
+                chk.append(f'見る：{nm}部分に「{bad}」… {body[max(0, mm.start() - 15):mm.end() + 15]}')
+    if len(A['title']) > 60:
+        chk.append(f'NG タイトルが長い（{len(A["title"])}字）')
+    (out / 'check.txt').write_text('\n'.join(chk), encoding='utf-8')
+    print('\n'.join(chk))
+
+
+if __name__ == '__main__':
+    main()

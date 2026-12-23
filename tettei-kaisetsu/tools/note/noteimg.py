@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""note 記事の画像（F01〜・P01〜）を、決まった見た目（NOTE_TEMPLATE「画像の見た目」）で PNG にする。
+
+使い方:
+  python3 noteimg.py <cards.json> <出力フォルダ> [--font-dir DIR]
+
+cards.json は [{"file": "F01_この記事で手に入るもの.png", "kind": "checklist", ...}, ...]。
+kind ごとの中身は下の RENDER の関数を見る。数字・答えは mknote.py がデータから入れる（手で打たない）。
+フォントは M PLUS Rounded 1c（Medium・Bold・ExtraBold の ttf）を --font-dir に置く（リポジトリには入れない）。
+書き出したあと、短い言葉の途中改行・はみ出しを数え、0件でなければ止まる（CLAUDE.md の見た目の決まり）。
+"""
+import json, sys, os, html, pathlib
+
+W = 1280  # CSS px。2倍で書き出す（2560px）
+
+CSS = """
+@font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-Medium.ttf');font-weight:500}
+@font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-Bold.ttf');font-weight:700}
+@font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-ExtraBold.ttf');font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:%dpx;background:#fff;font-family:R,sans-serif;color:#222;font-weight:500}
+.page{padding:28px 56px 40px;position:relative}
+.tag{display:inline-flex;align-items:center;border:3px solid #222;border-radius:12px;padding:6px 22px;opacity:.38;font-weight:800;font-size:30px;white-space:nowrap}
+.wm{text-align:right;opacity:.38;font-weight:800;font-size:30px;margin-top:36px;white-space:nowrap}
+h1{font-weight:800;font-size:58px;margin:40px 0 10px;line-height:1.3}
+.sub{font-weight:700;font-size:32px;color:#444;margin-bottom:34px;line-height:1.5}
+.box{border:3.5px solid #222;border-radius:22px;padding:28px 34px;margin-bottom:28px}
+.label{display:inline-flex;align-items:center;justify-content:center;border:3px solid #222;border-radius:14px;padding:8px 26px;font-weight:800;font-size:32px;margin-bottom:14px;white-space:nowrap}
+.y{background:#f9e4a2}.p{background:#f4c6bb}.b{background:#d3e4ef}.g{background:#d1e8d3}.v{background:#e4dcf2}
+.row{display:flex;align-items:center;gap:22px;padding:16px 0;border-bottom:2px dashed #ccc;font-size:32px;line-height:1.5}
+.row:last-child{border-bottom:none}
+.chk{flex:none;width:50px;height:50px;border:3px solid #222;border-radius:10px;background:#f9e4a2;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:34px}
+.step{display:flex;gap:24px;margin-bottom:22px;align-items:stretch}
+.stepk{flex:none;min-width:190px;padding:0 18px;border:3.5px solid #222;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:36px;text-align:center;line-height:1.35;white-space:nowrap}
+.stepv{flex:1;border:3.5px solid #222;border-radius:20px;padding:22px 28px;font-size:31px;line-height:1.65}
+table{width:100%%;border-collapse:separate;border-spacing:0;font-size:28px;line-height:1.5}
+th{background:#f9e4a2;font-weight:800;padding:14px 16px;border-bottom:3px solid #222;text-align:left;white-space:nowrap}
+td{padding:14px 16px;border-bottom:2px dashed #ccc;vertical-align:top}
+td.n{white-space:nowrap;text-align:center;vertical-align:middle;font-weight:800}
+.grade{display:flex;gap:20px;align-items:center;margin-bottom:10px}
+.pts{display:inline-flex;align-items:baseline;justify-content:center;white-space:nowrap}
+.pts b{font-size:46px;font-weight:800}.pts span{font-size:28px;font-weight:700;margin-left:4px}
+.ans{font-size:29px;line-height:1.7;margin:6px 0 10px}
+.why{font-size:27px;line-height:1.6;color:#333}
+.para{font-size:31px;line-height:1.7;margin-bottom:14px}
+.bar{display:flex;border:3.5px solid #222;height:150px;margin:10px 0 6px}
+.seg{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #222;font-weight:800;font-size:34px;line-height:1.25;overflow:hidden;white-space:nowrap}
+.seg:last-child{border-right:none}
+.ends{display:flex;justify-content:space-between;font-size:28px;margin-bottom:30px}
+.circ{flex:none;width:64px;height:64px;border:3px solid #222;border-radius:50%%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:32px}
+.tl{display:flex;align-items:center;gap:24px;padding:16px 0;border-bottom:2px dashed #ccc}
+.tl .nm{flex:none;min-width:330px;font-weight:800;font-size:36px;white-space:nowrap}
+.tl .ds{flex:1;font-size:29px;line-height:1.45}
+.tl .mn{flex:none;font-weight:800;font-size:40px;white-space:nowrap}
+.shot{border:3.5px solid #222;border-radius:18px;overflow:hidden}
+.shot img{display:block;width:100%%}
+.cap{font-size:27px;color:#333;margin-top:14px;line-height:1.5}
+.nw{white-space:nowrap}
+"""
+COLORS = ['y', 'b', 'g', 'p', 'v', 'y', 'b', 'g', 'p', 'v']
+
+
+def e(s):
+    """エスケープ。**太字** と {{ 改行させない }} を使える。"""
+    s = html.escape(str(s))
+    import re
+    s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+    s = re.sub(r'\{\{(.+?)\}\}', r'<span class="nw">\1</span>', s)
+    return s
+
+
+def head(c):
+    out = '<div class="tag">THINKING 徹底解説 @king_of_juken</div>'
+    out += f'<h1>{e(c["title"])}</h1>'
+    if c.get('sub'):
+        out += f'<div class="sub">{e(c["sub"])}</div>'
+    return out
+
+
+def checklist(c):
+    out = head(c)
+    for g in c['groups']:
+        out += f'<div class="box"><div class="label {g.get("color", "y")}">{e(g["label"])}</div>'
+        out += ''.join(f'<div class="row"><div class="chk">✓</div><div>{e(t)}</div></div>' for t in g['items'])
+        out += '</div>'
+    return out
+
+
+def steps(c):
+    out = head(c)
+    n = len(c['steps'])
+    for i, (k, v) in enumerate(c['steps']):
+        hl = ' y' if i == n - 1 else ''
+        out += f'<div class="step"><div class="stepk{hl}">{i + 1}<br>{e(k)}</div><div class="stepv">{e(v)}</div></div>'
+    return out
+
+
+def table(c):
+    out = head(c)
+    out += '<div class="box"><table><tr>' + ''.join(f'<th>{e(h)}</th>' for h in c['head']) + '</tr>'
+    for r in c['rows']:
+        out += '<tr>' + ''.join(f'<td class="{"n" if j in c.get("num_cols", []) else ""}">{e(x)}</td>' for j, x in enumerate(r)) + '</tr>'
+    out += '</table></div>'
+    if c.get('note'):
+        out += f'<div class="cap">{e(c["note"])}</div>'
+    return out
+
+
+def grades(c):
+    out = head(c)
+    for g in c['grades']:
+        out += f'<div class="box"><div class="grade"><div class="label {g["color"]}" style="margin:0">{e(g["label"])}</div>'
+        out += f'<div class="pts"><b>{e(g["score"])}</b><span>{e(g["unit"])}</span></div></div>'
+        out += f'<div class="ans">{e(g["text"])}</div><div class="why">{e(g["why"])}</div></div>'
+    return out
+
+
+def textbox(c):
+    out = head(c)
+    for b in c['boxes']:
+        out += '<div class="box">'
+        if b.get('label'):
+            out += f'<div class="label {b.get("color", "y")}">{e(b["label"])}</div>'
+        out += ''.join(f'<div class="para">{e(p)}</div>' for p in b['paras'])
+        out += '</div>'
+    return out
+
+
+def answers(c):
+    out = head(c)
+    for i, (k, items) in enumerate(c['parts']):
+        out += f'<div class="box"><div class="label {COLORS[i]}">{e(k)}</div><div class="para">'
+        out += '　'.join(f'<span class="nw">{e(a)}</span>' for a in items) + '</div></div>'
+    return out
+
+
+def timebar(c):
+    out = head(c)
+    total = sum(m for _, _, m in c['rows'])
+    out += '<div class="bar">'
+    for i, (k, _, m) in enumerate(c['rows']):
+        w = m / total * 100
+        txt = f'{e(c["short"][i])}<br>{m}分' if w >= 9 else ''  # 細すぎる区切り（見直しなど）は文字を入れない（下の一覧に書く）
+        out += f'<div class="seg {COLORS[i] if k != "見直し" else ""}" style="width:{w:.3f}%">{txt}</div>'
+    out += f'</div><div class="ends"><span>0分</span><span>{total}分</span></div>'
+    for i, (k, d, m) in enumerate(c['rows']):
+        out += f'<div class="tl"><div class="circ {COLORS[i] if k != "見直し" else ""}">{i + 1}</div><div class="nm">{e(k)}</div><div class="ds">{e(d)}</div><div class="mn">{m}分</div></div>'
+    return out
+
+
+def shot(c):
+    out = head(c)
+    for s in c['images']:
+        out += f'<div class="shot" style="margin-bottom:22px"><img src="file://{s}"></div>'
+    if c.get('note'):
+        out += f'<div class="cap">{e(c["note"])}</div>'
+    return out
+
+
+RENDER = dict(checklist=checklist, steps=steps, table=table, grades=grades, textbox=textbox,
+              answers=answers, timebar=timebar, shot=shot)
+
+CHECK_JS = """() => {
+  const bad = [];
+  document.querySelectorAll('.nw,.label,.chk,.stepk,.pts,.seg,.tl .nm,.tl .mn,th,td.n,.tag,.wm').forEach(el => {
+    if (el.scrollWidth > el.clientWidth + 1) bad.push('はみ出し: ' + el.textContent.slice(0, 20));
+    const r = el.getClientRects(); if (el.matches('.nw,.label,.pts,th,td.n') && r.length > 1) bad.push('改行: ' + el.textContent.slice(0, 20));
+  });
+  if (document.body.scrollWidth > %d) bad.push('横にはみ出し');
+  return bad;
+}""" % W
+
+
+def main():
+    cards = json.load(open(sys.argv[1], encoding='utf-8'))
+    outdir = pathlib.Path(sys.argv[2]); outdir.mkdir(parents=True, exist_ok=True)
+    fontdir = sys.argv[sys.argv.index('--font-dir') + 1] if '--font-dir' in sys.argv else os.path.dirname(os.path.abspath(__file__))
+    from playwright.sync_api import sync_playwright
+    css = (CSS % W).replace('FONTDIR', 'file://' + os.path.abspath(fontdir))
+    problems = 0
+    with sync_playwright() as p:
+        exe = os.environ.get('CHROMIUM_PATH', '/opt/pw-browsers/chromium')
+        b = p.chromium.launch(executable_path=exe) if os.path.exists(exe) and os.path.isfile(exe) else p.chromium.launch()
+        pg = b.new_page(viewport={'width': W, 'height': 800}, device_scale_factor=2)
+        for c in cards:
+            body = RENDER[c['kind']](c) + '<div class="wm">受験の王様 @king_of_juken｜THINKING</div>'
+            tmp = pathlib.Path(fontdir) / '_noteimg_tmp.html'  # file:// で開く（set_content だとフォントが読めない）
+            tmp.write_text(f'<html><head><meta charset="utf-8"><style>{css}</style></head><body><div class="page">{body}</div></body></html>', encoding='utf-8')
+            pg.goto('file://' + str(tmp.resolve()))
+            pg.wait_for_load_state('networkidle'); pg.evaluate('document.fonts.ready')
+            bad = pg.evaluate(CHECK_JS)
+            for x in bad:
+                print('NG', c['file'], x); problems += 1
+            pg.screenshot(path=str(outdir / c['file']), full_page=True)
+            print('ok', c['file'])
+        b.close()
+    if problems:
+        print(f'見た目の問題 {problems} 件。直してから使う'); sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

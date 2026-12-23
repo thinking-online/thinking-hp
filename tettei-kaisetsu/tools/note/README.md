@@ -1,0 +1,45 @@
+# 年度記事（note）の道具（v2・中身・ID なし）
+
+形と決まりは `../briefs/NOTE_TEMPLATE.md`（v2。私立の版と国公立の版）、確かめ方は `../briefs/NOTE_REVIEW_BRIEF.md`、note に入れるのは `../briefs/NOTE_PUBLISH_CHROME.md`。
+作業フォルダ（scratchpad）で動かす。設定ファイル・出力には Drive のリンクが入るので、リポジトリに入れない。
+
+| 道具 | 何をする |
+|---|---|
+| `mknote.py` | 解説データ（BOOK：data の .py と parts フォルダ）と記事の設定（article.json）から、無料部分 `free.html`・有料部分 `paid.html`（Google ドキュメントに上げる版。黄色い行＝note で作る目印、画像の次の行＝キャプション）、画像の中身 `cards.json`、検査 `check.txt`（無料部分の字数・ハッシュタグの数・禁止の言葉）を作る。問数・答え・目安時間・採点の要素はデータから入れる |
+| `noteimg.py` | `cards.json` の画像を、決まった見た目（名札・透かし・丸ゴシック・2倍）で PNG にする。短い言葉の途中改行・はみ出しを数え、0件でなければ止まる |
+
+## 使い方
+
+```
+python3 mknote.py <data.py> <parts> article.json out/
+python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf があるフォルダ>
+```
+
+- Python の playwright が要る（`pip install playwright`。ブラウザは入っている物を使う。場所が違う時は環境変数 CHROMIUM_PATH）。
+- フォント：M PLUS Rounded 1c の Medium・Bold・ExtraBold（Google Fonts。OFL）。リポジトリには入れない。
+- 書き出したら、画像は必ず目で見る（とくに解答一覧・目安時間の図）。
+- F08〜F10（書いた人・合格者の声・手書きの感想）は全記事で共通の画像。公開中の年度記事の画像フォルダから写す（作らない）。
+- 解説PDFのページの画像は、`pdftotext` で設問のページを探し、`pdftoppm -r 220` で書き出して、必要な所を切り取る（PIL）。cards.json の `shot` に画像の場所を書く。
+
+## article.json の中身（書く係が書く）
+
+| キー | 中身 |
+|---|---|
+| kind | `shiritsu`（マーク中心）か `kokkouritsu`（記述中心） |
+| univ・faculty・year・n_questions | 大学・学部か日程・年度・問数（データの問数と違うと止まる） |
+| title・hashtags | NOTE_TEMPLATE の形。ハッシュタグは8〜10個・大事な順 |
+| pdf_folder_url・sample_url | K列・R列のリンク（空なら原稿に仮置きの目印が入る） |
+| matome_label・matome_ref・magazine_ref・magazine_text | まとめ記事の題とカードの URL（公開前は「［URL：まとめ記事タブ ◯◯ の M列］」）、マガジン（あれば） |
+| summary | 本文の最初の段落（答えを先に。名前の紐づけの1文は道具が足す） |
+| free_items・paid_items・f01_free・f01_paid・paid_toc | 冒頭の囲み・F01・F11 の項目 |
+| who_for | だれ向けかの1段落 |
+| showcase | 1問まるごと：lead・F02 の中身（f02_card）・手順（steps：[段の名前, 中身]）・sections（h・p・ul・img）・解説PDFの見本の画像（pdf_images・extra_cards） |
+| kijutsu | 私立の記事で、答えが文の設問（例 `I-(a)`）。解答一覧では「記述（解答例は有料部分の解説PDF）」になる |
+| answers_lead・check_para・basic_data | 解答一覧の説明・正解の確かめ方・基本データ（数字ごとに出どころ） |
+| f07_desc・f07_short | 目安時間の図の説明と、帯の中の短い名前（time_plan の順） |
+| parts_text・time_note | 大問ごとの見出しと1〜2文 |
+| faq・faq_other・series_extra | よくある質問（シリーズの Q は道具が最後に足す） |
+| last_line | 有料ラインの直前の1行 |
+| paid | 有料部分：pdf_lead・howto（P01）・points30・parts（大問ごとの lead と diffs）・rubric_list（国公立は true：採点の要素の一覧をデータから出す）・check |
+
+見本：中央大学 法学部 2026（私立）と奈良女子大学 前期 2026（国公立）の article.json は、DB「徹底解説」タブのその行の Q列に置き場所を書いてある（Drive の作業フォルダ）。

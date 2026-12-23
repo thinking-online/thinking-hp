@@ -17,22 +17,61 @@
 .jk-todo em { font-style: normal; font-size: 12px; font-weight: 700; white-space: nowrap; } .jk-todo em b { display: inline; margin: 0 1px 0 3px; font: 800 22px/1 var(--f-num); }
 .jk-todo svg { width: 18px; height: 18px; }
 
-/* はじめの1回：この内容で参加 */
-#s-jjoin.on { min-height: 100vh; min-height: 100svh; padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(var(--brand), var(--jk-ao) 30%, var(--jk-so) 74%, var(--jk-bl)); color: var(--on-brand); }
+/* はじめの1回：この内容で参加。空・県の形・両わきの英字・参加証・番号の帯は、待ち画面（machi.css の .mc-）と同じ物。色の名前は machi.css の #s-win と同じ */
+#s-jjoin, .jo { --ice: color-mix(in srgb, var(--west) 17%, var(--on-brand)); --ice2: color-mix(in srgb, var(--west) 34%, var(--on-brand)); --ao: color-mix(in srgb, var(--west) 58%, var(--brand)); --so: color-mix(in srgb, var(--west) 54%, var(--on-brand)); --bl: color-mix(in srgb, var(--east) 24%, var(--on-brand)); --ak: color-mix(in srgb, var(--east) 62%, var(--brand)); }
+#s-jjoin.on { min-height: 100vh; min-height: 100svh; padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)); overflow-x: clip; background: var(--brand); color: var(--on-brand); }
 .jk-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -6px; padding: 0 10px 0 0; border: 0; background: none; color: var(--on-brand); font-size: 14px; font-weight: 700; } .jk-back svg { width: 20px; height: 20px; }
-.jk-h { margin: 18px 0 0; font: 900 clamp(27px, 8vw, 34px)/1.4 var(--f-disp); }
-.jk-p { margin: 10px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.8; }
-.jk-tk { margin: 24px 0 0; border-radius: var(--r-lg); background: var(--on-brand); color: var(--brand); }
-.jk-tk dl { margin: 0; padding: 4px 18px; }
-.jk-tk dl > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; border-bottom: 1px solid color-mix(in srgb, var(--brand) 14%, var(--on-brand)); }
-.jk-tk dl > div:last-child { border-bottom: 0; }
-.jk-tk dt { flex: none; font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--brand) 74%, var(--on-brand)); }
-.jk-tk dd { min-width: 0; margin: 0; font-size: 17px; font-weight: 900; text-align: right; overflow-wrap: anywhere; }
-.jk-tk :is(select, input) { width: 172px; min-height: 44px; padding: 0 12px; border: 2px solid var(--west); border-radius: var(--r-sm); background: var(--on-brand); color: var(--brand); font-size: 16px; font-weight: 700; }
-.jk-ok { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; color: var(--brand); } .jk-ok li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.6; } .jk-ok svg { width: 20px; height: 20px; margin-top: 1px; }
-#s-jjoin .t-btn { min-height: 58px; margin: 22px 0 0; background: var(--brand); color: var(--on-brand); font-size: 17px; font-weight: 900; }
-#s-jjoin .t-btn:disabled { background: color-mix(in srgb, var(--on-brand) 62%, transparent); color: var(--brand); box-shadow: none; }
-.jk-er { margin: 12px 0 0; font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--brand); text-align: center; } .jk-er:empty { display: none; }
+#s-jjoin :is(h2, h3) { margin: 0; font-family: var(--f-disp); font-weight: 900; }
+.jj-top { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); } .jj-top > #jjBg { position: absolute; inset: 0; pointer-events: none; } .jj-top .jk-back { display: flex; z-index: 3; }
+#s-jjoin .jj-top h2 { margin-top: 6px; font-size: clamp(36px, 10.8vw, 48px); line-height: 1.22; letter-spacing: -.02em; }
+.jj-top .mc-dai { font-size: clamp(20px, 6vw, 25px); } .jj-top .mc-dai b { font-size: 1.4em; }
+.jj-top .mc-king { width: min(60%, 236px); min-height: 330px; margin-top: 2px; }
+.jj-tk dl { grid-template-columns: 1fr 1.25fr; }
+.jj-tk :is(select, input) { width: 100%; min-height: 52px; margin-top: 3px; padding: 0 12px; border: 2px solid color-mix(in srgb, var(--brand) 26%, var(--on-brand)); border-radius: var(--r-sm); background: var(--on-brand); color: var(--brand); font-size: 17px; font-weight: 900; }
+.jj-tk .jj-p select { min-height: 58px; border-color: var(--west); }
+.jj-san { padding-top: 64px; } #s-jjoin .jj-san > h2 { font-size: clamp(28px, 8.4vw, 36px); line-height: 1.4; } #s-jjoin .jj-san h3 { font-size: clamp(20px, 6vw, 25px); line-height: 1.4; } .jj-san li:nth-child(even) .mc-st { padding-left: 4px; }
+.jj-note { display: grid; gap: 12px; padding: 34px 4px 20px; } .jj-note p { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.75; color: var(--on-brand); } .jj-note svg { width: 20px; height: 20px; margin-top: 2px; color: var(--so); }
+.jj-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; padding: 12px max(var(--gutter), calc(50% - 244px)) calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--brand); box-shadow: 0 -10px 24px color-mix(in srgb, var(--brand) 62%, transparent); }
+.jj-foot .t-btn { min-height: 60px; font-size: clamp(16px, 4.8vw, 19px); font-weight: 900; border-radius: var(--r-lg); }
+#s-jjoin .jj-foot .t-btn[data-left="1"] { background: transparent; color: var(--on-brand); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--on-brand) 40%, transparent); font-size: 15px; }
+.jk-er { margin: 0 0 10px; font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--on-brand); text-align: center; } .jk-er:empty { display: none; }
+
+/* はじめの演出（juku.js の play）。3つの場面が切りかわり、1回で止まる */
+.jo { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: var(--brand); color: var(--on-brand); cursor: pointer; }
+.jo section { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.jo h2 { margin: 0; font: 900 15vw/1.16 var(--f-disp); letter-spacing: -.03em; text-align: center; white-space: nowrap; } .jo h2 span { display: block; }
+.jo-x { position: absolute; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 5; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--brand) 46%, transparent); color: var(--on-brand); font-size: 13px; font-weight: 700; }
+.jo-1 > i { position: absolute; inset: 0; } .jo-1 > .w { background: linear-gradient(160deg, var(--ao), var(--west)); clip-path: polygon(0 0, 57% 0, 43% 100%, 0 100%); } .jo-1 > .e { background: linear-gradient(200deg, var(--east), var(--ak)); clip-path: polygon(58% 0, 100% 0, 100% 100%, 44% 100%); }
+.jo-1 { justify-content: center; gap: 5vh; } .jo-1 h2, .jo-1 p { position: relative; } .jo-1 h2 { font-size: min(17vw, 84px); }
+.jo-tz { position: relative; width: 118%; max-width: 560px; } .jo-tz .tz { margin: 0; overflow: visible; } .jo-tz .tz-in { max-width: none; }
+.jo-1 p { margin: 0; font: 900 min(11.4vw, 56px)/1.25 var(--f-disp); text-align: center; white-space: nowrap; } .jo-1 p span { display: block; }
+.jo-2 { justify-content: center; background: var(--on-brand); color: var(--brand); } .jo-2 h2 { position: relative; font-size: min(23vw, 116px); line-height: 1.1; }
+.jo-2 b { position: absolute; left: -3vw; font: 800 min(46vw, 300px)/.8 var(--f-num); letter-spacing: -.07em; white-space: nowrap; color: color-mix(in srgb, var(--west) 26%, var(--on-brand)); } .jo-2 b::before { content: attr(data-t); } .jo-2 b:first-child { top: 9%; } .jo-2 b:nth-child(2) { left: auto; right: -2vw; bottom: 9%; color: color-mix(in srgb, var(--east) 24%, var(--on-brand)); }
+.jo-3 { background: linear-gradient(var(--ao), color-mix(in srgb, var(--west) 84%, var(--brand)) 34%, var(--so) 70%, var(--bl)); } .jo-3 h2 { position: relative; z-index: 2; margin-top: max(11vh, 74px); font-size: min(14.6vw, 80px); } .jo-3 h2 small { display: block; margin-bottom: 8px; font-size: .46em; letter-spacing: 0; }
+.jo-g { position: absolute; left: 50%; bottom: 0; width: max(100%, 54vh); height: 60%; transform: translateX(-50%); } .jo-g > div { position: absolute; left: 0; right: 0; display: flex; justify-content: center; } .jo-g > div > div { flex: none; }
+.jo-g .r0 { bottom: 47%; } .jo-g .r0 > div { width: 21%; } .jo-g .r1 { bottom: 20%; } .jo-g .r1 > div { width: 29%; margin: 0 -1%; } .jo-g .r2 { bottom: -13%; } .jo-g .r2 > div { width: 40%; margin: 0 -2.5%; }
+.jo.out { opacity: 0; transition: opacity .42s; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .jo-1, .jo-2 { display: none !important; } }
+@media (prefers-reduced-motion: no-preference) {
+  .jo section { visibility: hidden; } .jo-1 > .w { transform: translateX(-100%); } .jo-1 > .e { transform: translateX(100%); }
+  .jo.go .jo-1 { animation: jo-on 2.35s; } .jo.go .jo-2 { animation: jo-on 1.35s 2.3s; } .jo.go .jo-3 { animation: jo-on .01s 3.6s forwards; }   /* 始まる前は見せない（both にすると、前の場面を隠す） */
+  .jo.go .jo-1 > .w, .jo.go .jo-1 > .e { animation: jo-slide .4s cubic-bezier(.2, .9, .2, 1) both; }
+  .jo.go .jo-1 h2 span { animation: jo-stamp .34s .58s cubic-bezier(.2, 1.3, .4, 1) both; } .jo.go .jo-1 p span { animation: jo-up .42s .95s cubic-bezier(.2, .9, .2, 1) both; } .jo.go .jo-1 p span + span { animation-delay: 1.08s; }
+  .jo.go .jo-tz { animation: jo-shake .3s .44s linear; }
+  .jo.go .jo-2 h2 span { animation: jo-stamp .3s 2.36s cubic-bezier(.2, 1.3, .4, 1) both; } .jo.go .jo-2 h2 span + span { animation-delay: 2.62s; }
+  .jo.go .jo-2 b { animation: jo-in 1.3s 2.3s cubic-bezier(.1, .8, .3, 1) both; } .jo.go .jo-2 b:nth-child(2) { --d: 1; }
+  .jo.go .jo-3 h2 span { animation: jo-up .5s 3.75s cubic-bezier(.2, .9, .2, 1) both; } .jo.go .jo-3 h2 > span { animation: jo-stamp .36s 4.35s cubic-bezier(.2, 1.3, .4, 1) both; } .jo.go .jo-3 h2 > span + span { animation-delay: 4.62s; }
+  .jo.go .jo-g > div > div { animation: jo-king .56s calc(3.62s + var(--i) * 55ms) cubic-bezier(.2, 1.2, .35, 1.06) both; }
+  .jj-top .mc-king.pop svg { animation: jj-pop .42s cubic-bezier(.2, 1.4, .4, 1) both; }
+}
+@keyframes jo-on { from, to { visibility: visible; } }
+@keyframes jo-slide { to { transform: none; } }
+@keyframes jo-stamp { from { opacity: 0; transform: scale(1.9); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes jo-up { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+@keyframes jo-in { from { transform: translateX(calc(38vw - 76vw * var(--d, 0))); } to { transform: none; } }
+@keyframes jo-king { from { transform: translateY(150%); } to { transform: none; } }
+@keyframes jo-shake { 25% { transform: translate(5px, -4px); } 50% { transform: translate(-5px, 3px); } 75% { transform: translate(3px, 2px); } }
+@keyframes jj-pop { from { opacity: 0; transform: translateY(26px) scale(.86); } to { opacity: 1; transform: none; } }
 
 /* 講座 */
 #s-jkz.on { min-height: 100vh; min-height: 100svh; } #s-jkz .jk-kh { padding: 16px 0 0; } #s-jkz .jk-kh h1 { margin: 0; font: 900 24px/1.4 var(--f-disp); color: var(--ink); } #s-jkz .jk-kh p { margin: 4px 0 0; font-size: 13px; font-weight: 700; line-height: 1.7; color: var(--ink2); }

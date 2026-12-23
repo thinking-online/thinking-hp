@@ -2301,21 +2301,27 @@ $('#vwX').onclick=()=>closeVw();
    合宿の画面（/app/ippan/?in=portal）を、ポータルの上に重ねて開く。行きは入口のカードが空になって広がり、帰りは同じ場所へたたまれる。
    中の画面（app/ippan/juku.js）は window.__FY とだけ話す。本番は TP.fuyu（app-real.js）が受け口 juku_… を呼ぶ。見本は下の FY_DEMO。
    どちら側を開いていたかは fySide に残し、次に開いた時もその側から */
-const FY_YAMA='<svg class="fy-yama" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V78l46-30 34 22 52-46 60 52 40-26 54 38 48-34 66 44v22z"/><path d="M0 120V98l70-22 62 18 74-26 72 26 60-16 62 18v24z"/></svg>';
+const FY_OU='<span class="fy-ou" aria-hidden="true"><img src="/app/img/e5058b3ebd.webp" alt=""><img src="/app/img/e195ec4421.webp" alt=""></span>';
+/* 県の名物の絵（app/img/ken/）。並びは都道府県の番号の順（app/ippan/gotochi.js の K と同じ） */
+const FY_KEN=Object.fromEntries('北海道 hokkaido 青森 aomori 岩手 iwate 宮城 miyagi 秋田 akita 山形 yamagata 福島 fukushima 茨城 ibaraki 栃木 tochigi 群馬 gunma 埼玉 saitama 千葉 chiba 東京 tokyo 神奈川 kanagawa 新潟 niigata 富山 toyama 石川 ishikawa 福井 fukui 山梨 yamanashi 長野 nagano 岐阜 gifu 静岡 shizuoka 愛知 aichi 三重 mie 滋賀 shiga 京都 kyoto 大阪 osaka 兵庫 hyogo 奈良 nara 和歌山 wakayama 鳥取 tottori 島根 shimane 岡山 okayama 広島 hiroshima 山口 yamaguchi 徳島 tokushima 香川 kagawa 愛媛 ehime 高知 kochi 福岡 fukuoka 佐賀 saga 長崎 nagasaki 熊本 kumamoto 大分 oita 宮崎 miyazaki 鹿児島 kagoshima 沖縄 okinawa'.split(' ').reduce((a,x,i)=>(i%2?a[a.length-1].push(x):a.push([x]),a),[]));
 const FY_DEMO={isNew:()=>!store.get('fyIn',0),camp:{today:0,n:1284,live:{all:186},rules:{stampMin:30},me:{rank:128,total:22,pref:'東京',mins:[22],missions:[{state:'open'},{state:'open'}]},prefs:[{p:'東京',n:42,r:3}]}};
 const FY={st:null,up:false,open:false,fr:null,t:0,at:0};
 const fyReal=()=>window.TP&&TP.fuyu;
 const fyCan=k=>!window.TP||!TP.on||TP.on(k);
 function fyDoor(){if(!fyReal())return Promise.resolve(FY_DEMO.isNew()?{on:true,state:'new',live:186,today:0}:{on:true,state:'in',camp:FY_DEMO.camp});return TP.fuyu('door')}
-function fyPaint(){const c=$('#fyCard'),d=FY.st;c.hidden=!(d&&d.on);if(c.hidden)return;
+function fyPaint(){const c=$('#fyCard'),d=FY.st;c.classList.toggle('new',!!(d&&d.state!=='in'));c.hidden=!(d&&d.on);$('#fyDemo').hidden=c.hidden||!(window.TP&&TP.role==='staff');if(c.hidden)return;
   const day=x=>'冬休み合宿 '+(x+1)+'日目',live=n=>n?'<small>いま '+n+'人が自習中</small>':'',ch='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
-  if(d.state!=='in'){c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>冬休み合宿</span>'+live(d.live)+'</span><span class="fyc-lead">全国の仲間と、<wbr>冬休みを走りきろう</span><span class="fyc-f"><span>塾生は、申し込みなしで参加</span>'+ch+'</span>';return}
+  if(d.state!=='in'){c.innerHTML=FY_OU+'<span class="fyc-h"><span>冬休み合宿・開催中</span></span><span class="fyc-lead">この冬、<br>全員で追い込む。</span><span class="fyc-go">塾生は申し込みなし</span>';return}
   const k=d.camp,m=k.me,t=Math.max(0,Math.min(k.today,14)),min=m.mins[t]||0,p=(k.prefs||[]).find(x=>x.p===m.pref),left=Math.max(0,k.rules.stampMin-min),ms=(m.missions||[]).filter(x=>x.state==='open'||x.state==='wip').length;
   const num=(l,v,u)=>'<span><small>'+l+'</small><b>'+v+'<i>'+u+'</i></b></span>';
-  c.innerHTML=FY_YAMA+'<span class="fyc-h"><span>'+day(t)+'</span>'+live(k.live&&k.live.all)+'</span><span class="fyc-n">'+
-    num('全国',m.total?m.rank:'-','位 / '+k.n+'人')+num(esc(m.pref),p&&p.r?p.r:'-','位')+num('今日の自習',Math.floor(min/60)+':'+String(min%60).padStart(2,'0'),'')+'</span>'+
+  c.innerHTML='<span class="fyc-h"><span>'+day(t)+'</span>'+live(k.live&&k.live.all)+'</span><span class="fyc-n">'+
+    num('全国',m.total?m.rank:'-','位 / '+k.n+'人')+'<span class="mb">'+(FY_KEN[m.pref]?'<img src="/app/img/ken/'+FY_KEN[m.pref]+'.webp" alt="">':'')+num(esc(m.pref),p&&p.r?p.r:'-','位')+'</span>'+num('今日の自習',Math.floor(min/60)+':'+String(min%60).padStart(2,'0'),'')+'</span>'+
     '<span class="fyc-f"><span>'+(left?'今日のスタンプまで あと'+left+'分':ms?'挑戦できるミッション '+ms+'こ':'今日のスタンプ、もらいました')+'</span>'+ch+'</span>'}
-function fySky(){const d=FY.st,n=d&&d.camp?Math.max(0,Math.min(d.camp.today,14))+1:0;$('#fySky').innerHTML=FY_YAMA+'<b>冬休み合宿</b>'+(n?'<span>'+n+'日目</span>':'')}
+/* はじめての時に1回だけ、自動で出す。もう何か始めている時は、じゃまをせず、次に開いた時に */
+function fyFirst(d){if(!d.on||store.get('fyIntro',0)||FY.open||OV.length)return false;const staff=window.TP&&TP.role==='staff';if(d.state!=='new'&&!staff)return false;
+  if(!$('#p-home').classList.contains('on')&&!$('html').classList.contains('roomonly'))return false;if(['#fs','#tut','#mr','#tour'].some(x=>{const e=$(x);return e&&!e.hidden}))return false;
+  if(/[?&]print=/.test(location.search))return false;fyOpen(false,true);return true}
+function fySky(){const d=FY.st,n=d&&d.camp?Math.max(0,Math.min(d.camp.today,14))+1:0;$('#fySky').innerHTML=(FY.intro?'':FY_OU)+'<b>冬休み合宿</b>'+(n?'<span>'+n+'日目</span>':'')}
 /* 入口のカードの場所（見えていない時は、下のメニューの右はし＝「通常メニュー」のある所） */
 function fyRect(){const v=$('#fy').getBoundingClientRect(),c=$('#fyCard').getBoundingClientRect(),ok=c.width&&c.bottom>v.top+20&&c.top<v.bottom-70;
   return ok?'inset('+Math.max(0,c.top-v.top)+'px '+(v.right-c.right)+'px '+Math.max(0,v.bottom-c.bottom)+'px '+(c.left-v.left)+'px round 16px)':'inset('+(v.height-56)+'px 0px 0px '+(v.width*.8)+'px round 16px)'}
@@ -2325,8 +2331,8 @@ function fyFrame(){if(FY.fr)return;FY.up=false;const f=document.createElement('i
 function fyDrop(){if(FY.fr){FY.fr.remove();FY.fr=null}FY.up=false}
 function fyChild(){try{return FY.fr&&FY.fr.contentWindow.Juku}catch(e){return null}}
 function fyLift(){clearTimeout(FY.t);if(FY.open&&FY.up&&FY.grown){$('#fy').classList.add('up')}}
-function fyOpen(quiet){if(FY.open)return;FY.open=true;FY.grown=false;const v=$('#fy');v.classList.remove('up');fySky();v.hidden=false;store.set('fySide','fuyu');
-  ovPush('fuyu',fyShut);const j=fyChild();if(j&&FY.up)j.wake();fyFrame();
+function fyOpen(quiet,intro){if(FY.open)return;FY.open=true;FY.grown=false;const v=$('#fy');v.classList.remove('up');FY.intro=!!intro;if(intro)store.set('fyIntro',1);fySky();v.hidden=false;store.set('fySide','fuyu');
+  ovPush('fuyu',fyShut);const j=fyChild();if(j&&FY.up){if(intro){FY.intro=false;j.play()}else j.wake()}fyFrame();
   (quiet?Promise.resolve():fyMove(fyRect(),'inset(0px 0px 0px 0px round 0px)',420)).then(()=>{FY.grown=true;fyLift()});
   clearTimeout(FY.t);FY.t=setTimeout(()=>{if(!FY.open||FY.up)return;$('#fySky').insertAdjacentHTML('beforeend','<span>読みこみに時間がかかっています</span><button type="button" id="fyBack">通常メニューへもどる</button>');$('#fyBack').onclick=()=>{fyDrop();fyClose()}},7000);
   v.focus({preventScroll:true})}
@@ -2338,6 +2344,7 @@ function fyClose(){fyShut();ovPop('fuyu')}
 window.__FY={view:window.TP&&TP.view||'mihon',isNew:FY_DEMO.isNew,
   pass:(at,again)=>{if(!fyReal())return Promise.resolve({});if(at==='kouza')return TP.fuyu('open');if(!again&&FY.st&&FY.st.session&&FY.st.at>performance.now()-60e3)return Promise.resolve(FY.st);return TP.fuyu('door').then(d=>{d.at=performance.now();if(!d.on)throw new Error('off');FY.st=d;return d})},
   join:v=>{if(!fyReal()){store.set('fyIn',1);const c=JSON.parse(JSON.stringify(FY_DEMO.camp));c.me.pref=v.pref;FY.st={on:true,state:'in',camp:c};return Promise.resolve({camp:FY.fr.contentWindow.__jkCamp(v)})}return TP.fuyu('join',v).then(d=>{d.at=performance.now();FY.st=d;return d})},
+  intro:()=>{const x=!!FY.intro;FY.intro=false;return x},   // 中の画面が、はじめの演出を流すか（1回だけ）
   ready:()=>{FY.up=true;fyLift()},
   exit:p=>{   // 通常メニューへ：開く前にいた画面・同じ場所のまま（スクロールも動かさない）
     if(p&&p!=='home')go(p);fyClose()},
@@ -2346,10 +2353,11 @@ window.__FY={view:window.TP&&TP.view||'mihon',isNew:FY_DEMO.isNew,
   out:u=>{if(window.TP&&TP.openExt)TP.openExt(u);else window.open(u,'_blank','noopener')},
   inLine:()=>!!(window.TP&&TP.inLine&&TP.inLine())};
 $('#fyCard').onclick=()=>fyOpen();
+$('#fyDemo').onclick=()=>fyOpen(false,true);
 {const on=fyCan('fuyu');if(document.documentElement.classList.contains('roomonly'))$('#p-room .top').after($('#fyCard'));   // 自習室だけの人は、ホームが無いので自習室の画面に
  if(on){const back=store.get('fySide','home')==='fuyu';
   if(back){fySky();$('#fy').hidden=false;FY.t=setTimeout(()=>{if(!FY.open)$('#fy').hidden=true},7000)}   // 前に開いていたのが合宿なら、はじめから空の幕を出しておく（通常の画面をちらっと見せない）
-  fyDoor().then(d=>{d.at=performance.now();FY.st=d;fyPaint();if(!back||FY.open)return;if(d.on&&d.state==='in'&&!$('#fy').hidden)fyOpen(true);else $('#fy').hidden=true}).catch(()=>{if(!FY.open)$('#fy').hidden=true})}}
+  fyDoor().then(d=>{d.at=performance.now();FY.st=d;fyPaint();if(!back){fyFirst(d);return}if(FY.open)return;if(d.on&&d.state==='in'&&!$('#fy').hidden)fyOpen(true);else{$('#fy').hidden=true;fyFirst(d)}}).catch(()=>{if(!FY.open)$('#fy').hidden=true})}}
 /* 講座（塾生に開いている物だけ）：共通テスト講座と同じ開き方 */
 $('#jkzOpen').onclick=()=>openVw({kind:'page',title:'講座',url:'/app/ippan/?in=portal&at=kouza'+(fyReal()?'':'&pv=camp')});
 
@@ -2513,7 +2521,7 @@ $('#tourX').onclick=e=>{e.stopPropagation();tourEnd()};
 $('#tourCard').addEventListener('click',e=>e.stopPropagation());
 $('#tour').addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft'&&TR.i)$('#tourPrev').click()});
 window.thinkingDemo.tour=()=>tourStart();
-function tutAuto(){if(!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f&&!f.hidden)return;if(!$('#mr').hidden)return;openTut()}
+function tutAuto(){if(FY.open||!tutOn()||store.get('tut1',0))return;const f=$('#fs');if(f&&!f.hidden)return;if(!$('#mr').hidden)return;openTut()}
 if(tutOn())$('#tutRow').hidden=false;
 setTimeout(tutAuto,1400);
 applyBuddy();

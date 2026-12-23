@@ -26,7 +26,7 @@
   var CHEV = svg('<path d="M9 6l6 6-6 6"/>'), BACK = svg('<path d="M15 5l-7 7 7 7"/>'), CK = svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
   function todo() { try { return P.todo() || {}; } catch (e) { return {}; } }
   function scr(id, cls) { var s = $(id); if (!s) { s = document.createElement('div'); s.id = id; s.className = 't-wrap ip-scr ' + (cls || ''); document.body.insertBefore(s, $('tabbar')); } return s; }
-  function ready() { cssOk.then(function () { requestAnimationFrame(function () { P.ready(); }); }); }
+  function ready() { var o = AT === 'fuyu' && P.intro && P.intro() ? mount() : null; cssOk.then(function () { requestAnimationFrame(function () { P.ready(); if (o) play(o); }); }); }
 
   function take(d) { X.st.session = d.session || X.st.session; if (d.me) X.st.me = d.me; if (d.camp) X.st.camp = d.camp; }
   function start(x) {
@@ -39,27 +39,69 @@
     }).catch(function () { X.fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); ready(); });
   }
 
-  /* ---------- はじめの1回：わかっている物は入れておき、足りない物だけを聞く ---------- */
+  /* ---------- はじめの演出（1回だけ。塾長 2026/12/23：認知されないと意味がない・LPと同じ仕上がりに） ----------
+     東西の王様がぶつかる → 開催中 → 全国の王様が集まって「全員で追い込むぞ」→ 参加の画面。約6秒・押すと次へ。動きを減らす設定では、最後の1枚だけを止めて見せる */
+  var OP = 6200, CROWD = [['青森', '宮城', '長野', '石川', '香川'], ['北海道', '京都', '福岡', '新潟'], ['広島', '東京', '沖縄']];
+  function rm() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function mount() {
+    var o = document.createElement('div'), n = 0; o.id = 'jkOp'; o.className = 'jo'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', '冬休み合宿、開催中');
+    o.innerHTML = '<section class="jo-1"><i class="w"></i><i class="e"></i><h2><span>全国対抗！</span></h2><div class="jo-tz">' + Tozai.html(50).replace(' go"', '"') + '</div><p><span>冬休み</span><span>追い込み合宿</span></p></section>' +
+      '<section class="jo-2"><b aria-hidden="true" data-t="12/23"></b><b aria-hidden="true" data-t="→1/6"></b><h2><span>現在、</span><span>開催中！</span></h2></section>' +
+      '<section class="jo-3"><h2><small><span>今年の冬休み、</span></small><span>全員で</span><span>追い込むぞ！</span></h2><div class="jo-g" aria-hidden="true">' + CROWD.map(function (r, k) { return '<div class="r' + k + '">' + r.map(function (p) { return '<div style="--i:' + (n++) + '">' + Gotochi.king(p, 430) + '</div>'; }).join('') + '</div>'; }).join('') + '</div></section>' +
+      '<button type="button" class="jo-x">とばす</button>';
+    document.body.appendChild(o); return o;
+  }
+  function play(o) {
+    o = o || mount(); var end = false, t = 0;
+    var go = function () { if (end) return; end = true; clearTimeout(t); o.classList.add('out'); setTimeout(function () { o.remove(); }, 460); };
+    requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('go'); var z = o.querySelector('.tz'); if (z) z.classList.add('go'); }); });
+    t = setTimeout(go, rm() ? 2600 : OP); o.onclick = go;
+  }
+
+  /* ---------- はじめの1回：わかっている物は入れておき、足りない物だけを聞く。県を選ぶと、その県の王様が名物をのせて現れる ---------- */
+  function nw(a) { return a.map(function (t) { return '<span class="t-nw">' + t + '</span>'; }).join(''); }
+  function kata(p, cls) { var d = window.KenKata && KenKata[p]; return d ? '<svg class="mc-kt ' + cls + '" viewBox="0 0 100 100" aria-hidden="true"><path d="' + d + '" fill-rule="evenodd"/></svg>' : ''; }
   function join(d) {
-    var p = d.pre || {}, s = scr('s-jjoin'), lv = p.level && X.CLV.filter(function (l) { return l[1] === p.level; })[0];
+    var p = d.pre || {}, s = scr('s-jjoin'), lv = p.level && X.CLV.filter(function (l) { return l[1] === p.level; })[0], tm = 0;
     var opt = function (L) { return L.map(function (v) { return '<option>' + v + '</option>'; }).join(''); }, V = { pen: p.pen || '', level: p.level || null, pref: p.pref || '' };
-    s.innerHTML = '<button class="jk-back" type="button" data-x>' + BACK + '通常メニュー</button>' +
-      '<h1 class="jk-h"><span class="t-nw">塾生は、申し込み</span><br><span class="t-nw">なしで参加できます</span></h1><p class="jk-p">1/6（水）まで。いつもの自習室の時間が、そのまま合宿の王冠になります。</p>' +
-      '<div class="jk-tk"><dl><div><dt>学年</dt><dd>' + (lv ? lv[0] : '<select id="jkLv" aria-label="学年"><option value="">えらぶ</option>' + X.CLV.map(function (l) { return '<option value="' + l[1] + '">' + l[0] + '</option>'; }).join('') + '</select>') + '</dd></div>' +
-      '<div><dt>ペンネーム</dt><dd>' + (p.pen ? esc(p.pen) : '<input id="jkPen" maxlength="12" autocomplete="off" placeholder="12文字まで" aria-label="ペンネーム">') + '</dd></div>' +
-      '<div><dt>都道府県</dt><dd>' + (p.pref ? esc(p.pref) : '<select id="jkPref" aria-label="都道府県"><option value="">えらぶ</option>' + X.REGIONS.map(function (r) { return '<optgroup label="' + r[0] + '">' + opt(X.CPREFS.slice(r[1], r[2])) + '</optgroup>'; }).join('') + '<optgroup label="そのほか"><option>海外</option></optgroup></select>') + '</dd></div></dl></div>' +
-      '<ul class="jk-ok"><li>' + CK + '<span>ランキングに出るのは、ペンネームと学年だけ。本名は出ません</span></li><li>' + CK + '<span>塾の宿題や小テストは、いままでどおり。「通常メニュー」でいつでも戻れます</span></li></ul>' +
-      '<button class="t-btn" type="button" id="jkGo">この内容で参加する</button><p class="jk-er" id="jkEr" role="alert"></p>';
-    var ck = function () {
-      if ($('jkLv')) V.level = +$('jkLv').value || null; if ($('jkPen')) V.pen = $('jkPen').value.trim(); if ($('jkPref')) V.pref = $('jkPref').value;
-      $('jkGo').disabled = !(V.level && V.pen && V.pref);
+    var step = function (n, h, t, img, alt) { return '<li><div class="mc-n" aria-hidden="true" data-t="' + n + '"></div><div class="mc-st"><h3>' + nw(h) + '</h3><p>' + t + '</p></div><div class="sk-ph"><img src="/app/img/shoukai/' + img + '.webp" alt="' + alt + '" width="560" height="900" loading="lazy"></div></li>'; };
+    s.innerHTML = '<section class="mc-top jj-top"><button class="jk-back" type="button" data-x>' + BACK + '通常メニュー</button><div id="jjBg"></div>' +
+      '<h2>' + nw(['塾生は、']) + '<br>' + nw(['申し込みなし。']) + '</h2><p class="mc-dai" id="jjDai"></p><div class="mc-king" id="jjK"></div></section>' +
+      '<section class="mc-tk jj-tk" aria-label="参加証"><div class="mc-tk-a"><span>参加証</span><b>全国対抗！冬休み追い込み合宿</b></div><dl>' +
+      '<div class="w jj-p"><dt>代表する都道府県</dt><dd>' + (p.pref ? esc(p.pref) : '<select id="jkPref" aria-label="代表する都道府県"><option value="">ここを押して、えらぶ</option>' + X.REGIONS.map(function (r) { return '<optgroup label="' + r[0] + '">' + opt(X.CPREFS.slice(r[1], r[2])) + '</optgroup>'; }).join('') + '<optgroup label="そのほか"><option>海外</option></optgroup></select>') + '</dd></div>' +
+      '<div class="w"><dt>ペンネーム</dt><dd>' + (p.pen ? esc(p.pen) : '<input id="jkPen" maxlength="12" autocomplete="off" placeholder="12文字まで" aria-label="ペンネーム">') + '</dd></div>' +
+      '<div><dt>学年</dt><dd>' + (lv ? lv[0] : '<select id="jkLv" aria-label="学年"><option value="">えらぶ</option>' + X.CLV.map(function (l) { return '<option value="' + l[1] + '">' + l[0] + '</option>'; }).join('') + '</select>') + '</dd></div><div><dt>期間</dt><dd class="num">12/23–1/6</dd></div></dl></section>' +
+      '<section class="mc-san jj-san"><h2>' + nw(['いつもの勉強が、', '全国戦になる。']) + '</h2><ol>' +
+        step(1, ['いつもの', '自習室に、', '入るだけ'], '勉強した時間が、そのまま王冠になる。', 'room-juku', '合宿の自習室の画面') +
+        step(2, ['君の1時間で、', '県の名物が', '育つ'], '同じ県の全国の仲間と、順位を上げていく。', 'ken', '都道府県の対決の画面') +
+        step(3, ['計画の印刷も、', '塾生は無料'], '教材を入れると、15日分の予定ができる。', 'plan', '計画の画面') + '</ol></section>' +
+      '<section class="jj-note"><p>' + CK + '<span>ランキングに出るのは、ペンネームと学年だけ。本名は出ません</span></p><p>' + CK + '<span>塾の宿題や小テストは、いままでどおり。下の右はしの「通常メニュー」で、いつでも戻れます</span></p></section>' +
+      '<div class="jj-foot"><p class="jk-er" id="jkEr" role="alert"></p><button class="t-btn go" type="button" id="jkGo"></button></div>';
+    var hero = function (pf, pop) {
+      var k = Gotochi.K[pf], en = k ? k[0].toUpperCase() : 'WINTER CAMP';
+      $('jjBg').innerHTML = '<div class="mc-yoko" aria-hidden="true"><span data-t="' + en + '"></span><span data-t="' + en + '"></span></div>' + kata(pf, 'far') + kata(pf, 'near');
+      $('jjK').innerHTML = Gotochi.king(pf, k ? 470 : 0); $('jjK').classList.remove('pop'); if (pop) { void $('jjK').offsetWidth; $('jjK').classList.add('pop'); }
     };
-    ['jkLv', 'jkPen', 'jkPref'].forEach(function (id) { if ($(id)) $(id).oninput = $(id).onchange = ck; }); ck();
+    var dai = function () { $('jjDai').innerHTML = V.pref === '海外' ? nw(['君は、', '<b>海外</b>から参戦。']) : V.pref ? nw(['君は、', '<b>' + esc(V.pref) + '</b>代表。']) : nw(['君は、', 'どこの代表？']); };
+    var tease = function () {   // 選ぶ前：いろいろな県の王様が、かわるがわる出る（6つで止まる）
+      var L = ['北海道', '大阪', '福井', '福岡', '青森', '東京'], i = 0; hero(L[0], false); if (rm()) return;
+      tm = setInterval(function () { if (V.pref || ++i >= L.length) return clearInterval(tm); hero(L[i], true); }, 1100);
+    };
+    var ck = function () {
+      if ($('jkLv')) V.level = +$('jkLv').value || null; if ($('jkPen')) V.pen = $('jkPen').value.trim();
+      if ($('jkPref') && V.pref !== $('jkPref').value) { V.pref = $('jkPref').value; clearInterval(tm); if (V.pref) { hero(V.pref, true); scrollTo({ top: 0, behavior: rm() ? 'auto' : 'smooth' }); } dai(); }
+      var left = !V.pref ? '都道府県をえらぶと、参加できます' : !V.pen ? 'ペンネームを入れると、参加できます' : !V.level ? '学年をえらぶと、参加できます' : '';
+      $('jkGo').dataset.left = left ? '1' : ''; $('jkGo').textContent = left || (V.pref === '海外' ? '参加する' : V.pref + '代表で、参加する');
+    };
+    ['jkLv', 'jkPen', 'jkPref'].forEach(function (id) { if ($(id)) $(id).oninput = $(id).onchange = ck; }); ck(); dai(); if (V.pref) hero(V.pref, false); else tease();
     s.querySelector('[data-x]').onclick = exit;
     $('jkGo').onclick = function () {
-      var b = this; b.disabled = true; b.textContent = '準備しています…'; $('jkEr').textContent = '';
-      P.join(V).then(function (r) { take(r); X.st.campFx = true; X.showTab('win'); }).catch(function (e) {
-        b.disabled = false; b.textContent = 'この内容で参加する';
+      if (this.dataset.left) {   // まだの物がある時：その欄まで動いて、開く
+        var q = $(!V.pref ? 'jkPref' : !V.pen ? 'jkPen' : 'jkLv'); q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); try { if (q.showPicker) q.showPicker(); } catch (e) {} return;
+      }
+      var b = this, was = b.textContent; b.disabled = true; b.textContent = '準備しています…'; $('jkEr').textContent = '';
+      P.join(V).then(function (r) { clearInterval(tm); take(r); X.st.campFx = true; X.showTab('win'); }).catch(function (e) {
+        b.disabled = false; b.textContent = was;
         $('jkEr').textContent = e && e.message === 'same_name' ? '同じ名前で、もう合宿に申し込んでいる人がいます。あなたなら、1つにまとめるので先生に知らせてください' : '参加できませんでした。もう一度押してください';
       });
     };
@@ -100,6 +142,7 @@
   window.Juku = {
     on: true, asleep: false, start: start, exit: exit, kouza: kouza, badge: badge, todo: todoRow, room: room, menu: menu,
     home: function () { if (AT === 'kouza' || !CampShell.back()) kouza(); },   // 講座の部屋から戻る
+    play: function () { window.Juku.asleep = false; play(); },   // 先生用：はじめの演出をもう一度
     renew: function () { return P.pass(AT, true).then(function (d) { if (!d.session) throw new Error('relogin'); X.st.session = d.session; }); },
     inLine: function () { return !!P.inLine(); }, out: function (u) { P.out(u); },
     wake: function () { window.Juku.asleep = false; var b = document.querySelector('#campbar [data-ct="exit"]'); if (b) { var o = b.querySelector('.jk-bd'); if (o) o.remove(); b.insertAdjacentHTML('beforeend', badge()); } if (X && X.st.camp && CampShell.live()) { CampShell.paint(true); if (!Q.get('pv')) window.ipCamp.load().then(function () { if (CampShell.live()) CampShell.paint(true); }).catch(function () {}); } },

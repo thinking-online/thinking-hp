@@ -652,7 +652,10 @@ def render_choices(choices) -> str:
             who = f'<div class="c-who"><span class="c-lbl">選ぶ人の思考</span>{md(c["who"])}</div>'
         trs.append(f'<tr class="{"c-ok" if ok else "c-ng"}"><td class="ck">{mark}&#x2009;{md(c.get("key", ""))}</td>'
                    f'<td class="cen">{en}{ja}</td><td class="cwhy">{why}{who}</td></tr>')
-    t = ('<table class="choices"><thead><tr><th class="c">記号</th><th>選択肢と訳</th>'
+    # 冊子に記号が無く語そのものを key にした表（会話文の空所など）は、記号の欄を広くする（2026-12-23）
+    wide = any(len(str(c.get("key", ""))) > 4 for c in choices)
+    cls, head = ("choices choices-word", "語") if wide else ("choices", "記号")
+    t = (f'<table class="{cls}"><thead><tr><th class="c">{head}</th><th>選択肢と訳</th>'
          '<th>正解・不正解の理由</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
     return callout("navy", "【全選択肢の検討】", t, "choices-co")
 

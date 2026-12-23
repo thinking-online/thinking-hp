@@ -406,6 +406,10 @@ table.ev-pair td b { background: #fbe9c9; color: var(--navy); font-weight: 700; 
 table.choices { table-layout: fixed; }
 table.choices th:nth-child(1) { width: 12mm; }
 table.choices th:nth-child(2) { width: 40%; }
+/* 記号が無く語そのものを並べる表（key が5字以上） */
+table.choices-word th:nth-child(1) { width: 27mm; }
+table.choices-word th:nth-child(2) { width: 27%; }
+table.choices-word td.ck { font-size: 9pt; }
 table.choices tbody tr td { background: #fff; }
 table.choices td.ck {
   text-align: center;

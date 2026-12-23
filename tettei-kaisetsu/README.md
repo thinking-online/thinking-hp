@@ -56,7 +56,7 @@ TETTEI_CONTENT_DIR=/path/to/content python3 build.py waseda-shogaku_2026 --png /
 - 英文の載せすぎ（中身の形 v2）：
   - 数える物：根拠の文（`evidence[].en`）・選択肢（`choices[].en`）・精読の構文の図（1 つ＝1 文）・下線部 `__...__`・`[[...]]`。同じ文（とその一部）の重複は 1 回だけ数える
   - 引用 1 つは原則 1 文：45 語を超えたら WARN、4 文以上も WARN、80 語超は ERROR（段落の転載）
-  - 大問ごとの英語の合計 ÷ 本文語数（大問の `body_words`）が約 3 割以内：30% 超で WARN、35% 超で ERROR（本文の通し掲載の防止）
+  - 大問ごとの英語の合計 ÷ 本文語数（大問の `body_words`）が約 3 割以内：30% 超で WARN、35% 超で ERROR（本文の通し掲載の防止）。3割は目安（塾長 2026-12-23）：大問に `en_over_reason`（理由）を書けば 70% までは通す。設問の下線部（`underline`）は1引用の長さの検査から外す
   - `body_words` が無い大問は WARN を出し、旧来の絶対上限（260 語超で ERROR）で検査する
 - 出典：`source` が無い大問は ERROR。構文の図（`core`）が 4 個以上の大問は WARN
 - 選択肢：`choices` に正解（`ok: True`）が無ければ ERROR。正解の記号が `answer` と食い違う・`why` が空・誤答の `who` が空・訳 `ja` が空なら WARN
@@ -98,7 +98,7 @@ SVOC の構文の図は、構造そのものが決め手になる設問に限っ
   表で出る：正解の行は緑（○）、誤答は朱の ×。各行に英語・訳・理由、誤答は「選ぶ人の思考」も
 - 整序・記述は `choices` の代わりに `answer`・`examples`・`ng` を使い、`evidence` と `steps` を充実させる
 - 記述：`rubric[]`（採点の要素・配点・判定） `chars`（字数の上限。マス目が出る）・`min_chars`（字数の下限。無ければ `type` の「100字以上120字以内」などから読む。答案欄の見出しが「100字以上120字以内」になる） `examples[]`（答案例） `ng[]`（減点される書き方）
-- 記述（国公立など。`kijutsu_v3: True`。書き方の正は tools/briefs/WRITER_BRIEF_KIJUTSU.md）：`asks`（何が問われているか）・`official`／`official_src`（大学公表の出題意図・採点基準。紺の枠）・`parse`（英文の骨組み。`en`・`role`・`ja`・`note`。英語は量の検査に入る）・`words`（語句の訳し分け）・`rephrase`（和文和訳）・`en_tools`（使える語法・構文）・`rubric[].deduct`（よくある減点と減り方）・`examples[]` の `grade`（full／part／low）・`score`・`why`（答案例を段階で）・`pitfalls`（減点されやすい誤り）・`checks`（見直しの項目。rubric と合わせて「自己採点チェック」の表になる）。大問の `body_lang: "ja"`（本文が日本語＝英語の量の検査なし）・`map_title`／`map_toc`（英文マップの名前を変える）。`translation` が無い大問は全訳の節を出さない
+- 記述（国公立など。`kijutsu_v3: True`。書き方の正は tools/briefs/WRITER_BRIEF_KIJUTSU.md）：`asks`（何が問われているか）・`official`／`official_src`（大学公表の出題意図・採点基準。紺の枠）・`parse`（英文の骨組み。`en`・`role`・`ja`・`note`。英語は量の検査に入る）・`words`（語句の訳し分け）・`rephrase`（和文和訳）・`en_tools`（使える語法・構文）・`rubric[].deduct`（よくある減点と減り方）・`examples[]` の `grade`（full／part／low）・`score`・`why`（答案例を段階で）・`pitfalls`（減点されやすい誤り）・`underline`（設問の下線部をカードの頭にそのまま）・答案の中の `〔①…〕`（採点の要素の色の帯。満点の答案例は設問のすぐ下に出る）・`evidence[].el`（どの要素の根拠か）・`checks`（見直しの項目。rubric と合わせて「自己採点チェック」の表になる）。大問の `body_lang: "ja"`（本文が日本語＝英語の量の検査なし）・`map_title`／`map_toc`（英文マップの名前を変える）。`translation` が無い大問は全訳の節を出さない
 - 旧キーとの関係：`choices` がある設問では旧の誤答表 `wrong[]` は出さない（重複させない）。`evidence` がある設問では旧の「正解の根拠」囲み（`basis` のみ）は出さず、`basis` は根拠の文の囲みの冒頭に入る。v2 のキーが無い旧データは従来どおり `basis`・`wrong[]` で組む
 
 全訳（大問の `translation[]` の要素）：

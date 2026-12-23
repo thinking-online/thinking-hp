@@ -69,6 +69,7 @@ QUOTE_MAX_WORDS = 80          # これを超える引用は段落の転載とみ
 QUOTE_WARN_SENTENCES = 3      # 引用 1 つに 4 文以上（根拠の文は前後 1 文まで）→ WARN
 EN_RATIO_WARN = 0.30          # 大問の英語 ÷ 本文語数（body_words）。約 3 割以内
 EN_RATIO_MAX = 0.35           # これを超えたら ERROR（本文の通し掲載に近い）
+EN_RATIO_HARD = 0.70          # en_over_reason（目安を超える理由）を書いた大問でも、これを超えたら ERROR
 FALLBACK_MAX_EN_WORDS = 260   # body_words が無い大問の上限（旧来の絶対値。超えたら ERROR）
 EN_WORD_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?")
 
@@ -98,6 +99,9 @@ def md(text) -> str:
     s = QID_RE.sub(lambda m: f'<span class="nw">{m.group(0)}</span>', s)
     # {{…}} の中は途中で改行させない（冒頭の「【解答数】50（マーク45＋記述5）」など。data 側で囲む）
     s = re.sub(r"\{\{(.+?)\}\}", r'<span class="nw">\1</span>', s)
+    # 答案の中の採点の要素：〔①…〕 → 要素の番号つきの色の帯（①〜⑧で色が回る。自己採点で「どこが何点か」を見せる）
+    s = re.sub(r"〔([①-⑳])(.+?)〕",
+               lambda m: f'<span class="emk emk{(ord(m.group(1)) - 0x2460) % 4}"><span class="emk-n">{m.group(1)}</span>{m.group(2)}</span>', s)
     return s
 
 
@@ -399,6 +403,10 @@ def render_question(q, anchor: str = "") -> str:
         out.append(callout("navy", "【出題意図】", paras(q["intent"])))
     out.append("</div></div>")  # q-body と q-top（見出し＋設問の要約＋出題意図を割らない塊）を閉じる
     out.append('<div class="q-body q-rest">')
+    if q.get("underline"):
+        out.append(render_underline(q))
+    if q.get("kijutsu_v3"):
+        out.append(render_top_answer(q))
     if q.get("asks"):
         # 記述：何が問われているか（答えること・条件・字数・採点で見られる物）
         out.append(callout("navy", "【何が問われているか】",
@@ -502,10 +510,41 @@ def q_max_points(q):
     return int(m.group(0)) if m else None
 
 
+def render_underline(q) -> str:
+    """設問の下線部をそのまま載せる（問題冊子と行き来しないため。塾長 2026-12-23）。
+    underline：文字列か、{"label": 見出し, "text": 本文} の並び。英語は英文の書体、日本語はそのまま。"""
+    items = q["underline"] if isinstance(q["underline"], list) else [q["underline"]]
+    rows = []
+    for it in items:
+        lab, t = (it.get("label", ""), it.get("text", "")) if isinstance(it, dict) else ("", it)
+        cls = "ul-text ul-en" if is_mostly_english(t) else "ul-text"
+        rows.append((f'<div class="ul-lbl">{md(lab)}</div>' if lab else "") + f'<div class="{cls}">{md(t)}</div>')
+    return callout("navy", "【下線部】", "".join(rows), "underline-co nobreak")
+
+
+def full_examples(q):
+    return [ex for ex in q.get("examples", []) if ex.get("grade", "full") == "full" and "score" in ex]
+
+
+def render_top_answer(q) -> str:
+    """記述：満点の答案例を設問のすぐ下に出す（まず自分の答案と比べる）。〔①…〕は採点基準の要素の番号。"""
+    fx = full_examples(q)
+    if not fx:
+        return ""
+    ex = fx[0]
+    cls = "top-ans ex-en" if is_mostly_english(ex["text"]) else "top-ans"
+    legend = ""
+    if "〔" in ex["text"]:
+        legend = '<p class="emk-legend">色の帯の①②…は【採点基準】の要素の番号。自分の答案に同じ中身があるかを1つずつ見る。</p>'
+    return callout("teal", "【満点の答案例】", f'<div class="{cls}">{md(ex["text"])}</div>{legend}', "top-ans-co nobreak")
+
+
 def render_graded_examples(q) -> str:
     """記述の答案例を段階で：満点／部分点／大きく減点。各答案に点と、なぜその点か。"""
     mx = q_max_points(q)
     blocks = []
+    fx = full_examples(q)
+    top = fx[0] if (q.get("kijutsu_v3") and fx) else None
     for ex in q.get("examples", []):
         g = ex.get("grade", "full")
         name = ex.get("label") or GRADE_NAME.get(g, "答案例")
@@ -513,6 +552,8 @@ def render_graded_examples(q) -> str:
         sc_txt = f"{sc}／{mx}点" if mx is not None and str(sc) != "" else str(sc)
         body = (masu(q["chars"], ex["text"], q.get("per_row", 20), "", True) if q.get("chars")
                 else f'<div class="ex-text{" ex-en" if is_mostly_english(ex["text"]) else ""}">{md(ex["text"])}</div>')
+        if ex is top:
+            body = '<div class="ex-ref">答案は設問のすぐ下の【満点の答案例】</div>'
         why = f'<div class="ex-why"><span class="ex-why-lbl">なぜこの点か</span>{md(ex["why"])}</div>' if ex.get("why") else ""
         blocks.append(f'<div class="ex-g ex-{esc(g)}"><div class="ex-head"><span class="ex-name">{md(name)}</span>'
                       f'<span class="ex-score">{md(sc_txt)}</span></div>{body}{why}</div>')
@@ -549,7 +590,8 @@ def render_evidence(q, ans) -> str:
     for ev in q["evidence"]:
         blk = ['<div class="ev">']
         if ev.get("loc"):
-            blk.append(f'<div class="ev-loc">{md(ev["loc"])}</div>')
+            el = f'<span class="ev-el">→ 要素{md(ev["el"])}</span>' if ev.get("el") else ""
+            blk.append(f'<div class="ev-loc">{md(ev["loc"])}{el}</div>')
         blk.append('<table class="ev-pair"><tbody><tr>'
                    f'<td class="ev-en">{md(ev.get("en", ""))}</td>'
                    f'<td class="ev-ja">{md(ev.get("ja", ""))}</td></tr></tbody></table>')
@@ -978,6 +1020,9 @@ def part_quotes(p):
             qs.append((f"設問{q['id']} 根拠の文", ev.get("en", "")))
         for c in q.get("choices", []) or []:
             qs.append((f"設問{q['id']} 選択肢{c.get('key', '')}", c.get("en", "")))
+        uls = q.get("underline") or []
+        for it in (uls if isinstance(uls, list) else [uls]):
+            qs.append((f"設問{q['id']} 設問の下線部", it.get("text", "") if isinstance(it, dict) else it))
         for r in q.get("parse", []) or []:
             qs.append((f"設問{q['id']} 英文の骨組み", r.get("en", "")))
         for w in q.get("words", []) or []:
@@ -1003,6 +1048,8 @@ def check_part_english(p, rep: Report):
     quotes = part_quotes(p)
     # 1 引用ごと
     for kind, t in quotes:
+        if "設問の下線部" in kind:  # 設問そのもの（下線部）は長くても載せてよい（塾長 2026-12-23）
+            continue
         w = en_words(t)
         head = _plain(t)[:50]
         if w > QUOTE_MAX_WORDS:
@@ -1033,6 +1080,13 @@ def check_part_english(p, rep: Report):
         return
     ratio = total / float(body)
     msg = f"大問{no}: 載せている英語 {total} 語／本文 約{body} 語＝{ratio:.0%}（約 {EN_RATIO_WARN:.0%} 以内）"
+    if ratio > EN_RATIO_WARN and p.get("en_over_reason"):
+        # 3割は目安。解説に要る時は超えてよい（塾長 2026-12-23）。理由を data に書いた大問だけ通す。全文の通し掲載（7割超）は止める
+        if ratio > EN_RATIO_HARD:
+            rep.err(msg + f"。{EN_RATIO_HARD:.0%} 超は本文の通し掲載に近い")
+        else:
+            rep.ok(msg + f"。目安超え（理由：{p['en_over_reason']}）")
+        return
     if ratio > EN_RATIO_MAX:
         rep.err(msg + f"。{EN_RATIO_MAX:.0%} 超は本文の通し掲載に近い。引用を減らす")
     elif ratio > EN_RATIO_WARN:

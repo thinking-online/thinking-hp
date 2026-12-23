@@ -724,3 +724,16 @@ table.selfcheck tr.total td.blank { border: 0.8pt solid var(--navy); }
 .ex-text.ex-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10pt; line-height: 1.7; }
 /* 記述の長い答案（解答一覧）：普通の太さ・本文の色で読みやすく */
 table.answers td.ans.ans-long { font-weight: 400; color: var(--ink); font-size: 8.4pt; line-height: 1.7; }
+/* 下線部（設問そのもの）：冊子と行き来しないよう、カードの頭にそのまま載せる */
+.underline-co .ul-lbl { font-weight: 700; font-size: 8pt; color: var(--navy); margin-top: 0.8mm; }
+.underline-co .ul-text { font-size: 9.6pt; line-height: 1.8; color: var(--ink); }
+.underline-co .ul-text.ul-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10.4pt; line-height: 1.65; }
+/* 満点の答案例（設問のすぐ下）と、答案の中の採点の要素の色の帯 */
+.top-ans { font-size: 10pt; line-height: 2.0; color: var(--ink); font-weight: 400; }
+.top-ans.ex-en { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 10.4pt; line-height: 1.9; }
+.emk { padding: 0.3mm 0.6mm; border-radius: 2pt; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.emk0 { background: #f6ecd2; } .emk1 { background: #dcefe8; } .emk2 { background: #e1e9f4; } .emk3 { background: #f7e3dc; }
+.emk-n { font-weight: 700; color: var(--navy); font-family: "Noto Sans CJK JP", sans-serif; font-size: 8pt; margin-right: 0.5mm; }
+.emk-legend { font-size: 7.8pt; color: var(--ink); margin-top: 1mm; }
+.ex-ref { font-size: 8.4pt; color: var(--ink); }
+.ev-loc .ev-el { margin-left: 2mm; font-weight: 700; color: var(--verm-d); white-space: nowrap; }

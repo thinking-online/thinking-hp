@@ -84,6 +84,12 @@ QID_RE = re.compile(
 )
 
 
+# 音の印（ディクテーションの章）：印の字 → (色の番号, 意味)
+SOUND_MARKS = {"弱": (0, "弱く短く読む"), "つ": (1, "となりの語とつながる"), "消": (2, "音が消える・はっきり鳴らない"),
+               "変": (3, "別の音に変わる"), "尾": (4, "語尾"), "数": (5, "数字")}
+IPA_RE = re.compile(r"\{/([^{}]+?)/\}")
+
+
 def md(text) -> str:
     """data の文字列 → インライン HTML。リストなら段落の並びにする。"""
     if text is None:
@@ -99,6 +105,11 @@ def md(text) -> str:
     s = QID_RE.sub(lambda m: f'<span class="nw">{m.group(0)}</span>', s)
     # {{…}} の中は途中で改行させない（冒頭の「【解答数】50（マーク45＋記述5）」など。data 側で囲む）
     s = re.sub(r"\{\{(.+?)\}\}", r'<span class="nw">\1</span>', s)
+    # 発音記号：{/ðə/}（Liberation Serif で組む）／音の印：{弱|of}・{つ|is about}・{消|t}・{変|t}・{尾|s}（色＋字の両方で区別）
+    s = IPA_RE.sub(lambda m: f'<span class="ipa">/{m.group(1)}/</span>', s)
+    s = re.sub(r"\{([弱つ消変尾数])\|(.+?)\}",
+               lambda m: f'<span class="sm sm{SOUND_MARKS[m.group(1)][0]}">{m.group(2)}<span class="sm-k">{m.group(1)}</span></span>', s)
+    s = s.replace("\u203f", '<span class="lk"></span>')  # ‿（つながる印）は書体に無いので弧を描く
     # 答案の中の採点の要素：〔①…〕 → 要素の番号つきの色の帯（①〜⑧で色が回る。自己採点で「どこが何点か」を見せる）
     s = re.sub(r"〔([①-⑳])(.+?)〕",
                lambda m: f'<span class="emk emk{(ord(m.group(1)) - 0x2460) % 4}"><span class="emk-n">{m.group(1)}</span>{m.group(2)}</span>', s)
@@ -347,11 +358,15 @@ def part_label(p) -> str:
 
 
 def toc_entries(b):
-    ents = [("overview", "この年度の全体像", [])]
+    ents = [] if b.get("chapter_only") else [("overview", "この年度の全体像", [])]
     for i, p in enumerate(b["parts"], 1):
         # 精読（core）は小さく扱う：目次には出さない（本文では設問の前に短く置く）
         trans_label = ("全訳（段落ごとの全訳と「つまり」）" if is_v2_translation(p)
                        else "全訳（原文に忠実な訳・かみくだいた訳）")
+        if p.get("sections"):
+            ents.append((f"part{i}", f"{part_label(p)}　{p['title']}",
+                         [(f"p{i}-s{k}", sec["title"]) for k, sec in enumerate(p["sections"], 1)]))
+            continue
         if p.get("omitted"):
             ents.append((f"part{i}", f"{part_label(p)}　{p['title']}", [(f"p{i}-identity", "設問の形と配点")]))
             continue
@@ -361,6 +376,8 @@ def toc_entries(b):
             (f"p{i}-qs", "設問ごとの解説"),
         ] + ([(f"p{i}-trans", trans_label)] if p.get("translation") else [])
         ents.append((f"part{i}", f"{part_label(p)}　{p['title']}", subs))
+    if b.get("chapter_only"):
+        return ents
     ents.append(("summary", "総まとめ", [
         ("sum-answers", "解答一覧"),
         ("sum-review", "失点の型別の復習動線"),
@@ -469,7 +486,7 @@ def render_question(q, anchor: str = "") -> str:
         # 記述（国公立）では「出題意図」が大学の公表した物に見えるので、THINKING の読みだと分かる見出しにする
         # 同じ本の選択問題も同じ見出しにそろえる（_KIJUTSU_BOOK。記述の設問が1つもない本＝私立は前のまま）
         lbl = "【この設問のねらい（THINKING の読み）】" if (_KIJUTSU_BOOK or q.get("kijutsu_v3")) else "【出題意図】"
-        out.append(callout("navy", lbl, paras(q["intent"])))
+        out.append(callout("navy", q.get("intent_label", lbl), paras(q["intent"])))
     # 記述：下線部と満点の答案例も見出しと同じ塊に入れる（答案例だけが次のページに送られて、下に大きな空白ができるのを防ぐ）
     if q.get("underline"):
         out.append(render_underline(q))
@@ -486,6 +503,8 @@ def render_question(q, anchor: str = "") -> str:
         src = q.get("official_src", "大学公表の「出題意図・採点基準」による")
         out.append(f'<div class="co co-official"><div class="co-lbl">{esc(q.get("official_label", "大学の出題意図・採点基準"))}'
                    f'<span class="off-src">（{md(src)}）</span></div>{paras(q["official"])}</div>')
+    if q.get("extra"):
+        out.append(render_blocks(q["extra"]))
     if q.get("steps"):
         lis = "".join(f"<li>{md(s)}</li>" for s in q["steps"])
         out.append(callout("gold", "【解く人の頭の中の手順】", f'<ol class="steps">{lis}</ol>'))
@@ -535,7 +554,7 @@ def render_question(q, anchor: str = "") -> str:
                 for r in q["rubric"]]
         if deduct:
             head.append("よくある減点と減り方")
-        out.append(callout("gold", lbl, table(head, rows, "rubric" + (" r4" if deduct else ""), ["el", "pt", "", ""])))
+        out.append(callout("gold", q.get("rubric_label", lbl), table(head, rows, "rubric" + (" r4" if deduct else ""), ["el", "pt", "", ""])))
     graded = any("score" in ex for ex in q.get("examples", []))
     if graded:
         out.append(render_graded_examples(q))
@@ -636,7 +655,7 @@ def render_graded_examples(q) -> str:
         why = f'<div class="ex-why"><span class="ex-why-lbl">なぜこの点か</span>{md(ex["why"])}</div>' if ex.get("why") else ""
         blocks.append(f'<div class="ex-g ex-{esc(g)}"><div class="ex-head"><span class="ex-name">{md(name)}</span>'
                       f'<span class="ex-score">{md(sc_txt)}</span></div>{body}{why}</div>')
-    out = callout("teal", "【答案例を段階で（自己採点の物差し）】", "".join(blocks), "graded")
+    out = callout("teal", q.get("graded_label", "【答案例を段階で（自己採点の物差し）】"), "".join(blocks), "graded")
     if q.get("chars") and q.get("blank_masu", True):
         out += masu(q["chars"], "", q.get("per_row", 20), f"自分の答案（{chars_rule(q)}）")
     return out
@@ -787,11 +806,49 @@ def render_core(i, p) -> str:
     return "".join(out)
 
 
+def render_blocks(blocks, p=None, i=0) -> str:
+    """自由に並べる部品（大問の `sections`・設問の `extra`）。1つ＝辞書：
+    {"p": 段落（リスト可）}／{"h": 小見出し}／{"q": 設問の番号（questions の何番目か。1から）}／
+    {"head": [...], "rows": [...], "cls": 表のクラス, "col_cls": [...]}（表）。"label"（と "kind"）を付けると囲みに入る。
+    "keep": True でページをまたがせない。"""
+    out = []
+    for bl in blocks:
+        if "q" in bl:
+            out.append(render_question(p["questions"][bl["q"] - 1], q_anchor(i, bl["q"])))
+            continue
+        inner = ""
+        if bl.get("h"):
+            inner += f'<h3>{md(bl["h"])}</h3>'
+        if bl.get("line"):
+            inner += f'<div class="sound-line">{md(bl["line"])}</div>'
+        if bl.get("p"):
+            inner += paras(bl["p"])
+        if bl.get("steps"):
+            inner += '<ol class="steps">' + "".join(f"<li>{md(x)}</li>" for x in bl["steps"]) + "</ol>"
+        if bl.get("rows"):
+            inner += table(bl["head"], bl["rows"], bl.get("cls", "guide"), bl.get("col_cls"))
+        if bl.get("after"):
+            inner += paras(bl["after"])
+        keep = "nobreak" if bl.get("keep") else ""
+        if bl.get("label"):
+            out.append(callout(bl.get("kind", "navy"), bl["label"], inner, keep))
+        else:
+            out.append(f'<div class="{keep}">{inner}</div>' if keep else inner)
+    return "".join(out)
+
+
 def render_part(i, p) -> str:
     out = [f'<h1 id="part{i}" data-run="{esc(run_title(p))}"><span class="h1-eyebrow">{md(part_label(p))}&#x3000;</span>{md(p["title"])}</h1>']
     if p.get("source"):
         out.append(f'<div class="part-source"><span class="src-lbl">出典</span>{md(p["source"])}</div>')
     out.append(f'<div class="chapter-lead">{md(p["lead"])}</div>')
+    if p.get("sections"):
+        # 自由な節の並びで組む章（ディクテーションの章など）。正体・英文マップ・全訳の枠は出さない
+        for k, sec in enumerate(p["sections"], 1):
+            cls = ' class="pagebreak"' if sec.get("pagebreak") else ""
+            out.append(f'<h2 id="p{i}-s{k}"{cls}>{md(sec["title"])}</h2>')
+            out.append(render_blocks(sec["blocks"], p, i))
+        return "".join(out)
     if p.get("omitted"):
         # 本文が手元に無い大問（大学も本文を非公開など）：設問の形と配点だけを示し、解説・全訳は作らない
         out.append(f'<h2 id="p{i}-identity">設問の形と配点</h2>')
@@ -985,11 +1042,13 @@ def render_html(b) -> str:
         render_cover(b),
         render_notice(b),
         render_toc(b),
-        render_overview(b),
     ]
+    if not b.get("chapter_only"):  # chapter_only: True（章だけの見本）は、全体像と総まとめを出さない
+        body.append(render_overview(b))
     for i, p in enumerate(b["parts"], 1):
         body.append(render_part(i, p))
-    body.append(render_summary(b))
+    if not b.get("chapter_only"):
+        body.append(render_summary(b))
     return f"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>{esc(book_title)}</title>
@@ -1068,6 +1127,16 @@ def check_glyphs(html_src: str, rep: Report):
     if cov is None:
         rep.warn("fontTools が無いので収録文字の検査を省略")
         return
+    # 発音記号（.ipa）は Liberation Serif で組むので、そちらの収録文字で見る
+    ipa = "".join(re.findall(r'<span class="ipa">(.*?)</span>', html_src.replace('<span class="lk"></span>', "")))
+    if ipa:
+        from fontTools.ttLib import TTFont
+        path = subprocess.run(["fc-match", "-f", "%{file}", "Liberation Serif"], capture_output=True, text=True).stdout.strip()
+        lib = set(TTFont(path).getBestCmap().keys())
+        lost = sorted({ch for ch in ipa if not ch.isspace() and ord(ch) not in lib})
+        if lost:
+            rep.err(f"発音記号の書体（Liberation Serif）に無い文字: {' '.join(lost)}")
+        html_src = re.sub(r'<span class="ipa">.*?</span>', " ", html_src.replace('<span class="lk"></span>', ""))
     text = visible_text(html_src)
     # U+2060（改行させない印。幅も形もない）はフォントに無くてよい：「80字」などの数字と単位を割らない時に data に入れる
     missing = sorted({ch for ch in text if not ch.isspace() and ch != "\u2060" and ord(ch) not in cov})
@@ -1146,6 +1215,9 @@ def check_part_english(p, rep: Report):
     if p.get("body_lang") == "ja":
         # 和文英訳など本文が日本語の大問：載せる英語は THINKING の答案例・語法だけ（英文の転載は起きない）
         rep.ok(f"大問{no}: 本文が日本語の大問（英語の量の検査は対象外）")
+        return
+    if p.get("sections"):
+        rep.ok(f"大問{no}: 自由な節で組む章（ディクテーションなど。英語の量の検査は対象外）")
         return
     if p.get("omitted"):
         rep.ok(f"大問{no}: 本文が手元に無い大問（扱わない。英語の量の検査は対象外）")
@@ -1412,12 +1484,13 @@ def check_pdf(pdf: Path, b, rep: Report):
         flat = re.sub(r"\s+", "", txt)
         if "�" in txt:
             rep.err("PDF から抜いた文字に U+FFFD（文字化け）があります")
-        must = [b["univ"], SERIES_NAME, "この年度の全体像", "自己採点表"]
-        if any(not p.get("omitted") for p in b["parts"]):  # 扱わない大問（omitted）だけの試し刷りでは探さない
+        must = [b["univ"], SERIES_NAME] + ([] if b.get("chapter_only") else ["この年度の全体像", "自己採点表"])
+        must += [re.sub(r"\s+", "", re.sub(r"[*_\[\]]", "", s["title"])) for p in b["parts"] for s in p.get("sections", [])]
+        if any(not p.get("omitted") and not p.get("sections") for p in b["parts"]):  # 扱わない大問（omitted）だけの試し刷りでは探さない
             must.append("設問ごとの解説")
         if any(p.get("translation") for p in b["parts"]):  # 全訳の無い大問だけの本（和文英訳だけの試し刷りなど）では探さない
             must.append("全訳")
-        must += [re.sub(r"\s+", "", re.sub(r"[*_\[\]]", "", p["identity"]))[:12] for p in b["parts"] if not p.get("omitted")]
+        must += [re.sub(r"\s+", "", re.sub(r"[*_\[\]]", "", p["identity"]))[:12] for p in b["parts"] if not p.get("omitted") and not p.get("sections")]
         lost = [m for m in must if re.sub(r"\s+", "", m) not in flat]
         if lost:
             rep.err("PDF から読み戻せない文字列: " + " / ".join(lost))

@@ -757,3 +757,25 @@ table.answers td.ans.ans-long { font-weight: 400; color: var(--ink); font-size: 
 /* 目次が1ページを数行だけあふれる本（data の "toc_tight": True）：行の間を少し詰める */
 .toc.tight li { line-height: 1.45; margin-top: 0; margin-bottom: 0; }
 .toc.tight li.lv1 { margin-top: 1.6mm; line-height: 1.3; }
+
+/* ---------- ディクテーションの章：発音記号・音の印・自由な節の表（この部品を使う本だけに効く） ---------- */
+.ipa { font-family: "Liberation Serif", serif; font-weight: 400; white-space: nowrap; color: var(--ink); font-size: 1.16em; }
+.sound-line { font-family: "Liberation Serif", "Noto Serif CJK JP", serif; font-size: 13.5pt; line-height: 2.2; text-align: left; color: var(--ink); }
+.sm { padding: 0.3mm 0.7mm; border-radius: 2pt; white-space: nowrap; color: var(--ink); }
+.sm-k { font-family: "Noto Sans CJK JP", sans-serif; font-size: 7.6pt; font-weight: 700; margin-left: 0.6mm; }
+.sm0 { background: #f6ecd2; } .sm0 .sm-k { color: #6d5320; }
+.sm1 { background: #dcefe8; } .sm1 .sm-k { color: #155346; }
+.sm2 { background: #e4e4e4; } .sm2 .sm-k { color: #3a3a3a; }
+.sm3 { background: #f7e3dc; } .sm3 .sm-k { color: #9e3417; }
+.sm4 { background: #e1e9f4; } .sm4 .sm-k { color: #16263f; }
+.sm5 { background: #ece3f3; } .sm5 .sm-k { color: #55307a; }
+table.guide td.key { font-weight: 700; color: var(--navy); }
+table.guide td.k22 { width: 22%; } table.guide td.k16 { width: 16%; } table.guide td.k30 { width: 30%; }
+table.guide td.box { width: 9mm; text-align: center; vertical-align: middle; }
+table.guide td.nowrap { white-space: nowrap; width: 1%; }
+.lk { display: inline-block; width: 2.6mm; height: 1.1mm; border-bottom: 0.7pt solid var(--ink); border-radius: 0 0 1.3mm 1.3mm; margin: 0 0.1mm; vertical-align: -0.9mm; }
+table.sounds { table-layout: fixed; }
+table.sounds th:nth-child(1) { width: 14%; } table.sounds th:nth-child(2) { width: 27%; } table.sounds th:nth-child(3) { width: 23%; }
+table.sounds td.key { font-weight: 700; color: var(--navy); white-space: normal; }
+table.grid td { border: 0.6pt solid #cfc6b0; height: 6mm; vertical-align: middle; }
+table.grid td.key { font-weight: 700; color: var(--navy); }

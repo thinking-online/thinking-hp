@@ -9,7 +9,7 @@ const DB = { camp: { open: true, wait: '12/23（水）の夕方ごろ' }, cm: nu
 const ID = '11111111-1111-4111-8111-111111111111', real = globalThis.fetch, J = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
 globalThis.fetch = async (u, o = {}) => {
   const x = String(u); if (!x.startsWith('https://db.test')) { DB.calls.push(x); return J({}, 500); } const q = decodeURIComponent(x.split('/rest/v1/')[1]), t = q.split('?')[0], m = o.method || 'GET'; DB.calls.push(m + ' ' + t);
-  if (t === 'settings') return J([{ value: /eq\.camp\b/.test(q) ? DB.camp : {} }]);
+  if (t === 'settings') return J([{ value: /eq\.camp_early\b/.test(q) ? DB.early : /eq\.camp\b/.test(q) ? DB.camp : {} }]);
   if (t === 'ippan_members') return J([{ id: ID, nickname: 'てすと', line_name: 'L', grade: '高2', role: '高校生', level: 11, onboarded_at: '2026-12-20', stopped: false, tester: DB.tester, answers: {} }]);
   if (t === 'camp_members' && /ref_by=eq/.test(q)) return J(DB.refs || []);
   if (t === 'camp_members') { if (m === 'POST') { DB.cm = { ...JSON.parse(o.body) }; return J([DB.cm], 201); } return J(DB.cm ? [DB.cm] : []); }
@@ -25,6 +25,10 @@ r = await call(A); ok(r.d.camp === null && r.d.me && /^W\d{5}$/.test(r.d.me.appl
 r = await call({ op: 'camp' }); ok(r.d.camp === null && !JSON.stringify(r.d).includes('link'), '受け口：待っている間は、合宿の中身を返さない'); const c1 = DB.cm.code; r = await call(A); ok(r.d.me.applied.code === c1, '受け口：2回押しても、番号は同じ');
 ok(!r.d.me.text && /^[A-Z0-9]{6}$/.test(r.d.me.invite || ''), '受け口：紹介コードが届く・テキストのリンクはまだ無い'); DB.refs = [{ code: 'W2' }, { code: 'W3' }]; r = await call({ op: 'me' }); ok(r.d.me.camp.refs === 2, '受け口：待っている間も、紹介で申し込んだ人数が届く');
 DB.tester = true; r = await call({ op: 'me' }); ok(r.d.me.camp.joined && !r.d.me.camp.wait, '受け口：確かめる人には、中身が見える'); DB.tester = false;
+// 先に入ってもらう人（settings の camp_early）：待ちを消した後の、ふつうの合宿生とまったく同じ物が届く
+{ const both = async () => JSON.stringify([(await call({ op: 'me' })).d, (await call({ op: 'camp' })).d]); DB.early = ['22222222-2222-4222-8222-222222222222']; r = await call({ op: 'me' }); ok(r.d.me.camp.wait && !r.d.me.camp.joined, '先に入る人：ほかの人は、待ち画面のまま');
+  DB.early = [ID]; const a = await both(), w = DB.camp.wait; r = await call({ op: 'camp_open' }); ok(!!r.d.wait, '先に入る人：みんなへの案内は「待ち」のまま'); delete DB.camp.wait; DB.early = null; const b = await both(); DB.camp.wait = w;
+  ok(a === b && /"joined":true/.test(a) && !/"tester":true/.test(a), '先に入る人：開けた後のふつうの合宿生と、届く物がまったく同じ（確かめる人の印も無い）'); }
 // 冬休みテキスト（ポータルの中だけで読む本）
 globalThis.__sign = 0; { const f0 = globalThis.fetch; globalThis.fetch = async (u, o = {}) => { if (String(u) === 'https://db.test/storage/v1/object/sign/kouza') { const q = JSON.parse(o.body); globalThis.__sign++; globalThis.__exp = q.expiresIn; return J(q.paths.map(p => ({ path: p, signedURL: '/object/sign/kouza/' + p + '?token=t' }))); } return f0(u, o); }; }
 r = await call({ op: 'yomu', book: 'fuyu-text-2026' }); ok(r.d.error === 'not_open' && !globalThis.__sign, 'テキスト：camp.text を true にするまで、申し込んだ人にも渡さない');

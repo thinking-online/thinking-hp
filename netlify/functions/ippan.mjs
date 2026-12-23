@@ -198,7 +198,13 @@ async function campOpen() {
   return !!(campCfg.v && campCfg.v.open);
 }
 /* 申込だけ先に受けている間（settings の camp.wait に「12/23（水）の朝」のような文字。塾長 2026/12/22）：申し込んだ人には合宿の中身を出さず、「申込完了・準備ができたら入れます」の画面だけ。wait を消すと、そのまま合宿の画面になる。確かめる人（tester）と塾生（r.jk。自習室はもう使っているため。塾長 2026/12/23）は、待たずに入れる */
-async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && (r.tester || r.jk)) ? w.slice(0, 30) : ''; }
+async function campWait(r) { await campOpen(); const w = campCfg.v && campCfg.v.wait; return w && typeof w === 'string' && !(r && (r.tester || r.jk || await campEarly(r.id))) ? w.slice(0, 30) : ''; }
+/* 待ちの間に、先に入ってもらう人（settings の camp_early に台帳の番号の並び）。待たないだけで、ほかはふつうの合宿生とまったく同じ画面（確かめる人の帯・ボタンは出ない。塾長 2026/12/23）。読めない時・無い時は、だれも先に入れない */
+let earlyCache = null;
+async function campEarly(id) {
+  if (!earlyCache || Date.now() - earlyCache.at > 60e3) earlyCache = { at: Date.now(), v: await setting('camp_early', []).catch(() => []) };
+  return !!id && Array.isArray(earlyCache.v) && earlyCache.v.includes(id);
+}
 /* 冬休みテキスト（ポータルの中だけで読む本）：settings の camp.text を true にすると、申し込んだ人が読める。確かめる人は、いつでも */
 const textOk = (cm, r) => !!r.tester || !!(cm && campCfg && campCfg.v && campCfg.v.text === true);
 async function campMe(r) {

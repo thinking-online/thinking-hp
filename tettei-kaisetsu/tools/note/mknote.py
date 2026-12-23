@@ -293,6 +293,8 @@ def main():
         d.h3(S['pre_steps']['h'])
         for t in S['pre_steps'].get('p', []):
             d.p(t)
+        if S['pre_steps'].get('ul'):  # 根拠の英文など
+            d.ul(S['pre_steps']['ul'])
     d.h3(S['steps_heading'])
     d.img('F03_1問まるごと_考え方の手順.png', S['f03_caption'])
     cards.append(dict(file='F03_1問まるごと_考え方の手順.png', kind='steps', title=S['steps_heading'], sub=S['f03_sub'], steps=S['steps']))
@@ -401,9 +403,10 @@ def main():
                       sub='（試験時間全体を100とした割合。THINKING の推定）' if unit == '%' else A.get('f07_sub') or '（目安時間は THINKING の推定）', unit=unit,
                       rows=rows, short=A['f07_short']))
     for p_ in A['parts_text']:
-        h3, _, rest = p_['head'].partition('・')  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ
+        m_ = re.search(r'・(?=\d+点)', p_['head'])  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ。題の中に「・」があっても点の所で切る
+        h3, rest = (p_['head'][:m_.start()], p_['head'][m_.end():]) if m_ else p_['head'].partition('・')[::2]
         d.h3(h3.split('（')[0])
-        d.p(('・'.join(p_['head'].split('・')[1:]) + '。' if rest else '') + p_['text'])
+        d.p((rest + '。' if rest else '') + p_['text'])
     d.p(A['time_note'])
 
     # 書いた人・合格者の声

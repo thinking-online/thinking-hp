@@ -566,6 +566,34 @@ async function looksAll(pg, root, body) {
       await q.setViewportSize({ width: 1440, height: 900 });
       if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-' + v + '.png'), fullPage: true });
     }
+    // 冬合宿（受け口 admin-fuyu）：1日目・途中・終わったあと、参加0人、読めない時
+    { let FY = null, FC = 0;
+      const mk = (today, joined) => ({ now: '2026-12-07T05:00:00Z', today, days: 15, start: '2026-12-23T00:00:00+09:00', n: 1234, live: { all: 108, camp: 40 },
+        people: AD.students.filter(x => !x.beta).map((x, i) => { const mins = Array.from({ length: 15 }, (_, d) => d > today || (i + d) % 4 === 0 ? 0 : (i * 97 + d * 53) % 721), total = mins.reduce((a, v) => a + v, 0), on = i < joined;
+          return on ? { id: x.id, in: '2026-12-23T05:00:00Z', mins, total, rank: 3 + i * 11, crowns: Math.floor(total / 6) + 20, study: 1, bonus: 20, streak: i % 9, medals: 3, pen: i ? 'ペン' + i : 'ながいペンネーム十二文字', pref: i % 2 ? '神奈川' : '海外' } : { id: x.id, in: null, mins, total }; }),
+        top: Array.from({ length: 10 }, (_, i) => ({ r: i + 1, pen: i === 1 ? 'ながいペンネーム十二文字' : '全国' + i, lv: 7 + i % 7, crowns: 1500 - i * 40, min: 9000 - i * 300, sid: i === 1 ? AD.students[0].id : null })),
+        prefs: today ? ['東京', '神奈川', '鹿児島', '愛知', '大阪'].map((p, i) => ({ p, r: i + 1, n: 200 - i, avg: 812.4 - i })) : [], ew: { e: { n: 617, avg: 812.4 }, w: { n: 617, avg: 799.1 }, split: 22, fixed: !!today, eastLast: '静岡' } });
+      await q.route('**/.netlify/functions/admin-fuyu', r => { FC++; return FY ? r.fulfill({ json: FY }) : r.fulfill({ status: 500, json: {} }); });
+      const txt = () => q.evaluate(() => document.querySelector('#v-fuyu').innerText), again = async () => { await q.click('#reload'); await q.waitForTimeout(400); };
+      await q.evaluate(() => { location.hash = 'fuyu'; }); await q.waitForTimeout(400);
+      if (!(await txt()).includes('読み込めませんでした')) bad.push('管理画面 冬合宿：読めない時の案内が出ない');
+      const all = AD.students.filter(x => !x.beta).length;
+      for (const [k, t, j] of [['1日目', 0, 5], ['参加0人', 0, 0], ['10日目', 9, 9], ['終わった後', 15, all]]) {
+        FY = mk(t, j); await again(); const a = await txt();
+        if (!new RegExp('合宿に参加した塾生\\s*' + j + '\\s*/ ' + all + '人').test(a)) bad.push('管理画面 冬合宿 ' + k + '：参加の人数がちがう ' + a.slice(0, 80).replace(/\n/g, ' '));
+        if ((t < 15 && j < all) !== a.includes('まだ参加していない塾生')) bad.push('管理画面 冬合宿 ' + k + '：まだの人の一覧がおかしい');
+        for (const f of ['in', 'zero', 'out', 'all']) {
+          await q.click('#v-fuyu [data-ff="' + f + '"]'); await q.waitForTimeout(60);
+          const n = await q.evaluate(() => [document.querySelectorAll('#v-fuyu .card tr[data-sid] .fheat').length, +document.querySelector('#v-fuyu .chip.on em').textContent.replace('人', '')]);
+          if (n[0] !== n[1]) bad.push('管理画面 冬合宿 ' + k + '：「' + f + '」の行の数がちがう ' + n);
+          for (const vw of [1440, 390, 320]) { await q.setViewportSize({ width: vw, height: 900 }); await q.waitForTimeout(100); for (const m of await q.evaluate(LOOKS, 'body')) bad.push('管理画面 冬合宿 ' + k + ' ' + f + '（' + vw + 'px）：' + m);
+            if (process.env.SHOT && f === 'all' && (t === 0 && j || t === 9)) await q.screenshot({ path: process.env.SHOT.replace('.png', '-adm-fuyu-' + t + '-' + vw + '.png'), fullPage: true }); }
+          await q.setViewportSize({ width: 1440, height: 900 });
+        }
+      }
+      await q.click('#v-fuyu tr[data-sid]'); await q.waitForTimeout(200);
+      if (await q.evaluate(() => document.querySelector('#dw').hidden)) bad.push('管理画面 冬合宿：行を押しても生徒の詳細が開かない');
+      await q.click('#dwX'); if (FC > 12) bad.push('管理画面 冬合宿：受け口を呼びすぎ ' + FC); }
     // 質問：ポータルの写真の質問・添削（ask_notes）の一覧と、写真を開く
     { await q.evaluate(() => { location.hash = 'ask'; }); await q.waitForTimeout(400);
       const ta = await q.evaluate(() => document.querySelector('#v-ask').innerText);

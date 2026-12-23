@@ -243,6 +243,26 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .memo{max-width:280px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:600px){.fm{grid-template-columns:minmax(0,1fr);gap:6px}.fm .hint{grid-column:1;margin:0 0 6px}}
 
+/* 冬合宿 */
+.fday{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;align-items:end}
+.fday .d{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.fday .n{font-size:12px;font-weight:700;line-height:16px;height:16px;white-space:nowrap}
+.fday .b{width:100%;max-width:44px;height:96px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.fday .b i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent)}
+.fday .x{font-size:11px;color:var(--muted);white-space:nowrap;line-height:15px}.fday .x i{font-style:normal}.fday .now .x{color:var(--accent);font-weight:800}
+.fheat{display:inline-grid;grid-template-columns:repeat(15,14px);gap:3px;vertical-align:middle}
+.fheat i,.fleg i{display:block;width:14px;height:14px;border-radius:3px;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--hair)}
+.fheat .l1,.fleg .l1{background:color-mix(in srgb,var(--accent) 24%,var(--surface));box-shadow:none}.fheat .l2,.fleg .l2{background:color-mix(in srgb,var(--accent) 48%,var(--surface));box-shadow:none}
+.fheat .l3,.fleg .l3{background:color-mix(in srgb,var(--accent) 74%,var(--surface));box-shadow:none}.fheat .l4,.fleg .l4{background:var(--accent);box-shadow:none}
+.fheat .fu{background:none}.fheat .td{outline:2px solid var(--ink2);outline-offset:0}
+.fleg{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:0 0 10px}.fleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.few{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.few div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:10px;background:var(--sunken);min-width:0}.few .win{background:var(--accent-soft)}.few .tag{background:var(--surface)}
+.few b{font-size:14px;white-space:nowrap}.few b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.few .num{font-size:24px;font-weight:700;line-height:1.2;white-space:nowrap}.few .num small{font-size:13px;font-weight:600}.few em{font-style:normal;font-size:12px;color:var(--ink2)}.few em span{display:inline-block}
+#v-fuyu .psub em{white-space:nowrap}
+#v-fuyu .grid2>.card{margin-top:0}
+@media (max-width:600px){.fday{gap:3px}.fday .x{font-size:10px}.fday .x i{display:none}.fday .n{font-size:10px;letter-spacing:-.03em}}
+
 @media (max-width:960px){
   .shell{grid-template-columns:1fr}
   .side{position:sticky;top:0;height:auto;z-index:10;flex-direction:row;overflow-x:auto;padding:8px 12px;gap:4px}
@@ -263,6 +283,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   <nav class="side" aria-label="メニュー">
     <div class="logo"><b>THINKING</b><small>管理画面</small></div>
     <button type="button" data-v="today" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>今日<span class="c" id="cntCare" hidden></span></button>
+    <button type="button" data-v="fuyu"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>冬合宿</button>
     <button type="button" data-v="students"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>生徒</button>
     <button type="button" data-v="quiz"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>小テスト</button>
     <button type="button" data-v="room"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 6h4v15M3 21h18"/><path d="M12 12h.01"/></svg>自習室</button>
@@ -279,6 +300,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       <span class="sync"><span id="syncT"></span><button type="button" id="reload">更新</button></span>
     </div>
     <section id="v-today"></section>
+    <section id="v-fuyu" hidden></section>
     <section id="v-students" hidden></section>
     <section id="v-quiz" hidden></section>
     <section id="v-room" hidden></section>
@@ -461,7 +483,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   }
 
   /* ---------- 画面 ---------- */
-  var TITLE = { today: '今日', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', ask: '質問', money: '契約・入金' };
+  var TITLE = { today: '今日', fuyu: '冬合宿', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', ask: '質問', money: '契約・入金' };
   function render() {
     // 見るだけのスタッフには、契約・入金の画面を出さない（データも届かない）
     var mb = $('.side [data-v="money"]'); if (mb) mb.hidden = !D || !D.money;
@@ -472,10 +494,10 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     $('#syncT').textContent = hm(new Date(loadedAt).toISOString()) + ' 時点';
     var c = care(); $('#cntCare').hidden = !c.length; $('#cntCare').textContent = c.length;
     $('#vt').textContent = TITLE[VIEW];
-    $('#wkNav').hidden = VIEW === 'students' || VIEW === 'money' || VIEW === 'ask';
+    $('#wkNav').hidden = VIEW === 'fuyu' || VIEW === 'students' || VIEW === 'money' || VIEW === 'ask';
     Object.keys(TITLE).forEach(function (k) { $('#v-' + k).hidden = k !== VIEW; });
     $$('.side [data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VIEW); b.setAttribute('aria-current', b.dataset.v === VIEW ? 'page' : 'false'); });
-    ({ today: vToday, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, ask: vAsk, money: vMoney })[VIEW](c);
+    ({ today: vToday, fuyu: vFuyu, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, ask: vAsk, money: vMoney })[VIEW](c);
     bindRows();
   }
   function who(s) { return '<span class="who"><b>' + esc(s.name) + '</b><small>' + esc(s.code + '・' + (s.room ? '自習室のみ' : (s.grade || ''))) + '</small></span>'; }
@@ -517,6 +539,69 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     $$('#v-today [data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
   }
   function kpi(k, v, u, s, cls) { return '<div class="kpi ' + (cls || '') + '"><span class="k">' + esc(k) + '</span><span class="v num">' + esc(v) + '<small>' + esc(u) + '</small></span><span class="s">' + esc(s) + '</span></div>'; }
+
+  /* ---------- 冬合宿（12/23〜1/6）：塾生がどれだけやっているか・だれがまだ参加していないか。数字は受け口 admin-fuyu（生徒の画面と同じ計算） ---------- */
+  var FU = { d: null, at: 0, busy: false, err: false, f: 'in' }, FU_TOLD = Date.parse('2026-12-23T13:43:00+09:00');   // 塾生に告知した時刻
+  function loadFuyu() {
+    if (FU.busy) return; FU.busy = true; FU.err = false;
+    if (!S || S.exp < Date.now() + 30e3) { FU.busy = false; return again(); }
+    fetch('/.netlify/functions/admin-fuyu', { method: 'POST', headers: { Authorization: 'Bearer ' + S.token } }).then(function (r) {
+      if (r.status === 401) { var e = new Error('expired'); e.expired = 1; throw e; } if (!r.ok) throw new Error(r.status); return r.json();
+    }).then(function (d) { FU.d = d; FU.at = Date.now(); FU.busy = false; if (VIEW === 'fuyu') { vFuyu(); bindRows(); } })
+      .catch(function (e) { FU.busy = false; FU.at = Date.now(); if (e.expired) return again(); console.error(e); FU.err = true; if (VIEW === 'fuyu') vFuyu(); });
+  }
+  function vFuyu() {
+    if (Date.now() - FU.at > 60e3) loadFuyu();
+    var d = FU.d, box = $('#v-fuyu');
+    if (!d) { box.innerHTML = '<div class="card"><div class="empty">' + (FU.err ? '読み込めませんでした。「更新」を押してください' : '冬合宿の記録を読み込んでいます…') + '</div></div>'; return; }
+    var P = d.people.filter(function (p) { return D.by[p.id]; }).map(function (p) { return { s: D.by[p.id], p: p }; });
+    var t = Math.min(d.today, d.days - 1), live = d.today >= 0 && d.today < d.days, D0 = jst(d.start);
+    var IN = P.filter(function (x) { return x.p.in; }), OUT = P.filter(function (x) { return !x.p.in; }), sum = function (L, f) { return L.reduce(function (a, x) { return a + f(x); }, 0); };
+    var did = P.filter(function (x) { return t >= 0 && x.p.mins[t] >= 1; }), tot = sum(P, function (x) { return x.p.total; }), some = P.filter(function (x) { return x.p.total >= 1; }).length;
+    var h = (FU.err ? '<p class="msg ng" style="margin:0 0 12px">新しい記録を読み込めませんでした。前の記録を出しています。</p>' : '') + '<div class="kpis">' +
+      kpi('合宿に参加した塾生', IN.length, '/ ' + P.length + '人', OUT.length ? 'まだ ' + OUT.length + '人' : '全員が参加しました') +
+      kpi(live ? '今日 勉強した塾生' : '最後の日に勉強した塾生', did.length, '/ ' + P.length + '人', '未参加の人もふくむ') +
+      kpi('塾生の勉強時間の合計', Math.floor(tot / 60), '時間', '12/23からの合計') +
+      kpi('塾生1人あたり', !some ? '--' : tot / some < 600 ? durS(tot / some) : Math.floor(tot / some / 60), some && tot / some >= 600 ? '時間' : '', some ? '勉強した ' + some + '人の平均' : 'まだ記録がありません') +
+      kpi('いま自習室にいる', d.live.all, '人', '合宿の全国の人もふくむ', 'live') +
+      kpi('合宿の参加者（全国）', d.n, '人', live ? '今日は ' + (d.today + 1) + '日目（全 ' + d.days + '日）' : d.today < 0 ? '12/23から' : '合宿は終わりました') + '</div>';
+    // 日ごと
+    var day = []; for (var i = 0; i < d.days; i++) day.push(sum(P, function (x) { return x.p.mins[i]; }));
+    var mx = Math.max.apply(null, day.concat(60));
+    h += '<div class="card"><div class="ch"><h2>日ごとの勉強時間</h2><span class="note">塾生みんなの合計（単位：時間）・12/23〜1/6</span></div><div class="fday">' + day.map(function (v, i) {
+      var y = add(D0, i), f = i > d.today, n = P.filter(function (x) { return x.p.mins[i] >= 1; }).length;
+      return '<div class="d' + (i === d.today ? ' now' : '') + '" title="' + mdw(y) + (f ? '' : '　' + dur(v) + '・' + n + '人') + '"><span class="n num">' + (f ? '' : v && v < 600 ? (Math.round(v / 6) / 10) : Math.round(v / 60)) + '</span><span class="b">' + (v ? '<i style="height:' + Math.max(3, v / mx * 100) + '%"></i>' : '') + '</span><span class="x num">' + (+y.slice(8) !== 1 ? '<i>' + (+y.slice(5, 7)) + '/</i>' : (+y.slice(5, 7)) + '/') + (+y.slice(8)) + '</span></div>';
+    }).join('') + '</div></div>';
+    // 塾生の一覧
+    var F = { in: ['参加中', IN], zero: [live ? '今日まだ0分' : '最後の日 0分', P.filter(function (x) { return !(x.p.mins[t] >= 1); })], out: ['まだ参加していない', OUT], all: ['全員', P] };
+    var L = F[FU.f][1].slice().sort(function (a, b) { return (b.p.in ? 1 : 0) - (a.p.in ? 1 : 0) || (b.p.crowns || 0) - (a.p.crowns || 0) || b.p.total - a.p.total || (a.s.code < b.s.code ? -1 : 1); });
+    var heat = function (m) { return '<span class="fheat">' + m.map(function (v, i) { return '<i class="' + (i > d.today ? 'fu' : v < 1 ? '' : v < 60 ? 'l1' : v < 180 ? 'l2' : v < 360 ? 'l3' : 'l4') + (i === d.today ? ' td' : '') + '" title="' + md(add(D0, i)) + (i > d.today ? '' : '　' + dur(v)) + '"></i>'; }).join('') + '</span>'; };
+    h += '<div class="card"><div class="ch"><h2>塾生の一覧</h2><div class="chips">' + Object.keys(F).map(function (k) { return '<button type="button" class="chip' + (FU.f === k ? ' on' : '') + '" data-ff="' + k + '">' + F[k][0] + '<em>' + F[k][1].length + '人</em></button>'; }).join('') + '</div><span class="sp"></span><span class="note">王冠の多い順。行を押すと詳細</span></div>' +
+      '<div class="fleg"><span>1日の勉強時間</span><span><i></i>0分</span><span><i class="l1"></i>1時間未満</span><span><i class="l2"></i>1〜3時間</span><span><i class="l3"></i>3〜6時間</span><span><i class="l4"></i>6時間以上</span></div>';
+    h += L.length ? '<div class="tw"><table class="t"><thead><tr><th>生徒</th><th class="r">全国の順位</th><th class="r">王冠</th><th class="r">' + (live ? '今日' : '最後の日') + '</th><th class="r">冬の合計</th><th>12/23 〜 1/6</th><th class="r">連続</th><th>ペンネーム</th><th>都道府県</th></tr></thead><tbody>' + L.map(function (x) {
+      var p = x.p, n = '<span class="cd">—</span>';
+      return '<tr class="rw" data-sid="' + x.s.id + '"><td>' + who(x.s) + '</td><td class="r num">' + (p.in ? (p.crowns ? '<b>' + p.rank + '位</b>' : '<span class="cd">これから</span>') : '<span class="tag w">未参加</span>') + '</td><td class="r num">' + (p.in ? '<b>' + p.crowns + '個</b>' : n) + '</td>' +
+        '<td class="r num">' + (t >= 0 && p.mins[t] >= 1 ? dur(p.mins[t]) : '<span class="cd">0分</span>') + '</td><td class="r num"><b>' + dur(p.total) + '</b></td><td>' + heat(p.mins) + '</td><td class="r num">' + (p.in ? p.streak + '日' : n) + '</td><td>' + (p.in ? esc(p.pen) : n) + '</td><td>' + (p.in ? esc(p.pref) : n) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="empty' + (FU.f === 'in' ? '' : ' ok') + '">' + (FU.f === 'in' ? 'まだ、参加した塾生はいません' : 'あてはまる人はいません') + '</div>';
+    h += '<p class="msg" style="margin:10px 0 0">王冠は、勉強6分で1個と、ミッションの分です。1日に数えるのは12時間まで。まだ参加していない人の時間も、参加した時に12/23からの分が入ります。</p></div>';
+    // まだの人：声をかける順
+    if (OUT.length && d.today < d.days) {
+      var seen = function (x) { return x.s.last_seen && Date.parse(x.s.last_seen) >= FU_TOLD; }, a = OUT.filter(seen), b = OUT.filter(function (x) { return !seen(x); });
+      var chip = function (x) { return '<button type="button" class="pchip" data-sid="' + x.s.id + '"><b>' + esc(x.s.name) + '</b>' + (x.p.total >= 1 ? '<small class="num">' + dur(x.p.total) + '</small>' : '') + '</button>'; };
+      var sec = function (k, L, z) { return '<div class="psub">' + k + '<em>' + L.length + '人</em></div><div class="pchips">' + (L.length ? L.map(chip).join('') : '<span class="cd">' + z + '</span>') + '</div>'; };
+      h += '<div class="card"><div class="ch"><h2>まだ参加していない塾生</h2><span class="note">名前の横の時間は、12/23から自習室で勉強した分</span></div>' +
+        sec('ポータルは開いた（あと一押し）', a, 'いません') + sec('12/23の告知の後、ポータルをまだ開いていない', b, 'いません') + '</div>';
+    }
+    // 全国
+    var lv = function (n) { return n <= 9 ? '中' + (n - 6) : n <= 12 ? '高' + (n - 9) : '既卒'; }, e = d.ew.e, w = d.ew.w;
+    var side = function (k, o, win) { return '<div class="' + (win ? 'win' : '') + '"><b>' + k + (win ? '<span class="tag a">リード中</span>' : '') + '</b><span class="num">' + o.avg + '<small>個</small></span><em><span>1人あたりの王冠</span> <span>（' + o.n + '人）</span></em></div>'; };
+    h += '<div class="grid2" style="margin-top:14px"><div class="card"><div class="ch"><h2>全国ランキング 上位10人</h2><span class="note">塾生でない人はペンネームだけ</span></div><div class="tw"><table class="t"><thead><tr><th>ペンネーム</th><th class="r">順位</th><th class="r">王冠</th><th class="r">時間</th></tr></thead><tbody>' +
+      d.top.map(function (p) { var s = p.sid && D.by[p.sid]; return '<tr' + (s ? ' class="rw" data-sid="' + s.id + '"' : '') + '><td><b>' + esc(p.pen) + '</b> <span class="cd">' + lv(p.lv) + '</span>' + (s ? ' <span class="tag a">塾生 ' + esc(s.name) + '</span>' : '') + '</td><td class="r num">' + (p.crowns ? p.r + '位' : '<span class="cd">—</span>') + '</td><td class="r num"><b>' + p.crowns + '個</b></td><td class="r num">' + dur(p.min) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
+      '<div class="card"><div class="ch"><h2>東西対決</h2><span class="note">' + (d.ew.fixed ? '東は' + esc(d.ew.eastLast) + 'まで' : '境目は12/24 0時に決まる') + '</span></div><div class="few">' + side('東', e, e.avg > w.avg) + side('西', w, w.avg > e.avg) + '</div>' +
+      '<div class="ch"><h2>都道府県 上位5</h2></div>' + (d.prefs.length ? '<div class="tw"><table class="t"><thead><tr><th>都道府県</th><th class="r">順位</th><th class="r">ポイント</th><th class="r">人数</th></tr></thead><tbody>' + d.prefs.map(function (p) { return '<tr><td><b>' + esc(p.p) + '</b></td><td class="r num">' + p.r + '位</td><td class="r num"><b>' + p.avg + '</b></td><td class="r num">' + p.n + '人</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">まだ順位がありません</div>') + '</div></div>';
+    box.innerHTML = h;
+    $$('#v-fuyu [data-ff]').forEach(function (b) { b.onclick = function () { FU.f = b.dataset.ff; vFuyu(); bindRows(); }; });
+  }
 
   function vStudents() {
     if (ST.k !== 'full') return vMembers();
@@ -1307,7 +1392,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   $$('.side [data-v]').forEach(function (b) { b.onclick = function () { go(b.dataset.v); }; });
   $('#wkP').onclick = function () { MON = add(MON, -7); fetchData(); };
   $('#wkN').onclick = function () { if (add(MON, 7) <= TODAY) { MON = add(MON, 7); fetchData(); } };
-  $('#reload').onclick = function () { TODAY = jst(); MN.d = null; AQ.list = null; AQ.err = ''; fetchData(); };
+  $('#reload').onclick = function () { TODAY = jst(); MN.d = null; AQ.list = null; AQ.err = ''; FU.at = 0; fetchData(); };
   // 開いたままでも、5分ごとに新しくする（画面が見えている時だけ）
   setInterval(function () { if (!document.hidden && D && Date.now() - loadedAt > 5 * 60e3) { TODAY = jst(); fetchData(); } }, 30e3);
   var h0 = (location.hash || '').slice(1); if (TITLE[h0]) VIEW = h0;

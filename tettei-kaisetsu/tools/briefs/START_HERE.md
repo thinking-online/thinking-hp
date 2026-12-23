@@ -56,6 +56,7 @@ THINKING（学部別・逆算個別戦略塾。運営：受験の王様）の「
 | 公開中の記事を直す（Chrome） | NOTE_UPDATE_CHROME.md・NOTE_CHROME_SCRIPTS.md |
 | 決まり・道具を新しく作る、数字・状態を変える | KEEP_CONSISTENT.md（先に） |
 | 子チャットを動かす・大きい仕事を始める・やり方を良くする | EFFICIENCY_BRIEF.md（先に） |
+| 本を作る子チャットに頼む（共通の進め方） | CHILD_BRIEF.md |
 
 （`Chrome` が付く手順書は、Claude in Chrome に貼って使う指示書。Claude Code はそれを作って渡す。）
 

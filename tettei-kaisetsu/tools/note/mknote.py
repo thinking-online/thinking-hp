@@ -71,6 +71,12 @@ class Doc:
 
     def hr(self): self.h.append('<hr>')
 
+    def quote(self, paras):
+        self.mark('［引用ここから］')
+        for t in paras:
+            self.p(t)
+        self.mark('［引用ここまで］')
+
     def html(self, title):
         return f'<html><head><meta charset="utf-8"><title>{html.escape(title)}</title></head><body>' + '\n'.join(self.h) + '</body></html>'
 
@@ -119,10 +125,50 @@ def ans_label(a):
     return a.split('　')[0][:16]  # 「i　you can't …」→「i」
 
 
+def note_url(key, label):
+    """下書きで取った番号（n…）から本物の URL。番号がまだ無い時は仮置きの目印（NOTE_TEMPLATE「公開までの順番」の2）。"""
+    if key:
+        return 'https://note.com/king_of_juken/n/' + (key if key.startswith('n') else 'n' + key)
+    return f'［URL：{label} の下書きの番号（n…）。番号を取ってから作り直す］'
+
+
+def text_runs(h):
+    """画像・カード・引用・短い箇条書き・見出しで区切った「文字だけの区間」の字数（1スクロールの密度）。"""
+    body = h.split('<hr>', 1)[1] if '<hr>' in h else h
+    body = re.sub(r'(［引用ここから］</p>).*?(<p style="[^"]*">［引用ここまで］)', r'\1\2', body, flags=re.S)  # 引用の囲みは1つの区切り
+    parts = re.split(r'(<h[23]>.*?</h[23]>|<p style="background[^"]*">.*?</p>|<ul>.*?</ul>)', body, flags=re.S)
+    runs, cur, head = [], 0, ''
+    for x in parts:
+        if not x:
+            continue
+        brk = x.startswith('<h') or x.startswith('<p style=')
+        if x.startswith('<ul>'):
+            items = re.findall(r'<li>(.*?)</li>', x, flags=re.S)
+            brk = all(len(re.sub(r'<[^>]+>', '', i)) <= 40 for i in items)
+            if not brk:
+                cur += len(re.sub(r'\s|<[^>]+>', '', html.unescape(x)))
+                continue
+        if brk:
+            if cur:
+                runs.append((cur, head))
+            cur = 0
+            if x.startswith('<h'):
+                head = re.sub(r'<[^>]+>', '', x)
+        else:
+            t = html.unescape(re.sub(r'<[^>]+>', '', x))
+            cur += len(re.sub(r'\s|https?://\S+', '', t))
+    if cur:
+        runs.append((cur, head))
+    return runs
+
+
 def main():
     datafile, partsdir, art, outdir = sys.argv[1:5]
     B = load_book(datafile, partsdir)
     A = json.load(open(art, encoding='utf-8'))
+    A['matome_ref'] = note_url(A.get('matome_key'), A.get('matome_where', 'まとめ記事'))
+    if A.get('magazine_key'):
+        A['magazine_ref'] = A['magazine_key'] if A['magazine_key'].startswith('http') else A['magazine_key']
     out = pathlib.Path(outdir); out.mkdir(parents=True, exist_ok=True)
     kind = A['kind']  # shiritsu / kokkouritsu
     nq = sum(len(p['questions']) for p in B['parts'])
@@ -148,8 +194,8 @@ def main():
     d.mark('［シリーズ紹介の動画：Chrome が DB の設定タブから、ここ（最初の段落のすぐ下）に入れる］')
     d.mark('［引用ここから］')
     d.p('【この記事を書いているのは】')
-    d.p('学部別・逆算個別戦略塾 THINKING（運営：受験の王様。Instagram フォロワー約9万人・2026年12月時点）')
-    for t in ['英語の個別指導講座の受講者は累計2,000名超（2026年12月時点）', '全落ちから早慶に全勝した生徒を指導',
+    d.p('学部別・逆算個別戦略塾 THINKING（運営：受験の王様）')
+    for t in ['英語の個別指導講座の受講者は累計2,000名超', '全落ちから早慶に全勝した生徒を指導',
               '2026年度入試の受験生で、河合塾の全統模試・私立志望者の全国1位になった生徒を指導']:
         d.p('・' + t)
     d.p('合格者との対談動画と受講生の手書きの感想は、記事の後半の「書いた人」から見られます。')
@@ -195,6 +241,8 @@ def main():
             d.p(t)
         if sec.get('ul'):
             d.ul(sec['ul'])
+        for qq in sec.get('quotes', []):
+            d.quote(qq if isinstance(qq, list) else [qq])
         if sec.get('img'):
             d.img(sec['img']['file'], sec['img']['caption'])
             cards.append(dict(file=sec['img']['file'], **sec['img']['card']))
@@ -215,7 +263,7 @@ def main():
             d.p(f'大問{no}：{plain(title)}', bold=True)
             for qid, a, typ in items:
                 lab = f'{no}-{qid}' if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid) else f'大問{no}'
-                d.p(f'{lab}（{plain(typ)}）：{a}')
+                d.quote([f'{lab}（{plain(typ)}）：{a}'])  # 1問ずつ囲みにする（1スクロールの密度）
     else:
         f06 = 'F06_解答一覧.png'
         d.h2(f'解答一覧（全{nq}問）')
@@ -232,15 +280,19 @@ def main():
                 lab = ans_label(a)
                 short.append(f'{q} {lab}'); full.append(f'{q} {lab}')  # 文字と画像は同じ規則（ans_label）で作る
             parts.append((f'大問{no}', short))
-            d.p(f'大問{no}', bold=True)
-            d.p(' ／ '.join(full))
+            d.quote([f'大問{no}：' + ' ／ '.join(full)])  # 大問ごとに囲み（1スクロールの密度）
         cards.append(dict(file=f06, kind='answers', title=f'解答一覧（全{nq}問）', sub=A['f06_sub'], parts=parts))
         d.p(A['answers_lead'])
-    d.p(A['check_para'])
+    d.quote([A['check_para']])
 
     # 基本データ
     d.h2(f'{Y}年度の基本データ')
-    d.ul(A['basic_data'])
+    bd = A['basic_data']; half = (len(bd) + 1) // 2
+    d.ul(bd[:half])
+    d.img('F07a_基本データ.png', f'{Y}年度 {U} {F} 英語の基本データ（数字ごとに出どころ）。')
+    cards.append(dict(file='F07a_基本データ.png', kind='textbox', title=f'{Y}年度の基本データ', sub=f'{U} {F} 英語',
+                      boxes=[dict(paras=['・' + t for t in A.get('basic_img') or [x.split('（')[0] for x in bd if len(x.split('（')[0]) <= 30]])]))  # 画像は要点だけ（詰めすぎない）
+    d.ul(bd[half:])
 
     # 目安時間
     d.h2('大問ごとの目安時間と解く順番')
@@ -255,16 +307,17 @@ def main():
     cards.append(dict(file=f07, kind='timebar', title=f'解く順番と目安時間（合計{total}分）', sub='（目安時間は THINKING の推定）',
                       rows=rows, short=A['f07_short']))
     for p_ in A['parts_text']:
-        d.p(p_['head'], bold=True)
-        d.p(p_['text'])
+        h3, _, rest = p_['head'].partition('・')  # 見出しは短く（大問の名前と形式）、細かい数字は本文へ
+        d.h3(h3.split('（')[0])
+        d.p(('・'.join(p_['head'].split('・')[1:]) + '。' if rest else '') + p_['text'])
     d.p(A['time_note'])
 
     # 書いた人・合格者の声
     d.h2('書いた人')
     d.img('F08_書いた人_この教材を作った人.png', 'この教材を作った人：学部別・逆算個別戦略塾 THINKING の塾長（受験の王様）。')
     for t in ['学部別・逆算個別戦略塾 THINKING（運営：受験の王様）が作る「THINKING 学部別徹底解説シリーズ」の1本です。',
-              'THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。Instagram「受験の王様」（フォロワー約9万人・2026年12月時点）、YouTube「英語の王様」も運営しています。',
-              '受験の王様の英語の個別指導講座は、受講した人が累計2,000名を超えています（2026年12月時点）。',
+              'THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。Instagram「受験の王様」、YouTube「英語の王様」も運営しています。',
+              '受験の王様の英語の個別指導講座は、受講した人が累計2,000名を超えています。',
               '指導した生徒には、全落ちから早慶に全勝した生徒や、2026年度入試の受験生で河合塾の全統模試・私立志望者の全国1位になった生徒もいます。']:
         d.p(t)
     for lab, url in [('▶ THINKING のサイト', 'https://thinking-online.com'), ('▶ 受験の王様（Instagram）', 'https://www.instagram.com/king_of_juken/'),
@@ -283,12 +336,12 @@ def main():
     # FAQ
     d.h2('買う前によくある質問')
     for q, a in A['faq']:
-        d.p('Q. ' + q, bold=True)
+        d.h3('Q. ' + q)
         d.p('A. ' + a)
-    d.p('Q. ほかの年度は？', bold=True)
+    d.h3('Q. ほかの年度は？')
     d.p('A. ' + A['faq_other'])
     d.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
-    d.p('Q. THINKING 学部別徹底解説シリーズとは？', bold=True)
+    d.h3('Q. THINKING 学部別徹底解説シリーズとは？')
     d.p('A. THINKING 学部別徹底解説シリーズは、学部別・逆算個別戦略塾 THINKING が、大学・学部・年度ごとに過去問の全問を1問ずつ解説するシリーズです。'
         '英語の過去問から1年度ずつ記事にしていて、対象の大学・学部は順に増やしています（第1号：早稲田大学 商学部 英語 2026）。'
         '公開中の記事は、THINKING の過去問解説の一覧にまとめています。THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。'
@@ -327,11 +380,6 @@ def main():
         q.p(k, bold=True); q.p(v)
     q.h2(f'30秒でわかる{Y}年度の要点')
     q.ul(P['points30'])
-    q.h2(f'{Y}年度の基本データ')
-    q.img('P02_基本データ.png', f'{Y}年度 {U} {F} 英語の基本データ（数字ごとに出どころ）。')
-    q.ul(A['basic_data'])
-    cards.append(dict(file='P02_基本データ.png', kind='textbox', title=f'{Y}年度の基本データ', sub=f'{U} {F} 英語',
-                      boxes=[dict(paras=['・' + t for t in A['basic_data']])]))
     q.h2('大問ごとのポイント')
     q.p(P['parts_lead'])
     diffs = [(pp['h'].split('—')[0].strip(), it[0]) for pp in P['parts'] for it in pp.get('diffs', [])]
@@ -355,14 +403,18 @@ def main():
         for part in B['parts']:
             for qq in part['questions']:
                 if qq.get('rubric'):
-                    q.p(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）', bold=True)
+                    q.h3(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
                     q.ul([f'{plain(r["element"])}（{pts(r["points"])}）' for r in qq['rubric']])
     q.h2('正解の確かめ方')
     for t in P['check']:
         q.p(t)
     q.h2('失点の型と復習の順番')
     q.p(plain(B['summary']['review_lead']))
-    q.ul([f'{m["key"]} {plain(m["name"])}：{plain(m["action"])}' for m in B['summary']['miss_types']])
+    q.img('P04_失点の型.png', f'{Y}年度 {U} {F} 英語の失点の型（足りない力の名前）。')
+    cards.append(dict(file='P04_失点の型.png', kind='checklist', title='失点の型', sub=f'{Y}年度 {F} 英語',
+                      groups=[dict(label='自分の型を数える', color='y', items=[f'{m["key"]} {plain(m["name"])}' for m in B['summary']['miss_types']])]))
+    for m_ in B['summary']['miss_types']:
+        q.quote([f'{m_["key"]} {plain(m_["name"])}：{plain(m_["action"])}'])
     q.h2('ほかの年度')
     q.p('学部のまとめ記事（傾向と対策・時間配分・失点の型）：' + A['matome_label'])
     q.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')
@@ -390,6 +442,13 @@ def main():
             body = re.sub(r'<[^>]+>', '', h)
             for mm in re.finditer(bad, body):
                 chk.append(f'見る：{nm}部分に「{bad}」… {body[max(0, mm.start() - 15):mm.end() + 15]}')
+    for nm, h in [('無料', free), ('有料', q.html(''))]:
+        for n_, head in text_runs(h):
+            if n_ > 350:
+                chk.append(f'密度：{nm}部分の「{head}」の所に、文字だけの区間が{n_}字（350字まで。画像・短い箇条書きで区切るか削る）')
+    for bad in ['時点', '準備中', '作成中', '12月から', 'か月']:
+        if bad in re.sub(r'<p style="background[^"]*">.*?</p>', '', free + q.html('')):
+            chk.append(f'NG 古くなる言葉「{bad}」がある（NOTE_TEMPLATE の決まり）')
     if len(A['title']) > 60:
         chk.append(f'NG タイトルが長い（{len(A["title"])}字）')
     (out / 'check.txt').write_text('\n'.join(chk), encoding='utf-8')

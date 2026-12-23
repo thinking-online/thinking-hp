@@ -388,6 +388,9 @@ _OFFICIAL = False  # render_html が本ごとに決める（配点を大学が�
 
 
 def render_question(q, anchor: str = "") -> str:
+    if q.get("kijutsu_v3") and full_examples(q):
+        # 記述：満点の答案例は設問のすぐ下に出るので、見出しの札はそこを指す（data の ans_show より優先）
+        q = dict(q, ans_label="答案例", ans_show="すぐ下の【満点の答案例】")
     ans = q.get("answer_display", q["answer"])
     id_attr = f' id="{esc(anchor)}"' if anchor else ""
     out = [f'<div class="question"{id_attr}>']

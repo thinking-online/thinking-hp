@@ -593,7 +593,7 @@ def main():
             chk.append(f'NG ハッシュタグに {t} がない')
     imgs = re.findall(r'［画像 (\S+) (\S+)］', free + q.html(''))
     chk.append(f'画像の目印：{len(imgs)}（無料 {len(re.findall("［画像 F", free))}）')
-    for bad in ['円', '準備中', '近日公開', '解いた', '解き直', '答えを見ずに', '最新', '日本一', '赤本より']:
+    for bad in ['円', '準備中', '近日公開', '解いた', '解き直', '答えを見ずに', '解答を見ずに', '最新', '日本一', '赤本より']:
         for nm, h in [('無料', free), ('有料', q.html(''))]:
             body = re.sub(r'<[^>]+>', '', h)
             for mm in re.finditer(bad, body):

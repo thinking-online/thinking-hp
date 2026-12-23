@@ -303,10 +303,9 @@ def toc_entries(b):
                        else "全訳（原文に忠実な訳・かみくだいた訳）")
         subs = [
             (f"p{i}-identity", "この文章の正体／設問タイプと攻め方"),
-            (f"p{i}-map", "英文マップ"),
+            (f"p{i}-map", p.get("map_toc", "英文マップ")),
             (f"p{i}-qs", "設問ごとの解説"),
-            (f"p{i}-trans", trans_label),
-        ]
+        ] + ([(f"p{i}-trans", trans_label)] if p.get("translation") else [])
         ents.append((f"part{i}", f"大問{p['no']}　{p['title']}", subs))
     ents.append(("summary", "総まとめ", [
         ("sum-answers", "解答一覧"),
@@ -400,6 +399,15 @@ def render_question(q, anchor: str = "") -> str:
         out.append(callout("navy", "【出題意図】", paras(q["intent"])))
     out.append("</div></div>")  # q-body と q-top（見出し＋設問の要約＋出題意図を割らない塊）を閉じる
     out.append('<div class="q-body q-rest">')
+    if q.get("asks"):
+        # 記述：何が問われているか（答えること・条件・字数・採点で見られる物）
+        out.append(callout("navy", "【何が問われているか】",
+                           table(["項目", "内容"], q["asks"], "asks", ["key", ""])))
+    if q.get("official"):
+        # 大学が公表した出題意図・採点基準（公式）。THINKING の推定と見分けがつくように別の囲みにする
+        src = q.get("official_src", "大学公表の「出題意図・採点基準」による")
+        out.append(f'<div class="co co-official"><div class="co-lbl">大学の出題意図・採点基準'
+                   f'<span class="off-src">（{md(src)}）</span></div>{paras(q["official"])}</div>')
     if q.get("steps"):
         lis = "".join(f"<li>{md(s)}</li>" for s in q["steps"])
         out.append(callout("gold", "【解く人の頭の中の手順】", f'<ol class="steps">{lis}</ol>'))
@@ -419,12 +427,38 @@ def render_question(q, anchor: str = "") -> str:
                            table(["選択肢", "ダメな理由", "これを選ぶ人に足りないもの"], rows,
                                  "wrong long-choice" if long_choice else "wrong",
                                  ["choice", "why", "lack"])))
+    if q.get("parse"):
+        # 和訳：英文の骨組み（まとまり｜働き｜訳｜注意）。英語は断片だけ（英語の量の検査に入る）
+        rows = [[f'[[{r["en"]}]]' if r.get("en") else "", r.get("role", ""), r.get("ja", ""), r.get("note", "")]
+                for r in q["parse"]]
+        out.append(callout("navy", "【英文の骨組み】",
+                           table(["英語のまとまり", "働き", "訳", "ここで差がつく"], rows, "kparse",
+                                 ["en", "role nowrap", "", ""])))
+    if q.get("words"):
+        out.append(callout("navy", "【語句の訳し分け】",
+                           table(["語句", "この文脈での訳", "避けたい訳とその理由"], q["words"], "kwords",
+                                 ["key", "", ""])))
+    if q.get("rephrase"):
+        # 和文英訳：日本語を英語にしやすい日本語に言い換える（和文和訳）→ 英語の骨組み
+        out.append(callout("navy", "【日本語を英語にしやすい形に（和文和訳）】",
+                           table(["もとの日本語", "英語にしやすい日本語", "英語の骨組み"], q["rephrase"], "krephrase",
+                                 ["", "", "en-sk"])))
+    if q.get("en_tools"):
+        out.append(callout("teal", "【使える語法・構文】",
+                           table(["表現", "使い方と例", "どこで使うか"], q["en_tools"], "ktools", ["en-sk", "", ""])))
     if q.get("rubric"):
-        rows = [[r["element"], self_points(r["points"], _OFFICIAL), r["criteria"]] for r in q["rubric"]]
-        out.append(callout("gold", "【採点の要素】",
-                           table(["要素", "配点" if _OFFICIAL else "自己採点の点", "判定（ここまで書けていれば可／減点）"], rows, "rubric",
-                                 ["el", "pt", ""])))
-    if q.get("chars"):
+        deduct = any(r.get("deduct") for r in q["rubric"])
+        lbl = "【採点の要素】" if _OFFICIAL else "【採点基準（THINKING の推定）】"
+        head = ["要素", "配点" if _OFFICIAL else "自己採点の点", "ここまで書けていれば可"]
+        rows = [[r["element"], self_points(r["points"], _OFFICIAL), r["criteria"]] + ([r.get("deduct", "")] if deduct else [])
+                for r in q["rubric"]]
+        if deduct:
+            head.append("よくある減点と減り方")
+        out.append(callout("gold", lbl, table(head, rows, "rubric" + (" r4" if deduct else ""), ["el", "pt", "", ""])))
+    graded = any("score" in ex for ex in q.get("examples", []))
+    if graded:
+        out.append(render_graded_examples(q))
+    elif q.get("chars"):
         per_row = q.get("per_row", 20)
         inner = "".join(masu(q["chars"], ex["text"], per_row, ex.get("label", ""), True)
                         for ex in q.get("examples", []))
@@ -438,6 +472,12 @@ def render_question(q, anchor: str = "") -> str:
         out.append(callout("verm", "【減点される書き方】",
                            table(["答案", "どこが足りないか"], [[n["text"], n["why"]] for n in q["ng"]], "ng",
                                  ["", ""])))
+    if q.get("pitfalls"):
+        out.append(callout("verm", "【減点されやすい誤り】",
+                           table(["誤りの型", "よくある誤り", "直し方", "減り方"], q["pitfalls"], "kpit",
+                                 ["key", "", "", "pt"])))
+    if q.get("rubric") and q.get("selfcheck", True):
+        out.append(render_selfcheck(q))
     if q.get("note"):
         out.append(callout("verm", "【要注意の罠】", paras(q["note"]), "trap"))
     if q.get("alt_note"):
@@ -447,10 +487,62 @@ def render_question(q, anchor: str = "") -> str:
     return "".join(out)
 
 
+GRADE_NAME = {"full": "満点の答案", "part": "部分点の答案", "low": "大きく減点される答案"}
+
+
+def is_mostly_english(t) -> bool:
+    """英作文の答案例など、英語が主の文か（英文の書体で組む）。"""
+    t = _plain(t)
+    return len(re.findall(r"[A-Za-z]", t)) > 0.6 * max(1, len(re.sub(r"\s", "", t)))
+
+
+def q_max_points(q):
+    """設問の点（"15【推定】" などの最初の数）。無ければ None。"""
+    m = re.search(r"\d+", str(q.get("points", "")))
+    return int(m.group(0)) if m else None
+
+
+def render_graded_examples(q) -> str:
+    """記述の答案例を段階で：満点／部分点／大きく減点。各答案に点と、なぜその点か。"""
+    mx = q_max_points(q)
+    blocks = []
+    for ex in q.get("examples", []):
+        g = ex.get("grade", "full")
+        name = ex.get("label") or GRADE_NAME.get(g, "答案例")
+        sc = ex.get("score", "")
+        sc_txt = f"{sc}／{mx}点" if mx is not None and str(sc) != "" else str(sc)
+        body = (masu(q["chars"], ex["text"], q.get("per_row", 20), "", True) if q.get("chars")
+                else f'<div class="ex-text{" ex-en" if is_mostly_english(ex["text"]) else ""}">{md(ex["text"])}</div>')
+        why = f'<div class="ex-why"><span class="ex-why-lbl">なぜこの点か</span>{md(ex["why"])}</div>' if ex.get("why") else ""
+        blocks.append(f'<div class="ex-g ex-{esc(g)}"><div class="ex-head"><span class="ex-name">{md(name)}</span>'
+                      f'<span class="ex-score">{md(sc_txt)}</span></div>{body}{why}</div>')
+    out = callout("teal", "【答案例を段階で（自己採点の物差し）】", "".join(blocks), "graded")
+    if q.get("chars") and q.get("blank_masu", True):
+        out += masu(q["chars"], "", q.get("per_row", 20), f"自分の答案（{chars_rule(q)}）")
+    return out
+
+
+def render_selfcheck(q) -> str:
+    """自分の答案を丸つけする欄：採点の要素ごとに □・点・自分の点、見直しの項目、この設問の合計。"""
+    mx = q_max_points(q)
+    trs = []
+    for r in q["rubric"]:
+        trs.append(f'<tr><td class="box">□</td><td>{md(r["element"])}</td>'
+                   f'<td class="pt">{md(self_points(r["points"], _OFFICIAL))}</td><td class="blank"></td></tr>')
+    for c in q.get("checks", []):
+        trs.append(f'<tr class="chk"><td class="box">□</td><td>{md(c)}</td><td class="pt">見直し</td><td class="blank"></td></tr>')
+    total = f"／{mx}点" if mx is not None else ""
+    trs.append(f'<tr class="total"><td></td><td>この設問の点（要素の点の合計から、減点を引く）</td>'
+               f'<td class="pt"><span class="nw">{total}</span></td><td class="blank"></td></tr>')
+    t = ('<table class="selfcheck"><thead><tr><th class="c">確認</th><th>自分の答案にあるか（採点の要素・見直し）</th>'
+         '<th class="c">点</th><th class="c">自分の点</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
+    return callout("gold", "【自己採点チェック】", t, "selfcheck-co")
+
+
 def render_evidence(q, ans) -> str:
     """根拠の文：場所 → 英文｜訳（並べる。**…** は決め手の語句として強調）→ 決め手。"""
     inner = ['<div class="co-lbl">【根拠の文】</div>']
-    if not q.get("chars"):
+    if not q.get("chars") and not q.get("kijutsu_v3"):
         inner.append(f'<p class="basis-ans">{q.get("ans_label", "正解")} <span class="ok">{md(q.get("ans_show", ans))}</span></p>')
     if q.get("basis"):
         inner.append(f'<div class="ev-sum">{paras(q["basis"])}</div>')
@@ -583,7 +675,7 @@ def render_part(i, p) -> str:
     if p.get("types_note"):
         out.append(callout("verm", "【要注意の罠】", paras(p["types_note"]), "trap"))
 
-    out.append(f'<h2 id="p{i}-map">英文マップ ― 段落の流れと設問の在りか</h2>')
+    out.append(f'<h2 id="p{i}-map">{md(p.get("map_title", "英文マップ ― 段落の流れと設問の在りか"))}</h2>')
     if p.get("map_flow"):
         out.append(f'<div class="flow">{md(p["map_flow"])}</div>')
     out.append(table(["段落", "役割", "内容", "設問"], p["map"], "map", ["para", "role", "", "qs"]))
@@ -599,8 +691,9 @@ def render_part(i, p) -> str:
     for qi, q in enumerate(p["questions"], 1):
         out.append(render_question(q, q_anchor(i, qi)))
 
-    out.append(f'<h2 id="p{i}-trans" class="pagebreak">全訳 ― 大問{md(p["no"])}</h2>')
-    out.append(render_translation_v2(p) if is_v2_translation(p) else render_translation_legacy(p))
+    if p.get("translation"):
+        out.append(f'<h2 id="p{i}-trans" class="pagebreak">全訳 ― 大問{md(p["no"])}</h2>')
+        out.append(render_translation_v2(p) if is_v2_translation(p) else render_translation_legacy(p))
     return "".join(out)
 
 
@@ -878,6 +971,10 @@ def part_quotes(p):
             qs.append((f"設問{q['id']} 根拠の文", ev.get("en", "")))
         for c in q.get("choices", []) or []:
             qs.append((f"設問{q['id']} 選択肢{c.get('key', '')}", c.get("en", "")))
+        for r in q.get("parse", []) or []:
+            qs.append((f"設問{q['id']} 英文の骨組み", r.get("en", "")))
+        for w in q.get("words", []) or []:
+            qs.append((f"設問{q['id']} 語句", w[0] if w else ""))
     for c in p.get("core", []) or []:
         qs.append(("精読", " ".join(ln.get("en", "") for ln in c.get("lines", []))))
     for s in _strings(p):
@@ -892,6 +989,10 @@ def check_part_english(p, rep: Report):
     """v2 の英語量の検査。引用 1 つは原則 1 文（目安 45 語）。大問の英語の合計（同じ文の重複は 1 回）が
     本文語数（body_words）の約 3 割以内。"""
     no = p["no"]
+    if p.get("body_lang") == "ja":
+        # 和文英訳など本文が日本語の大問：載せる英語は THINKING の答案例・語法だけ（英文の転載は起きない）
+        rep.ok(f"大問{no}: 本文が日本語の大問（英語の量の検査は対象外）")
+        return
     quotes = part_quotes(p)
     # 1 引用ごと
     for kind, t in quotes:
@@ -959,6 +1060,28 @@ def check_answers(b, rep: Report):
             for ev in q.get("evidence") or []:
                 if not ev.get("ja") or not ev.get("point"):
                     rep.warn(f"{tag}: 根拠の文（{ev.get('loc', '?')}）の訳 ja か決め手 point が空")
+            if q.get("rubric"):
+                mx = q_max_points(q)
+                tot = sum(int(m.group(0)) for r in q["rubric"] if (m := re.search(r"\d+", str(r.get("points", "")))))
+                if mx is not None and tot != mx:
+                    rep.warn(f"{tag}: 採点の要素の点の合計 {tot} が設問の点 {mx} と違う")
+                for ex in q.get("examples", []):
+                    if "score" in ex:
+                        try:
+                            if mx is not None and float(ex["score"]) > mx:
+                                rep.err(f"{tag}: 答案例の点 {ex['score']} が設問の点 {mx} を超える")
+                        except ValueError:
+                            rep.warn(f"{tag}: 答案例の点 score「{ex['score']}」が数でない")
+                        if not ex.get("why"):
+                            rep.warn(f"{tag}: 答案例（{ex.get('label') or ex.get('grade', '')}）に「なぜこの点か」（why）がない")
+                if q.get("kijutsu_v3"):
+                    grades = {ex.get("grade") for ex in q.get("examples", []) if "score" in ex}
+                    for g in ("full", "part", "low"):
+                        if g not in grades:
+                            rep.warn(f"{tag}: 段階の答案例に {GRADE_NAME[g]}（grade=\"{g}\"）がない")
+                    for k, name in (("asks", "何が問われているか"), ("steps", "解く人の手順"), ("checks", "見直しの項目")):
+                        if not q.get(k):
+                            rep.warn(f"{tag}: 記述（国公立）の {name}（{k}）がない")
             for ex in q.get("examples", []):
                 if q.get("chars") and len(ex["text"]) > q["chars"]:
                     rep.err(f"{tag}: 答案例が {len(ex['text'])} 字（指定 {q['chars']} 字）")

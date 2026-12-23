@@ -686,3 +686,39 @@ table.selfscore tr.total td.blank { background: #fff !important; border: 0.6pt s
 .nt-dot li::before { content: ""; position: absolute; left: 1.6mm; top: 2.4mm; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #1f2d3d; }
 .nt-q p { margin: 1mm 0; font-size: 11pt; }
 .nt-copy { margin-top: 6mm; text-align: center; font-size: 10pt; font-weight: 700; color: #333; }
+
+/* ---------- 記述（国公立）：問われていること・大学の出題意図・骨組み・段階の答案例・自己採点チェック ---------- */
+table.asks td.key { width: 22%; }
+/* 大学の出題意図・採点基準（公式）：紺の四辺の枠で、THINKING の推定（金の左線）と見分ける */
+.co.co-official { background: var(--blue-soft); border: 0.8pt solid var(--navy); border-left: 3pt solid var(--navy); }
+.co.co-official .co-lbl { color: var(--navy); }
+.co.co-official .off-src { font-weight: 400; font-size: 7.8pt; color: var(--ink); margin-left: 1mm; }
+table.kparse td.en { width: 30%; }
+table.kparse td.role { width: 1%; font-weight: 700; color: var(--gold-d); }
+table.kwords td.key { width: 24%; white-space: normal; }
+table.krephrase td.en-sk, table.ktools td.en-sk { font-family: "Liberation Serif", serif; font-size: 9.2pt; }
+table.ktools td.en-sk { width: 30%; }
+table.kpit td.key { width: 17%; white-space: normal; color: var(--verm-d); }
+table.kpit td.pt { width: 1%; white-space: nowrap; font-weight: 700; color: var(--verm-d); }
+table.rubric.r4 td.el { width: 22%; }
+/* 段階の答案例：満点＝緑、部分点＝金、大きく減点＝朱の左線。点は右上に（改行させない） */
+.ex-g { margin: 1.6mm 0 2.4mm 0; padding: 1.4mm 0 1.4mm 3mm; border-left: 2.4pt solid var(--teal); page-break-inside: avoid; break-inside: avoid; }
+.ex-g.ex-part { border-left-color: var(--gold); }
+.ex-g.ex-low { border-left-color: var(--verm); }
+.ex-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8mm; }
+.ex-name { font-weight: 700; font-size: 8.6pt; color: var(--teal-d); white-space: nowrap; }
+.ex-part .ex-name { color: var(--gold-d); }
+.ex-low .ex-name { color: var(--verm-d); }
+.ex-score { font-weight: 700; font-size: 9pt; color: var(--navy); white-space: nowrap; }
+.ex-text { font-size: 9.4pt; line-height: 1.85; color: var(--ink); }
+.ex-why { font-size: 8.6pt; margin-top: 0.8mm; color: var(--ink); }
+.ex-why-lbl { font-weight: 700; color: var(--navy); margin-right: 2mm; white-space: nowrap; }
+/* 自己採点チェック：□ と空欄の「自分の点」 */
+table.selfcheck td { vertical-align: middle; }
+table.selfcheck td.box { width: 1%; text-align: center; font-size: 11pt; color: var(--navy); white-space: nowrap; }
+table.selfcheck td.pt { width: 1%; white-space: nowrap; text-align: center; font-weight: 700; color: var(--gold-d); }
+table.selfcheck td.blank { width: 17mm; background: #fff !important; border: 0.6pt solid var(--line); }
+table.selfcheck tr.chk td { color: var(--ink); }
+table.selfcheck tr.total td { font-weight: 700; color: var(--navy); background: #fff !important; border-top: 1pt solid var(--navy); }
+table.selfcheck tr.total td.blank { border: 0.8pt solid var(--navy); }
+.ex-text.ex-en { font-family: "Liberation Serif", serif; font-size: 10pt; line-height: 1.7; }

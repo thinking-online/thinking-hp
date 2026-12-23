@@ -97,6 +97,7 @@ SVOC の構文の図は、構造そのものが決め手になる設問に限っ
   表で出る：正解の行は緑（○）、誤答は朱の ×。各行に英語・訳・理由、誤答は「選ぶ人の思考」も
 - 整序・記述は `choices` の代わりに `answer`・`examples`・`ng` を使い、`evidence` と `steps` を充実させる
 - 記述：`rubric[]`（採点の要素・配点・判定） `chars`（字数の上限。マス目が出る）・`min_chars`（字数の下限。無ければ `type` の「100字以上120字以内」などから読む。答案欄の見出しが「100字以上120字以内」になる） `examples[]`（答案例） `ng[]`（減点される書き方）
+- 記述（国公立など。`kijutsu_v3: True`。書き方の正は tools/briefs/WRITER_BRIEF_KIJUTSU.md）：`asks`（何が問われているか）・`official`／`official_src`（大学公表の出題意図・採点基準。紺の枠）・`parse`（英文の骨組み。`en`・`role`・`ja`・`note`。英語は量の検査に入る）・`words`（語句の訳し分け）・`rephrase`（和文和訳）・`en_tools`（使える語法・構文）・`rubric[].deduct`（よくある減点と減り方）・`examples[]` の `grade`（full／part／low）・`score`・`why`（答案例を段階で）・`pitfalls`（減点されやすい誤り）・`checks`（見直しの項目。rubric と合わせて「自己採点チェック」の表になる）。大問の `body_lang: "ja"`（本文が日本語＝英語の量の検査なし）・`map_title`／`map_toc`（英文マップの名前を変える）。`translation` が無い大問は全訳の節を出さない
 - 旧キーとの関係：`choices` がある設問では旧の誤答表 `wrong[]` は出さない（重複させない）。`evidence` がある設問では旧の「正解の根拠」囲み（`basis` のみ）は出さず、`basis` は根拠の文の囲みの冒頭に入る。v2 のキーが無い旧データは従来どおり `basis`・`wrong[]` で組む
 
 全訳（大問の `translation[]` の要素）：

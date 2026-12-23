@@ -29,7 +29,7 @@ def load_book(datafile, partsdir):
 
 def plain(s):
     s = re.sub(r'\{\{(.+?)\}\}', r'\1', str(s))
-    s = s.replace('**', '').replace('【推定】', '（THINKING の推定）')
+    s = s.replace('\u2060', '').replace('**', '').replace('【推定】', '（THINKING の推定）')
     return s
 
 
@@ -95,7 +95,7 @@ def answer_lines(B, kind):
     for part in B['parts']:
         items = []
         for q in part['questions']:
-            qid = str(q['id'])
+            qid = plain(q['id'])
             if kind == 'kokkouritsu':
                 written = bool(q.get('rubric'))  # 採点基準がある設問＝記述。無い設問（選択）は答えの語句まで見せる
                 a = strip_marks(plain(q['answer'])) if written else with_word(q)
@@ -130,16 +130,18 @@ def koku_answers(B, no, items, mark):
     """国公立の解答例の一覧。採点基準（rubric）のある設問は1問ずつ、選択・正誤などの設問は組ごとに1行にまとめる。
     mark：{'I/Question 1(D)': '※'} のように、答えの後ろに付ける印（手元に無い資料がある設問など）。"""
     part = next(p for p in B['parts'] if p['no'] == no)
-    kij = {str(q['id']) for q in part['questions'] if q.get('rubric')}
+    kij = {plain(q['id']) for q in part['questions'] if q.get('rubric')}
     out, grp = [], None
-    raw = {str(q['id']): plain(q.get('answer_display') or q.get('answer', '')) for q in part['questions']}
+    raw = {plain(q['id']): plain(q.get('answer_display') or q.get('answer', '')) for q in part['questions']}
     for qid, a, typ, *_ in items:
         a = (a if qid in kij else raw[qid]) + mark.get(f'{no}/{qid}', '')  # 組にまとめる時は、大学の書き方のまま記号だけ
         if qid in kij:
-            if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
+            if len(items) > 1 and re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
                 lab = f'{no}-{qid}'
             elif len(items) == 1 or re.fullmatch(r'[ぁ-ん一-龥]+', qid):
                 lab = f'大問{no}'
+            elif qid.startswith(f'{no}-'):  # 「III-1」のように、大問の番号が入っている名前
+                lab = f'大問{qid}'
             else:
                 lab = f'大問{no} {qid}'
             out.append(f'{lab}（{plain(typ)}）：{a}'); grp = None
@@ -149,6 +151,8 @@ def koku_answers(B, no, items, mark):
         if m is None and not re.fullmatch(r'Q\.?\s*\d+|\d+', qid):
             out.append(f'大問{no} {qid}（{plain(typ)}）：{a}'); grp = None
             continue
+        if not m:  # 「Q.1」のような通し番号は、大問ごとに1行
+            head, typ = '', '選択'
         if grp and grp[0] == (head or typ):
             grp[1].append(f'{sub} {a}'); out[grp[2]] = grp[3] + ' ／ '.join(grp[1])
         else:
@@ -493,7 +497,11 @@ def main():
         for part in B['parts']:
             for qq in part['questions']:
                 if qq.get('rubric'):
-                    q.h3(f'大問{part["no"]} {qq["id"]}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
+                    no, qi = str(part['no']), plain(qq['id'])  # 大問に1問だけ（III・III-1 型）の時は「大問III III」と重ねない
+                    if qi == no or qi.startswith(no + '-'):
+                        q.h3(f'大問{qi} {re.sub("（(.*)）", chr(12539) + chr(92) + "1", plain(qq.get("type", "")))}・{pts(qq.get("points", ""))}')
+                    else:
+                        q.h3(f'大問{no} {qi}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
                     q.ul([P.get('rubric_over', {}).get(f'{part["no"]}-{qq["id"]}-{k}') or f'{plain(r["element"])}（{pts(r["points"])}）' for k, r in enumerate(qq['rubric'], 1)])  # 本の中の「下の表」などを指す言葉は設定で書き直す
     q.h2('正解の確かめ方')
     for t in P['check']:

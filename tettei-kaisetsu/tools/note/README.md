@@ -88,3 +88,4 @@ python3 notediff.py note反映版_無料.html 今の無料.html 出力フォル�
 - `f06_cap`：解答一覧のキャプション（全問マークの年度など、「記述」の説明がいらない時）。`p04_sub`：失点の型の画像の副題。
 - noteimg の `timebars`（年度ごとの帯を縦に並べる）・`cover`（仮の見出し画像 1280×670）・steps の `nonum`・table の `mid`（文字を上下の真ん中に）。まとめ記事は `../matome/matodoc.py` が使う。
 - 原稿を Drive に文字で入れる時は、`<p style=…>` の目印を `<i>`＋`<style>i{background:#fff2a8;font-style:normal}</style>` にし、`</p>` を省いても同じ見た目になる（文字数が減る）。
+- `q_label`：「設問」と書くと、番号だけの設問を「大問1 設問3」と呼び、①②…の空所は1行にまとまる（`answers_group` と一緒に）。`part_answers`：解説を作れない大問（放送文が手元に無いリスニングなど）の、大学公表の答えだけを一覧に出す（`{"4": "大問4（選択）：1 b ／ …"}`）。

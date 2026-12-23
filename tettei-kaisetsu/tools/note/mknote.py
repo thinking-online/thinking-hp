@@ -138,23 +138,24 @@ def koku_answers(B, no, items, mark):
         a = (a if qid in kij else raw[qid]) + mark.get(f'{no}/{qid}', '')  # 組にまとめる時は、大学の書き方のまま記号だけ
         if qid in kij:
             if len(items) > 1 and re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
-                lab = f'{no}-{qid}'
+                lab = f'{big} {B["_ql"]}{qid}' if B.get('_ql') else f'{no}-{qid}'
             elif len(items) == 1 or re.fullmatch(r'[ぁ-ん一-龥]+', qid):
                 lab = big
             elif qid.startswith(f'{no}-'):  # 「III-1」のように、大問の番号が入っている名前
                 lab = f'大問{qid}'
             else:
                 lab = f'{big} {qid}'
-            out.append(f'{lab}（{plain(typ)}）：{a}'); grp = None
+            ty = re.sub(r'（(.*)）$', r'・\1', plain(typ)) if B.get('_ql') else plain(typ)  # かっこを二重にしない
+            out.append(f'{lab}（{ty}）：{a}'); grp = None
             continue
         m = re.fullmatch(r'(.+?)\s*([(（]\w+[)）])', qid) or (B.get('_big') and re.fullmatch(r'(問\d+) (\S{1,3})', qid))
         head, sub = (m.group(1), m.group(2)) if m else ('', qid)
         seq = B.get('_big') and re.fullmatch(r'(?:問|Question )\d+', qid)  # 冊子が2つある大学は、選択・空所をまとめて短くする
-        if m is None and not seq and not re.fullmatch(r'Q\.?\s*\d+|\d+', qid):
+        if m is None and not seq and not re.fullmatch(r'Q\.?\s*\d+|\d+' + ('|[①-⑳]' if B.get('_ql') else ''), qid):
             out.append(f'{big} {qid}（{plain(typ)}）：{a}'); grp = None
             continue
         if not m:  # 「Q.1」のような通し番号は、大問ごとに1行
-            head, typ = '', '選択・空所など' if seq else '選択'
+            head, typ = '', '選択・空所など' if seq else re.sub(r'（.*）$', '', plain(typ)) if B.get('_ql') else '選択'
         a = f'{sub}＝{a}' if seq and not m else f'{sub} {a}'
         if grp and grp[0] == (head or typ):
             grp[1].append(a); out[grp[2]] = grp[3] + ' ／ '.join(grp[1])
@@ -227,6 +228,8 @@ def main():
     A = json.load(open(art, encoding='utf-8'))
     if A.get('part_labels'):  # 冊子（試験）が2つある大学：大問の名前をデータの label にする
         B['_big'] = {str(p['no']): p['label'] for p in B['parts']}
+    if A.get('q_label'):  # 「設問」など。大問の中の番号だけの設問を「大問1 設問3」のように呼ぶ
+        B['_ql'] = A['q_label']
     A['matome_ref'] = note_url(A.get('matome_key'), A.get('matome_where', 'まとめ記事'))
     if A.get('magazine_key'):
         A['magazine_ref'] = A['magazine_key'] if A['magazine_key'].startswith('http') else A['magazine_key']
@@ -333,6 +336,8 @@ def main():
         d.p(A['answers_lead'])
         for no, title, items in al:
             d.p(f'{B.get("_big", {}).get(str(no), "大問" + str(no))}：{plain(title)}', bold=True)
+            if str(no) in A.get('part_answers', {}):  # 解説を作れない大問（放送文が無いリスニングなど）の、大学公表の答えだけを出す
+                d.quote([A['part_answers'][str(no)]])
             if A.get('answers_group'):  # 選択・正誤の設問を組（Question 1 など）ごとに1行へ。採点基準のある設問は1問ずつ
                 for q_ in koku_answers(B, no, items, A.get('answer_mark', {})):
                     d.quote([q_])  # 1問ずつ囲みにする（1スクロールの密度）。選択の設問は組ごとに1つ
@@ -526,10 +531,10 @@ def main():
             for qq in part['questions']:
                 if qq.get('rubric'):
                     no, qi = str(part['no']), plain(qq['id'])  # 大問に1問だけ（III・III-1 型）の時は「大問III III」と重ねない
-                    if qi == no or qi.startswith(no + '-'):
+                    if (qi == no and not B.get('_ql')) or qi.startswith(no + '-'):
                         q.h3(f'大問{qi} {re.sub("（(.*)）", chr(12539) + chr(92) + "1", plain(qq.get("type", "")))}・{pts(qq.get("points", ""))}')
                     else:
-                        q.h3(f'{B.get("_big", {}).get(no, "大問" + no)} {qi}（{plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
+                        q.h3(f'{B.get("_big", {}).get(no, "大問" + no)} {B.get("_ql", "") if qi.isdigit() else ""}{qi}（{re.sub("（(.*)）$", chr(12539) + chr(92) + "1", plain(qq.get("type", ""))) if B.get("_ql") else plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
                     q.ul([P.get('rubric_over', {}).get(f'{part["no"]}-{qq["id"]}-{k}') or f'{plain(r["element"])}（{pts(r["points"])}）' for k, r in enumerate(qq['rubric'], 1)])  # 本の中の「下の表」などを指す言葉は設定で書き直す
     q.h2('正解の確かめ方')
     for t in P['check']:

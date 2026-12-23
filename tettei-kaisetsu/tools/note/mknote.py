@@ -475,8 +475,9 @@ def main():
     d.h3('Q. THINKING 学部別徹底解説シリーズとは？')
     d.p('A. THINKING 学部別徹底解説シリーズは、学部別・逆算個別戦略塾 THINKING が、大学・学部・年度ごとに過去問の全問を1問ずつ解説するシリーズです。'
         '英語の過去問から1年度ずつ記事にしていて、対象の大学・学部は順に増やしています（第1号：早稲田大学 商学部 英語 2026）。'
-        '公開中の記事は、THINKING の過去問解説の一覧にまとめています。THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。'
-        + A.get('series_extra', ''))
+        '公開中の記事は、THINKING の過去問解説の一覧にまとめています。THINKING の塾長は「受験の王様」（朝倉徹大）。note・SNS の「受験の王様」と同じ運営です。')
+    if A.get('series_extra'):  # この年度で扱わない大問がある時など（別の段落にする）
+        d.p(A['series_extra'])
     d.mark('［カード：https://thinking-online.com/kaisetsu/ だけを1行に打って Enter］')
 
     # 有料部分の中身

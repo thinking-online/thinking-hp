@@ -418,8 +418,8 @@ def main():
     d.h2('大問ごとの目安時間と解く順番')
     tp = ov['time_plan']
     rows = []
-    for r in tp:
-        mins = int(re.sub(r'\D', '', r[2]))
+    for i, r in enumerate(tp):
+        mins = A['time_values'][i] if A.get('time_values') else int(re.sub(r'\D', '', r[2]))  # time_values：データが「約4割」「残り」のように書いてある年度
         nm = plain(r[1]).replace(*A['f07_rename']) if A.get('f07_rename') else plain(r[1])
         rows.append([nm, A['f07_desc'].get(nm, ''), mins])
         if nm not in A['f07_desc']:

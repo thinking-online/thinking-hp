@@ -993,7 +993,7 @@ def render_summary(b) -> str:
     out.append('<div><h2 id="sum-self">自己採点表</h2>')
     rows = []
     for p, q in all_questions(b):
-        rows.append(f'<tr><td class="key nowrap">{md(part_label(p))}</td><td class="c{" nowrap" if len(str(q["id"])) <= 8 or re.fullmatch(r"Question [0-9A-Z()]{1,5}", str(q["id"])) else ""}">{md(q["id"])}</td>'
+        rows.append(f'<tr><td class="key nowrap">{md(part_label(p))}</td><td class="c{" nowrap" if len(str(q["id"])) <= 8 or re.fullmatch(r"Question [0-9A-Z()]{1,5}(?: [①-⑳(][A-Za-zぁ-んァ-ヶ0-9)]{0,3})?", str(q["id"])) else ""}">{md(q["id"])}</td>'
                     f'<td>{md(q.get("sum_type", q["type"]))}</td><td class="c nowrap">{md(self_points(q.get("sum_points", q.get("points", "—")), official))}</td>'
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')

@@ -492,6 +492,7 @@ async function looksAll(pg, root, body) {
       await q.click('#fsEnd'); await q.waitForTimeout(400);
     }
     const st = await q.evaluate(() => ({ tabs: [...document.querySelectorAll('#tabbar button')].filter(b => b.offsetParent).map(b => b.innerText.trim()), page: (document.querySelector('.page.on') || {}).id }));
+    { const fc = await q.evaluate(() => { const c = document.querySelector('#p-room #fyCard'); return !!c; }); if (!fc) bad.push('自習室のみ：冬合宿のカードが自習室の画面に無い（ホームに残ると見えない）'); }
     if (st.tabs.join() !== '自習室,マイページ' || st.page !== 'p-room') bad.push('自習室のみ：タブか最初の画面が違う ' + JSON.stringify(st));
     await q.waitForSelector('#stkGo.on', { timeout: 8000 }).catch(() => {});
     const rs = await q.evaluate(() => [document.querySelector('#rStk').innerText.replace(/\s+/g, ' '), document.querySelector('#rBudT').innerText, !document.querySelector('#stkC').hidden]);

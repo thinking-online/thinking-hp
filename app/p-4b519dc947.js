@@ -2354,7 +2354,7 @@ window.__FY={view:window.TP&&TP.view||'mihon',isNew:FY_DEMO.isNew,
   inLine:()=>!!(window.TP&&TP.inLine&&TP.inLine())};
 $('#fyCard').onclick=()=>fyOpen();
 $('#fyDemo').onclick=()=>fyOpen(false,true);
-{const on=fyCan('fuyu');if(document.documentElement.classList.contains('roomonly'))$('#p-room .top').after($('#fyCard'));   // 自習室だけの人は、ホームが無いので自習室の画面に
+{const on=fyCan('fuyu');if(window.TP&&TP.member==='room')$('#p-room .top').after($('#fyCard'));   // 自習室だけの人は、ホームが無いので自習室の画面に
  if(on){const back=store.get('fySide','home')==='fuyu';
   if(back){fySky();$('#fy').hidden=false;FY.t=setTimeout(()=>{if(!FY.open)$('#fy').hidden=true},7000)}   // 前に開いていたのが合宿なら、はじめから空の幕を出しておく（通常の画面をちらっと見せない）
   fyDoor().then(d=>{d.at=performance.now();FY.st=d;fyPaint();if(!back){fyFirst(d);return}if(FY.open)return;if(d.on&&d.state==='in'&&!$('#fy').hidden)fyOpen(true);else{$('#fy').hidden=true;fyFirst(d)}}).catch(()=>{if(!FY.open)$('#fy').hidden=true})}}

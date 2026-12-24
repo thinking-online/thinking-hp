@@ -37,7 +37,7 @@ table{width:100%%;border-collapse:separate;border-spacing:0;font-size:28px;line-
 th{background:#f9e4a2;font-weight:800;padding:14px 16px;border-bottom:3px solid #222;text-align:left;white-space:nowrap}
 td{padding:14px 16px;border-bottom:2px dashed #ccc;vertical-align:top}
 table.mid td{vertical-align:middle}
-td.n{white-space:nowrap;text-align:center;vertical-align:middle;font-weight:800}
+th.n{text-align:center}td.n{white-space:nowrap;text-align:center;vertical-align:middle;font-weight:800}
 .grade{display:flex;gap:20px;align-items:center;margin-bottom:10px}
 .pts{display:inline-flex;align-items:baseline;justify-content:center;white-space:nowrap}
 .pts b{font-size:46px;font-weight:800}.pts span{font-size:28px;font-weight:700;margin-left:4px}
@@ -100,7 +100,7 @@ def steps(c):
 
 def table(c):
     out = head(c)
-    out += f'<div class="box"><table{" class=mid" if c.get("mid") else ""}><tr>' + ''.join(f'<th>{e(h)}</th>' for h in c['head']) + '</tr>'
+    out += f'<div class="box"><table{" class=mid" if c.get("mid") else ""}><tr>' + ''.join(f'<th class="{"n" if j in c.get("num_cols", []) else ""}">{e(h)}</th>' for j, h in enumerate(c['head'])) + '</tr>'
     for r in c['rows']:
         out += '<tr>' + ''.join(f'<td class="{"n" if j in c.get("num_cols", []) else ""}"{" style=\"white-space:nowrap\"" if j in c.get("nowrap_cols", []) else ""}>{e(x)}</td>' for j, x in enumerate(r)) + '</tr>'
     out += '</table></div>'

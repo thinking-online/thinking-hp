@@ -369,6 +369,8 @@ form.comp input{flex:1;min-width:0;border:1px solid var(--line);background:var(-
 .fyc,.fy{--n:#1c1f3d;--b:#3e7bfa;--w:#fffaf0;--ao:color-mix(in srgb,var(--b) 58%,var(--n));--so:color-mix(in srgb,var(--b) 54%,var(--w));--sa:color-mix(in srgb,#e5484d 24%,var(--w))}
 .fyc{position:relative;display:block;width:100%;overflow:hidden;border:none;border-radius:16px;padding:14px 16px 13px;background:linear-gradient(168deg,var(--n) 8%,var(--ao) 74%,color-mix(in srgb,var(--b) 84%,var(--n)));color:var(--w);text-align:left;-webkit-tap-highlight-color:transparent}
 .fyc:active{filter:brightness(1.08)}
+/* 冬期特訓の入口（参加する生徒だけ。app-real.js が出す） */
+.tkc{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;margin-bottom:12px;border-radius:16px;background:var(--accent);color:var(--on-accent);text-decoration:none}.tkc[hidden]{display:none}.tkc .tx{flex:1;min-width:0}.tkc b{display:block;font-size:17px;line-height:1.4}.tkc small{display:block;font-size:13px;line-height:1.5}.tkc .chev{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fyc>*{position:relative}
 /* 東西の王様（鉛筆を交える）。絵は合宿の「東西対決」と同じ */
 .fy-ou{position:absolute!important;pointer-events:none;display:block}.fy-ou img{position:absolute;bottom:0;width:54%;max-width:none}.fy-ou img:first-child{left:0}.fy-ou img:last-child{right:0}
@@ -2274,6 +2276,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <span class="wl-g" id="wkGauge"></span><span class="wl-tx"><span class="wl-k">今週のやること</span><span class="wl-v"><b class="num" id="wkPct">0</b><small>%</small></span><span class="wl-p" id="wkProj"></span></span><span class="wl-s" id="wkNeed"></span><span class="wl-days" id="wlDays"></span>
         </button>
 
+        <a class="tkc" id="tkCard" href="/app/tokkun/" hidden><span class="tx"><b>冬期特訓</b><small>今日の2単元を開く・12/26〜1/7</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></a>
         <button class="fyc" type="button" id="fyCard" hidden></button><button class="fyd" type="button" id="fyDemo" hidden>先生用：はじめの演出を見る</button>
         <p class="wkgoal" id="wkGoal" hidden></p>
         <button class="mrcard" type="button" id="mrHome" hidden></button>

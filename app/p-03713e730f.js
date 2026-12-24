@@ -62,10 +62,14 @@
   /* タスクボード（/app/tasks/）・共通テスト講座（/app/kyotsu/）から LINE のログインに行くと、LINE はこのページ（/app/）に「?liff.state=/tasks/…」を付けて戻してくる。
      ここで塾生ポータルを開いてしまわず、LINE のログインを受け取ってから、元のタスクボードへ送り返す */
   var BACK = Q.get('liff.state') || '';
+  /* 冬期特訓（/app/tokkun/）で通行証が切れた時は「?to=tokkun」でここへ来る。入り直して通行証を置けたら、戻す（置けない端末では、ふつうにポータルを開く＝行ったり来たりしない） */
+  var TOKKUN = Q.get('to') === 'tokkun';
+  function toTokkun() { if (!TOKKUN || !kept()) return false; var s = Q.get('s') || ''; location.replace('/app/tokkun/' + (/^[0-9a-f-]{36}$/i.test(s) ? '?s=' + s : '')); return true; }
   if (/^\/(tasks|kyotsu)\/([?#]|$)/.test(BACK)) {
     var goBack = function () { location.replace('/app' + BACK); };
     liffInit().then(goBack, goBack);
   }
+  else if (S && toTokkun()) { /* 戻る */ }
   else
   if (PRINT && !S) show(mark('warn', 'w') + '<h1>印刷の画面を開けませんでした</h1><p>時間がたって、ログインの有効期限が切れています。塾生ポータルに戻って、もう一度「印刷する」を押してください。</p>');
   else ((S && !/[?&]relink=/.test(location.search)) ? start().then(function () { liffInit().catch(function () {}); }) : login())
@@ -153,6 +157,7 @@
           if (d.status === 'ok') {
             S = { token: d.session, exp: d.expiresAt, profile: d.profile };
             keep(S);
+            if (/^(student|staff)$/.test(d.profile.role) && toTokkun()) return;
             if (d.profile.role === 'student' || d.profile.role === 'staff') return start();
             show(mark('ok', 'g') + '<h1>ログインできました</h1><p class="gwho">' + esc(d.profile.name) + ' 様</p>' +
               '<p class="gnote">保護者の方のページは現在準備中です。完成後は、このページからそのままご利用いただけます。</p>');
@@ -718,6 +723,12 @@
     var sub = document.querySelector('#p-more .top .sub');
     if (sub) sub.textContent = window.TP.member === 'room' ? [window.TP.given, '自習室'].filter(Boolean).join('・')
       : [window.TP.given, st && st.grade !== '未設定' && st.grade, st && st.track && st.track !== '未定' ? st.track : ''].filter(Boolean).join('・');
+    // 冬期特訓の入口：参加する生徒だけ（先生が生徒の画面を見ている時も出す）
+    sb('tokkun_members?select=student_id&student_id=eq.' + view).then(function (r) {
+      var c = $('#tkCard'); if (!c || !r.length || jst() > '2027-01-31') return;
+      if (window.TP.role === 'staff') c.href = '/app/tokkun/?s=' + view;
+      c.hidden = false;
+    }).catch(function () {});
     var from = st && (st.start_date || (st.enrolled_at && jst(st.enrolled_at)));
     Promise.all([
       fetch(SB_URL + '/rest/v1/tasks?select=id&mine=is.false&student_id=eq.' + view + '&done_at=not.is.null', { method: 'HEAD', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + S.token, Prefer: 'count=exact', Range: '0-0' } })

@@ -51,8 +51,8 @@ button{font:inherit;color:inherit}
 .side{background:var(--brand);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .side .logo{padding:4px 12px 18px;line-height:1.3}
 .side .logo b{display:block;font-size:17px;letter-spacing:.04em}.side .logo small{font-size:12px;opacity:.8}
-.side button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.86);text-align:left;font-weight:600;cursor:pointer;white-space:nowrap}
-.side button:hover{background:rgba(255,255,255,.08)}
+.side button,.side .lk{text-decoration:none;display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.86);text-align:left;font-weight:600;cursor:pointer;white-space:nowrap}
+.side button:hover,.side .lk:hover{background:rgba(255,255,255,.08)}
 .side button.on{background:rgba(255,255,255,.16);color:#fff}
 .side button .c{margin-left:auto;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:#e9a23b;color:#1a1300;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .side .me{margin-top:auto;padding:12px;font-size:12px;opacity:.85}
@@ -267,7 +267,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   .shell{grid-template-columns:1fr}
   .side{position:sticky;top:0;height:auto;z-index:10;flex-direction:row;overflow-x:auto;padding:8px 12px;gap:4px}
   .side .logo,.side .me{display:none}
-  .side button{width:auto;flex:none}
+  .side button,.side .lk{width:auto;flex:none}
   .grid2{grid-template-columns:1fr}
   .main{padding:16px 16px 40px}
   .tl{grid-template-columns:96px minmax(0,1fr) 74px;gap:0 8px}.tl .tot{font-size:12px}
@@ -284,6 +284,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     <div class="logo"><b>THINKING</b><small>管理画面</small></div>
     <button type="button" data-v="today" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>今日<span class="c" id="cntCare" hidden></span></button>
     <button type="button" data-v="fuyu"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>冬合宿</button>
+    <a class="lk" href="/app/tokkun/"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>冬期特訓</a>
     <button type="button" data-v="students"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>生徒</button>
     <button type="button" data-v="quiz"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>小テスト</button>
     <button type="button" data-v="room"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 6h4v15M3 21h18"/><path d="M12 12h.01"/></svg>自習室</button>

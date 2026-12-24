@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="format-detection" content="telephone=no">
+<title>冬期特訓｜THINKING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=M+PLUS+1:wght@800&display=swap">
+<link rel="stylesheet" href="/app/ui/thinking-ui.css">
+<!-- 冬期特訓（12/26〜1/7）。参加する生徒だけの画面。受け口は netlify/functions/tokkun.mjs。単元は塾長が決めた物で、画面からは変えられない -->
+<style>[hidden]{display:none!important}.t-sheet:not(.on){visibility:hidden}
+.t-toast.on .t-btn{pointer-events:auto}
+.sj{font-size:12px;font-weight:700;color:var(--c);white-space:nowrap}
+.pct{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+/* 毎日：帯の中の日程 */
+.path{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:18px}
+.path div{display:flex;flex-direction:column;align-items:center;gap:6px;font:700 11px/1 var(--f-num);color:var(--on-brand2)}
+.path i{width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden;display:block}.path i::after{content:"";display:block;height:100%;width:var(--w,0);background:var(--on-brand);transition:width .4s}
+.path .rest i{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}.path .now{color:var(--on-brand)}.path .now b{background:var(--on-brand);color:var(--brand);border-radius:var(--r-xs)}.path b{min-width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+.bn{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.bn h1{white-space:nowrap}.cells .hl{box-shadow:inset 0 0 0 1.5px var(--warn)}.bn .c{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;font-size:13px;color:var(--on-brand2)}.bn .c b{font:800 30px/1 var(--f-num);color:var(--on-brand);margin-left:4px}
+/* いまやる単元 */
+.now-u{padding:20px 18px 18px;margin-top:16px}.now-u .hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted)}
+.now-u h2{margin:10px 0 0;font:800 21px/1.45 var(--f-disp);letter-spacing:0}.now-u h2.long{font-size:17px;line-height:1.55}
+.hist{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:13px;color:var(--ink2)}.hist b{font:700 14px/1 var(--f-num);color:var(--ink)}
+.stp{margin-top:18px}.stp .k{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.mats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.mats .t-btn{padding:0 4px;min-height:48px}.mats.many .t-btn{font-family:var(--f-num)}
+.fin{margin-top:16px}
+.next{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:14px 18px;border:0;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh);text-align:left}
+.next .x{flex:1;min-width:0}.next .x b{display:block;font-size:15px;line-height:1.5}.next>svg{flex:none;color:var(--muted)}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;background:var(--good);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center}
+.next.ok b{color:var(--muted);font-weight:400}
+.clear{margin-top:16px;padding:24px 18px 18px;text-align:center}.clear img{width:120px;height:120px;object-fit:contain}.clear h2{margin:8px 0 4px;font:800 22px/1.4 var(--f-disp)}.clear p{margin:0 0 16px}
+/* 時間 */
+.tm{display:flex;align-items:center;justify-content:space-between;gap:12px}.v{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap}.v b{font:800 28px/1 var(--f-num)}.v span{font-size:13px;font-weight:700;color:var(--ink2);margin-right:3px}
+.sp{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunken);margin:14px 0 10px;gap:2px}.sp i{background:var(--accent)}.sp .o{opacity:.4}
+.sl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--ink2)}.sl span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sl i{width:10px;height:10px;border-radius:3px;background:var(--accent)}.sl span+span i{opacity:.4}.sl b{font-family:var(--f-num)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.chips .t-btn{padding:0;font-size:14px}
+.sum{display:flex;align-items:center;justify-content:center;gap:4px;margin:20px 0 16px}
+/* 予定 */
+.dy{padding:14px 16px;border-top:1px solid var(--hair);display:grid;grid-template-columns:54px 1fr;gap:0 12px}.dy:first-child{border-top:0}.dy .d{font:700 14px/1.6 var(--f-num);white-space:nowrap}.dy .d small{display:block;font:700 12px/1.4 var(--f-ja);color:var(--muted)}
+.dy ul{list-style:none;margin:0;padding:0}.dy li{display:grid;grid-template-columns:56px 1fr;gap:4px;font-size:14px;line-height:1.55}.dy li+li{margin-top:6px}.dy li .sj{line-height:1.8}.dy.rest{color:var(--muted);align-items:center}.dy.rest .d,.dy.rest span{color:var(--muted)}
+/* 先生 */
+.sw{max-width:1080px;margin:0 auto;padding:24px 16px 40px}.sw h1{margin:0;font:800 24px/1.35 var(--f-disp)}.sw .sub1{margin:2px 0 16px;font-size:13px;color:var(--muted)}
+.call{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-top:1px solid var(--hair)}.call:first-child{border-top:0}.call b{font-size:15px}.call p{margin:0;font-size:13px;color:var(--ink2)}
+.sr{display:grid;grid-template-columns:128px 1fr 80px 104px 80px 104px;gap:16px;align-items:center;padding:14px 18px;border-top:1px solid var(--hair)}.sr:first-child{border-top:0;padding:10px 18px;font-size:12px;font-weight:700;color:var(--muted)}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.cells i{height:26px;border-radius:var(--r-xs);background:var(--sunken);display:flex;align-items:center;justify-content:center;font:700 11px/1 var(--f-num);font-style:normal;color:var(--muted)}.cells .h{background:none;height:auto}.cells .c1{background:linear-gradient(90deg,var(--good) 50%,var(--good-soft) 50%)}.cells .c2{background:var(--good);color:var(--on-accent)}.cells .ms{background:var(--warn-soft);box-shadow:inset 0 0 0 1.5px var(--warn)}
+.sr .v b{font-size:20px}.sr .t-btn{width:auto}.sr .kk{display:none}
+@media(max-width:760px){.sr{grid-template-columns:1fr auto auto!important}.sr .cw{grid-row:2}.sr .bt{grid-column:3!important;grid-row:1}.sr .bt .t-btn{width:auto!important;min-height:36px;padding:0 12px;font-size:13px}.sr .hm{grid-column:2/-1}.sr:first-child{display:none}.sr:nth-child(2){border-top:0}.sr{grid-template-columns:1fr auto;gap:10px 12px;padding:16px}.sr .cw{grid-column:1/-1;grid-row:2}.sr .kk{display:inline;font-size:12px;color:var(--muted);margin-right:6px}.sr .bt{grid-column:1/-1}.sr .bt .t-btn{width:100%}.sr .df{text-align:right}.sr .hm{text-align:right}}
+@media(max-width:359px){.bn h1{font-size:21px}.path b{min-width:16px}.path{gap:3px}.path div{font-size:10px}.chips .t-btn{font-size:13px}}
+.bk{display:inline-flex;align-items:center;gap:4px;color:var(--on-brand2);text-decoration:none;min-height:32px;white-space:nowrap}.sw .bk{color:var(--accent);font-size:13px;font-weight:700}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.msg{padding:72px 0 0;text-align:center}.msg img{width:112px;height:112px;object-fit:contain}.msg h1{margin:8px 0 4px;font:800 20px/1.5 var(--f-disp)}.msg p{margin:0 0 20px;color:var(--ink2);font-size:14px}
+.who{margin:16px 0 0;padding:10px 14px;border-radius:var(--r-md);background:var(--accent-soft);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.past{margin-top:10px}details.past summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer;list-style:none}details.past summary::-webkit-details-marker{display:none}
+.lg{display:flex;gap:14px;font-size:12px;font-weight:400;color:var(--muted)}.lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.lg i{width:11px;height:11px;border-radius:3px}
+.dy li.ex{display:block}
+#lt{min-height:168px;font-size:15px}
+</style></head>
+<body class="t-body"><main id="app"><div class="t-wrap msg"><p>読み込んでいます</p></div></main>
+<div class="t-scrim" id="sc"></div>
+<div class="t-sheet" id="sh" role="dialog" aria-modal="true" aria-label="勉強した時間"><div class="t-grab"></div><h3>Zoom自習室のほかに勉強した時間</h3><div class="t-tabs" id="dd"><button type="button">今日</button><button type="button">きのう</button></div><div class="sum"><span class="v" id="mv"></span></div><div class="chips"><button type="button" class="t-btn ghost" data-m="10">+10分</button><button type="button" class="t-btn ghost" data-m="30">+30分</button><button type="button" class="t-btn ghost" data-m="60">+1時間</button><button type="button" class="t-btn ghost" data-m="0">消す</button></div><button type="button" class="t-btn" id="ok" style="margin-top:16px">保存する</button><p class="t-muted" style="margin:12px 0 0;font-size:13px;text-align:center">学校の課題も入れてOK。Zoom自習室の時間は自動で入ります</p></div>
+<div class="t-sheet" id="ls" role="dialog" aria-modal="true" aria-label="LINEの文"><div class="t-grab"></div><h3 id="lh"></h3><textarea class="t-input" id="lt" aria-label="LINEの文"></textarea><button type="button" class="t-btn" id="lc" style="margin-top:12px">コピーする</button><p class="t-muted" style="margin:12px 0 0;font-size:13px;text-align:center">ここからは送られません。Lステップに貼って送ってください</p></div>
+<div class="t-toast" id="ts" role="status"><span style="flex:1"></span><button type="button" class="t-btn go sm" id="un">取り消す</button></div>
+<script src="/app/tokkun/tokkun.js"></script></body></html>

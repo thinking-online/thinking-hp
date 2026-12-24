@@ -425,6 +425,7 @@ table.choices td.ck {
   white-space: nowrap;
 }
 table.choices tr.c-ng td.ck { color: var(--verm); }
+table.choices tr.c-alt td.ck, table.choices tr.c-alt .c-why .c-lbl { color: var(--navy); }
 table.choices tbody tr.c-ok td { background: var(--teal-soft); }
 table.choices tr.c-ok td.ck { color: var(--teal); }
 table.choices tr.c-ok td { border-top: 0.8pt solid var(--teal); border-bottom: 0.8pt solid var(--teal); }

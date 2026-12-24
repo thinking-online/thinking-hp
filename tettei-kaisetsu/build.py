@@ -712,15 +712,15 @@ def render_choices(choices, ng_label="", title="") -> str:
     trs = []
     for c in choices:
         ok = bool(c.get("ok"))
-        mark = "○" if ok else "×"
+        mark = c.get("mark") or ("○" if ok else "×")  # mark（任意）：読み方が分かれる設問で、別の解釈の選択肢を「△」にする
         en = f'<div class="c-en">{md(c.get("en", ""))}</div>' if c.get("en") else ""
         ja = f'<div class="c-ja">{md(c["ja"])}</div>' if c.get("ja") else ""
         why_lbl = c.get("why_label") or ("なぜ正解か" if ok else ng_label or "どこがずれるか")
         why = f'<div class="c-why"><span class="c-lbl">{why_lbl}</span>{md(c.get("why", ""))}</div>'
         who = ""
         if not ok and c.get("who"):
-            who = f'<div class="c-who"><span class="c-lbl">選ぶ人の思考</span>{md(c["who"])}</div>'
-        trs.append(f'<tr class="{"c-ok" if ok else "c-ng"}"><td class="ck">{mark}&#x2009;{md(c.get("key", ""))}</td>'
+            who = f'<div class="c-who"><span class="c-lbl">{c.get("who_label") or "選ぶ人の思考"}</span>{md(c["who"])}</div>'
+        trs.append(f'<tr class="{"c-ok" if ok else "c-alt" if c.get("mark") else "c-ng"}"><td class="ck">{mark}&#x2009;{md(c.get("key", ""))}</td>'
                    f'<td class="cen">{en}{ja}</td><td class="cwhy">{why}{who}</td></tr>')
     # 冊子に記号が無く語そのものを key にした表（会話文の空所など）は、記号の欄を広くする（2026-12-23）
     wide = any(len(str(c.get("key", "")).strip("()（）")) > 4 for c in choices)

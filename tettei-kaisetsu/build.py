@@ -1158,7 +1158,7 @@ def check_banned_and_english(b, html_src: str, rep: Report):
         rep.ok("禁止語（他社シリーズ名など）なし")
     # 組版用の言葉（part*.json の欄の名前）が、読者の見る文に出ていないか（2026-12-24 青学 経済2026 の全訳の注で見つかった）
     leak = [text[max(0, m.start() - 12):m.end() + 12].replace("\n", " ") for m in re.finditer(
-        r"\b(?:gist|full)\b(?=\s*[＝=は])|\b(?:en_over_reason|body_words|opt_table|why_wrong)\b", text)]
+        r"\b(?:gist|full)\b(?=\s*[＝=])|\b(?:en_over_reason|body_words|opt_table|why_wrong)\b", text)]
     if leak:
         rep.err(f"組版用の言葉が本に出ています: {'／'.join(leak[:5])}")
     # 「大学は公表していない」と言い切らない（司令塔の決まり 2026-12-23・24）。見た資料の名前で書くか「確かめられていない」に

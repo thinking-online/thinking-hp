@@ -470,6 +470,8 @@ def main():
     for q, a in A['faq']:
         d.h3('Q. ' + q)
         d.p('A. ' + a)
+        if A.get('faq_cards', {}).get(q):  # この答えの下に置く、ほかの記事のカード（同じ学部の別の時限の科目など）。[番号か URL, 番号が無い時の場所の名前]
+            d.mark(f'［カード：{note_url(*A["faq_cards"][q])} だけを1行に打って Enter］')
     d.h3('Q. ほかの年度は？')
     d.p('A. ' + A['faq_other'])
     d.mark(f'［カード：{A["matome_ref"]} だけを1行に打って Enter］')

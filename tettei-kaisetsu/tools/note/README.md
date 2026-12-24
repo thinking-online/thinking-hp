@@ -58,6 +58,7 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | f07_desc・f07_short | 目安時間の図の説明と、帯の中の短い名前（time_plan の順） |
 | parts_text・time_note | 大問ごとの見出しと1〜2文 |
 | faq・faq_other・series_extra | よくある質問（シリーズの Q は道具が最後に足す） |
+| faq_cards | {質問の文: [note の番号か URL（未定は空）, 場所の名前]}。その質問の答えの下に、ほかの記事のカードを1つ置く（例：別の時限の科目の記事） |
 | paid.rubric_over | 採点の要素の一覧で、本の中の「下の表」などを指す言葉を記事用に書き直す（例 `{"II-3-1": "① …（5点）"}`。設問の何番目の要素か） |
 | paid.p03_items | P03（差がつく設問の一覧）の行を短く書く時だけ（無ければ大問の見出しと設問から作る） |
 | last_line | 有料ラインの直前の1行 |

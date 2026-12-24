@@ -78,7 +78,7 @@ window.__convert = (raw, startAfterHr, linkifyText) => {
   css.replace(/\.(c\d+)\{([^}]*)\}/g, (m, c, b) => { if (/font-weight:700/.test(b)) bold.add(c); return m; });
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const unwrap = h => { try { const u = new URL(h); if (u.hostname === 'www.google.com' && u.pathname === '/url') return u.searchParams.get('q'); } catch (e) {} return h; };
-  const txt = s => { const x = esc(s.replace(/ /g, ' ')); return linkifyText ? x.replace(/(https?:\/\/[^\s）]+)/g, m => '<a href="' + m + '">' + m + '</a>') : x; };
+  const txt = s => { const x = esc(s.replace(/ /g, ' ')); return linkifyText ? x.replace(/(?<!リンク先：)(https?:\/\/[^\s）］]+)/g, m => '<a href="' + m + '">' + m + '</a>') : x; };
   const a = n => '<a href="' + esc(unwrap(n.getAttribute('href'))) + '">' + esc(n.textContent) + '</a>';
   const inl = el => {
     let out = '';
@@ -111,8 +111,13 @@ window.__convert = (raw, startAfterHr, linkifyText) => {
     else if (t === 'UL' || t === 'OL') html += '<' + t.toLowerCase() + '>' + [...e.children].map(li => '<li><p>' + inl(li) + '</p></li>').join('') + '</' + t.toLowerCase() + '>';
     else if (t === 'P') { const x = inl(e); if (x.trim()) html += '<p>' + x + '</p>'; }
   });
+  // 「▶ 題［リンク先：URL］」を文字のリンクに、「［上の行のリンク先：URL］」はすぐ上の段落をリンクにする
+  const strip = x => x.replace(/<[^>]+>/g, '');
+  html = html.replace(/(▶ (?:(?!▶|<\/p>).)*?)［リンク先：(https?:\/\/[^］<]+)］/g, (m, x, u) => '<a href="' + u + '">' + strip(x) + '</a>');
+  html = html.replace(/<p>((?:(?!<\/p>).)*)<\/p><p>［上の行のリンク先：(https?:\/\/[^］<]+)］<\/p>/g, (m, x, u) => '<p><a href="' + u + '">' + strip(x) + '</a></p>');
   return html;
 };
+// 流し込む前に確かめる：(__free + __paid) に 'リンク先：' と '［URL：' が残っていないこと（残っていたら止めて報告）
 // window.__free = __convert(window.__raw, true, false);
 // window.__paid = __convert(window.__raw2, false, true);
 ```

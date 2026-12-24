@@ -348,7 +348,7 @@ def main():
             for qid, a, typ, written in items:
                 a = A.get('ans_over', {}).get(f'{no}-{qid}') or a  # 全員正解の設問など、書き方を指定したい時だけ
                 if re.fullmatch(r'\w{1,3}', qid) and not re.search(r'[ぁ-ん一-龥]', qid):
-                    lab = f'{no}-{qid}'
+                    lab = f'大問{no}' if qid == str(no) else f'{no}-{qid}'  # 大問に1問だけ（3A の 3A）は重ねない
                 elif re.search(r'\d', qid):  # 「問1」「(1)」など、番号のある名前はそのまま見せる
                     lab = f'大問{no} {qid}'
                 else:
@@ -539,7 +539,7 @@ def main():
                     if (qi == no and not B.get('_ql')) or qi.startswith(no + '-'):
                         q.h3(f'大問{qi} {re.sub("（(.*)）", chr(12539) + chr(92) + "1", plain(qq.get("type", "")))}・{pts(qq.get("points", ""))}')
                     else:
-                        q.h3(f'{B.get("_big", {}).get(no, "大問" + no)} {B.get("_ql", "") if qi.isdigit() else ""}{qi}（{re.sub("（(.*)）$", chr(12539) + chr(92) + "1", plain(qq.get("type", ""))) if B.get("_ql") else plain(qq.get("type", ""))}・{pts(qq.get("points", ""))}）')
+                        q.h3(f'{B.get("_big", {}).get(no, "大問" + no)} {B.get("_ql", "") if qi.isdigit() else ""}{qi} {re.sub("（(.*)）$", chr(12539) + chr(92) + "1", plain(qq.get("type", "")))}・{pts(qq.get("points", ""))}')  # かっこを二重にしない
                     q.ul([P.get('rubric_over', {}).get(f'{part["no"]}-{qq["id"]}-{k}') or f'{plain(r["element"])}（{pts(r["points"])}）' for k, r in enumerate(qq['rubric'], 1)])  # 本の中の「下の表」などを指す言葉は設定で書き直す
     q.h2('正解の確かめ方')
     for t in P['check']:
@@ -557,7 +557,10 @@ def main():
     for m_ in B['summary']['miss_types']:
         if P.get('miss_examples'):  # 設問を全部並べる代わりに、この年度の例を1つ
             ex = P.get('miss_examples', {}).get(m_['key'])  # この年度の例（設問番号つき）
-            q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問）' + (f'（例：{ex}）' if ex else '') + '：' + plain(m_['action']).replace('この本の', '解説PDFの')])
+            act = plain(m_['action']).replace('この本の', '解説PDFの')  # 復習のしかたと、ふだんの読み方を行で分ける
+            i = act.find('ふだん')
+            rows = [f'復習：{act[:i]}', act[i:]] if i > 0 and act[i - 1] in '。）' else [f'復習：{act}']
+            q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問）'] + ([f'この年度の例：{ex}'] if ex else []) + rows)
             continue
         w = miss_where(B, m_['key'])
         q.quote([f'{m_["key"]} {plain(m_["name"])}（{nmiss[m_["key"]]}問' + (f'：{w}' if w else '') + f'）：{plain(m_["action"]).replace("この本の", "解説PDFの")}'])

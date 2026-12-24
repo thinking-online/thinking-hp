@@ -84,6 +84,10 @@ BOOK = {
 }
 if "points_official" in CFG:
     BOOK["summary"]["points_official"] = bool(CFG["points_official"])
+# 任意の設定（build.py が data から読む）：設問の見出しを「この設問のねらい（THINKING の読み）」にする／表紙の学部名の行分け
+for _k in ("nerai_heading", "cover_faculty"):
+    if _k in CFG:
+        BOOK[_k] = CFG[_k]
 
 names = [f"PART{n}" for n, _ in parts]
 head = f'"""{CFG.get("univ", "中央大学")} {CFG["faculty"]} {CFG["year"]}年度 英語｜THINKINGの徹底解説シリーズ（mkbook_chuo.py で生成）"""\n'

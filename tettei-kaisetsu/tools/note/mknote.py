@@ -580,6 +580,12 @@ def main():
     cards += S.get('extra_cards', [])
     (out / 'cards.json').write_text(json.dumps(cards, ensure_ascii=False, indent=1), encoding='utf-8')
 
+    if A.get('post_replace'):  # 書き出した後の置きかえ [正規表現, 置きかえ]（科目名に「（Reading）」を足す、など）
+        for f_ in ('free.html', 'paid.html', 'cards.json'):
+            x_ = (out / f_).read_text(encoding='utf-8')
+            for r_, s_ in A['post_replace']:
+                x_ = re.sub(r_, s_, x_)
+            (out / f_).write_text(x_, encoding='utf-8')
     # ---------- 検査 ----------
     chk = []
     nfaq = len(A['faq']) + 2  # 「ほかの年度は？」「シリーズとは？」は道具が足す

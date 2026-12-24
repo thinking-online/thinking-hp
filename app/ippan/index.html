@@ -922,11 +922,48 @@
   function api(op, body) {
     return post(Object.assign({ op: op }, body || {}), st.session).then(function (d) {
       if (d._status === 401 && window.Juku && Juku.on && !(body && body._again)) return Juku.renew().then(function () { return api(op, Object.assign({ _again: 1 }, body || {})); });   // 塾生：通行証をポータルから取り直して、1回だけやり直す
-      if (d._status === 401) { if (!PV) ls(K.s, null); throw new Error('relogin'); }
+      if (d._status === 401 && !PV) {
+        var now = ls(K.s);
+        if (now && now.token !== st.session && now.exp > Date.now() + 60e3 && !(body && body._again) && whoOf(now.token) === whoOf(st.session)) { st.session = now.token; return api(op, Object.assign({}, body || {}, { _again: 1 })); }   // 別の画面で、もう入り直していた
+        var e = new Error('relogin'); e.kept = keep(op, body);
+        if (now && now.token === st.session) ls(K.s, null);
+        if (st.me && (!e.kept || KEEP[op] === 2)) again();   // 記録を残せた時は、いまの画面（テストの結果など）をそのまま見せる
+        throw e;
+      }
+      if (d._status === 401) throw new Error('relogin');
       if (d._status >= 400) throw new Error(d.error || 'http');
       return d;
     });
   }
+
+  /* ---------- 開いたまま期限（12時間）が切れた時（塾長 2026/12/24）----------
+     つなぎ直し：開き直すのと同じ事を、画面が自分でする（3分に1回まで）。送れなかった記録（単語・計画）は端末に残し、入り直した後に、同じ人の時だけ順に送る。
+     講座の部屋の記録は kouza-room.js が自分で残す。塾生ポータルから入った人は Juku.renew */
+  var KEEP = { words_save: 1, plan_done: 1, hplan_done: 1, plan_save: 2, hplan_save: 2 };   // 2 … 残して、すぐつなぎ直す（計画を作った時）
+  function whoOf(t) { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
+  function keep(op, body) {
+    var who = whoOf(st.session); if (!KEEP[op] || !who) return false;
+    var q = ls('ip_okuri') || [], b = Object.assign({}, body || {}); delete b._again;
+    q.push({ who: who, op: op, body: b, t: Date.now() }); ls('ip_okuri', q.slice(-60));
+    return !!(ls('ip_okuri') || []).length;
+  }
+  function okuru() {   // 残した記録を送る。1つずつ（送れたら消す）
+    var who = whoOf(st.session), q = (ls('ip_okuri') || []).filter(function (x) { return Date.now() - x.t < 7 * 86400e3; }), x = q.filter(function (y) { return y.who === who; })[0];
+    if (!x) { ls('ip_okuri', q.length ? q : null); return Promise.resolve(); }
+    function done() { q.splice(q.indexOf(x), 1); ls('ip_okuri', q.length ? q : null); return okuru(); }
+    return post(Object.assign({ op: x.op }, x.body), st.session).then(function (d) { if (d._status === 401 || d._status >= 500) return; return done(); }, function () {});   // 通信がだめな時は、次に開いた時に
+  }
+  function hairu() { return Promise.race([okuru(), new Promise(function (ok) { setTimeout(ok, 5000); })]).then(route); }
+  function again() {
+    if (Date.now() - (ls('ip_again') || 0) < 180e3) return;
+    ls('ip_again', Date.now()); toast('つなぎ直しています');
+    setTimeout(function () { location.reload(); }, 700);
+  }
+  document.addEventListener('visibilitychange', function () {   // 朝、開いたままの画面に戻ってきた時：触る前につなぎ直す
+    if (document.hidden || PV || !st.me || !st.session || (window.Juku && Juku.on)) return;
+    var s = ls(K.s); if (s && s.token !== st.session && s.exp > Date.now() + 60e3 && whoOf(s.token) === whoOf(st.session)) { st.session = s.token; return; }
+    if (!s || s.exp < Date.now() + 60e3) again();
+  });
 
   if (window.Yomu) Yomu.api = function (id) { return PV ? Promise.resolve(Yomu.sample()) : api('yomu', { book: id }); };   // 冬休みテキスト（yomu.js）
 
@@ -997,7 +1034,7 @@
       st.session = r.session; ls(K.s, { token: r.session, exp: r.expiresAt });
       st.me = r.me; ls(K.relog, null);
       friendCheck();
-      route();
+      return hairu();
     });
   }
   function friendCheck() {
@@ -1012,7 +1049,7 @@
     var saved = ls(K.s);
     if (saved && saved.token && saved.exp > Date.now() + 60e3) {
       st.session = saved.token;
-      return api('me').then(function (r) { st.me = r.me; route(); liffReady().then(friendCheck).catch(function () {}); })
+      return api('me').then(function (r) { st.me = r.me; liffReady().then(friendCheck).catch(function () {}); return hairu(); })
         .catch(function (e) { if (e.message === 'relogin') return start(); fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); });
     }
     // LINE の中・LINE のログインから戻ってきた時は、そのまま入る。ほかは入口を出す

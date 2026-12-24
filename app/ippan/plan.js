@@ -541,7 +541,7 @@
     if (HON) D.goal = Math.max(1, Math.min(840, Math.round(honTotal() / 60)));
     var p = spreadAll({ v: 2, wd: HON ? D.wd : undefined, we: HON ? D.we : undefined, goal: D.goal, off: D.off.slice().sort(function (a, b) { return a - b; }), mats: mats, mine: clone(D.mine || []), days: [] });
     var b = $('plNext'); b.disabled = true; b.textContent = '作っています…';
-    save(p).then(function () { b.disabled = false; view(true); }).catch(function (e) { b.disabled = false; check(); b.textContent = goLabel(); IP.toast(e.message === 'locked' ? lockMsg() : '保存できませんでした。もう一度押してください'); });
+    save(p).then(function () { b.disabled = false; view(true); }).catch(function (e) { b.disabled = false; check(); b.textContent = goLabel(); IP.toast(e.message === 'locked' ? lockMsg() : e.kept ? '計画は残してあります。つなぎ直しています' : '保存できませんでした。もう一度押してください'); });
   }
   function save(p) {
     var c = IP.st.camp;
@@ -554,7 +554,7 @@
     return IP.api('plan_save', { plan: p }).then(function (d) { c.plan = d.plan; });
   }
   function saveEdit(p, msg) {   // 計画の画面から直した時
-    return save(p).then(function () { closeSheet(); view(); if (msg) IP.toast(msg); }).catch(function (e) { IP.toast(e.message === 'locked' ? lockMsg() : '保存できませんでした。もう一度押してください'); throw e; });
+    return save(p).then(function () { closeSheet(); view(); if (msg) IP.toast(msg); }).catch(function (e) { IP.toast(e.message === 'locked' ? lockMsg() : e.kept ? '計画は残してあります。つなぎ直しています' : '保存できませんでした。もう一度押してください'); throw e; });
   }
 
   /* ---------- 教材を足す・直す（下から出る画面）：さがす → くわしく（進め方・範囲・時間）。期間とメモは「くわしく」にたたむ ---------- */
@@ -1261,7 +1261,7 @@
         var before = P.done[i]; P.done[i] = cur;
         paintTodo(root, i);
         if (IP.PV) return;
-        IP.api(hon ? 'hplan_done' : 'plan_done', hon ? { start: P.start, day: i, k: k, on: on } : { day: i, k: k, on: on }).then(function (d) { if (hon) H().cur = d.cur; else c.plan = d.plan; }).catch(function () { P.done[i] = before; paintTodo(root, i); IP.toast('保存できませんでした'); });
+        IP.api(hon ? 'hplan_done' : 'plan_done', hon ? { start: P.start, day: i, k: k, on: on } : { day: i, k: k, on: on }).then(function (d) { if (hon) H().cur = d.cur; else c.plan = d.plan; }).catch(function (e) { if (e && e.kept) return IP.toast('記録は残してあります。次に開いた時に送ります'); P.done[i] = before; paintTodo(root, i); IP.toast('保存できませんでした'); });
       };
     });
   }

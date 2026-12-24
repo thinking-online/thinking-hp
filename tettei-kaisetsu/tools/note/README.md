@@ -39,6 +39,8 @@ python3 noteimg.py out/cards.json out/img --font-dir <M PLUS Rounded 1c の ttf 
 | univ・faculty・year・n_questions | 大学・学部か日程・年度・問数（データの問数と違うと止まる） |
 | title・hashtags | NOTE_TEMPLATE の形。ハッシュタグは8〜10個・大事な順 |
 | pdf_folder_url・sample_url | K列・R列のリンク（空なら原稿に仮置きの目印が入る） |
+| answers_skip | 無料の解答一覧に出さない大問の名前の並び（書き取りの練習文など、先に見せない方がよい物。空なら全部出す） |
+| sample_omit | サンプルPDFで白くした所の名前（例：「差がつく所」の表）。書くと「（…は省いています）」がサンプルの案内に付く |
 | matome_label・matome_ref・magazine_ref・magazine_text | まとめ記事の題とカードの URL（公開前は「［URL：まとめ記事タブ ◯◯ の M列］」）、マガジン（あれば） |
 | summary | 本文の最初の段落（答えを先に。名前の紐づけの1文は道具が足す） |
 | free_items・paid_items・f01_free・f01_paid・paid_toc | 冒頭の囲み・F01・F11 の項目 |

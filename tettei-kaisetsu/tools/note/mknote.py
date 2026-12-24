@@ -326,13 +326,14 @@ def main():
     for f, cap in S['pdf_images']:
         d.img(f, cap)
     d.link('▶ 解説PDFのサンプルを見る', A.get('sample_url') or '［サンプルPDF：R列のリンク］')
-    d.p('表紙・目次・この年度の全体像・1問まるごと解説のページを、そのまま見られます。')
+    d.p('表紙・目次・この年度の全体像・1問まるごと解説のページを見られます' + (f'（{A["sample_omit"]}は省いています）。' if A.get('sample_omit') else '。'))  # 白くした所があれば sample_omit に名前を書く
     d.mark('［合格者の対談動画：DB の設定タブに URL と説明文の両方がある大学だけ、Chrome がここに入れる（NOTE_PUBLISH_CHROME.md 6.6）］')
 
     # 解答一覧
     al = answer_lines(B, kind)
     if kind == 'kokkouritsu':  # 設定ファイルで指定した答えの表示（ans_over）は国公立でも使う
         al = [(no, ti, [(it[0], A.get('ans_over', {}).get(f'{no}-{it[0]}') or it[1], *it[2:]) for it in items]) for no, ti, items in al]
+    al = [x for x in al if str(x[0]) not in A.get('answers_skip', [])]  # 書き取りの練習文など、先に見せない方がよい大問は出さない（設定で指定）
     if kind == 'kokkouritsu':
         d.h2(f'解答例の一覧（{ALL}）')
         d.p(A['answers_lead'])

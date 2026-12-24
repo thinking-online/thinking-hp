@@ -515,7 +515,7 @@ def render_question(q, anchor: str = "") -> str:
         out.append(callout("teal", "【正解の根拠】", head + paras(q["basis"]), "basis"))
     if q.get("choices"):
         # v2：全選択肢の表。旧の誤答表（wrong）が残っていても出さない（重複させない）
-        out.append(render_choices(q["choices"], q.get("why_label", "")))
+        out.append(render_choices(q["choices"], q.get("why_label", ""), q.get("choices_title", "")))
     elif q.get("wrong"):
         rows = [[f'× {w["choice"]}', w["why"], w["lack"]] for w in q["wrong"]]
         # 誤答が語句・文（整序の誤答例など）のときは選択肢の列を折り返せる幅にする（nowrap だと他の列が潰れる）
@@ -705,8 +705,9 @@ def render_evidence(q, ans) -> str:
     return callout("teal", "", head + "".join(inner[n_head:]), "evidence")
 
 
-def render_choices(choices, ng_label="") -> str:
-    """ng_label：設問に書いた why_label。×の行のうち、選択肢ごとの why_label が無い行の見出しに使う。
+def render_choices(choices, ng_label="", title="") -> str:
+    """title：設問に書いた choices_title。一部の選択肢だけを扱う時に見出しを替える（例「まぎらわしい選択肢の検討」）。
+    ng_label：設問に書いた why_label。×の行のうち、選択肢ごとの why_label が無い行の見出しに使う。
     全選択肢の表：記号（正解＝緑の ○、誤答＝朱の ×）｜英語と訳｜理由（誤答は「選ぶ人の思考」も）。"""
     trs = []
     for c in choices:
@@ -728,7 +729,7 @@ def render_choices(choices, ng_label="") -> str:
         head = "記号"  # 記号の並べかえ（例「(c)→(a)→(b)」）は語ではない
     t = (f'<table class="{cls}"><thead><tr><th class="c">{head}</th><th>選択肢と訳</th>'
          '<th>正解・不正解の理由</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table>")
-    return callout("navy", "【全選択肢の検討】", t, "choices-co")
+    return callout("navy", f"【{title or '全選択肢の検討'}】", t, "choices-co")
 
 
 def is_v2_translation(p) -> bool:

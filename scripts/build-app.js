@@ -97,6 +97,8 @@ repRe(/const KAKO_URL=[^;]*;/, "const KAKO_URL='/kakomon-portal/?in=portal';");
 repRe(/const KYOTSU_URL=[^;]*;/, "const KYOTSU_URL='/app/kyotsu/?in=portal';");
 rep('<button class="rowi" type="button" id="kyotsuOpen">', '<button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden>');
 
+/* ---------- 過去問カルテ（/app/kakomon/。ポータルの通行証をそのまま使う）。今はスタッフだけ（features の kakomon を all にすると生徒にも出る。app-real.js） ---------- */
+rep('<button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden>', '<button class="rowi" type="button" id="kakomonOpen" hidden><span class="tx"><b>過去問カルテ</b><small>過去問の点数を記録して、合格最低点との差を見る</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button><button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden>');
 rep('<button class="rowi" type="button" id="jkzOpen">', '<button class="rowi" type="button" id="jkzOpen" data-ft="jkouza" hidden>');   // 講座（塾生に開いている物だけ。app/ippan/juku.js）
 
 /* ---------- 印刷：「印刷する」で印刷の画面を出す（LINE の中では印刷できないので、端末のブラウザで開く） ---------- */

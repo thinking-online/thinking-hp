@@ -63,8 +63,9 @@
      ここで塾生ポータルを開いてしまわず、LINE のログインを受け取ってから、元のタスクボードへ送り返す */
   var BACK = Q.get('liff.state') || '';
   /* 冬期特訓（/app/tokkun/）で通行証が切れた時は「?to=tokkun」でここへ来る。入り直して通行証を置けたら、戻す（置けない端末では、ふつうにポータルを開く＝行ったり来たりしない） */
-  var TOKKUN = Q.get('to') === 'tokkun';
-  function toTokkun() { if (!TOKKUN || !kept()) return false; var s = Q.get('s') || ''; location.replace('/app/tokkun/' + (/^[0-9a-f-]{36}$/i.test(s) ? '?s=' + s : '')); return true; }
+  /* 過去問カルテ（/app/kakomon/）も同じ（?to=kakomon） */
+  var TOKKUN = Q.get('to') === 'tokkun' || Q.get('to') === 'kakomon';
+  function toTokkun() { if (!TOKKUN || !kept()) return false; if (Q.get('to') === 'kakomon') { location.replace('/app/kakomon/'); return true; } var s = Q.get('s') || ''; location.replace('/app/tokkun/' + (/^[0-9a-f-]{36}$/i.test(s) ? '?s=' + s : '')); return true; }
   if (/^\/(tasks|kyotsu)\/([?#]|$)/.test(BACK)) {
     var goBack = function () { location.replace('/app' + BACK); };
     liffInit().then(goBack, goBack);
@@ -664,6 +665,8 @@
         window.claude = { use: function (n) { return n === 'sample' ? Promise.resolve(aiBridge()) : Promise.reject(new Error('none')); } };
         window.__TP_RUN();
         Array.prototype.forEach.call(document.querySelectorAll('[data-ft]'), function (e) { if (window.TP.on(e.dataset.ft)) e.hidden = false; });
+        // 過去問カルテ：スタッフには出す。生徒には features の kakomon がオンの時だけ
+        var kko = document.getElementById('kakomonOpen'); if (kko && (p.role === 'staff' || window.TP.on('kakomon'))) { kko.hidden = false; kko.onclick = function () { location.href = '/app/kakomon/'; }; }
         after(window.TP, p, students, view, mon);
         if (PRINT) printMode(PRINT, Q.get('mono') === '1');
       });

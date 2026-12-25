@@ -106,7 +106,20 @@
   .bxs{grid-column:span 2;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;height:120px;padding:10px 6px 8px;border:2px solid var(--c);border-top-width:9px;border-radius:4px 4px 1px 1px;background:#fff;color:var(--c);line-height:1.3;text-align:center}
   .bxs b{font-size:14.5px}.bxs span{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 9px;border-radius:4px;background:var(--c);color:#fff;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
   /* 表紙だけの棚（大学のページ） */
-  .fjs{display:flex;flex-wrap:wrap;gap:6px}.fjs button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px;font-weight:700;line-height:1.35;text-align:left}
+  /* 大学のページ：学部の本を2冊ずつ棚に並べる。押すと、その学部のページ */
+  .fbs{--r:104px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--r);gap:26px 10px;padding:14px 10px 8px;background:repeating-linear-gradient(#0000 0 var(--r),var(--bd) var(--r) calc(var(--r) + 8px),#0000 calc(var(--r) + 8px) calc(var(--r) + 26px)) 0 14px,linear-gradient(#1a2a4424,#0000 12px),linear-gradient(90deg,#1a2a4414,#0000 8px,#0000 calc(100% - 8px),#1a2a4414),#fff}
+  .fbk{position:relative;display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0;padding:8px 8px 8px 20px;border-radius:3px 6px 0 0;background:linear-gradient(90deg,#00000040 0 9px,#ffffff40 9px 10px,#0000 10px),var(--c);color:#fff;text-align:left}
+  .fbk:active{filter:brightness(.85)}
+  .fbk b{font-size:16px;line-height:1.3;font-feature-settings:"palt"}.fbk b.lg{font-size:14px}
+  .fbk small{display:flex;flex-wrap:wrap;gap:0 8px;font-size:12px;line-height:1.45}.fbk small span{white-space:nowrap}
+  .fbk svg{position:absolute;top:6px;right:6px;width:16px;height:16px;margin:0;color:#fff}
+  @media (max-width:359px){.fbk{padding-left:16px}.fbk b{font-size:14.5px}.fbk b.lg{font-size:12.5px}.fbk small{font-size:11.5px}}
+  @media (min-width:700px){.fbs{grid-template-columns:repeat(4,minmax(0,1fr))}[data-v=book] .find label{max-width:528px}}
+  /* 学部のページも同じ本棚：上の板に大学の絵と学部名、中に過去問解説と大問別問題集 */
+  .bkc>.bcard{margin:0;padding:8px 10px 14px 8px;color:#fff}.bkc .bc-u,.bkc .bc-m{color:#fff}.bkc .bcard .pic{box-shadow:none;border-radius:6px}
+  .sec-b{padding:2px 10px 14px;background:linear-gradient(#1a2a4424,#0000 12px),linear-gradient(90deg,#1a2a4414,#0000 8px,#0000 calc(100% - 8px),#1a2a4414),#fff}.sec-b+.sec-b{border-top:8px solid var(--bd)}
+  .sec-b .shf.big{grid-template-columns:repeat(auto-fill,48px);column-gap:6px}.sec-b .cvs{column-gap:8px}.sec-b .bo b{padding:8px 4px 0 9px;font-size:12.5px;line-height:1.42}.sec-b .bo i,.sec-b .bo small{padding-left:9px}
+  .sec-b .shh{margin-top:14px}.sec-b .shf,.sec-b .cvs{--navy:var(--bd);margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
   /* 大学の本棚の中の段。棚板は端から端まで */
   .fc .shf,.fc .cvs.s{--r:112px;margin:auto -8px 0;padding:2px 8px 8px;gap:18px 4px;background:repeating-linear-gradient(#0000 0 var(--r),var(--bd) var(--r) calc(var(--r) + 8px),#0000 calc(var(--r) + 8px) calc(var(--r) + 18px)) 0 2px}
   .fc .shf{grid-template-columns:repeat(auto-fill,42px);grid-auto-rows:var(--r)}
@@ -114,7 +127,6 @@
   .fc .bxs{height:98px;gap:6px;padding:4px 4px 2px}.fc .bxs b{font-size:13.5px}.fc .bxs span{height:23px;padding:0 7px;font-size:12px}
   .fc .cvs.s{--r:146px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--r);gap:18px 8px;align-items:end}.fc .cvs .cel{height:144px}
   .bxs.w{grid-column:auto;height:132px}.fc .bxs.w{height:132px;gap:9px}
-  .fjs{padding:0 8px 12px}.fjs button{border:0;color:var(--ink)}
   /* 問題集のページの棚：本の下に「やった」 */
   .shf.big{grid-template-columns:repeat(auto-fill,52px);grid-auto-rows:198px;gap:12px 7px;align-items:start;background:repeating-linear-gradient(#0000 0 142px,var(--navy) 142px 148px,#1a2a4422 148px 149px,#0000 154px 210px)}
   .cel{display:flex;flex-direction:column;justify-content:flex-end;height:142px;position:relative;min-width:0}
@@ -712,6 +724,12 @@ function facCard(b, year) {
         !open.length ? "disabled" : a.length > 1 ? 'data-go="#/b/' + encodeURIComponent(b.id) + '/kaisetsu"' : 'data-item="' + esc(b.id) + ":" + items.indexOf(a[0]) + '"', y === year);
     }).join("") + (mats.length ? '<button class="bxs" data-go="#/b/' + encodeURIComponent(b.id) + '/mon"><b>大問別<br>問題集</b><span>' + (p.done ? p.total + "冊中 " + p.done + "冊済" : mats.length + "冊") + "</span></button>" : "") + "</div>") + "</article>";
 }
+/** 学部の本（大学のページ・検索の結果）。押すと、その学部のページへ */
+function facBook(b) {
+  var items = S.idx.items[b.id] || [], ys = items.filter(function (it) { return it.k === YEAR_KIND; }), m = items.length - ys.length, sn = bookShort(b), sub = [];
+  if (ys.length) sub.push("過去問 " + yearsOf(ys).length + "年度分"); if (m) sub.push("問題集 " + m + "冊"); if (!sub.length) sub.push("準備中");
+  return '<button class="fbk" data-book="' + esc(b.id) + '"><b' + (sn.length > 7 ? ' class="lg"' : "") + ">" + phr(sn) + "</b><small>" + sub.map(function (t) { return "<span>" + t + "</span>"; }).join("") + "</small>" + (b.L ? lockIcon(16) : S.favs[b.id] ? starIcon(true) : "") + "</button>";
+}
 /** 年度の背表紙 */
 function spine(y, sub, foot, label, act, hit) {
   return '<button class="sp' + (hit ? " hit" : "") + '" aria-label="' + esc(label) + '" ' + act + "><b>" + esc(y) + '</b><span class="v">' + Array.from(sub).map(function (c) { return "<i>" + esc(c) + "</i>"; }).join("") + '</span><span class="q">' + foot + "</span></button>";
@@ -737,10 +755,10 @@ function renderUni(name) {
   if (!S.idx) return;
   var u = S.idx.unis.filter(function (x) { return x.u === name; })[0];
   if (!u) return renderHome();
+  if (u.books.length === 1) return renderBook(u.books[0].id);   // 「前期」1つだけの大学は、学部を選ぶ画面をはさまない
   $("app").innerHTML = '<div class="crumb"><button data-go="#/">大学の一覧</button> › ' + esc(u.u) + "</div>"
     + '<section class="bkc" style="--c:' + col(u.u) + '"><div class="uh">' + pic(u.u, 400) + "<span><h1>" + phr(u.u.replace(/大学$/, "") + " 大学").replace(/\s(?=<\/span>)/, "") + '</h1><p><span class="nw">' + (u.books.length > 1 ? u.books.length + "学部・日程" : esc(bookShort(u.books[0]))) + "</span></p></span></div>"
-    + (u.books.length > 6 ? '<div class="fjs">' + u.books.map(function (b, i) { return '<button data-fac="' + i + '">' + esc(bookShort(b)) + "</button>"; }).join("") + "</div>" : "")
-    + '<div class="cards">' + u.books.map(function (b) { return facCard(b); }).join("") + "</div></section>" + buyBox(u.books);
+    + '<div class="fbs">' + u.books.map(facBook).join("") + "</div></section>" + buyBox(u.books);
   window.scrollTo(0, 0);
 }
 function buyBox(bs) { return bs.some(function (b) { return b.L; }) ? '<p class="toc-note">' + lockIcon(13) + ' 鍵の付いた教材は、塾生・購入者限定です。</p><a class="btn" href="' + esc(S.cfg.buyUrl || "#") + '">購入・お問い合わせ（LINE）</a>' : ""; }
@@ -757,24 +775,24 @@ function renderBook(id, sec) {
   var mats = items.filter(function (it) { return it.k !== YEAR_KIND; });
   BOOK_VIEW = { id: id };
 
-  var html = '<div class="crumb"><button data-go="#/">大学の一覧</button> › <button data-uni="' + esc(b.u) + '">' + esc(b.u) + "</button></div>";
-  var mk = bookMark(b), sn = bookShort(b);
-  html += '<section class="bcard" id="bcard">' + pic(b.u, 400) + '<div><div class="bc-u">' + esc(b.u) + '</div><h1 class="bc-n' + (sn.length > 9 ? " long" : "") + '">' + esc(sn) + "</h1>"
+  var mk = bookMark(b), sn = bookShort(b), sib = S.idx.unis.filter(function (x) { return x.u === b.u; })[0].books, c = ' style="--c:' + col(b.u) + '"';
+  var html = '<div class="crumb"><button data-go="#/">大学の一覧</button> › ' + (sib.length > 1 ? '<button data-uni="' + esc(b.u) + '">' + esc(b.u) + '</button> › <span class="nw">' + esc(sn) + "</span>" : esc(b.u)) + "</div>";
+  html += '<div class="bkc"' + c + '><section class="bcard" id="bcard">' + pic(b.u, 400) + '<div><div class="bc-u">' + esc(b.u) + '</div><h1 class="bc-n' + (sn.length > 9 ? " long" : "") + '">' + esc(sn) + "</h1>"
     + ((b.s || b.h) ? '<div class="bc-tags">' + (b.s ? '<span class="tag sample">サンプル</span>' : "") + (b.h ? '<span class="tag hidden">非公開</span>' : "") + "</div>" : "") + "</div>"
     + '<button class="star' + (S.favs[b.id] ? " on" : "") + '" data-fav="' + esc(b.id) + '" aria-label="お気に入り">' + starIcon(!!S.favs[b.id]) + "</button>"
     + (b.cov && norm(b.cov) !== norm(sn) ? '<p class="bc-m">対応する入試：' + esc(b.cov) + "</p>" : "") + "</section>";
-  if (!items.length) html += '<div class="empty">教材を準備中です。</div>';
+  if (!items.length) html += '<div class="sec-b"><div class="empty">教材を準備中です。</div></div>';
 
-  var c = ' style="--c:' + col(b.u) + '"';
   if (years.length) {
-    html += '<h2 class="shh" id="sec-y">過去問解説<small>' + yearsOf(years).length + "年度分</small></h2>" + progressBox(b.id, "y") + '<div class="shf big"' + c + ">" + years.map(function (it) {
+    html += '<div class="sec-b"><h2 class="shh" id="sec-y">過去問解説<small>' + yearsOf(years).length + "年度分</small></h2>" + progressBox(b.id, "y") + '<div class="shf big"' + c + ">" + years.map(function (it) {
       var i = items.indexOf(it), y = yearOf(it), part = (it.t.match(/(前半|後半|その\d|第\d部)/) || [])[1];
       return '<div class="cel">' + spine(y, part || subOf(it), it.L ? lockIcon(14) : isNew(it) ? "NEW" : "", it.t + "を開く", it.L ? "disabled" : 'data-item="' + esc(b.id) + ":" + i + '"') + (it.L ? "" : ck(b.id, i, it)) + "</div>";
-    }).join("") + "</div>";
+    }).join("") + "</div></div>";
   }
   if (mats.length) {
-    html += '<h2 class="shh" id="sec-m">大問別問題集<small>' + mats.length + "冊</small></h2>" + progressBox(b.id, "m") + '<div class="cvs"' + c + ">" + byKind(mats).map(function (it) { return cover(b, items.indexOf(it), it); }).join("") + "</div>";
+    html += '<div class="sec-b"><h2 class="shh" id="sec-m">大問別問題集<small>' + mats.length + "冊</small></h2>" + progressBox(b.id, "m") + '<div class="cvs"' + c + ">" + byKind(mats).map(function (it) { return cover(b, items.indexOf(it), it); }).join("") + "</div></div>";
   }
+  html += "</div>";
   if (b.L) {
     var sample = S.catalog.books.filter(function (x) { return x.s && !x.L; })[0];
     html += '<div class="locked-box">' + lockIcon(28) + "<p>鍵の付いた教材は、塾生・購入者限定です。</p>"
@@ -782,6 +800,7 @@ function renderBook(id, sec) {
       + (sample ? '<button class="btn ghost" data-book="' + esc(sample.id) + '">サンプル（' + esc(sample.n) + "）を見る</button>" : "")
       + "</div>";
   }
+  if (sib.length > 1) html += '<h2 class="sec">' + esc(b.u) + 'のほかの学部</h2><div class="rec">' + sib.filter(function (x) { return x !== b; }).map(function (x) { return '<button data-book="' + esc(x.id) + '"><span>' + esc(bookShort(x)) + "</span></button>"; }).join("") + "</div>";
   html += legalNote();
   $("app").innerHTML = html;
   setWhere(mk, b.u, sn);
@@ -882,7 +901,7 @@ function renderSearch(q) {
   var html;
   if (!hits.length) html = '<div class="empty"><b>「' + esc(q) + "」は見つかりませんでした</b>" + (year ? "年度を消すか、" : "") + '大学名だけでさがしてみてください。</div><button class="btn ghost" id="q-all">大学の一覧を見る</button>';
   else if (us.length > 4) html = '<h2 class="sec">' + us.length + "大学が見つかりました</h2>" + tiles(us);   // 「国公立」など広い言葉は、大学の絵で
-  else html = us.map(function (u) { return '<section class="sg"><div class="bkc" style="--c:' + col(u.u) + '"><button class="uh" data-uni="' + esc(u.u) + '">' + pic(u.u, 160) + "<span><h2>" + esc(u.u) + '</h2></span></button><div class="cards">' + u.books.map(function (b) { return facCard(b, year); }).join("") + "</div></div></section>"; }).join("") + buyBox(hits);
+  else html = us.map(function (u) { return '<section class="sg"><div class="bkc" style="--c:' + col(u.u) + '"><button class="uh" data-uni="' + esc(u.u) + '">' + pic(u.u, 160) + "<span><h2>" + esc(u.u) + '</h2></span></button>' + (u.books.length > 3 && !year ? '<div class="fbs">' + u.books.map(facBook).join("") + "</div>" : '<div class="cards">' + u.books.map(function (b) { return facCard(b, year); }).join("") + "</div>") + "</div></section>"; }).join("") + buyBox(hits);
   $("app").innerHTML = html;
   window.scrollTo(0, 0);
 }
@@ -893,12 +912,11 @@ function renderMessage(title, body) {
 
 /* ---------- 操作 ---------- */
 document.addEventListener("click", function (ev) {
-  var el = ev.target.closest("#q-all,[data-grp],[data-fac],[data-book],[data-uni],[data-go],[data-fav],[data-item],[data-done],[data-reqseen],[data-reqopen]");
+  var el = ev.target.closest("#q-all,[data-grp],[data-book],[data-uni],[data-go],[data-fav],[data-item],[data-done],[data-reqseen],[data-reqopen]");
   if (!el) return;
   var d = el.dataset;
   if (el.id === "q-all") { clearSearch(); return go(""); }
   if (d.grp != null) { save(GRP_KEY, d.grp); return renderHome("keep"); }
-  if (d.fac) { var c = document.querySelectorAll(".cards .fc")[+d.fac]; if (c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - $("find").offsetHeight - 4); return; }
   if (d.reqseen) { REQ_SHOWING = "x"; return renderHome("keep"); }
   if (d.reqopen) {
     var r = (S.reqs || []).filter(function (x) { return x.id === d.reqopen; })[0];

@@ -199,6 +199,8 @@ function hardColors(file) {
       const gt = '一般生ポータル ' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + (outside ? '・LINEの外' : '・LINEの中') + '：';
       const glook = async (name, sel) => {
         await g.waitForTimeout(80);
+        // ログインを押すとページを読み直す。混み合うと0.5秒ほどかかるので、出るまで長くて5秒待つ（出なければ下で止まる。2026/12/25）
+        await g.waitForSelector(sel + '.on', { timeout: 5000 }).catch(() => {});
         // 横からすべりこむ動きの途中を測らない（終わりのある動きが済むまで、長くて2秒待つ）
         await g.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime < 5000).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 2000))]).then(() => 0));
         const on = await g.evaluate(s => document.querySelector(s).classList.contains('on'), sel);

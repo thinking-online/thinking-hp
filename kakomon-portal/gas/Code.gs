@@ -668,6 +668,7 @@ var UNI_YOMI = {
 
 function menuSyncKaisetsu() {
   var n = syncKaisetsuToPortal_({ refresh: true });
+  try { scheduleKaisetsuContinue_(!!n.more); } catch (err) { console.error('scheduleKaisetsuContinue_: ' + err); }   // 残りは1分後から自動で続ける
   SpreadsheetApp.getUi().alert('徹底解説をポータルに載せました：問題集を ' + n.books + ' 冊作り、教材を ' + n.added + ' 件足し、' +
     n.replaced + ' 件を新しい版に差し替えました（ファイルのリンクはそのまま）。' +
     (n.retitled ? '\n（ページの範囲が変わってタイトルを直した：' + n.retitled + ' 件）' : '') +

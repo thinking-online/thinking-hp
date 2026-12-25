@@ -11,6 +11,7 @@ cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_sr
   miss_types（総まとめの失点の型 A〜E を、その本の設問に合わせて書き直す時。key・name・lack・action の辞書のリスト）、
   howto（「この本の使い方」を丸ごと書き直す時。文のリスト。引用の注3点もここに入れる）、
   tables（大問構成の下に出す表。overview.tables にそのまま入る。学部・型で英語の配点が違う日程など）、
+  self_groups・self_groups_title・self_groups_head（学部・学科でやる大問が違う本。[{"name": 学部名, "parts": ["大問I", ...]}]）、
   daimon（冊子の大問数が parts の数と違う時。例：第4問が長文3つで parts を3つに分けた時）。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
@@ -90,6 +91,11 @@ if "points_official" in CFG:
 for _k in ("nerai_heading", "cover_faculty"):
     if _k in CFG:
         BOOK[_k] = CFG[_k]
+
+# 任意：学部・学科でやる大問が違う本の、自己採点表の下の合計の表（build.py の self_groups。見出しの言葉は self_groups_title・self_groups_head）
+for _k in ("self_groups", "self_groups_title", "self_groups_head"):
+    if CFG.get(_k):
+        BOOK["summary"][_k] = CFG[_k]
 
 if CFG.get("tables"):
     BOOK["overview"]["tables"] = CFG["tables"]

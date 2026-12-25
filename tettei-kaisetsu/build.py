@@ -1015,7 +1015,7 @@ def render_summary(b) -> str:
                           f'<td class="c nowrap">{sum(pts[lb] for lb in g["parts"])}点</td>'
                           '<td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
         out.append(f'<div class="nobreak"><h3>{md(s.get("self_groups_title", "学科ごとの合計（自分の学科の行だけを使う）"))}</h3>'
-                   '<table class="selfscore"><thead><tr><th>学科</th><th>足す大問</th><th class="c nw">合計</th>'
+                   f'<table class="selfscore"><thead><tr><th>{md(s.get("self_groups_head", "学科"))}</th><th>足す大問</th><th class="c nw">合計</th>'
                    '<th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th></tr></thead><tbody>'
                    + "".join(g_rows) + "</tbody></table></div>")
     if s.get("closing"):

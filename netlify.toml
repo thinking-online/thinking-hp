@@ -781,7 +781,8 @@
 
 # 過去問 徹底解説シリーズの一覧は2つある（塾長の指示・2026-12-09）。中身（一覧のデータ）はどちらも同じ GAS（kakomon-portal/gas/Code.gs の action=kaisetsu）
 #  ・/products（products.html）：HPの上のメニュー「過去問解説」のページ。サイト全体の色（黒地・金）とメニュー・フッター
-#  ・/kaisetsu/（kaisetsu/index.html）：note の記事に貼る、独立したページ（紺）。HPのメニューは付けない
+#  ・/kaisetsu/（kaisetsu/index.html）：note の記事に貼る、独立したページ（白）。HPのメニューは付けない
+#  形は kaisetsu/tana.css・動きは kaisetsu/tana.js で共通（2026-12-25）
 # どちらも誰でも見られる・検索に出してよい（noindex は付けない）
 [[headers]]
   for = "/products"
@@ -793,6 +794,14 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 [[headers]]
   for = "/kaisetsu/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/kaisetsu/tana.css"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/kaisetsu/tana.js"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 [[headers]]

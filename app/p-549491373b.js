@@ -2271,7 +2271,7 @@ function showPage(url,title){const body=$('#vwBody');vwTok++;
   fr.addEventListener('load',()=>{fr.style.opacity='';const l=body.querySelector('.vw-load');if(l)l.remove();
     try{const w=fr.contentWindow,d=w.document;w.addEventListener('popstate',()=>{if(vwClosing)setTimeout(vwBackStep,0)});
       const st=d.createElement('style');st.textContent='#pv{display:none!important}';d.head.appendChild(st)}catch(e){}},{once:true})}
-let vwCur=null;
+let vwCur=null,vwInner=0;   // vwInner：中の画面（過去問ポータル）がホームより先に進んでいる
 function vwTab(i){const o=vwCur,t=o.tabs[i];$$('#vwSeg button').forEach((b,k)=>b.classList.toggle('on',k===i));
   showPdf(t[1]);$('#vwBody').scrollTop=0;
   const f=$('#vwFoot');f.hidden=o.kind!=='pdf';f.innerHTML='<span>印刷・保存は端末のブラウザで</span><a href="'+(o.kind==='pdf'?esc(t[1]):'#')+'" target="_blank" rel="noopener">ブラウザで開く</a>'}
@@ -2280,7 +2280,7 @@ const VW_FROM={home:'ホーム',todo:'やること',ask:'聞く',room:'自習室
 // プリント：範囲・問題・解答のタブ（種類が分からない時は、1枚目が問題・2枚目が解答）
 function pdfTabs(s){return (s.pdf||[]).map((u,i)=>[(s.pdfk&&s.pdfk[i])||(s.pdf.length===1?'プリント':['問題','解答'][i])||'プリント '+(i+1),u])}
 function openPdfOf(s){if(s&&s.pdf)openVw({kind:'pdf',title:s.n+'・'+s.t,sub:'今週のプリント',tabs:pdfTabs(s)})}
-function openVw(o){vwCur=o;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';
+function openVw(o){vwCur=o;vwInner=0;$('#vwT').textContent=o.title;$('#vwS').textContent=o.sub||'';
   const pg=($$('.page.on')[0]||{id:''}).id.replace('p-',''),back=o.kind==='page'?'塾生ポータル':(VW_FROM[pg]||'戻る');
   $('#vwBackL').textContent=back;$('#vwX').setAttribute('aria-label',back+'に戻る');$('.vw-top').classList.toggle('solo',o.kind==='page');const seg=$('#vwSeg');
   if(o.tabs&&o.tabs.length>1){seg.hidden=false;seg.innerHTML=o.tabs.map((t,i)=>'<button type="button" data-vt="'+i+'">'+t[0]+'</button>').join('');$$('#vwSeg [data-vt]').forEach(b=>b.onclick=()=>vwTab(+b.dataset.vt))}else seg.hidden=true;
@@ -2296,7 +2296,13 @@ const KAKO_URL='/kakomon-portal/?in=portal';
 $('#kakoOpen').onclick=()=>openVw({kind:'page',title:'過去問ポータル',url:KAKO_URL});
 const KYOTSU_URL='/app/kyotsu/?in=portal';
 $('#kyotsuOpen').onclick=()=>openVw({kind:'page',title:'共通テスト講座',url:KYOTSU_URL});
-$('#vwX').onclick=()=>closeVw();
+/* 過去問ポータルの中で進んだ時は、左上を「戻る」にして1つ前の画面へ（塾長 2026/12/25：戻りたいのに塾生ポータルまで戻ってしまわないように）。ホームに戻ったら「塾生ポータル」に戻す */
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='kp-where')return;
+  const f=$('#vwBody iframe');if(!f||e.source!==f.contentWindow||!vwCur||vwCur.kind!=='page')return;
+  vwInner=e.data.home?0:1;const l=vwInner?'戻る':'塾生ポータル';$('#vwBackL').textContent=l;$('#vwX').setAttribute('aria-label',vwInner?'前の画面に戻る':'塾生ポータルに戻る')});
+$('#vwX').onclick=()=>{const f=$('#vwBody iframe');
+  if(vwInner&&vwCur&&vwCur.kind==='page'&&f){try{f.contentWindow.postMessage({type:'kp-back'},location.origin);return}catch(e){}}
+  closeVw()};
 /* ===== 冬合宿への切りかえ（2026/12/23 塾長）=====
    合宿の画面（/app/ippan/?in=portal）を、ポータルの上に重ねて開く。行きは入口のカードが空になって広がり、帰りは同じ場所へたたまれる。
    中の画面（app/ippan/juku.js）は window.__FY とだけ話す。本番は TP.fuyu（app-real.js）が受け口 juku_… を呼ぶ。見本は下の FY_DEMO。

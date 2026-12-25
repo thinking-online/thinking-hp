@@ -497,7 +497,22 @@ function norm(s) {
 }
 
 /* ---------- 画面 ---------- */
+/* 塾生ポータルの中で開いている時：今どこにいるかを伝え、ポータルの左上「戻る」で1つ前の画面に戻る（塾長 2026/12/25：下までスクロールしてからでも戻りやすく、ポータルまで戻ってしまわないように） */
+var EMBEDDED = /[?&]in=portal/.test(location.search) && window.parent !== window;
+function atHome() { return !location.hash.replace(/^#\/?/, "") && !$("q").value.trim() && $("viewer").hidden; }
+function tellPortal() {
+  if (!EMBEDDED) return;
+  try { window.parent.postMessage({ type: "kp-where", home: atHome() }, location.origin); } catch (e) {}
+}
+if (EMBEDDED) window.addEventListener("message", function (e) {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "kp-back") return;
+  if (!$("viewer").hidden || location.hash.replace(/^#\/?/, "")) history.back();
+  else if ($("q").value.trim()) { clearSearch(); render(); }
+  else tellPortal();
+});
+
 function render() {
+  setTimeout(tellPortal, 0);
   renderMe();
   setWhere("");
   var q = $("q").value.trim();
@@ -544,8 +559,7 @@ function renderHome(keepScroll) {
     return '<button class="tab' + (g === tab ? " on" : "") + '" data-tab="' + esc(g) + '">' + esc(g) + "</button>";
   }).join("") + "</div>";
   html += '<div class="unis">' + S.idx.unis.filter(function (u) { return u.g === tab; }).map(function (u) {
-    var n = u.books.length;
-    return '<button class="uni" data-uni="' + esc(u.u) + '">' + pic(u.u, 400) + '<span class="ub"><span class="t" style="display:block">' + esc(u.u) + '</span><span class="s" style="display:block">' + n + "冊</span></span></button>";
+    return '<button class="uni" data-uni="' + esc(u.u) + '">' + pic(u.u, 400) + '<span class="ub"><span class="t" style="display:block">' + esc(u.u) + '</span><span class="s" style="display:block">' + uniCount(u) + "</span></span></button>";
   }).join("") + "</div>";
 
   html += legalNote();
@@ -729,6 +743,14 @@ function rowProgress(b) {
   return '<div class="rp"><span class="bar"><i style="width:' + Math.round(p.done / p.total * 100) + '%"></i></span>' + p.done + " / " + p.total + "</div>";
 }
 
+/** 大学のカードの数字：「冊」だと4年分の解説が入っていても「1冊」に見えるので、学部・日程の数と、徹底解説が何年分あるかを書く（2026/12/25） */
+function uniCount(u) {
+  var ys = {};
+  u.books.forEach(function (b) { yearsOf((S.idx.items[b.id] || []).filter(function (it) { return it.k === YEAR_KIND; })).forEach(function (y) { if (/^\d{4}$/.test(y)) ys[y] = 1; }); });
+  var ny = Object.keys(ys).length;
+  return '<span class="nw">学部・日程 ' + u.books.length + "</span>" + (ny ? ' <span class="nw">徹底解説 ' + ny + "年分</span>" : "");
+}
+
 function shortName(b) {
   return b.n.indexOf(b.u) === 0 && b.n.length > b.u.length ? b.n.slice(b.u.length).trim() : b.n;
 }
@@ -742,7 +764,7 @@ function renderUni(name) {
     + pic(u.u, 1200, "hero")
     + '<div class="book-head"><h1>' + esc(u.u) + "</h1></div>"
     + (uniInfo(u.u).c ? '<p class="uni-note">' + esc(uniInfo(u.u).c) + "</p>" : "")
-    + '<h2 class="sec">問題集（' + u.books.length + "冊）</h2>"
+    + '<h2 class="sec">学部・日程（' + u.books.length + "）</h2>"
     + '<div class="list">' + u.books.map(bookRow).join("") + "</div>";
   window.scrollTo(0, 0);
 }
@@ -1059,6 +1081,7 @@ function openItem(bookId, i) {
   $("viewer").hidden = false;
   document.body.style.overflow = "hidden";
   history.pushState({ viewer: 1 }, "");
+  tellPortal();
   if (PREVIEW || /^mock/.test(it.f)) {
     $("v-load").textContent = "（プレビューのため、実際のPDFは表示されません）";
   } else {
@@ -1075,6 +1098,7 @@ function closeViewer(fromHistory) {
   $("v-frame").src = "about:blank";
   document.body.style.overflow = "";
   CUR = null;
+  tellPortal();
 }
 /** 印刷・保存は端末のブラウザでPDFそのものを開く（LINE内ブラウザでは印刷できないため） */
 $("v-print").addEventListener("click", function () {

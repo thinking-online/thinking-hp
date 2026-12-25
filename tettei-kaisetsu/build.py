@@ -957,13 +957,13 @@ def render_summary(b) -> str:
         a = "{{LONG}}" + a if len(a) > 40 or q.get("sum_type") else a
         rows.append([part_label(p), q["id"], a,
                      self_points(q.get("sum_points", q.get("points", "—")), official), q.get("checked", "未照合")])
-    html_t = table(["大問", "設問", "解答", pts_head, "照合（資料との一致・不一致・推定の別）"], rows, "answers",
+    html_t = table(["大問", "設問", "解答", pts_head, s.get("check_head", "照合（資料との一致・不一致・推定の別）")], rows, "answers",
                    ["key nowrap", "c nowrap qid", "ans", "c nowrap", "chk"])
     html_t = re.sub(r'<td class="ans"><span class="nw">LONG</span>', '<td class="ans ans-long">', html_t)
     # 資料と食い違った設問の行を目立たせる
     html_t = re.sub(r'<tr>(<td class="key nowrap">(?:(?!</tr>).)*?不一致)', r'<tr class="mismatch">\1', html_t)
     out.append(html_t)
-    out.append('<h3>照合した資料と注記</h3>')
+    out.append(f'<h3>{esc(s.get("sources_head", "照合した資料と注記"))}</h3>')
     src_rows = [[x["name"], x["status"], x.get("note", "")] for x in b.get("sources", [])]
     out.append(table(["資料", "扱い", "注記"], src_rows, "", ["key", "nowrap", ""]))
     if s.get("answer_notes"):

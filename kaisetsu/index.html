@@ -58,6 +58,7 @@
   .hero .sum{margin-top:16px;font-size:15px;max-width:32em}
   .stats{margin-top:8px;font-size:14px;color:var(--sub)}
   .stats .num{font-size:22px;line-height:1;color:var(--ink);margin:0 1px 0 3px}
+  .hb{display:none}
   .search{display:flex;align-items:center;gap:10px;height:56px;margin-top:6px;padding:0 6px 0 16px;border:2px solid var(--ink);border-radius:6px;background:#fff}
   .search:focus-within{box-shadow:0 0 0 4px var(--mark)}
   .search svg{flex:none}
@@ -65,25 +66,39 @@
   .search input::placeholder{color:#6b756f}.search input::-webkit-search-cancel-button{display:none}
   .search .x{display:none;width:44px;height:44px;align-items:center;justify-content:center}.search.has .x{display:flex}
 
-  .hero .wrap{display:flex;flex-direction:column}.hero .ben{order:3}
-  .ben{margin-top:26px}
-  .ben li{padding:13px 0 14px;border-top:1px solid var(--line)}.ben li:last-child{border-bottom:1px solid var(--line)}
-  .ben b{display:block;font-family:var(--disp);font-weight:400;font-size:18px;line-height:1.5}.ben span{display:block;font-size:14px;line-height:1.7;color:var(--sub)}
-  .demo{margin-top:34px;border-top:2px solid var(--ink)}
-  .demo-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 0 10px;font-size:13px}
-  .demo-h b{font-family:var(--disp);font-weight:400;font-size:18px;white-space:nowrap}.demo-h span{color:var(--sub);white-space:nowrap}
-  .en{font-family:Georgia,"Times New Roman",serif;font-size:16.5px;line-height:1.95}
-  .en i{font-style:normal;background:linear-gradient(var(--mark),var(--mark)) 0 82%/0% .62em no-repeat;transition:background-size .75s var(--ease)}
-  .en i.on{background-size:100% .62em}
-  .dq{margin:14px 0 8px;font-weight:700;font-size:15px}
-  .opt{display:grid;grid-template-columns:34px 1fr;align-items:center;width:100%;min-height:48px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.5}
-  .opt .k{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;font-size:13px;font-weight:700;line-height:1;transition:background .2s,color .2s}
-  .opt[aria-pressed=true]{font-weight:700}.opt[aria-pressed=true] .k{background:var(--ink);color:#fff}
-  .why{display:grid;grid-template-columns:auto 1fr;gap:12px;min-height:104px;margin-top:2px;padding:14px 0 16px;border-top:2px solid var(--ink);font-size:14.5px;line-height:1.75}
-  .why .j{width:40px;height:40px}.why .j path{fill:none;stroke:#d6202b;stroke-width:4;stroke-linecap:round;stroke-dasharray:130;animation:pen .5s var(--ease) both}.why .j path+path{animation-delay:.16s}
-  @keyframes pen{from{stroke-dashoffset:130}}
-  .why .wt{grid-column:1/-1;color:var(--sub)}.why .nx{display:block;margin-top:6px;font-weight:700}
-  .why p b{background:linear-gradient(transparent 62%,var(--mark) 62%)}
+  
+  /* 下へ動かすと進む場面：.pin の中で .hold が画面に留まる */
+  .pin{position:relative;height:calc(100svh + var(--n)*var(--st));--st:62svh}
+  .hold{position:sticky;top:0;height:100svh;overflow:hidden}
+  .how{--st:58svh;margin-top:44px;background:#e9eeeb}
+  .how .hold .wrap{display:flex;flex-direction:column;justify-content:center;gap:22px;height:100%}
+  .cap{position:relative;height:112px}
+  .cap .c{position:absolute;left:0;right:0;bottom:0;font-family:var(--disp);font-size:clamp(22px,6.5vw,44px);line-height:1.45;opacity:0;transform:translateY(26px);transition:opacity .3s,transform .6s var(--ease)}
+  .cap .c.gone{transform:translateY(-26px)}.cap .c.on{opacity:1;transform:none;transition-delay:.12s}
+  .pg{position:relative;height:419px;padding:18px 18px 0;background:#fff;border-radius:4px;box-shadow:0 1px 2px #15201c1f,0 30px 50px -34px #15201c80;overflow:hidden}
+  .pg .mi{position:absolute;right:12px;bottom:8px;font-size:11.5px;color:var(--sub)}
+  .pt1{position:relative;height:176px;overflow:hidden}
+  .pg .en,.pg .ja{position:absolute;inset:0;transition:opacity .45s,transform .7s var(--ease)}
+  .pg .en{font-family:Georgia,"Times New Roman",serif;font-size:14px;line-height:1.72}
+  .pg .en i{font-style:normal;background:linear-gradient(var(--mark),var(--mark)) 0 60%/0% 86% no-repeat;-webkit-box-decoration-break:slice;transition:background-size .9s .15s var(--ease)}
+  .pg .ja{font-size:14px;line-height:1.85;opacity:0;transform:translateY(20px)}
+  .os{border-top:1.5px solid var(--ink)}
+  .os li{position:relative;display:grid;grid-template-columns:30px 1fr;align-items:center;height:56px;border-bottom:1px solid var(--line);transition:background .4s}
+  .os b{font-size:14px}.os span{font-size:14px;line-height:1.35;white-space:nowrap;transition:transform .5s var(--ease)}
+  .os em{position:absolute;left:30px;bottom:6px;font-style:normal;font-weight:700;font-size:12.5px;line-height:1.3;color:#c41c27;white-space:nowrap;opacity:0;transform:translateX(-12px);transition:opacity .35s,transform .55s var(--ease)}.os .ok em{color:var(--ink)}
+  .pen{position:absolute;left:4px;width:44px;height:44px;fill:none;stroke:#d6202b;stroke-width:3.6;stroke-linecap:round;pointer-events:none}.pen path{stroke-dasharray:140;stroke-dashoffset:140;transition:stroke-dashoffset .6s var(--ease)}.pen path+path{transition-delay:.14s}
+  .pen.x{top:255px}.pen.o{top:312px}
+  .pg .pen.x path,.pg:not([data-s="0"]) .pen.o path{stroke-dashoffset:0}
+  .pg:not([data-s="0"]) .en i{background-size:100% 86%}.pg:not([data-s="0"]) .ok{background:linear-gradient(90deg,#ffe34d00,#ffe34d5c)}
+  .pg[data-s="1"] .ok em,.pg[data-s="2"] em,.pg[data-s="3"] em{opacity:1;transform:none}.pg[data-s="1"] .ok span,.pg[data-s="2"] .os span,.pg[data-s="3"] .os span{transform:translateY(-9px)}
+  .pg[data-s="2"] em{transition-delay:calc(var(--k,0)*90ms)}.os li:nth-child(2){--k:1}.os li:nth-child(4){--k:2}
+  .pg[data-s="3"] .en{opacity:0;transform:translateY(-20px)}.pg[data-s="3"] .ja{opacity:1;transform:none}
+  .ru{position:absolute;inset:0;padding:20px 18px;background:#fff;transform:translateY(102%);transition:transform .75s var(--ease);font-size:14px}
+  .pg[data-s="4"] .ru{transform:none}.pg[data-s="4"] .pen{opacity:0}.pen{transition:opacity .2s}
+  .ru p:first-child{font-size:13px;color:var(--sub)}.ru .an{margin:4px 0 14px;padding-bottom:14px;border-bottom:1.5px solid var(--ink);font-weight:700;font-size:15.5px;line-height:1.6}
+  .ru li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;border-bottom:1px solid var(--line);white-space:nowrap;opacity:0;transition:opacity .4s}.ru li b{font-size:16px;color:#c41c27}.ru .z b{color:var(--sub)}
+  .pg[data-s="4"] .ru li{opacity:1;transition-delay:calc(.35s + var(--j)*.16s)}.ru li:nth-child(1){--j:0}.ru li:nth-child(2){--j:1}.ru li:nth-child(3){--j:2}
+  .ru .tt{display:flex;align-items:baseline;gap:10px;margin-top:16px;opacity:0;transition:opacity .4s}.pg[data-s="4"] .tt{opacity:1;transition-delay:.95s}.ru .tt b{color:#c41c27;font-size:16px}.ru .tt .num{font-size:50px;line-height:1;margin-right:2px}.ru .tt small{font-size:13px;color:var(--sub)}
 
   /* グループの見出し（上に残る） */
   .nav{position:sticky;top:0;z-index:20;margin-top:36px;background:var(--bg);border-bottom:2px solid var(--ink)}
@@ -105,17 +120,23 @@
   .nm button{flex:none;position:relative;min-height:44px;font-size:15px;font-weight:500;color:var(--sub);white-space:nowrap}
   .nm button::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:3px;background:var(--c);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s var(--ease)}
   .nm button.on{color:var(--ink);font-weight:700}.nm button.on::after{transform:none}
-  .st{margin:6px calc(var(--pad)*-1) 0}
-  .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.rail::-webkit-scrollbar{display:none}
-  .bx{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
-  .pn{position:relative;display:grid;grid-template-columns:1fr auto;align-items:end;gap:14px 12px;min-height:192px;padding:18px var(--pad) 18px;background:var(--c);color:#fff}
-  .pt{grid-column:1/-1;align-self:start}.pt.sw{animation:sw .34s var(--ease)}
-  @keyframes sw{from{opacity:0;transform:translateX(calc(var(--d)*26px))}}
-  .pt .ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 20px;font-size:14px}.pt .ct span{white-space:nowrap}.pt .ct .num{font-size:31px;line-height:1.1;margin:0 2px 0 5px}
-  .pt .fc{min-height:3.3em;margin-top:5px;font-size:13.5px;line-height:1.65}
-  .see{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:5px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap}
-  .ar{display:flex;align-items:center;font-size:13px}.ar button{display:flex;align-items:center;justify-content:center;width:44px;height:48px;transition:opacity .2s}.ar button:disabled{opacity:.35;cursor:default}
-  .ar .num{font-size:19px}.ar span.c{min-width:46px;text-align:center;white-space:nowrap}
+  /* 私立：下へ動かすと、画面が校色に染まり、次の大学の絵が下からせり上がって重なる */
+  .nav{height:54px}
+  .us .hold{top:54px;height:calc(100svh - 54px);background:var(--c);color:#fff}
+  .us{height:calc(100svh - 54px + var(--n)*var(--st))}
+  .us .in2{position:relative;display:flex;flex-direction:column;justify-content:center;height:100%;max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+  .us .nm{margin-bottom:10px}.us .nm button{color:#fff;opacity:.72;transition:opacity .3s}.us .nm button::after{background:#fff}.us .nm button.on{color:#fff;opacity:1}
+  .deck{position:relative;aspect-ratio:16/9;margin:0 calc(var(--pad)*-1);z-index:1}
+  .deck .bx{position:absolute;inset:0;width:100%;visibility:hidden;will-change:transform;transform-origin:50% 0}
+  .deck .art{box-shadow:0 -18px 50px -18px #00000073}
+  .pt{min-height:150px;padding:20px 0 14px}
+  .pt .ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 22px;font-size:15px}.pt .ct span{white-space:nowrap}.pt .ct .num{font-size:46px;line-height:1.05;margin:0 3px 0 6px}
+  .pt .fc{margin-top:8px;font-size:14px;line-height:1.7}
+  .see{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;border-radius:5px;background:#fff;color:var(--ink);font-weight:700;font-size:15.5px;white-space:nowrap}
+  /* 国公立：絵をそのまま並べる */
+  .gd{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
+  .gd .bx{display:block;width:100%;min-width:0;align-self:start}.gd .art{border-radius:3px;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}.gd .bx:hover .art{transform:translateY(-5px);box-shadow:0 20px 24px -18px #15201c99}.gd .bx:active .art{transform:scale(.98)}
+  .gd .t{display:block;margin-top:8px;font-size:13px;color:var(--sub);line-height:1.6}.gd .t b{display:block;font-family:var(--disp);font-weight:400;font-size:16px;line-height:1.4;color:var(--ink);white-space:nowrap}.gd .t .num{font-size:18px;margin:0 1px 0 3px}
 
   /* 大学のページ */
   .back{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-weight:700;font-size:14px}
@@ -205,22 +226,32 @@
   .msg{padding:40px 0;max-width:460px}.msg b{display:block;font-family:var(--disp);font-weight:400;font-size:21px}
   .mock{padding:6px;background:var(--mark);font-size:12px;text-align:center}
   .sk{display:grid;gap:34px;padding-top:34px;max-width:680px}.sk i{aspect-ratio:16/9;border-radius:3px;background:#e9ece9}
-  @media (max-width:359px){.brand{font-size:19px;gap:8px}.brand small{padding-left:8px;font-size:11.5px}.tline{padding:0 12px}.see{padding:0 13px;font-size:14px}.pn{gap:14px 4px}.ar span.c{min-width:40px}.sp .y{font-size:18px}.boxes{gap:24px 10px}}
+  /* 背の低い画面：場面を縮める */
+  @media (max-height:640px) and (max-width:979px){.pg{zoom:.86}.cap{height:92px}.pt{min-height:118px;padding-top:12px}.pt .ct .num{font-size:36px}}
+  @media (max-width:359px){.os span{font-size:13px}.ru li{font-size:13px}.pg .en,.pg .ja{font-size:13px}.brand{font-size:19px;gap:8px}.brand small{padding-left:8px;font-size:11.5px}.tline{padding:0 12px}.see{padding:0 13px;font-size:14px}.pn{gap:14px 4px}.ar span.c{min-width:40px}.sp .y{font-size:18px}.boxes{gap:24px 10px}}
   @media (min-width:700px){
     :root{--pad:32px}
+    .gd{grid-template-columns:repeat(3,1fr);gap:36px 24px}.deck{margin:0}.pg{height:436px;max-width:560px}
     .shelves{grid-template-columns:1fr 1fr;gap:44px 48px}.sp{flex-basis:66px}
-    .st{margin:6px 0 0}.uh .art,.uh .bar{margin:0}.uh .bar{padding:16px 24px}
+    .uh .art,.uh .bar{margin:0}.uh .bar{padding:16px 24px}
     .sheet{left:50%;right:auto;bottom:auto;top:50%;width:860px;max-width:calc(100vw - 48px);padding:0;border-radius:8px;transform:translate(-50%,-42%);opacity:0;transition:transform .4s var(--ease),opacity .25s;display:grid;grid-template-columns:1fr 1fr}
     .sheet.fm{display:block;width:640px;padding:36px 44px 40px}.sheet.fm[hidden]{display:none}.sheet[hidden]{display:none}
     .sheet.on{transform:translate(-50%,-50%);opacity:1}.stage{height:auto;min-height:440px;margin:0}.b3{scale:1.22;margin:34px 0 44px}.info{padding:46px 36px 34px}
   }
   @media (min-width:980px){
+    .hero{padding-bottom:26px;overflow:clip}.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+    .hb{display:flex;align-items:center;justify-content:center;height:440px;perspective:1500px}.hb .b3{flex:none;zoom:1.14}
+    .hb .b3:nth-child(1){transform:translate3d(64px,22px,-90px) rotateY(24deg)}.hb .b3:nth-child(2){transform:translate3d(0,-10px,60px) rotateY(24deg);z-index:2}.hb .b3:nth-child(3){transform:translate3d(-66px,30px,-60px) rotateY(24deg)}
+    .hb .b3{animation:hb 1s var(--ease) both}.hb .b3:nth-child(2){animation-delay:.12s}.hb .b3:nth-child(3){animation-delay:.24s}@keyframes hb{from{opacity:0;transform:translate3d(120px,40px,-60px) rotateY(80deg)}}
+    .pg .en{font-size:17px;line-height:1.75}.pg .ja{font-size:16px}
+    .how .hold .wrap{display:grid;grid-template-columns:1fr 540px;align-items:center;gap:64px}.cap{height:300px}.cap .c{bottom:auto;top:50%;translate:0 -50%}
+    .gd{grid-template-columns:repeat(4,1fr)}
+    .us .in2{max-width:1400px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr auto auto auto 1fr;gap:0 48px}.us .nm{grid-column:2;grid-row:2;flex-wrap:wrap;margin:0;padding:0;overflow:visible}.deck{grid-row:1/6;align-self:center}.pt{grid-column:2;grid-row:3;min-height:220px}.pt .ct{display:block}.pt .ct>span{display:flex;align-items:baseline;height:70px}.pt .ct .num{font-size:62px}.pt .fc{margin-top:14px;font-size:15px}.see{grid-column:2;grid-row:4;justify-self:start;margin-top:20px}
     .grp{padding-top:44px}.grp-h h2{font-size:34px}
-    .st{display:grid;grid-template-columns:1.72fr 1fr;margin:6px 0 0}.rail{min-width:0}.pn{min-height:0;padding:28px 30px 24px;align-content:space-between}.pt .ct{display:block}.pt .ct span{display:block}.pt .ct .num{display:inline;font-size:46px}.pt .fc{margin-top:14px;font-size:14.5px}.nm{margin:0;padding:0}
     .uh{display:grid;grid-template-columns:1.62fr 1fr}.uh .bar{align-content:flex-start;flex-direction:column;flex-wrap:nowrap;gap:4px;padding:26px 30px;font-size:15px;overflow:hidden}.uh .bar .num{font-size:44px}.uh .key{grid-column:1/-1}
     .fi{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff59;font-size:14px}.fi button{min-height:32px;text-decoration:underline;text-decoration-color:#ffffff80;text-underline-offset:5px}
-    .hero .wrap{display:grid;grid-template-columns:1.08fr 1fr;gap:64px;align-items:start}.hero{padding-top:44px}.demo{margin-top:10px}
-    .hero h1{font-size:min(4.5vw,54px)}.hero .ben{grid-column:1}.hero .demo{grid-column:2;grid-row:1/3}.hero .wrap{grid-template-rows:auto 1fr;row-gap:0}
+    .hero{padding-top:44px}.demo{margin-top:10px}
+    .hero h1{font-size:min(4.5vw,54px)}
     .shelves{grid-template-columns:repeat(3,1fr)}
   }
   ::view-transition-group(uni){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
@@ -245,27 +276,41 @@
   <section class="hero" id="hero"><div class="wrap">
     <div>
       <h1><span class="l">受ける学部の過去問で、</span><span class="l"><span class="mk">間違えた理由</span>が</span><span class="l">1問ずつ分かる。</span></h1>
-      <p class="sum">大学・学部・年度別の、英語の過去問解説です。全設問に「正解の根拠になる本文の一文」と「ほかの選択肢が違う理由」がつくので、答え合わせのあと、どこを読み落としたかまで自分で確かめられます。</p>
+      <p class="sum">大学・学部・年度別の、英語の過去問解説です。全設問に、正解の根拠になる本文の一文と、ほかの選択肢が違う理由をつけています。</p>
       <p class="stats" id="stats" aria-live="polite"></p>
       <p class="ql" id="ql">どこを受けますか</p>
       <label class="search" id="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
         <input id="q" type="search" placeholder="例：早稲田 商、明治 法、2025" autocomplete="off" enterkeyhint="search" aria-label="大学・学部・年度でさがす">
         <button type="button" class="x" id="qx" aria-label="文字を消す"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></label>
     </div>
-    <ul class="ben">
-      <li><b>2択で迷って、間違えた</b><span>選んだ方がなぜ違うのかを、選択肢ごとに本文の言葉で説明しています。</span></li>
-      <li><b>長文の途中で、話が分からなくなった</b><span>段落ごとの全訳つき。分からなくなった段落だけ読み直せます。</span></li>
-      <li><b>記述を、自分では採点できない</b><span>記述のある年度には、何が書けていれば何点かの採点基準があります。</span></li>
-    </ul>
-    <section class="demo" id="demo" aria-labelledby="dh">
-      <div class="demo-h"><b id="dh">1問、試してみてください</b><span>英文は見本用</span></div>
-      <p class="en" lang="en">When the library began lending tools as well as books, its managers expected only a few neighbours to borrow a drill. <i data-e="a">Instead, the tool shelf was empty by noon on the first day.</i> <i data-e="b">What surprised them most, however, was that people kept coming back to teach one another</i> how to use what they had borrowed.</p>
-      <p class="dq">図書館の人たちが、いちばん驚いたことは？</p>
-      <div id="opts"></div><div class="why" id="why" aria-live="polite"></div>
-    </section>
+    <div class="hb" id="hb" aria-hidden="true"></div>
   </div></section>
+  <!-- 強みの場面：下へ動かすと、1枚の解説が組み上がっていく（英文は読まなくてよい。このページのために書いた見本） -->
+  <section class="pin how" id="how" aria-label="解説の中身" style="--n:5"><div class="hold"><div class="wrap">
+    <div class="cap" id="cap">
+      <p class="c on"><span class="nw">間違えた問題の</span><span class="nw">ページを開くと、</span></p>
+      <p class="c"><span class="nw">正解の根拠になる</span><span class="nw">一文に、線が引いて</span><span class="nw">あります。</span></p>
+      <p class="c"><span class="nw">選んだ答えが違う</span><span class="nw">理由も、1つずつ</span><span class="nw">書いてあります。</span></p>
+      <p class="c"><span class="nw">長文は、段落ごとの</span><span class="nw">全訳つき。</span><span class="nw">読めなかった所に</span><span class="nw">すぐ戻れます。</span></p>
+      <p class="c"><span class="nw">記述は、採点基準で</span><span class="nw">自分で点を</span><span class="nw">つけられます。</span></p>
+    </div>
+    <div class="pg" id="pg" data-s="0" aria-hidden="true">
+      <div class="pt1"><p class="en" lang="en">When the library began lending tools as well as books, its managers expected only a few neighbours to borrow a drill. Instead, the tool shelf was empty by noon. <i>What surprised them most was that people came back to teach one another.</i></p>
+        <p class="ja">図書館が本だけでなく工具も貸し始めた時、職員は、借りに来るのは数人だろうと思っていた。ところが、棚は昼には空になった。いちばん驚いたのは、人々が教え合うために戻ってきたことだった。</p></div>
+      <ul class="os">
+        <li><b>ア</b><span>借りる人が、ほとんどいなかった</span><em>本文と逆</em></li>
+        <li class="ng"><b>イ</b><span>工具が、昼になくなった</span><em>「いちばん」ではない</em></li>
+        <li class="ok"><b>ウ</b><span>借りた人どうしが、教え合った</span><em>根拠は最後の文</em></li>
+        <li><b>エ</b><span>本を借りる人が、減った</span><em>書かれていない</em></li>
+      </ul>
+      <div class="ru"><p>あなたの答案</p><p class="an">教え合うために、戻ってきたこと。</p>
+        <ul><li><span>「教え合う」が書けている</span><b>2点</b></li><li><span>「戻ってきた」が書けている</span><b>2点</b></li><li class="z"><span>「だれが」が書けている</span><b>0点</b></li></ul><p class="tt"><span>合計</span><b><span class="num">4</span>点</b><small>6点満点</small></p></div>
+      <svg class="pen x" viewBox="0 0 48 48"><path d="M9 9c9 9 19 20 30 30"/><path d="M39 8C30 18 18 30 9 40"/></svg><svg class="pen o" viewBox="0 0 48 48"><path d="M27 6C14 3 5 13 6 25s11 19 22 16 16-14 13-24S30 5 21 8"/></svg>
+      <small class="mi">見本</small>
+    </div>
+  </div></div></section>
   <nav class="nav" id="nav" aria-label="大学のグループ" hidden><div class="wrap" id="navIn"></div></nav>
-  <div class="wrap" id="list" aria-live="polite"><div class="sk" aria-label="一覧を読み込んでいます"><i></i><i></i><i></i><i></i></div></div>
+  <div id="list"><div class="wrap sk" aria-label="一覧を読み込んでいます"><i></i><i></i></div></div>
   <noscript><div class="wrap msg"><b>一覧を表示できません</b><p>この一覧は JavaScript で表示しています。note の「受験の王様・THINKING」からも記事をご覧いただけます。</p></div></noscript>
   <div class="wrap"><section class="more">
     <h2><span class="nw">作ってほしい過去問を</span><span class="nw">送れます。</span></h2>
@@ -309,7 +354,7 @@ var UNI_KOKU = ["北海道大学", "東北大学", "名古屋大学", "大阪大
 var UNI_ORDER = Object.keys(UNI_IMG).filter(function (u) { return UNI_KOKU.indexOf(u) < 0; }).concat(UNI_KOKU);
 var GROUPS = [
   ["早慶上理", ["早稲田大学", "慶應義塾大学", "上智大学", "東京理科大学"]],
-  ["MARCH", ["明治大学", "青山学院大学", "立教大学", "中央大学", "法政大学"]],
+  ["GMARCH", ["明治大学", "青山学院大学", "立教大学", "中央大学", "法政大学", "学習院大学"]],
   ["関関同立", ["関西大学", "関西学院大学", "同志社大学", "立命館大学"]],
   ["日東駒専", ["日本大学", "東洋大学", "駒澤大学", "専修大学"]],
   ["産近甲龍", ["京都産業大学", "近畿大学", "甲南大学", "龍谷大学"]],
@@ -386,7 +431,12 @@ function setItems(items, plan) {
   S.plan = (Array.isArray(plan) ? plan : []).filter(function (it) { return it && it.u && it.f && it.y && !have[key(it)]; }).map(function (it) { return { u: String(it.u), f: String(it.f), y: +it.y, k: it.k, plan: true }; });
   S.all = S.items.concat(S.plan); S.ready = true;
   $("stats").innerHTML = S.all.length ? '<span class="nw">いま読める' + n(S.items.length) + "年度分</span>" + (S.plan.length ? '<span class="nw">、公開予定' + n(S.plan.length) + "年度分</span>" : "") : "";
-  render(); ld();
+  render(); ld(); heroBooks();
+}
+/* 広い画面のはじめ：いま読める本から、校色のちがう3冊を立てる */
+function heroBooks() {
+  var a = ["明治大学", "早稲田大学", "中央大学"].map(function (u) { return S.items.filter(function (it) { return it.u === u && fname(it.f).length < 8; })[0]; }).filter(Boolean);
+  $("hb").innerHTML = a.length > 2 ? a.map(function (it) { return cover(it).replace('class="b3', 'style="--c:' + col(it.u) + '" class="b3'); }).join("") : "";
 }
 /* 検索・AI向け：いま読める note の記事を ItemList の目印にして head に足す（見本の時は足さない） */
 function ld() {
@@ -418,7 +468,6 @@ function art(u, big, vt) {
   var p = "/kakomon-portal/img/uni/" + s;
   return '<span class="art"' + (vt ? ' style="view-transition-name:uni"' : "") + '><img src="' + p + '-640.webp"' + (big ? ' srcset="' + p + "-640.webp 640w, " + p + '-1280.webp 1280w" sizes="(min-width:1160px) 1096px, 100vw"' : ' loading="lazy"') + ' alt="" width="640" height="360" decoding="async" onerror="this.remove()"></span>';
 }
-/* 1グループ＝大学名の列・絵の列（横に送る）・校色の面 */
 function short(u) { return u.replace(/大学$/, ""); }
 /* 学部名は途中で切らない：入るだけ書いて、残りは「ほか◯つ」 */
 function facs(g) {
@@ -428,36 +477,56 @@ function facs(g) {
 function panel(g) {
   return '<div class="ct">' + (g.n ? "<span>いま読める" + n(g.n) + "年度分</span>" : "") + (g.p ? "<span>公開予定" + n(g.p) + "年度分</span>" : "") + '</div><p class="fc">' + facs(g) + "</p>";
 }
-function stage(us, k) {
-  var one = us.length < 2, A = function (d, p) { return '<button type="button" data-mv="' + d + '" aria-label="' + (d < 0 ? "前" : "次") + 'の大学"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg></button>'; };
-  return '<div class="sg" data-k="' + k + '" style="--c:' + col(us[0].u) + '">' + (one ? "" : '<div class="nm' + (us.length > 8 ? " many" : "") + '">' + us.map(function (g, i) { return '<button type="button" data-to="' + i + '"' + (i ? "" : ' class="on"') + ' style="--c:' + col(g.u) + '">' + esc(short(g.u)) + "</button>"; }).join("") + "</div>")
-    + '<div class="st"><div class="rail" tabindex="-1">' + us.map(function (g) { return '<button type="button" class="bx" data-uni="' + esc(g.u) + '" aria-label="' + esc(g.u + "を見る。" + (g.n ? "いま読める " + g.n + "年度分。" : "") + (g.p ? "公開予定 " + g.p + "年度分。" : "")) + '">' + art(g.u, true) + "</button>"; }).join("") + "</div>"
-    + '<div class="pn"><div class="pt" aria-live="polite">' + panel(us[0]) + '</div><button type="button" class="see" data-see><span>' + esc(us[0].u) + "を見る</span></button>" + (one ? "" : '<div class="ar">' + A(-1, "M15 5l-7 7 7 7") + '<span class="c"><span class="num">1</span> / <span class="num">' + us.length + "</span></span>" + A(1, "M9 5l7 7-7 7") + "</div>") + "</div></div></div>";
-}
-/* 指の位置に合わせて、校色をとなりの大学の色へ混ぜる */
-function wire(el, us) {
-  var r = el.querySelector(".rail"), pt = el.querySelector(".pt"), now = 0, tick = 0;
-  var paint = function () {
-    tick = 0; var w = r.clientWidth + 14, x = Math.max(0, Math.min(us.length - 1, r.scrollLeft / w)), i = Math.floor(x), f = x - i, a = col(us[i].u), b = col((us[i + 1] || us[i]).u);
-    el.style.setProperty("--c", f < .005 ? a : "color-mix(in oklab," + a + "," + b + " " + (f * 100).toFixed(1) + "%)");
-    var j = Math.round(x); if (j === now) return;
-    pt.style.setProperty("--d", j > now ? 1 : -1); now = j;
-    pt.innerHTML = panel(us[j]); pt.classList.remove("sw"); void pt.offsetWidth; pt.classList.add("sw");
-    el.querySelector(".see span").textContent = us[j].u + "を見る"; var c = el.querySelector(".ar .num"); if (c) c.textContent = j + 1;
-    ends(); var nm = el.querySelector(".nm");
-    if (nm) nm.querySelectorAll("button").forEach(function (q, m) { q.classList.toggle("on", m === j); if (m === j && !nm.classList.contains("many")) nm.scrollTo({ left: q.offsetLeft - nm.offsetLeft - 60, behavior: "smooth" }); });
+function bx(g, big) { return '<button type="button" class="bx" data-uni="' + esc(g.u) + '" aria-label="' + esc(g.u + "を見る。" + (g.n ? "いま読める " + g.n + "年度分。" : "") + (g.p ? "公開予定 " + g.p + "年度分。" : "")) + '">' + art(g.u, big) + (big ? "" : '<span class="t"><b>' + esc(g.u) + "</b>" + (g.n ? "いま読める" + n(g.n) + "年度分 " : "") + (g.p ? "公開予定" + n(g.p) + "年度分" : "") + "</span>") + "</button>"; }
+
+/* ---------- 下へ動かすと進む場面 ----------
+ * 位置は、画面の動きに少し遅れてなめらかに追いつく。段と段のあいだで手を止めたら、近い方へ自分で落ち着く（途中の形で止まらない） */
+var calm = matchMedia("(prefers-reduced-motion:reduce)").matches, pins = [];
+function pin(sec, n, draw) {
+  var P = { sec: sec, n: n, v: -1, t: 0, raf: 0, idle: 0 };
+  var top = function () { return sec.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(sec.querySelector(".hold")).top); };
+  var step = function () { return (sec.offsetHeight - sec.querySelector(".hold").offsetHeight) / n; };
+  var run = function () { P.raf = 0; var d = P.t - P.v; P.v = calm || Math.abs(d) < .002 ? P.t : P.v + d * .17; draw(P.v); if (P.v !== P.t) P.raf = requestAnimationFrame(run); };
+  var kick = function () { if (!P.raf) P.raf = requestAnimationFrame(run); };
+  P.on = function () {
+    var r = sec.getBoundingClientRect(); if (!r.height || step() <= 0 || r.bottom < -400 || r.top > innerHeight + 400) return;   // 隠れている・遠い時は動かさない
+    var x = Math.max(0, Math.min(n - 1, (window.scrollY - top()) / step() - .12)), i = Math.floor(x), f = Math.max(0, Math.min(1, (x - i - .34) / .44));
+    P.t = calm ? Math.round(x) : i + f * f * (3 - 2 * f); kick();
+    clearTimeout(P.idle); P.idle = setTimeout(function () { P.t = Math.round(P.t); kick(); }, 130);
   };
-  var ends = function () { el.querySelectorAll("[data-mv]").forEach(function (q) { q.disabled = +q.getAttribute("data-mv") < 0 ? !now : now === us.length - 1; }); };
-  var go = function (j) { r.scrollTo({ left: Math.max(0, Math.min(us.length - 1, j)) * (r.clientWidth + 14), behavior: Math.abs(j - now) > 2 || matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); };
-  r.addEventListener("scroll", function () { if (!tick) tick = requestAnimationFrame(paint); }, { passive: true });
-  el.addEventListener("click", function (e) {
-    var q; if ((q = e.target.closest("[data-to]"))) go(+q.getAttribute("data-to")); else if ((q = e.target.closest("[data-mv]"))) go(now + +q.getAttribute("data-mv"));
-    else if (e.target.closest("[data-see]")) location.hash = "#/u/" + encodeURIComponent(us[now].u);
-    if (q) e.stopPropagation();
-  });
-  el.showUni = function (u) { for (var j = 0; j < us.length; j++) if (us[j].u === u) { r.scrollTo({ left: j * (r.clientWidth + 14), behavior: "auto" }); paint(); return; } };
-  ends();
+  P.go = function (i) { window.scrollTo({ top: top() + step() * (i + .2), behavior: calm || Math.abs(i - P.v) > 1.5 ? "auto" : "smooth" }); };
+  P.set = function (i) { P.v = P.t = i; draw(i); };
+  P.top = top; P.set(0); pins.push(P); P.on(); return P;
 }
+window.addEventListener("scroll", function () { pins.forEach(function (p) { p.on(); }); }, { passive: true });
+window.addEventListener("resize", function () { pins.forEach(function (p) { p.on(); }); });
+/* 強みの場面 */
+function drawHow(v) {
+  var k = String(Math.round(v)), pg = $("pg"); if (pg.getAttribute("data-s") === k && $("cap").children[k].classList.contains("on")) return;
+  pg.setAttribute("data-s", k); Array.prototype.forEach.call($("cap").children, function (c, i) { c.classList.toggle("on", i === +k); c.classList.toggle("gone", i < +k); });
+}
+/* 私立の場面 */
+var US = null;
+function scene(us, gs) {
+  var sec = $("us"), hold = sec.querySelector(".hold"), cards = sec.querySelectorAll(".bx"), pt = sec.querySelector(".pt"), nm = sec.querySelector(".nm"), see = sec.querySelector(".see"), now = -1;
+  US = pin(sec, us.length, function (v) {
+    var i = Math.min(us.length - 1, Math.max(0, Math.floor(v))), f = v - i, H = hold.offsetHeight;
+    hold.style.setProperty("--c", f < .003 ? col(us[i].u) : "color-mix(in oklab," + col(us[i].u) + "," + col((us[i + 1] || us[i]).u) + " " + (f * 100).toFixed(1) + "%)");
+    cards.forEach(function (c, k) {
+      var t = v - k, vis = t > -1 && t < 1; c.style.visibility = vis ? "visible" : "hidden"; if (!vis) return;
+      c.style.transform = t < 0 ? "translate3d(0," + (-t * H).toFixed(1) + "px,0)" : "translate3d(0," + (-t * 22).toFixed(1) + "px,0) scale(" + (1 - t * .07).toFixed(4) + ")";
+      c.style.filter = t > 0 ? "brightness(" + (1 - t * .4).toFixed(3) + ")" : ""; c.tabIndex = Math.round(v) === k ? 0 : -1;
+    });
+    var j = Math.round(v), far = Math.abs(v - j) * 2; pt.style.opacity = see.style.opacity = Math.max(0, 1 - far * 1.7).toFixed(3); pt.style.transform = "translateY(" + ((j - v) * 60).toFixed(1) + "px)";
+    if (j === now) return; now = j; var g = us[j], k = groupOf(g.u);
+    pt.innerHTML = panel(g); see.textContent = g.u + "を見る"; see.setAttribute("data-uni", g.u);
+    nm.innerHTML = us.map(function (x, m) { return groupOf(x.u) === k ? '<button type="button" data-to="' + m + '"' + (m === j ? ' class="on"' : "") + ">" + esc(short(x.u)) + "</button>" : ""; }).join("");
+    var on = nm.querySelector(".on"); if (on && nm.scrollWidth > nm.clientWidth) nm.scrollLeft = on.offsetLeft - nm.offsetLeft - 80;
+    tab(gs.indexOf(k));
+  });
+}
+function tab(i) { if (i < 0) return; document.querySelectorAll("#navIn button").forEach(function (b, k) { var on = k === i; if (on && !b.classList.contains("on")) { var w = $("navIn"); w.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); } b.classList.toggle("on", on); }); }
+
 /* 本の高さ＝その年度の問題数（多い年度ほど背が高い）。公開予定は同じ高さ。棚に空きがある時は、最後の1冊が立てかかる */
 function spine(it, i, ix, last) {
   var h = it.plan ? 138 : 132 + Math.min(34, Math.max(0, Math.round(((it.q || 40) - 10) * .5)));
@@ -475,19 +544,23 @@ var KEY = '<div class="key"><span><i></i>いま読める</span><span class="h"><
 function render() {
   if (!S.ready) return;
   var all = unis(S.all), g = !S.q && all.filter(function (x) { return x.u === S.uni; })[0];
-  $("hero").hidden = !!g; $("demo").hidden = !!S.q; $("nav").hidden = !!g || !!S.q || !all.length;
-  if (!all.length) { $("list").innerHTML = '<div class="msg"><b>いま読める年度を準備しています</b><p>公開したら、ここに並びます。</p></div>'; return; }
-  if (g) return drawUni(g);
-  if (S.q) return drawHits();
+  $("hero").hidden = !!g; $("how").hidden = !!g || !!S.q; if (g || S.q) pins = pins.filter(function (p) { return p.sec.id === "how"; }); $("nav").hidden = !!g || !!S.q || !all.length;
+  if (!all.length) { $("list").innerHTML = '<div class="wrap msg"><b>いま読める年度を準備しています</b><p>公開したら、ここに並びます。</p></div>'; return; }
+  if (g) { drawUni(g); return boxed(); }
+  if (S.q) { drawHits(); return boxed(); }
   var gs = GROUPS.map(function (x) { return x[0]; }).concat("その他").filter(function (k) { return all.some(function (x) { return groupOf(x.u) === k; }); });
   $("navIn").innerHTML = gs.map(function (k, i) { return '<button type="button" data-g="' + i + '"' + (i ? "" : ' class="on"') + ">" + esc(k) + "</button>"; }).join("");
-  $("list").innerHTML = gs.map(function (k, i) {
-    var us = all.filter(function (x) { return groupOf(x.u) === k; });
-    return '<section class="grp" id="g' + i + '"><div class="grp-h"><h2>' + esc(k) + "</h2><span>" + n(us.length) + '大学</span></div>' + stage(us, i) + "</section>";
-  }).join("");
-  document.querySelectorAll(".sg").forEach(function (el, i) { wire(el, all.filter(function (x) { return groupOf(x.u) === gs[i]; })); });
+  // 私立は「下へ動かすと進む場面」に1校ずつ。9校以上あるグループ（国公立）は、そのまま並べる
+  var big = [], out = ""; gs.forEach(function (k) { var us = all.filter(function (x) { return groupOf(x.u) === k; }); if (us.length < 9) big = big.concat(us); });
+  if (big.length) out = '</div><section class="pin us" id="us" style="--n:' + big.length + '"><div class="hold"><div class="in2"><div class="nm"></div><div class="deck">' + big.map(function (g) { return bx(g, true); }).join("") + '</div><div class="pt" aria-live="polite"></div><button type="button" class="see"></button></div></div></section><div class="wrap">';
+  $("list").innerHTML = ('<div class="wrap">' + out + gs.map(function (k, i) {
+    var us = all.filter(function (x) { return groupOf(x.u) === k; }); if (us.length < 9) return "";
+    return '<section class="grp" id="g' + i + '"><div class="grp-h"><h2>' + esc(k) + "</h2><span>" + n(us.length) + '大学</span></div><div class="gd">' + us.map(function (g) { return bx(g); }).join("") + "</div></section>";
+  }).join("") + "</div>").replace('<div class="wrap"></div>', "");
+  pins = pins.filter(function (p) { return p.sec.id === "how"; }); GS = gs; BIG = big; US = null; if (big.length) scene(big, gs);
   spy();
 }
+function boxed() { var l = $("list"), w = document.createElement("div"); w.className = "wrap"; while (l.firstChild) w.appendChild(l.firstChild); l.appendChild(w); }
 function drawUni(g) {
   $("list").innerHTML = '<button type="button" class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>大学の一覧</button>'
     + '<div class="uh" style="--c:' + col(g.u) + '">' + (UNI_IMG[g.u] ? '<h2 class="sr">' + esc(g.u) + "</h2>" + art(g.u, true, true) : "<h2>" + esc(g.u) + "</h2>")
@@ -510,11 +583,10 @@ function rise() {
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); setTimeout(function () { e.target.classList.remove("in"); }, 1100); } }); }, { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".sh").forEach(function (s) { io.observe(s); });
 }
-var spyIO = null;
+var spyIO = null, GS = [], BIG = [];
 function spy() {
   if (spyIO) spyIO.disconnect(); if (!("IntersectionObserver" in window)) return;
-  spyIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var id = e.target.id.slice(1);
-    document.querySelectorAll("#navIn button").forEach(function (b) { var on = b.getAttribute("data-g") === id; b.classList.toggle("on", on); if (on) { var w = $("navIn"); w.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); } }); }); }, { rootMargin: "-90px 0px -72% 0px" });
+  spyIO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) tab(+e.target.id.slice(1)); else if (US && e.boundingClientRect.top > 0) tab(GS.indexOf(groupOf(BIG[Math.round(US.v)].u))); }); }, { rootMargin: "-90px 0px -60% 0px" });
   document.querySelectorAll(".grp").forEach(function (s) { spyIO.observe(s); });
 }
 
@@ -522,13 +594,13 @@ function spy() {
 var topY = 0;
 function move() {
   var r = route(), was = S.uni, from = !was && r.u ? document.querySelector('.bx[data-uni="' + CSS.escape(r.u) + '"] .art') : null;
-  if (!was && r.u) topY = window.scrollY;
+  if (!was && r.u) { topY = window.scrollY; if (US) BIG.forEach(function (x, i) { if (x.u === r.u && Math.round(US.v) !== i && document.activeElement && document.activeElement.id === "q") topY = US.top() + 10; }); }
   closeBook(true);
   var draw = function () {
     if (from) from.style.viewTransitionName = "";
     if (r.u) { S.q = ""; $("q").value = ""; $("search").classList.remove("has"); }
     S.uni = r.u; S.fac = r.f; render();
-    if (!r.u) { window.scrollTo(0, topY); if (was) { var g0 = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (g0) g0.closest(".sg").showUni(was); var b = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (b) { b.querySelector(".art").style.viewTransitionName = "uni"; setTimeout(function () { b.querySelector(".art").style.viewTransitionName = ""; }, 700); b.focus({ preventScroll: true }); } } }
+    if (!r.u) { window.scrollTo(0, topY); if (was) { var g0 = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (g0 && US) BIG.forEach(function (x, i) { if (x.u === was) US.set(i); }); var b = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (b) { b.querySelector(".art").style.viewTransitionName = "uni"; setTimeout(function () { b.querySelector(".art").style.viewTransitionName = ""; }, 700); b.focus({ preventScroll: true }); } } }
     else if (!toFac()) window.scrollTo(0, 0);
   };
   if (document.startViewTransition && S.ready && !matchMedia("(prefers-reduced-motion:reduce)").matches) { if (from) from.style.viewTransitionName = "uni"; document.startViewTransition(draw); } else draw();
@@ -537,6 +609,10 @@ function toFac() { if (!S.fac) return false; var s = Array.prototype.filter.call
 
 /* ---------- 1冊を棚から抜く ---------- */
 var cur = null, bookIx = 0;
+/* 表紙：帯（THINKING 徹底解説）→ 絵 → 大学 → 学部 → 年度と科目 */
+function cover(it, cls) {
+  return '<div aria-hidden="true" class="b3' + (it.plan ? " plan" : "") + (cls || "") + '"><div class="sd"></div><div class="fr"><div class="sr1"><span class="num">THINKING</span><span>徹底解説</span></div>' + art(it.u) + '<div class="ti"><span class="un">' + esc(it.u) + '</span><b class="' + (fname(it.f).length > 11 ? "l" : fname(it.f).length > 7 ? "m" : "") + '">' + fhtml(it.f) + '</b><span class="yr"><span><span class="num">' + esc(it.y) + "</span>年度</span><span>" + (it.plan ? "公開予定" : esc(subj(it).length > 5 ? "英語" : subj(it))) + "</span></span>"+ "</div></div></div>";
+}
 function sibs(ix) { var a = S.all[ix]; return S.all.map(function (it, i) { return { it: it, i: i }; }).filter(function (x) { return x.it.u === a.u && x.it.f === a.f; }).sort(function (x, y) { return y.it.y - x.it.y; }); }
 function turn(d) {   // d＝1：古い年度へ／-1：新しい年度へ
   var l = sibs(bookIx), k = l.map(function (x) { return x.i; }).indexOf(bookIx) + d; if (!l[k]) return false;
@@ -556,7 +632,7 @@ function openBook(ix, btn, d) {
   sh.style.setProperty("--c", c);
   if (!d) sh.className = "sheet";
   sh.innerHTML = '<button type="button" class="cls" data-close aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
-    + '<div class="stage"><div aria-hidden="true" class="b3' + (it.plan ? " plan" : "") + (d ? d > 0 ? " nx" : " pv" : "") + '"><div class="sd"></div><div class="fr"><div class="sr1"><span class="num">THINKING</span><span>徹底解説</span></div>' + art(it.u) + '<div class="ti"><span class="un">' + esc(it.u) + '</span><b class="' + (fname(it.f).length > 11 ? "l" : fname(it.f).length > 7 ? "m" : "") + '">' + fhtml(it.f) + '</b><span class="yr"><span><span class="num">' + esc(it.y) + "</span>年度</span><span>" + (it.plan ? "公開予定" : esc(subj(it).length > 5 ? "英語" : subj(it))) + "</span></span>"+ "</div></div></div>" + yrs + "</div>"
+    + '<div class="stage">' + cover(it, d ? d > 0 ? " nx" : " pv" : "") + yrs + "</div>"
     + '<div class="info"><p class="u">' + esc(it.u) + "　" + fhtml(it.f) + '</p><h2 id="shT">' + n(esc(it.y)) + "年度 " + esc(subj(it)) + "</h2>"
     + (it.plan
       ? '<p class="pm">これから note で公開する年度です。今すぐ欲しいなど急な時は、公式LINEで連絡してください。</p><a class="go ln" href="' + esc(LINE) + '" target="_blank" rel="noopener">公式LINEで連絡する</a><button type="button" class="rq" data-rq="' + ix + '">急がないので、できたら知らせてほしい</button>'
@@ -618,27 +694,14 @@ function done(x, no) {
 function show() { var sh = $("sheet"), v = $("veil"); sh.hidden = v.hidden = false; document.body.style.overflow = "hidden"; void sh.offsetWidth; sh.classList.add("on"); v.classList.add("on"); sh.focus({ preventScroll: true }); }
 function showError() {
   S.ready = false; $("nav").hidden = true;
-  $("list").innerHTML = '<div class="msg"><b>一覧を読み込めませんでした</b><p>通信の状態を確かめて、もう一度お試しください。</p><button type="button" class="go" id="retry" style="width:100%">もう一度読み込む</button></div>';
-  $("retry").onclick = function () { MOCK = ""; $("mock").innerHTML = ""; $("list").innerHTML = '<div class="sk"><i></i><i></i></div>'; start(); };
-}
-
-/* ---------- 解説の見本（英文・設問はこのページのために書いたもの） ---------- */
-var DEMO = [
-  ["ア", "工具を借りる人が、ほとんどいなかったこと", "×", "a", "2文目と<b>逆</b>。初日の昼には、工具の棚は空になっていました。"],
-  ["イ", "工具が、初日の昼にはなくなったこと", "×", "a", "本文に書いてあるので迷います。でも、聞かれているのは「いちばん」。<b>most があるのは3文目</b>です。"],
-  ["ウ", "借りた人どうしが、使い方を教え合ったこと", "○", "b", "3文目の <b>What surprised them most</b> の答えが、that より後ろ。teach one another＝教え合う、です。"],
-  ["エ", "本を借りる人が、減ってしまったこと", "×", "", "本を借りる人が増えたか減ったかは、<b>どこにも書かれていません</b>。"]];
-function demo(i) {   // i＝選んだ番号。-1 はまだ選んでいない
-  $("opts").innerHTML = DEMO.map(function (d, k) { return '<button type="button" class="opt" data-d="' + k + '" aria-pressed="' + (k === i) + '"><span class="k">' + d[0] + "</span><span>" + d[1] + "</span></button>"; }).join("");
-  if (i < 0) { $("why").innerHTML = '<p class="wt">あなたなら、どれを選びますか。<br>1つ押すと、根拠に線が引かれます。</p>'; return; }
-  $("why").innerHTML = '<svg class="j" viewBox="0 0 48 48" role="img" aria-label="' + (DEMO[i][2] === "○" ? "正解" : "不正解") + '">' + (DEMO[i][2] === "○" ? '<path d="M27 6C14 3 5 13 6 25s11 19 22 16 16-14 13-24S30 5 21 8"/>' : '<path d="M9 9c9 9 19 20 30 30"/><path d="M39 8C30 18 18 30 9 40"/>') + "</svg><p>" + DEMO[i][4] + (DEMO[i][2] === "○" ? '<span class="nx">この書き方で、過去問の全設問を解説しています。</span>' : "") + "</p>";
-  document.querySelectorAll(".en i").forEach(function (e) { e.classList.toggle("on", e.getAttribute("data-e") === DEMO[i][3]); });
+  $("list").innerHTML = '<div class="wrap msg"><b>一覧を読み込めませんでした</b><p>通信の状態を確かめて、もう一度お試しください。</p><button type="button" class="go" id="retry" style="width:100%">もう一度読み込む</button></div>';
+  $("retry").onclick = function () { MOCK = ""; $("mock").innerHTML = ""; $("list").innerHTML = '<div class="wrap sk"><i></i><i></i></div>'; start(); };
 }
 
 /* ---------- 操作 ---------- */
 document.addEventListener("click", function (e) {
   var t = e.target, x;
-  if ((x = t.closest("[data-d]"))) { var k = +x.getAttribute("data-d"); demo(k); document.querySelector('[data-d="' + k + '"]').focus({ preventScroll: true }); }
+  if ((x = t.closest("[data-to]"))) US.go(+x.getAttribute("data-to"));
   else if ((x = t.closest("[data-yr]"))) { var to = +x.getAttribute("data-yr"); if (to !== bookIx) { var o = sibs(bookIx).map(function (q) { return q.i; }), dd = o.indexOf(to) > o.indexOf(bookIx) ? 1 : -1; if (cur) cur.classList.remove("out"); openBook(to, document.querySelector('[data-ix="' + to + '"]') || cur, dd); } }
   else if ((x = t.closest("[data-ix]"))) openBook(+x.getAttribute("data-ix"), x);
   else if ((x = t.closest("[data-uni]"))) location.hash = "#/u/" + encodeURIComponent(x.getAttribute("data-uni"));
@@ -646,7 +709,7 @@ document.addEventListener("click", function (e) {
   else if ((x = t.closest("[data-rq]"))) { var it = S.all[+x.getAttribute("data-rq")], has = x.getAttribute("data-rq") !== ""; askForm(has && it ? it : { u: S.uni }, has ? cur || x : x); }
   else if (t.closest("[data-back]")) location.hash = "";
   else if (t.closest("[data-close]") || t.id === "veil") closeBook();
-  else if ((x = t.closest("[data-g]"))) { var s = $("g" + x.getAttribute("data-g")); window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 40, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+  else if ((x = t.closest("[data-g]"))) { var gi = +x.getAttribute("data-g"), s = $("g" + gi), at = -1; BIG.forEach(function (b, i) { if (at < 0 && groupOf(b.u) === GS[gi]) at = i; }); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 40, behavior: "auto" }); else if (at >= 0) US.go(at); }
 });
 document.addEventListener("keydown", function (e) {
   var sh = $("sheet"); if (sh.hidden) return;
@@ -660,7 +723,7 @@ $("q").addEventListener("input", function () { var v = this.value; $("search").c
 $("qx").addEventListener("click", function (e) { e.preventDefault(); $("q").value = ""; $("search").classList.remove("has"); S.q = ""; render(); $("q").focus(); });
 $("topLine").href = LINE; $("moreLine").href = LINE;
 (function () { var r = route(); S.uni = r.u; S.fac = r.f; })();
-demo(-1); start(); if (S.fac && S.ready) toFac();
+pin($("how"), 5, drawHow); start(); if (S.fac && S.ready) toFac();
 </script>
 </body>
 </html>

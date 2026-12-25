@@ -888,7 +888,7 @@ async function looksAll(pg, root, body) {
       for (const vw of [1280, 390, 320]) {
         await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(200);
         const seen = new Set(), H = sel === 'body' ? await q.evaluate(() => document.body.scrollHeight) : 1;
-        for (let y = 0; y < H; y += 600) { if (sel === 'body') await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, sel)) if (!/^文字が重なっている i「/.test(m)) seen.add(m); }   // 見本の英文は、1つの段落の中で線を引く所を i で分けているだけ（行の四角が重なって見えるが、字は重ならない）
+        for (let y = 0; y < H; y += 600) { if (sel === 'body') await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, sel)) seen.add(m); }
         if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
         for (const m of seen) bad.push(NM + '（' + what + '・' + vw + 'px）：' + m);
       }
@@ -896,16 +896,29 @@ async function looksAll(pg, root, body) {
     };
     const open = async h => { await q.goto('about:blank'); await q.goto('https://thinking-online.com/kaisetsu/?mock=' + h); await q.waitForTimeout(500); await q.addStyleTag({ content: '.nav{position:static!important}*{animation:none!important;transition:none!important}' }); };
     const U = encodeURIComponent;
-    await open('plan'); await look('大学の一覧');
+    await open('plan');
+    // 止まっている所（見出し・国公立・リクエスト）は下まで、場面は別に1段ずつ見る
+    await q.addStyleTag({ content: '.chk .pin{display:none}' }); await q.evaluate(() => document.body.classList.add('chk')); await look('大学の一覧'); await q.evaluate(() => document.body.classList.remove('chk'));
     if ((await q.$$('.bx[data-uni]')).length < 30) bad.push(NM + '：大学の絵が出ない');
     // 絵は切らない（16:9 のまま。塾長 2026/12/25）
     if (await q.evaluate(() => [...document.querySelectorAll('.art')].some(e => { const r = e.getBoundingClientRect(); return r.width && Math.abs(r.width / r.height - 16 / 9) > .03; }))) bad.push(NM + '：大学の絵の縦横の形が変わっている');
     await q.setViewportSize({ width: 390, height: 844 });
-    const c0 = await q.evaluate(() => getComputedStyle(document.querySelector('#g0 .pn')).backgroundColor);
-    await q.click('#g0 [data-mv="1"]'); await q.waitForTimeout(900);
-    if (await q.evaluate(c => getComputedStyle(document.querySelector('#g0 .pn')).backgroundColor === c || !/慶應義塾大学/.test(document.querySelector('#g0 .see').innerText), c0)) bad.push(NM + '：横に送っても、面の色と大学の名前が変わらない');
-    // 見本の1問：選ぶと理由と、根拠の線が出る
-    await q.click('[data-d="2"]'); if (!(await q.$('.en i.on')) || !/that より後ろ/.test(await q.innerText('#why'))) bad.push(NM + '：見本の1問を選んでも、理由が出ない');
+    // 下へ動かすと進む場面：大学は面の色と名前が変わる。強みの場面は、段ごとに文と紙が変わる。どの段も3つの幅で見る
+    const at = (sel, i) => q.evaluate(([sel, i]) => { const s = document.querySelector(sel), H = s.querySelector('.hold'), n = +getComputedStyle(s).getPropertyValue('--n'); scrollTo(0, s.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(H).top) + (s.offsetHeight - H.offsetHeight) / n * (i + .2)); }, [sel, i]);
+    const seenC = new Set(), stages = [['#us', 11, '私立の場面'], ['#how', 5, '強みの場面']];
+    for (const [vw, vh] of [[1280, 800], [390, 844], [320, 568]]) {
+      await q.setViewportSize({ width: vw, height: vh });
+      for (const [sel, n, nm] of stages) {
+        const N = Math.min(n, await q.evaluate(sel => +getComputedStyle(document.querySelector(sel)).getPropertyValue('--n'), sel));
+        for (let i = 0; i < N; i++) {
+          await at(sel, i); await q.waitForTimeout(i ? 420 : 900);   // 1段目は、前の場面から離れた所へ飛ぶので長めに待つ
+          if (sel === '#us') { seenC.add(await q.evaluate(() => getComputedStyle(document.querySelector('#us .hold')).backgroundColor)); if (await q.evaluate(() => { const b = document.querySelector('#us .see').getBoundingClientRect(); return b.bottom > innerHeight || +getComputedStyle(document.querySelector('#us .see')).opacity < .9; })) bad.push(NM + '（' + nm + i + '・' + vw + 'px）：「大学を見る」が画面に入らない'); }
+          else if (await q.evaluate(i => document.querySelector('#pg').getAttribute('data-s') !== String(i) || document.querySelector('#pg').getBoundingClientRect().bottom > innerHeight, i)) bad.push(NM + '（' + nm + i + '・' + vw + 'px）：段が進まない・紙が画面からはみ出す');
+          for (const m of await q.evaluate(LOOKS, sel + ' .hold')) if (!/重なっている/.test(m) || sel === '#us') bad.push(NM + '（' + nm + i + '・' + vw + 'px）：' + m);
+        }
+      }
+    }
+    if (seenC.size < 5) bad.push(NM + '：下へ動かしても、面の色が大学ごとに変わらない');
     for (const u of ['同志社大学', '早稲田大学', '東北大学']) { await open('plan#/u/' + U(u)); if (!(await q.$('.sh .sp'))) bad.push(NM + '：' + u + 'の本が出ない'); await look(u); }
     await open('plan#/u/' + U('早稲田大学'));
     await q.click('.sp:not(.plan)'); await q.waitForTimeout(200);
@@ -919,7 +932,7 @@ async function looksAll(pg, root, body) {
     await q.check('#sheet input[value="高3"]'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
     if (!/1024/.test(await q.innerText('#sheet')) || !/oaMessage/.test(await q.getAttribute('#sheet a.go', 'href') || '')) bad.push(NM + '：リクエストを送っても、受付番号と LINE のボタンが出ない');
     await look('リクエストの受付', '#sheet');
-    await open('fail'); await look('取れない時'); await open('empty'); await look('まだない時');
+    for (const [h, w] of [['fail', '取れない時'], ['empty', 'まだない時']]) { await open(h); await q.addStyleTag({ content: '.pin{display:none}' }); await look(w); }
     await q.close();
   }
   // 過去問ポータル（/kakomon-portal/?preview=1 の見本）：問題集の表紙（大学の写真＋紺の札）、徹底解説の年度、徹底解説だけの問題集。下へ動かすと上の帯に今の問題集

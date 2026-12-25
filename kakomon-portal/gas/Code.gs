@@ -467,11 +467,27 @@ function saveCatalogDigest_(full) {
  */
 function autoRefreshCatalog() {
   try { syncNoteUrls_(); } catch (err) { console.error('syncNoteUrls_: ' + (err && err.stack || err)); }
-  try { syncKaisetsuToPortal_({ refresh: true }); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
+  publishCompleted_();
+}
+
+/** 完成した物をポータルに載せる（徹底解説 → グループ・よみ → 中身のある問題集を公開 → 一覧を作り直す）。
+ *  徹底解説が1回（4分）で載せきれなかった時は、1時間待たずに1分後にもう一度動く（kaisetsuContinue。塾長 2026/12/25：まとめて一気に） */
+function publishCompleted_() {
+  var res = null;
+  try { res = syncKaisetsuToPortal_({ refresh: true }); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
   try { regroupBooks_(); } catch (err) { console.error('regroupBooks_: ' + (err && err.stack || err)); }
   try { autoPublishBooks_(); } catch (err) { console.error('autoPublishBooks_: ' + (err && err.stack || err)); }
   refreshCatalog_();
+  try { scheduleKaisetsuContinue_(!!(res && res.more)); } catch (err) { console.error('scheduleKaisetsuContinue_: ' + (err && err.stack || err)); }
 }
+
+/** 続きの予約。前の予約は消してから（重ならないように）。続きが無ければ予約を消すだけ */
+function scheduleKaisetsuContinue_(more) {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'kaisetsuContinue') ScriptApp.deleteTrigger(t); });
+  if (more) ScriptApp.newTrigger('kaisetsuContinue').timeBased().after(60 * 1000).create();
+}
+
+function kaisetsuContinue() { publishCompleted_(); }
 
 /* ---------------- 中身のある問題集は自動で公開にする（1時間ごと・塾長 2026/12/25） ----------------
  * 「完成した物は、人が見なくても塾生の過去問ポータルで見られる」ようにする。

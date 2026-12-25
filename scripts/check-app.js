@@ -21,6 +21,8 @@ const DEMO = ['5,046', '2,140', '80%はもうクリア', '関係代名詞 whose'
  */
 const LOOKS = (root) => {
   const out = [], vis = e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight * 3) return null; const c = getComputedStyle(e); if (c.visibility === 'hidden' || +c.opacity === 0) return null;
+    // 閉じた一覧（details）の中身は、画面に出ていないので数えない（見出しの summary は数える）
+    for (let d = e.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) { const m = d.querySelector(':scope > summary'); if (e !== d && !(m && m.contains(e))) return null; }
     // スクロールする枠の外（見出しの裏へ流れた行など）は、見えていないので数えない
     for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowY !== 'visible') { const ar = a.getBoundingClientRect(); if (r.bottom <= ar.top + 1 || r.top >= ar.bottom - 1) return null; } }
     return r; };

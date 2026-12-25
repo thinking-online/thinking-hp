@@ -384,17 +384,17 @@ def main():
         f06 = 'F06_解答一覧.png'
         d.h2(f"解答一覧（{A.get('ans_heading') or ALL}）")  # ans_heading：答えは全問載せるが解説しない設問がある年度だけ
         d.img(f06, A.get('f06_cap') or f'{Y}年度 {U} {F} 英語 {ALL}の解答（記述の設問は「記述」。解答例の扱いは本文に）。')  # f06_cap：全問マークの年度など
-        d.p('設問番号のすぐ右が答えです（画像と同じ内容です）。')
+        d.p('「設問番号 → 答え」の順です（画像と同じ内容です）。')
         parts = []
         kij = A.get('kijutsu_label', '記述（解答例は有料部分の解説PDF）')
         for no, title, items in al:
             short, full = [], []
             for q, a, typ in items:
                 if f'{no}-{q}' in A.get('kijutsu', []):  # 和訳・英作文など、答えが文の設問（設定ファイルで指定）
-                    short.append(f'{q} 記述'); full.append(f'{q} {kij}')
+                    short.append([q, '記述']); full.append(f'{q} → {kij}')
                     continue
                 lab = A.get('ans_over', {}).get(f'{no}-{q}') or ans_label(a)  # 記号がうまく取れない答えだけ、設定ファイルで指定
-                short.append(f'{q} {lab}'); full.append(f'{q} {lab}')  # 文字と画像は同じ規則（ans_label）で作る
+                short.append([q, lab]); full.append(f'{q} → {lab}')  # 文字と画像は同じ規則（ans_label）で作る
             if not items:  # 手元の資料に問題が載っていない大問（omitted）。空の囲みにしない
                 short, full = ['掲載なし（扱わない）'], ['手元の資料に問題の掲載がないため、扱っていません']
             parts.append((f'大問{no}', short))

@@ -57,6 +57,10 @@ th.n{text-align:center}td.n{white-space:nowrap;text-align:center;vertical-align:
 .shot img{display:block;width:100%%}
 .cap{font-size:27px;color:#333;margin-top:14px;line-height:1.5}
 .nw{white-space:nowrap}
+.qas{display:flex;flex-wrap:wrap;gap:14px 34px;align-items:center}
+.qa{display:inline-flex;align-items:center;gap:12px;white-space:nowrap}
+.qa .qn{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:2px 12px;border-radius:10px;background:#e6e6e6;color:#222;font-size:26px;font-weight:700;line-height:1.5}
+.qa b{font-weight:800;font-size:33px;line-height:1.5}
 """
 COLORS = ['y', 'b', 'g', 'p', 'v', 'y', 'b', 'g', 'p', 'v']
 
@@ -133,7 +137,11 @@ def answers(c):
     out = head(c)
     for i, (k, items) in enumerate(c['parts']):
         out += f'<div class="box"><div class="label {COLORS[i]}">{e(k)}</div><div class="para">'
-        out += '　'.join(f'<span class="nw">{e(a)}</span>' for a in items) + '</div></div>'
+        # [設問番号, 答え] の組は、番号を灰色の札・答えを太字にして見分けがつくようにする（「2 1」では番号と答えが分からない。2026-12-25）。文字だけの項目はそのまま
+        if any(not isinstance(a, str) for a in items):
+            out += '<div class="qas">' + ''.join(f'<span class="qa"><span class="qn">{e(a[0])}</span><b>{e(a[1])}</b></span>' if not isinstance(a, str) else f'<span class="nw">{e(a)}</span>' for a in items) + '</div></div></div>'
+        else:
+            out += '　'.join(f'<span class="nw">{e(a)}</span>' for a in items) + '</div></div>'
     return out
 
 

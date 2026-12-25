@@ -96,6 +96,7 @@ function doGet(e) {
 function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.action === 'kreq') return json_(kaisetsuRequest_(body));   // 公開ページ /kaisetsu/ の「作ってほしい過去問」。ログイン不要
     var me = auth_(body.token);
     if (!me) return json_({ status: 'unauthorized' });
     if (body.action === 'fav') return json_(toggleFav_(me.uid, String(body.book || ''), !!body.on));
@@ -126,6 +127,52 @@ function json_(obj) {
  * 速さ：CacheService に KAISETSU.TTL 秒ためる。徹底解説タブを手で直した時は onSheetEdit がすぐ消す（API での書き込みは TTL で反映）。
  */
 var KAISETSU = { SHEET: '徹底解説', TTL: 300, FORMAT: 2 };
+
+/* ---------------- 作ってほしい過去問のリクエスト（公開ページ /kaisetsu/ から。ログイン不要） ----------------
+ * 「解説リクエスト」タブに、1年度＝1行で足す（「どの年度でも」は年度を空に）。M・N列（自動の式）と O列には書かない。
+ * 名前・連絡先は聞かない。受付番号を返し、本人が公式LINEでその番号を送ってくれた時に、D・C列へトークを控える。
+ * だれでも送れる口なので：項目ごとに長さを切る・式として動く文字で始まる時は文字にする・1時間に KREQ.HOUR 件まで・同じ送信（id）は1回だけ。
+ */
+var KREQ = { SHEET: '解説リクエスト', HOUR: 80, YMIN: 2012, YMAX: 2030, GRADES: ['高3', '高2', '高1', '既卒', '保護者', 'その他'] };
+
+function kreqClean_(v, n) {
+  var s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
+  return /^[=+\-@']/.test(s) ? "'" + s : s;   // 式にしない
+}
+/** 送られてきた中身を確かめて、シートの行（見出しの名前 → 値）にする。だめなら null。シートに触らないので node でも試せる */
+function kreqRows_(body, no, when) {
+  var u = kreqClean_(body.u, 30), f = kreqClean_(body.f, 40);
+  if (u.length < 2 || !f) return null;
+  if (KREQ.GRADES.indexOf(body.g) < 0) return null;
+  var ys = (Array.isArray(body.y) ? body.y : []).map(Number).filter(function (y, i, a) { return y >= KREQ.YMIN && y <= KREQ.YMAX && y % 1 === 0 && a.indexOf(y) === i; }).slice(0, 8);
+  return (ys.length ? ys : ['']).map(function (y) {
+    return { '受付日時': when, '状態': '未対応', '大学': u, '学部・日程': f, '年度（空＝どの年度でも）': y, '学年・受験する年': body.g, '要望・ひとこと': kreqClean_(body.m, 300), 'どこから来たか': '過去問解説ページ', '受付番号': no };
+  });
+}
+function kaisetsuRequest_(body) {
+  if (body.hp) return { status: 'ok', no: '1000' };   // 人には見えない欄に入っていたら、機械の送信。受けたふりをして捨てる
+  var cache = CacheService.getScriptCache(), id = String(body.id || '').slice(0, 40), lock = LockService.getScriptLock();
+  if (!kreqRows_(body, '', '')) return { status: 'error', reason: 'empty' };
+  if (!lock.tryLock(15000)) return { status: 'error', reason: 'busy' };
+  try {
+    var same = id && cache.get('kreq:' + id);
+    if (same) return { status: 'ok', no: same };
+    var hk = 'kreqh:' + Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMddHH'), cnt = Number(cache.get(hk) || 0);
+    if (cnt >= KREQ.HOUR) return { status: 'error', reason: 'limit' };
+    var sh = sheet_(KREQ.SHEET), head = sh.getRange(2, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    if (head.indexOf('受付番号') < 0) return { status: 'error', reason: 'sheet' };
+    var props = PropertiesService.getScriptProperties(), no = String(Math.max(1000, Number(props.getProperty('kreqNo') || 1000)) + 1);
+    var rows = kreqRows_(body, no, new Date());
+    // 受付日時（A列）のいちばん下の次の行から。M・N列は自動の式が広がる所なので触らない
+    var a = sh.getRange(3, 1, Math.max(1, sh.getMaxRows() - 2), 1).getValues(), last = a.length;
+    while (last > 0 && a[last - 1][0] === '') last--;
+    var at = 3 + last;
+    if (at + rows.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 100);
+    rows.forEach(function (r, i) { Object.keys(r).forEach(function (k) { var c = head.indexOf(k); if (c >= 0) sh.getRange(at + i, c + 1).setValue(r[k]); }); });
+    props.setProperty('kreqNo', no); cache.put(hk, String(cnt + 1), 3700); if (id) cache.put('kreq:' + id, no, 21600);
+    return { status: 'ok', no: no };
+  } finally { lock.releaseLock(); }
+}
 
 function kaisetsuPublic_() {
   var cache = CacheService.getScriptCache(), key = 'kaisetsu:' + KAISETSU.FORMAT;

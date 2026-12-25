@@ -11,4 +11,12 @@ const res = JSON.parse(JSON.stringify(ctx.buildKaisetsu_([head,
 assert.deepStrictEqual(res.items.map(x => x.y), [2026]);
 assert.deepStrictEqual(res.plan, [2025, 2024, 2023].map(y => ({ u: "◯◯大学", f: "法学部", y, k: "英語" })));
 assert.ok(!JSON.stringify(res).includes("SECRET"));
+// --- リクエスト ---
+const kr = (b) => JSON.parse(JSON.stringify(ctx.kreqRows_(b, "1024", "t")));
+assert.deepStrictEqual(kr({ u: "早稲田大学", f: "商学部", y: [2026, 2024, 2024, 1999], g: "高3" }).map(r => r["年度（空＝どの年度でも）"]), [2026, 2024]);
+assert.strictEqual(kr({ u: "早稲田大学", f: "商学部", y: [], g: "高3" })[0]["年度（空＝どの年度でも）"], "");
+assert.strictEqual(kr({ u: "早稲田大学", f: "=IMPORTXML(1)", y: [], g: "高3", m: "+1\n2" })[0]["学部・日程"], "'=IMPORTXML(1)");
+assert.strictEqual(kr({ u: "", f: "商学部", y: [], g: "高3" }), null);
+assert.strictEqual(kr({ u: "早稲田大学", f: "商学部", y: [], g: "x" }), null);
+assert.ok(!("徹底解説の状態（自動）" in kr({ u: "早稲田大学", f: "商学部", y: [], g: "高3" })[0]));
 console.log("kaisetsu-list: ok");

@@ -195,7 +195,7 @@
   #tana .facts li{display:grid;grid-template-columns:5.5em 1fr;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6}#tana .facts li span{color:var(--sub)}
   #tana .go{display:flex;align-items:center;justify-content:center;gap:9px;height:56px;margin-top:18px;border-radius:6px;background:var(--btn);color:var(--btnc);font-weight:700;font-size:16px;white-space:nowrap;transition:transform .15s}#tana .go:active{transform:scale(.98)}
   #tana .go.ln{background:var(--line-green);color:#fff}#tana .info .rq{display:flex;justify-content:center;min-height:44px;width:100%;align-items:center;margin-top:6px;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:5px}#tana .info .n{margin-top:10px;font-size:13px;color:var(--sub);text-align:center}
-  #tana .info .pm{margin-top:12px;font-size:15px}
+  #tana .info .pm{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.8}#tana .info .pm b{display:block;font-size:16px;line-height:1.55}#tana .info .pm p{margin-top:8px}
 
   #tana .more{margin-top:64px;padding:30px 0 34px;border-top:2px solid var(--ink)}
   #tana .more h2{font-family:var(--disp);font-weight:400;font-size:23px;line-height:1.5}

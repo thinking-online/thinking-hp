@@ -392,7 +392,7 @@ function openBook(ix, btn, d) {
     + '<div class="stage">' + cover(it, d ? d > 0 ? " nx" : " pv" : "") + yrs + "</div>"
     + '<div class="info"><p class="u">' + esc(it.u) + "　" + fhtml(it.f) + '</p><h2 id="shT">' + n(esc(it.y)) + "年度 " + esc(subj(it)) + "</h2>"
     + (it.plan
-      ? '<p class="pm">これから note で公開する年度です。今すぐ欲しいなど急な時は、公式LINEで連絡してください。</p><a class="go ln" href="' + esc(LINE) + '" target="_blank" rel="noopener">公式LINEで連絡する</a><button type="button" class="rq" data-rq="' + ix + '">急がないので、できたら知らせてほしい</button>'
+      ? '<div class="pm"><b>noteでの公開前でも、ご相談いただけます。</b><p>THINKINGの塾生は、このシリーズを受験勉強で先に使っています。noteでの一般公開は順に進めているため、しばらく時間がかかることがあります。</p><p>試験が近いなど、至急必要な方は公式LINEでお知らせください。この年度を先にお渡しできるか、確認してお返事します。</p></div><a class="go ln" href="' + esc(LINE) + '" target="_blank" rel="noopener">至急ほしいとLINEで伝える</a><button type="button" class="rq" data-rq="' + ix + '">急がないので、公開されたら知らせてほしい</button>'
       : '<ul class="facts">' + (it.q ? "<li><span>問題数</span><b>全" + esc(it.q) + "問</b></li>" : "") + (sc ? "<li><span>扱う範囲</span><b>" + esc(sc) + "</b></li>" : "") + "<li><span>中身</span><div>正解の根拠、ほかの選択肢がなぜ違うか、長文の全訳</div></li></ul>"
         + '<a class="go" href="' + esc(it.url) + '" target="_blank" rel="noopener">note で読む<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><p class="n">有料の記事です。無料で読める部分もあります。</p>')
     + "</div>";

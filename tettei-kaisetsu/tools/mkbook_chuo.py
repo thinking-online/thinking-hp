@@ -9,6 +9,8 @@ cfg.py に CFG = {...}：id, faculty, year, date, minutes, eng_points, answer_sr
   univ, youkou, closing, cover_color, points_official, points_note, points_note2, notes_extra, structure_cls,
   cover_sub（表紙の大学名・学部の下の小さな行。学部名が長くて表紙で途中改行する時に、日程などをこちらへ）、
   miss_types（総まとめの失点の型 A〜E を、その本の設問に合わせて書き直す時。key・name・lack・action の辞書のリスト）、
+  howto（「この本の使い方」を丸ごと書き直す時。文のリスト。引用の注3点もここに入れる）、
+  tables（大問構成の下に出す表。overview.tables にそのまま入る。学部・型で英語の配点が違う日程など）、
   daimon（冊子の大問数が parts の数と違う時。例：第4問が長文3つで parts を3つに分けた時）。
 冒頭の試験情報は3行に分け、ラベル【…】と数字が行で割れないようにしている（CLAUDE.md：短い言葉を途中で改行しない）。
 """
@@ -58,7 +60,7 @@ pt_note = (CFG.get("points_note2") or
 BOOK = {
     "id": CFG["id"], "univ": CFG.get("univ", "中央大学"), "faculty": CFG["faculty"], "year": CFG["year"], "subject": "英語",
     "cover_color": CFG.get("cover_color", "#1d3b5e"), "cover_sub": CFG.get("cover_sub", ""), "footer_note": "",
-    "howto": ["問題冊子を印刷して手元に置いてください。この解説には問題文・英文本文を載せていません。設問の下線部と短い引用だけを示します。",
+    "howto": CFG.get("howto") or ["問題冊子を印刷して手元に置いてください。この解説には問題文・英文本文を載せていません。設問の下線部と短い引用だけを示します。",
               "まず時間を計って通して解き、総まとめの解答一覧で採点してから、各大問の解説を読んでください。各大問は「この文章の正体 → 設問タイプと攻め方 → 英文マップ → 設問ごとの解説 → 全訳」の順です。",
               "落とした設問は、総まとめの「失点の型別の復習動線」で型（A〜E）に分け、型ごとに復習します。",
               CFG["howto_ans"]],
@@ -88,6 +90,9 @@ if "points_official" in CFG:
 for _k in ("nerai_heading", "cover_faculty"):
     if _k in CFG:
         BOOK[_k] = CFG[_k]
+
+if CFG.get("tables"):
+    BOOK["overview"]["tables"] = CFG["tables"]
 
 names = [f"PART{n}" for n, _ in parts]
 head = f'"""{CFG.get("univ", "中央大学")} {CFG["faculty"]} {CFG["year"]}年度 英語｜THINKINGの徹底解説シリーズ（mkbook_chuo.py で生成）"""\n'

@@ -830,60 +830,17 @@ async function looksAll(pg, root, body) {
     if (st === 'ok') { await q.waitForTimeout(2200); if (q.url().includes('relink=') || (await q.evaluate(() => document.body.innerText)).includes('つなぎ直しました')) bad.push('つなぎ直し：つないだあと、ポータルに進まない'); }
     await q.close();
   }
-  // 過去問 徹底解説の一覧は2つ：HPの「過去問解説」タブ（/products・products.html・サイトの色とメニュー）と、noteに貼る独立したページ（/kaisetsu/・紺）。
-  // どちらも見本データ（?mock=1）と、取れなかった時（?mock=fail）を、広い画面・スマホ・狭い画面で下まで見る
-  for (const [PG, NM, STICKY] of [['products.html', '過去問解説（/products）', '.site-header,#where']]) {
-    const q = await b.newPage({ viewport: { width: 1280, height: 900 } });
-    q.on('pageerror', e => errs.push(NM + '：' + e.message));
-    await q.route('https://thinking-online.com/**', r => {
-      const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
-      if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
-    });
-    await q.route(/script\.google|fonts\.(googleapis|gstatic)/, r => r.abort());
-    // 見本は大学が2つ → 大学のカード（学部の印つき）。大学を選ぶ（#/u/大学）と学部の一覧、学部を選ぶ（#/u/大学/学部）と年度の行
-    const MJ = '1#/u/' + encodeURIComponent('明治大学'), KJ = MJ + '/' + encodeURIComponent('情報コミュニケーション学部');
-    const SV = { '1': '見本・大学の一覧', fail: '取れない時' }; SV[MJ] = '見本・大学を選んだ時'; SV[KJ] = '見本・学部を選んだ時';
-    for (const mode of ['1', MJ, KJ, 'fail']) {
-      await q.goto('https://thinking-online.com/' + PG + '?mock=' + mode); await q.waitForTimeout(400);
-      if (mode === '1' && (await q.$$('button.urow[data-uni]')).length < 2) bad.push(NM + '：大学の行が出ない');
-      if (mode === '1' && !(await q.$('.ucell .ufs button[data-fac]'))) bad.push(NM + '：大学の行に学部へのリンクが出ない');
-      if (mode === MJ && (await q.$$('.ftiles button[data-fac]')).length < 2) bad.push(NM + '：大学を選んでも学部の一覧が出ない');
-      if (mode === KJ && !(await q.$('a.yr[target="_blank"][rel~="noopener"]'))) bad.push(NM + '：学部を選んでも年度の行が出ない');
-      if (mode === KJ) {
-        // 学部の表紙（紺の札）が出る。下へ動かすと、上の紺の帯に「いまどの学部か」が出て、狭い画面でもはみ出さない
-        if (!(await q.$('#fcard .fh-n'))) bad.push(NM + '：学部の画面に学部の表紙が出ない');
-        for (const vw of [390, 320]) {
-          await q.setViewportSize({ width: vw, height: 844 }); await q.evaluate(() => scrollTo(0, document.body.scrollHeight)); await q.waitForTimeout(300);
-          const w = await q.evaluate(() => { const e = document.querySelector('#where'); return e && e.classList.contains('on') ? { t: e.innerText, over: e.scrollWidth > e.clientWidth + 1 } : null; });
-          if (!w || !/学部/.test(w.t)) bad.push(NM + '（学部・' + vw + 'px）：下へ動かしても、上の帯に学部の名前が出ない');
-          else if (w.over) bad.push(NM + '（学部・' + vw + 'px）：上の帯の学部の名前がはみ出す');
-          for (const m of await q.evaluate(LOOKS, '#where')) bad.push(NM + '（学部・上の帯・' + vw + 'px）：' + m);
-        }
-        await q.evaluate(() => scrollTo(0, 0)); await q.setViewportSize({ width: 1280, height: 844 });
-      }
-      await q.evaluate(sel => { for (const e of document.querySelectorAll(sel)) e.style.position = 'static'; }, STICKY);   // 上に貼りつく帯が、下の文字と重なって見えないように
-      for (const vw of [1280, 390, 320]) {
-        await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);
-        const H = await q.evaluate(() => document.body.scrollHeight), seen = new Set();
-        for (let y = 0; y < H; y += 600) { await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(40); for (const m of await q.evaluate(LOOKS, 'body')) seen.add(m); }
-        if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
-        for (const m of seen) bad.push(NM + '（' + SV[mode] + '・' + vw + 'px）：' + m);
-      }
-    }
-    await q.close();
-  }
-  // 徹底解説の一覧（/kaisetsu/・noteに貼る独立したページ。「過去問の棚」）：大学を横に送る・大学の画面・本・リクエストの用紙を、広い画面・スマホ・狭い画面で見る
-  {
-    const NM = '徹底解説の一覧（/kaisetsu/）';
+  // 過去問解説の一覧は2つ（「過去問の棚」。形は kaisetsu/tana.css・動きは kaisetsu/tana.js で共通）：noteに貼る独立したページ（/kaisetsu/・白）と、HPの「過去問解説」タブ（/products・黒と金）。
+  // 大学を横に送る・大学の画面・本・リクエストの用紙を、広い画面・スマホ・狭い画面で見る
+  for (const [PG, NM] of [['kaisetsu/', '徹底解説の一覧（/kaisetsu/）'], ['products.html', '過去問解説（/products）']]) {
     const q = await b.newPage({ viewport: { width: 1280, height: 844 } });
     q.on('pageerror', e => errs.push(NM + '：' + e.message));
     await q.route('https://thinking-online.com/**', r => {
       const u = new URL(r.request().url()); let f = ROOT + u.pathname; if (f.endsWith('/')) f += 'index.html';
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
+      r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
     });
-    await q.route(/script\.google|fonts\.(googleapis|gstatic)/, r => r.abort());
+    await q.route(/script\.google|fonts\.(googleapis|gstatic)|unpkg\.com/, r => r.abort());   // HP のメニュー・フッター（React）は、ほかの検査で見ている
     const look = async (what, sel = 'body') => {   // 今の画面を3つの幅で、下まで見る
       for (const vw of [1280, 390, 320]) {
         await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(200);
@@ -894,17 +851,17 @@ async function looksAll(pg, root, body) {
       }
       await q.evaluate(() => scrollTo(0, 0));
     };
-    const open = async h => { await q.goto('about:blank'); await q.goto('https://thinking-online.com/kaisetsu/?mock=' + h); await q.waitForTimeout(500); await q.addStyleTag({ content: '.nav{position:static!important}*{animation:none!important;transition:none!important}' }); };
+    const open = async h => { await q.goto('about:blank'); await q.goto('https://thinking-online.com/' + PG + '?mock=' + h); await q.waitForTimeout(500); await q.addStyleTag({ content: '#tana .nav{position:static!important}*{animation:none!important;transition:none!important}' }); };
     const U = encodeURIComponent;
     await open('plan');
     // 止まっている所（見出し・国公立・リクエスト）は下まで、場面は別に1段ずつ見る
-    await q.addStyleTag({ content: '.chk .pin{display:none}' }); await q.evaluate(() => document.body.classList.add('chk')); await look('大学の一覧'); await q.evaluate(() => document.body.classList.remove('chk'));
+    await q.addStyleTag({ content: '.chk #tana .pin{display:none}' }); await q.evaluate(() => document.body.classList.add('chk')); await look('大学の一覧'); await q.evaluate(() => document.body.classList.remove('chk'));
     if ((await q.$$('.bx[data-uni]')).length < 30) bad.push(NM + '：大学の絵が出ない');
     // 絵は切らない（16:9 のまま。塾長 2026/12/25）
     if (await q.evaluate(() => [...document.querySelectorAll('.art')].some(e => { const r = e.getBoundingClientRect(); return r.width && Math.abs(r.width / r.height - 16 / 9) > .03; }))) bad.push(NM + '：大学の絵の縦横の形が変わっている');
     await q.setViewportSize({ width: 390, height: 844 });
     // 下へ動かすと進む場面：大学は面の色と名前が変わる。強みの場面は、段ごとに文と紙が変わる。どの段も3つの幅で見る
-    const at = (sel, i) => q.evaluate(([sel, i]) => { const s = document.querySelector(sel), H = s.querySelector('.hold'), n = +getComputedStyle(s).getPropertyValue('--n'); scrollTo(0, s.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(H).top) + (s.offsetHeight - H.offsetHeight) / n * (i + .2)); }, [sel, i]);
+    const at = (sel, i) => q.evaluate(([sel, i]) => { const s = document.querySelector(sel), H = s.querySelector('.hold'), n = +getComputedStyle(s).getPropertyValue('--n'); scrollTo({ top: s.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(H).top) + (s.offsetHeight - H.offsetHeight) / n * (i + .2), behavior: 'instant' }); }, [sel, i]);
     const seenC = new Set(), stages = [['#us', 11, '私立の場面'], ['#how', 5, '強みの場面']];
     for (const [vw, vh] of [[1280, 800], [390, 844], [320, 568]]) {
       await q.setViewportSize({ width: vw, height: vh });
@@ -932,7 +889,7 @@ async function looksAll(pg, root, body) {
     await q.check('#sheet input[value="高3"]'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
     if (!/1024/.test(await q.innerText('#sheet')) || !/oaMessage/.test(await q.getAttribute('#sheet a.go', 'href') || '')) bad.push(NM + '：リクエストを送っても、受付番号と LINE のボタンが出ない');
     await look('リクエストの受付', '#sheet');
-    for (const [h, w] of [['fail', '取れない時'], ['empty', 'まだない時']]) { await open(h); await q.addStyleTag({ content: '.pin{display:none}' }); await look(w); }
+    for (const [h, w] of [['fail', '取れない時'], ['empty', 'まだない時']]) { await open(h); await q.addStyleTag({ content: '#tana .pin{display:none!important}' }); await look(w); }
     await q.close();
   }
   // 過去問ポータル（/kakomon-portal/?preview=1 の見本）：問題集の表紙（大学の写真＋紺の札）、徹底解説の年度、徹底解説だけの問題集。下へ動かすと上の帯に今の問題集

@@ -146,7 +146,7 @@ function kreqRows_(body, no, when) {
   if (KREQ.GRADES.indexOf(body.g) < 0) return null;
   var ys = (Array.isArray(body.y) ? body.y : []).map(Number).filter(function (y, i, a) { return y >= KREQ.YMIN && y <= KREQ.YMAX && y % 1 === 0 && a.indexOf(y) === i; }).slice(0, 8);
   return (ys.length ? ys : ['']).map(function (y) {
-    return { '受付日時': when, '状態': '未対応', '大学': u, '学部・日程': f, '年度（空＝どの年度でも）': y, '学年・受験する年': body.g, '要望・ひとこと': kreqClean_(body.m, 300), 'どこから来たか': '過去問解説ページ', '受付番号': no };
+    return { '受付日時': when, '状態': '未対応', '大学': u, '学部・日程': f, '年度（空＝どの年度でも）': y, '学年・受験する年': body.g, '要望・ひとこと': kreqClean_(body.m, 300), 'どこから来たか': body.src === '/products' ? 'HPの過去問解説' : '過去問解説ページ', '受付番号': no };
   });
 }
 function kaisetsuRequest_(body) {

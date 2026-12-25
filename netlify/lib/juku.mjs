@@ -74,8 +74,9 @@ export async function ensure(s, cols) {
 async function sameName(s) {
   const nm = v => String(v || '').replace(/[\s　]/g, ''), [f, ...g] = String(s.name).trim().split(/[\s　]+/);
   if (!f) return [];
-  const rows = await db('camp_members?select=member_id,family_name,given_name,pen_name,level,pref&juku=is.false&family_name=like.' + encodeURIComponent(f.slice(0, 1)) + '*');
-  return (rows || []).filter(r => nm(r.family_name + r.given_name) === nm([f, ...g].join('')));
+  const rows = await db('camp_members?select=member_id,code,family_name,given_name,given_kana,pen_name,level,pref&juku=is.false&family_name=like.' + encodeURIComponent(f.slice(0, 1)) + '*');
+  // 塾の記録の下の名前がひらがなだけの人は、申込のふりがなでも合わせる（申込は漢字で書くため。2026/12/25）
+  return (rows || []).filter(r => nm(r.family_name + r.given_name) === nm([f, ...g].join('')) || (g.length && /^[ぁ-ん]+$/.test(nm(g.join(''))) && nm(r.family_name) === nm(f) && nm(r.given_kana) === nm(g.join(''))));
 }
 
 /** 自分の LINE で申し込んだ合宿の行を、塾生の行としてまとめる（塾長 2026/12/23：塾生の方を正として）。王冠・ミッション・計画・英単語は、そのまま引きつぐ。
@@ -92,6 +93,19 @@ export async function claim(s) {
 /** まとめた行の学年・ペンネーム・都道府県を塾の記録に合わせ、塾生の印を付ける（途中で切れても、次に開いた時にもう一度） */
 export async function own(s, cm) {
   await db('camp_members?member_id=eq.' + cm.member_id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ juku: true, pen_name: s.pen || cm.pen_name, level: s.level || cm.level, pref: s.pref || cm.pref }) });
+  await linkOld(s.pid, cm.code).catch(e => console.error('juku link old', e.message));
+}
+/** まとめる前に W番号のリンクで入った時間を、塾生の記録（ポータルの自習室・先生の画面）にもつなぐ。合宿の数え方（camp_juku_days）は、つなぐ前も後も同じ */
+export async function linkOld(pid, code) {
+  if (!UUID.test(String(pid || '')) || !/^W\d{5}$/.test(String(code || ''))) return 0;
+  const r = await db('room_sessions?student_id=is.null&display_name=like.' + code + '*', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ student_id: pid }) });
+  return (r || []).length;
+}
+/** 会議が終わると、入室の記録は Zoom のレポートで置きかわり、つないだ印が外れる。まとめた人の分を、見回り（camp-hourly）でつなぎ直す */
+export async function linkAll() {
+  const L = (await db('camp_members?select=code,ippan_members!inner(person_id),camp_links!inner(member_id)&juku=is.true&mihon=is.false')) || [];
+  let n = 0; for (const c of L) { const i = Array.isArray(c.ippan_members) ? c.ippan_members[0] : c.ippan_members; if (i && i.person_id) n += await linkOld(i.person_id, c.code); }
+  return { merged: L.length, linked: n };
 }
 /** いつもの塾のリンク（家勉部の側から合宿を開いた塾生にも、W番号ではなくこちらを出す） */
 export async function roomLink(pid) {

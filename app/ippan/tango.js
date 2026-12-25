@@ -72,8 +72,8 @@
     if (test) { body.tested = test.n; body.correct = test.ok; body.answers = test.answers; }
     if (!body.changes.length && !body.cards && !test) return Promise.resolve();
     if (P().PV) { if (test && test.answers) pvReview(p.book, test.answers); return Promise.resolve(); }
-    return P().api('words_save', body).then(function (d) { if (d.words) { T.sum = d.words; T.at = Date.now(); } }).catch(function () {
-      P().toast('記録を保存できませんでした。通信を確かめてください');
+    return P().api('words_save', body).then(function (d) { if (d.words) { T.sum = d.words; T.at = Date.now(); } }).catch(function (e) {
+      P().toast(e && e.kept ? '記録は残してあります。次に開いた時に送ります' : '記録を保存できませんでした。通信を確かめてください');
     });
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });

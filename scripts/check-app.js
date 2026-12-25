@@ -939,15 +939,43 @@ async function looksAll(pg, root, body) {
       r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : f.endsWith('.png') ? 'image/png' : 'text/html' });
     });
     await q.route(/script\.google|fonts\.(googleapis|gstatic)|static\.line|liff/, r => r.abort());
+    // 大学の一覧・大学のページ・検索（塾長 2026/12/25：開いてすぐ見つかる・年度を1回押すだけで開く）
+    {
+      const go = async (h, r) => { await q.goto('about:blank'); await q.goto('https://thinking-online.com/kakomon-portal/?preview=1' + (r ? '&role=' + r : '') + '#/' + h); await q.waitForTimeout(400); };
+      const see = async what => { for (const vw of [1280, 390, 320]) {
+        await q.setViewportSize({ width: vw, height: 844 }); await q.evaluate(() => { document.querySelector('#find').style.position = document.querySelector('.top').style.position = 'static'; }); await q.waitForTimeout(150);
+        const seen = new Set(), H = await q.evaluate(() => document.body.scrollHeight); for (let y = 0; y < H; y += 700) { await q.evaluate(y => scrollTo(0, y), y); await q.waitForTimeout(30); for (const m of await q.evaluate(LOOKS, 'body')) seen.add(m); }
+        if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
+        for (const m of seen) bad.push('過去問ポータル（' + what + '・' + vw + 'px）：' + m);
+      } await q.setViewportSize({ width: 390, height: 844 }); await q.evaluate(() => { document.querySelector('#find').style.position = document.querySelector('.top').style.position = ''; scrollTo(0, 0); }); };
+      await go(''); await see('大学の一覧');
+      if (await q.evaluate(() => document.querySelector('#q').getBoundingClientRect().top > 200)) bad.push('過去問ポータル：開いた時に、検索が上に見えない');
+      if ((await q.$$('.tl')).length < 35) bad.push('過去問ポータル：大学の一覧に、大学がそろっていない');
+      if (await q.evaluate(() => [...document.querySelectorAll('.pic')].some(e => { const r = e.getBoundingClientRect(); return r.width && Math.abs(r.width / r.height - 16 / 9) > .03; }))) bad.push('過去問ポータル：大学の絵の縦横の形が変わっている');
+      await q.click('.jump button:has-text("国公立")'); await q.waitForTimeout(200); const y0 = await q.evaluate(() => scrollY); await q.click('.tl[data-uni="千葉大学"]'); await q.waitForTimeout(300);
+      if (!(await q.$('.fc .sp'))) bad.push('過去問ポータル：大学のページに、年度のボタンが出ない');
+      await q.goBack(); await q.waitForTimeout(300); if (y0 < 500 || Math.abs(await q.evaluate(() => scrollY) - y0) > 4) bad.push('過去問ポータル：大学のページから戻ると、一覧の同じ所に戻らない');
+      await go('u/' + encodeURIComponent('明治大学')); await see('大学のページ');
+      await q.click('.sp:has-text("2025")'); await q.waitForTimeout(300); if (await q.evaluate(() => document.querySelector('#viewer').hidden)) bad.push('過去問ポータル：年度を押しても、解説が開かない');
+      await go(''); for (const [w, u, y] of [['早稲田政経 2024', '政治経済学部', '2024'], ['明治 商', '商学部', ''], ['阪大', '大阪大学', ''], ['国公立', '千葉', '']]) { await q.fill('#q', w); await q.waitForTimeout(250); const t = await q.innerText('#app'); if (!t.includes(u) || (y && (await q.innerText('.sp.hit b')).trim() !== y)) bad.push('過去問ポータル：「' + w + '」でさがせない'); }
+      await q.fill('#q', '明治'); await q.waitForTimeout(250); await see('検索の結果'); await q.fill('#q', 'ああああ'); await q.waitForTimeout(250); await see('見つからない時');
+      // 本棚：年度の背表紙と、大問別問題集の表紙。問題集の箱から、問題集の棚へ
+      await go('u/' + encodeURIComponent('明治大学')); if ((await q.$$('.bo')).length < 9) bad.push('過去問ポータル：年度の本がない学部で、問題集の表紙が並ばない');
+      await q.click('.bxs'); await q.waitForTimeout(300); if (!/#\/b\/b0003\/mon$/.test(q.url()) || await q.evaluate(() => { const t = document.querySelector('#sec-m').getBoundingClientRect().top; return t < 0 || t > 400; })) bad.push('過去問ポータル：問題集の箱から、問題集の棚へ移れない');
+      await q.click('.cvs .ck'); await q.waitForTimeout(150); if (!(await q.$('.cvs .ck.on')) || !(await q.$('#prog-m .bar'))) bad.push('過去問ポータル：「やった」が付かない・進み具合が出ない');
+      await see('問題集のページ'); if (await q.evaluate(() => [...document.querySelectorAll('.bo')].some(e => e.scrollHeight > e.clientHeight + 1))) bad.push('過去問ポータル：問題集の名前が表紙からはみ出す');
+      await go('u/' + encodeURIComponent('明治大学'), 'guest'); await see('未購入者の大学のページ'); if (await q.$('.sp:not([disabled])')) bad.push('過去問ポータル：未購入者に、年度のボタンが押せる');
+    }
     const PV = { 'b/b0003/kaisetsu': '明治 法学部の徹底解説', 'b/b0013': '徹底解説だけの問題集', 'b/b0011': '対策問題集' };
     for (const h of Object.keys(PV)) {
       await q.setViewportSize({ width: 1280, height: 844 });
       await q.goto('https://thinking-online.com/kakomon-portal/?preview=1#/' + h); await q.waitForTimeout(500);
       if (!(await q.$('#bcard .bc-n'))) bad.push('過去問ポータル（' + PV[h] + '）：問題集の表紙が出ない');
-      if (h !== 'b/b0011' && (await q.$$('.yc')).length < 2) bad.push('過去問ポータル（' + PV[h] + '）：徹底解説の年度が出ない');
+      if (h !== 'b/b0011' && (await q.$$('.shf .sp')).length < 2) bad.push('過去問ポータル（' + PV[h] + '）：徹底解説の年度が出ない');
       for (const vw of [390, 320]) {
         await q.setViewportSize({ width: vw, height: 844 }); await q.evaluate(() => scrollTo(0, document.body.scrollHeight)); await q.waitForTimeout(300);
         const w = await q.evaluate(() => { const e = document.querySelector('#where'); return e && e.classList.contains('on') ? { t: e.innerText, over: e.scrollWidth > e.clientWidth + 1 } : null; });
+        if (!w && await q.evaluate(() => document.querySelector('#bcard').getBoundingClientRect().bottom > 40)) continue;   // 短いページは、見出しがずっと見えている
         if (!w) bad.push('過去問ポータル（' + PV[h] + '・' + vw + 'px）：下へ動かしても、上の帯に問題集の名前が出ない');
         else if (w.over) bad.push('過去問ポータル（' + PV[h] + '・' + vw + 'px）：上の帯の名前がはみ出す');
         for (const m of await q.evaluate(LOOKS, '#where')) bad.push('過去問ポータル（' + PV[h] + '・上の帯・' + vw + 'px）：' + m);

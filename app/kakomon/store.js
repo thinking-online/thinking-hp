@@ -29,7 +29,7 @@ const KK=(()=>{
     flush:run,
     // 最初の読み込み。S を埋めて、役割を返す
     async open(backend,state){B=backend;S=state;me=await B.me();if(!me)return null;me.id=String(me.id??'');S.role=me.role;S.who=me.id;
-      if(me.role==='staff'){const a=await B.loadAll();S.cfg=PK.cfg(a.settings);for(const p of a.students){const s=String(p.student_id);S.wish[s]=PK.wishes(p.wishes);S.ek[s]=PK.eiken(p.eiken);if(p.name)S.names[s]=PK.str(p.name)}for(const r of a.rows){const s=String(r.student_id);S.wish[s]??=[];if(r.status==='final')addRow(r,s)}base={cfg:J(S.cfg)}}
+      if(me.role==='staff'){const a=await B.loadAll();S.cfg=PK.cfg(a.settings);for(const p of a.students){const s=String(p.student_id);S.wish[s]=PK.wishes(p.wishes);S.ek[s]=PK.eiken(p.eiken);if(p.name)S.names[s]=PK.str(p.name);if(p.exam)(S.exam??={})[s]=PK.str(p.exam)}for(const r of a.rows){const s=String(r.student_id);S.wish[s]??=[];if(r.status==='final')addRow(r,s)}base={cfg:J(S.cfg)}}
       else{if(!me.id)return null;const a=await B.loadStudent(me.id);S.cfg=PK.cfg(a.settings);if(me.name)S.names[me.id]=PK.str(me.name);S.drafts[me.id]=[];const rows={};for(const r of a.rows)rows[r.id]=r;let prof=a.profile||{};
         // 画面の土台はサーバーの内容。前回送れなかった分があれば、その上に重ねる
         put(prof);for(const r of Object.values(rows))addRow(r,me.id);base=JSON.parse(J(snap()));

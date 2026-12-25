@@ -259,6 +259,23 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .few{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .few div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:10px;background:var(--sunken);min-width:0}.few .win{background:var(--accent-soft)}.few .tag{background:var(--surface)}
 .few b{font-size:14px;white-space:nowrap}.few b{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.few .num{font-size:24px;font-weight:700;line-height:1.2;white-space:nowrap}.few .num small{font-size:13px;font-weight:600}.few em{font-style:normal;font-size:12px;color:var(--ink2)}.few em span{display:inline-block}
+/* 生徒の状態：文字の表ではなく絵で見せる。人の形＝何人がどの状態か、柱＝1人の2週間。色は状態だけに使う */
+#v-jotai{background:var(--surface);margin:0 calc(-1*max(24px,3vw)) -48px;padding:26px max(24px,3vw) 56px}
+.jo-s{margin:0;font-size:22px;font-weight:800;line-height:1.5}
+#v-jotai .g0{--c:var(--muted)}#v-jotai .g1{--c:var(--crit)}#v-jotai .g2{--c:#d99a2b}#v-jotai .g3{--c:var(--good)}
+.jm{display:flex;gap:14px}.jm button{min-width:86px;border:0;background:none;padding:0 0 8px;text-align:left;cursor:pointer;border-bottom:5px solid var(--c)}.jm button[aria-pressed=true]{background:var(--sunken)}.jm button:focus-visible,.jc:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.jp{display:flex;flex-wrap:wrap;gap:4px 3px;align-content:flex-end;min-height:84px}.jp svg{width:22px;height:38px;fill:var(--c)}.jt{display:block;margin-top:10px;font-size:14px;font-weight:700;white-space:nowrap}.jt b{font-size:34px;line-height:1.1;margin-right:2px;font-family:var(--fn)}.jt small{display:block;font-size:14px;line-height:1.5}
+.jo-g{margin-top:38px}.jo-g h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:20px;line-height:1.4}.jo-g h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c)}.jo-g h2 span{font-size:14px;font-weight:500;color:var(--ink2)}
+.jw{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:14px}
+.jc{display:flex;flex-direction:column;border:0;border-radius:12px;background:var(--bg);padding:14px 14px 12px;text-align:left;cursor:pointer;min-width:0}.jc:hover{box-shadow:0 0 0 2px var(--c)}
+.jn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jn b{font-size:17px;line-height:1.4}.jn small{font-size:12px;color:var(--ink2);white-space:nowrap}
+.jb{display:flex;align-items:flex-end;gap:3px;height:78px;margin-top:12px;border-bottom:2px solid var(--line)}.jb i{flex:1 1 0;min-width:0;border-radius:3px 3px 0 0;background:var(--c)}.jb i.p{background:color-mix(in srgb,var(--c) 38%,var(--bg))}.jb i:nth-child(7){margin-right:7px}.jb i.z{background:var(--line)}.jb i.f{background:none}
+.jd{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:3px}.jd em{font-style:normal;font-size:12px;color:var(--ink2);line-height:1.4;text-align:center}
+.js{margin-top:8px;font-size:16px;font-weight:800;line-height:1.45;white-space:nowrap;color:color-mix(in srgb,var(--c) 78%,var(--ink))}.jl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:3px;font-size:12px;color:var(--ink2);white-space:nowrap}.jl b{font-size:16px;color:var(--ink);font-family:var(--fn)}
+.jq u{display:inline-flex;align-items:center;gap:1px;margin-left:6px;text-decoration:none;font-weight:700;font-size:13px}.jq svg{width:11px;height:11px;fill:currentColor}.jq .u{color:var(--good)}.jq .d{color:var(--crit)}.jq .d svg{transform:rotate(180deg)}
+.jo-f{margin:30px 0 0;font-size:12px;color:var(--ink2);max-width:60em}
+@media (max-width:960px){#v-jotai{margin:0 -16px -40px;padding:20px 16px 44px}.jm{gap:8px}.jm button{min-width:0;flex:1 1 0!important}.jp{gap:2px;min-height:0;height:104px;overflow:hidden}.jp svg{width:9px;height:16px}.jt{display:block;margin-top:6px}.jt b{font-size:26px}.jt small{display:block;margin:0;font-size:12px;letter-spacing:-.04em}.jw{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.jc{padding:11px 10px 10px}.jn b{font-size:15px;white-space:nowrap}.jn{display:block}.jn small{display:block}.jb{height:62px;gap:2px}.js{font-size:14px;letter-spacing:-.03em}.jl{display:block}.jl>span{display:block}}
+@media (max-width:370px){.jm{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}.jp{height:52px}.js{font-size:12px;letter-spacing:-.06em}.jl{letter-spacing:-.05em}.jl b{font-size:14px}.jq u{font-size:12px}.jq u{margin-left:3px}}
 #v-fuyu .psub em{white-space:nowrap}
 #v-fuyu .grid2>.card{margin-top:0}
 @media (max-width:600px){.fday{gap:3px}.fday .x{font-size:10px}.fday .x i{display:none}.fday .n{font-size:10px;letter-spacing:-.03em}}
@@ -282,9 +299,11 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 <div class="shell" id="app" hidden>
   <nav class="side" aria-label="メニュー">
     <div class="logo"><b>THINKING</b><small>管理画面</small></div>
+    <button type="button" data-v="jotai"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>生徒の状態<span class="c" id="cntJo" hidden></span></button>
     <button type="button" data-v="today" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>今日<span class="c" id="cntCare" hidden></span></button>
     <button type="button" data-v="fuyu"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>冬合宿</button>
     <a class="lk" href="/app/tokkun/"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>冬期特訓</a>
+    <a class="lk" href="/app/kakomon/?from=admin"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM4 16h4v4H4z"/></svg>過去問カルテ</a>
     <button type="button" data-v="students"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg>生徒</button>
     <button type="button" data-v="quiz"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>小テスト</button>
     <button type="button" data-v="room"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h10v17M15 6h4v15M3 21h18"/><path d="M12 12h.01"/></svg>自習室</button>
@@ -301,6 +320,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
       <span class="sync"><span id="syncT"></span><button type="button" id="reload">更新</button></span>
     </div>
     <section id="v-today"></section>
+    <section id="v-jotai" hidden></section>
     <section id="v-fuyu" hidden></section>
     <section id="v-students" hidden></section>
     <section id="v-quiz" hidden></section>
@@ -484,7 +504,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
   }
 
   /* ---------- 画面 ---------- */
-  var TITLE = { today: '今日', fuyu: '冬合宿', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', ask: '質問', money: '契約・入金' };
+  var TITLE = { jotai: '生徒の状態', today: '今日', fuyu: '冬合宿', students: '生徒', quiz: '小テスト', room: '自習室', tasks: 'やること', ask: '質問', money: '契約・入金' };
   function render() {
     // 見るだけのスタッフには、契約・入金の画面を出さない（データも届かない）
     var mb = $('.side [data-v="money"]'); if (mb) mb.hidden = !D || !D.money;
@@ -493,16 +513,85 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     $('#wkT').textContent = md(MON) + '〜' + md(add(MON, 6)) + (MON === add(TODAY, -((dow(TODAY) + 6) % 7)) ? '（今週）' : '');
     $('#wkN').disabled = add(MON, 7) > TODAY;
     $('#syncT').textContent = hm(new Date(loadedAt).toISOString()) + ' 時点';
-    var c = care(); $('#cntCare').hidden = !c.length; $('#cntCare').textContent = c.length;
+    if (VIEW !== 'jotai') paintJo();
+    var c = care(); $('#cntCare').hidden = true;   // 印の数は「生徒の状態」だけに出す（ここは、ほぼ全員になって役に立たなかった。2026/12/25）
     $('#vt').textContent = TITLE[VIEW];
-    $('#wkNav').hidden = VIEW === 'fuyu' || VIEW === 'students' || VIEW === 'money' || VIEW === 'ask';
+    $('#wkNav').hidden = VIEW === 'jotai' || VIEW === 'fuyu' || VIEW === 'students' || VIEW === 'money' || VIEW === 'ask';
     Object.keys(TITLE).forEach(function (k) { $('#v-' + k).hidden = k !== VIEW; });
     $$('.side [data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VIEW); b.setAttribute('aria-current', b.dataset.v === VIEW ? 'page' : 'false'); });
-    ({ today: vToday, fuyu: vFuyu, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, ask: vAsk, money: vMoney })[VIEW](c);
+    ({ jotai: vJotai, today: vToday, fuyu: vFuyu, students: vStudents, quiz: vQuiz, room: vRoom, tasks: vTasks, ask: vAsk, money: vMoney })[VIEW](c);
     bindRows();
   }
   function who(s) { return '<span class="who"><b>' + esc(s.name) + '</b><small>' + esc(s.code + '・' + (s.room ? '自習室のみ' : (s.grade || ''))) + '</small></span>'; }
   function bindRows() { $$('[data-sid]').forEach(function (r) { r.onclick = function (e) { var hit = e.target.closest('button,a,input,label'); if (hit && hit !== r && !e.target.closest('[data-sid] .who')) return; openStudent(r.dataset.sid); }; }); }
+
+  /* ---------- 生徒の状態（2026/12/25）：1人1行。「この子は今どうなのか」を言葉で書く。全体の平均やタイルは出さない ----------
+     今週（月曜〜いま）を、先週の同じ曜日・同じ時刻までと比べる。小テストは、いちばん新しい回と、その前の回を、両方で受けた科目だけで比べる */
+  var JO = { cur: null, prev: null, mon: null, busy: false, err: false };
+  function loadJo() {
+    var mon = add(TODAY, -((dow(TODAY) + 6) % 7)); JO.busy = true; JO.err = false;
+    Promise.all([rpc('admin_overview', { p_mon: mon }), rpc('admin_overview', { p_mon: add(mon, -7) })]).then(function (r) { JO.cur = r[0]; JO.prev = r[1]; JO.mon = mon; JO.at = Date.now(); JO.busy = false; paintJo(); if (VIEW === 'jotai') { vJotai(); bindRows(); } })
+      .catch(function (e) { JO.busy = false; if (e.expired) return again(); JO.err = true; console.error(e); if (VIEW === 'jotai') vJotai(); });
+  }
+  // 自習室の分。重なり（2台で入った時など）は1つに数える。抜けた知らせがない回は、次に入った時刻まで（無ければ16時間までは今まで）
+  function joMin(rows, t0, t1, now) {
+    var by = {}; (rows || []).forEach(function (r) { if (r[0]) (by[r[0]] = by[r[0]] || []).push([Date.parse(r[1]), r[2] ? Date.parse(r[2]) : null]); });
+    Object.keys(by).forEach(function (k) { var end = 0, m = 0, l = by[k].sort(function (a, b) { return a[0] - b[0]; });
+      l.forEach(function (x, i) { var b = x[1] != null ? x[1] : l[i + 1] ? l[i + 1][0] : now - x[0] < 16 * 36e5 ? now : x[0], a = Math.max(x[0], t0, end); b = Math.min(b, t1); if (b > a) { m += (b - a) / 6e4; end = b; } }); by[k] = m; });
+    return by;
+  }
+  function joList() {
+    if (!JO.cur) return null;
+    var now = Date.parse(JO.cur.now) || Date.now(), t0 = startOf(JO.mon), W = 7 * 864e5, a = joMin(JO.cur.room, t0, now, now), b = joMin(JO.prev.room, t0 - W, now - W, now - W);
+    var ago = function (t) { return t ? Math.round((startOf(TODAY) - startOf(jst(t))) / 864e5) : null; }, qz = {};
+    (JO.cur.quiz || []).forEach(function (r) { var w = add(r[1], -dow(r[1])), o = (qz[r[0]] = qz[r[0]] || {}), x = (o[w] = o[w] || {}); if (!x[r[2]] || r[1] < x[r[2]][0]) x[r[2]] = [r[1], r[3]]; });
+    var sun = add(TODAY, -dow(TODAY)); if (sun === TODAY) sun = add(sun, -7);   // 日曜の当日は、まだ入れている途中なので前の回を見る
+    var out = (JO.cur.students || []).filter(function (s) { return !s.beta && s.member !== 'room'; }).map(function (s) {
+      var x = { s: s, room: a[s.id] || 0, room0: b[s.id] || 0, dr: ago(s.last_room), ds: ago(s.last_seen) }, q = qz[s.id] || {}, ks = Object.keys(q).sort().reverse(), n = q[ks[0]], p = q[ks[1]];
+      var av = function (o, only) { var k = Object.keys(o).filter(function (k) { return !only || only[k]; }); return k.length ? k.reduce(function (t, k) { return t + o[k][1]; }, 0) / k.length : null; };
+      if (n) { x.qd = ks[0]; x.q = av(n); if (p) { x.qp = av(p); var c = av(n, p), d = av(p, n); if (c != null && d != null) x.dq = c - d; } }
+      x.noq = ks[0] !== sun;
+      var ex = (s.targets || []).map(function (t) { return t.d; }).filter(function (d) { return d && d >= TODAY; }).sort()[0]; x.ex = ex ? Math.round((startOf(ex) - startOf(TODAY)) / 864e5) : null;
+      var why = [], g = 3, far = function (d) { return d == null ? 99 : d; };
+      if (far(x.dr) >= 5) why.push(x.dr == null ? '自習室に まだ来たことがない' : '自習室に ' + x.dr + '日 来ていない');
+      if (far(x.ds) >= 5) why.push(x.ds == null ? 'ポータルを まだ開いていない' : 'ポータルを ' + x.ds + '日 開いていない');
+      if (far(x.dr) >= 5 && far(x.ds) >= 5) g = 0;
+      var dn = [];
+      if (x.room0 >= 180 && x.room < x.room0 / 2 && far(x.dr) < 5) dn.push('自習が 先週の半分より少ない');
+      if (x.dq != null && x.dq <= -10 && !x.noq) dn.push('小テストが ' + Math.round(-x.dq) + '% 下がった');
+      if (g && dn.length) g = 1;
+      why = why.concat(dn); if (x.noq) why.push(md(sun) + 'の小テストが まだ');
+      if (g === 3 && why.length) g = 2;
+      if (g === 3) { if (x.dq >= 10) why.push('小テストが ' + Math.round(x.dq) + '% 上がった'); if (x.room >= 120 && x.room > x.room0 * 1.5) why.push('自習が 先週より増えた'); x.up = why.length > 0; }
+      x.g = g; x.why = why; return x;
+    });
+    return out.sort(function (p, q) { return p.g - q.g || (p.ex == null ? 999 : p.ex) - (q.ex == null ? 999 : q.ex) || (p.s.code < q.s.code ? -1 : 1); });
+  }
+  function paintJo() { var l = joList(), c = $('#cntJo'); if (!c || !l) return; var n = l.filter(function (x) { return x.g < 2; }).length; c.hidden = !n; c.textContent = n; }
+  // 日ごとの自習（先週の月曜から14日。これからの日は null）
+  function joDays() {
+    var now = Date.parse(JO.cur.now) || Date.now(), t0 = startOf(JO.mon) - 7 * 864e5, rows = (JO.prev.room || []).concat(JO.cur.room || []), o = {};
+    for (var i = 0; i < 14; i++) { var d0 = t0 + i * 864e5; if (d0 > now) break; var m = joMin(rows, d0, Math.min(d0 + 864e5, now), now); Object.keys(m).forEach(function (k) { (o[k] = o[k] || {})[i] = m[k]; }); }
+    return { by: o, n: i };
+  }
+  var JOF = null, MAN = '<svg viewBox="0 0 20 34" aria-hidden="true"><circle cx="10" cy="6" r="5"/><path d="M2 18c0-4 3.500-6 8-6s8 2 8 6v6c0 1.500-2.500 1.500-2.500 0h-1v8.500c0 2-3.500 2-3.500 0V26H9v6.500c0 2-3.500 2-3.500 0V24h-1C4.500 25.500 2 25.500 2 24z"/></svg>';
+  function vJotai() {
+    var box = $('#v-jotai'), mon = add(TODAY, -((dow(TODAY) + 6) % 7));
+    if ((!JO.cur || JO.mon !== mon || Date.now() - JO.at > 12e4) && !JO.busy && !JO.err) loadJo();
+    var L = joList(); if (!L) { box.innerHTML = '<p class="jo-s">' + (JO.err ? '読み込めませんでした。「更新」を押してください' : '1人ずつの状態を まとめています') + '</p>'; return; }
+    paintJo();
+    var G = ['止まっている', '落ちてきた', '少し気になる', 'いつもどおり'], N = G.map(function (g, i) { return L.filter(function (x) { return x.g === i; }).length; }), D14 = joDays(), DW = '月火水木金土日';
+    // 1人の絵：柱1本＝1日の自習（上限8時間）。左の7本が先週、右の7本が今週
+    var bars = function (x) { var o = D14.by[x.s.id] || {}, h = ''; for (var i = 0; i < 14; i++) { var m = o[i] || 0; h += '<i class="' + (i < 7 ? 'p' : 'n') + (i >= D14.n ? ' f' : m < 1 ? ' z' : '') + '" style="height:' + (i >= D14.n ? 0 : m < 1 ? 3 : Math.max(7, Math.min(100, m / 480 * 100))).toFixed(0) + (i >= D14.n || m >= 1 ? '%' : 'px') + '"></i>'; } return '<span class="jb" role="img" aria-label="自習 今週 ' + dur(x.room) + '・先週の同じ時点 ' + dur(x.room0) + '">' + h + '</span><span class="jd"><em>先週</em><em>今週</em></span>'; };
+    // いちばん大事な1つだけを、短く書く
+    var say = function (x) { var t = Math.min(x.dr == null ? 999 : x.dr, x.ds == null ? 999 : x.ds); return x.g === 0 ? (t > 900 ? 'まだ一度も来ていない' : t + '日 来ていない') : x.g === 1 ? (x.room0 >= 180 && x.room < x.room0 / 2 ? '自習が ' + (x.room < 1 ? '0に' : '先週の' + Math.max(1, Math.round(x.room / x.room0 * 10)) + '割') : '小テスト ' + Math.round(-x.dq) + '%ダウン') : x.g === 2 ? (x.dr == null || x.dr >= 5 ? (x.dr == null ? '自習室に来たことがない' : '自習室に' + x.dr + '日なし') : x.noq ? '小テストがまだ' : (x.ds == null ? 'ポータルがまだ' : 'ポータル' + x.ds + '日なし')) : x.dq >= 10 ? '小テスト ' + Math.round(x.dq) + '%アップ' : x.room >= 120 && x.room > x.room0 * 1.5 ? '自習が増えた' : ''; };
+    var quiz = function (x) { if (x.q == null) return '<span class="jq no">小テスト なし</span>'; var d = x.dq == null ? 0 : Math.round(x.dq); return '<span class="jq">小テスト <b>' + Math.round(x.q) + '</b>%' + (Math.abs(d) >= 5 ? '<u class="' + (d > 0 ? 'u' : 'd') + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l5 6H8v4H4V7H1z"/></svg>' + Math.abs(d) + '</u>' : '') + '</span>'; };
+    box.innerHTML = '<div class="jm">' + G.map(function (g, i) { return N[i] ? '<button type="button" class="g' + i + '" data-jo="' + i + '" aria-pressed="' + (JOF === i) + '" style="flex:' + N[i] + ' 1 0"><span class="jp">' + Array(N[i] + 1).join(MAN) + '</span><span class="jt"><b>' + N[i] + '</b>人<small>' + g + '</small></span></button>' : ''; }).join('') + '</div>' +
+      G.map(function (g, i) { var l = L.filter(function (x) { return x.g === i; }); if (!l.length || (JOF != null && JOF !== i)) return ''; return '<section class="jo-g g' + i + '"><h2>' + g + '<span>' + l.length + '人</span></h2><div class="jw">' + l.map(function (x) { var t = say(x);
+        return '<button type="button" class="jc g' + i + '" data-sid="' + x.s.id + '"><span class="jn"><b>' + esc(x.s.name) + '</b><small>' + esc(x.s.grade || '') + '</small></span>' + bars(x) + '<span class="js">' + (t ? esc(t) : '&nbsp;') + '</span><span class="jl">' + quiz(x) + (x.ex == null ? '' : '<span class="je">試験 <b>' + x.ex + '</b>日</span>') + '</span></button>'; }).join('') + '</div></section>'; }).join('') +
+      '<p class="jo-f">柱1本は、その日の自習時間（いちばん上が8時間）。左の7本が先週、右の7本が今週です。小テストは1回目の正答率の平均で、矢印は前の回との差です。</p>';
+    $$('#v-jotai [data-jo]').forEach(function (b) { b.onclick = function () { JOF = JOF === +b.dataset.jo ? null : +b.dataset.jo; vJotai(); bindRows(); }; });
+  }
 
   function vToday(c) {
     var w = lastTest(), took = D.st.filter(function (s) { return testOf(s, w).n; }).length;
@@ -1320,6 +1409,7 @@ table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
     var h = '<div class="dwh"><span class="who"><b>' + esc(s.name) + '</b><small>' + esc([s.code, s.kana, s.grade, s.pen ? 'ペンネーム ' + s.pen : ''].filter(Boolean).join('・')) + '</small></span><button type="button" class="x" id="dwX" aria-label="閉じる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dwb">';
     h += '<div class="card"><div class="ch"><h2>受講科目</h2><span class="note">やることリストと小テストの入力に出る科目</span></div><div class="subj" id="subjBox">' + SUBJ.map(function (k) { var on = s.subjects ? s.subjects.indexOf(k) >= 0 : false; return '<label class="' + (on ? 'on' : '') + '"><input type="checkbox" value="' + esc(k) + '"' + (on ? ' checked' : '') + '>' + esc(k) + '</label>'; }).join('') + '</div>' +
       '<div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap"><button type="button" class="btn" id="subjSave" disabled>受講科目を保存</button><span class="msg" id="subjMsg">' + (s.subjects ? s.subjects.length + '科目' : '未設定（いまは全科目が出ています）') + '</span></div></div>';
+    if (s.code) h += '<div class="card"><div class="ch"><h2>過去問カルテ</h2><span class="note">合格ラインまであと何問か・どこを落としたか</span></div><a class="btn ghost" href="/app/kakomon/?from=admin&s=' + encodeURIComponent(s.code) + '">' + esc(s.name) + 'さんのカルテを開く</a></div>';
     if (canMoney()) h += '<div class="card"><div class="ch"><h2>契約と入金</h2><span class="note">支払方法・金額・名義と、月ごとの入金</span></div><div id="ctBox"><div class="empty">読み込んでいます…</div></div></div>';
     if (canEdit()) h += roomLinkCard() + relinkCard(s);
     if (canEdit()) h += '<details class="card ifd"><summary><h2>生徒の情報を直す</h2><span class="note">名前・学年・コース・在籍など</span></summary>' + infoForm(s) + '</details>';

@@ -17,12 +17,19 @@ const PortalStore = (() => {
   const all = async p => { const out = []; for (let i = 0; ; i += 1000) { const d = await req(p, { headers: { Range: i + '-' + (i + 999) } }); out.push(...d); if (d.length < 1000) return out; } };
   const one = async p => (await req(p))[0] || null;
   const settings = async () => (await one('kakomon_settings?select=body&id=eq.1'))?.body;
+  // 新しい見せ方（karte.js）を出すか。features の karte2：all＝全員、beta＝見本の生徒とスタッフ。読めない時は今までの画面
+  const look2 = async role => { try {
+    const st = (await one('features?select=stage&key=eq.karte2'))?.stage; if (st === 'all') return true; if (st !== 'beta') return false;
+    if (role === 'staff') return true;
+    return !!(await one('students?select=beta&limit=1'))?.beta;
+  } catch (e) { return false; } };
   const up = (t, conflict, rows) => req(t + '?on_conflict=' + conflict, { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) });
   return () => ({
     async me() {
       if (!sess()) return relogin();
       const d = await req('rpc/kakomon_me', { method: 'POST', body: '{}' });
-      return d && d.role ? { id: d.student_id, role: d.role, name: d.name } : { id: '', role: 'unlinked', code: null };
+      if (!d || !d.role) return { id: '', role: 'unlinked', code: null };
+      return { id: d.student_id, role: d.role, name: d.name, k2: await look2(d.role), ro: !!sess()?.profile?.ro };
     },
     async loadData() { return (await one('kakomon_data?select=body&id=eq.1'))?.body ?? null; },
     async loadStudent(s) {
@@ -31,8 +38,10 @@ const PortalStore = (() => {
     },
     async loadAll() {
       const [p, n, rows, st] = await Promise.all([all('kakomon_profiles?select=student_id,wishes,eiken&order=student_id'), req('rpc/kakomon_students', { method: 'POST', body: '{}' }), all('kakomon_records?select=student_id,' + COL + '&status=eq.final&order=student_id,id'), settings()]);
+      // 最初の試験の日（ポータルの志望校に入れた試験日）。読めなくても、一覧は出す
+      const ex = {}; try { const t = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }), [ts, ss] = await Promise.all([all('targets?select=student_id,exam_date&exam_date=gte.' + t + '&order=exam_date'), all('students?select=person_id,code')]), c = new Map(ss.map(x => [x.person_id, x.code])); for (const x of ts) { const k = c.get(x.student_id); if (k) ex[k] ??= x.exam_date; } } catch (e) {}
       const m = new Map(p.map(x => [x.student_id, x])); for (const x of n || []) m.set(x.student_id, { ...m.get(x.student_id), student_id: x.student_id, name: x.name });
-      return { students: [...m.values()], rows, settings: st };
+      return { students: [...m.values()].map(x => ({ ...x, exam: ex[x.student_id] })), rows, settings: st };
     },
     async saveProfile(s, p) { await up('kakomon_profiles', 'student_id', [{ student_id: s, ...p }]); },
     async upsert(s, rows) { if (rows.length) await up('kakomon_records', 'student_id,id', rows.map(r => ({ student_id: s, ...r }))); },

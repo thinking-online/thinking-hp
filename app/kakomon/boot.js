@@ -11,7 +11,7 @@ const KakomonBoot=async(makeBackend,C={},base='')=>{
     if(me.role==='unlinked'){const c=show('はじめに、本人の確認が必要です',me.code?['LINEと塾の番号が、まだつながっていません。','下の確認コードを、いつものLINEでスタッフに送ってください。つながると、過去問カルテが使えます。']:'LINEと塾の番号が、まだつながっていません。いつものLINEでスタッフに連絡してください。','もう一度開く',()=>location.reload());
       if(me.code){const d=document.createElement('p');d.id='code';d.textContent=me.code;d.style.cssText='font-size:30px;font-weight:700;letter-spacing:.15em;text-align:center;margin:14px 0 2px;user-select:all';c.insertBefore(d,c.lastChild)}return}
     const data=await backend.loadData();if(!data)throw Error('大学データがありません（04_data.sql が未実行）');
-    globalThis.DB=data;for(const f of['core.js','pack.js','store.js','app.js'])await load(f);
+    globalThis.DB=data;for(const f of['core.js','pack.js','store.js','karte.js','app.js'])await load(f);
     let once=me;const inner=backend.me;backend.me=async()=>{const m=once;once=null;return m||inner.call(backend)};
     await KakomonStart(backend,C);
   }catch(e){console.error('[過去問カルテ] 読み込めませんでした',e);show('読み込めませんでした','通信を確かめて、もう一度開いてください。','もう一度読み込む',()=>location.reload())}

@@ -355,6 +355,8 @@
   .c-go .t-btn { min-height: 58px; font-size: 17px; border-radius: var(--r-lg); }
   .c-go .t-btn svg { width: 22px; height: 22px; }
   .c-go p { margin: 10px 2px 0; font-size: 12.5px; line-height: 1.7; color: var(--ink2); text-align: center; }
+  .c-go .rl-b { min-height: 48px; margin-top: 14px; font-size: 14.5px; border-radius: var(--r-md); } .c-go .rl-b svg, .rl-me .rl-b svg { width: 18px; height: 18px; flex: none; } .t-btn.rl-b.ok { background: var(--good-soft); color: var(--good); } .rl-t { margin-top: 8px; }
+  .rl-me .rl-g { display: grid; gap: 10px; margin: 16px 0 0; } .t-card.rl-me p.rl-n { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
   .c-go p b { font-family: var(--f-num); color: var(--ink); white-space: nowrap; }
   .c-pre { margin: 20px 0 0; padding: 16px var(--pad); border: 1px solid var(--line); border-radius: var(--r-md); font-size: 13px; line-height: 1.7; color: var(--ink2); }
   .c-pre b { color: var(--yellow); }
@@ -796,6 +798,7 @@
 <!-- ───────── G50 マイページ ───────── -->
 <div class="t-wrap ip-scr ip-main" id="s-me">
   <header class="t-band"><div class="t-brandline"><img class="t-logo" src="/app/img/854d3e1439.webp" alt="家勉部"></div><h1>マイページ</h1><p class="t-sub">あなたの設定</p></header>
+  <div id="meRoom"></div>
   <div id="meHonbu"></div>
   <h2 class="t-sec">あなたの設定</h2>
   <div class="t-list">
@@ -850,6 +853,7 @@
 <script src="/app/ippan/dan.js"></script><!-- 王冠の塔（個人のランキング。camp-shell.js・camp-mission.js が使う） -->
 <script src="/app/ippan/tozai.js"></script><!-- 東西対決の絵（赤と青の王様。camp-shell.js が使う） -->
 <script src="/app/ippan/hroom.js"></script><!-- 本入部した人の自習室（1/7 から） -->
+<script src="/app/ippan/roomlink.js"></script><!-- 自分専用の自習室リンク（camp-shell.js・juku.js・マイページが使う） -->
 <script src="/app/ippan/camp-shell.js"></script><!-- 合宿生（申し込んだ人）の画面：下の5つのタブ・自習室・ランキング・＋α強化・メニュー -->
 <script>
 (function () {
@@ -1634,7 +1638,7 @@
     prefs.filter(function (p) { return p.n >= 1; }).sort(function (x, y) { return y.avg - x.avg; }).forEach(function (p, k) { p.r = k + 1; });
     return { today: t, days: 15, start: '2026-12-23T00:00:00+09:00', end: '2027-01-07T00:00:00+09:00', n: 1284, live: { all: 186, camp: 121 },
       rules: { capMin: 720, minPerCrown: 6, stampMin: 30, prefMin: 1, helper: 7 },
-      me: { code: 'W38271', pen: (a && a.pen) || 'みほん', lv: (a && a.level) || 11, pref: (a && a.pref) || params.get('ken') || '東京', given: (a && a.given) || 'たろう', link: params.get('nolink') ? null : 'https://zoom.us/', mins: mins, total: tot, crowns: Math.floor(tot / 6), stamp: stamp,
+      me: { code: 'W38271', pen: (a && a.pen) || 'みほん', lv: (a && a.level) || 11, pref: (a && a.pref) || params.get('ken') || '東京', given: (a && a.given) || 'たろう', link: params.get('nolink') ? null : 'https://zoom.us/', go: 'https://thinking-online.com/room/mihon', mins: mins, total: tot, crowns: Math.floor(tot / 6), stamp: stamp,
         streak: streak, best: Math.max(streak, 3), stamps: stamp.filter(Boolean).length, medals: ['first', 's3', 'h15'].filter(function (m) { return tot >= 30 && (m !== 'h15' || tot >= 900); }), rank: tot ? 128 : 0 },
       top: top, near: tot ? [{ r: 127, pen: 'ゆず', lv: 10, crowns: Math.floor(tot / 6) + 3 }, { r: 128, pen: (a && a.pen) || 'みほん', lv: 11, crowns: Math.floor(tot / 6), me: true }, { r: 129, pen: 'あさひ', lv: 12, crowns: Math.floor(tot / 6) - 2 }] : [],
       prefs: prefs, ew: { e: { n: 642, crowns: 0, avg: 58.4, medals: 1310, medalAvg: 2.04 }, w: { n: 619, crowns: 0, avg: 61.2, medals: 1290, medalAvg: 2.08 }, split: 22, fixed: false, eastLast: '静岡', westFirst: '愛知' },
@@ -1684,6 +1688,7 @@
     if (window.IPPlan) IPPlan.home($('hmPlan'));
     if (window.Tango) Tango.home($('hmWords'), me);
     if (window.Kouza) Kouza.home($('hmKouza'), me);
+    if (window.RoomLink) RoomLink.me($('meRoom'), me.camp);   // マイページの「自分専用の自習室リンク」（合宿の人だけ）
     if (window.Honbu) Honbu.entry($('meHonbu'), me);   // マイページの「本入部の管理」   // 講座の入口（受付が始まるまでは確かめる人だけ）
     go('home');
     var h = $('s-home'); h.classList.remove('ip-in');
@@ -1730,7 +1735,7 @@
     else if (PV === 'ob') startOb();
     else if (PV === 'q') { startQ(); if (params.get('i')) { qi = +params.get('i'); drawQ(0); } }
     else if (PV === 'home') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: params.get('t') === '0' ? '' : '早稲田大学 文化構想学部', onboarded: true, juku: params.get('juku') === '1', tester: params.get('kz') === '1' }; own(); drawHome(); }
-    else if (['ev', 'win', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false }; drawHome(); showTab(PV); }
+    else if (['ev', 'win', 'shelf', 'kai', 'me'].indexOf(PV) >= 0) { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '早稲田大学 文化構想学部', onboarded: true, juku: false, camp: PV === 'me' && params.get('go') ? { can: true, joined: true, code: 'W38271', go: 'https://thinking-online.com/room/mihon' } : undefined }; drawHome(); showTab(PV); }
     else if (PV === 'apply' || PV === 'campjoin' || PV === 'camp' || PV === 'plan' || PV === 'planv' || PV === 'tango') {   // plan・planv は計画ツール（&plan=1 で合宿の画面に計画あり）・tango は英単語帳
       var joined = PV === 'camp' || PV === 'plan' || PV === 'planv' || PV === 'tango';
       st.me = { nickname: 'みほん', lineName: 'みほんのLINE', grade: '高2', role: '高校生', level: 11, target: '', onboarded: true, juku: false, camp: { can: true, open: false, joined: joined, code: '' } };

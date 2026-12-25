@@ -484,6 +484,12 @@ function renderRoomLog(){
 /* ホームの上の「入る」：自習室の画面のボタンと同じ動き。入れない時（先生の画面・リンクの準備中）は、わけが読める自習室の画面へ */
 $('#rmGo').onclick=()=>{if(window.TP&&TP.real&&((TP.role==='staff'&&!TP.beta)||!TP.joinUrl))go('room');$('#roomBtn').click()};
 $('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
+/* 自分専用の自習室リンク：本番は app-real.js が TP.roomGo を入れて rlkOn() を呼ぶ。先生が生徒の画面を見ている時は出さない（鍵は本人だけ） */
+function rlkOn(){$$('[data-rlk]').forEach(b=>{b.hidden=false;const s=b.querySelector('span'),t0=s.textContent;b.onclick=()=>{const u=window.TP&&TP.roomGo||'https://thinking-online.com/room/mihon',
+  old=()=>{const a=document.createElement('textarea');a.value=u;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok},
+  done=ok=>{s.textContent=ok?'コピーしました':'コピーできませんでした';clearTimeout(b._t);b._t=setTimeout(()=>{s.textContent=t0},3000)};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u).then(()=>done(true),()=>done(old())):done(old())}});$('#rlkCard').hidden=false}
+window.__RLK=rlkOn;if(!window.TP)rlkOn();
 $('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom();if($('#p-more').classList.contains('on'))renderMore()};
 
 /* ===== tests ===== */

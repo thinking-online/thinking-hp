@@ -908,6 +908,8 @@ section.today .s{font-size:13px;color:var(--ink2)}
 .faces i.anon::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ink2)}
 .faces i.more{font-size:11px}
 .btn.rgo{min-height:56px;font-size:17px}
+/* 自分専用の自習室リンク（自習室とマイページ） */
+.rlk[hidden],.rlkc[hidden]{display:none}.rlkc b{font-size:16px}.rlkc p{margin:4px 0 14px;font-size:14px;color:var(--ink2)}.rlkc p.n{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
 .btn.rgo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round}
 .rtodo{border:none;background:var(--sunken);border-radius:8px;padding:12px;width:100%;font-size:14px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px}
 .rrule{font-size:12px;color:var(--muted);line-height:1.6}
@@ -2328,6 +2330,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <div class="rprog" id="roomProg" hidden><div class="rp-bar"><i id="roomBar"></i></div><div class="rp-lab"><span id="roomFrom"></span><span>22:00 記録OK</span></div></div>
           <div class="rpeople"><span class="faces" id="faces"></span><span class="ptx" id="presTx"><span class="pn"><b class="num" id="presN">12</b>人が自習中</span><small id="presWho">そうた・みお も来てる</small></span></div>
           <button class="btn rgo" id="roomBtn" type="button"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><span id="roomBtnT">自習室に入る</span></button>
+          <button class="btn ghost rlk" type="button" data-rlk hidden><span>自分専用のリンクをコピー</span></button>
           <button class="btn ghost" id="roomLeave" type="button" hidden>（デモ）Zoomを退出した</button>
           <button class="rlogbtn" id="roomLogBtn" type="button" aria-expanded="false" aria-controls="roomLogBox"><span>今日の入室の記録</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
           <div class="rlogx" id="roomLogBox" hidden></div>
@@ -2546,6 +2549,7 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
       <section class="page" id="p-more">
         <header class="top"><div><button class="back" type="button" data-go="test" style="padding:0">‹ 記録</button><div class="sub">ゆうき・高3・文系</div><h1>設定とその他</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
         <div id="moreMain" style="display:flex;flex-direction:column;gap:16px">
+          <section class="card rlkc" id="rlkCard" hidden><b>自習室のあなた専用の入口</b><p>どの端末からでも、このリンクで自習室に入れます。ずっと同じリンクです。</p><button class="btn" type="button" data-rlk><span>リンクをコピー</span></button><p class="n">入った時間があなたの記録になるので、ほかの人には送らないでください。</p></section>
           <section class="legacy">
             <div class="k" id="lgK">THINKINGでの記録・98日目</div>
             <div class="grid"><div><b id="lgTasks">486</b><small>終えた課題</small></div><div><b id="lgRoom">58<i>時間</i></b><small>自習室の時間</small></div><div><b id="lgDays">41</b><small>自習室の日数</small></div></div>
@@ -3209,6 +3213,12 @@ function renderRoomLog(){
 /* ホームの上の「入る」：自習室の画面のボタンと同じ動き。入れない時（先生の画面・リンクの準備中）は、わけが読める自習室の画面へ */
 $('#rmGo').onclick=()=>{if(window.TP&&TP.real&&((TP.role==='staff'&&!TP.beta)||!TP.joinUrl))go('room');$('#roomBtn').click()};
 $('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
+/* 自分専用の自習室リンク：本番は app-real.js が TP.roomGo を入れて rlkOn() を呼ぶ。先生が生徒の画面を見ている時は出さない（鍵は本人だけ） */
+function rlkOn(){$$('[data-rlk]').forEach(b=>{b.hidden=false;const s=b.querySelector('span'),t0=s.textContent;b.onclick=()=>{const u=window.TP&&TP.roomGo||'https://thinking-online.com/room/mihon',
+  old=()=>{const a=document.createElement('textarea');a.value=u;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,999);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok},
+  done=ok=>{s.textContent=ok?'コピーしました':'コピーできませんでした';clearTimeout(b._t);b._t=setTimeout(()=>{s.textContent=t0},3000)};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u).then(()=>done(true),()=>done(old())):done(old())}});$('#rlkCard').hidden=false}
+window.__RLK=rlkOn;if(!window.TP)rlkOn();
 $('#roomBtn').onclick=()=>{room=room.in?room:{in:true,since:Date.now()};store.set('room',room);renderRoom();toast('Zoomが開いたら、カメラだけオンにしてね','happy')};
 $('#roomLeave').onclick=()=>{const m=Math.max(1,Math.round((Date.now()-room.since)/60000));room={in:false,last:'1:24'};store.set('room',room);renderRoom();toast('おつかれさま。今日の自習は1時間24分（デモの値）','happy')};
 

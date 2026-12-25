@@ -726,6 +726,8 @@
     var sub = document.querySelector('#p-more .top .sub');
     if (sub) sub.textContent = window.TP.member === 'room' ? [window.TP.given, '自習室'].filter(Boolean).join('・')
       : [window.TP.given, st && st.grade !== '未設定' && st.grade, st && st.track && st.track !== '未定' ? st.track : ''].filter(Boolean).join('・');
+    // 自分専用の自習室リンク（ずっと変わらない /room/<鍵>）：本人の時だけ
+    if (window.TP.role === 'student') sb('rpc/my_room_key', { method: 'POST', body: '{}' }).then(function (k) { if (typeof k === 'string' && /^[a-f0-9]{16,40}$/.test(k) && window.__RLK) { window.TP.roomGo = 'https://thinking-online.com/room/' + k; window.__RLK(); } }).catch(function () {});
     // 冬期特訓の入口：参加する生徒だけ（先生が生徒の画面を見ている時も出す）
     sb('tokkun_members?select=student_id&student_id=eq.' + view).then(function (r) {
       var c = $('#tkCard'); if (!c || !r.length || jst() > '2027-01-31') return;

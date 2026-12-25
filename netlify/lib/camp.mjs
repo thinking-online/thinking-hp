@@ -224,9 +224,12 @@ export function applyPatch(b) {
 
 export async function memberOf(id) {
   const q = 'camp_members?select=member_id,code,pen_name,level,pref,given_name';
-  const r = await db(q + ',invite,juku,mihon&member_id=eq.' + encodeURIComponent(id)).catch(() => db(q + '&member_id=eq.' + encodeURIComponent(id)));   // invite は 0057
+  const r = await db(q + ',invite,juku,mihon,room_key&member_id=eq.' + encodeURIComponent(id)).catch(() => db(q + '&member_id=eq.' + encodeURIComponent(id)));   // invite は 0057
   return r && r[0];
 }
+
+/** 自分専用の自習室リンク（ずっと変わらない。開くと room.mjs が、その時の専用 Zoom へ）。本人にだけ返す */
+export const goUrl = cm => (cm && cm.room_key ? 'https://thinking-online.com/room/' + cm.room_key : undefined);
 
 // 紹介で申し込んだ人数（だめでも画面は出す）
 export async function refsOf(id) { return ((await db('camp_members?select=code&ref_by=eq.' + encodeURIComponent(id)).catch(() => [])) || []).length; }

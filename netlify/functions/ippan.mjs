@@ -212,7 +212,8 @@ async function campMe(r) {
   const wait = await campWait(r);
   const text = textOk(cm, r) || undefined;   // 冬休みテキストを読めるか（中身は op yomu）
   const refs = cm && wait ? await Camp.refsOf(cm.member_id) : 0;   // 待っている間も、紹介で申し込んだ人数を見せる（塾長 2026/12/22）
-  return { can: open || !!r.tester || !!cm, open, joined: !!cm && !wait, code: cm ? cm.code : '', text, ...(wait ? { wait, refs: refs || undefined, invite: cm && cm.invite || undefined, applied: cm ? { code: cm.code, pen: cm.pen_name, given: cm.given_name, pref: cm.pref, lv: cm.level } : undefined } : {}) };
+  const go = cm && !wait && !cm.mihon && (cm.juku || Camp.roomFree() || await honbuOf(r)) ? Camp.goUrl(cm) : undefined;   // マイページの「自分専用のリンク」
+  return { can: open || !!r.tester || !!cm, open, joined: !!cm && !wait, code: cm ? cm.code : '', text, go, ...(wait ? { wait, refs: refs || undefined, invite: cm && cm.invite || undefined, applied: cm ? { code: cm.code, pen: cm.pen_name, given: cm.given_name, pref: cm.pref, lv: cm.level } : undefined } : {}) };
 }
 // 本入部しているか（有料講座の印 me.kouza.honnyubu）。1/7 からの鍵（計画・英単語帳・合宿）を、本入部した人だけ外す
 async function honbuOf(r) { if (r.honbu == null) r.honbu = !!(await Kouza.paidMap(r.id)).honnyubu; return r.honbu; }
@@ -222,6 +223,7 @@ async function campView(r, cm, lite) {   // lite … 開いている間の読み
     lite ? null : Plan.get(cm.member_id, hb).catch(() => null), lite ? cm.invite || null : Mission.ensureInvite(cm).catch(() => null), lite ? null : Print.memberPrint(cm.member_id).catch(() => null)]);
   const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
   const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
+  if (!cm.mihon && (may || cm.juku)) v.me.go = Camp.goUrl(cm);
   return lite ? { ...v, lite: true } : { ...v, plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;

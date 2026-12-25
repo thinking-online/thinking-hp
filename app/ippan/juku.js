@@ -124,8 +124,8 @@
     var sub = t.test ? '小テスト ' + t.test : '';
     return '<button class="jk-todo" type="button" data-jktodo><span><small>塾の今日のやること</small><b>' + (t.left ? '通常メニューで確かめる' : '今日の分は、全部終わり') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><em>' + (t.left ? 'のこり<b>' + t.left + '</b>こ' : '') + '</em>' + CHEV + '</button>';
   }
-  function room() {
-    return '<div class="c-go"><button class="t-btn go" type="button" data-jkroom>' + svg('<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/>') + '自習室に入る</button><p>いつもの塾の自習室です。入っている時間が、塾の記録と合宿の両方に入ります（数分おくれて出ます）</p></div>';
+  function room(go) {
+    return '<div class="c-go"><button class="t-btn go" type="button" data-jkroom>' + svg('<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/>') + '自習室に入る</button><p>いつもの塾の自習室です。入っている時間が、塾の記録と合宿の両方に入ります（数分おくれて出ます）</p>' + (go && window.RoomLink ? RoomLink.copy(go) + '<p class="rl-n">パソコンやタブレットは、このリンクから。ほかの人には送らないでください</p>' : '') + '</div>';
   }
   function menu(row) {
     var t = todo();

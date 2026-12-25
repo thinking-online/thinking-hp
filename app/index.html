@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-4a3a11f163.css">
+<link rel="stylesheet" href="p-06723970ff.css">
 </head>
 <body>
 
@@ -169,6 +169,7 @@
           <div class="rprog" id="roomProg" hidden><div class="rp-bar"><i id="roomBar"></i></div><div class="rp-lab"><span id="roomFrom"></span><span>22:00 記録OK</span></div></div>
           <div class="rpeople" data-ft="people" hidden><span class="faces" id="faces"></span><span class="ptx" id="presTx"><span class="pn"><b class="num" id="presN">12</b>人が自習中</span><small id="presWho">そうた・みお も来てる</small></span></div>
           <button class="btn rgo" id="roomBtn" type="button"><svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><span id="roomBtnT">自習室に入る</span></button>
+          <button class="btn ghost rlk" type="button" data-rlk hidden><span>自分専用のリンクをコピー</span></button>
           <button class="btn ghost" id="roomLeave" type="button" hidden>（デモ）Zoomを退出した</button>
           <button class="rlogbtn" id="roomLogBtn" type="button" aria-expanded="false" aria-controls="roomLogBox"><span>今日の入室の記録</span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
           <div class="rlogx" id="roomLogBox" hidden></div>
@@ -387,6 +388,7 @@
       <section class="page" id="p-more">
         <header class="top"><div><button class="back" type="button" data-go="test" style="padding:0">‹ 記録</button><div class="sub">ゆうき・高3・文系</div><h1>設定とその他</h1></div><button class="avbtn cav" data-chat type="button" aria-label="シンクと話す"></button></header>
         <div id="moreMain" style="display:flex;flex-direction:column;gap:16px">
+          <section class="card rlkc" id="rlkCard" hidden><b>自習室のあなた専用の入口</b><p>どの端末からでも、このリンクで自習室に入れます。ずっと同じリンクです。</p><button class="btn" type="button" data-rlk><span>リンクをコピー</span></button><p class="n">入った時間があなたの記録になるので、ほかの人には送らないでください。</p></section>
           <section class="legacy">
             <div class="k" id="lgK">THINKINGでの記録・98日目</div>
             <div class="grid"><div><b id="lgTasks">486</b><small>終えた課題</small></div><div><b id="lgRoom">58<i>時間</i></b><small>自習室の時間</small></div><div><b id="lgDays">41</b><small>自習室の日数</small></div></div>
@@ -550,7 +552,7 @@
   </div>
 </div>
 
-<script src="p-028023b390.js" defer></script>
-<script src="p-d87048b27f.js" defer></script>
+<script src="p-34e516c2f8.js" defer></script>
+<script src="p-0bbe9abaac.js" defer></script>
 </body>
 </html>

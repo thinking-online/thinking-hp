@@ -71,6 +71,7 @@
 - 計画ツールの作る流れ：はじめに → ①何時間 → ②休む日 → ③どの教科 → ④何を使って（`?pv=plan` で頭から見られる。計画がある人の「作り直す」は①から）。
 - 計画ツールの「使い方」：作る画面と15日間の計画の右上のボタンから開く。中身は `plan.js` の `HELP`（質問・答え・行き先・ボタンの文字）に1行足すだけ。生徒から同じ質問が2回来たら、ここに足す。場面の絵は `ART`（作り方は `docs/KEIKAKU_E_CHATGPT.md`）。
 - 開いたまま期限（12時間）が切れた時（塾長 2026/12/24）：`index.html` の `again()`（自分でつなぎ直す。戻ってきた時は触る前に・3分に1回まで）と `keep()`・`okuru()`（送れなかった単語・計画の記録を端末の `ip_okuri` に残し、同じ人が入り直した後に1回ずつ送る。足す時は `KEEP`）。ログインの決まり（期限・通行証）は変えていない。確かめ：`node scripts/check-kigen.mjs`。
+- 自分専用の自習室リンク（コピー）：`app/ippan/roomlink.js`。合宿の自習室の「自習室に入る」の下と、マイページ（`?pv=me&go=1`）。リンクの行き先は `netlify/functions/room.mjs`。
 - 本入部した人の自習室（1/7 から）：`app/ippan/hroom.js`・`netlify/lib/honbu-room.mjs`。見本は `?pv=hplan&at=home`（合宿に申し込んでいない人のホーム）・`?pv=camp&day=14&plan=1&over=1&lock=1&honbu=1`（合宿の人の 1/7 から。`&honbu=1` を外すと、本入部していない人）。確かめは `node scripts/check-hroom.mjs`
 - 本入部の計画（1/7 から。`?pv=hplan`・`&state=none`・`new`・`end`・`lock`・`&camp=1`・`&at=home`）：画面は合宿と同じ `plan.js`（`HON` が真の時）。日にちは `START`・`DAYS`（`sync()` が決める）、土日の倍率は `WK`。サーバーは `netlify/lib/honbu-plan.mjs`（表 `honbu_plans`）、確かめは `node scripts/check-honbu-plan.mjs`。合宿の計画と両方に効くので、`plan.js` を直したら `?pv=plan`・`?pv=planv`・`?pv=hplan` の3つを見る。
 - 本入部だけの紙：今週の1枚（`print.html` の `k=week`・`ws`＝月曜の日付）・月の記録（`k=month`・`ym`）。数え方は `plan.js` の `mergeLog`・`stat`、記録のもとは `honbu-plan.mjs` の `logOf`（冬休みの計画・前の計画・いまの計画。70日前まで）。「できました」の札は `gives()`（週は日曜と月曜・月は1〜5日。刷ると消える。見本 `?pv=hplan&state=sun`・`&state=month`）。1/7 からの見本は `tease()`（`?pv=camp&plan=1&lock=1&day=14&tab=plan`）。

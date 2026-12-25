@@ -468,7 +468,47 @@ function saveCatalogDigest_(full) {
 function autoRefreshCatalog() {
   try { syncNoteUrls_(); } catch (err) { console.error('syncNoteUrls_: ' + (err && err.stack || err)); }
   try { syncKaisetsuToPortal_({ refresh: true }); } catch (err) { console.error('syncKaisetsuToPortal_: ' + (err && err.stack || err)); }
+  try { autoPublishBooks_(); } catch (err) { console.error('autoPublishBooks_: ' + (err && err.stack || err)); }
   refreshCatalog_();
+}
+
+/* ---------------- 中身のある問題集は自動で公開にする（1時間ごと・塾長 2026/12/25） ----------------
+ * 「完成した物は、人が見なくても塾生の過去問ポータルで見られる」ようにする。
+ * 問題集の「公開」が外れていても、教材に公開の行が1つでもあれば、問題集の「公開」に☑を入れる（メモに日付を足す）。
+ * 外したままにしたい問題集は、メモに「非公開のまま」と書く（その問題集は自動では触らない）。
+ * 中身のない問題集（教材が無い・全部非公開）は触らない。公開を外すことは自動ではしない。
+ */
+var AUTO_PUBLISH_KEEP = '非公開のまま';
+
+/** 問題集と教材の値（見出しつき）から、公開にする問題集の行番号と名前を返す。シートに触らないので node でも試せる */
+function booksToPublish_(bookValues, itemValues) {
+  var bc = colIndex_(bookValues[0]), ic = colIndex_(itemValues[0]), has = {};
+  for (var j = 1; j < itemValues.length; j++) {
+    var n = String(itemValues[j][ic['問題集名']] || '').trim();
+    if (n && itemValues[j][ic['公開']] === true) has[n] = true;
+  }
+  var out = [];
+  for (var i = 1; i < bookValues.length; i++) {
+    var r = bookValues[i], name = String(r[bc['問題集名']] || '').trim();
+    if (!name || r[bc['公開']] === true || !has[name]) continue;
+    if (String(r[bc['メモ']] || '').indexOf(AUTO_PUBLISH_KEEP) >= 0) continue;
+    out.push({ rowNo: i + 1, name: name, memo: String(r[bc['メモ']] || '') });
+  }
+  return out;
+}
+
+function autoPublishBooks_() {
+  var bs = sheet_(SHEET.BOOKS), bv = bs.getDataRange().getValues();
+  var list = booksToPublish_(bv, sheet_(SHEET.ITEMS).getDataRange().getValues());
+  if (!list.length) return 0;
+  var bc = colIndex_(bv[0]), d = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd');
+  list.forEach(function (b) {
+    bs.getRange(b.rowNo, bc['公開'] + 1).setValue(true);
+    bs.getRange(b.rowNo, bc['メモ'] + 1).setValue((b.memo ? b.memo + '／' : '') + '中身があるので自動で公開（' + d + '）');
+  });
+  bumpCatalogVer_();
+  console.log('autoPublishBooks_: ' + list.map(function (b) { return b.name; }).join(', '));
+  return list.length;
 }
 
 /* ---------------- note で公開された記事を「徹底解説」タブに自動で書く（1時間ごと） ----------------
@@ -1730,7 +1770,7 @@ function uploadMaterial(form) {
  * 保存先フォルダ / 大学 / 問題集名 / の中を見て、教材を登録する。
  * タイトルと並び順は、同じフォルダにある目次（links.txt など .txt）から取る。目次は問題集を作るときに一緒にできる
  * 「見出し → タイトルの行 → URLの行」の形式（kakomon/<大学>/links.txt と同じ）。URLの最後のファイル名でPDFと対応づける。
- *   ・目次にあって未登録のPDF        → 追加（公開は外した状態）
+ *   ・目次にあって未登録のPDF        → 追加（公開にする。2026/12/25〜。問題集も autoPublishBooks_ で公開になる）
  *   ・目次のタイトルがすでに登録済み → 新しいPDFの中身で差し替え（リンクは変わらない）、置いたPDFはゴミ箱へ
  *   ・目次がない／目次にないPDF      → ファイル名を仮のタイトルにして「その他」で追加し、知らせる
  */
@@ -1790,7 +1830,8 @@ function importCore_() {
           return;
         }
         // 先に登録する。途中で止まっても登録済みなら次の実行で二重に入らない（共有・名前は「点検」でも直る）
-        appendItem_(bookName, e.kind, e.title, file, false, e.order);
+        // 目次にある教材＝できあがった物なので、最初から公開にする（塾長 2026/12/25：完成した物は人が見なくても塾生に見える）
+        appendItem_(bookName, e.kind, e.title, file, true, e.order);
         share_(file);
         file.setName(fileNameFor_(bookName, e.title));
         added++;
@@ -1810,7 +1851,7 @@ function importCore_() {
   fillBookIds_();
   fillUniRows_();
   bumpCatalogVer_();
-  var msg = '追加 ' + added + '件 ／ 差し替え ' + replaced + '件\n（追加したものは公開を外した状態です。中身を確認して☑公開を付けてください）';
+  var msg = '追加 ' + added + '件 ／ 差し替え ' + replaced + '件\n（目次どおりに追加したものは、最初から公開です。問題集も1時間以内に自動で公開になります。外したい時は☑を外すか、問題集のメモに「非公開のまま」と書いてください）';
   if (images) msg += '\n\n大学の画像を ' + images + '件 登録しました（すぐに全員の画面に出ます）';
   if (unfinished) msg = '【まだ途中です】時間の上限が近いので、ここで区切りました。もう一度「フォルダから取り込み」を実行してください（続きから進みます）。\n\n' + msg;
   if (newBooks.length) msg += '\n\n新しい問題集を追加しました: ' + newBooks.join('、') + '（グループ・公開を設定してください）';

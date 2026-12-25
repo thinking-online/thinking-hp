@@ -81,6 +81,20 @@ ok(!(await p.locator('#sw [data-go=setup]').isVisible()), '見るだけのスタ
 p = await karte({ db: NOCUT }); let tx = await p.locator('#sc').innerText(); ok(!tx.includes('ボーダー') && tx.includes('目安の70%'), '合格最低点のデータが無い大学では、「ボーダー」と言い切らない（生徒）'); await p.close();
 p = await karte({ db: NOCUT, role: 'staff' }); tx = await p.locator('#sc').innerText(); ok(tx.includes('70%が目安'), '同じ（スタッフの名簿）'); ok(await p.locator('details.kt-ot summary').innerText() === '志望校が未登録の生徒（1人）', '志望校の無い生徒は、最後にたたむ'); await p.close();
 p = await karte({ rows: [], role: 'staff' }); ok((await p.locator('.kt-0').innerText()).includes('まだ、だれも') && await p.locator('.kt-gp').count() === 1 && !p.errs.length, '記録が1つも無い時も、名簿として使える'); await p.close();
+let b0;
+// 先生がポータルで生徒を選んで開いた時（?as=T番号）：その生徒の画面をそのまま見せる。入れても、どこにも残さない
+await Promise.all([[390, 'light'], [320, 'dark'], [1100, 'light']].map(async ([w, theme]) => { const n = `先生が生徒の画面を見る ${w}px`, p = await karte({ role: 'staff', url: '?as=T9001', w, theme }); await tall(p);
+  ok(await p.locator('.kt-say').count() === 1 && await p.locator('.kt-gp').count() === 0 && (await p.locator('.asv').innerText()).includes('見本 花子さんの画面'), n + '：スタッフの一覧ではなく、生徒の入口が開く');
+  let b = await p.evaluate(LOOKS, '#fr'); ok(!b.length, n + '：見た目 ' + b.join(' / '));
+  await p.click('.kt-bt button'); await p.waitForTimeout(200); await p.click('#sc .btn:has-text("入力へ進む"), #sc button:has-text("入力へ進む")'); await p.waitForTimeout(300); await tall(p);
+  ok(await p.locator('#sc select[data-g]').count() > 0, n + '：生徒の入力画面まで進める'); b = await p.evaluate(LOOKS, '#fr'); ok(!b.length, n + '：入力画面の見た目 ' + b.join(' / '));
+  await p.locator('#sc select[data-g]').first().selectOption('3'); await p.locator('#sc button[data-y]').nth(2).click(); await p.locator('#sc button:has-text("途中で保存")').click(); await p.waitForTimeout(300);
+  ok(/保存していません/.test(await p.locator('#sc .msg').innerText()) && !/保存しました|保存済み/.test(await p.locator('body').innerText()), n + '：「保存しました」と出さず、保存していないと伝える');
+  await p.waitForTimeout(1500); await p.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await p.waitForTimeout(200);
+  ok(!p.sent.length && await p.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith('kakomon-pending'))) && !p.errs.length, n + '：入れても送らず、端末にも残さない ' + p.sent.concat(p.errs).join(' / ')); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `karte-as-${w}.png`) }); await p.close(); }));
+p = await karte({ role: 'staff', url: '?as=T9999' }); ok(await p.locator('.kt-gp').count() > 0 && await p.locator('.asv').count() === 0, '名簿に無い番号なら、今までのスタッフの画面'); await p.close();
+p = await karte({ url: '?as=T9002' }); ok(await p.locator('.asv').count() === 0 && await p.evaluate(() => KK.me?.id ?? 'T9001') === 'T9001', '生徒が ?as を付けても、自分の画面のまま'); await p.close();
+p = await karte({ rows: [] }); ok((await p.locator('.kt-say').innerText()).includes('まだ記録がありません') && await p.locator('.kt-big.em').count() === 1 && !p.errs.length, '記録がまだ無い生徒の入口'); b0 = await p.evaluate(LOOKS, '#fr'); ok(!b0.length, '同じ：見た目 ' + b0.join(' / ')); await p.close();
 const adm = fs.readFileSync(path.join(ROOT, 'app/admin/index.html'), 'utf8'); ok(adm.includes('/app/kakomon/?from=admin"') && adm.includes('/app/kakomon/?from=admin&s='), '管理画面のメニューと、生徒のくわしい画面に入口がある');
 
 // ポータルのメニュー：入口はスタッフにだけ出す（生徒には features の kakomon がオンの時だけ）

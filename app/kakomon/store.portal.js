@@ -5,7 +5,9 @@ const PortalStore = (() => {
   const SB = 'https://kfjewvmwflpusoofigsj.supabase.co';
   const KEY = 'sb_publishable_-B9fRdTiZcPUVBWXAorIXA_YCEPIvxR';   // 公開してよい鍵
   const sess = () => { try { const v = JSON.parse(localStorage.getItem('tp.sess') || 'null'); return v && v.token && v.exp > Date.now() + 60e3 ? v : null; } catch (e) { return null; } };
-  const relogin = () => { location.replace('/app/?to=kakomon'); return new Promise(() => {}); };
+  // 先生がポータルで生徒を選んで開いた時：?as=T番号。その生徒の画面をそのまま見せる（読むだけ。書きこみは store.js が止め、データベースも先生の書きこみを通さない）
+  const AS = (new URLSearchParams(location.search).get('as') || '').match(/^T\d{4,6}$/)?.[0] || '';
+  const relogin = () => { location.replace('/app/?to=kakomon' + (AS ? '&as=' + AS : '')); return new Promise(() => {}); };
   const req = async (path, opt = {}) => {
     const s = sess(); if (!s) return relogin();
     const r = await fetch(SB + '/rest/v1/' + path, { ...opt, headers: { apikey: KEY, Authorization: 'Bearer ' + s.token, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
@@ -29,6 +31,7 @@ const PortalStore = (() => {
       if (!sess()) return relogin();
       const d = await req('rpc/kakomon_me', { method: 'POST', body: '{}' });
       if (!d || !d.role) return { id: '', role: 'unlinked', code: null };
+      if (d.role === 'staff' && AS) { const s = (await req('rpc/kakomon_students', { method: 'POST', body: '{}' }) || []).find(x => x.student_id === AS); if (s) return { id: AS, role: 'student', name: s.name, k2: await look2('staff'), view: true }; }
       return { id: d.student_id, role: d.role, name: d.name, k2: await look2(d.role), ro: !!sess()?.profile?.ro };
     },
     async loadData() { return (await one('kakomon_data?select=body&id=eq.1'))?.body ?? null; },

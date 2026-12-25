@@ -65,7 +65,7 @@
   /* 冬期特訓（/app/tokkun/）で通行証が切れた時は「?to=tokkun」でここへ来る。入り直して通行証を置けたら、戻す（置けない端末では、ふつうにポータルを開く＝行ったり来たりしない） */
   /* 過去問カルテ（/app/kakomon/）も同じ（?to=kakomon） */
   var TOKKUN = Q.get('to') === 'tokkun' || Q.get('to') === 'kakomon';
-  function toTokkun() { if (!TOKKUN || !kept()) return false; if (Q.get('to') === 'kakomon') { location.replace('/app/kakomon/'); return true; } var s = Q.get('s') || ''; location.replace('/app/tokkun/' + (/^[0-9a-f-]{36}$/i.test(s) ? '?s=' + s : '')); return true; }
+  function toTokkun() { if (!TOKKUN || !kept()) return false; if (Q.get('to') === 'kakomon') { var as = Q.get('as') || ''; location.replace('/app/kakomon/' + (/^T\d{4,6}$/.test(as) ? '?as=' + as : '')); return true; } var s = Q.get('s') || ''; location.replace('/app/tokkun/' + (/^[0-9a-f-]{36}$/i.test(s) ? '?s=' + s : '')); return true; }
   if (/^\/(tasks|kyotsu)\/([?#]|$)/.test(BACK)) {
     var goBack = function () { location.replace('/app' + BACK); };
     liffInit().then(goBack, goBack);
@@ -666,7 +666,7 @@
         window.__TP_RUN();
         Array.prototype.forEach.call(document.querySelectorAll('[data-ft]'), function (e) { if (window.TP.on(e.dataset.ft)) e.hidden = false; });
         // 過去問カルテ：スタッフには出す。生徒には features の kakomon がオンの時だけ
-        var kko = document.getElementById('kakomonOpen'); if (kko && (p.role === 'staff' || window.TP.on('kakomon'))) { kko.hidden = false; kko.onclick = function () { location.href = '/app/kakomon/'; }; }
+        var kko = document.getElementById('kakomonOpen'); if (kko && (p.role === 'staff' || window.TP.on('kakomon'))) { kko.hidden = false; kko.onclick = function () { var c = p.role === 'staff' && (students.find(function (s) { return s.person_id === view; }) || {}).code; location.href = '/app/kakomon/' + (c ? '?as=' + encodeURIComponent(c) : ''); }; }   // 先生が開いた時は、表示中の生徒の画面をそのまま見せる（全員の一覧は管理画面から）
         after(window.TP, p, students, view, mon);
         if (PRINT) printMode(PRINT, Q.get('mono') === '1');
       });

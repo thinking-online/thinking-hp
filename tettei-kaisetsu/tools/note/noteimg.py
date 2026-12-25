@@ -47,7 +47,7 @@ th.n{text-align:center}td.n{white-space:nowrap;text-align:center;vertical-align:
 .bar{display:flex;border:3.5px solid #222;height:150px;margin:10px 0 6px}
 .seg{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:3px solid #222;font-weight:800;font-size:34px;line-height:1.25;overflow:hidden;white-space:nowrap;text-align:center}
 .seg:last-child{border-right:none}
-.ends{display:flex;justify-content:space-between;font-size:28px;margin-bottom:30px}
+.ends{display:flex;justify-content:space-between;gap:16px;font-size:28px;margin-bottom:30px}
 .circ{flex:none;width:64px;height:64px;border:3px solid #222;border-radius:50%%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:32px}
 .tl{display:flex;align-items:center;gap:24px;padding:16px 0;border-bottom:2px dashed #ccc}
 .tl .nm{flex:none;min-width:330px;font-weight:800;font-size:36px;white-space:nowrap}
@@ -157,7 +157,7 @@ def timebar(c):
     small = [f'{k}：{m}{u}' for i, (k, _, m) in enumerate(c['rows']) if m / total * 100 < 9 and (i == n - 1 or k == '見直し')]
     thin = [f'{k}：{m}{u}' for i, (k, _, m) in enumerate(c['rows']) if m / total * 100 < 9 and not (i == n - 1 or k == '見直し')]  # 途中の細い帯（放送の先読みなど）
     mid = '<span>' + '　'.join(([f'細い帯＝{"・".join(thin)}'] if thin else []) + ([f'右端の白い所＝{"・".join(small)}'] if small else [])) + '</span>' if small or thin else ''
-    out += f'</div><div class="ends"><span>0{u}</span>{mid}<span>{total}{u}</span></div>'
+    out += f'</div><div class="ends"><span class="nw">0{u}</span>{mid}<span class="nw">{total}{u}</span></div>'
     for i, (k, d, m) in enumerate(c['rows']):
         out += f'<div class="tl"><div class="circ {COLORS[i] if k != "見直し" else ""}">{i + 1}</div><div class="nm">{e(k)}</div><div class="ds">{e(d)}</div><div class="mn">{m}{u}</div></div>'
     return out

@@ -757,7 +757,7 @@ table.answers td.ans.ans-long { font-weight: 400; color: var(--ink); font-size: 
 
 /* 目次が1ページを数行だけあふれる本（data の "toc_tight": True）：行の間を少し詰める */
 .toc.tight li { line-height: 1.45; margin-top: 0; margin-bottom: 0; }
-.toc.tight li.lv1 { margin-top: 1.6mm; line-height: 1.3; }
+.toc.tight li.lv1 { margin-top: 1.1mm; line-height: 1.3; }
 
 /* ---------- ディクテーションの章：発音記号・音の印・自由な節の表（この部品を使う本だけに効く） ---------- */
 .ipa { font-family: "Liberation Serif", serif; font-weight: 400; white-space: nowrap; color: var(--ink); font-size: 1.16em; }

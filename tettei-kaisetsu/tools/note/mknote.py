@@ -482,6 +482,8 @@ def main():
     if A.get('series_extra'):  # この年度で扱わない大問がある時など（別の段落にする）
         d.p(A['series_extra'])
     d.mark('［カード：https://thinking-online.com/kaisetsu/ だけを1行に打って Enter］')
+    if A.get('quote_note'):  # 引用の注（どの入試からの引用か・原本どおりでない所・大学の公表ではない）。カードの後ろに置く（前に置くと、カードがこの注の物に見える）
+        d.p(A['quote_note'])
 
     # 有料部分の中身
     d.h2('有料部分の中身')

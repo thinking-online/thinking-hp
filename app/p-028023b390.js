@@ -426,7 +426,7 @@ function renderRoom(){
   const card=$('#roomCard'),now=new Date(),dl=at(21,0),rec=at(22,0),RULE=roomRule();
   const rr=card.querySelector('.rrule');if(rr)rr.hidden=!RULE;
   card.className='rhero '+(room.in?'in':room.last?'done':'pre');
-  $('#roomBtn').hidden=false;$('#roomBtnT').textContent=room.in?'Zoomを開き直す':room.last?'もう一度入る':'自習室に入る';$('#roomLeave').hidden=true;
+  $('#rmGoT').textContent=room.in?'開き直す':'入る';$('#roomBtn').hidden=false;$('#roomBtnT').textContent=room.in?'Zoomを開き直す':room.last?'もう一度入る':'自習室に入る';$('#roomLeave').hidden=true;
   const open=tasksOn(TODAY).filter(x=>!done.has(x.key)).length;
   const rt=$('#roomTodo');rt.hidden=!room.in||!open;rt.innerHTML='今日の残り <b class="num">'+open+'</b> 個 ・ ホームで1つずつ進める <svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
   clearInterval(roomTimer);
@@ -481,6 +481,8 @@ function renderRoomLog(){
   const h=rows.map(x=>{const m=((x.b||now)-x.a)/60000;tot+=m;return '<div class="lr"><span>'+hhmm(x.a)+' 〜 '+(x.b?hhmm(x.b):'')+'</span>'+(x.b?'<b>'+durTx(m)+'</b>':'<em>入室中</em>')+'</div>'}).join('');
   box.innerHTML=h+'<div class="lt"><span>今日の合計</span><b class="num">'+durTx(tot)+'</b></div><p>Zoomの入室・退室から自動で入ります。会議が終わった後、Zoomのレポートで正しい時刻に直ることがあります。</p>';
 }
+/* ホームの上の「入る」：自習室の画面のボタンと同じ動き。入れない時（先生の画面・リンクの準備中）は、わけが読める自習室の画面へ */
+$('#rmGo').onclick=()=>{if(window.TP&&TP.real&&((TP.role==='staff'&&!TP.beta)||!TP.joinUrl))go('room');$('#roomBtn').click()};
 $('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
 $('#roomBtn').onclick=()=>{if(!TP.joinUrl){toast('自習室のリンクは、準備ができたらここから入れます','think');return}TP.openRoom()};TP.onRoom=()=>{room=TP.room;renderRoom();if($('#p-more').classList.contains('on'))renderMore()};
 

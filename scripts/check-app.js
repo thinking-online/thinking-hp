@@ -321,6 +321,9 @@ async function looksAll(pg, root, body) {
     // 先生が見本でない生徒の画面で「入る」を押しても、その生徒として入らない
     await q.click('.asbar .as-nav[data-d="1"]'); await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
     await q.click('#tabbar [data-go="room"]'); await q.waitForTimeout(250);
+    // ホームの上の「入る」：先生の画面では、入らずに自習室の画面でわけを見せる
+    await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(200); const u1 = q.url(); await q.click('#rmGo'); await q.waitForTimeout(300);
+    if (q.url() !== u1 || !(await q.evaluate(() => document.querySelector('#p-room').classList.contains('on') && document.querySelector('#roomCap').innerText.includes('先生の画面からは入れません')))) bad.push('ホームの「入る」：先生の画面で、入れないわけが出ない');
     const u0 = q.url(); await q.click('#roomBtn'); await q.waitForTimeout(300);
     const gd = await q.evaluate(() => document.querySelector('#roomCap').innerText);
     if (q.url() !== u0 || !gd.includes('先生の画面からは入れません')) bad.push('先生：生徒の画面から自習室に入れてしまう ' + gd);

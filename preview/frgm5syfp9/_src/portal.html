@@ -2231,6 +2231,9 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 .tour-ib:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){.tour-card.sw,.tour-rp{animation:none}}
 @media (prefers-reduced-motion:reduce){.tut .tp.anim>*,.tut .ph2 .tb span.on i,.tut .ph2 .askp.on{animation:none}}
+.rmtop{display:flex;align-items:center;gap:12px}.rmtop-t{flex:1;min-width:0;min-height:48px;border:0;background:none;padding:0;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.rmtop-t b{font-size:15px;font-weight:700;line-height:1.5}.rmtop-t .val{font-size:16px;font-weight:700;line-height:1.5;white-space:nowrap}.rmtop-t small{flex-basis:100%;font-size:13px;line-height:1.5;color:var(--muted)}
+.rmtop-go{flex:none;width:auto;min-width:104px;padding:0 18px;white-space:nowrap}.rmtop-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 
 <div class="stage">
@@ -2268,6 +2271,11 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <button type="button" class="sbub-av" id="sBubAv" aria-label="シンクの次のひとこと"></button>
           <div class="sbub-in"><button type="button" class="sbub-tx" id="sBubTx"></button></div>
         </section>
+        <!-- 自習室：毎日いちばん使うので、ホームの上に置く（塾長 2026/12/25。前は下のリンクの並びの中） -->
+        <section class="card rmtop" aria-label="自習室">
+          <button type="button" class="rmtop-t" data-go="room"><b>自習室</b><span class="val" id="qcRoom">未入室</span><small id="qcRoomS">入室は21:00まで</small></button>
+          <button type="button" class="btn rmtop-go" id="rmGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><span id="rmGoT">入る</span></button>
+        </section>
         <section class="today" aria-label="今日の進み具合">
           <svg class="tring" id="tRing" viewBox="0 0 64 64" aria-hidden="true"></svg>
           <div class="tx"><div class="k">今日</div><div class="v"><b class="num" id="tDone">0</b><small> / <span id="tAll">0</span> 終わり</small></div><div class="s" id="tLeft"></div></div>
@@ -2292,7 +2300,6 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
           <button class="rowi" type="button" id="kyotsuOpen"><span class="tx"><b>共通テスト講座</b><small>動画講義・過去問の解説・絶対語</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="jkzOpen"><span class="tx"><b>講座</b><small>古典・数学・理科・社会を1問ずつ</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="sheetGo" hidden><span class="tx"><b>THINKINGシート</b><small>これまでの記録・ブラウザで開きます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS">入室は21:00まで</small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="test"><span class="tx"><b>次の小テスト</b><small>2/14（日）・<span id="qcSubj">7</span>科目</small></span><span class="val">あと<span class="num">4</span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
       </section>
@@ -3144,7 +3151,7 @@ function renderRoom(){
   const card=$('#roomCard'),now=new Date(),dl=at(21,0),rec=at(22,0),RULE=roomRule();
   const rr=card.querySelector('.rrule');if(rr)rr.hidden=!RULE;
   card.className='rhero '+(room.in?'in':room.last?'done':'pre');
-  $('#roomBtn').hidden=false;$('#roomBtnT').textContent=room.in?'Zoomを開き直す':room.last?'もう一度入る':'自習室に入る';$('#roomLeave').hidden=!room.in;
+  $('#rmGoT').textContent=room.in?'開き直す':'入る';$('#roomBtn').hidden=false;$('#roomBtnT').textContent=room.in?'Zoomを開き直す':room.last?'もう一度入る':'自習室に入る';$('#roomLeave').hidden=!room.in;
   const open=tasksOn(TODAY).filter(x=>!done.has(x.key)).length;
   const rt=$('#roomTodo');rt.hidden=!room.in||!open;rt.innerHTML='今日の残り <b class="num">'+open+'</b> 個 ・ ホームで1つずつ進める <svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>';
   clearInterval(roomTimer);
@@ -3199,6 +3206,8 @@ function renderRoomLog(){
   const h=rows.map(x=>{const m=((x.b||now)-x.a)/60000;tot+=m;return '<div class="lr"><span>'+hhmm(x.a)+' 〜 '+(x.b?hhmm(x.b):'')+'</span>'+(x.b?'<b>'+durTx(m)+'</b>':'<em>入室中</em>')+'</div>'}).join('');
   box.innerHTML=h+'<div class="lt"><span>今日の合計</span><b class="num">'+durTx(tot)+'</b></div><p>Zoomの入室・退室から自動で入ります。会議が終わった後、Zoomのレポートで正しい時刻に直ることがあります。</p>';
 }
+/* ホームの上の「入る」：自習室の画面のボタンと同じ動き。入れない時（先生の画面・リンクの準備中）は、わけが読める自習室の画面へ */
+$('#rmGo').onclick=()=>{if(window.TP&&TP.real&&((TP.role==='staff'&&!TP.beta)||!TP.joinUrl))go('room');$('#roomBtn').click()};
 $('#roomLogBtn').onclick=()=>{const b=$('#roomLogBox'),open=b.hidden;b.hidden=!open;$('#roomLogBtn').setAttribute('aria-expanded',open);renderRoomLog()};
 $('#roomBtn').onclick=()=>{room=room.in?room:{in:true,since:Date.now()};store.set('room',room);renderRoom();toast('Zoomが開いたら、カメラだけオンにしてね','happy')};
 $('#roomLeave').onclick=()=>{const m=Math.max(1,Math.round((Date.now()-room.since)/60000));room={in:false,last:'1:24'};store.set('room',room);renderRoom();toast('おつかれさま。今日の自習は1時間24分（デモの値）','happy')};

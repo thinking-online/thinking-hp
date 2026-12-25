@@ -2226,3 +2226,6 @@ img.chimg,img.chfull{filter:drop-shadow(0 1px 1.5px rgba(17,26,43,.18)) drop-sha
 .tour-ib:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){.tour-card.sw,.tour-rp{animation:none}}
 @media (prefers-reduced-motion:reduce){.tut .tp.anim>*,.tut .ph2 .tb span.on i,.tut .ph2 .askp.on{animation:none}}
+.rmtop{display:flex;align-items:center;gap:12px}.rmtop-t{flex:1;min-width:0;min-height:48px;border:0;background:none;padding:0;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.rmtop-t b{font-size:15px;font-weight:700;line-height:1.5}.rmtop-t .val{font-size:16px;font-weight:700;line-height:1.5;white-space:nowrap}.rmtop-t small{flex-basis:100%;font-size:13px;line-height:1.5;color:var(--muted)}
+.rmtop-go{flex:none;width:auto;min-width:104px;padding:0 18px;white-space:nowrap}.rmtop-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

@@ -10,7 +10,7 @@
 <title>THINKING 塾生ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Maru+Gothic:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="p-15f3f6796e.css">
+<link rel="stylesheet" href="p-4a3a11f163.css">
 </head>
 <body>
 
@@ -112,6 +112,11 @@
           <button type="button" class="sbub-av" id="sBubAv" aria-label="シンクの次のひとこと"></button>
           <div class="sbub-in"><button type="button" class="sbub-tx" id="sBubTx"></button></div>
         </section>
+        <!-- 自習室：毎日いちばん使うので、ホームの上に置く（塾長 2026/12/25。前は下のリンクの並びの中） -->
+        <section class="card rmtop" aria-label="自習室">
+          <button type="button" class="rmtop-t" data-go="room"><b>自習室</b><span class="val" id="qcRoom">未入室</span><small id="qcRoomS"></small></button>
+          <button type="button" class="btn rmtop-go" id="rmGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg><span id="rmGoT">入る</span></button>
+        </section>
         <section class="today" aria-label="今日の進み具合">
           <svg class="tring" id="tRing" viewBox="0 0 64 64" aria-hidden="true"></svg>
           <div class="tx"><div class="k">今日</div><div class="v"><b class="num" id="tDone">0</b><small> / <span id="tAll">0</span> 終わり</small></div><div class="s" id="tLeft"></div></div>
@@ -136,7 +141,6 @@
           <button class="rowi" type="button" id="kakomonOpen" hidden><span class="tx"><b>過去問カルテ</b><small>過去問の点数を記録して、合格最低点との差を見る</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button><button class="rowi" type="button" id="kyotsuOpen" data-ft="kyotsu" hidden><span class="tx"><b>共通テスト講座</b><small>動画講義・過去問の解説・絶対語</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="jkzOpen" data-ft="jkouza" hidden><span class="tx"><b>講座</b><small>古典・数学・理科・社会を1問ずつ</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" id="sheetGo" hidden><span class="tx"><b>THINKINGシート</b><small>これまでの記録・ブラウザで開きます</small></span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="rowi" type="button" data-go="room"><span class="tx"><b>自習室</b><small id="qcRoomS"></small></span><span class="val" id="qcRoom">未入室</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="rowi" type="button" data-go="test" id="qtRow" hidden><span class="tx"><b>次の小テスト</b><small><span id="qtDay"></span>・<span id="qcSubj">7</span>科目</small></span><span class="val" id="qtVal">あと<span class="num" id="qtLeft"></span>日</span><svg class="chev" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
       </section>
@@ -546,7 +550,7 @@
   </div>
 </div>
 
-<script src="p-549491373b.js" defer></script>
+<script src="p-028023b390.js" defer></script>
 <script src="p-d87048b27f.js" defer></script>
 </body>
 </html>

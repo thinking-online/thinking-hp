@@ -889,6 +889,24 @@ async function looksAll(pg, root, body) {
     await q.check('#sheet input[value="高3"]'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
     if (!/1024/.test(await q.innerText('#sheet')) || !/oaMessage/.test(await q.getAttribute('#sheet a.go', 'href') || '')) bad.push(NM + '：リクエストを送っても、受付番号と LINE のボタンが出ない');
     await look('リクエストの受付', '#sheet');
+    // ひとっ飛び：検索欄の下のボタン・大学名の一覧・まとまりの言葉や略した呼び方での検索（塾長 2026/12/25）
+    await open('plan'); await q.setViewportSize({ width: 390, height: 844 });
+    for (const [k, sel] of [['国公立', '.grp'], ['関関同立', '#us .hold']]) {
+      await q.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await q.click('#jp button:has-text("' + k + '")'); await q.waitForTimeout(900);
+      const r = await q.evaluate(sel => { const b = document.querySelector(sel).getBoundingClientRect(); return [b.top, document.querySelector('#navIn .on').textContent]; }, sel);
+      if (r[0] < -60 || r[0] > 200 || r[1] !== k) bad.push(NM + '：「' + k + '」のボタンで、そこへ飛べない（' + r + '）');
+    }
+    await q.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    for (const [w, u, min] of [['国公立', '千葉大学', 20], ['阪大', '大阪大学', 1], ['東北大', '東北大学', 1]]) {
+      await q.fill('#q', w); await q.waitForTimeout(400); const t = await q.innerText('#list');
+      if (!t.includes(u.replace(/大学$/, '')) || (min > 1 && ((await q.$$('#list .bx')).length < min || /早稲田/.test(t)))) bad.push(NM + '：「' + w + '」でさがせない');
+      if (w === '国公立') await look('国公立でさがす');
+    }
+    await q.fill('#q', ''); await q.waitForTimeout(400); await q.click('#jp [data-pick]'); await q.waitForTimeout(400); await look('大学名の一覧', '#sheet');
+    if ((await q.$$('#sheet .pu')).length < 30) bad.push(NM + '：大学名の一覧に、大学がそろっていない');
+    await q.fill('#pq', '千葉'); await q.keyboard.press('Enter'); await q.waitForTimeout(700);
+    if (decodeURIComponent(new URL(q.url()).hash) !== '#/u/千葉大学' || !(await q.$('.sh .sp'))) bad.push(NM + '：大学名の一覧から、大学のページへ移れない');
+    await q.click('.oth'); await q.waitForTimeout(400); if (!(await q.$('#sheet .pu[aria-current]'))) bad.push(NM + '：大学のページから、ほかの大学をさがせない');
     for (const [h, w] of [['fail', '取れない時'], ['empty', 'まだない時']]) { await open(h); await q.addStyleTag({ content: '#tana .pin{display:none!important}' }); await look(w); }
     await q.close();
   }

@@ -75,11 +75,24 @@
 
   /* グループの見出し（上に残る） */
   #tana .nav{position:sticky;top:var(--top);z-index:20;margin-top:36px;background:var(--bg);border-bottom:2px solid var(--ink)}
-  #tana .nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}#tana .nav .wrap::-webkit-scrollbar{display:none}
-  #tana .nav button{flex:none;position:relative;display:inline-flex;align-items:center;height:52px;font-weight:500;font-size:15px;color:var(--sub);white-space:nowrap}
-  #tana .nav button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--mark);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease);z-index:-1}
-  #tana .nav button.on{color:var(--ink);font-weight:700}#tana .nav button.on::after{transform:none}
+  #tana .nav .wrap{display:flex;align-items:stretch;gap:12px}#tana #navIn{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;scrollbar-width:none}#tana #navIn::-webkit-scrollbar{display:none}
+  #tana #navIn button{flex:none;position:relative;display:inline-flex;align-items:center;height:52px;font-weight:500;font-size:15px;color:var(--sub);white-space:nowrap}
+  #tana #navIn button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--mark);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease);z-index:-1}
+  #tana #navIn button.on{color:var(--ink);font-weight:700}#tana #navIn button.on::after{transform:none}
   #tana .nav[hidden]{display:none}
+  #tana .pkb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;font-weight:700;font-size:14px;white-space:nowrap}
+  /* 検索欄の下：まとまりへすぐ飛ぶボタン */
+  #tana .jp{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin-top:12px}
+  #tana .jp button{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 13px;border:1.5px solid var(--ink);border-radius:5px;background:var(--fld);font-weight:700;font-size:14.5px;line-height:1;white-space:nowrap}
+  #tana .shelves+.lk{white-space:normal;text-align:left}
+  #tana .bk2{display:flex;justify-content:space-between;gap:12px}
+  /* 大学名の一覧 */
+  #tana .pk .search{margin-top:14px}#tana .pk .key{--c:var(--ink);padding-top:14px}#tana .pk .key .h i{background:transparent}
+  #tana .pk h3{margin:22px 0 10px;font-weight:700;font-size:16px;line-height:1.4}#tana .pk h4{margin:14px 0 8px;font-weight:500;font-size:13px;line-height:1.4;color:var(--sub)}
+  #tana .pr{display:flex;flex-wrap:wrap;gap:8px}
+  #tana .pu{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 14px;border:1.5px solid var(--c);border-radius:5px;background:var(--c);color:#fff;font-weight:700;font-size:14.5px;line-height:1;white-space:nowrap}
+  #tana .pu.pl{background:var(--fld);color:var(--ink);border-color:var(--sub)}#tana .pu[aria-current]{box-shadow:0 0 0 3px var(--mark)}
+  #tana .no0{margin-top:20px}
 
   #tana .grp{padding-top:34px;scroll-margin-top:30px}
   #tana .grp-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
@@ -201,14 +214,15 @@
   #tana .sk{display:grid;gap:34px;padding-top:34px;max-width:680px}#tana .sk i{aspect-ratio:16/9;border-radius:3px;background:var(--wash2)}
   /* 背の低い画面：場面を縮める */
   @media (max-height:640px) and (max-width:979px){#tana .pg{zoom:.86}#tana .cap{height:92px}#tana .pt{min-height:118px;padding-top:12px}#tana .pt .ct .num{font-size:36px}}
-  @media (max-width:359px){#tana .os span{font-size:13px}#tana .ru li{font-size:13px}#tana .pg .en,#tana .pg .ja{font-size:13px}#tana .brand{font-size:19px;gap:8px}#tana .brand small{padding-left:8px;font-size:11.5px}#tana .tline{padding:0 12px}#tana .see{padding:0 13px;font-size:14px}#tana .pn{gap:14px 4px}#tana .ar span.c{min-width:40px}#tana .sp .y{font-size:18px}#tana .boxes{gap:24px 10px}}
+  @media (max-width:379px){#tana .pkb span{display:none}#tana .oth{font-size:13px}}
+  @media (max-width:359px){#tana #navIn{gap:10px}#tana #navIn button{font-size:13px}#tana .jp button,#tana .pu{padding:0 11px;font-size:14px}#tana .os span{font-size:13px}#tana .ru li{font-size:13px}#tana .pg .en,#tana .pg .ja{font-size:13px}#tana .brand{font-size:19px;gap:8px}#tana .brand small{padding-left:8px;font-size:11.5px}#tana .tline{padding:0 12px}#tana .see{padding:0 13px;font-size:14px}#tana .pn{gap:14px 4px}#tana .ar span.c{min-width:40px}#tana .sp .y{font-size:18px}#tana .boxes{gap:24px 10px}}
   @media (min-width:700px){
     #tana{--pad:32px}
     #tana .gd{grid-template-columns:repeat(3,1fr);gap:36px 24px}#tana .deck{margin:0}#tana .pg{height:436px;max-width:560px}
     #tana .shelves{grid-template-columns:1fr 1fr;gap:44px 48px}#tana .sp{flex-basis:66px}
     #tana .uh .art,#tana .uh .bar{margin:0}#tana .uh .bar{padding:16px 24px}
     #tana .sheet{left:50%;right:auto;bottom:auto;top:50%;width:860px;max-width:calc(100vw - 48px);padding:0;border-radius:8px;transform:translate(-50%,-42%);opacity:0;transition:transform .4s var(--ease),opacity .25s;display:grid;grid-template-columns:1fr 1fr}
-    #tana .sheet.fm{display:block;width:640px;padding:36px 44px 40px}#tana .sheet.fm[hidden]{display:none}#tana .sheet[hidden]{display:none}
+    #tana .sheet.fm{display:block;width:640px;padding:36px 44px 40px}#tana .sheet.fm[hidden]{display:none}#tana .sheet.pk{width:760px}#tana .sheet[hidden]{display:none}
     #tana .sheet.on{transform:translate(-50%,-50%);opacity:1}#tana .stage{height:auto;min-height:440px;margin:0}#tana .b3{scale:1.22;margin:34px 0 44px}#tana .info{padding:46px 36px 34px}
   }
   @media (min-width:980px){
@@ -233,7 +247,7 @@
 
   /* ---------- HP（/products）の黒と金。形と動きは同じで、色だけ入れかえる ---------- */
   #tana.dark{--ink:#f5ecd9;--sub:#b8ad94;--line:rgba(196,162,110,.24);--bg:#0a0907;--mark:#c8a868;--mh:.1em;--mp:100%;--btn:#c8a868;--btnc:#14100a;--card:#15120e;--fld:#15120e;--wash2:#14110c;--stb:#0d0b08;--stm:34%;--shelf:#c8a868;--hv:#c8a868;--err:#ff9a90;--ph:#a0957c;--yc:#f5ecd9;--top:64px}
-  #tana.dark .hero{padding-top:104px}#tana.dark .nav button::after{height:4px}
+  #tana.dark .hero{padding-top:104px}#tana.dark #navIn button::after{height:4px}
   #tana.dark .nav::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--top);background:var(--bg)}   /* HP のメニューの裏に、次の面が透けないように */
   #tana.dark .sp:not(.plan),#tana.dark .art{box-shadow:0 0 0 1px rgba(245,236,217,.16)}
   #tana.dark .key i{outline:1px solid rgba(245,236,217,.4)}#tana.dark .bk::after{background:linear-gradient(#0009,#0000)}
@@ -243,4 +257,4 @@
   #tana.dark .sheet{box-shadow:0 0 0 1px rgba(200,168,104,.3)}#tana.dark .yrs button[aria-current]{box-shadow:inset 0 -3px #c8a868}
   #tana.dark .veil{background:#000c}
   #tana.dark .hero[hidden]~#rest{padding-top:72px}   /* 大学のページ：上に留まる HP のメニューの下から始める */
-  #tana.dark .sheet{max-height:calc(100dvh - 72px)}
+  #tana.dark .sheet{max-height:calc(100dvh - 72px)}@media (min-width:700px){#tana.dark .sheet{top:calc(50% + 32px);max-height:calc(100dvh - 88px)}}   /* 上に留まる HP のメニューに重ねない */

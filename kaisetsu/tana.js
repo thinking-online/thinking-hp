@@ -27,7 +27,7 @@ document.getElementById("rest").innerHTML = `
       <small class="mi">見本</small>
     </div>
   </div></div></section>
-  <nav class="nav" id="nav" aria-label="大学のグループ" hidden><div class="wrap" id="navIn"></div></nav>
+  <nav class="nav" id="nav" aria-label="大学のグループ" hidden><div class="wrap"><div id="navIn"></div><button type="button" class="pkb" data-pick aria-label="大学名からさがす"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><span>さがす</span></button></div></nav>
   <div id="list"><div class="wrap sk" aria-label="一覧を読み込んでいます"><i></i><i></i></div></div>
   <div class="wrap"><section class="more">
     <h2><span class="nw">作ってほしい過去問を</span><span class="nw">送れます。</span></h2>
@@ -75,6 +75,19 @@ var GROUPS = [
 ];
 var ALIAS = [["早大", "早稲田"], ["明大", "明治"], ["慶応", "慶應"], ["政経", "政治経済"], ["関学", "関西学院"], ["同大", "同志社"], ["立命", "立命館"]];
 
+/* 略した呼び方。1語まるごと同じ時だけ読みかえる（「東北大学」の中の「北大」などを間違えない） */
+var NICK = {"北大": "北海道大学", "東北大": "東北大学", "名大": "名古屋大学", "阪大": "大阪大学", "神大": "神戸大学", "九大": "九州大学", "東大": "東京大学", "京大": "京都大学", "科学大": "東京科学大学", "東工大": "東京科学大学", "外大": "東京外国語大学", "東外大": "東京外国語大学", "東京外大": "東京外国語大学", "お茶大": "お茶の水女子大学", "横国": "横浜国立大学", "横市": "横浜市立大学", "学芸大": "東京学芸大学", "都立大": "東京都立大学", "名市大": "名古屋市立大学", "府大": "京都府立大学", "京都府大": "京都府立大学", "公立大": "大阪公立大学", "大公大": "大阪公立大学", "阪公大": "大阪公立大学", "奈良女": "奈良女子大学", "岡大": "岡山大学", "広大": "広島大学", "熊大": "熊本大学", "千葉大": "千葉大学", "埼大": "埼玉大学", "北九大": "北九州市立大学", "慶大": "慶應義塾大学", "青学": "青山学院大学", "学習院": "学習院大学"};
+/* 国公立の地方（大学名の一覧で使う） */
+var AREA = [["北海道・東北", ["北海道大学", "東北大学"]], ["関東", ["東京大学", "東京科学大学", "一橋大学", "東京外国語大学", "お茶の水女子大学", "東京学芸大学", "東京都立大学", "筑波大学", "千葉大学", "埼玉大学", "横浜国立大学", "横浜市立大学"]],
+  ["中部", ["名古屋大学", "名古屋市立大学", "静岡大学", "信州大学", "新潟大学", "金沢大学"]], ["関西", ["京都大学", "大阪大学", "神戸大学", "大阪公立大学", "京都府立大学", "奈良女子大学"]], ["中国・九州", ["岡山大学", "広島大学", "九州大学", "熊本大学", "北九州市立大学"]]];
+/* 「国公立」「GMARCH」などのまとまりの言葉なら、その大学かどうかを返す関数。ほかの言葉は null */
+function inGroup(w) {
+  var x = norm(w).replace(/大学$/, "");
+  if (/^(国公立|国立|公立)$/.test(x)) return function (u) { return groupOf(u) === "国公立"; };
+  if (x === "私立" || x === "私大") return function (u) { return groupOf(u) !== "国公立"; };
+  if (x === "march") x = "gmarch"; if (x === "早慶") x = "早慶上理";
+  return GROUPS.some(function (g) { return norm(g[0]) === x; }) ? function (u) { return norm(groupOf(u)) === x; } : null;
+}
 var S = { items: [], plan: [], all: [], uni: "", fac: "", q: "", ready: false };
 /* すぐ移る（HP の CSS は scroll-behavior:smooth なので、auto だとゆっくり動いてしまう） */
 function jump(y) { window.scrollTo({ top: y, behavior: "instant" }); }
@@ -210,7 +223,7 @@ function pin(sec, n, draw) {
     P.t = calm ? Math.round(x) : i + f * f * (3 - 2 * f); kick();
     clearTimeout(P.idle); P.idle = setTimeout(function () { P.t = Math.round(P.t); kick(); }, 130);
   };
-  P.go = function (i) { window.scrollTo({ top: top() + step() * (i + .2), behavior: calm || Math.abs(i - P.v) > 1.5 ? "instant" : "smooth" }); };
+  P.go = function (i) { var y = top() + step() * (i + .2); window.scrollTo({ top: y, behavior: calm || Math.abs(i - P.v) > 1.5 || Math.abs(y - window.scrollY) > innerHeight * 1.6 ? "instant" : "smooth" }); };
   P.set = function (i) { P.v = P.t = i; draw(i); };
   P.top = top; P.set(0); pins.push(P); P.on(); return P;
 }
@@ -238,7 +251,7 @@ function scene(us, gs) {
     pt.innerHTML = panel(g); see.textContent = g.u + "を見る"; see.setAttribute("data-uni", g.u);
     nm.innerHTML = us.map(function (x, m) { return groupOf(x.u) === k ? '<button type="button" data-to="' + m + '"' + (m === j ? ' class="on"' : "") + ">" + esc(short(x.u)) + "</button>" : ""; }).join("");
     var on = nm.querySelector(".on"); if (on && nm.scrollWidth > nm.clientWidth) nm.scrollLeft = on.offsetLeft - nm.offsetLeft - 80;
-    tab(gs.indexOf(k));
+    if (sec.getBoundingClientRect().bottom > 160 + TOP) tab(gs.indexOf(k));   // もう通り過ぎた時（国公立へ飛んだ時）は、上の印を変えない
   });
 }
 function tab(i) { if (i < 0) return; document.querySelectorAll("#navIn button").forEach(function (b, k) { var on = k === i; if (on && !b.classList.contains("on")) { var w = $("navIn"); w.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); } b.classList.toggle("on", on); }); }
@@ -265,6 +278,7 @@ function render() {
   if (g) { drawUni(g); return boxed(); }
   if (S.q) { drawHits(); return boxed(); }
   var gs = GROUPS.map(function (x) { return x[0]; }).concat("その他").filter(function (k) { return all.some(function (x) { return groupOf(x.u) === k; }); });
+  $("jp").innerHTML = gs.map(function (k, i) { return k === "その他" ? "" : '<button type="button" data-g="' + i + '">' + esc(k) + "</button>"; }).join("") + '<button type="button" data-pick>大学名の一覧</button>';
   $("navIn").innerHTML = gs.map(function (k, i) { return '<button type="button" data-g="' + i + '"' + (i ? "" : ' class="on"') + ">" + esc(k) + "</button>"; }).join("");
   // 私立は「下へ動かすと進む場面」に1校ずつ。9校以上あるグループ（国公立）は、そのまま並べる
   var big = [], out = ""; gs.forEach(function (k) { var us = all.filter(function (x) { return groupOf(x.u) === k; }); if (us.length < 9) big = big.concat(us); });
@@ -278,19 +292,21 @@ function render() {
 }
 function boxed() { var l = $("list"), w = document.createElement("div"); w.className = "wrap"; while (l.firstChild) w.appendChild(l.firstChild); l.appendChild(w); }
 function drawUni(g) {
-  $("list").innerHTML = '<button type="button" class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>大学の一覧</button>'
+  $("list").innerHTML = '<div class="bk2"><button type="button" class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>大学の一覧</button><button type="button" class="back oth" data-pick><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>ほかの大学をさがす</button></div>'
     + '<div class="uh" style="--c:' + col(g.u) + '">' + (UNI_IMG[g.u] ? '<h2 class="sr">' + esc(g.u) + "</h2>" + art(g.u, true, true) : "<h2>" + esc(g.u) + "</h2>")
     + '<div class="bar">' + (g.n ? '<span class="nw">いま読める' + n(g.n) + "年度分</span>" : "") + (g.p ? '<span class="nw">公開予定' + n(g.p) + "年度分</span>" : "") + (g.fo.length > 1 ? '<ul class="fi">' + g.fo.map(function (f) { return '<li><button type="button" data-tof="' + esc(f) + '">' + fhtml(f) + "</button></li>"; }).join("") + "</ul>" : "") + "</div></div>" + (g.n && g.p ? KEY.replace('class="key"', 'class="key" style="--c:' + col(g.u) + '"') : "")
-    + '<div class="shelves">' + g.fo.map(function (f) { return shelf(g, f); }).join("") + '</div><button type="button" class="lk" data-rq>' + esc(g.u) + "の、ほかの学部・年度をリクエストする</button>";
+    + '<div class="shelves">' + g.fo.map(function (f) { return shelf(g, f); }).join("") + '</div><button type="button" class="lk" data-rq><span class="nw">' + esc(g.u) + 'の、ほかの</span><wbr><span class="nw">学部・年度をリクエストする</span></button>';
   rise();
 }
 function hit(it) {
   var hay = norm([it.u, fname(it.f), it.y + "年度", subj(it), it.k, it.sc, it.n].join(" "));
-  return S.q.split(/\s+/).filter(Boolean).every(function (w) { var x = norm(w); ALIAS.forEach(function (a) { if (x.indexOf(norm(a[1])) < 0) x = x.replace(norm(a[0]), norm(a[1])); }); return hay.indexOf(x) >= 0 || hay.indexOf(x.replace(/大学$/, "")) >= 0; });
+  return S.q.split(/\s+/).filter(Boolean).every(function (w) { var g = inGroup(w); if (g) return g(it.u); var x = norm(NICK[norm(w)] || NICK[norm(w).replace(/大学$/, "大")] || w); ALIAS.forEach(function (a) { if (x.indexOf(norm(a[1])) < 0) x = x.replace(norm(a[0]), norm(a[1])); }); return hay.indexOf(x) >= 0 || hay.indexOf(x.replace(/大学$/, "")) >= 0; });
 }
 function drawHits() {
   var gs = unis(S.all.filter(hit));
   if (!gs.length) { $("list").innerHTML = '<div class="msg"><b>「' + esc(S.q) + "」は見つかりませんでした</b><p>大学名だけでもさがせます。まだない大学・学部は、リクエストできます。</p><button type=\"button\" class=\"go\" style=\"width:100%\" data-rq>これをリクエストする</button></div>"; return; }
+  // 「国公立」などのまとまりだけなら、大学の絵で並べる
+  if (S.q.split(/\s+/).filter(Boolean).every(inGroup)) { var only = {}; gs.forEach(function (g) { only[g.u] = 1; }); $("list").innerHTML = '<div class="grp-h"><h2>' + esc(S.q) + "</h2><span>" + n(gs.length) + '大学</span></div><div class="gd">' + unis(S.all).filter(function (g) { return only[g.u]; }).map(function (g) { return bx(g); }).join("") + "</div>"; return; }
   $("list").innerHTML = KEY.replace('class="key"', 'class="key" style="--c:#15201c"') + '<div class="shelves">' + gs.map(function (g) { return g.fo.map(function (f) { return shelf(g, f, true); }).join(""); }).join("") + "</div>";
 }
 /* 棚が見えたら、本が下から差し込まれる（大学のページだけ・1回だけ） */
@@ -364,6 +380,28 @@ function closeBook(now) {
   var b = cur; cur = null; if (b) { b.classList.remove("out"); if (!now) b.focus({ preventScroll: true }); }
   setTimeout(function () { if (!cur) { sh.hidden = v.hidden = true; } }, now ? 0 : 420);
 }
+/* ---------- 大学名の一覧：どこからでも、押した大学のページへ1回で移る ---------- */
+function picker(btn) {
+  closeBook(true); cur = btn; var all = unis(S.all), sh = $("sheet");
+  var chip = function (g) { return '<button type="button" class="pu' + (g.n ? "" : " pl") + '" data-uni="' + esc(g.u) + '" aria-label="' + esc(g.u + (g.n ? "" : "（公開予定）")) + '" style="--c:' + col(g.u) + '"' + (g.u === S.uni ? ' aria-current="page"' : "") + ">" + esc(short(g.u)) + "</button>"; };
+  var row = function (us) { return '<div class="pr">' + us.map(chip).join("") + "</div>"; };
+  sh.className = "sheet fm pk"; sh.innerHTML = '<button type="button" class="cls" data-close aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
+    + '<h2 id="shT">大学をえらぶ</h2><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="pq" type="search" placeholder="例：千葉、阪大、国公立" autocomplete="off" enterkeyhint="go" aria-label="大学名でさがす"></label>'
+    + '<div class="key"><span><i></i>いま読める</span><span class="h"><i></i>公開予定だけ</span></div><div id="pl"></div>';
+  var draw = function () {
+    var w = $("pq").value.trim(), f = inGroup(w), x = norm(NICK[norm(w)] || w).replace(/大学$/, "");
+    ALIAS.forEach(function (a) { if (x === norm(a[0])) x = norm(a[1]); });
+    var us = all.filter(function (g) { return !w || (f ? f(g.u) : norm(g.u).indexOf(x) >= 0); });
+    var out = GROUPS.map(function (k) { return k[0]; }).concat("その他").map(function (k) {
+      var a = us.filter(function (g) { return groupOf(g.u) === k; }); if (!a.length) return "";
+      return "<h3>" + esc(k) + "</h3>" + (k !== "国公立" ? row(a) : AREA.map(function (r) { var b = a.filter(function (g) { return r[1].indexOf(g.u) >= 0; }); return b.length ? "<h4>" + esc(r[0]) + "</h4>" + row(b) : ""; }).join(""));
+    }).join("");
+    $("pl").innerHTML = (out || '<p class="no0">「' + esc(w) + '」は、まだありません。</p>') + '<button type="button" class="lk" data-rq>ここにない大学をリクエストする</button>';
+  };
+  $("pq").addEventListener("input", draw);
+  $("pq").addEventListener("keydown", function (e) { if (e.key !== "Enter" || e.isComposing) return; var b = $("pl").querySelectorAll("[data-uni]"); if (b.length === 1) b[0].click(); else this.blur(); });
+  draw(); show(); sh.scrollTop = 0; if (matchMedia("(hover:hover)").matches) $("pq").focus({ preventScroll: true });
+}
 /* ---------- リクエスト：この場で「解説リクエスト」タブに入る → 受付番号を LINE で送ってもらうと、できた時に知らせられる ---------- */
 var OA = "https://line.me/R/oaMessage/%40499yrupi/?text=";
 function askForm(pre, btn) {
@@ -420,12 +458,13 @@ document.addEventListener("click", function (e) {
   if ((x = t.closest("[data-to]"))) US.go(+x.getAttribute("data-to"));
   else if ((x = t.closest("[data-yr]"))) { var to = +x.getAttribute("data-yr"); if (to !== bookIx) { var o = sibs(bookIx).map(function (q) { return q.i; }), dd = o.indexOf(to) > o.indexOf(bookIx) ? 1 : -1; if (cur) cur.classList.remove("out"); openBook(to, document.querySelector('[data-ix="' + to + '"]') || cur, dd); } }
   else if ((x = t.closest("[data-ix]"))) openBook(+x.getAttribute("data-ix"), x);
-  else if ((x = t.closest("[data-uni]"))) location.hash = "#/u/" + encodeURIComponent(x.getAttribute("data-uni"));
+  else if ((x = t.closest("[data-uni]"))) { var hs = "#/u/" + encodeURIComponent(x.getAttribute("data-uni")); if (location.hash === hs) { closeBook(true); jump(0); } else location.hash = hs; }
+  else if ((x = t.closest("[data-pick]"))) picker(x);
   else if ((x = t.closest("[data-tof]"))) { var a = document.querySelector('.sh[data-f="' + CSS.escape(x.getAttribute("data-tof")) + '"]'); if (a) window.scrollTo({ top: a.getBoundingClientRect().top + window.scrollY - 24 - TOP, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" }); }
   else if ((x = t.closest("[data-rq]"))) { var it = S.all[+x.getAttribute("data-rq")], has = x.getAttribute("data-rq") !== ""; askForm(has && it ? it : { u: S.uni }, has ? cur || x : x); }
   else if (t.closest("[data-back]")) location.hash = "";
   else if (t.closest("[data-close]") || t.id === "veil") closeBook();
-  else if ((x = t.closest("[data-g]"))) { var gi = +x.getAttribute("data-g"), s = $("g" + gi), at = -1; BIG.forEach(function (b, i) { if (at < 0 && groupOf(b.u) === GS[gi]) at = i; }); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 40 - TOP, behavior: "instant" }); else if (at >= 0) US.go(at); }
+  else if ((x = t.closest("[data-g]"))) { if (S.q) { S.q = ""; $("q").value = ""; $("search").classList.remove("has"); render(); } var gi = +x.getAttribute("data-g"), s = $("g" + gi), at = -1; BIG.forEach(function (b, i) { if (at < 0 && groupOf(b.u) === GS[gi]) at = i; }); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 40 - TOP, behavior: "instant" }); else if (at >= 0) US.go(at); }
 });
 document.addEventListener("keydown", function (e) {
   var sh = $("sheet"); if (sh.hidden) return;

@@ -412,7 +412,7 @@ function askForm(pre, btn) {
     + '<form novalidate><h2 id="shT">作ってほしい過去問</h2>'
     + '<div class="fd"><label for="rU">大学</label><input id="rU" name="u" type="text" list="dU" maxlength="30" autocomplete="off" placeholder="例：早稲田大学" value="' + esc(pre.u || "") + '"><datalist id="dU">' + us.map(function (u) { return '<option value="' + esc(u) + '">'; }).join("") + "</datalist></div>"
     + '<div class="fd"><label for="rF">学部・日程</label><input id="rF" name="f" type="text" list="dF" maxlength="40" autocomplete="off" placeholder="例：商学部、全学部日程" value="' + esc(pre.f ? fname(pre.f) : "") + '"><datalist id="dF"></datalist></div>'
-    + '<fieldset class="fd"><legend>年度<small>いくつでも</small></legend>' + chips("y", "checkbox", [2026, 2025, 2024, 2023, 2022].concat(pre.y && +pre.y < 2022 ? [+pre.y] : []).map(function (y) { return [y, y]; }).concat([["any", "どの年度でも"]]), pre.y) + "</fieldset>"
+    + '<fieldset class="fd"><legend>年度<small>8つまで選べます</small></legend>' + chips("y", "checkbox", [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017].concat(pre.y && +pre.y < 2017 ? [+pre.y] : []).map(function (y) { return [y, y]; }).concat([["any", "どの年度でも"]]), pre.y) + "</fieldset>"
     + '<fieldset class="fd"><legend>学年</legend>' + chips("g", "radio", [["高3", "高3"], ["高2", "高2"], ["高1", "高1"], ["既卒", "既卒"], ["保護者", "保護者"], ["その他", "その他"]]) + "</fieldset>"
     + '<div class="fd"><label for="rM">ひとこと<small>なくても送れます</small></label><textarea id="rM" name="m" maxlength="300" placeholder="例：記述の採点基準がほしい"></textarea></div><input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
     + '<div class="hv" id="hv"></div><p class="er" id="er" role="alert"></p><button type="submit" class="go" style="width:100%">この内容で送る</button></form>';
@@ -430,7 +430,7 @@ function askForm(pre, btn) {
     $("er").textContent = ""; fresh();
   });
   f.addEventListener("submit", function (e) {
-    e.preventDefault(); var x = get(), b = f.querySelector("[type=submit]"), bad = x.u.length < 2 ? ["大学を入れてください。", "rU"] : !x.f ? ["学部・日程を入れてください。", "rF"] : !x.y.length && !x.any ? ["年度を選んでください。", ""] : !x.g ? ["学年を選んでください。", ""] : null;
+    e.preventDefault(); var x = get(), b = f.querySelector("[type=submit]"), bad = x.u.length < 2 ? ["大学を入れてください。", "rU"] : !x.f ? ["学部・日程を入れてください。", "rF"] : !x.y.length && !x.any ? ["年度を選んでください。", ""] : x.y.length > 8 ? ["年度は8つまでにしてください。", ""] : !x.g ? ["学年を選んでください。", ""] : null;
     if (bad) { $("er").textContent = bad[0]; if (bad[1]) $(bad[1]).focus(); return; }
     b.disabled = true; b.textContent = "送っています…";
     var ok = function (no) { done(x, no); }, ng = function () { b.disabled = false; b.textContent = "もう一度送る"; $("er").textContent = "送れませんでした。通信の状態を確かめて、もう一度押してください。"; };

@@ -948,7 +948,21 @@ async function looksAll(pg, root, body) {
         if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
         for (const m of seen) bad.push('過去問ポータル（' + what + '・' + vw + 'px）：' + m);
       } await q.setViewportSize({ width: 390, height: 844 }); await q.evaluate(() => { document.querySelector('#find').style.position = document.querySelector('.top').style.position = ''; scrollTo(0, 0); }); };
-      await go(''); await see('大学の一覧');
+      // ホーム：1校が1枚。指と同じ速さで重なり、絵は切らず、学部はどの大きさの画面でも入る（塾長 2026/12/25）
+      await go(''); for (const [vw, vh] of [[390, 760], [390, 560], [320, 560], [1280, 800]]) {
+        await q.setViewportSize({ width: vw, height: vh }); await q.waitForTimeout(250); const n = await q.$$eval('.cd', a => a.length), seen = new Set(); if (n < 35) seen.add('1校ずつの面が、大学の数だけない');
+        for (let i = 0; i < n; i++) { const m = await q.evaluate(i => { const s = document.querySelectorAll('.sn')[i], f = document.querySelector('#find').offsetHeight, c = document.querySelectorAll('.cd')[i], o = [];
+            document.documentElement.style.scrollSnapType = 'none'; scrollTo(0, s.getBoundingClientRect().top + scrollY - f); const r = c.getBoundingClientRect(), b = c.querySelector('.cd-b').getBoundingClientRect(), nm = c.querySelector('.cd-n b').textContent;
+            if (Math.abs(r.top - f) > 2 && scrollY + innerHeight < document.body.scrollHeight - 2) o.push(nm + 'の面が、検索のすぐ下に止まらない'); if (!c.querySelector('.cd-b button')) o.push(nm + 'の面に、押す所がない');
+            c.querySelectorAll('.cd-b button').forEach(e => { const x = e.getBoundingClientRect(); if (x.bottom > b.bottom + 1 || x.bottom > innerHeight + 1) o.push(nm + 'の「' + e.textContent.slice(0, 12) + '」が、面の下で切れる'); }); return o; }, i); m.forEach(x => seen.add(x));
+          await q.evaluate(i => document.querySelectorAll('.cd')[i].id = 'cdx', i); for (const m of await q.evaluate(LOOKS, '#cdx')) seen.add(m); await q.evaluate(i => document.querySelectorAll('.cd')[i].removeAttribute('id'), i); }
+        if (await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)) seen.add('横にスクロールできてしまう');
+        for (const m of [...seen].slice(0, 12)) bad.push('過去問ポータル（1校ずつ・' + vw + '×' + vh + 'px）：' + m);
+      }
+      await q.setViewportSize({ width: 390, height: 844 }); await go(''); await q.click('.jump button:has-text("MARCH")'); await q.waitForTimeout(500);
+      { const a = await q.evaluate(() => { const c = [...document.querySelectorAll('.cd')], i = c.findIndex(x => /明治/.test(x.textContent)), t0 = c[i + 1].getBoundingClientRect().top; document.documentElement.style.scrollSnapType = 'none'; scrollBy(0, 200); return [Math.round(t0 - c[i + 1].getBoundingClientRect().top), i]; }); if (a[0] !== 200) bad.push('過去問ポータル：次の大学が、指と同じ速さで上がらない（200px に ' + a[0] + 'px）'); }
+      await go(''); await q.click('.jump button:has-text("早慶")'); await q.waitForTimeout(500); { const y = await q.evaluate(() => scrollY); await q.click('.cd [data-uni="早稲田大学"]'); await q.waitForTimeout(300); if (!(await q.$('.uh h1'))) bad.push('過去問ポータル：大学の絵を押しても、大学のページへ行かない'); await q.goBack(); await q.waitForTimeout(400); if (Math.abs(await q.evaluate(() => scrollY) - y) > 4) bad.push('過去問ポータル：大学のページから戻ると、めくっていた大学に戻らない'); }
+      await go(''); await q.click('#mode'); await q.waitForTimeout(200); await see('大学の一覧');
       if (await q.evaluate(() => document.querySelector('#q').getBoundingClientRect().top > 200)) bad.push('過去問ポータル：開いた時に、検索が上に見えない');
       if ((await q.$$('.tl')).length < 35) bad.push('過去問ポータル：大学の一覧に、大学がそろっていない');
       if (await q.evaluate(() => [...document.querySelectorAll('.pic')].some(e => { const r = e.getBoundingClientRect(); return r.width && Math.abs(r.width / r.height - 16 / 9) > .03; }))) bad.push('過去問ポータル：大学の絵の縦横の形が変わっている');

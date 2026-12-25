@@ -76,7 +76,7 @@ var GROUPS = [
 var ALIAS = [["早大", "早稲田"], ["明大", "明治"], ["慶応", "慶應"], ["政経", "政治経済"], ["関学", "関西学院"], ["同大", "同志社"], ["立命", "立命館"]];
 
 /* 略した呼び方。1語まるごと同じ時だけ読みかえる（「東北大学」の中の「北大」などを間違えない） */
-var NICK = {"北大": "北海道大学", "東北大": "東北大学", "名大": "名古屋大学", "阪大": "大阪大学", "神大": "神戸大学", "九大": "九州大学", "東大": "東京大学", "京大": "京都大学", "科学大": "東京科学大学", "東工大": "東京科学大学", "外大": "東京外国語大学", "東外大": "東京外国語大学", "東京外大": "東京外国語大学", "お茶大": "お茶の水女子大学", "横国": "横浜国立大学", "横市": "横浜市立大学", "学芸大": "東京学芸大学", "都立大": "東京都立大学", "名市大": "名古屋市立大学", "府大": "京都府立大学", "京都府大": "京都府立大学", "公立大": "大阪公立大学", "大公大": "大阪公立大学", "阪公大": "大阪公立大学", "奈良女": "奈良女子大学", "岡大": "岡山大学", "広大": "広島大学", "熊大": "熊本大学", "千葉大": "千葉大学", "埼大": "埼玉大学", "北九大": "北九州市立大学", "慶大": "慶應義塾大学", "青学": "青山学院大学", "学習院": "学習院大学"};
+var NICK = {"北大": "北海道大学", "東北大": "東北大学", "名大": "名古屋大学", "阪大": "大阪大学", "神大": "神戸大学", "九大": "九州大学", "東大": "東京大学", "京大": "京都大学", "科学大": "東京科学大学", "東工大": "東京科学大学", "外大": "東京外国語大学", "東外大": "東京外国語大学", "東京外大": "東京外国語大学", "お茶大": "お茶の水女子大学", "横国": "横浜国立大学", "横市": "横浜市立大学", "学芸大": "東京学芸大学", "都立大": "東京都立大学", "名市大": "名古屋市立大学", "府大": "京都府立大学", "京都府大": "京都府立大学", "公立大": "大阪公立大学", "大公大": "大阪公立大学", "阪公大": "大阪公立大学", "奈良女": "奈良女子大学", "岡大": "岡山大学", "広大": "広島大学", "熊大": "熊本大学", "千葉大": "千葉大学", "埼大": "埼玉大学", "北九大": "北九州市立大学", "慶大": "慶應義塾大学", "青学": "青山学院大学", "学習院": "学習院大学", "関大": "関西大学", "中大": "中央大学", "法大": "法政大学"};
 /* 国公立の地方（大学名の一覧で使う） */
 var AREA = [["北海道・東北", ["北海道大学", "東北大学"]], ["関東", ["東京大学", "東京科学大学", "一橋大学", "東京外国語大学", "お茶の水女子大学", "東京学芸大学", "東京都立大学", "筑波大学", "千葉大学", "埼玉大学", "横浜国立大学", "横浜市立大学"]],
   ["中部", ["名古屋大学", "名古屋市立大学", "静岡大学", "信州大学", "新潟大学", "金沢大学"]], ["関西", ["京都大学", "大阪大学", "神戸大学", "大阪公立大学", "京都府立大学", "奈良女子大学"]], ["中国・九州", ["岡山大学", "広島大学", "九州大学", "熊本大学", "北九州市立大学"]]];
@@ -99,6 +99,14 @@ function okUrl(u) { return /^https:\/\/note\.com\/[A-Za-z0-9_\-]+\/n\/[A-Za-z0-9
 function load() { try { var v = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return v && v.items ? v : null; } catch (e) { return null; } }
 function save(v) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(v)); } catch (e) {} }
 function groupOf(u) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i][1].indexOf(u) >= 0) return GROUPS[i][0]; return "その他"; }
+// 「明治」「早大」「慶応」のような書き方を、正式な大学名にそろえる（決められない時はそのまま返す）
+function fullUni(w, us) {
+  var x = norm(w), same = function (y) { return us.filter(function (u) { return norm(u).replace(/大学$/, "") === y; })[0]; };
+  x = norm(NICK[x] || NICK[x.replace(/大学$/, "大")] || x).replace(/大学$/, "");
+  ALIAS.forEach(function (a) { if (x === norm(a[0]) || x === norm(a[0]) + "大") x = norm(a[1]); });
+  var y = x.replace(/大$/, ""), h = us.filter(function (u) { return norm(u).indexOf(y) === 0; });
+  return same(x) || same(y) || (y.length > 1 && h.length === 1 ? h[0] : w);
+}
 function col(u) { return UNI_COL[u] || "#15201c"; }
 function pub(a) { return a.filter(function (x) { return !x.plan; }); }
 function pln(a) { return a.filter(function (x) { return x.plan; }); }
@@ -417,7 +425,7 @@ function askForm(pre, btn) {
     + '<div class="fd"><label for="rM">ひとこと<small>なくても送れます</small></label><textarea id="rM" name="m" maxlength="300" placeholder="例：記述の採点基準がほしい"></textarea></div><input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
     + '<div class="hv" id="hv"></div><p class="er" id="er" role="alert"></p><button type="submit" class="go" style="width:100%">この内容で送る</button></form>';
   var f = sh.querySelector("form"), T = Date.now();
-  var get = function () { var d = new FormData(f), y = d.getAll("y"); return { u: String(d.get("u")).trim(), f: String(d.get("f")).trim(), y: y.indexOf("any") >= 0 ? [] : y.map(Number), any: y.indexOf("any") >= 0, g: d.get("g") || "", m: String(d.get("m")).trim(), hp: d.get("hp") || "" }; };
+  var get = function () { var d = new FormData(f), y = d.getAll("y"); return { u: fullUni(String(d.get("u")).trim(), us), f: String(d.get("f")).trim(), y: y.indexOf("any") >= 0 ? [] : y.map(Number), any: y.indexOf("any") >= 0, g: d.get("g") || "", m: String(d.get("m")).trim(), hp: d.get("hp") || "" }; };
   var fresh = function () {
     var x = get(), g = unis(S.all).filter(function (q) { return norm(q.u).replace(/大学$/, "") === norm(x.u).replace(/大学$/, ""); })[0];
     $("dF").innerHTML = g ? g.fo.map(function (k) { return '<option value="' + esc(fname(k)) + '">'; }).join("") : "";

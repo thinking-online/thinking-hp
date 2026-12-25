@@ -11,6 +11,9 @@ const res = JSON.parse(JSON.stringify(ctx.buildKaisetsu_([head,
 assert.deepStrictEqual(res.items.map(x => x.y), [2026]);
 assert.deepStrictEqual(res.plan, [2025, 2024, 2023].map(y => ({ u: "◯◯大学", f: "法学部", y, k: "英語" })));
 assert.ok(!JSON.stringify(res).includes("SECRET"));
+// 一部の大問だけを扱う本は、範囲（sc）が出る（題は「過去問の解答・解説 大問II・III 全9問」の形）
+const r2 = row("2026", "5_販売中", "https://note.com/king_of_juken/n/nabd"); r2[13] = "【◯◯大学 法学部 英語 2026】過去問の解答・解説 大問II・III 全9問【受験の王様・THINKING】";
+assert.strictEqual(ctx.buildKaisetsu_([head, r2]).items[0].sc, "大問II・III");
 // --- リクエスト ---
 const kr = (b) => JSON.parse(JSON.stringify(ctx.kreqRows_(b, "1024", "t")));
 assert.deepStrictEqual(kr({ u: "早稲田大学", f: "商学部", y: [2026, 2024, 2024, 1999], g: "高3" }).map(r => r["年度（空＝どの年度でも）"]), [2026, 2024]);

@@ -218,7 +218,7 @@ function buildKaisetsu_(values) {
     var it = { u: u.slice(0, 40), f: f.slice(0, 40), y: Number(y), k: k.slice(0, 20), url: url, n: title };
     var q = title.match(/全\s*(\d{1,3})\s*問/);
     if (q) it.q = Number(q[1]);
-    var sc = title.match(/過去問\s*(大問[^\s全]+)\s*全/);   // 例「大問II・III」（一部の大問だけを扱う年度）
+    var sc = title.match(/過去問(?:の解答・解説)?\s*(大問[^\s全]+)\s*全/);   // 例「大問II・III」（一部の大問だけを扱う年度）
     if (sc) it.sc = sc[1];
     var br = title.match(/【([^】]+)】/);   // 例【早稲田大学 政治経済学部 英語 2026】→ 見せる科目は「英語」
     if (br) {

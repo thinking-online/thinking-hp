@@ -7,12 +7,16 @@
  */
 import { patrol, roomFree } from '../lib/camp.mjs';
 import { closeLinks } from '../lib/honbu-room.mjs';
+import { linkAll } from '../lib/juku.mjs';
 import { syncNames } from '../lib/zoom-names.mjs';
 
 export default async () => {
   const t0 = Date.now();
   try { console.log('camp', JSON.stringify(roomFree() ? await patrol() : await closeLinks())); }
   catch (e) { console.error('camp', e.message); }
+  // 合宿と塾生を1人にまとめた人の、まとめる前の時間を塾生の記録につなぐ
+  try { const r = await linkAll(); if (r.linked) console.log('juku link', JSON.stringify(r)); }
+  catch (e) { console.error('juku link', e.message); }
   // 自習室に出る名前を「番号＋ペンネーム」にそろえる（塾生・合宿生。直す人がいない時は何もしない）
   try { console.log('names', JSON.stringify(await syncNames({ budgetMs: Math.max(3000, 24000 - (Date.now() - t0)) }))); }
   catch (e) { console.error('names', e.message); }

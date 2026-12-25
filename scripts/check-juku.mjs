@@ -14,7 +14,7 @@ const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', SUPABASE_JWT_PRIVATE_KEY: JSON.stringify({ ...kp.privateKey.export({ format: 'jwk' }), kid: 'k1' }), ZOOM_CLIENT_ID: 'x', ZOOM_CLIENT_SECRET: 'x', ZOOM_ACCOUNT_ID: 'x' });
 const U = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0'), NOW = Date.now;
 const TARO = U(1), HANA = U(2), STAFF = U(9), RO = U(10), ROOMONLY = U(3), SAME = U(4), MERGE = U(5);
-const T = { ippan_members: [], camp_members: [], camp_links: [], camp_marks: [], camp_plans: [], word_books: [], word_days: [], word_reviews: [], kouza_orders: [], kouza_answers: [], kouza_days: [], honbu_links: [], honbu_rooms: [], room_meetings: [], print_log: [],
+const T = { room_sessions: [], ippan_members: [], camp_members: [], camp_links: [], camp_marks: [], camp_plans: [], word_books: [], word_days: [], word_reviews: [], kouza_orders: [], kouza_answers: [], kouza_days: [], honbu_links: [], honbu_rooms: [], room_meetings: [], print_log: [],
   zoom_rooms: [{ meeting_id: 11, first_day: '2026-12-01', last_day: '2099-01-01', active: true }],
   features: [{ key: 'fuyu', stage: 'beta' }, { key: 'jkouza', stage: 'beta' }, { key: 'nav2', stage: 'all' }, { key: 'kyotsu', stage: 'all' }],
   settings: [{ key: 'camp', value: { open: true, wait: '12/23（水）の夕方ごろ', split: 22 } }, { key: 'kouza_room', value: { open: { sugaku1a: true, kobun: true, nihonshi: true } } }, { key: 'kouza_pay', value: {} }],
@@ -90,9 +90,10 @@ ok(r.d.camp.me.pref === '北海道', '都道府県は塾の記録が正');
   ok(Object.keys(me).join() === Object.keys(other).join() && Object.keys(a).join() === Object.keys(b2).join() && !/juku|mihon|T\d{4}|W\d{5}|塾生/.test(JSON.stringify([o.d.camp.top, o.d.camp.near, o.d.camp.prefs, o.d.camp.ew, a])), 'ほかの人に返すデータでは、塾生と合宿生の見分けがつかない（順位・人の詳細・県・東西）');
   r = await call({ op: 'juku_door' }, tk(ROOMONLY, 'student')); ok(r.d.state === 'new' && r.d.pre.pref === '' && (await call({ op: 'juku_open' }, tk(ROOMONLY, 'student'))).s === 403, '自習室だけの人：合宿は足りない物だけ聞く・講座は開かない'); }
 r = await call({ op: 'juku_join', pref: '北海道' }, tk(SAME, 'student')); ok(r.s === 400 && r.d.error === 'same_name', '自分の LINE で申し込んだ人と同じ名前の塾生は、2人目を作らずに止める');
-{ const id = T.camp_members[2].member_id, n = T.camp_members.length, z = zoom.length; T.camp_marks.push({ member_id: id, mission: 'decl', status: 'ok', value: { hours: 40 } }); T.camp_links.push({ member_id: id, meeting_id: 11, registrant_id: 'oldreg', join_url: 'x', revoked_at: null }); const wc = T.camp_members[2].code.toLowerCase();
+{ const id = T.camp_members[2].member_id, n = T.camp_members.length, z = zoom.length; T.camp_marks.push({ member_id: id, mission: 'decl', status: 'ok', value: { hours: 40 } }); T.camp_links.push({ member_id: id, meeting_id: 11, registrant_id: 'oldreg', join_url: 'x', revoked_at: null }); const wc = T.camp_members[2].code.toLowerCase(); T.room_sessions.push({ id: 1, student_id: null, display_name: T.camp_members[2].code + ' まとめ' }, { id: 2, student_id: null, display_name: T.camp_members[3].code + ' ほか' });
   r = await call({ op: 'juku_join', pref: '沖縄' }, tk(MERGE, 'student')); const m = T.camp_members[2];
   ok(r.d.state === 'in' && T.camp_members.length === n && m.juku && m.level === 12 && T.ippan_members.find(x => x.id === id).person_id === MERGE && !T.ippan_members.some(x => x.ou_line_id === 'juku:' + MERGE) && T.camp_marks.length === 1, 'LINE でも申し込んでいた塾生（名前もペンネームも同じ）：増やさず、記録を引きついで塾生の方にまとめる');
+  ok(T.room_sessions[0].student_id === MERGE && T.room_sessions[1].student_id === null, 'まとめた時：W番号で入った時間を、本人の塾生の記録につなぐ（ほかの人の分は触らない）');
   const st = zoom.slice(z).filter(x => /^PUT .*registrants\/status/.test(x)); ok(st.length === 1 && st[0].includes('oldreg') && st[0].includes(wc + '@camp.') && T.camp_links.find(l => l.member_id === id).revoked_at, 'まとめた後：前のW番号のリンクだけを止める（塾の記録とずれないように）'); const z2 = zoom.length;
   await call({ op: 'juku_door' }, tk(MERGE, 'student')); ok(zoom.length === z2, '2回目からは、Zoom に何もしない');
   r = await call({ op: 'camp' }, IS.issueIppanSession(id).token); ok(r.d.camp.me.link === 'https://zoom.test/merge' && zoom.length === z2, 'まとめた後：家勉部の側から開いても、塾のリンクが出る'); T.camp_members = T.camp_members.filter(x => x.member_id !== id); }
@@ -105,6 +106,7 @@ const b = await chromium.launch(), SH = process.env.SHOTS, MIME = { '.css': 'tex
 const LOOKS = eval('(' + /const LOOKS = (\(root\) => \{[\s\S]*?\n\});/.exec(fs.readFileSync(ROOT + '/scripts/check-app.js', 'utf8'))[1] + ')');
 const open = async ({ w = 390, dark, beta = true, off, rm, slow, role = 'staff', intro } = {}) => {
   const c = await b.newContext({ viewport: { width: w, height: w === 320 ? 568 : 844 }, deviceScaleFactor: SH ? 2 : 1, colorScheme: dark ? 'dark' : 'light', reducedMotion: rm ? 'reduce' : 'no-preference', timezoneId: 'Asia/Tokyo' }), p = await c.newPage(), log = { ops: [], errs: [] };
+  await p.addInitScript(() => Object.defineProperty(window, 'Kinou', { get: () => undefined, set() {} }));   // 「きのうのがんばり」（2日目から、その日の最初に出る）はここでは出さない。確かめる所は別（kinou.js の見本）
   if (!intro) await p.addInitScript(k => { try { localStorage.setItem('tpa.' + k + '.fyIntro', '1'); } catch (e) {} }, role === 'staff' ? TARO : HANA);   // はじめの演出は PART 6 で見る
   p.on('pageerror', e => log.errs.push(e.message));
   await p.route('**/*', r => {

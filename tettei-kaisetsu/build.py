@@ -371,7 +371,7 @@ def toc_entries(b):
             ents.append((f"part{i}", f"{part_label(p)}　{p['title']}", [(f"p{i}-identity", "設問の形と配点")]))
             continue
         subs = [
-            (f"p{i}-identity", "この文章の正体／設問タイプと攻め方"),
+            (f"p{i}-identity", f'{p.get("identity_title", "この文章の正体")}／設問タイプと攻め方'),
             (f"p{i}-map", p.get("map_toc", "英文マップ")),
             (f"p{i}-qs", "設問ごとの解説"),
         ] + ([(f"p{i}-trans", trans_label)] if p.get("translation") else [])
@@ -859,7 +859,8 @@ def render_part(i, p) -> str:
             out.append(paras(p["types_note"]))
         return "".join(out)
 
-    out.append(f'<h2 id="p{i}-identity">この文章の正体</h2>')
+    # identity_title（任意）：文法・会話など1つの文章ではない大問で、見出しを「この大問の正体」などに変える
+    out.append(f'<h2 id="p{i}-identity">{md(p.get("identity_title", "この文章の正体"))}</h2>')
     out.append(f'<div class="identity">{md(p["identity"])}</div>')
     if p.get("identity_note"):
         out.append(paras(p["identity_note"]))

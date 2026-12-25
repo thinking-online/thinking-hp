@@ -280,7 +280,7 @@ function boxed() { var l = $("list"), w = document.createElement("div"); w.class
 function drawUni(g) {
   $("list").innerHTML = '<button type="button" class="back" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>大学の一覧</button>'
     + '<div class="uh" style="--c:' + col(g.u) + '">' + (UNI_IMG[g.u] ? '<h2 class="sr">' + esc(g.u) + "</h2>" + art(g.u, true, true) : "<h2>" + esc(g.u) + "</h2>")
-    + '<div class="bar">' + (g.n ? '<span class="nw">いま読める' + n(g.n) + "年度分</span>" : "") + (g.p ? '<span class="nw">公開予定' + n(g.p) + "年度分</span>" : "") + (g.fo.length > 1 ? '<ul class="fi">' + g.fo.map(function (f) { return '<li><button type="button" data-tof="' + esc(f) + '">' + fhtml(f) + "</button></li>"; }).join("") + "</ul>" : "") + "</div>" + (g.n && g.p ? KEY : "") + "</div>"
+    + '<div class="bar">' + (g.n ? '<span class="nw">いま読める' + n(g.n) + "年度分</span>" : "") + (g.p ? '<span class="nw">公開予定' + n(g.p) + "年度分</span>" : "") + (g.fo.length > 1 ? '<ul class="fi">' + g.fo.map(function (f) { return '<li><button type="button" data-tof="' + esc(f) + '">' + fhtml(f) + "</button></li>"; }).join("") + "</ul>" : "") + "</div></div>" + (g.n && g.p ? KEY.replace('class="key"', 'class="key" style="--c:' + col(g.u) + '"') : "")
     + '<div class="shelves">' + g.fo.map(function (f) { return shelf(g, f); }).join("") + '</div><button type="button" class="lk" data-rq>' + esc(g.u) + "の、ほかの学部・年度をリクエストする</button>";
   rise();
 }

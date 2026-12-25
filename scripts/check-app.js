@@ -851,30 +851,48 @@ async function looksAll(pg, root, body) {
       }
       await q.evaluate(() => scrollTo(0, 0));
     };
-    const open = async h => { await q.goto('about:blank'); await q.goto('https://thinking-online.com/' + PG + '?mock=' + h); await q.waitForTimeout(500); await q.addStyleTag({ content: '#tana .nav{position:static!important}*{animation:none!important;transition:none!important}' }); };
+    const open = async h => { await q.goto('about:blank'); await q.goto('https://thinking-online.com/' + PG + '?mock=' + h); await q.waitForTimeout(500); await q.addStyleTag({ content: '#tana .nav{position:static!important}*{animation:none!important;transition:none!important}.nofab #tana .fab{display:none}' }); await q.evaluate(() => document.body.classList.add('nofab')); };   // いつも見えるリクエストのボタンは、上に浮く物なので別に見る
     const U = encodeURIComponent;
     await open('plan');
     // 止まっている所（見出し・国公立・リクエスト）は下まで、場面は別に1段ずつ見る
-    await q.addStyleTag({ content: '.chk #tana .pin{display:none}' }); await q.evaluate(() => document.body.classList.add('chk')); await look('大学の一覧'); await q.evaluate(() => document.body.classList.remove('chk'));
+    await q.addStyleTag({ content: '.chk #tana .pin,.chk #tana .us{display:none}' }); await q.evaluate(() => document.body.classList.add('chk')); await look('大学の一覧'); await q.evaluate(() => document.body.classList.remove('chk'));
     if ((await q.$$('.bx[data-uni]')).length < 30) bad.push(NM + '：大学の絵が出ない');
     // 絵は切らない（16:9 のまま。塾長 2026/12/25）
     if (await q.evaluate(() => [...document.querySelectorAll('.art')].some(e => { const r = e.getBoundingClientRect(); return r.width && Math.abs(r.width / r.height - 16 / 9) > .03; }))) bad.push(NM + '：大学の絵の縦横の形が変わっている');
     await q.setViewportSize({ width: 390, height: 844 });
-    // 下へ動かすと進む場面：大学は面の色と名前が変わる。強みの場面は、段ごとに文と紙が変わる。どの段も3つの幅で見る
+    // 強みの場面：下へ動かすと、段ごとに文と紙が変わる。どの段も3つの幅で見る
     const at = (sel, i) => q.evaluate(([sel, i]) => { const s = document.querySelector(sel), H = s.querySelector('.hold'), n = +getComputedStyle(s).getPropertyValue('--n'); scrollTo({ top: s.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(H).top) + (s.offsetHeight - H.offsetHeight) / n * (i + .2), behavior: 'instant' }); }, [sel, i]);
-    const seenC = new Set(), stages = [['#us', 11, '私立の場面'], ['#how', 5, '強みの場面']];
+    const seenC = new Set(), stages = [['#how', 5, '強みの場面']];
     for (const [vw, vh] of [[1280, 800], [390, 844], [320, 568]]) {
       await q.setViewportSize({ width: vw, height: vh });
       for (const [sel, n, nm] of stages) {
         const N = Math.min(n, await q.evaluate(sel => +getComputedStyle(document.querySelector(sel)).getPropertyValue('--n'), sel));
         for (let i = 0; i < N; i++) {
           await at(sel, i); await q.waitForTimeout(i ? 420 : 900);   // 1段目は、前の場面から離れた所へ飛ぶので長めに待つ
-          if (sel === '#us') { seenC.add(await q.evaluate(() => getComputedStyle(document.querySelector('#us .hold')).backgroundColor)); if (await q.evaluate(() => { const b = document.querySelector('#us .see').getBoundingClientRect(); return b.bottom > innerHeight || +getComputedStyle(document.querySelector('#us .see')).opacity < .9; })) bad.push(NM + '（' + nm + i + '・' + vw + 'px）：「大学を見る」が画面に入らない'); }
-          else if (await q.evaluate(i => document.querySelector('#pg').getAttribute('data-s') !== String(i) || document.querySelector('#pg').getBoundingClientRect().bottom > innerHeight, i)) bad.push(NM + '（' + nm + i + '・' + vw + 'px）：段が進まない・紙が画面からはみ出す');
-          for (const m of await q.evaluate(LOOKS, sel + ' .hold')) if (!/重なっている/.test(m) || sel === '#us') bad.push(NM + '（' + nm + i + '・' + vw + 'px）：' + m);
+          if (await q.evaluate(i => document.querySelector('#pg').getAttribute('data-s') !== String(i) || document.querySelector('#pg').getBoundingClientRect().bottom > innerHeight, i)) bad.push(NM + '（' + nm + i + '・' + vw + 'px）：段が進まない・紙が画面からはみ出す');
+          for (const m of await q.evaluate(LOOKS, sel + ' .hold')) if (!/重なっている/.test(m)) bad.push(NM + '（' + nm + i + '・' + vw + 'px）：' + m);
         }
       }
     }
+    // 私立：1校が1枚の面。次の大学は、指と同じ速さで上に重なる（前の作りは絵が指の約4倍で飛び、はらうと目が回った。塾長 2026/12/25）
+    await q.evaluate(() => document.body.classList.remove('nofab'));
+    for (const [vw, vh] of [[1280, 800], [390, 844], [390, 660], [320, 568]]) {
+      await q.setViewportSize({ width: vw, height: vh }); await q.waitForTimeout(200);
+      const go = (i, d) => q.evaluate(([i, d]) => { const s = document.querySelector('#us'), H = s.querySelector('.cd').offsetHeight, T = parseFloat(getComputedStyle(s.querySelector('.nmb')).top); scrollTo({ top: s.getBoundingClientRect().top + scrollY - T + i * H + d, behavior: 'instant' }); }, [i, d]);
+      const N = await q.evaluate(() => document.querySelectorAll('#us .cd').length), y = i => q.evaluate(i => document.querySelector('#us .cd[data-i="' + i + '"]').getBoundingClientRect().top, i);
+      for (let i = 0; i < N; i++) {
+        await go(i, 0); await q.waitForTimeout(120); const nm = NM + '（私立の' + (i + 1) + '枚目・' + vw + '×' + vh + '）：';
+        const r = await q.evaluate(i => { const c = document.querySelector('#us .cd[data-i="' + i + '"]'), b = c.querySelector('.see').getBoundingClientRect(), f = document.querySelector('#fab').getBoundingClientRect(), a = c.querySelector('.art').getBoundingClientRect(), z = document.querySelector('#us .nmb').getBoundingClientRect(); return { c: getComputedStyle(c).backgroundColor, see: b.bottom <= innerHeight && b.top > 0, hit: f.width && b.right > f.left && b.bottom > f.top && b.left < f.right && b.top < f.bottom, art: a.top >= z.bottom - 1, on: (document.querySelector('#us .nm .on') || {}).textContent, u: c.querySelector('.see').getAttribute('data-uni') }; }, i);
+        seenC.add(r.c); if (!r.see) bad.push(nm + '「大学を見る」が画面に入らない'); if (r.hit) bad.push(nm + 'リクエストのボタンが「大学を見る」に重なる'); if (!r.art) bad.push(nm + '大学の絵が上の帯に隠れる'); if (!r.u.startsWith(r.on)) bad.push(nm + '上の大学名の印が合っていない（' + r.on + '）');
+        for (const m of await q.evaluate(LOOKS, '#us .cd[data-i="' + i + '"]')) bad.push(nm + m);
+      }
+      await go(1, 60); const a = await y(2); await go(1, 160); const b2 = await y(2); if (Math.abs(a - b2 - 100) > 1) bad.push(NM + '（' + vw + 'px）：次の大学が、指と違う速さで動く（100px 動かして ' + (a - b2).toFixed(0) + 'px）');
+    }
+    await q.setViewportSize({ width: 390, height: 844 }); await q.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await q.waitForTimeout(200);
+    // リクエストは、いちばん下まで行かなくても送れる（塾長 2026/12/25）
+    if (await q.evaluate(() => { const f = document.querySelector('#fab'), r = f.getBoundingClientRect(); return getComputedStyle(f).visibility !== 'visible' || r.bottom > innerHeight; })) bad.push(NM + '：ページの上で、リクエストのボタンが見えない');
+    await q.evaluate(() => document.querySelector('.more').scrollIntoView({ behavior: 'instant' })); await q.waitForTimeout(300); if (await q.evaluate(() => getComputedStyle(document.querySelector('#fab')).visibility) === 'visible') bad.push(NM + '：下のリクエスト欄で、同じボタンが2つ並ぶ');
+    await q.evaluate(() => document.body.classList.add('nofab'));
     if (seenC.size < 5) bad.push(NM + '：下へ動かしても、面の色が大学ごとに変わらない');
     for (const u of ['同志社大学', '早稲田大学', '東北大学']) { await open('plan#/u/' + U(u)); if (!(await q.$('.sh .sp'))) bad.push(NM + '：' + u + 'の本が出ない'); await look(u); }
     await open('plan#/u/' + U('早稲田大学'));
@@ -886,12 +904,13 @@ async function looksAll(pg, root, body) {
     await q.click('.sp.plan'); await q.waitForTimeout(200); if (!(await q.$('#sheet a.go.ln')) || !(await q.$('#sheet [data-rq]'))) bad.push(NM + '：公開予定の本に、LINE とリクエストの入口がない');
     await look('公開予定の本', '#sheet'); await q.click('#sheet [data-rq]'); await q.waitForTimeout(500); await look('リクエストの用紙', '#sheet');
     await q.click('#sheet [type=submit]'); if (!/学年/.test(await q.innerText('#er'))) bad.push(NM + '：学年を選ばずに送れてしまう');
-    await q.check('#sheet input[value="高3"]'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
+    await q.check('#sheet input[value="高3"]'); await q.check('#sheet input[value="etc"]'); await q.click('#sheet [type=submit]'); if (!/ほかの年度/.test(await q.innerText('#er'))) bad.push(NM + '：「ほかの年度」を選んで、書かずに送れてしまう'); await q.fill('#rY', '2012〜2016年度'); await look('ほかの年度を書く', '#sheet'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
     if (!/1024/.test(await q.innerText('#sheet')) || !/oaMessage/.test(await q.getAttribute('#sheet a.go', 'href') || '')) bad.push(NM + '：リクエストを送っても、受付番号と LINE のボタンが出ない');
+    { const t = await q.innerText('#ms'), h = decodeURIComponent(await q.getAttribute('#sheet a.go', 'href')); if (!/受付番号：1024/.test(t) || !/2012〜2016年度/.test(t) || !/学年：高3/.test(t) || !h.includes(t.trim())) bad.push(NM + '：見せている文と、LINE に入る文が違う・足りない'); }
     await look('リクエストの受付', '#sheet');
     // ひとっ飛び：検索欄の下のボタン・大学名の一覧・まとまりの言葉や略した呼び方での検索（塾長 2026/12/25）
     await open('plan'); await q.setViewportSize({ width: 390, height: 844 });
-    for (const [k, sel] of [['国公立', '.grp'], ['関関同立', '#us .hold']]) {
+    for (const [k, sel] of [['国公立', '.grp'], ['関関同立', '#us .nmb']]) {
       await q.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await q.click('#jp button:has-text("' + k + '")'); await q.waitForTimeout(900);
       const r = await q.evaluate(sel => { const b = document.querySelector(sel).getBoundingClientRect(); return [b.top, document.querySelector('#navIn .on').textContent]; }, sel);
       if (r[0] < -60 || r[0] > 200 || r[1] !== k) bad.push(NM + '：「' + k + '」のボタンで、そこへ飛べない（' + r + '）');

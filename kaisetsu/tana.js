@@ -31,11 +31,12 @@ document.getElementById("rest").innerHTML = `
   <div id="list"><div class="wrap sk" aria-label="一覧を読み込んでいます"><i></i><i></i></div></div>
   <div class="wrap"><section class="more">
     <h2><span class="nw">作ってほしい過去問を</span><span class="nw">送れます。</span></h2>
-    <p>大学・学部・年度を選んで送ると、THINKINGの作成リストに入ります。できあがったら、公式LINEでお知らせします。</p>
+    <p>大学・学部・年度を選んで送ると、THINKINGの作成リストに入ります。一覧にない年度や、細かい希望も書けます。公開したら、公式LINEでお知らせします。</p>
     <button type="button" class="go" data-rq>リクエストする</button>
     <a class="lk" id="moreLine" href="#" target="_blank" rel="noopener">急ぎの時・質問は、公式LINEへ</a>
     <details><summary>正解の確かめ方<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>解答は、大学の公式解答、または市販の解答・ほかの答えと照合し、ずれがないかを確認しています。年度によって扱う大問が一部だけの時は、その年度の本に範囲を書いています。</p></details>
   </section></div>
+<button type="button" class="fab" id="fab" data-rq><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><span><i>過去問を</i>リクエスト</span></button>
 <div class="veil" id="veil" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" tabindex="-1" hidden></section>`;
 /* 過去問ポータルと同じ Apps Script のウェブアプリ（kakomon-portal/index.html の GAS_URL と同じ）。action=kaisetsu はログイン不要 */
@@ -236,31 +237,45 @@ function pin(sec, n, draw) {
   P.top = top; P.set(0); pins.push(P); P.on(); return P;
 }
 window.addEventListener("scroll", function () { pins.forEach(function (p) { p.on(); }); }, { passive: true });
-window.addEventListener("resize", function () { pins.forEach(function (p) { p.on(); }); });
+window.addEventListener("resize", function (e) { pins.forEach(function (p) { p.on(e); }); });
 /* 強みの場面 */
 function drawHow(v) {
   var k = String(Math.round(v)), pg = $("pg"); if (pg.getAttribute("data-s") === k && $("cap").children[k].classList.contains("on")) return;
   pg.setAttribute("data-s", k); Array.prototype.forEach.call($("cap").children, function (c, i) { c.classList.toggle("on", i === +k); c.classList.toggle("gone", i < +k); });
 }
-/* 私立の場面 */
-var US = null;
+/* 私立：1校が1枚。次の大学は、指とまったく同じ速さで上に重なる（JS は位置を動かさない。下になる面を暗くするのと、上の大学名の印だけ） */
+var US = null, holding = false;
+["touchstart", "touchend", "touchcancel"].forEach(function (k) { window.addEventListener(k, function (e) { holding = e.touches.length > 0; if (!holding) pins.forEach(function (p) { if (p === US) p.on(); }); }, { passive: true }); });
 function scene(us, gs) {
-  var sec = $("us"), hold = sec.querySelector(".hold"), cards = sec.querySelectorAll(".bx"), pt = sec.querySelector(".pt"), nm = sec.querySelector(".nm"), see = sec.querySelector(".see"), now = -1;
-  US = pin(sec, us.length, function (v) {
-    var i = Math.min(us.length - 1, Math.max(0, Math.floor(v))), f = v - i, H = hold.offsetHeight;
-    hold.style.setProperty("--c", f < .003 ? col(us[i].u) : "color-mix(in oklab," + col(us[i].u) + "," + col((us[i + 1] || us[i]).u) + " " + (f * 100).toFixed(1) + "%)");
-    cards.forEach(function (c, k) {
-      var t = v - k, vis = t > -1 && t < 1; c.style.visibility = vis ? "visible" : "hidden"; if (!vis) return;
-      c.style.transform = t < 0 ? "translate3d(0," + (-t * H).toFixed(1) + "px,0)" : "translate3d(0," + (-t * 22).toFixed(1) + "px,0) scale(" + (1 - t * .07).toFixed(4) + ")";
-      c.style.filter = t > 0 ? "brightness(" + (1 - t * .4).toFixed(3) + ")" : ""; c.tabIndex = Math.round(v) === k ? 0 : -1;
-    });
-    var j = Math.round(v), far = Math.abs(v - j) * 2; pt.style.opacity = see.style.opacity = Math.max(0, 1 - far * 1.7).toFixed(3); pt.style.transform = "translateY(" + ((j - v) * 60).toFixed(1) + "px)";
-    if (j === now) return; now = j; var g = us[j], k = groupOf(g.u);
-    pt.innerHTML = panel(g); see.textContent = g.u + "を見る"; see.setAttribute("data-uni", g.u);
-    nm.innerHTML = us.map(function (x, m) { return groupOf(x.u) === k ? '<button type="button" data-to="' + m + '"' + (m === j ? ' class="on"' : "") + ">" + esc(short(x.u)) + "</button>" : ""; }).join("");
-    var on = nm.querySelector(".on"); if (on && nm.scrollWidth > nm.clientWidth) nm.scrollLeft = on.offsetLeft - nm.offsetLeft - 80;
-    if (sec.getBoundingClientRect().bottom > 160 + TOP) tab(gs.indexOf(k));   // もう通り過ぎた時（国公立へ飛んだ時）は、上の印を変えない
-  });
+  var sec = $("us"), nm = sec.querySelector(".nm"), cs = sec.querySelectorAll(".cd"), now = -1, grp = null, raf = 0, U = { sec: sec, v: 0 };
+  var H = function () { return cs[0].offsetHeight || 1; };
+  U.top = function () { return sec.getBoundingClientRect().top + window.scrollY - TOP - $("nav").offsetHeight; };
+  U.at = function (i) { return U.top() + i * H(); };
+  U.go = function (i) { var y = U.at(i); window.scrollTo({ top: y, behavior: calm || Math.abs(y - window.scrollY) > H() * 1.5 ? "instant" : "smooth" }); };
+  /* どの面も同じ高さ（いちばん長い大学に合わせる）。そろっていないと、下の面が下からはみ出す */
+  var fit = function () { sec.style.removeProperty("--ph"); var m = 0; sec.querySelectorAll(".in2").forEach(function (x) { m = Math.max(m, x.firstChild.offsetHeight); }); if (m) sec.style.setProperty("--ph", Math.ceil(m) + "px"); };
+  var draw = function () {
+    raf = 0; var r = sec.getBoundingClientRect(); if (!r.height || r.bottom < -200 || r.top > innerHeight + 200) return;
+    var v = U.v = Math.max(0, Math.min(us.length - 1, (window.scrollY - U.top()) / H()));
+    if (!calm) cs.forEach(function (c, k) { c.style.setProperty("--d", Math.max(0, Math.min(1, v - k)).toFixed(3)); });
+    var j = Math.round(v); if (r.bottom > 160 + TOP && r.top < innerHeight / 2) tab(gs.indexOf(groupOf(us[j].u)));   // 通り過ぎた時・まだ来ていない時は、上の印を変えない
+    if (j === now) return; now = j; var k = groupOf(us[j].u);
+    if (k !== grp) { grp = k; nm.innerHTML = us.map(function (x, m) { return groupOf(x.u) === k ? '<button type="button" data-to="' + m + '">' + esc(short(x.u)) + "</button>" : ""; }).join(""); nm.scrollLeft = 0; }
+    nm.querySelectorAll("button").forEach(function (b) { var on = +b.getAttribute("data-to") === j; b.classList.toggle("on", on); if (on) { b.setAttribute("aria-current", "true"); if (nm.scrollWidth > nm.clientWidth) nm.scrollTo({ left: b.offsetLeft - nm.offsetLeft - 80, behavior: calm ? "instant" : "smooth" }); } else b.removeAttribute("aria-current"); });
+  };
+  /* 指を離して、動きが止まった後に、面が途中なら近い方へ静かにそろえる（指で動かす画面だけ。触っている間・流れている間は何もしない） */
+  var idle = 0, home = 0, touch = matchMedia("(hover:none) and (pointer:coarse)").matches && !calm;
+  var rest = function () {
+    if (US !== U || !sec.isConnected || holding || document.body.style.overflow === "hidden") return;
+    var x = (window.scrollY - U.top()) / H(), to = Math.round(x); if (Math.abs(x - to) * H() < 3) { home = to; return; }
+    if (x <= 0 || x >= us.length - 1) return;
+    if (Math.abs(x - home) < 1) to = x - home > .18 ? Math.ceil(x) : x - home < -.18 ? Math.floor(x) : home;   // 少しでも動かしたら、その向きへ進む
+    window.scrollTo({ top: U.at(to), behavior: "smooth" });
+  };
+  U.on = function (e) { if (e && e.type === "resize") fit(); if (!raf) raf = requestAnimationFrame(draw); if (touch) { clearTimeout(idle); idle = setTimeout(rest, 150); } };
+  sec.addEventListener("focusin", function (e) { var c = e.target.closest(".cd"); if (c && e.target.matches(":focus-visible") && +c.getAttribute("data-i") !== Math.round(U.v)) U.go(+c.getAttribute("data-i")); });   // キーボードで進んだ時に、下に隠れた面へ行かない
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (US === U) U.on({ type: "resize" }); });
+  fit(); US = U; pins.push(U); draw();
 }
 function tab(i) { if (i < 0) return; document.querySelectorAll("#navIn button").forEach(function (b, k) { var on = k === i; if (on && !b.classList.contains("on")) { var w = $("navIn"); w.scrollTo({ left: b.offsetLeft - 40, behavior: "smooth" }); } b.classList.toggle("on", on); }); }
 
@@ -290,7 +305,9 @@ function render() {
   $("navIn").innerHTML = gs.map(function (k, i) { return '<button type="button" data-g="' + i + '"' + (i ? "" : ' class="on"') + ">" + esc(k) + "</button>"; }).join("");
   // 私立は「下へ動かすと進む場面」に1校ずつ。9校以上あるグループ（国公立）は、そのまま並べる
   var big = [], out = ""; gs.forEach(function (k) { var us = all.filter(function (x) { return groupOf(x.u) === k; }); if (us.length < 9) big = big.concat(us); });
-  if (big.length) out = '</div><section class="pin us" id="us" style="--n:' + big.length + '"><div class="hold"><div class="in2"><div class="nm"></div><div class="deck">' + big.map(function (g) { return bx(g, true); }).join("") + '</div><div class="pt" aria-live="polite"></div><button type="button" class="see"></button></div></div></section><div class="wrap">';
+  if (big.length) out = '</div><section class="us" id="us" style="--n:' + big.length + '"><div class="nmb"><div class="nm"></div></div>' + big.map(function (g, i) {
+    return '<i class="sn" style="--i:' + i + '"></i><article class="cd" data-i="' + i + '" style="--c:' + col(g.u) + '"><div class="in2"><div class="in3"><div class="deck">' + bx(g, true) + '</div><div class="pt">' + panel(g) + '</div><button type="button" class="see" data-uni="' + esc(g.u) + '">' + esc(g.u) + "を見る</button></div></div></article>";
+  }).join("") + '</section><div class="wrap">';
   $("list").innerHTML = ('<div class="wrap">' + out + gs.map(function (k, i) {
     var us = all.filter(function (x) { return groupOf(x.u) === k; }); if (us.length < 9) return "";
     return '<section class="grp" id="g' + i + '"><div class="grp-h"><h2>' + esc(k) + "</h2><span>" + n(us.length) + '大学</span></div><div class="gd">' + us.map(function (g) { return bx(g); }).join("") + "</div></section>";
@@ -334,13 +351,13 @@ function spy() {
 var topY = 0;
 function move() {
   var r = route(), was = S.uni, from = !was && r.u ? document.querySelector('.bx[data-uni="' + CSS.escape(r.u) + '"] .art') : null;
-  if (!was && r.u) { topY = window.scrollY; if (US) BIG.forEach(function (x, i) { if (x.u === r.u && Math.round(US.v) !== i && document.activeElement && document.activeElement.id === "q") topY = US.top() + 10; }); }
+  if (!was && r.u) { topY = window.scrollY; if (US) BIG.forEach(function (x, i) { if (x.u === r.u && Math.round(US.v) !== i && document.activeElement && document.activeElement.id === "q") topY = US.at(i); }); }
   closeBook(true);
   var draw = function () {
     if (from) from.style.viewTransitionName = "";
     if (r.u) { S.q = ""; $("q").value = ""; $("search").classList.remove("has"); }
     S.uni = r.u; S.fac = r.f; render();
-    if (!r.u) { jump(topY); if (was) { var g0 = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (g0 && US) BIG.forEach(function (x, i) { if (x.u === was) US.set(i); }); var b = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (b) { b.querySelector(".art").style.viewTransitionName = "uni"; setTimeout(function () { b.querySelector(".art").style.viewTransitionName = ""; }, 700); b.focus({ preventScroll: true }); } } }
+    if (!r.u) { jump(topY); if (was) { var b = document.querySelector('.bx[data-uni="' + CSS.escape(was) + '"]'); if (b) { b.querySelector(".art").style.viewTransitionName = "uni"; setTimeout(function () { b.querySelector(".art").style.viewTransitionName = ""; }, 700); b.focus({ preventScroll: true }); } } }
     else if (!toFac()) jump(0);
   };
   if (document.startViewTransition && S.ready && !matchMedia("(prefers-reduced-motion:reduce)").matches) { if (from) from.style.viewTransitionName = "uni"; document.startViewTransition(draw); } else draw();
@@ -417,15 +434,15 @@ function askForm(pre, btn) {
   var sh = $("sheet"), v = $("veil"), us = unis(S.all).map(function (g) { return g.u; }).concat(["東京大学", "京都大学", "東京科学大学", "上智大学", "東京理科大学"]).filter(function (u, i, a) { return a.indexOf(u) === i; });
   var chips = function (name, type, a, on) { return '<div class="ch">' + a.map(function (x) { return '<label><input type="' + type + '" name="' + name + '" value="' + esc(x[0]) + '"' + (String(on) === String(x[0]) ? " checked" : "") + "><span>" + esc(x[1]) + "</span></label>"; }).join("") + "</div>"; };
   sh.className = "sheet fm"; sh.innerHTML = '<button type="button" class="cls" data-close aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
-    + '<form novalidate><h2 id="shT">作ってほしい過去問</h2>'
+    + '<form novalidate><h2 id="shT">作ってほしい過去問</h2><p class="ld">候補にない大学・学部・年度も、書いて送れます。</p>'
     + '<div class="fd"><label for="rU">大学</label><input id="rU" name="u" type="text" list="dU" maxlength="30" autocomplete="off" placeholder="例：早稲田大学" value="' + esc(pre.u || "") + '"><datalist id="dU">' + us.map(function (u) { return '<option value="' + esc(u) + '">'; }).join("") + "</datalist></div>"
     + '<div class="fd"><label for="rF">学部・日程</label><input id="rF" name="f" type="text" list="dF" maxlength="40" autocomplete="off" placeholder="例：商学部、全学部日程" value="' + esc(pre.f ? fname(pre.f) : "") + '"><datalist id="dF"></datalist></div>'
-    + '<fieldset class="fd"><legend>年度<small>8つまで選べます</small></legend>' + chips("y", "checkbox", [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017].concat(pre.y && +pre.y < 2017 ? [+pre.y] : []).map(function (y) { return [y, y]; }).concat([["any", "どの年度でも"]]), pre.y) + "</fieldset>"
+    + '<fieldset class="fd"><legend>年度<small>8つまで。決まっていなければ空のままで送れます</small></legend>' + chips("y", "checkbox", [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017].concat(pre.y && +pre.y < 2017 ? [+pre.y] : []).map(function (y) { return [y, y]; }).concat([["etc", "ほかの年度"]]), pre.y) + '<div class="yo" id="yo" hidden><input id="rY" name="yo" type="text" maxlength="40" autocomplete="off" placeholder="例：2015年度、2012〜2016年度" aria-label="ほかの年度"></div></fieldset>'
     + '<fieldset class="fd"><legend>学年</legend>' + chips("g", "radio", [["高3", "高3"], ["高2", "高2"], ["高1", "高1"], ["既卒", "既卒"], ["保護者", "保護者"], ["その他", "その他"]]) + "</fieldset>"
-    + '<div class="fd"><label for="rM">ひとこと<small>なくても送れます</small></label><textarea id="rM" name="m" maxlength="300" placeholder="例：記述の採点基準がほしい"></textarea></div><input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    + '<div class="fd"><label for="rM">くわしい希望<small>なくても送れます</small></label><textarea id="rM" name="m" maxlength="240" placeholder="例：英作文の採点基準がほしい。1月中に2年分解きたい"></textarea></div><input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
     + '<div class="hv" id="hv"></div><p class="er" id="er" role="alert"></p><button type="submit" class="go" style="width:100%">この内容で送る</button></form>';
   var f = sh.querySelector("form"), T = Date.now();
-  var get = function () { var d = new FormData(f), y = d.getAll("y"); return { u: fullUni(String(d.get("u")).trim(), us), f: String(d.get("f")).trim(), y: y.indexOf("any") >= 0 ? [] : y.map(Number), any: y.indexOf("any") >= 0, g: d.get("g") || "", m: String(d.get("m")).trim(), hp: d.get("hp") || "" }; };
+  var get = function () { var d = new FormData(f), y = d.getAll("y"); return { u: fullUni(String(d.get("u")).trim(), us), f: String(d.get("f")).trim(), y: y.filter(function (q) { return q !== "etc"; }).map(Number), etc: y.indexOf("etc") >= 0, yo: y.indexOf("etc") >= 0 ? String(d.get("yo")).trim() : "", g: d.get("g") || "", m: String(d.get("m")).trim(), hp: d.get("hp") || "" }; };
   var fresh = function () {
     var x = get(), g = unis(S.all).filter(function (q) { return norm(q.u).replace(/大学$/, "") === norm(x.u).replace(/大学$/, ""); })[0];
     $("dF").innerHTML = g ? g.fo.map(function (k) { return '<option value="' + esc(fname(k)) + '">'; }).join("") : "";
@@ -434,23 +451,35 @@ function askForm(pre, btn) {
     $("hv").innerHTML = hits.map(function (it) { return '<button type="button" data-ix="' + S.all.indexOf(it) + '">' + esc(it.y) + "年度は、もう読めます。見る</button>"; }).join("<br>");
   };
   f.addEventListener("input", function (e) {
-    if (e.target.name === "y") f.querySelectorAll("[name=y]").forEach(function (q) { if (q !== e.target && e.target.checked && (e.target.value === "any" || q.value === "any")) q.checked = false; });
+    if (e.target.value === "etc" && e.target.name === "y") { $("yo").hidden = !e.target.checked; if (e.target.checked) $("rY").focus({ preventScroll: true }); }
     $("er").textContent = ""; fresh();
   });
   f.addEventListener("submit", function (e) {
-    e.preventDefault(); var x = get(), b = f.querySelector("[type=submit]"), bad = x.u.length < 2 ? ["大学を入れてください。", "rU"] : !x.f ? ["学部・日程を入れてください。", "rF"] : !x.y.length && !x.any ? ["年度を選んでください。", ""] : x.y.length > 8 ? ["年度は8つまでにしてください。", ""] : !x.g ? ["学年を選んでください。", ""] : null;
+    e.preventDefault(); var x = get(), b = f.querySelector("[type=submit]"), bad = x.u.length < 2 ? ["大学を入れてください。", "rU"] : !x.f ? ["学部・日程を入れてください。", "rF"] : x.etc && !x.yo ? ["ほかの年度を書いてください。", "rY"] : x.y.length > 8 ? ["年度は8つまでにしてください。", ""] : !x.g ? ["学年を選んでください。", ""] : null;
     if (bad) { $("er").textContent = bad[0]; if (bad[1]) $(bad[1]).focus(); return; }
     b.disabled = true; b.textContent = "送っています…";
     var ok = function (no) { done(x, no); }, ng = function () { b.disabled = false; b.textContent = "もう一度送る"; $("er").textContent = "送れませんでした。通信の状態を確かめて、もう一度押してください。"; };
     if (MOCK) return setTimeout(function () { MOCK === "ng" ? ng() : ok("1024"); }, 300);
     // Content-Type を付けない（text/plain のまま）。付けると CORS の事前確認で GAS が失敗する
-    fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "kreq", u: x.u, f: x.f, y: x.y, g: x.g, m: x.m, hp: x.hp, id: T + "-" + Math.random().toString(36).slice(2, 8), src: TANA.getAttribute("data-src") }) }).then(function (r) { return r.json(); }).then(function (r) { r && r.status === "ok" && r.no ? ok(r.no) : ng(); }).catch(ng);
+    fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "kreq", u: x.u, f: x.f, y: x.y, g: x.g, m: (x.yo ? "【ほかの年度】" + x.yo + (x.m ? "　" : "") : "") + x.m, hp: x.hp, id: T + "-" + Math.random().toString(36).slice(2, 8), src: TANA.getAttribute("data-src") }) }).then(function (r) { return r.json(); }).then(function (r) { r && r.status === "ok" && r.no ? ok(r.no) : ng(); }).catch(ng);
   });
   fresh(); show();
 }
+/* 受付票：送った内容の控えと、LINE に入る文をそのまま見せる。LINE の文は、受け取る側がひと目で処理できる並び（見出し→番号→内容→お願い）。変えたら、公式LINEの返信文も合わせる */
 function done(x, no) {
-  var what = x.u + " " + x.f + " " + (x.y.length ? x.y.join("・") + "年度" : "どの年度でも");
-  $("sheet").innerHTML = '<button type="button" class="cls" data-close aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="done"><h2 id="shT">リクエストを受け付けました</h2><p>' + esc(what) + '</p><p class="no"><span>受付番号</span>' + n(esc(no)) + '</p><p>できた時にお知らせするには、LINEでこの番号を送ってください。文は入っているので、送信を押すだけです。</p><a class="go ln" href="' + esc(OA + encodeURIComponent("過去問リクエスト\n受付番号：" + no + "\n" + what)) + '" target="_blank" rel="noopener">LINEで番号を送る</a></div>';
+  var ys = x.y.map(function (y) { return y + "年度"; }).concat(x.yo ? [x.yo] : []).join("、") || "指定なし";
+  var rows = [["大学", x.u], ["学部・日程", x.f], ["年度", ys], ["学年", x.g]].concat(x.m ? [["くわしい希望", x.m.replace(/\s+/g, " ")]] : []);
+  var msg = "【過去問解説のリクエスト】\n受付番号：" + no + "\n\n" + rows.map(function (r) { return r[0] + "：" + r[1]; }).join("\n") + "\n\n公開されたら、このLINEで知らせてください。\nよろしくお願いいたします。";
+  $("sheet").innerHTML = '<button type="button" class="cls" data-close aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="done"><h2 id="shT"><span class="nw">リクエストを</span><wbr><span class="nw">受け付けました。</span></h2>'
+    + '<div class="tk"><p class="no"><span>受付番号</span>' + n(esc(no)) + '<time>' + new Date().toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric" }) + "</time></p><dl>" + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></div>"
+    + '<h3 class="nx">公開のお知らせを受け取る</h3><p>公式LINEに受付番号を送ると、公開した時にそのトークへお知らせします。下の文が入った状態で開くので、送信を押すだけです。</p>'
+    + '<div class="ms"><p id="ms">' + esc(msg) + "</p></div>"
+    + '<a class="go ln" href="' + esc(OA + encodeURIComponent(msg)) + '" target="_blank" rel="noopener">LINEで受付番号を送る</a><button type="button" class="cp" id="cp">文をコピーする</button><p class="n2">パソコンの方・LINEが開かない方は、文をコピーして<a href="' + esc(LINE) + '" target="_blank" rel="noopener">公式LINE</a>に貼りつけてください。お知らせがいらない時は、このまま閉じて大丈夫です。</p></div>';
+  $("cp").addEventListener("click", function () {
+    var b = this, ok = function () { b.textContent = "コピーしました"; b.classList.add("ok"); setTimeout(function () { b.textContent = "文をコピーする"; b.classList.remove("ok"); }, 2400); };
+    var old = function () { var g = document.createRange(), q = getSelection(); g.selectNodeContents($("ms")); q.removeAllRanges(); q.addRange(g); try { if (document.execCommand("copy")) { q.removeAllRanges(); return ok(); } } catch (e) {} b.textContent = "文を長押しして、コピーしてください"; };   // だめな時は、文を選んだ状態で残す
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(ok, old); else old();
+  });
   $("sheet").scrollTop = 0; $("sheet").focus({ preventScroll: true });
 }
 function show() { var sh = $("sheet"), v = $("veil"); sh.hidden = v.hidden = false; document.body.style.overflow = "hidden"; void sh.offsetWidth; sh.classList.add("on"); v.classList.add("on"); sh.focus({ preventScroll: true }); }
@@ -486,4 +515,5 @@ $("q").addEventListener("input", function () { var v = this.value; $("search").c
 $("qx").addEventListener("click", function (e) { e.preventDefault(); $("q").value = ""; $("search").classList.remove("has"); S.q = ""; render(); $("q").focus(); });
 if ($("topLine")) $("topLine").href = LINE; $("moreLine").href = LINE;
 (function () { var r = route(); S.uni = r.u; S.fac = r.f; })();
+if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { $("fab").classList.toggle("off", es[es.length - 1].isIntersecting || es[es.length - 1].boundingClientRect.top < 0); }).observe(document.querySelector(".more"));
 pin($("how"), 5, drawHow); start(); if (S.fac && S.ready) toFac();

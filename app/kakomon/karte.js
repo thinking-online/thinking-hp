@@ -36,7 +36,8 @@ const KT = (() => {
     // 換算のある大学は、科目ごとに 0点〜配点 の間に収まる（core.js の adj）。その上限・下限も入れて足す
     const add = {}, fit = (u, t) => u.cl ? Math.max(0, Math.min(u.cl.max, u.cl.at + t)) - Math.max(0, Math.min(u.cl.max, u.cl.at)) : t;
     let t = 0; const pick = []; for (const l of lost) { if (t >= need - .001) break; const u = s.subs[l.a], b = add[l.a] || 0; if (u.cl && u.cl.at + b >= u.cl.max) continue; add[l.a] = b + l.x.g; const up = fit(u, b + l.x.g) - fit(u, b); pick.push(l); l.x.aim = Math.min(12, pick.length); t += up; }
-    return { n: pick.length, need, pick, ok: t >= need - .001 };
+    // 届いた（n=0）は「差が0以上」の時だけ。問ごとの入力が無い記録（大問の得点・合計点）は升目が無く pick が空になるが、まだ届いていないので「あと約◯点」にする（2026/12/25）
+    return { n: pick.length || 1, need, pick, ok: pick.length > 0 && t >= need - .001 };
   };
   const make = (rs, c) => { const L = rs.filter(r => !short(r)).sort(byDate).map(r => sheet(r, c)).filter(Boolean), h = habit(L); return { L, h, a: L.map(s => aim(s, h)) }; };
   const pts = s => { const full = s.v.full || (s.v.l || []).reduce((a, x) => a + (x.skip ? 0 : x.s.p), 0); return Math.abs(s.v.diff) * full / 100; };

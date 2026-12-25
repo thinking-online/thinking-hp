@@ -999,11 +999,25 @@ def render_summary(b) -> str:
                     f'<td class="blank"></td><td class="blank"></td><td class="blank"></td>'
                     f'<td class="blank"></td></tr>')
     total = self_points(s.get("total_points", ""), official) if s.get("total_points") else ""
-    rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c"><span class="nw">{md(total)}</span></td>'
-                f'<td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
+    groups = s.get("self_groups")  # 任意：学科・学部でやる大問が違う本。全部の点の合計には意味がないので、合計の行の代わりに下に学科ごとの合計の表を出す
+    if not groups:
+        rows.append(f'<tr class="total"><td colspan="3">合計</td><td class="c"><span class="nw">{md(total)}</span></td>'
+                    f'<td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
     out.append('<table class="selfscore"><thead><tr><th>大問</th><th class="c">設問</th><th>タイプ</th>'
                f'<th class="c nw">{pts_head}</th><th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th>'
                '<th class="c">失点の型</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>")
+    if groups:
+        pts = {part_label(p): sum(q_max_points({"points": q.get("sum_points", q.get("points", 0))}) or 0 for q in p["questions"]) for p in b["parts"]}
+        g_rows = []
+        for g in groups:  # {"name": 学科名, "parts": [大問の呼び名（label）, ...]}
+            detail = "　＋　".join("{{" + f"{lb} {pts[lb]}点" + "}}" for lb in g["parts"])
+            g_rows.append(f'<tr><td class="key nowrap">{md(g["name"])}</td><td>{md(detail)}</td>'
+                          f'<td class="c nowrap">{sum(pts[lb] for lb in g["parts"])}点</td>'
+                          '<td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>')
+        out.append(f'<div class="nobreak"><h3>{md(s.get("self_groups_title", "学科ごとの合計（自分の学科の行だけを使う）"))}</h3>'
+                   '<table class="selfscore"><thead><tr><th>学科</th><th>足す大問</th><th class="c nw">合計</th>'
+                   '<th class="c">1回目</th><th class="c">2回目</th><th class="c">3回目</th></tr></thead><tbody>'
+                   + "".join(g_rows) + "</tbody></table></div>")
     if s.get("closing"):
         out.append(paras(s["closing"]))
     if b.get("copyright"):

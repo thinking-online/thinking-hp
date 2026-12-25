@@ -964,8 +964,8 @@ async function looksAll(pg, root, body) {
       await go(''); for (const [w, u, y] of [['早稲田政経 2024', '政治経済学部', '2024'], ['明治 商', '商学部', ''], ['阪大', '大阪大学', ''], ['国公立', '千葉', '']]) { await q.fill('#q', w); await q.waitForTimeout(250); const t = await q.innerText('#app'); if (!t.includes(u) || (y && (await q.innerText('.sp.hit b')).trim() !== y)) bad.push('過去問ポータル：「' + w + '」でさがせない'); }
       await q.fill('#q', '明治'); await q.waitForTimeout(250); await see('検索の結果'); await q.fill('#q', 'ああああ'); await q.waitForTimeout(250); await see('見つからない時');
       // 本棚：年度の背表紙と、大問別問題集の表紙。問題集の箱から、問題集の棚へ
-      await go('u/' + encodeURIComponent('明治大学')); if ((await q.$$('.bo')).length < 9) bad.push('過去問ポータル：年度の本がない学部で、問題集の表紙が並ばない');
-      await q.click('.bxs'); await q.waitForTimeout(300); if (!/#\/b\/b0003\/mon$/.test(q.url()) || await q.evaluate(() => { const t = document.querySelector('#sec-m').getBoundingClientRect().top; return t < 0 || t > 400; })) bad.push('過去問ポータル：問題集の箱から、問題集の棚へ移れない');
+      await go('u/' + encodeURIComponent('明治大学')); if ((await q.$$('.bo')).length < 4 || (await q.$$('.bxs.w')).length < 2) bad.push('過去問ポータル：年度の本がない学部で、問題集の表紙と、ぜんぶ見る箱が並ばない');
+      await q.click('.shf .bxs'); await q.waitForTimeout(300); if (!/#\/b\/b0003\/mon$/.test(q.url()) || await q.evaluate(() => { const t = document.querySelector('#sec-m').getBoundingClientRect().top; return t < 0 || t > 400; })) bad.push('過去問ポータル：問題集の箱から、問題集の棚へ移れない');
       await q.click('.cvs .ck'); await q.waitForTimeout(150); if (!(await q.$('.cvs .ck.on')) || !(await q.$('#prog-m .bar'))) bad.push('過去問ポータル：「やった」が付かない・進み具合が出ない');
       await see('問題集のページ'); if (await q.evaluate(() => [...document.querySelectorAll('.bo')].some(e => e.scrollHeight > e.clientHeight + 1))) bad.push('過去問ポータル：問題集の名前が表紙からはみ出す');
       await go('u/' + encodeURIComponent('明治大学'), 'guest'); await see('未購入者の大学のページ'); if (await q.$('.sp:not([disabled])')) bad.push('過去問ポータル：未購入者に、年度のボタンが押せる');

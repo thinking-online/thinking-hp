@@ -1,0 +1,14 @@
+// 公開一覧（action=kaisetsu）の中身：読める記事（items）と公開予定（plan）の分け方、出してはいけない物が出ないこと。
+// 実行：node kakomon-portal/tests/kaisetsu-list.test.js
+const assert = require("assert"), fs = require("fs"), path = require("path"), vm = require("vm");
+const ctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname, "../gas/Code.gs"), "utf8"), ctx);
+const head = ["大学", "学部・日程", "年度", "科目", "問題PDF（リンク）", "解答PDF", "参考解答", "状態", "依頼", "担当", "完成PDF", "完成日", "note URL", "noteタイトル"];
+const row = (y, st, url) => ["◯◯大学", "法学部", y, "英語", "https://drive.google.com/file/d/SECRET/view", "", "", st, "", "", "https://drive.google.com/SECRET", "", url || "", url ? "【◯◯大学 法学部 英語 " + y + "】過去問 全30問" : ""];
+const res = JSON.parse(JSON.stringify(ctx.buildKaisetsu_([head,
+  row("2026", "5_販売中", "https://note.com/king_of_juken/n/nabc"), row("2025", "4_完成"), row("2024", "3_確認待ち"), row("2023", "1_依頼（PDFあり）"),
+  row("2022", "未着"), row("2021", "保留"), row("2020", "試験なし"), row("2019", "4_完成", "準備中のメモ")])));
+assert.deepStrictEqual(res.items.map(x => x.y), [2026]);
+assert.deepStrictEqual(res.plan, [2025, 2024, 2023].map(y => ({ u: "◯◯大学", f: "法学部", y, k: "英語" })));
+assert.ok(!JSON.stringify(res).includes("SECRET"));
+console.log("kaisetsu-list: ok");

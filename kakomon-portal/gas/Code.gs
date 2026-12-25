@@ -120,11 +120,12 @@ function json_(obj) {
  * 公開ページ /products と /kaisetsu/（thinking-online.com）が読む。「徹底解説」タブで M列（note記事URL）が
  * https://note.com/ で始まる行＝いま note で読める・買える記事だけを返す。シートの M列を埋めれば、デプロイなしで次の更新から出る。
  * 返すのは 大学・学部・年度・科目・note URL・noteタイトル（＋タイトルから取った問題数・範囲、note価格）だけ。
+ * plan は「公開予定」（塾長 2026/12/25）：note の URL がまだ無く、状態が 1_〜4_ の行の 大学・学部・年度・科目だけ。未着・保留・試験なしは入れない。
  * 問題PDF・解答PDF・完成PDF・原稿・画像フォルダなどドライブのリンク（E・F・G・K・O・P・R・U列）は絶対に返さない。
  * 列は1行目の見出しの名前で探す（列を足しても崩れない）。見出しが見つからない時だけ今の位置（A・B・C・D・M・N・W）を使う。
  * 速さ：CacheService に KAISETSU.TTL 秒ためる。徹底解説タブを手で直した時は onSheetEdit がすぐ消す（API での書き込みは TTL で反映）。
  */
-var KAISETSU = { SHEET: '徹底解説', TTL: 300, FORMAT: 1 };
+var KAISETSU = { SHEET: '徹底解説', TTL: 300, FORMAT: 2 };
 
 function kaisetsuPublic_() {
   var cache = CacheService.getScriptCache(), key = 'kaisetsu:' + KAISETSU.FORMAT;
@@ -151,17 +152,21 @@ function buildKaisetsu_(values) {
     k: find(function (h) { return h === '科目'; }, 3),
     url: find(function (h) { return /^note.*URL/i.test(h); }, 12),
     n: find(function (h) { return /^noteタイトル/.test(h); }, 13),
-    p: find(function (h) { return /^note価格/.test(h); }, 22)
+    p: find(function (h) { return /^note価格/.test(h); }, 22),
+    st: find(function (h) { return h === '状態'; }, 7)
   };
   var cell = function (r, i) { return String(r[i] == null ? '' : r[i]).replace(/\s+/g, ' ').trim(); };
-  var items = [];
+  var items = [], plan = [];
   for (var r = 1; r < values.length; r++) {
     var row = values[r];
     var url = cell(row, c.url);
-    // note の記事URLだけ（それ以外の文字・別のサイトのURLは出さない）
-    if (!/^https:\/\/note\.com\/[A-Za-z0-9_\-]+\/n\/[A-Za-z0-9]+\/?$/.test(url)) continue;
     var u = cell(row, c.u), f = cell(row, c.f), y = cell(row, c.y).replace(/[^0-9]/g, '').slice(0, 4), k = cell(row, c.k);
     if (!u || !y) continue;
+    // note の記事URLだけ（それ以外の文字・別のサイトのURLは出さない）。URL がまだ無く、本を作っている・できている行（状態が 1_〜4_）は「公開予定」
+    if (!/^https:\/\/note\.com\/[A-Za-z0-9_\-]+\/n\/[A-Za-z0-9]+\/?$/.test(url)) {
+      if (!url && f && /^[1-4]_/.test(cell(row, c.st))) plan.push({ u: u.slice(0, 40), f: f.slice(0, 40), y: Number(y), k: k.slice(0, 20) });
+      continue;
+    }
     var title = cell(row, c.n).slice(0, 200);
     var it = { u: u.slice(0, 40), f: f.slice(0, 40), y: Number(y), k: k.slice(0, 20), url: url, n: title };
     var q = title.match(/全\s*(\d{1,3})\s*問/);
@@ -177,7 +182,7 @@ function buildKaisetsu_(values) {
     if (pr) it.p = Number(pr[1]);
     items.push(it);
   }
-  return { status: 'ok', v: KAISETSU.FORMAT, items: items };
+  return { status: 'ok', v: KAISETSU.FORMAT, items: items, plan: plan };
 }
 
 /** 起動時の1リクエストで、本人・権限・一覧・お気に入りをまとめて返す */

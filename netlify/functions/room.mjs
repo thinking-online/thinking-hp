@@ -11,6 +11,7 @@ import { goZoom } from '../lib/golink.mjs';
 import * as Camp from '../lib/camp.mjs';
 import * as Juku from '../lib/juku.mjs';
 import { paidMap } from '../lib/kouza.mjs';
+import { note } from '../lib/room-tasuke.mjs';
 
 const enc = encodeURIComponent;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -35,6 +36,8 @@ async function camp(req, key) {
   const live = await rpc('camp_live').catch(() => null);
   if ((await Camp.seats(live && live.all)).full) return page('いま満員です', '少したってから、もう一度このリンクを開いてください。');
   const link = await Camp.ensureLink(cm);
+  const ua = req.headers.get('user-agent') || '';
+  if (link && !(/\bLine\//i.test(ua) && !/openExternalBrowser/.test(req.url))) await note(cm.member_id, 'go', ua);   // 入ろうとした印（LINE から外へ開き直す1回目は数えない）
   return link ? goZoom(req, link, page) : page('自習室の準備中です', '5分ほどで入れるようになります。少したってから、もう一度このリンクを開いてください。');
 }
 

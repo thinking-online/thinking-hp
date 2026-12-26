@@ -52,6 +52,7 @@ import { AuthError } from '../lib/session.mjs';
 import { verifyIppanLineToken, issueIppanSession, verifyIppanSession } from '../lib/ippan-session.mjs';
 import { db, setting } from '../lib/db.mjs';
 import * as Camp from '../lib/camp.mjs';
+import * as Tasuke from '../lib/room-tasuke.mjs';
 import * as Plan from '../lib/camp-plan.mjs';
 import * as Words from '../lib/words.mjs';
 import * as Mission from '../lib/camp-mission.mjs';
@@ -224,6 +225,7 @@ async function campView(r, cm, lite) {   // lite … 開いている間の読み
   const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
   const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
   if (!cm.mihon && (may || cm.juku)) v.me.go = Camp.goUrl(cm);
+  if (!lite && may && !cm.mihon && await Tasuke.stuck(cm.member_id)) v.me.stuck = true;   // 入ろうとしたのに、まだ入れていない人：「入れない時は」を大きく出す
   return lite ? { ...v, lite: true } : { ...v, plan, print: pm ? await Print.info(pm) : null };
 }
 let capCache = null;
@@ -318,6 +320,12 @@ export default async (req) => {
       if (!c.can) return json({ error: 'not_open' }, 403);
       if (!c.joined) return json({ camp: null, n: (await Camp.read()).shared.n });
       return json({ camp: await campView(r, await Camp.memberOf(r.id), !!b.lite) });
+    }
+    if (b.op === 'room_try' || b.op === 'room_new') {   // 自習室に入ろうとした印・入れない人のリンクの作り直し（netlify/lib/room-tasuke.mjs。合宿の人だけ）
+      const cm = await Camp.memberOf(r.id), ua = req.headers.get('user-agent') || '';
+      if (!cm || cm.juku || cm.mihon || await campWait(r) || !(Camp.roomFree() || r.tester || await honbuOf(r))) return json({ error: 'not_open' }, 403);
+      if (b.op === 'room_try') { await Tasuke.note(cm.member_id, b.kind === 'help' ? 'help' : 'push', ua); return json({ ok: true }); }
+      return json({ link: await Tasuke.remake(cm, ua) });
     }
     if (b.op === 'yomu') {   // 冬休みテキストのページ（30分だけのリンク。申し込んだ人と確かめる人だけ）
       await campOpen();

@@ -258,7 +258,7 @@ export async function apply(member, body, extra = {}) {   // extra … 塾生の
 
 /* ---------- 自習室の専用リンク ---------- */
 let roomCache = null;
-const activeRooms = async () => {   // 会議はめったに変わらないので、1分ためる
+export const activeRooms = async () => {   // 会議はめったに変わらないので、1分ためる
   if (!roomCache || Date.now() - roomCache.at > 60e3) roomCache = { at: Date.now(), v: await db('zoom_rooms?select=meeting_id,first_day,last_day&active=is.true&last_day=gte.' + jstDay() + '&order=first_day') };
   return roomCache.v;
 };

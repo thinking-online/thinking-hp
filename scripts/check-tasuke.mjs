@@ -1,0 +1,26 @@
+// 自習室に入れない人を助ける所（netlify/lib/room-tasuke.mjs・app/ippan/roomlink.js）を、にせのデータベース・Zoom・LINE で確かめる。使い方：node scripts/check-tasuke.mjs（外には何も送らない）
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', ZOOM_CLIENT_ID: 'x', ZOOM_CLIENT_SECRET: 'x', ZOOM_ACCOUNT_ID: 'x' });
+let ng = 0; const ok = (c, m) => { console.log(c ? 'OK' : 'NG', m); if (!c) { ng++; process.exitCode = 1; } }, J = (d, s = 200) => new Response(d == null ? null : JSON.stringify(d), { status: s });
+let T, sent = [], puts = 0, down = false; const real = globalThis.fetch;
+const reset = () => { T = { room_tries: [], camp_links: [{ member_id: 'm1', meeting_id: 11, registrant_id: 'a1', join_url: 'u/a1', reg_email: null, old_regs: [], revoked_at: null }], zoom_rooms: [{ meeting_id: 11, first_day: '2026-12-01', last_day: '2099-01-01', active: true }] }; sent = []; };
+globalThis.fetch = async (url, init = {}) => { const u = new URL(url), m = init.method || 'GET', b = init.body && String(init.body)[0] === '{' ? JSON.parse(init.body) : null;
+  if (u.host === 'zoom.us') return J({ access_token: 't', expires_in: 3600 }); if (u.host === 'api.zoom.us') { if (m === 'PUT') { puts++; return J(null, 204); } sent.push(b); return down ? J({}, 400) : J({ registrant_id: 'n' + sent.length, join_url: 'u/n' + sent.length }, 201); }
+  if (u.host !== 'db.test') return J({}); const t = u.pathname.replace('/rest/v1/', '');
+  if (m === 'POST' && T[t]) { if (t === 'camp_links') Object.assign(T[t][0], b); else T[t].push({ ...b, at: new Date().toISOString() }); return J([b], 201); }
+  return J((T[t] || []).filter(r => t !== 'room_tries' || r.kind === 'new').slice().reverse()); };
+const H = await import(new URL('../netlify/lib/room-tasuke.mjs', import.meta.url).href), IP = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_6 like Mac OS X) Mobile Safari Line/26.20.0 LIFF', cm = { member_id: 'm1', code: 'W10001', pen_name: 'みかん' };
+reset(); const l = await H.remake(cm, IP), k = T.camp_links[0]; ok(l === 'u/n1' && k.join_url === 'u/n1' && k.registrant_id === 'n1' && sent[0].first_name === 'W10001' && sent[0].last_name === 'みかん' && /^w10001\.n\w+@camp\./.test(sent[0].email), 'リンクの作り直し：番号＋ペンネームで、新しいリンクになる');
+ok(!puts && k.old_regs[0].id === 'a1' && k.old_regs[0].email === 'w10001@camp.thinking-online.com', '前のリンクは止めない'); let e = ''; try { await H.remake(cm, IP); } catch (x) { e = x.code; } ok(e === 'too_many' && sent.length === 1, 'つづけて押しても、10分は作り直さない');
+reset(); down = true; e = ''; try { await H.remake(cm, IP); } catch (x) { e = 'x'; } ok(e && T.camp_links[0].join_url === 'u/a1', 'Zoom が不調の時：今のリンクをこわさない'); down = false; e = ''; try { await H.remake({ ...cm, juku: true }, IP); } catch (x) { e = x.code; } ok(e === 'not_camp', '塾生のリンクには触らない');
+reset(); await H.note('m1', 'push', IP); await H.note('m1', 'push', 'facebookexternalhit/1.1;line-poker/1.0'); await H.note('m1', 'へん', IP); ok(T.room_tries.length === 1 && T.room_tries[0].dev === 'iPhone（LINEの中）', '入ろうとした印：端末だけ残す。機械が開いた分は数えない');
+globalThis.fetch = real;
+// 画面
+const { chromium } = createRequire(import.meta.url)('playwright'), R = path.resolve(import.meta.dirname, '..'), M = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };
+const s = http.createServer((q, r) => { let p = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; fs.readFile(p, (x, d) => { r.writeHead(x ? 404 : 200, { 'content-type': M[path.extname(p)] || 'application/octet-stream' }); r.end(d || ''); }); }); await new Promise(f => s.listen(0, f));
+const b = await chromium.launch(), go = async (x, line) => { const p = await b.newPage({ viewport: { width: 390, height: 844 } }); p.on('pageerror', z => ok(false, 'エラー ' + z.message)); await p.route(u => !u.href.startsWith('http://localhost'), r => r.abort()); await p.goto('http://localhost:' + s.address().port + '/app/ippan/?pv=camp&day=2' + x); await p.waitForSelector('[data-rthelp]');
+  await p.evaluate(on => { window.__o = []; window.liff = { isInClient: () => on, openWindow: a => __o.push(a) }; window.__w = []; window.open = a => __w.push(a); }, line); return p; };
+await Promise.all([(async () => { const p = await go('', true); await p.click('a[data-room]'); const o = await p.evaluate(() => __o); ok(o.length === 1 && o[0].external === true && o[0].url === 'https://zoom.us/', 'LINE の中：「自習室に入る」は外のブラウザで開く'); await p.click('[data-rthelp]'); await p.click('[data-rtnew]'); await p.click('[data-rtnew]'); ok((await p.evaluate(() => __o)).length === 2, '新しいリンクも、外のブラウザで開く');
+  const h = decodeURIComponent(await p.getAttribute('.rt-sheet a[href*="oaMessage"]', 'href')); ok(/W38271/.test(h) && /出た文字/.test(h), '「LINEで知らせる」に、番号がもう入っている'); await p.keyboard.press('Escape'); await p.waitForTimeout(400); ok(!(await p.$('.rt-sheet')), 'とじられる'); })(),
+(async () => { const p = await go('&stuck=1', false); ok(await p.isVisible('.rt-c'), 'まだ入れていない人：案内を大きく出す'); const q = await go('', false); ok(!(await q.$('.rt-c')) && await q.isVisible('.rt-q'), '入れている人：小さい文字だけ'); })()]);
+await b.close(); s.close(); console.log(ng ? 'NG ' + ng : '全部 OK');

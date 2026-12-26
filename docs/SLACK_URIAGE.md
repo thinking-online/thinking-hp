@@ -20,3 +20,14 @@
 
 ## 3. 確かめる
 次に売れた時、チャンネルに2〜3行、「1件の返信」の中にくわしい内訳が出れば終わり。
+
+## 塾長の DM に送る鍵（自習室に入れない人の知らせ。2026/12/26）
+
+売上通知とは別の物。1回だけ、塾長がする（3分ほど）。
+
+1. https://api.slack.com/apps を開き、売上通知に使っているアプリを押す。
+2. 左の「Incoming Webhooks」→ いちばん下の「Add New Webhook」。
+3. 「どこに投稿しますか」で、**自分の名前（自分あての DM）** をえらんで「許可する」。
+4. できた URL（`https://hooks.slack.com/services/…`）をコピーする。**チャットやメモにはらない。**
+5. Netlify → thinking-hp → Site configuration → Environment variables → 「Add a variable」。名前 `SLACK_TETTA_WEBHOOK_URL`、値に 4 の URL。
+6. 次に本番へ出した時から届く（入れただけでは変わらない）。

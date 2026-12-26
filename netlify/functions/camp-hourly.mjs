@@ -9,6 +9,7 @@ import { patrol, roomFree } from '../lib/camp.mjs';
 import { closeLinks } from '../lib/honbu-room.mjs';
 import { linkAll } from '../lib/juku.mjs';
 import { syncNames } from '../lib/zoom-names.mjs';
+import { sagasu } from '../lib/room-tasuke.mjs';
 
 export default async () => {
   const t0 = Date.now();
@@ -20,6 +21,9 @@ export default async () => {
   // 自習室に出る名前を「番号＋ペンネーム」にそろえる（塾生・合宿生。直す人がいない時は何もしない）
   try { console.log('names', JSON.stringify(await syncNames({ budgetMs: Math.max(3000, 24000 - (Date.now() - t0)) }))); }
   catch (e) { console.error('names', e.message); }
+  // 入ろうとして10分たっても入れていない人を、塾長の Slack の DM に知らせる
+  try { console.log('tasuke', JSON.stringify(await sagasu())); }
+  catch (e) { console.error('tasuke', e.message); }
 };
 
 export const config = { schedule: '*/5 * * * *' };

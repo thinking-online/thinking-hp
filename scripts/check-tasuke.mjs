@@ -14,6 +14,15 @@ reset(); const l = await H.remake(cm, IP), k = T.camp_links[0]; ok(l === 'u/n1' 
 ok(!puts && k.old_regs[0].id === 'a1' && k.old_regs[0].email === 'w10001@camp.thinking-online.com', '前のリンクは止めない'); let e = ''; try { await H.remake(cm, IP); } catch (x) { e = x.code; } ok(e === 'too_many' && sent.length === 1, 'つづけて押しても、10分は作り直さない');
 reset(); down = true; e = ''; try { await H.remake(cm, IP); } catch (x) { e = 'x'; } ok(e && T.camp_links[0].join_url === 'u/a1', 'Zoom が不調の時：今のリンクをこわさない'); down = false; e = ''; try { await H.remake({ ...cm, juku: true }, IP); } catch (x) { e = x.code; } ok(e === 'not_camp', '塾生のリンクには触らない');
 reset(); await H.note('m1', 'push', IP); await H.note('m1', 'push', 'facebookexternalhit/1.1;line-poker/1.0'); await H.note('m1', 'へん', IP); ok(T.room_tries.length === 1 && T.room_tries[0].dev === 'iPhone（LINEの中）', '入ろうとした印：端末だけ残す。機械が開いた分は数えない');
+// 入れていない人を、塾長の DM に知らせる
+{ const now = Date.parse('2026-12-26T12:00:00Z'), at = m => new Date(now - m * 60e3).toISOString(); let dm = [], D;
+  globalThis.fetch = async (url, init = {}) => { const u = new URL(url); if (u.host === 'hooks.slack.com') { dm.push(url + ' ' + JSON.parse(init.body).text); return J(null, 200); }
+    const t = u.pathname.replace('/rest/v1/', ''); if (t === 'room_tries') return J(D.tries.slice().sort((a, b) => b.at < a.at ? -1 : 1)); if (t === 'camp_members') return J([{ code: 'W10001', juku: !!D.juku, mihon: false, ippan_members: { line_name: 'た<ろう' } }]); return J(D.ses || []); };
+  const run = async d => { D = d; dm = []; await H.sagasu(now); return dm; }, P = (m, kind = 'push') => ({ member_id: 'm1', kind, dev: 'iPhone', at: at(m) });
+  ok(!(await run({ tries: [P(12)] })).length, '送り先の鍵が無い間：どこにも送らない（売上通知にも出さない）'); process.env.SLACK_SALES_WEBHOOK_URL = 'https://hooks.slack.com/services/uriage'; process.env.SLACK_TETTA_WEBHOOK_URL = 'https://hooks.slack.com/services/tetta';
+  const m = await run({ tries: [P(14), P(13, 'new'), P(12)] }); ok(m.length === 1 && /tetta/.test(m[0]) && /た&lt;ろう/.test(m[0]) && /W10001/.test(m[0]) && /2回押して/.test(m[0]) && /新しいリンクも/.test(m[0]) && /一度も/.test(m[0]), '10分たっても入れていない人：DM に、LINE の名前・番号・端末');
+  ok(!(await run({ tries: [P(14), P(12)], ses: [{ joined_at: at(13), left_at: null }] })).length, '押した後に入れた人：知らせない'); ok(!(await run({ tries: [P(12)], ses: [{ joined_at: at(90), left_at: null }] })).length, 'いま中にいる人：知らせない');
+  ok((await run({ tries: [P(12)], ses: [{ joined_at: at(900), left_at: at(800) }] }))[0].includes('前は入れていた人'), '前は入れていた人も、今日入れなければ知らせる'); ok(!(await run({ tries: [P(5)] })).length && !(await run({ tries: [P(16)] })).length, '早すぎる知らせ・同じ人の2回目は無い'); ok(!(await run({ tries: [P(12)], juku: true })).length && !(await run({ tries: [P(12, 'help')] })).length, '塾生と、直し方を見ただけの人：知らせない'); }
 globalThis.fetch = real;
 // 画面
 const { chromium } = createRequire(import.meta.url)('playwright'), R = path.resolve(import.meta.dirname, '..'), M = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp' };

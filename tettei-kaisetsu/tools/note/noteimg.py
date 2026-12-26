@@ -18,7 +18,7 @@ CSS = """
 @font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-Bold.ttf');font-weight:700}
 @font-face{font-family:R;src:url('FONTDIR/MPLUSRounded1c-ExtraBold.ttf');font-weight:800}
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:%dpx;background:#fff;font-family:R,sans-serif;color:#222;font-weight:500;line-break:strict;text-wrap:pretty}
+body{width:%dpx;background:#fff;font-family:R,sans-serif;color:#222;font-weight:500;line-break:strict;word-break:auto-phrase;text-wrap:pretty}
 .page{padding:28px 56px 40px;position:relative}
 .tag{display:inline-flex;align-items:center;border:3px solid #222;border-radius:12px;padding:6px 22px;opacity:.38;font-weight:800;font-size:30px;white-space:nowrap}
 .wm{text-align:right;opacity:.38;font-weight:800;font-size:30px;margin-top:36px;white-space:nowrap}
@@ -246,7 +246,7 @@ def main():
             pg.set_viewport_size({'width': W, 'height': 670 if c['kind'] == 'cover' else 800})
             body = RENDER[c['kind']](c) + '<div class="wm">受験の王様 @king_of_juken｜THINKING</div>'
             tmp = pathlib.Path(fontdir) / f'_noteimg_tmp_{os.getpid()}.html'  # file:// で開く（set_content だとフォントが読めない）
-            tmp.write_text(f'<html><head><meta charset="utf-8"><style>{css}</style></head><body><div class="page">{body}</div></body></html>', encoding='utf-8')
+            tmp.write_text(f'<html lang="ja"><head><meta charset="utf-8"><style>{css}</style></head><body><div class="page">{body}</div></body></html>', encoding='utf-8')
             pg.goto('file://' + str(tmp.resolve()))
             pg.wait_for_load_state('networkidle'); pg.evaluate('document.fonts.ready')
             bad = pg.evaluate(CHECK_JS)

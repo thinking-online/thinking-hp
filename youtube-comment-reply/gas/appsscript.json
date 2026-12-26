@@ -1,0 +1,11 @@
+{
+  "timeZone": "Asia/Tokyo",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "dependencies": { "enabledAdvancedServices": [ { "userSymbol": "YouTube", "serviceId": "youtube", "version": "v3" } ] },
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ]
+}

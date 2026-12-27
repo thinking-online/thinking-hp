@@ -695,7 +695,8 @@ function syncNoteUrls_() {
   values.some(function (row) { return row.some(function (v) { var m = String(v).match(/^https:\/\/note\.com\/([A-Za-z0-9_\-]+)\/n\//); if (m) creator = m[1]; return !!m; }); });
   var pub = notePublished_(creator);
   if (!pub || !pub.length) return 0;
-  try { syncMatomeUrls_(pub); } catch (err) { console.error('syncMatomeUrls_: ' + (err && err.stack || err)); }
+  var mn = 0;
+  try { mn = syncMatomeUrls_(pub); } catch (err) { console.error('syncMatomeUrls_: ' + (err && err.stack || err)); }
   var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
   var ups = noteUrlUpdates_(values, pub, today);
   ups.forEach(function (u) {
@@ -705,7 +706,13 @@ function syncNoteUrls_() {
     sh.getRange(u.row, u.cols.memo + 1).setValue(u.memo);
   });
   if (ups.length) CacheService.getScriptCache().remove('kaisetsu:' + KAISETSU.FORMAT);   // 公開一覧（/products・/kaisetsu/）をすぐ最新に
-  return ups.length;
+  return ups.length + mn;
+}
+
+/** メニュー「noteで公開した記事を今すぐシートに入れる」：1時間待たずに、徹底解説・まとめ記事の URL と状態を入れる */
+function menuSyncNote() {
+  var n = syncNoteUrls_();
+  SpreadsheetApp.getActive().toast(n ? n + ' 本の記事の URL と状態を入れました（徹底解説・まとめ記事）' : '新しく公開された記事は見つかりませんでした（もう入っているか、note の一覧にまだ出ていません）', 'note の公開', 10);
 }
 
 /* ---------------- 徹底解説 → ポータルへ自動で載せる・最新に保つ（1時間ごと・メニューからも） ----------------
@@ -1827,6 +1834,7 @@ function onOpen() {
   var ui = SpreadsheetApp.getUi();
   ui.createMenu('過去問ポータル')
     .addSubMenu(ui.createMenu('徹底解説・note')
+      .addItem('noteで公開した記事を今すぐシートに入れる', 'menuSyncNote')
       .addItem('完成した徹底解説を今すぐポータルに載せる', 'menuSyncKaisetsu')
       .addItem('受け取り箱を今すぐ片づける（徹底解説）', 'menuCleanupInbox')
       .addItem('作るリストの画像フォルダを作る（徹底解説）', 'menuMakeImageFolders'))

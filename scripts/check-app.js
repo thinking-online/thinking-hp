@@ -894,7 +894,14 @@ async function looksAll(pg, root, body) {
     await q.evaluate(() => document.querySelector('.more').scrollIntoView({ behavior: 'instant' })); await q.waitForTimeout(300); if (await q.evaluate(() => getComputedStyle(document.querySelector('#fab')).visibility) === 'visible') bad.push(NM + '：下のリクエスト欄で、同じボタンが2つ並ぶ');
     await q.evaluate(() => document.body.classList.add('nofab'));
     if (seenC.size < 5) bad.push(NM + '：下へ動かしても、面の色が大学ごとに変わらない');
-    for (const u of ['同志社大学', '早稲田大学', '東北大学']) { await open('plan#/u/' + U(u)); if (!(await q.$('.sh .sp'))) bad.push(NM + '：' + u + 'の本が出ない'); await look(u); }
+    for (const u of ['同志社大学', '早稲田大学', '東北大学', '慶應義塾大学']) { await open('plan#/u/' + U(u)); if (!(await q.$('.sh .sp'))) bad.push(NM + '：' + u + 'の本が出ない'); await look(u); }
+    // 年度が10年分・12年分に増えても、本が棚からはみ出さない・となりの学部に重ならない（塾長 2026/12/27）
+    await open('plan#/u/' + U('慶應義塾大学'));
+    for (const vw of [1440, 1280, 980, 768, 390, 320]) {
+      await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150);
+      const r = await q.evaluate(() => { let out = 0; for (const s of document.querySelectorAll('.sh .bk')) { const a = s.getBoundingClientRect(); for (const b of s.querySelectorAll('.sp:not(.lean)')) { const x = b.getBoundingClientRect(); if (x.right > a.right + 1 || x.left < a.left - 1) out++; } } return { out, max: Math.max(...[...document.querySelectorAll('.sh')].map(s => s.querySelectorAll('.sp').length)) }; });
+      if (r.max < 12) bad.push(NM + '：年度が多い時の見本がない'); if (r.out) bad.push(NM + '（' + vw + 'px）：年度が多いと、本が棚からはみ出す（' + r.out + '冊）');
+    }
     await open('plan#/u/' + U('早稲田大学'));
     await q.click('.sp:not(.plan)'); await q.waitForTimeout(200);
     if (!/^https:\/\/note\.com\//.test(await q.getAttribute('#sheet a.go', 'href') || '')) bad.push(NM + '：読める本から note に行けない');

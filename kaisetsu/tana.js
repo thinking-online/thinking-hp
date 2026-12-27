@@ -135,6 +135,7 @@ function mockPlan() {
   var out = [], add = function (u, f, ys, k) { ys.forEach(function (y) { out.push({ u: u, f: f, y: y, k: k || "英語" }); }); };
   add("早稲田大学", "国際教養学部（Reading）", [2026, 2025]); add("早稲田大学", "商学部", [2021]); add("慶應義塾大学", "文学部", [2021]);
   if (MOCK !== "plan") return out;
+  ["文学部", "経済学部", "法学部", "商学部", "総合政策学部", "環境情報学部"].forEach(function (f, i) { add("慶應義塾大学", f, (i ? [2026, 2025, 2024, 2023, 2022, 2021] : [2026, 2025, 2024, 2023, 2022]).concat([2020, 2019, 2018, 2017], i === 1 ? [2016, 2015] : [])); });   // 年度が多い時の見本（10年分・12年分）
   ["神・商・心理・グローバル地域文化", "政策・文化情報・スポーツ健康科学", "社会"].forEach(function (f) { add("同志社大学", f, [2026, 2025, 2024, 2023]); });
   ["学部個別日程・傾斜配点（2月3日）", "全学部日程（2月1日）", "国際学部（英・英型）"].forEach(function (f) { add("関西学院大学", f, [2025, 2022]); });
   add("立命館大学", "全学統一方式・文理共通（2月2日）", [2025]); add("学習院大学", "法コア・文プラス（英語英米文化）", [2025, 2024]);
@@ -285,9 +286,12 @@ function spine(it, i, ix, last) {
   var lab = it.u + " " + fname(it.f) + " " + it.y + "年度 " + subj(it) + (it.plan ? "（公開予定）" : it.q ? "（全" + it.q + "問）" : "");
   return '<button type="button" class="sp' + (it.plan ? " plan" : "") + (last ? " lean" : "") + '" style="--h:' + h + "px;--i:" + i + '" data-ix="' + ix + '" aria-haspopup="dialog" aria-label="' + esc(lab) + '"><span class="y">' + esc(it.y) + '</span><span class="v">' + (it.plan ? "公開予定" : esc(subj(it).length > 5 ? "英語" : subj(it))) + '</span><span class="q">' + (it.plan ? "" : it.q ? n(it.q) + "問" : "") + "</span></button>";
 }
+/* 1段に5冊まで。6冊目からは下の段へ（年度が増えても、となりの学部に重ならない・本が細くならない） */
+var TIER = 5;
+function tiers(a) { var out = []; for (var i = 0; i < a.length; i += TIER) out.push(a.slice(i, i + TIER)); return out; }
 function shelf(g, f, withUni) {
   var a = g.f[f], sj = []; a.forEach(function (it) { if (sj.indexOf(subj(it)) < 0) sj.push(subj(it)); });
-  return '<section class="sh" style="--c:' + col(g.u) + '" data-f="' + esc(f) + '"><h3><span>' + fhtml(f) + '</span></h3>' + (withUni || sj.join() !== "英語" ? '<p class="sj">' + (withUni ? esc(g.u) + "　" : "") + "科目：" + esc(sj.join("・")) + "</p>" : "") + '<div class="bk">' + a.map(function (it, i) { return spine(it, i, S.all.indexOf(it), a.length > 1 && a.length < 5 && i === a.length - 1); }).join("") + "</div></section>";
+  return '<section class="sh" style="--c:' + col(g.u) + '" data-f="' + esc(f) + '"><h3><span>' + fhtml(f) + '</span></h3>' + (withUni || sj.join() !== "英語" ? '<p class="sj">' + (withUni ? esc(g.u) + "　" : "") + "科目：" + esc(sj.join("・")) + "</p>" : "") + tiers(a).map(function (t) { return '<div class="bk' + (pub(t).length ? "" : " low") + '">' + t.map(function (it, i) { return spine(it, i, S.all.indexOf(it), t.length > 1 && t.length < 5 && i === t.length - 1); }).join("") + "</div>"; }).join("") + "</section>";
 }
 
 /* ---------- 描く ---------- */

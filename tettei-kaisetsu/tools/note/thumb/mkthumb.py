@@ -30,7 +30,12 @@ def compose(j):
         from PIL import ImageFilter
         L[66:84,660:1075]=L[88:106,660:1075]
         for y0,y1,x0,x1 in j.get('cut',[]): L[y0:y1,x0:x1]=0
+        for x0,y0,x1,y1 in j.get('sky',[]):  # 屋根の線（x0,y0→x1,y1）より上を空にする
+            xs=np.arange(x0,x1); ys=(y0+(y1-y0)*(xs-x0)/(x1-x0)).astype(int)
+            for x,y in zip(xs,ys): L[:y,x]=0
         g=Image.fromarray((L*255).astype(np.uint8)); f=np.asarray(g.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(7))).astype(float)/255; L[548:640,945:1250]=f[548:640,945:1250]
+    if j.get('bot'):  # 右下の角の跡を消す（下へなめらかに暗く）
+        yy,xx=np.mgrid[0:Ht,0:W].astype(float); L=L*(1-smooth(yy,470,575)*smooth(xx,600,720))
     lo,hi=j.get('lv',[.06,.92]); t=np.clip((L-lo)/(hi-lo),0,1)
     c=hx(j['color']); h,s,v=colorsys.rgb_to_hsv(*(c/255)); 
     if j['kind']=='matome':
@@ -62,7 +67,9 @@ svg{{position:absolute;left:0;top:0}}img{{position:absolute}}"""
         P=dict(s=59,u=132,uf=150,f=(312,100),ftwo=(300,66)); plates=f"""<svg width=1280 height=670><path d='M101 454H776L739 543H67Z' fill='{dark}' fill-opacity='.82' stroke='#fff' stroke-width='4.5'/><path d='M520 452H778L740 545H486Z' fill='#fff'/><rect x=676 y=73 width=390 height=2.6 fill='url(#g)'/><defs><linearGradient id=g><stop offset=.6 stop-color='#fff'/><stop offset=1 stop-color='#fff' stop-opacity=0 /></linearGradient></defs></svg>
 <div class=a data-c=292 data-w=340 style='top:469px;font-size:60px;letter-spacing:.14em;text-shadow:none'>{j['year']}年度</div><div class=a data-c=632 data-w=190 style='top:467px;font-size:64px;letter-spacing:.06em;color:{dark};text-shadow:none;transform:skewX(-9deg)'>{j['subj']}</div>"""
     else:
-        P=dict(s=48,u=112,uf=134,f=(256,114),ftwo=(248,68)); plates=f"""<svg width=1280 height=670><path d='M110 405H821L776 489H66Z' fill='#24343f' fill-opacity='.8' stroke='#fff' stroke-width='6'/><path d='M151 507H731L672 622H96Z' fill='#fff'/><rect x=676 y=62 width=390 height=3 fill='url(#g)'/><defs><linearGradient id=g><stop offset=.6 stop-color='#fff'/><stop offset=1 stop-color='#fff' stop-opacity=0 /></linearGradient></defs></svg>
+        P=dict(s=48,u=112,uf=134,f=(256,114),ftwo=(248,68))
+        if two and j.get('air'): P.update(u=108,uf=122,ftwo=(252,62))  # 2行の学部名：大学名との間を空ける
+        plates=f"""<svg width=1280 height=670><path d='M110 405H821L776 489H66Z' fill='#24343f' fill-opacity='.8' stroke='#fff' stroke-width='6'/><path d='M151 507H731L672 622H96Z' fill='#fff'/><rect x=676 y=62 width=390 height=3 fill='url(#g)'/><defs><linearGradient id=g><stop offset=.6 stop-color='#fff'/><stop offset=1 stop-color='#fff' stop-opacity=0 /></linearGradient></defs></svg>
 <div class=a data-c=444 data-w=640 style='top:420px;font-size:54px;letter-spacing:.03em;text-shadow:none;transform:skewX(-9deg)'>傾向と対策 <span style='margin-left:.15em'>{j['years']}</span></div><div class=a data-c=416 data-w=490 style='top:520px;font-size:88px;letter-spacing:.02em;color:{dark};text-shadow:none;transform:skewX(-9deg)'>{j['n']}年分まとめ</div>"""
     top,sz=P['ftwo'] if two else P['f']
     subs=''.join(f"<div class='a fit' data-w={j.get('subw',760)} style='left:98px;top:{top+i*(sz*1.09)}px;font-size:{sz}px;letter-spacing:.04em'>{t}</div>" for i,t in enumerate(j['sub']))
@@ -72,7 +79,7 @@ svg{{position:absolute;left:0;top:0}}img{{position:absolute}}"""
 <script>document.fonts.ready.then(()=>{{const w=e=>{{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width}};
 document.querySelectorAll('.fit').forEach(e=>{{let f=parseFloat(getComputedStyle(e).fontSize),f0=f,m=+e.dataset.w;while(w(e)>m&&f>30){{f-=1;e.style.fontSize=f+'px'}}e.style.top=(parseFloat(e.style.top)+(f0-f)/2)+'px'}});
 const g=[...document.querySelectorAll('#grp .fit')];if(g.length){{const s=Math.min(...g.map(e=>parseFloat(e.style.fontSize)));g.forEach(e=>e.style.fontSize=s+'px')}}
-document.querySelectorAll('[data-c]').forEach(e=>{{let f=parseFloat(e.style.fontSize);while(w(e)>+e.dataset.w){{f-=1;e.style.fontSize=f+'px'}}const ls=parseFloat(getComputedStyle(e).letterSpacing)||0;e.style.left=(+e.dataset.c-(e.offsetWidth-ls)/2)+'px'}});document.title='ok'}})</script>"""
+document.querySelectorAll('[data-c]').forEach(e=>{{let f=parseFloat(e.style.fontSize);const f0=f;while(w(e)>+e.dataset.w){{f-=1;e.style.fontSize=f+'px'}}e.style.top=(parseFloat(e.style.top)+(f0-f)/2)+'px';const ls=parseFloat(getComputedStyle(e).letterSpacing)||0;e.style.left=(+e.dataset.c-(e.offsetWidth-ls)/2)+'px'}});document.title='ok'}})</script>"""
 if __name__=='__main__':
     J=json.load(open(sys.argv[1])); od=sys.argv[2]; os.makedirs(od,exist_ok=True); L=[]
     for i,j in enumerate(J):

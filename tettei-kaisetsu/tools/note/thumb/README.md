@@ -17,6 +17,15 @@
 `python3 mkthumb.py jobs.json 出力フォルダ`。背景は `clean/` の写真か、前のサムネ（`old` を付けると線とロゴの跡を消す）。
 同じ場所に `logo.png`（白いロゴ）と `npm i @fontsource/shippori-mincho-b1 @fontsource/montserrat @fontsource/noto-serif-jp` が要る。
 緑の強い大学は色を約3割薄くし、`v` を 0.9 にすると落ち着く。
+学部名が2行の時は `air:1`（大学名との間を空ける）。屋根の上に光の跡が残る時は `sky:[[x0,y0,x1,y1]]`（その線より上を空にする）。
+
+## 私立の古い年度：`nendo.py`
+スタッフの2025年度のサムネを `nb/<名前>.png` に置き、**年度の4つの数字だけ**を差しかえる（ほかは元のまま）。
+`python3 nendo.py jobs.json 出力フォルダ`。`jobs` は `[{"base":"k_文","year":"2021","out":"…png"}]`。`pip install scipy fonttools brotli` と上の書体が要る。
+- 幅1733の元は Shippori Mincho B1 700、幅1280の元は Noto Serif JP 600 が同じ形。
+- 「総合問題」を「英語」に変える、（Reading）を消す、などの直しは `base()` に書いてある。
+- 1枚に2秒ほど。4つに分けて同時に動かす。できたら学部ごとに1枚ずつ並べて目で見る。
 
 ## 入れ方
+画像フォルダがまだ無い本は、先に「大学_学部_年度_英語_note画像」のフォルダを作り、徹底解説タブのU列にリンクを入れる。
 シートのファイル名の列の名前のまま、画像フォルダへ入れる → 名前・置き場所・大きさを Drive の返事と突き合わせる → サムネの列を OK にする。

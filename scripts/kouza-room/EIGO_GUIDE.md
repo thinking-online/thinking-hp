@@ -15,3 +15,5 @@
 7. **置き場へ**：`upload.py 出す所 講座の名前`。部屋の印は `app/ippan/kouza.js` の `ALL.push`（`hidden: true`）と `netlify/lib/kouza-room.mjs` の `MIHON`。売り出すのは塾長の一言から。
 
 画面のデータの形は `app/ippan/kouza-eigo.js` の先頭に書いてある。
+
+原稿の控え：置き場の `講座/_src.json`（ファイル名 → 中身。読み取ったデータ・直した一覧・読み取りと直しと検査の道具）。次の巻を作る時は、まずこれを取り出して道具を使い回す。元の問題集を直す時は `seigo.json` を見る。

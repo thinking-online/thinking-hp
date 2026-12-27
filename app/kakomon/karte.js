@@ -8,22 +8,24 @@ const KT = (() => {
   const sheet = (r, c) => {
     const v = calc(r, c); if (!v.done) return null;
     const subs = [];
-    const byRows = (x, per) => x.rows.map((q, i) => {
+    const byRows = (x, per, pt) => x.rows.map((q, i) => {
+      if (q.t === 'e') return { lab: '大問' + (i + 1), cells: [{ ok: q.c >= q.n, part: q.c / q.n, t: 'w', g: pt * (q.n - q.c) }] };
       const mix = q.w != null && q.w > 0 && q.w < q.n && q.cw != null, cells = [], one = t => c.w[t];
       if (mix) { for (let j = 0; j < q.n - q.w; j++) cells.push({ ok: j < q.c - q.cw, t: 'k', g: one('k') * per }); for (let j = 0; j < q.w; j++) cells.push({ ok: j < q.cw, t: 'w', g: one('w') * per }); }
       else { const W = q.w != null ? ((q.n - q.w) * c.w.k + q.w * c.w.w) / q.n : c.w[q.t], t = q.w != null ? (q.w === q.n && q.n ? 'w' : 'k') : q.t; for (let j = 0; j < q.n; j++) cells.push({ ok: j < q.c, t, g: W * per }); }
       return { lab: x.one ? '全体' : '大問' + (i + 1), cells };
     });
-    const sumW = x => x.rows.reduce((a, q) => a + (q.w != null ? (q.n - q.w) * c.w.k + q.w * c.w.w : q.n * c.w[q.t]), 0);
+    const sumW = x => x.rows.reduce((a, q) => a + (q.t === 'e' ? 0 : q.w != null ? (q.n - q.w) * c.w.k + q.w * c.w.w : q.n * c.w[q.t]), 0);
+    const eN = x => x.rows.reduce((a, q) => a + (q.t === 'e' ? q.n : 0), 0);   // 得点で入れた大問の配点
     if (v.L) for (const x of v.L) {
       const k = (v.adj === 1 && x.m != null ? c.coef : 1) * (x.s.x || 1) / v.full * 100, sc = { got: x.a * (x.s.x || 1), of: x.s.p * (x.s.x || 1) }, n = x.s.o ? r.ch : x.s.n, one = (x.s.x || 1) / v.full * 100, cl = v.adj === 1 && x.m != null ? { at: (c.coef * (x.raw - x.m) + x.s.p / 2) * one, max: x.s.p * one } : null;
       if (x.s.d) {
         const m = new Map(); for (const g of GS(r.u, r.f, r.y)) { const got = qv(r, g) ?? 0, one = gf(g, c) * v.e.k * k; if (!m.has(g[0])) m.set(g[0], []);
           if (g[5] === 'e') m.get(g[0]).push({ ok: got >= gm(g), part: got / gm(g), t: 'w', g: one * (1 - got / gm(g)), q: g[2] }); else for (let j = 0; j < g[4]; j++) m.get(g[0]).push({ ok: j < got, t: g[5], g: one / g[4], q: g[2] }); }
         subs.push({ n, cl, ...sc, rows: [...m].map(([a, cells]) => ({ lab: '大問' + a, cells })) });
-      } else { const y = r.vr?.[x.s.k]; subs.push(y?.m === 'q' ? { n, cl, ...sc, rows: byRows(y, x.s.p * k / sumW(y)) } : { n, ...sc }); }
+      } else { const y = r.vr?.[x.s.k]; subs.push(y?.m === 'q' ? { n, cl, ...sc, rows: byRows(y, (x.s.p - eN(y)) * k / sumW(y), k) } : { n, ...sc }); }
     } else { const P = v.l.reduce((a, x) => a + (x.skip ? 0 : x.s.p), 0);
-      for (const x of v.l) { if (x.skip) continue; const k = (v.std ? c.coef : 1) / P * 100, man = x.via === '英検換算', cl = v.std ? { at: (c.coef * (x.rate * x.s.p - v.std[2][x.s.n]) + x.s.p / 2) / P * 100, max: x.s.p / P * 100 } : null; subs.push(!man && x.s.m === 'q' ? { n: x.s.n, cl, got: x.a ?? x.rate * x.s.p, of: x.s.p, rows: byRows(x.s, x.s.p * k / sumW(x.s)) } : { n: x.s.n + (man ? '（英検換算）' : ''), got: x.a ?? x.rate * x.s.p, of: x.s.p }); } }
+      for (const x of v.l) { if (x.skip) continue; const k = (v.std ? c.coef : 1) / P * 100, man = x.via === '英検換算', cl = v.std ? { at: (c.coef * (x.rate * x.s.p - v.std[2][x.s.n]) + x.s.p / 2) / P * 100, max: x.s.p / P * 100 } : null; subs.push(!man && x.s.m === 'q' ? { n: x.s.n, cl, got: x.a ?? x.rate * x.s.p, of: x.s.p, rows: byRows(x.s, (x.s.p - eN(x.s)) * k / sumW(x.s), k) } : { n: x.s.n + (man ? '（英検換算）' : ''), got: x.a ?? x.rate * x.s.p, of: x.s.p }); } }
     return { r, v, subs };
   };
   // 種類ごとの、ふだんの取れ方（同じ志望校・形式の記録ぜんぶで数える）

@@ -20,7 +20,10 @@ const exm=(e,u,f)=>e.u.some(q=>{const[a,b]=q.split('@');return f.startsWith(a)&&
 const EX=(u,f)=>exs(u).find(e=>U[u]?.[f]?exm(e,u,f):isK(u,f)?f.startsWith(e.f):e.f===f);
 const formsOf=u=>{if(u===CT)return[CT];if(isN(u)){const j=Object.keys(DB.J[jk(u)]||{});return[...KZ.flatMap(k=>{const l=j.filter(f=>f.startsWith(k));return l.length?l:[k]}),CT,'その他の形式']}const a=[...Object.keys(U[u]||{}),...Object.keys(C[u]||{})],b=exs(u).filter(e=>!Object.keys(U[u]||{}).some(f=>exm(e,u,f))).map(e=>e.f);return[...new Set([...a,...b,...(a.length||b.length?GEN.slice(1):GEN)])]};
 const exY=(u,f)=>{const s=EX(u,f)?.s;return s?[...new Set(Object.values(s).flatMap(o=>Object.keys(o).map(Number)))]:[]};
-const pre=(u,f,y,n)=>{const e=EX(u,f)?.s[n]?.[y];if(!e)return null;const[N,q,a,w,chk,kn]=e;return{chk,nw:kn?0:w,one:!q,rows:(q||[N]).map((v,i)=>({n:v,c:null,t:'k',w:kn?(a?a[i]:w?v:0):null}))}};
+// 正答数の科目の中で、1つの大問だけを自己採点の得点で入れる（小論文など）。大学が大問の配点を出していないので、p はこちらで決めた目安（2026/12/27 塾長の依頼）
+const ESY=[{u:'早稲田大学スポーツ科学部',f:'一般選抜',n:'総合問題',k:3,p:50,lab:'小論文'}];
+const esyOf=(u,f,n,len)=>{const x=EX(u,f);return x&&ESY.find(z=>x.p?.includes(z.u)&&x.f===z.f&&n===z.n&&len>=z.k)};
+const pre=(u,f,y,n)=>{const e=EX(u,f)?.s[n]?.[y];if(!e)return null;const[N,q,a,w,chk,kn]=e,rows=(q||[N]).map((v,i)=>({n:v,c:null,t:'k',w:kn?(a?a[i]:w?v:0):null})),z=q&&esyOf(u,f,n,rows.length);if(z)rows[z.k-1]={n:z.p,c:null,t:'e',w:null,lab:z.lab};return{chk,nw:kn?0:w,one:!q,rows}};
 const spec=(u,f,y)=>U[u]?.[f]?.y[y]||null;
 const GS=(u,f,y)=>G[(U[u][f].g||u)+'|'+y];   // 同じ問題を使う学部は、設問データを共有する
 const isD=(u,f,y)=>!!(y?U[u]?.[f]?.y[y]:U[u]?.[f]);
@@ -52,7 +55,7 @@ const mixR=r=>r.w>0&&r.w<r.n;   // マークと記述が混ざる大問
 const sumR=s=>s.rows.reduce((a,r)=>a+(r.c||0),0),optR=s=>s.rows.filter(r=>r.o),fulR=s=>{const o=optR(s);return s.rows.every(r=>r.n>0)?s.rows.reduce((a,r)=>a+(r.o?0:r.n),0)+(o.length?o[0].n*o[0].o:0):s.p};   // r.o=選択問題（その中から解く題数）。   // 配点が全部入っていればその合計、なければ科目の配点が満点
 function subS(s,c){if(s.m==='s'){const t=sumR(s),f=fulR(s),o=optR(s),ok=s.p>0&&s.rows.length>0&&s.rows.every(r=>r.o&&r.c==null||r.c!=null&&r.c>=0&&!(r.n>0&&r.c>r.n))&&(!o.length||o.filter(r=>r.c!=null).length===o[0].o)&&t<=f+1e-9;return{ok,rate:ok?t/f:0}}
  if(s.m==='p'){const ok=s.got!=null&&s.p>0&&s.got<=s.p&&s.got>=0;return{ok,rate:ok?s.got/s.p:0}}
- let f=0,t=0,ok=s.rows.length>0&&s.p>0;for(const r of s.rows){if(!(r.n>0)||r.c==null||r.c<0||r.c>r.n||!Number.isInteger(r.c)||!Number.isInteger(r.n)){ok=false;continue}const w=r.w!=null?(r.n-r.w)*c.w.k+r.w*c.w.w:r.n*c.w[r.t];f+=w;if(mixR(r)&&r.cw!=null){if(!(r.cw>=0&&r.cw<=r.w&&r.cw<=r.c&&r.c-r.cw<=r.n-r.w)||!Number.isInteger(r.cw)){ok=false;continue}t+=(r.c-r.cw)*c.w.k+r.cw*c.w.w}else t+=w*r.c/r.n}return{ok:ok&&f>0,rate:f?t/f:0}}
+ let f=0,t=0,eN=0,eC=0,ok=s.rows.length>0&&s.p>0;for(const r of s.rows){if(r.t==='e'){if(!(r.n>0)||r.c==null||r.c<0||r.c>r.n)ok=false;else{eN+=r.n;eC+=r.c}continue}if(!(r.n>0)||r.c==null||r.c<0||r.c>r.n||!Number.isInteger(r.c)||!Number.isInteger(r.n)){ok=false;continue}const w=r.w!=null?(r.n-r.w)*c.w.k+r.w*c.w.w:r.n*c.w[r.t];f+=w;if(mixR(r)&&r.cw!=null){if(!(r.cw>=0&&r.cw<=r.w&&r.cw<=r.c&&r.c-r.cw<=r.n-r.w)||!Number.isInteger(r.cw)){ok=false;continue}t+=(r.c-r.cw)*c.w.k+r.cw*c.w.w}else t+=w*r.c/r.n}if(eN){ok=ok&&f>0&&eN<s.p;return{ok,rate:ok?(t/f*(s.p-eN)+eC)/s.p:0}}return{ok:ok&&f>0,rate:f?t/f:0}}   // 得点の大問があれば、残りの配点を正答率で分ける
 // 共通テストの科目。[名前, 満点, 種類, 大問の数（配点表がないときの目安。2025年度から, それより前）, 1=2科目で1科目分, 1=前の版の名前]
 const CTS=[['国語',200,'K',5,4],['英語（リーディング）',100,'R',8,6],['英語（リスニング）',100,'L',6,6],['数学ⅠA',100,'A',4,4],['数学ⅡBC',100,'B',6,4],['情報Ⅰ',100,'I',4,4],...['日本史','世界史','地理','公共・政治経済','公共・倫理','政治・経済','倫理','倫理，政治・経済','現代社会'].map(n=>[n,100,'H',6,6]),...['歴史総合','地理総合','公共'].map(n=>[n,50,'H',4,4,1]),...['化学基礎','生物基礎','物理基礎','地学基礎'].map(n=>[n,50,'S',3,3,1]),...['物理','化学','生物','地学'].map(n=>[n,100,'S',5,4]),['地歴公共（総合）',100,'H',6,6,0,1],['理科基礎（2科目）',100,'S',2,2,0,1]],CTI=Object.fromEntries(CTS.map(x=>[x[0],x]));
 // 大問ごとの配点。"30 30 (20 20 20)2" は、第1・2問と、続く3題から2題

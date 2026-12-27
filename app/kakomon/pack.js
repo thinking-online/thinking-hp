@@ -16,7 +16,7 @@ const PK=(()=>{
   // 登録のある大問は今のデータの問題数、ないものは保存した問題数。大問の数が変わっていたら、保存した方を使い「要確認」を付ける
   const rowsU=(u,f,y,n,a,l)=>{const c=arr(a.c),cw=arr(a.cw),e=l.tp===1?pre(u,f,y,n):null,fill=(q,i)=>{const z={...q,c:num(c[i])};if(cw.length)z.cw=num(cw[i]);return z};
     if(e&&e.rows.length===c.length)return{rows:e.rows.map(fill),chk:e.chk,nw:e.nw,one:e.one,tp:1};
-    return{rows:arr(l.rows).map((q,i)=>fill({n:num(q[0]),w:num(q[1]),t:['k','r','w'].includes(q[2])?q[2]:'k',...([1,2,3].includes(q[3])?{o:q[3]}:{})},i)),chk:l.tp===1?1:l.chk?1:0,nw:num(l.nw)||0,one:!!l.one,tp:[0,1,2].includes(l.tp)?l.tp:0}};
+    return{rows:arr(l.rows).map((q,i)=>fill({n:num(q[0]),w:num(q[1]),t:['k','r','w','e'].includes(q[2])?q[2]:'k',...([1,2,3].includes(q[3])?{o:q[3]}:{})},i)),chk:l.tp===1?1:l.chk?1:0,nw:num(l.nw)||0,one:!!l.one,tp:[0,1,2].includes(l.tp)?l.tp:0}};
   const nums=o=>Object.fromEntries(Object.entries(obj(o)).map(([k,v])=>[str(k),num(v)]).filter(x=>x[1]!=null));
   return{
     num,str,

@@ -223,6 +223,7 @@
   ALL.push({ id: 'wsho-moshi', hidden: true, room: true, art: '/app/img/5a594d48d9.webp', item: '/app/img/2f14a40571.webp', g: '志', en: 'WASEDA SHO', kind: 'kouza', tag: '大学・学部別', name: '早稲田商 総合模試', color: 'var(--s-en)', price: 0, open: false, fix: {}, an: { faq: [] } });
   ALL.push({ id: 'wsho-goi', hidden: true, room: true, art: '/app/img/5a594d48d9.webp', item: '/app/img/2f14a40571.webp', g: '志', en: 'WASEDA SHO', kind: 'kouza', tag: '大学・学部別', name: '早稲田商 長文の語彙', color: 'var(--s-en)', price: 0, open: false, fix: {}, an: { faq: [] } });
   ALL.push({ id: 'wsho-kuusho', hidden: true, room: true, art: '/app/img/5a594d48d9.webp', item: '/app/img/2f14a40571.webp', g: '志', en: 'WASEDA SHO', kind: 'kouza', tag: '大学・学部別', name: '早稲田商 空所補充', color: 'var(--s-en)', price: 0, open: false, fix: {}, an: { faq: [] } });
+  ALL.push({ id: 'wsho-tango', hidden: true, room: true, art: '/app/img/5a594d48d9.webp', item: '/app/img/2f14a40571.webp', g: '志', en: 'WASEDA SHO', kind: 'kouza', tag: '大学・学部別', name: '早稲田商 単語帳', color: 'var(--s-en)', price: 0, open: false, fix: {}, an: { faq: [] } });
   var LIST = ALL.filter(function (c) { return !c.hidden; });   // 画面に出す講座
 
   /* ---------- 紹介のページ（古典・数学・理科）の言葉と画面 ----------

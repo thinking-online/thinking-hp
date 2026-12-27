@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var TP = { kaiwa: '会話', goi: '語彙・言い換え', kuusho: '空所', naiyou: '内容一致', kijutsu: '記述（整序）' };
-  var BACK = { kaiwa: ['wsho-kaiwa', '会話文'], goi: ['wsho-goi', '語彙'], kuusho: ['wsho-kuusho', '空所'], naiyou: ['wsho-naiyou', '長文の内容一致'], kijutsu: ['wsho-kijutsu', '記述'] };   // 戻る巻。講座が一覧（kouza.js）に無い間は出さない
+  var BACK = { kaiwa: ['wsho-kaiwa', '会話文'], goi: ['wsho-goi', '長文の語彙'], kuusho: ['wsho-kuusho', '空所補充'], naiyou: ['wsho-naiyou', '長文の内容一致'], kijutsu: ['wsho-kijutsu', '記述対策'] };   // 戻る巻。講座が一覧（kouza.js）に無い間は出さない
   var WB = { naiyou: { '逆': '本文と逆の誤答', '記述なし': '本文に書いていない誤答', 'すり替え': '人物のすり替え 1', '一部': '一部だけの誤答' }, goi: { '連想': '字義の連想 1' } };   // 選んだ誤答の型 → 戻る単元
   var tm = 0;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -107,13 +107,13 @@
     function bar(a, b) { return '<span class="rm-bar"><i style="width:' + (b ? a / b * 100 : 0) + '%"></i></span>'; }
     function types(A, o) {   // 型ごとの点と、戻る単元
       var T = {}; Object.keys(TP).forEach(function (k) { T[k] = { n: 0, ok: 0, bu: {} }; });
-      M.forEach(function (m, i) { m.q.forEach(function (r, j) { var t = T[r.tp]; t.n++; if (o[i][j]) { t.ok++; return; } var w = r.w && r.w[A[i][j]], u = r.bu || (w && WB[r.tp] && WB[r.tp][w[0]]) || ''; if (u) t.bu[u] = (t.bu[u] || 0) + 1; }); });
+      M.forEach(function (m, i) { m.q.forEach(function (r, j) { var t = T[r.tp]; t.n++; if (o[i][j]) { t.ok++; return; } var w = r.w && r.w[A[i][j]], b = (w && WB[r.tp] && WB[r.tp][w[0]]) || '', u = (r.kind === 'word' && b) || r.bu || b; if (u) t.bu[u] = (t.bu[u] || 0) + 1; }); });
       return T;
     }
     function result(k, over) {
       clearInterval(tm); var h = hist(), x = h[k]; if (!x) return page();
       var o = score(x.A), n = x.n, T = types(x.A, o), pv = h[k + 1];
-      var bk = Object.keys(T).filter(function (t) { return T[t].ok < T[t].n && window.Kouza && window.Kouza.find(BACK[t][0]); }).sort(function (a, b) { return T[a].ok / T[a].n - T[b].ok / T[b].n; }).slice(0, 3);
+      var bk = Object.keys(T).filter(function (t) { return T[t].ok < T[t].n && window.Kouza && window.Kouza.find(BACK[t][0]); }).sort(function (a, b) { return T[a].ok / T[a].n - T[b].ok / T[b].n; });
       var t = R.top(R.v.t) + (over ? '<p class="mo-over" role="status">時間になったので、そこまでの答えで採点しました</p>' : '') +
         '<section class="mo-res"><p class="s">' + esc(R.v.t) + 'の結果</p><p class="n"><b class="t-num">' + n + '</b><span>/ ' + N + '欄 正解</span></p><p class="p"><span>80点に直すと</span><b class="t-num">' + pt(n) + '</b><span>点</span></p>' + gauge(n) +
         '<p class="m">' + (n >= mo.safe ? '安全圏に届いています。この配分のまま、次の回へ' : n >= mo.go ? '目標に届きました。安全圏まで、あと' + (mo.safe - n) + '欄です' : '目標まで、あと' + (mo.go - n) + '欄です') + '</p></section>' +

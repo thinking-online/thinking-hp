@@ -179,6 +179,14 @@
 .yn-s.kb .yn-nav, .yn-s.kb .rm-foot-in { display: none; }
 .yn-s.kb .yn-b { max-height: 30vh; }
 .yn-b .ke-o button:has(.yn-c) { gap: 8px; padding: 6px 10px; }
+.yn-tk { padding: 5px 6px 5px 8px; }
+.yn-tk + .yn-tk { margin-top: 7px; }
+.yn-tk > b { display: block; font-size: 13px; font-weight: 900; line-height: 1.5; color: var(--accent); }
+.yn-tk.sc { margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.yn-tk.sc > p[lang] { font-size: 15px; font-style: italic; color: var(--ink2); }
+.yn-pa div { padding: 10px 12px; border-radius: var(--r-md); background: var(--sunken); }
+.yn-l1 { display: flex; align-items: center; flex: none; margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+.yn-l1:first-child { margin-left: 0; }
 @media (max-width: 359px) { .yn-j span:not(.t-num) { display: none; } .yn-b .ke-o button:has(.yn-c) { gap: 6px; padding: 6px; } .yn-c { gap: 2px 5px; } .yn-c b { font-size: 14px; } }
 @media (min-width: 720px) { .yn-b .ke-o { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 700px) { .yn-b { max-height: 34vh; } .yn-bar { min-height: 42px; } .rm-foot.yn-s { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } }

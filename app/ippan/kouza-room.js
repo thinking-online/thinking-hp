@@ -237,7 +237,7 @@
     var t; wait(); t = tok;
     return loadUnit(u).then(function (v) {
       if (t !== tok) return;
-      if (go === 'go' && !(v.k && !count(u).a)) { if (chu()) return goChu(u);   // はじめての単元にポイントがある時は、先にそれを見せる
+      if (go === 'go' && !(v.k && !count(u).a) && !moshi(v)) { if (chu()) return goChu(u);   // はじめての単元にポイントがある時は、先にそれを見せる
         var my = myOf(u); for (var q = 1; q <= v.items.length; q++) if (!my[q]) return play(u, all(v), q - 1); }
       drawUnit(u);
     }).catch(function (e) { if (t === tok) fail(e, function () { openUnit(u, go); }); });
@@ -246,7 +246,10 @@
   function wrong(u) { var my = myOf(u); return all(S.units[u]).filter(function (q) { return my[q] && !my[q][2]; }); }
   function redo(u) { var t; wait(); t = tok; loadUnit(u).then(function (v) { if (t !== tok) return; var w = wrong(u); if (w.length) play(u, w, 0, true); else drawUnit(u); }).catch(function (e) { if (t === tok) fail(e, function () { redo(u); }); }); }
   function stat(m) { return !m ? ['', 'まだ'] : m[2] ? ['lv' + m[2], LV[m[2]]] : ['x', 'やり直し']; }
+  function moshi(v) { return !!(window.KouzaMoshi && v.items[0] && v.items[0].m && v.items[0].m.mo); }   // 総合模試の単元：通しで解く枠は kouza-moshi.js
   function drawUnit(u) {
+    if (moshi(S.units[u])) return window.KouzaMoshi.unit({ id: S.id, u: u, v: S.units[u], my: myOf(u), stat: stat, show: show, on: on, top: function (t) { return top(t || S.c.name, ''); }, ic: ic, I: I, LV: LV, day: day, rule: RULE, look: !!X().look, toast: X().toast,
+      home: drawHome, play: function (q) { play(u, all(S.units[u]), q - 1); }, pdf: function (b, k) { pdf(b, u, k); }, mark: function (q, ok) { mark(u, q, ok); }, naoshi: function (q) { return naoshi(u, q); } });
     var v = S.units[u], my = myOf(u), n = v.items.length, k = all(v), C = count(u), a = C.a, w = wrong(u), p = rate(C.d, n);
     var t = top(S.c.name, '') + '<header class="rm-uh"><p>' + esc(v.part || S.c.name) + '</p><h1>' + esc(v.t) + '</h1></header>' +
       '<section class="rm-up' + (p === 100 ? ' fin' : '') + '"><div class="rm-up-h"><p class="rm-pc"><small>この単元の完成度</small><b class="t-num">' + p + '</b><span>％</span></p>' + (p === 100 ? '<span class="cr">' + CROWN + '</span>' : '<p class="rm-up-l">' + (a ? 'あと<b class="t-num">' + (n - C.d) + '</b>問で完成' : '全部で<b class="t-num">' + n + '</b>問') + '</p>') + '</div><span class="rm-seg">' + segs(C, n) + '</span>' +

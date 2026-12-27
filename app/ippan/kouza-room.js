@@ -226,7 +226,7 @@
   }
 
   /* ---------- 単元 ---------- */
-  function eng(x) { return x.m.koten ? window.KouzaKoten : window.KouzaMath; }   // 1問の画面：数学（文字と数式）は kouza-math.js・古文法と漢文は kouza-koten.js
+  function eng(x) { return x.m.eigo ? window.KouzaEigo : x.m.koten ? window.KouzaKoten : window.KouzaMath; }   // 1問の画面：数学（文字と数式）は kouza-math.js・古文法と漢文は kouza-koten.js・英語は kouza-eigo.js
   function loadUnit(u) {
     if (pv() && (S.c.math || S.c.koten) && !S.units[u] && !(window.KouzaDemo && window.KouzaDemo.ts)) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
     if (S.units[u] && Date.now() - S.units[u].at < 5 * 3600e3) return Promise.resolve(S.units[u]);   // 絵のリンクは6時間で切れる
@@ -258,7 +258,7 @@
     t += '<h2 class="t-sec"><span>問題</span></h2><div class="rm-topics">';
     var i = 0;
     while (i < n) {
-      var tx = !!v.items[0].s || !!(v.items[0].m && v.items[0].m.koten), j = tx ? n : i; while (j < n && v.items[j].t === v.items[i].t) j++;   // 文字の問題は、テーマの名前を出さずに1つにまとめる
+      var tx = !!v.items[0].s || !!(v.items[0].m && (v.items[0].m.koten || v.items[0].m.eigo)), j = tx ? n : i; while (j < n && v.items[j].t === v.items[i].t) j++;   // 文字の問題は、テーマの名前を出さずに1つにまとめる
       t += '<div class="rm-topic"><p>' + esc(tx ? '全部で ' + n + '問' : v.items[i].t || '問題') + '</p><div class="rm-nums">';
       for (; i < j; i++) { var st = stat(my[i + 1]); t += '<button type="button" class="rm-q ' + st[0] + '" data-q="' + (i + 1) + '" aria-label="問題' + (i + 1) + '（' + st[1] + '）"><b class="t-num">' + (i + 1) + '</b>' + (st[0] === 'x' ? ic(I.x) : st[0] === 'lv4' ? CROWN : st[0] ? ic(I.check) : '') + '</button>'; }
       t += '</div></div>';

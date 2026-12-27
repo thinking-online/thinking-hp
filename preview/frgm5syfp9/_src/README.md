@@ -19,4 +19,5 @@
 | menu.html | LINEのメニュー |
 | admin.html | 管理画面 |
 | system.html | 仕組み図 |
+| hp-waseda-shou/ | 早稲田商学部専門塾のサイトの見本。直し方は hp/ と同じ |
 | hp/ | 来年のHPの見本（まだ公開していない）。`hp/index.html` と `hp/img/` を直して `node scripts/build-hp.js`。講座の画面に写る英文は、HPのために書いた見本の問題（売り物の問題は入れない） |

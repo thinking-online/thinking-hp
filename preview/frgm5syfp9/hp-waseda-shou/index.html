@@ -108,7 +108,7 @@ p,summary,.ch span,.ga small,.pt span,.rb span{text-wrap:pretty}.bi>span{display
 
 nav .nm{font:700 16px/1 var(--sf);letter-spacing:.05em;white-space:nowrap;padding-left:20px;border-left:1px solid #ffffff80}
 .w0{background:radial-gradient(56% 62% at 74% 52%,#a81f3399,#a81f3300 74%),linear-gradient(155deg,#4b0416 0,#22060f 52%,#0d0407 100%)}
-nav.on{background:#1a070c}#ht{padding:0;background:#0b0506}.hs{position:relative;height:100svh;min-height:540px;overflow:hidden}.js .hs{position:sticky;top:0}.js #ht{height:calc(100svh + 75vh)}
+nav.on{background:#1a070c}#ht{padding:0;background:#0b0506}.hs{position:relative;height:100svh;min-height:540px;overflow:hidden}
 .cp{position:absolute;inset:0;transform-origin:66% 71%;will-change:transform}.cp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:66% 80%}.js .cp img{animation:lt 2s cubic-bezier(.2,0,.2,1) both}@keyframes lt{from{opacity:0;transform:scale(1.05)}}.js #ht .tx,.js #ht .tx2b{animation:tx 1s .6s cubic-bezier(.2,.8,.2,1) both}@keyframes tx{from{opacity:0;transform:translateY(16px)}}
 .hs::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12%;background:linear-gradient(180deg,#2a091300,#2a0913);pointer-events:none}.hs .in{position:relative;height:100%;padding:48px var(--pd) 0;max-width:calc(1180px + 2*var(--pd));display:flex;flex-direction:column;justify-content:center;align-items:flex-start;z-index:2}#ht h1{font-size:clamp(56px,7.2vw,112px);line-height:1.2;letter-spacing:.01em}#ht .su{font-size:clamp(18px,1.7vw,24px);margin-top:24px}
 .rw>.in{padding:0 var(--pd);max-width:calc(1180px + 2*var(--pd))}.rk{--w:clamp(214px,25vw,310px);display:flex;margin-top:32px;padding:0 calc(50vw - var(--w)/2);width:max-content;will-change:transform}.rk>div{position:relative;flex:none;width:var(--w);aspect-ratio:397/562}.rk img{width:100%;height:100%;object-fit:cover}.rk>div::after{content:"";position:absolute;inset:0;background:#12050a;opacity:var(--o,0)}html:not(.js) .rk{width:auto;overflow-x:auto}.rk>div:first-child{box-shadow:0 40px 50px -30px #000}
@@ -197,11 +197,12 @@ var STK=window.CSS&&CSS.supports&&CSS.supports('overflow','clip');
 /* a→b：部品の上端が、画面の高さの a の所に来たら0、b の所で1。h は部品の高さを何割足すか */
 var scrub=function(e,f,a,b,h){if(!e)return;var s={e:e,f:f,a:a,b:b,h:h||0,p:null};SC.push(s);return s};
 /* 画面に止めて、len 画面分のスクロールで進める。画面に入りきらない時は、止めずに通り過ぎる間に進める */
-var pin=function(e,f,len){var w=document.createElement('div');w.className='pw';e.parentNode.insertBefore(w,e);w.appendChild(e);var s={e:w,box:e,f:f,len:len,p:null};SC.push(s);return s};
+/* ext：止まる少し前から動き始め、離れた後も少し動き続ける（急に止まった感じを出さない） */
+var pin=function(e,f,len,ext){var w=document.createElement('div');w.className='pw';e.parentNode.insertBefore(w,e);w.appendChild(e);var s={e:w,box:e,f:f,len:len,ext:ext||.12,p:null};SC.push(s);return s};
 var steps=function(L){var v=[];return function(p){L.forEach(function(x,i){var n=p>=x[0];if(v[i]!==n){v[i]=n;x[1](n)}})}};
 var meas=function(){if(innerWidth!==vw||Math.abs(innerHeight-vh)>180){vw=innerWidth;vh=innerHeight}
 SC.forEach(function(s){if(s.box){var h=s.box.offsetHeight,ok=STK&&h<=vh-70;s.top=Math.round((vh-h+56)/2);s.ok=ok;s.box.style.position='';s.box.style.top='';s.e.style.height=ok?h+s.len*vh+'px':''}});
-var mx=document.documentElement.scrollHeight-innerHeight;SC.forEach(function(s){var r=s.e.getBoundingClientRect(),t=r.top+scrollY;if(s.box){if(s.ok){s.S=t-s.top;s.E=s.S+s.len*vh}else{s.S=t-vh*.7;s.E=t+Math.max(vh*.1,r.height-vh*.62)}}else{s.S=t-s.a*vh;s.E=t-s.b*vh+s.h*r.height}if(s.E>mx-4)s.E=mx-4;if(s.S>=s.E)s.S=s.E-200});SC.forEach(function(s){if(s.ok){s.box.style.position='sticky';s.box.style.top=s.top+'px'}});go()};
+var mx=document.documentElement.scrollHeight-innerHeight;SC.forEach(function(s){var r=s.e.getBoundingClientRect(),t=r.top+scrollY;if(s.box){if(s.ok){s.S=t-s.top-s.ext*vh;s.E=t-s.top+(s.len+s.ext)*vh}else{s.S=t-vh*.7;s.E=t+Math.max(vh*.1,r.height-vh*.62)}}else{s.S=t-s.a*vh;s.E=t-s.b*vh+s.h*r.height}if(s.E>mx-4)s.E=mx-4;if(s.S>=s.E)s.S=s.E-200});SC.forEach(function(s){if(s.ok){s.box.style.position='sticky';s.box.style.top=s.top+'px'}});go()};
 var paint=function(t){var dt=Math.min(60,t-tl0||16),d=scrollY-ys;tl0=t;if(Math.abs(d)<.4||Math.abs(d)>vh*2.5)ys=scrollY;else ys+=d*(1-Math.exp(-dt/(touch?38:85)));SC.forEach(function(s){var p=cl((ys-s.S)/(s.E-s.S));if(p!==s.p){s.p=p;s.f(p,s)}});if(ys!==scrollY)requestAnimationFrame(paint);else run=false},go=function(){if(!run){run=true;tl0=performance.now();requestAnimationFrame(paint)}};
 var toP=function(s,p){scrollTo({top:s.S+(s.E-s.S)*p,behavior:'smooth'})};
 addEventListener('scroll',go,{passive:true});var mq=0,ms=function(){if(!mq){mq=1;requestAnimationFrame(function(){mq=0;meas()})}};addEventListener('resize',ms);addEventListener('load',ms);if(window.ResizeObserver)new ResizeObserver(ms).observe(document.body);
@@ -214,10 +215,14 @@ scrub(L.parentNode,function(k){var m=eio(k),b=seg(k,.45,1);b*=b;var X=61+554.5*m
 scrub(document.querySelector('.ik'),steps([[1,function(v){en.classList.toggle('dn',v)}]]),.9,.62)};
 
 qa('section').forEach(function(s){see(s,function(){s.classList.add('i')},'0px 0px -28% 0px',function(){s.classList.remove('i')})});
-/* 冒頭：スクロールした分だけ、白い線をたどって入口へ近づく */
-var CPE=$('cp'),HX=document.querySelector('#ht .tx'),HY=document.querySelector('#ht .su');scrub($('ht'),function(p){CPE.style.transform='scale('+(1+.55*eio(p)).toFixed(4)+')';var o=vw<=900?1-seg(p,.08,.45):1-seg(p,.35,.75);HX.style.opacity=HY.style.opacity=o;HX.style.animation=p>0?'none':''},0,-.75);
+/* 冒頭：画面は止めない。写真はゆっくり、文字はふつうに上がり、入口へ少し近づく */
+var CPE=$('cp');scrub($('ht'),function(p){CPE.style.transform='translate3d(0,'+(p*.3*vh).toFixed(1)+'px,0) scale('+(1+.3*p).toFixed(4)+')'},0,-1);
+/* 表紙は、見える前に準備しておく（出た瞬間に重くならないように） */
+addEventListener('load',function(){setTimeout(function(){qa('#rk img').forEach(function(m){m.decode&&m.decode().catch(function(){})})},300)});
+/* 横に流れる本：上がってくる途中から流れ始め、離れた後も流れ続ける */
+var rail=function(n,len){var rk=$('rk'),RK=qa('#rk>div'),X=.5;pin($('rw'),function(p,s){var x=p*n,w=RK[0].offsetWidth;if(s.ok){var t=p*(len+2*X)-X,v=n/len,u=t-len;x=t<0?v*((t+X)*(t+X)/(2*X)-X/2):u>0?n+v*(u-u*u/(2*X)):t*v}rk.style.transform='translate3d('+(-x*w).toFixed(1)+'px,0,0)';RK.forEach(function(e,i){e.style.setProperty('--o',Math.min(.42,Math.abs(i-x)*.34))});pick(Math.max(0,Math.min(n,Math.round(x))))},len,X)};
 /* 10冊が、線でつながったまま流れる */
-var rk=$('rk'),RK=qa('#rk>div');pin($('rw'),function(p){var x=seg(p,.03,.95)*9,w=RK[0].offsetWidth;rk.style.transform='translate3d('+-x*w+'px,0,0)';RK.forEach(function(e,i){e.style.setProperty('--o',Math.min(.42,Math.abs(i-x)*.34))});pick(Math.round(x))},3);
+rail(9,2.6);
 /* 10問のうち、7問が染まる */
 var DC=qa('.dc svg'),QN=qa('.db .q .num'),QV=[207,93];scrub($('d10'),(function(){var st=steps(DC.map(function(e,i){return [.08+i*.07,function(v){e.classList.toggle('on',v)}]}));return function(p){st(p);[[.08,.55],[.57,.8]].forEach(function(r,i){QN[i].textContent=Math.round(QV[i]*seg(p,r[0],r[1]))})}})(),.86,.3);
 /* 90分：スクロールで時計が進む */

@@ -229,11 +229,12 @@ var STK=window.CSS&&CSS.supports&&CSS.supports('overflow','clip');
 /* a→b：部品の上端が、画面の高さの a の所に来たら0、b の所で1。h は部品の高さを何割足すか */
 var scrub=function(e,f,a,b,h){if(!e)return;var s={e:e,f:f,a:a,b:b,h:h||0,p:null};SC.push(s);return s};
 /* 画面に止めて、len 画面分のスクロールで進める。画面に入りきらない時は、止めずに通り過ぎる間に進める */
-var pin=function(e,f,len){var w=document.createElement('div');w.className='pw';e.parentNode.insertBefore(w,e);w.appendChild(e);var s={e:w,box:e,f:f,len:len,p:null};SC.push(s);return s};
+/* ext：止まる少し前から動き始め、離れた後も少し動き続ける（急に止まった感じを出さない） */
+var pin=function(e,f,len,ext){var w=document.createElement('div');w.className='pw';e.parentNode.insertBefore(w,e);w.appendChild(e);var s={e:w,box:e,f:f,len:len,ext:ext||.12,p:null};SC.push(s);return s};
 var steps=function(L){var v=[];return function(p){L.forEach(function(x,i){var n=p>=x[0];if(v[i]!==n){v[i]=n;x[1](n)}})}};
 var meas=function(){if(innerWidth!==vw||Math.abs(innerHeight-vh)>180){vw=innerWidth;vh=innerHeight}
 SC.forEach(function(s){if(s.box){var h=s.box.offsetHeight,ok=STK&&h<=vh-70;s.top=Math.round((vh-h+56)/2);s.ok=ok;s.box.style.position='';s.box.style.top='';s.e.style.height=ok?h+s.len*vh+'px':''}});
-var mx=document.documentElement.scrollHeight-innerHeight;SC.forEach(function(s){var r=s.e.getBoundingClientRect(),t=r.top+scrollY;if(s.box){if(s.ok){s.S=t-s.top;s.E=s.S+s.len*vh}else{s.S=t-vh*.7;s.E=t+Math.max(vh*.1,r.height-vh*.62)}}else{s.S=t-s.a*vh;s.E=t-s.b*vh+s.h*r.height}if(s.E>mx-4)s.E=mx-4;if(s.S>=s.E)s.S=s.E-200});SC.forEach(function(s){if(s.ok){s.box.style.position='sticky';s.box.style.top=s.top+'px'}});go()};
+var mx=document.documentElement.scrollHeight-innerHeight;SC.forEach(function(s){var r=s.e.getBoundingClientRect(),t=r.top+scrollY;if(s.box){if(s.ok){s.S=t-s.top-s.ext*vh;s.E=t-s.top+(s.len+s.ext)*vh}else{s.S=t-vh*.7;s.E=t+Math.max(vh*.1,r.height-vh*.62)}}else{s.S=t-s.a*vh;s.E=t-s.b*vh+s.h*r.height}if(s.E>mx-4)s.E=mx-4;if(s.S>=s.E)s.S=s.E-200});SC.forEach(function(s){if(s.ok){s.box.style.position='sticky';s.box.style.top=s.top+'px'}});go()};
 var paint=function(t){var dt=Math.min(60,t-tl0||16),d=scrollY-ys;tl0=t;if(Math.abs(d)<.4||Math.abs(d)>vh*2.5)ys=scrollY;else ys+=d*(1-Math.exp(-dt/(touch?38:85)));SC.forEach(function(s){var p=cl((ys-s.S)/(s.E-s.S));if(p!==s.p){s.p=p;s.f(p,s)}});if(ys!==scrollY)requestAnimationFrame(paint);else run=false},go=function(){if(!run){run=true;tl0=performance.now();requestAnimationFrame(paint)}};
 var toP=function(s,p){scrollTo({top:s.S+(s.E-s.S)*p,behavior:'smooth'})};
 addEventListener('scroll',go,{passive:true});var mq=0,ms=function(){if(!mq){mq=1;requestAnimationFrame(function(){mq=0;meas()})}};addEventListener('resize',ms);addEventListener('load',ms);if(window.ResizeObserver)new ResizeObserver(ms).observe(document.body);
@@ -268,6 +269,7 @@ scrub($('wl2'),function(p){$('wl2').style.opacity=p},.95,.75);
 /* 7. 過去問5年分が、1,784問に組み直される（スクロールした分だけ飛ぶ） */
 var bk=$('bk'),fl=$('fl'),tn=$('tn'),fx=fl.getContext('2d'),FP=null,fw=0,fh=0,fset=function(){var b=bk.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);if(FP&&b.width===fw&&Math.abs(b.height-fh)<1)return;fw=b.width;fh=b.height;fl.width=fw*dp;fl.height=fh*dp;fx.setTransform(dp,0,0,dp,0,0);var src=qa('.bs .sp i').map(function(e){var r=e.getBoundingClientRect();return [r.left-b.left,r.top-b.top,r.width,r.height]});FP=[];
 qa('#dg svg').forEach(function(v,k){var r=v.getBoundingClientRect(),cs=v.viewBox.baseVal.width/10,u=r.width/cs,n=DG[k][1],l=n%cs;for(var i=0;i<n;i++){var j=i<l?i:i-l+(l?cs:0),s=src[Math.random()*5|0];FP.push([s[0]+Math.random()*s[2],s[1]+Math.random()*s[3],r.left-b.left+(j%cs+.5)*u,r.top-b.top+((j/cs|0)+.5)*u,u*.34,DG[k][2],k*.12+Math.random()*.22,(Math.random()-.5)*160])}})};
+addEventListener('load',function(){setTimeout(fset,500)});
 scrub(bk,function(p){fset();fx.clearRect(0,0,fw,fh);bk.classList.toggle('done',p>=1);if(p>=1){tn.textContent='1,784';return}var dn=0;for(var i=0;i<FP.length;i++){var q=FP[i],k=cl((p-q[6])/.28);if(k>=1)dn++;if(k<=0)continue;var m=eo(k),s=Math.sin(k*Math.PI);fx.fillStyle=q[5];fx.beginPath();fx.arc(q[0]+(q[2]-q[0])*m+q[7]*s*.5,q[1]+(q[3]-q[1])*m+q[7]*s*.35,q[4],0,7);fx.fill()}tn.textContent=dn.toLocaleString('en-US')},.62,.5,.62);
 /* 8. 数を数える */
 qa('.ns .num').forEach(function(e){var n=+e.textContent;e.style.minWidth=Math.floor(e.getBoundingClientRect().width)+'px';scrub(e.parentNode,function(p){e.textContent=Math.round(n*eo(p))},.98,.74)});

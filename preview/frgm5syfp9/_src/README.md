@@ -20,4 +20,5 @@
 | admin.html | 管理画面 |
 | system.html | 仕組み図 |
 | hp-waseda-shou/ hp-meiji-hou/ hp-keio-hou/ | 早稲田商・明治法・慶應法の専門塾のサイトの見本。直し方は hp/ と同じ。明治法・慶應法の数字は、まとめ記事（公開済み）と同じ物 |
+| cg/render.py | 専門塾のサイトの冒頭のCG（大きな円と、学部の1字）を作る台本。新しい学部は、字と色を変えて撮る |
 | hp/ | 来年のHPの見本（まだ公開していない）。`hp/index.html` と `hp/img/` を直して `node scripts/build-hp.js`。講座の画面に写る英文は、HPのために書いた見本の問題（売り物の問題は入れない） |

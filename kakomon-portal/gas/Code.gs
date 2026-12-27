@@ -587,7 +587,10 @@ function autoPublishBooks_() {
  *   状態 ← 5_販売中（4_完成 以前の時だけ。ほかの状態は変えない）
  *   note下書き（AA列）← 公開済み（日付）
  *   メモ（Q列）の最後 ← 「／note公開を自動で確認：日付（M列にURLを入れた）」
- * タイトルが少しでも違う行は何もしない（取り違えを防ぐため。N列と note のタイトルをそろえれば次の1時間で入る）。
+ * 合わせ方：①note下書き（AA列）の番号（n…）と、公開中の記事の URL の番号が同じ ②番号で見つからなければ、タイトルが1文字も違わない。
+ * どちらでも見つからない行は何もしない（取り違えを防ぐため）。
+ * 「まとめ記事」タブも同じ1時間ごとに合わせる（matomeNoteUpdates_）：M列 ← URL、状態（F列）← 5_公開済み（4_ の時だけ）、note下書き（N列）← 公開済み。
+ * 作るリスト・作成状況は「徹底解説」タブの状態を数式で読んでいるので、ここが入れば自動で変わる。
  * M列がすでにある行・記事が消えた行には触らない（消す・入れかえるのは人が決める）。
  * note の作者名（URLの名前）は M列にある URL から読む。1つもなければ NOTE_SYNC.CREATOR を使う。
  */
@@ -610,6 +613,52 @@ function notePublished_(creator) {
   return list;
 }
 
+/** 公開中の記事を、記事の番号（n…）とタイトルの両方から引けるようにする。used＝もうシートにある URL（末尾の / なし） */
+function noteFinder_(published, used) {
+  var byName = {}, byKey = {};
+  published.forEach(function (a) {
+    (byName[a.name] = byName[a.name] || []).push(a.url);
+    byKey[a.url.split('/').pop()] = a.url;
+  });
+  return function (draft, title) {
+    var m = String(draft || '').match(/(?:^|[^A-Za-z0-9])(n[0-9a-f]{12})(?![A-Za-z0-9])/);
+    var t = noteNorm_(title), hit = (m && byKey[m[1]]) || (t && byName[t] && byName[t].length === 1 && byName[t][0]) || '';
+    if (!hit || used[hit]) return '';   // 同じタイトルが2つある・別の行で使っている URL は書かない
+    used[hit] = 1;
+    return hit;
+  };
+}
+
+/** 「まとめ記事」タブに書きこむ内容を決める（列は見出しの1行目の言葉で探す。見つからなければ何もしない）。node でも試せる */
+function matomeNoteUpdates_(values, published) {
+  var head = (values[0] || []).map(function (h) { return String(h || '').replace(/\s+/g, ''); });
+  var find = function (re) { for (var i = 0; i < head.length; i++) if (re.test(head[i])) return i; return -1; };
+  var c = { st: find(/^状態/), n: find(/^noteタイトル/), url: find(/^note記事URL/i), dr: find(/^note下書き/) };
+  if (c.st < 0 || c.n < 0 || c.url < 0 || c.dr < 0) return [];
+  var used = {}, out = [];
+  for (var r = 1; r < values.length; r++) { var u0 = String(values[r][c.url] || '').trim(); if (u0) used[u0.replace(/\/$/, '')] = 1; }
+  var look = noteFinder_(published, used);
+  for (var i = 1; i < values.length; i++) {
+    var row = values[i], cell = function (k) { return String(row[k] == null ? '' : row[k]).trim(); };
+    if (cell(c.url)) continue;
+    var url = look(cell(c.dr), cell(c.n));
+    if (url) out.push({ row: i + 1, cols: c, url: url, st: /^4_/.test(cell(c.st)) ? '5_公開済み' : cell(c.st), dr: '公開済み' });
+  }
+  return out;
+}
+
+function syncMatomeUrls_(pub) {
+  var sh = SpreadsheetApp.getActive().getSheetByName('まとめ記事');
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var ups = matomeNoteUpdates_(sh.getDataRange().getDisplayValues(), pub);
+  ups.forEach(function (u) {
+    sh.getRange(u.row, u.cols.url + 1).setValue(u.url);
+    sh.getRange(u.row, u.cols.st + 1).setValue(u.st);
+    sh.getRange(u.row, u.cols.dr + 1).setValue(u.dr);
+  });
+  return ups.length;
+}
+
 /** シートの値（1行目が見出し）と note の一覧から、書きこむ内容を決める。シートに触らないので node でも試せる */
 function noteUrlUpdates_(values, published, today) {
   var head = (values[0] || []).map(function (h) { return String(h || '').split('\n')[0].trim(); });
@@ -619,21 +668,17 @@ function noteUrlUpdates_(values, published, today) {
     n: find(function (h) { return /^noteタイトル/.test(h); }, 13), memo: find(function (h) { return h === 'メモ'; }, 16),
     dr: find(function (h) { return /^note下書き/.test(h); }, 26)
   };
-  var byName = {};
-  published.forEach(function (a) { (byName[a.name] = byName[a.name] || []).push(a.url); });
   var used = {};
   for (var r = 1; r < values.length; r++) { var u0 = String(values[r][c.url] || '').trim(); if (u0) used[u0.replace(/\/$/, '')] = 1; }
-  var out = [];
+  var out = [], look = noteFinder_(published, used);
   for (var i = 1; i < values.length; i++) {
     var row = values[i], cell = function (k) { return String(row[k] == null ? '' : row[k]).trim(); };
     if (cell(c.url)) continue;
-    var title = noteNorm_(cell(c.n));
-    var hit = title && byName[title];
-    if (!hit || hit.length !== 1 || used[hit[0]]) continue;   // 同じタイトルが2つある・別の行で使っている URL は書かない
-    used[hit[0]] = 1;
+    var hit = look(cell(c.dr), cell(c.n));
+    if (!hit) continue;
     var st = cell(c.st), memo = cell(c.memo);
     out.push({
-      row: i + 1, cols: c, url: hit[0],
+      row: i + 1, cols: c, url: hit,
       st: /^[0-4]_/.test(st) || !st ? '5_販売中' : st,
       dr: '公開済み（' + today + '）',
       memo: memo + (memo ? '／' : '') + 'note公開を自動で確認：' + today + '（M列にURLを入れた）'
@@ -650,6 +695,7 @@ function syncNoteUrls_() {
   values.some(function (row) { return row.some(function (v) { var m = String(v).match(/^https:\/\/note\.com\/([A-Za-z0-9_\-]+)\/n\//); if (m) creator = m[1]; return !!m; }); });
   var pub = notePublished_(creator);
   if (!pub || !pub.length) return 0;
+  try { syncMatomeUrls_(pub); } catch (err) { console.error('syncMatomeUrls_: ' + (err && err.stack || err)); }
   var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
   var ups = noteUrlUpdates_(values, pub, today);
   ups.forEach(function (u) {

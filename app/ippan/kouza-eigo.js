@@ -320,6 +320,7 @@
     function explain(i) {
       var r = L[i], g = done !== 'gave' && good(i), my = r.k === 'S' ? A[i].length ? text(i) : '' : r.k === 'F' ? A[i].some(Boolean) ? text(i) : '' : r.k === 'W' && A[i] && r.gv && whole(r, A[i]) !== wn(A[i]) ? r.gv + ' ' + A[i] : A[i], t = '<article class="yn-r">' + (done === 'gave' || L.length < 2 || pend ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '正解' : my ? '不正解' : '答えていません') + '</p>') + ask(r) + heads(r);
       t += '<p class="ke-v" lang="en">' + (r.k === 'M' ? '<i>' + r.v + '</i>' + esc(r.o[r.v]) : r.k === 'T' ? '<i>' + r.v + '</i><span lang="ja">' + (r.v === 'T' ? '本文に合う' : '本文に合わない') + '</span>' : r.k === 'C' ? '<i>' + r.v + '</i>' + combo(r, r.v) : esc(r.v)) + '</p>';
+      if (g && r.k === 'S' && wn(my) !== wn(r.v)) t += '<p class="yn-self">あなたの並び（<span lang="en">' + esc(my) + '</span>）も正解です。本番では、上の並びで書くのが安全です。</p>';   // 別解で合った時も、本の答えを必ず見せる
       if (r.hd) t += '<p class="ke-hd">' + esc(r.hd) + '</p>';
       if (r.x) t += '<p>' + link(r.x) + '</p>';
       if (done !== 'gave' && !g && my && r.k !== 'T') t += '<div class="ke-my"><small>あなたの答え</small><p class="a" lang="en">' + (/[SWF]/.test(r.k) ? esc(my) : '<i>' + my + '</i>' + (r.k === 'C' ? combo(r, my) : esc(r.o[my]))) + '</p>' + (r.w && r.w[my] ? ty(r.w[my]) + '<p>' + link(r.w[my][1]) + '</p>' : r.once ? '<p>これは、ほかの空所 (' + esc(L.filter(function (x) { return x.once === r.once && x.v === my; }).map(function (x) { return x.n; }).join()) + ') に入ります。直前と直後の文に、もう一度つないで読みます。</p>' : '') + '</div>';

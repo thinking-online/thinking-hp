@@ -3,7 +3,7 @@
 // 使い方：node scripts/check-hp.js   直す所があれば終了コード1   2026/12/27
 const fs = require('fs'), path = require('path');
 const S = path.join(__dirname, '..', 'preview', 'frgm5syfp9', '_src');
-const SPACE = [0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 88, 96, 128, 160], FONT = [12, 14, 15.5, 16, 18, 20, 21, 24, 28, 32, 40, 44, 48, 56, 64, 72, 80, 96, 112, 128], RADIUS = [2, 4, 8, 12, 16, 24, 22, 28, 31, 38, 46];
+const SPACE = [0, 1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 88, 96, 128, 160], FONT = [12, 14, 15.5, 16, 18, 20, 21, 24, 28, 32, 40, 44, 48, 56, 64, 72, 80, 96, 112, 128, 160], RADIUS = [2, 4, 8, 12, 16, 24, 22, 28, 31, 38, 46];
 const px = v => [...v.matchAll(/(?<![\w.#])(\d+(?:\.\d+)?)px/g)].map(m => +m[1]);
 const outer = v => { let d = 0, o = ''; for (const c of v) { if (c === '(') d++; if (!d) o += c; if (c === ')') d--; } return o; };
 let bad = 0;

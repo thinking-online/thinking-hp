@@ -30,6 +30,7 @@
 .ke-q small { display: block; font-size: 13px; font-weight: 400; color: var(--ink2); }
 .ke-o { display: grid; gap: 8px; }
 .ke-o.s { grid-template-columns: 1fr 1fr; }
+@media (max-width: 350px) { .ke-o.s.l { grid-template-columns: 1fr; } }
 .ke-o button { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.45; text-align: left; cursor: pointer; }
 .ke-o i, .ke-v i, .ke-my i, .ke-more dt i { flex: none; font-style: normal; font-weight: 900; color: var(--ink2); }
 .ke-o i { width: 14px; text-align: center; }

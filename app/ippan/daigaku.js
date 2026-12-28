@@ -109,7 +109,9 @@
       ['hteitei-naiyou', '長文読解', [1]],
       ['hteitei-kuusho', '空所補充・語彙', [2]],
       ['hteitei-seijo', '語句整序', [3]],
+      ['hteitei-kaiwa', '会話文・文法・段落', [4]],
       ['hteitei-tango', '単語帳', [5]],
+      ['hteitei-moshi', '総合模試', [6, 7]],
     ],
     kdai: [
       ['kdai-senryaku', '戦略編', [0]],

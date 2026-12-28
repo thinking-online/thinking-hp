@@ -4,7 +4,7 @@
     始める → 5つの大問を行き来しながら答えだけを入れる（採点も解説も出ない）→ 見直しと提出 → 採点 → 大問ごとの解説
   時計：始めた時刻から90分で終わり。閉じても止まらない（本番と同じ）。答え・大問ごとに使った秒・終わりの時刻は、その端末に残る。時間が来たら、そこまでの答えで採点する
   大問1つずつ解く形は、ふつうの1問（部屋の play）のまま
-    m.mo { go 目標の欄, safe 安全圏の欄, min 分, name 第1回, r: [{ go, safe }…] }・ほかの大学は、下の4つも付ける（無ければ早稲田商の物）：full 換算の満点・tp { 型: 見せる名前 }・back { 型: [部屋の id, 巻の名前] }・nt 目標の決め方の説明・sn 「安全圏」の代わりの言葉
+    m.mo { go 目標の欄, safe 次の目標の欄, min 分, name 第1回, r: [{ go, safe }…] }・ほかの大学は、下の4つも付ける（無ければ早稲田商の物）：full 換算の満点・tp { 型: 見せる名前 }・back { 型: [部屋の id, 巻の名前] }・nt 目標の決め方の説明・sn 「次の目標」の代わりの言葉
    ・m.q[i].tp 設問の型・m.q[i].bu 戻る単元の名前
     点で数える模試（2026/12/28。学部ごとの仮の配点がある物）：mo.ten 満点（150 など。go・safe も点）・m.q[i].ten その問いの点・m.gp 大問の目標の点。1問ずつ解く時の目標の数は m.go
     記述の自己採点（kouza-eigo.js の J）がある時：提出の後に、書いた物だけ自分で採点する。それまでは「記述の採点がまだ」と出し、点に入れない
@@ -26,7 +26,7 @@
   /* R … 部屋から受け取る物 { id, u, v, my, stat, show, on, top, ic, I, day, LV, mark, naoshi, home, play, pdf, toast, rule, look } */
   function unit(R) {
     var its = R.v.items, M = its.map(function (x) { return x.m; }), mo = M[0].mo, K = 'kz_mo_' + R.id + '_' + R.u, H = 'kz_moh_' + R.id + '_' + R.u;
-    var TP0 = mo.tp || TP, BK = mo.back || (mo.tp ? {} : BACK), WR = mo.tp ? {} : WB, full = mo.full || 80, sfn = mo.sn || '安全圏';   // 大学ごとの型・戻る巻・満点
+    var TP0 = mo.tp || TP, BK = mo.back || (mo.tp ? {} : BACK), WR = mo.tp ? {} : WB, full = mo.full || 80, sfn = mo.sn || '次の目標';   // 大学ごとの型・戻る巻・満点
     var N = M.reduce(function (n, m) { return n + m.q.length; }, 0);
     var S = ls(K); if (S && (!S.A || S.A.length !== M.length)) S = null;
     var ten = mo.ten, U = ten ? '点' : '欄', FULL = ten || N;   // ten … 点で数える
@@ -127,7 +127,7 @@
       var t = R.top(R.v.t) + (over ? '<p class="mo-over" role="status">時間になったので、そこまでの答えで採点しました</p>' : '') +
         '<section class="mo-res"><p class="s">' + esc(R.v.t) + 'の結果</p><p class="n"><b class="t-num">' + n + '</b><span>/ ' + (ten ? ten + '点' : N + '欄 正解') + '</span></p>' + (ten ? '' : '<p class="p"><span>' + full + '点に直すと</span><b class="t-num">' + pt(n) + '</b><span>点</span></p>') + gauge(n) +
         '<p class="m">' + (nj ? '記述がまだ入っていない点です。下で採点すると、点が足されます' : n >= mo.safe ? sfn + 'に届いています。この配分のまま、次の回へ' : n >= mo.go ? '目標に届きました。' + sfn + 'まで、あと' + (mo.safe - n) + U + 'です' : '目標まで、あと' + (mo.go - n) + U + 'です') + '</p></section>' + (nj ? '<div class="rm-cta"><button type="button" class="t-btn" data-r="' + fj + '">記述 ' + nj + '問を自分で採点する</button></div>' : '') +
-        '<p class="mo-n">' + esc(mo.nt || '目標（70％）と安全圏（80％）は、THINKINGの目安です。大学が発表した合格点ではありません。配点は発表されていないので、どの欄も同じ重みで数えています。') + '</p>' +
+        '<p class="mo-n">' + esc(mo.nt || 'THINKING の目安：まず7割。超えたら、次は8割をめざす。大学の合格点ではありません。実際の合格最低点は、大学の発表で確かめてください。配点は発表されていないので、どの欄も同じ重みで数えています。') + '</p>' +
         '<dl class="rm-facts two"><div><dt>かかった時間</dt><dd><b class="t-num">' + x.min + '</b><span>/ ' + mo.min + '分</span></dd></div><div><dt>' + (pv ? '前の回から' : '答えていない所') + '</dt><dd><b class="t-num">' + (pv ? (n >= pv.n ? '+' : '−') + Math.abs(n - pv.n) : M.reduce(function (a, m, i) { return a + m.q.filter(function (r, j) { return !given(r, x.A[i][j]); }).length; }, 0)) + '</b><span>' + (pv ? U : '欄') + '</span></dd></div></dl>' +
         '<h2 class="t-sec"><span>大問ごとの点と解説</span></h2><div class="mo-ls r">' + M.map(function (m, i) { return '<button type="button" data-r="' + i + '"><i>' + m.no + '</i><span class="t"><b>' + esc(its[i].t) + '</b>' + bar(x.by[i], top(m)) + '<small>目標 ' + gp(m) + U + '・時間 ' + Math.round(x.t[i] / 60) + '分（目安 ' + m.min + '分）</small></span><span class="v' + (x.by[i] >= gp(m) ? ' ok' : '') + '"><b class="t-num">' + x.by[i] + '</b><small>/ ' + top(m) + '</small></span>' + R.ic(R.I.chev) + '</button>'; }).join('') + '</div>' +
         '<h2 class="t-sec"><span>設問の型ごとの点</span></h2><div class="mo-tp">' + Object.keys(TP0).filter(function (t) { return T[t].n; }).map(function (t) { return '<div><b>' + esc(TP0[t]) + '</b>' + bar(T[t].ok, T[t].n) + '<span><b class="t-num">' + T[t].ok + '</b> / ' + T[t].n + '欄</span></div>'; }).join('') + '</div>';

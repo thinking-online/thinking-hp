@@ -161,6 +161,7 @@
   }
   function row(i, u, c, n, name) {
     var fin = c.d >= n;
+    if (/（読む）$/.test(u && u.part || '')) return '<button type="button" class="rm-map" data-u="' + i + '"><span class="t">' + esc(name) + '</span><span class="v">' + (fin ? '読んだ' : 'まだ') + '</span></button>';   // 問題の部屋の中の「読む章」（区分の名前が「…（読む）」）
     return '<button type="button" class="rm-map' + (fin ? ' fin' : '') + '" ' + (i === WORD ? 'data-words' : 'data-u="' + i + '"') + '><span class="t">' + esc(name) + '</span><span class="v">' + (fin ? '<i class="cr">' + CROWN + '</i>完成' : '<b class="t-num">' + rate(c.d, n) + '</b>％') + '</span><span class="bar" role="img" aria-label="' + n + 'のうち' + c.d + 'できた">' + segs(c, n) + '</span><span class="m"><span>' + c.d + ' / ' + n + (i === WORD ? '語' : '問') + '</span>' + (c.x ? '<span class="x">やり直し ' + c.x + '</span>' : '') + '</span></button>';
   }
   function lookBar() {
@@ -287,7 +288,8 @@
       t += '</div></div>';
     }
     t += '</div><div class="tg-map-k rm-key4">' + [1, 2, 3, 4].map(function (k) { return '<span><i class="tg-lv' + k + '"></i>' + LV[k] + '</span>'; }).join('') + '<span><i class="rm-lvx"></i>やり直し</span></div>';
-    t += '<h2 class="t-sec"><span>印刷して解く</span></h2><div class="rm-pdf"><button type="button" data-pdf="q">' + ic(I.doc) + '<span>問題<small>PDF</small></span></button><button type="button" data-pdf="a">' + ic(I.doc) + '<span>解答・解説<small>PDF</small></span></button></div>' + RULE;
+    var wd = !!(v.items[0].m && v.items[0].m.v);   // 単語帳：q＝覚える紙（赤シート）・a＝テスト（折って答えをかくす）
+    t += '<h2 class="t-sec"><span>' + (wd ? '印刷して覚える' : '印刷して解く') + '</span></h2><div class="rm-pdf"><button type="button" data-pdf="q">' + ic(I.doc) + '<span>' + (wd ? '覚える紙' : '問題') + '<small>PDF</small></span></button><button type="button" data-pdf="a">' + ic(I.doc) + '<span>' + (wd ? 'テスト' : '解答・解説') + '<small>PDF</small></span></button></div>' + RULE;
     var s = show(t); if (v.k && v.k.b) window.KouzaKoten.wire(s);
     on(s, '[data-back]', drawHome);
     on(s, '[data-go]', function () { if (chu()) goChu(u); else play(u, k, k.filter(function (q) { return !my[q]; })[0] - 1); });

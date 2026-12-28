@@ -35,9 +35,9 @@
   }
   /* 1章 */
   function unit(R) {
-    var us = R.home.units, u = R.u, it = R.v.items[0], was = R.count(u).d > 0, nx = u + 1 < us.length;
-    var s = R.show(R.top + '<header class="rm-uh"><p>' + (u + 1) + ' / ' + us.length + '章</p><h1>' + esc(R.v.t) + '</h1></header><article class="yo">' + html(it.m.y) + '</article><div id="yoN"></div>' +
-      '<div class="rm-cta"><button type="button" class="t-btn" data-nx><span>' + (was ? '' : '読んだ。') + (nx ? '次の章：' + esc(us[u + 1].t) : 'もくじへもどる') + '</span></button><button type="button" class="t-btn ghost" data-pdf="q">' + R.ic(R.I.doc) + '<span>この章を印刷する</span></button></div>' + R.rule, 'yo-u');
+    var us = R.home.units, u = R.u, pt = /（読む）$/.test(us[u].part || '') ? us[u].part : null, mine = us.filter(function (x) { return pt === null || x.part === pt; }), same = !!us[u + 1] && (pt === null || us[u + 1].part === pt), it = R.v.items[0], was = R.count(u).d > 0, nx = u + 1 < us.length;
+    var s = R.show(R.top + '<header class="rm-uh"><p>' + (mine.indexOf(us[u]) + 1) + ' / ' + mine.length + '章</p><h1>' + esc(R.v.t) + '</h1></header><article class="yo">' + html(it.m.y) + '</article><div id="yoN"></div>' +
+      '<div class="rm-cta"><button type="button" class="t-btn" data-nx><span>' + (was ? '' : '読んだ。') + (nx ? (same ? '次の章：' : '次：') + esc(us[u + 1].t) : 'もくじへもどる') + '</span></button><button type="button" class="t-btn ghost" data-pdf="q">' + R.ic(R.I.doc) + '<span>この章を印刷する</span></button></div>' + R.rule, 'yo-u');
     R.on(s, '[data-back]', R.drawHome); R.on(s, '[data-pdf]', function (b) { R.pdf(b, 'q'); });
     R.on(s, '[data-nx]', function () { if (!was) R.mark(); if (nx) R.open(u + 1); else R.drawHome(); });
     if (R.naoshi) R.naoshi(s.querySelector('#yoN'), '');

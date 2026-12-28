@@ -103,6 +103,7 @@
     ],
     rbun: [
       ['rbun-chobun', '長文読解', [1]],
+      ['rbun-wayaku', '英文和訳', [2]],
       ['rbun-ayamari', '誤り指摘', [3]],
       ['rbun-kaiwa', '会話文', [4]],
       ['rbun-hojuu', '1語補充', [5]],

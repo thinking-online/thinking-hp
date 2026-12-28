@@ -616,6 +616,8 @@
       '<button class="t-btn kz-sec-b" type="button" data-kz-re>お支払いが済んだか確かめる</button><small>このリンクは、あなたの申込専用です。保護者の方だけに送ってください</small><small><button type="button" class="kz-lk" data-kz-notyet>申込の画面へもどる</button></small>';
   }
   function dayOf(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
+  /* 20セット以外：入っている徹底解説の年度。支払いの前に必ず見せる（1〜2冊の学部で「5年分」と思われないように） */
+  function iraiNen(c) { var I = window.DAIGAKU_IRAI, y = I ? I.ys(c.kaisetsu) : []; return y.length ? '入っている徹底解説<b>' + I.nenT(y) + '</b>' : ''; }
   function applyHTML(c, v, st, sel) {
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     if (c.irai && paid && v.paidAt) c.paidAt = v.paidAt;   // 渡す日（払った日から1週間）
@@ -641,7 +643,7 @@
       var many = v && v.plans && v.plans.length > 1;
       if (many) h += '<p class="k">払い方をえらんでください</p>' + plansHTML(v.plans, sel);
       else if (v && v.plans && v.plans.length === 1 && v.plans[0].plan === 'year') h += '<p class="k">部費（年払い）</p><span class="kz-price lg"><b class="t-num">' + yen(v.plans[0].price) + '</b><span class="u">円<em>／年</em></span><small>税込</small></span>';
-      else h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') + (c.dai ? '<p class="kd-chk">' + (c.irai ? 'お渡しする日<b>' + esc(c.deliver || 'お返事のとおりです') + '</b>科目は英語だけです。' : '対応する入試：' + esc(c.nittei) + '<b>英語だけ・問題集など' + c.vols.length + '冊分と<span class="t-nw">解説' + KouzaDai.years(c).length + '年度分</span>' + (daiAfter() ? '' : '。<span class="t-nw">1/4（月）にひらきます</span>') + '</b>') + 'お支払いのあとに、学部は変えられません</p>' : '');
+      else h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') + (c.dai ? '<p class="kd-chk">' + (c.irai ? iraiNen(c) + 'お渡しする日<b>' + esc(c.deliver || 'お返事のとおりです') + '</b>科目は英語だけです。' : '対応する入試：' + esc(c.nittei) + '<b>英語だけ・問題集など' + c.vols.length + '冊分と<span class="t-nw">解説' + KouzaDai.years(c).length + '年度分</span>' + (daiAfter() ? '' : '。<span class="t-nw">1/4（月）にひらきます</span>') + '</b>') + 'お支払いのあとに、学部は変えられません</p>' : '');
       if (!v || st === 'load') h += '<button class="t-btn" type="button" disabled>確かめています…</button>';
       else if (!v.open) h += '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>' +
         '<button class="t-btn" type="button" disabled>受付準備中</button>';
@@ -879,7 +881,7 @@
           draw(st === 'check' ? 'slow' : '');
         }).catch(function () { draw(st === 'check' ? 'slow' : 'err'); });
       }
-      if (X.pv) { v = X.pv(c); v.pv = true; v.oya = SAMPLE_OYA; draw(X.pvSt || (paid ? 'new' : '')); } else if (c.subs && !paid) draw(); else { draw(paid ? 'check' : 'load'); load(paid ? 'check' : ''); }
+      if (X.pv) { v = X.pv(c); if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; nakami(c, v.cid); } v.pv = true; v.oya = SAMPLE_OYA; draw(X.pvSt || (paid ? 'new' : '')); } else if (c.subs && !paid) draw(); else { draw(paid ? 'check' : 'load'); load(paid ? 'check' : ''); }
       X.go('kouza');
       return true;
     },

@@ -5,7 +5,7 @@
   正は【過去問ポータル】DB の「教材」「徹底解説」タブ。増えたらここも足す
 */
 (typeof globalThis !== 'undefined' ? globalThis : window).DAIGAKU_IRAI = {
-  /* 徹底解説がある大学・学部（shiritsu・kokuritsu）は、返事を待たずにそのまま支払いへ進める（塾長 2026/12/28：後で作れるから）。それ以外（mondai と、一覧に無い所）は、返事をするまで支払えない。
+  /* 徹底解説がある大学・学部（shiritsu・kokuritsu のうち、下の NAKAMI に渡せる本が1冊でもある所）は、返事を待たずにそのまま支払いへ進める（塾長 2026/12/28：後で作れるから）。それ以外（mondai と、一覧に無い所）は、返事をするまで支払えない。
      watasu … その時に見せる「お渡しする日」。空の間は、ここも返事のあとの支払いにする（渡す日を見せずに、お金を受け取らないため） */
   watasu: 'お支払いから1週間以内',   // 塾長 2026/12/28「申し込み支払いから最長1週間でスタート」。この言葉の時は、払った後の画面と Slack に「◯/◯（曜）まで」と日にちも出る
   mondai: [
@@ -209,7 +209,16 @@
     ncu1: { kaisetsu: [[2026, '', 97, 0], [2025, '', 94, 0], [2024, '', 90, 0], [2023, '', 107, 0], [2022, '', 95, 0]] },
     kpu1: { kaisetsu: [[2026, '', 48, 0], [2025, '', 50, 0], [2024, '', 48, 0], [2023, '', 48, 0]] },
   };
-  var I = G.DAIGAKU_IRAI; if (!G.DAIGAKU) return;
+  var I = G.DAIGAKU_IRAI;
+  /* いま渡せる徹底解説の年度（NAKAMI にある本だけ。上の表の年度は使わない）。1冊も無い学部は、自動で「返事のあとの支払い」。画面とサーバーの両方が、この soku で決める */
+  I.nen = function (uni, fac) {
+    var r = I.shiritsu.concat(I.kokuritsu).filter(function (x) { return x[0] === uni && x[1] === fac; })[0]; return I.ys((r && NAKAMI[r[3]] || {}).kaisetsu);
+  };
+  I.ys = function (K) { var o = []; (K || []).forEach(function (k) { if (o.indexOf(k[0]) < 0) o.push(k[0]); }); return o.sort(); };   // 徹底解説の一覧 → 年度（重なりなし・古い順）
+  I.soku = function (uni, fac) { return !!I.watasu && I.nen(uni, fac).length > 0; };
+  /* 年度の書き方：続いていれば「2022〜2026の5年度分」、抜けがあれば「2022・2025の2年度分」 */
+  I.nenT = function (y) { var n = y.length; return !n ? '' : n === 1 ? y[0] + 'の1年度分だけ' : (n > 2 && y[n - 1] - y[0] === n - 1 ? y[0] + '〜' + y[n - 1] : y.join('・')) + 'の' + n + '年度分'; };
+  if (!G.DAIGAKU) return;
   G.DAIGAKU.chumon = I.shiritsu.concat(I.kokuritsu).map(function (r) { return [r[0], r[1], r[3]]; }).concat(OTHER).map(function (r) {
     var n = NAKAMI[r[2]] || {};
     return { id: r[2], uni: r[0], fac: r[1], name: r[0] + ' ' + r[1], kaisetsu: n.kaisetsu || [], rooms: (n.rooms || []).map(function (x) { return { id: x[0], name: x[1], vols: x[2] }; }) };

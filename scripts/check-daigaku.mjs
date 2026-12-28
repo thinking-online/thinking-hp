@@ -4,6 +4,9 @@ import fs from 'node:fs'; import path from 'node:path'; import { createRequire }
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), rq = createRequire(import.meta.url), { chromium } = rq('playwright');
 await import('../app/ippan/daigaku.js'); await import('../app/ippan/daigaku-irai.js');
 { const C = globalThis.DAIGAKU.chumon, ids = [...globalThis.DAIGAKU.sets, ...C].map(x => x.id), rs = C.flatMap(x => x.rooms.map(r => [x.id, r.id])); if (new Set(ids).size !== ids.length || C.some(x => !/^[a-z]{3,9}\d{1,2}$/.test(x.id)) || rs.some(([i, r]) => !r.startsWith(i + '-') || r.length > 20)) { console.log('NG 20セット以外の表：id が重なっているか、形がちがう'); process.exit(1); } }
+/* すぐ支払えるのは、渡せる徹底解説が1冊でもある学部だけ・画面に出す年度は本と同じ・表の年度とも合っている */
+{ const I = globalThis.DAIGAKU_IRAI, C = globalThis.DAIGAKU.chumon, ng = []; for (const r of [...I.shiritsu, ...I.kokuritsu]) { const k = (C.find(x => x.id === r[3]) || {}).kaisetsu || [], y = [...new Set(k.map(q => q[0]))].sort().join(), t = r[0] + ' ' + r[1]; if (I.soku(r[0], r[1]) !== k.length > 0) ng.push(t + '：本が' + k.length + '冊なのに、すぐ支払い＝' + I.soku(r[0], r[1])); if (y !== [...r[2]].sort().join()) ng.push(t + '：表の年度と、入っている本の年度がちがう'); }
+  for (const [u, f] of [['青山学院大学', '文学部（A方式）'], ['青山学院大学', '文学部（B方式 総合問題）'], ['学習院大学', '文学部（英語英米文化）'], ['近畿大学', '一般公募推薦']]) if (I.soku(u, f)) ng.push(u + ' ' + f + '：返事のあとのはずが、すぐ支払いになる'); if (ng.length) { console.log('NG ' + ng.join('\nNG ')); process.exit(1); } }
  const src = fs.readFileSync(path.join(ROOT, 'scripts/check-app.js'), 'utf8'), a0 = src.indexOf('const LOOKS = ') + 14, LOOKS = eval('(' + src.slice(a0, src.indexOf('\n};\n', a0) + 2) + ')');
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp' }, H = 'https://thinking-online.com', bad = new Set(), J = [];
 const ids = globalThis.DAIGAKU.sets.map(s => s.id), before = '2026-12-29T10:00:00+09:00', after = '2027-01-05T10:00:00+09:00';
@@ -11,8 +14,8 @@ const P = [['/app/ippan/kouza/?c=daigaku', before, '英語だけ'], ['/app/ippan
 for (const i of ids) P.push(['/app/ippan/kouza/?c=' + i, before, '12/31（木）まで'], ['/app/ippan/?pv=kouza&c=' + i + '&st=open', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=' + i + '&st=paid', before, '1/4（月）'], ['/app/ippan/shiharai/?pv=open&c=' + i, before, 'カードで支払う（39,800円）']);
 for (const q of ['kouza&c=mhou&st=applied&wait=slow', 'kouza&c=mhou&st=applied&wait=check', 'kouza&c=mhou&st=applied&wait=oya', 'kouza&c=mhou&st=paid&back=1', 'kouza&c=daigaku&st=open', 'home&kz=1&own=dai', 'camp&day=5&plan=1&tab=plus&own=dai']) P.push(['/app/ippan/?pv=' + q, before, '']);
 P.push(['/app/ippan/shiharai/?pv=thanks&c=mhou', before, '1/4（月）'], ['/app/ippan/hogosha/?c=mhou', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=wsho&st=paid&own=daiopen', after, '会話文'], ['/app/ippan/?pv=home&kz=1&own=daiopen', after, 'つづきから']);
-for (const [q, t] of [['irai', '大学'], ['irai&step=list', '受付番号'], ['irai&uni=東北大学', '徹底解説5年度分'], ['irai&uni=早稲田大学', '政治経済学部'], ['irai&hi=1月20日（水）&uni=東北大学', 'すぐ申し込めます'], ['unik', 'できた巻'], ['iraik', 'あと'], ['iraik&zero=1', 'いま、返事を待っている人はいません'], ['kouza&c=irai305127&st=open', '39,800'], ['kouza&c=irai305127&st=paid', 'お申込みを受け付けました']]) P.push(['/app/ippan/?pv=' + q, before, t]);
-P.push(['/app/ippan/shiharai/?pv=open&c=irai305127', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=mhou&st=paid', after, '過去問の徹底解説'], ['/app/ippan/?pv=kouza&c=kdai&st=paid', after, '過去問の徹底解説'], ['/app/ippan/?pv=home&kz=1&own=dai', after, '徹底解説は、もう見られます']);
+for (const [q, t] of [['irai', '大学'], ['irai&step=list', '受付番号'], ['irai&uni=東北大学', '徹底解説2022〜2026の5年度分'], ['irai&uni=青山学院大学', 'いまお渡しできる徹底解説はありません・お返事のあとにお支払い'], ['irai&uni=関西学院大学', '徹底解説2022・2025の2年度分'], ['irai&uni=早稲田大学', '政治経済学部'], ['irai&hi=1月20日（水）&uni=東北大学', 'すぐ申し込めます'], ['unik', 'できた巻'], ['iraik', 'あと'], ['iraik&zero=1', 'いま、返事を待っている人はいません'], ['kouza&c=irai305127&st=open', '入っている徹底解説2023〜2026の4年度分'], ['kouza&c=irai305127&st=paid', 'お申込みを受け付けました']]) P.push(['/app/ippan/?pv=' + q, before, t]);
+P.push(['/app/ippan/shiharai/?pv=open&c=irai305127', before, '2022・2025の2年度分'], ['/app/ippan/?pv=kouza&c=mhou&st=paid', after, '過去問の徹底解説'], ['/app/ippan/?pv=kouza&c=kdai&st=paid', after, '過去問の徹底解説'], ['/app/ippan/?pv=home&kz=1&own=dai', after, '徹底解説は、もう見られます']);
 const ONLY = process.env.ONLY || '';   // 分けて流す時：ONLY=320・ONLY=390・ONLY=switch（何も付けなければ全部）
 for (const w of [320, 390]) if (!ONLY || ONLY === String(w)) for (const s of ['light', 'dark']) for (const p of P) J.push([w, s, ...p]);
 const b = await chromium.launch(), n = J.length;
@@ -27,6 +30,14 @@ await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
     await p.addStyleTag({ content: '.kz-bar, #tabbar, .ol-bar, .cs-tabs, .cs-bar { display: none !important }' }); for (const m of await p.evaluate(LOOKS, 'body')) bad.add(t + m);   // 下に固定の帯は、中身と重なって当たり前なので、外して見る
   } catch (e) { bad.add(t + e.message.split('\n')[0]); }
   await c.close(); } }));
+/* 20セット以外：学部を選んだ後（ボタンの下の、年度と渡す日） */
+if (!ONLY || ONLY === 'switch') await Promise.all([320, 390].flatMap(w => ['light', 'dark'].map(async sc => { const c = await b.newContext({ viewport: { width: w, height: 844 }, colorScheme: sc, reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => bad.add('学部を選んだ後：エラー ' + e.message));
+  await p.route('**/*', r => { const x = new URL(r.request().url()); if (x.origin !== H) return r.abort(); let f = path.join(ROOT, x.pathname); if (f.endsWith('/')) f += 'index.html'; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
+  for (const [u, f, want] of [['青山学院大学', '法学部（B方式）', '2022・2023・2025・2026の4年度分'], ['青山学院大学', '文学部（D方式 論述）', '2026の1年度分だけ'], ['青山学院大学', '文学部（A方式）', '24時間以内に'], ['慶應義塾大学', '経済学部', '2017〜2026の10年度分']]) { const t = '学部を選んだ後 ' + w + sc + ' ' + f + '：';
+    await p.goto(H + '/app/ippan/?pv=irai&uni=' + u); await p.waitForTimeout(400); await p.click('[data-f="' + f + '"]'); await p.waitForTimeout(150);
+    const x = await p.evaluate(() => { const n = document.querySelector('#kiNt'), R = n.getBoundingClientRect(); return { t: n.innerText.replace(/\s/g, ''), o: [...n.querySelectorAll('*')].some(e => { const q = e.getBoundingClientRect(); return q.right > R.right + 1 || q.left < R.left - 1; }) || document.documentElement.scrollWidth > innerWidth }; });
+    if (!x.t.includes(want)) bad.add(t + '「' + want + '」が無い'); if (x.o) bad.add(t + '文字がはみ出している'); for (const m of await p.evaluate(LOOKS, '.ki-f')) bad.add(t + m); }
+  await c.close(); })));
 /* 受付のスイッチが入るまで、本番のアドレスではどこにも出ない・申し込めない（塾長 2026/12/28）。入れると、同じアドレスでそのまま出る */
 /* 塾生ポータルの「講座」（枠の中）：学部別が出る・志望校が上・値段と申込の言葉が無い・押すと学部のホーム */
 if (!ONLY || ONLY === 'switch') for (const w of [320, 390]) for (const sc of ['light', 'dark']) { const c = await b.newContext({ viewport: { width: w, height: 844 }, colorScheme: sc, reducedMotion: 'reduce' }), p = await c.newPage(), t = '塾生の講座 ' + w + (sc === 'dark' ? '夜' : '昼') + '：'; p.on('pageerror', e => bad.add(t + 'エラー ' + e.message));

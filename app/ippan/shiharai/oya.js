@@ -77,7 +77,7 @@
     var h = '<div id="oyPay">' + testNote();
     if (D.open && D.going) h += '<div class="oy-note"><b>お子さまの画面でも、お支払いの途中かもしれません</b>二重のお支払いを防ぐため、お子さまに確かめてから進んでください。</div>';
     if (D.has && D.has.length) h += '<div class="oy-note"><b>' + esc(D.has.join('・')) + 'は、もうお支払い済みです</b>残りの学年だけを申し込むこともできます。このまま進んでよいか、お子さまに確かめてください。</div>';
-    h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問' + (c.words ? '、イラスト古文単語' + c.words + '語' : '') + '。全部の問題に解説が付いています</p>' : dai() ? '<p class="s">英語だけの講座です。' + (c.irai ? '' : '問題集など' + c.vols.length + '冊分と、過去問の解説' + KouzaDai.years(c).length + '年度分が入っています') + '</p>' : '');
+    h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問' + (c.words ? '、イラスト古文単語' + c.words + '語' : '') + '。全部の問題に解説が付いています</p>' : dai() ? '<p class="s">英語だけの講座です。' + (c.irai ? (D.nen ? '入っている過去問の徹底解説は、<b>' + esc(D.nen) + '</b>です。問題集は、これから作ります' : '') : '問題集など' + c.vols.length + '冊分と、過去問の解説' + KouzaDai.years(c).length + '年度分が入っています') + '</p>' : '');
     if (bu()) {
       if (D.plans.length && !D.plans.some(function (p) { return p.plan === plan; })) plan = D.plans[0].plan;
       if (D.plans.length) h += '<fieldset class="oy-pl"><legend>お支払い方法を選んでください（税込）</legend>' + D.plans.map(function (p) { var y = p.plan === 'year'; return '<label><input type="radio" name="p" value="' + p.plan + '"' + (p.plan === plan ? ' checked' : '') + '><span>' + esc(p.label) + '<small>' + (y ? '1年ごと' : '1か月ごと') + '</small></span>' + money(p.price, y ? '年' : '月') + '</label>'; }).join('') + '</fieldset>';
@@ -148,7 +148,7 @@
   function sample() {
     var id = Q.get('c') || 'sugaku1a', c = window.Kouza && Kouza.find(id), b = id === 'honnyubu';
     if (PV === 'bad') return badLink();
-    D = { kouza: id, name: b ? '家勉部 本入部' : c.name, appNo: 'K482915', nick: Q.get('nick') === '0' ? '' : 'みほん', price: c.price, status: /^(paid|thanks)$/.test(PV) ? 'paid' : PV === 'cancel' ? 'canceled' : 'applied', open: PV !== 'junbi', test: Q.get('test') === '1',
+    D = { kouza: id, nen: c.irai ? '2022・2025の2年度分' : undefined, name: b ? '家勉部 本入部' : c.name, appNo: 'K482915', nick: Q.get('nick') === '0' ? '' : 'みほん', price: c.price, status: /^(paid|thanks)$/.test(PV) ? 'paid' : PV === 'cancel' ? 'canceled' : 'applied', open: PV !== 'junbi', test: Q.get('test') === '1',
       plans: b ? [{ plan: 'month', label: '月払い', price: 980 }, { plan: 'year', label: '年払い', price: 9800 }] : [], going: PV === 'going', has: Q.get('has') ? ['中1講座'] : [], plan: b ? 'month' : '', renewAt: b ? '2027-02-07T03:00:00Z' : null };
     if (PV === 'wait' || PV === 'slow') return wait(PV === 'slow');
     draw();

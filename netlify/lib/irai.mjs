@@ -19,7 +19,7 @@ const md = t => { const d = new Date(new Date(t).getTime() + 9 * 3600e3); return
 export const HOURS = 24, WARN = 18, MAX = 5;   // 返事の約束・もう一度知らせる時間・1人が返事を待てる数
 const LISTURL = 'https://thinking-online.com/app/ippan/?irai=staff';
 /* 徹底解説がある大学・学部か（そのまま支払いへ進める）。渡す日（watasu）が決まるまでは、全部「返事のあと」 */
-const T = globalThis.DAIGAKU_IRAI, taisho = r => !!T.watasu && [...T.shiritsu, ...T.kokuritsu].some(x => x[0] === r.uni && x[1] === r.fac && x[2].length);
+const T = globalThis.DAIGAKU_IRAI, taisho = r => T.soku(r.uni, r.fac);   // 渡せる本が1冊も無い学部は false（daigaku-irai.js の soku。画面と同じ）
 /* 売れ方が、作れる速さを超えそうな時のスイッチ（settings の kouza_irai）。効くのは新しい申し込みだけ（1分もかからない）。何も入れなければ無制限
      { "stop": true }  … 全部を「返事のあと」に　{ "stop": ["tohoku1", "kobe1"] } … その学部だけ（id は daigaku-irai.js）
      { "perDay": 5 }   … すぐ払える申し込みを、1日（日本時間）5件まで。超えた分は「返事のあと」 */

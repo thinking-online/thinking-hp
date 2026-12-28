@@ -74,6 +74,7 @@
       ['mkokusai-bunpo', '文法・会話表現', [4]],
       ['mkokusai-interview', 'インタビュー記事', [5]],
       ['mkokusai-tango', '単語帳', [6]],
+      ['mkokusai-moshi', '総合模試', [7, 8]],
     ],
     azen: [
       ['azen-senryaku', '戦略編', [0]],

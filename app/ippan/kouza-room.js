@@ -185,10 +185,10 @@
   }
   function us2(u) { var t = S.home.units[u].t, k = t.indexOf('：'); return k > 0 ? [esc(t.slice(0, k)), esc(t.slice(k + 1))] : ['', esc(t)]; }
   function yomi() { return !!(window.KouzaYomi && S && KouzaYomi.is(S.id)); }   // 戦略編（読む部屋）：もくじと章は kouza-yomi.js
-  function yomiR(u) { return { c: S.c, home: S.home, u: u, v: S.units[u], count: count, show: show, on: on, top: top(u == null ? X().look ? '確認ページ' : S.back || 'もどる' : S.c.name, ''), ic: ic, I: I, rule: RULE, leave: leave, drawHome: drawHome, open: function (k) { openUnit(k); },
+  function yomiR(u) { return { c: S.c, home: S.home, u: u, v: S.units[u], count: count, show: show, on: on, top: top(u == null ? window.Gakubu && Gakubu.of(S.id) ? Gakubu.short(S.id) : X().look ? '確認ページ' : S.back || 'もどる' : S.c.name, ''), ic: ic, I: I, rule: RULE, leave: leave, drawHome: drawHome, open: function (k) { openUnit(k); },
     mark: function () { mark(u, 1, true); }, pdf: function (b, k) { pdf(b, u, k); }, naoshi: u == null ? null : naoshi(u, 1) }; }
   function drawHome() {
-    if (yomi()) return window.KouzaYomi.home(yomiR());
+    if (yomi()) return window.KouzaYomi.home(yomiR());   // 戦略編は、もくじと「読んだ章」のまま
     if (window.Gakubu && Gakubu.of(S.id)) return gakubuHome();
     var c = S.c, h = S.home, T = total(), p = rate(T.d, T.n), nx = nextOf(), parts = [], us = h.units, no = 0;
     var H = function (t, r) { no++; return '<div class="tg-h"><b>0' + no + '</b><h2>' + t + '</h2>' + (r ? '<span>' + r + '</span>' : '') + '</div>'; };

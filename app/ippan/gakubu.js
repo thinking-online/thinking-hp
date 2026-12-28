@@ -151,7 +151,7 @@
       if (q && us.indexOf(q.u) < 0) q = us.map(function (u) { return { u: u, c: cnt(h, [u]) }; }).filter(function (o) { return o.c.a < h.units[o.u].n; })[0];
       var x = sheet('<p class="k">Vol.' + k + (wh(k) ? '　' + esc(wh(k)) : '') + '</p><h2>' + esc(volName(s, k)) + '</h2><div class="g">' + bar(c.p) + pc(c.p) + '</div>' + '<div class="ls"><ol>' + us.map(function (u, i) {
         var U = h.units[u], z = cnt(h, [u]), st = z.d >= U.n ? 'ok' : z.a ? 'ha' : '', hd = U.part && U.part !== pt ? '<li class="pt">' + esc(pt = U.part) + '</li>' : '';
-        return hd + '<li><button type="button" data-u="' + u + '"><i class="' + st + '">' + (st === 'ok' ? K.ic(K.I.check) : i + 1) + '</i><b>' + esc(U.t) + '</b><small>' + (z.x ? '<em>やり直し ' + z.x + '</em>' : st === 'ok' ? '完成' : z.a ? z.d + ' / ' + U.n + w : U.n + w) + '</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ol></div>' +
+        return hd + '<li><button type="button" data-u="' + u + '"><i class="' + st + '">' + (st === 'ok' ? K.ic(K.I.check) : i + 1) + '</i><b>' + esc(U.t) + '</b><small>' + (z.x ? '<em>やり直し ' + z.x + '</em>' : w === '章' ? st === 'ok' ? '読んだ' : 'まだ' : st === 'ok' ? '完成' : z.a ? z.d + ' / ' + U.n + w : U.n + w) + '</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ol></div>' +
         '<div class="ft"><button type="button" class="t-btn" data-go>' + (q ? c.a ? 'つづきから' : 'はじめから' : 'この1冊をひらく') + '</button><button type="button" class="t-btn ghost" data-all>この1冊の記録</button></div>');
       K.on(x, '[data-u]', function (b) { x.close(); enter(id, 'u:' + b.dataset.u); }); K.on(x, '[data-go]', function () { x.close(); enter(id, q ? 'go:' + q.u : ''); }); K.on(x, '[data-all]', function () { x.close(); enter(id, ''); });
       var f = x.querySelector('i.ha') || x.querySelector('li button i:not(.ok)'); if (f && c.d) { var li = f.closest('li'); x.querySelector('.ls').scrollTop = Math.max(0, li.offsetTop - 60); }
@@ -257,5 +257,5 @@
   function sample(id, U) { var t = by[id].vols[roomOf(id).vols[0]][0] === 't', o = [], i; for (i = 0; i < U.n; i++) o.push(t ? { t: '見本', lv: '単語', b: [], m: { eigo: 1, v: Object.assign({}, MV[i % 2], { n: i + 1 }) } } : { t: 'The Table by the Window', lv: '見本', b: [], m: MI }); return { t: U.t, part: U.part, items: o }; }
 
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gk-open]'); if (b && by[b.dataset.gkOpen]) window.KouzaRoom.open(b.dataset.gkOpen); });   // ほかの画面から学部のホームへ（data-gk-open="学部の id"）
-  window.Gakubu = { sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, _cut: cut };
+  window.Gakubu = { short: function (id) { return short(by[id]); }, sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, _cut: cut };
 })();

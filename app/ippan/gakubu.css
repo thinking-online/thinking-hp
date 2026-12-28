@@ -95,3 +95,5 @@ body:has(#s-room.gk.on) { background: var(--gk-bg, var(--canvas)); }
   .yn.gk .rm-foot.yn-s { grid-column: 2; grid-row: 3 / 5; position: sticky; top: 72px; left: auto; right: auto; bottom: auto; width: auto; max-width: none; max-height: calc(100vh - 92px); margin: 0; padding: 0 4px 12px; overflow-y: auto; border: 0; box-shadow: none; } .yn.gk .yn-b { max-height: none; overflow: visible; } .yn.gk .yn-b .ke-o:not(.s) { grid-template-columns: 1fr; } .yn.gk .yn-bar > button { display: none; } .yn.gk .yn-b[hidden] { display: block; }
   .gk-done .gk-sg { display: none; } .gk.gk-done[data-v] #ynP, .gk.gk-done[data-v] #rmRes, .gk.gk-done[data-v] .yn-b { display: block; } .gk.gk-done[data-v] .yn-s .rm-foot-in { display: grid; }
 }
+/* 戦略編のもくじ：ほかの1冊のホームと同じ、紙の上の見出しに */
+.gk .rm-hero { padding: 6px 0 0; border-radius: 0; background: none; color: var(--ink); } .gk .rm-hero h1 { font-size: 25px; } .gk .rm-hero .rm-bar { background: var(--hair); } .gk .rm-hero .rm-bar i { background: var(--accent); } .gk .rm-hero .yo-p, .gk .rm-hero .yo-p b { color: var(--ink); }

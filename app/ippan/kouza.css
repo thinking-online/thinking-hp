@@ -590,7 +590,7 @@
 .kz-ownr .kz-ring { --w: 48px; }
 .kz-ownr .m { grid-column: 2; }
 .kz-ownr .m b { display: block; font-size: 16px; line-height: 1.5; }
-.kz-ownr .m > span { display: block; font-size: 12px; line-height: 1.6; color: var(--on-brand2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kz-ownr .m > span { display: block; font-size: 12px; line-height: 1.6; color: var(--on-brand2); }
 .kz-ownr em { grid-column: 3; font-size: 12px; font-style: normal; font-weight: 700; white-space: nowrap; color: var(--yellow); }
 .kz-ownr em b { font-size: 16px; }
 .kz-ownr .kz-chev { grid-column: 4; }

@@ -60,7 +60,7 @@
     function line(t) {
       t = esc(t);
       t = t.replace(/\( ([ⅰⅱⅲⅳ]|[1-9]\d?) \)/g, function (_, n) { return hole('g' + n, solo ? '(　)' : '(' + n + ')'); }).replace('【 X 】', function () { return hole('s', 'X'); });
-      t = t.replace(/⟦([\dア-オ])\|(.+?)⟧/g, function (_, n, u) { return '<span role="button" tabindex="0" class="ke-u er' + (done ? n === m.q[0].v ? ' ok' : A.u === n ? ' ng' : '' : A.u === n ? ' cur' : '') + '" data-er="' + n + '">' + ern(n, u) + '</span>'; });
+      t = t.replace(/⟦([\dア-オイロハニ])\|(.+?)⟧/g, function (_, n, u) { return '<span role="button" tabindex="0" class="ke-u er' + (done ? n === m.q[0].v ? ' ok' : A.u === n ? ' ng' : '' : A.u === n ? ' cur' : '') + '" data-er="' + n + '">' + ern(n, u) + '</span>'; });
       m.q.forEach(function (r) { if (r.k === 'U' && !r.er) { var u = esc(r.u), k = r.n ? '(' + r.n + ')' + u : u, p = 'u' + r.n; t = t.replace(k, function () { var g = solo ? ['<span role="button" tabindex="0"', '</span>'] : ['<button type="button"', '</button>']; return g[0] + ' class="ke-u' + cls(p) + '" data-go="' + p + '">' + (r.n ? '<i>' + r.n + '</i>' : '') + u + g[1]; }); } });   // 1文だけの問題は、長い下線が行をまたぐので span
       return t;
     }
@@ -247,7 +247,7 @@
     function para(t, k) {
       if (done) (L[cur].hl || []).forEach(function (x) { if (x[0] === k) t = t.replace(x[1], function (y) { return '\u0001' + y + '\u0002'; }); });
       return esc(t).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>')
-        .replace(/⟦(\d+)\.([\dア-オ])\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
+        .replace(/⟦(\d+)\.([\dア-オイロハニ])\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
         .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && (/ref|para|word/.test(r.kind) || r.k === 'W'); }); if (i < 0) return '<u>' + u + '</u>'; return '<span role="button" tabindex="0" class="ke-u' + (L[i].kind === 'word' && u.length < 25 ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
         .replace(/\( ([A-Za-zⅰ-ⅹア-オイロハニあ-こ]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
         .replace(/\( ([1-9]) \)/g, function (x, n) { var i = find(function (r) { return r.k === 'F'; }), v; if (i < 0) return x; v = done === 'gave' ? L[i].b[n - 1] : A[i][n - 1]; return '<span role="button" tabindex="0" class="ke-h yn-fh' + (done ? done === 'gave' || gotF(L[i], A[i], n - 1) ? ' ok' : ' ng' : '') + (v ? ' in' : '') + '" data-go="' + i + '" data-f="' + n + '" aria-label="空所' + n + (v ? ' ' + esc(v) : '') + '"><i>(' + n + ')</i>' + (v ? '&ensp;' + esc(v) : '') + '</span>'; })

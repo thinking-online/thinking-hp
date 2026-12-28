@@ -3,14 +3,14 @@
  *   中身は受け口が st.camp.semi に入れる（その人の学年に合う1件だけ。元は settings の camp.semi。netlify/lib/seminar.mjs）。無ければ何もしない。
  *   1. 自習室を開いた時に1回だけ、下から出る画面（端末に印を残す。ip_semi に id）。ほかの画面が重なっている間は出さず、閉じてから出す。
  *      開いたままの人に後から届いた時は、いきなり重ねず、帯だけ。
- *      「今夜 参加する」（30分前より前）を押すと「参加の予定にしました」に変わる。押した人には、30分前から大きい画面をもう1回だけ出す（ip_semi_yotei。端末だけ）。
- *   2. 閉じた後は、下のタブの上に細い帯。始まる30分前から「参加する」（入口の URL が届いた時だけ）。終わったら全部消える。
+ *      「今夜 参加する」（5分前より前）を押すと「参加の予定にしました」に変わる。押した人には、5分前から大きい画面をもう1回だけ出す（ip_semi_yotei。端末だけ）。
+ *   2. 閉じた後は、下のタブの上に細い帯。始まる5分前から「参加する」（入口の URL が届いた時だけ）。終わったら全部消える。
  * 画像（img・icon。塾長 2026/12/28：LINE と同じサムネ）がある時は、いちばん上に大きく出し、題名と日時は画像の代わりの文（読み上げ用）だけにする。無い時・読めない時は、文字の形。
  * 時刻は受け口の時計に合わせる（端末の時計がずれていても同じ）。見本：?pv=camp&day=5&semi=19（中1〜高2）・&semi=21（高3・既卒）＋ &semit=before|soon|live|end・&semiurl=0（入口がまだ無い時）・&semilv=7|10|12|13（学年ごとの文）・&semiimg=0（画像なしの形）
  */
 (function () {
   'use strict';
-  var KEY = 'ip_semi', MAE = 30 * 60e3, X = null, cur = '', S = null, gap = 0, first = true, want = false, shown = '', bar = null, sheet = null, scrim = null, from = null, asked = 0, ready = 0, ngImg = {};
+  var KEY = 'ip_semi', MAE = 5 * 60e3, X = null, cur = '', S = null, gap = 0, first = true, want = false, shown = '', bar = null, sheet = null, scrim = null, from = null, asked = 0, ready = 0, ngImg = {};
   var X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function n2(n) { return ('0' + n).slice(-2); }
@@ -18,7 +18,7 @@
   function now() { return Date.now() + gap; }
   function seen() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function mark(id) { try { var a = seen(); if (a.indexOf(id) < 0) localStorage.setItem(KEY, JSON.stringify(a.concat(id).slice(-20))); } catch (e) {} }
-  /* 「今夜 参加する」を押した印（go）と、押した人に30分前から1回だけ出す大きい画面の印（again）。端末にだけ残す。見本では残さない */
+  /* 「今夜 参加する」を押した印（go）と、押した人に5分前から1回だけ出す大きい画面の印（again）。端末にだけ残す。見本では残さない */
   var YK = 'ip_semi_yotei', mem = {};
   function yget(k) { k = S.id + ':' + k; if (X && X.PV) return !!mem[k]; try { var a = JSON.parse(localStorage.getItem(YK) || '[]'); return mem[k] || Array.isArray(a) && a.indexOf(k) >= 0; } catch (e) { return !!mem[k]; } }
   function yset(k) { k = S.id + ':' + k; mem[k] = 1; if (X && X.PV) return; try { var a = JSON.parse(localStorage.getItem(YK) || '[]'); a = Array.isArray(a) ? a : []; if (a.indexOf(k) < 0) localStorage.setItem(YK, JSON.stringify(a.concat(k).slice(-20))); } catch (e) {} }
@@ -106,7 +106,7 @@
     var lf = sheet && sheet.querySelector('[data-semileft]'); if (lf) { var tx = left(); if (lf.innerHTML !== tx) lf.innerHTML = tx; }
     if (cur && !sheet && !(want && cur === 'room')) strip(w);
     if (want && !sheet && cur === 'room' && Date.now() >= ready && !busy()) open(w);
-    if (!sheet && w !== 'before' && S.url && S.stamp && cur === 'room' && yget('go') && !yget('again') && !busy()) open(w);   // 参加の予定の人にだけ、30分前からもう1回
+    if (!sheet && w !== 'before' && S.url && S.stamp && cur === 'room' && yget('go') && !yget('again') && !busy()) open(w);   // 参加の予定の人にだけ、5分前からもう1回
     // 入口がまだ届いていない時：自習室・ランキングは画面の読み直し（1分ごと）で届く。ほかのタブの間だけ、ここで取りに行く
     if (w !== 'before' && !S.url && cur && !X.PV && !document.hidden && !(window.Juku && Juku.asleep) && !(window.CampShell && CampShell.live()) && Date.now() > asked) {
       asked = Date.now() + (75 + Math.random() * 45) * 1000;
@@ -125,7 +125,7 @@
   /* ---------- 見本 ---------- */
   function sample(q) {
     var hs = q.get('semi') === '21', a = Date.parse('2026-12-28T' + (hs ? '21' : '19') + ':00:00+09:00'), z = a + 3600e3, w = q.get('semit') || 'before';
-    var t = { before: a - 3 * 3600e3, soon: a - 10 * 60e3, live: a + 10 * 60e3, end: z }[w] || a - 3 * 3600e3;
+    var t = { before: a - 3 * 3600e3, soon: a - 3 * 60e3, live: a + 10 * 60e3, end: z }[w] || a - 3 * 3600e3;
     var lv = +q.get('semilv') || (hs ? 12 : 10), pic = q.get('semiimg') !== '0';
     var LEAD = lv < 10 ? '中学生も参加できます。冬休みにやり切る1単元の選び方を話します。' : lv < 12 ? '最初にやり切る1単元の選び方と、冬休みの残りの日の使い方を話します。' : lv < 13 ? '残りの日数を志望学部別にどう分けるかと、今夜から3日間の予定の立て方を話します。' : '残りの日数を志望学部別にどう分けるか、過去問1年分を次の点につなげる直し方を話します。';
     return { id: 'pv' + (hs ? 21 : 19), stamp: pic ? '緊急開催決定！' : undefined, sub: '今夜、ゲリラ企画', call: lv < 10 ? '中学生も参加OK' : lv < 12 ? '高1・高2のきみへ' : '高3・既卒のきみへ', img: pic ? (hs ? '/app/img/semi-live21.webp' : '/app/img/semi-live19.webp') : undefined, icon: pic ? (hs ? '/app/img/6948d1e1ee.webp' : '/app/img/494184c9fb.webp') : undefined, title: hs ? '私大も、国公立二次も、志望学部別に攻める｜50分の学部別 作戦LIVE' : 'まず1単元を、3日で「できた」にする｜45分の勉強法LIVE',

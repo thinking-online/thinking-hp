@@ -1,8 +1,8 @@
 /* 合宿の画面に出す、セミナーのお知らせ（塾長 2026/12/28）。中身は settings の camp.semi（書き方は docs/IEBENBU.md「セミナーのお知らせ」）。
  *   pick(camp の設定, { lv, juku, tester }, いま) … その人の学年に合う1件。
  *     undefined … semi が無い（今までと同じ返事）／ null … 今は出す物が無い（開いたままの画面からも消える）
- * 入口の URL は、始まる30分前から終わりまでの間だけ渡す。どんな値が入っていても、例外は出さない。 */
-export const MAE = 30 * 60e3;
+ * 入口の URL は、始まる5分前から終わりまでの間だけ渡す。どんな値が入っていても、例外は出さない。 */
+export const MAE = 5 * 60e3;   // 塾長 2026/12/28：30分前では早い。5分前から
 const str = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
 const pic = x => (typeof x === 'string' && /^\/app\/img\/[\w-]{1,40}\.webp$/.test(x) ? x : '');   // 画像は app/img の webp だけ
 function https(u) { try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password ? x.href : ''; } catch { return ''; } }

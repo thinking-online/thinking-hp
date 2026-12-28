@@ -12,9 +12,9 @@ const P = (who, t, s = semi) => pick({ semi: s }, who, at(t));
 for (const lv of [7, 8, 9, 10, 11]) ok(P({ lv }, '14:00')?.id === 's19', '学年 ' + lv + '：19時の回');
 for (const lv of [12, 13]) ok(P({ lv }, '14:00')?.id === 's21', '学年 ' + lv + '：21時の回');
 ok(P({ lv: 6 }, '14:00') === null && P({}, '14:00') === null, '学年がちがう・わからない人には出さない');
-ok(!('url' in P({ lv: 10 }, '18:29')) && P({ lv: 10 }, '18:30').url === U && P({ lv: 10 }, '20:14').url === U, '入口は30分前から終わりまで');
+ok(!('url' in P({ lv: 10 }, '18:54')) && P({ lv: 10 }, '18:55').url === U && P({ lv: 10 }, '20:14').url === U, '入口は5分前から終わりまで');
 ok(P({ lv: 10 }, '20:15') === null, '終わったら渡さない');
-ok(!JSON.stringify(P({ lv: 10 }, '18:29')).includes('example.com'), '30分前までは、返事のどこにも URL が無い');
+ok(!JSON.stringify(P({ lv: 10 }, '18:54')).includes('example.com'), '5分前までは、返事のどこにも URL が無い');
 for (const u of ['http://example.com/', 'javascript:alert(1)', '', null, 5, 'https://a:b@example.com/']) { const r = P({ lv: 10 }, '19:00', { on: true, list: [{ ...semi.list[0], url: u }] }); ok(r && !('url' in r), 'https でない入口は渡さない：' + u); }
 ok(P({ lv: 10, juku: true }, '19:00') === null && P({ lv: 10, juku: true, tester: true }, '19:00', { ...semi, juku: true }) === null, '塾生には、設定に何を書いても渡さない（URL も）');
 // だれに渡すか：受け口（ippan.mjs の campView）が pick に渡す見分け方を、そのまま取り出して4通りで確かめる
@@ -63,7 +63,7 @@ async function one({ w, h, theme, t, url, lv, pic }) {
   await looks(p, '.sm-sheet', n); await shot(p, n + '-sheet');
   if (pic && t === 'before') {   // 「今夜 参加する」を押した後
     await p.click('[data-semiyes]'); const x = await p.innerText('.sm-sheet'), z = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), s = document.querySelector('.sm-sheet'); return { btn: innerHeight - r('.sm-sheet .t-btn').bottom, top: r('.sm-st b').top, w: r('.sm-img').width, sc: s.scrollHeight - s.clientHeight }; });
-    ok(x.includes('参加の予定にしました') && x.includes((semi === '19' ? '18:30' : '20:30') + 'になったら') && !/完了/.test(x) && await p.innerText('.sm-sheet .t-btn') === 'わかった', n + '：押すと「参加の予定にしました」'); ok(z.btn >= 0 && z.top >= 0 && z.sc <= 1 && z.w > 240, n + '：押した後も1画面 ' + JSON.stringify(z));
+    ok(x.includes('参加の予定にしました') && x.includes((semi === '19' ? '18:55' : '20:55') + 'になったら') && !/完了/.test(x) && await p.innerText('.sm-sheet .t-btn') === 'わかった', n + '：押すと「参加の予定にしました」'); ok(z.btn >= 0 && z.top >= 0 && z.sc <= 1 && z.w > 240, n + '：押した後も1画面 ' + JSON.stringify(z));
     await looks(p, '.sm-sheet', n + ' 押した後'); await shot(p, n + '-yes'); await p.click('.sm-sheet .t-btn'); } else await p.click('.sm-x');
   await p.waitForTimeout(350); ok(!await has(p, '.sm-sheet') && await has(p, '.sm-bar'), n + '：閉じると帯だけ'); if (pic && t === 'before') ok((await p.innerText('.sm-bar')).includes((semi === '19' ? '19:00' : '21:00') + 'から 参加予定'), n + '：帯に「参加予定」');
   await looks(p, '.sm-bar', n + ' 帯'); await shot(p, n + '-bar');
@@ -85,15 +85,15 @@ async function one({ w, h, theme, t, url, lv, pic }) {
   await p.evaluate(() => CampShell.tab('room')); await p.click('[data-csmenu]:visible'); await p.click('[data-cstab="home"]'); await p.waitForTimeout(200); ok(!await has(p, '.sm-bar'), '家勉部の側では帯を出さない'); await p.context().close(); }
 // きのうのがんばり・ほかのシートと重ねない
 { const p = await open('&kinou=2&semi=19'); ok(await has(p, '.kn') && !await has(p, '.sm-sheet'), 'きのうのがんばりの間は出さない'); await p.click('.kn-go'); await p.waitForTimeout(2700); ok(!await has(p, '.kn') && await has(p, '.sm-sheet.on'), '閉じた後に出る'); await p.context().close(); }
-// 時間が進んだ時：開いたまま 30分前 → 始まり → 終わり
+// 時間が進んだ時：開いたまま 5分前 → 始まり → 終わり
 { const p = await open('&semi=19&semit=before', { clock: true }); await p.clock.runFor(61 * 60e3 + 2000); ok(/あと 1時間5[89]分/.test((await p.locator('.sm-c').textContent())), '残り時間が1分ごとに減る ' + await p.locator('.sm-c').textContent()); await p.click('.sm-x'); await p.clock.runFor(1000); ok(/19:00/.test(await p.innerText('.sm-bar')) && !await p.locator('.sm-go:not(.sub)').count(), '帯：始まる前');
-  await p.clock.runFor(89 * 60e3 + 5000); ok(/まもなく/.test(await p.innerText('.sm-bar')) && !await has(p, '.sm-sheet'), '帯：30分前に変わる・シートは重ねない');
-  await p.clock.runFor(30 * 60e3); ok(/開催中/.test(await p.innerText('.sm-bar')), '帯：始まった');
+  await p.clock.runFor(114 * 60e3 + 5000); ok(/まもなく/.test(await p.innerText('.sm-bar')) && !await has(p, '.sm-sheet'), '帯：5分前に変わる・シートは重ねない');
+  await p.clock.runFor(8 * 60e3); ok(/開催中/.test(await p.innerText('.sm-bar')), '帯：始まった');
   await p.click('.sm-b'); await p.clock.runFor(3600e3); ok(!await p.locator('.sm-bar, .sm-sheet, .t-scrim.on').count() && !await p.evaluate(() => document.body.classList.contains('sm-on')) && await has(p, '.c-hero'), '終わったら、シートも帯も自動で消える'); await p.context().close(); }
-// 「今夜 参加する」を押した人：30分前からもう1回だけ・URL が無い間は出さない・ほかの画面の間は待つ・開き直しても1回だけ
-{ const p = await open('&semi=19&semit=before', { clock: true }); await p.click('[data-semiyes]'); await p.click('.sm-sheet .t-btn'); await p.clock.runFor(2.4 * 3600e3); ok(!await has(p, '.sm-sheet'), '参加予定：30分前までは出さない'); await p.clock.runFor(7 * 60e3); ok(await has(p, '.sm-sheet.on') && await p.innerText('.sm-sheet .t-btn') === 'いますぐ入る', '参加予定：30分前に、もう1回出る'); await p.click('.sm-x'); await p.clock.runFor(10 * 60e3); ok(!await has(p, '.sm-sheet') && await has(p, '.sm-bar'), '参加予定：閉じたら、もう出ない'); await p.context().close(); }
+// 「今夜 参加する」を押した人：5分前からもう1回だけ・URL が無い間は出さない・ほかの画面の間は待つ・開き直しても1回だけ
+{ const p = await open('&semi=19&semit=before', { clock: true }); await p.click('[data-semiyes]'); await p.click('.sm-sheet .t-btn'); await p.clock.runFor(2.8 * 3600e3); ok(!await has(p, '.sm-sheet'), '参加予定：5分前までは出さない'); await p.clock.runFor(8 * 60e3); ok(await has(p, '.sm-sheet.on') && await p.innerText('.sm-sheet .t-btn') === 'いますぐ入る', '参加予定：5分前に、もう1回出る'); await p.click('.sm-x'); await p.clock.runFor(10 * 60e3); ok(!await has(p, '.sm-sheet') && await has(p, '.sm-bar'), '参加予定：閉じたら、もう出ない'); await p.context().close(); }
 { const p = await open(''), n = Date.now(), D = { id: 'y1', title: '題', lead: '', stamp: '緊急開催決定！', sub: '', call: '', img: '/app/img/semi-live19.webp', start: new Date(n + 40 * 60e3).toISOString(), end: new Date(n + 2 * 3600e3).toISOString(), now: n };
-  const put = v => p.evaluate(v => { const x = Object.assign({}, ipCamp, { PV: '' }); x.st.camp.semi = v; Seminar.draw(x, 'room'); }, v), set = v => p.evaluate(v => localStorage.setItem('ip_semi_yotei', v), v), S2 = { ...D, start: new Date(n + 20 * 60e3).toISOString() };
+  const put = v => p.evaluate(v => { const x = Object.assign({}, ipCamp, { PV: '' }); x.st.camp.semi = v; Seminar.draw(x, 'room'); }, v), set = v => p.evaluate(v => localStorage.setItem('ip_semi_yotei', v), v), S2 = { ...D, start: new Date(n + 3 * 60e3).toISOString() };
   await put(undefined); await put({ ...S2, url: 'https://zoom.us/x' }); await p.waitForTimeout(2300); ok(!await has(p, '.sm-sheet'), '押していない人には、勝手に出さない'); await set('["y1:go"]');
   await put({ ...S2 }); await p.waitForTimeout(2300); ok(!await has(p, '.sm-sheet'), '参加予定：入口がまだなら出さない');
   await p.evaluate(() => { const e = document.createElement('div'); e.className = 't-sheet on'; e.id = 'jama'; document.body.appendChild(e); }); await put({ ...S2, url: 'https://zoom.us/x' }); await p.waitForTimeout(2300); ok(!await has(p, '.sm-sheet'), '参加予定：ほかの画面の間は待つ');

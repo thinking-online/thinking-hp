@@ -10,6 +10,7 @@
  */
 import { verifyWebhook, urlValidationReply, parseEvent } from '../lib/zoom.mjs';
 import { handleEvent } from '../lib/studyroom.mjs';
+import { zoomEvent } from '../lib/semi-log.mjs';
 
 export default async (req) => {
   if (req.method !== 'POST') return new Response('', { status: 405 });
@@ -34,4 +35,5 @@ export default async (req) => {
 async function onEvent(ev) {
   try { await handleEvent(ev); }
   catch (e) { console.error('zoom', ev.kind, e.message); throw e; }
+  await zoomEvent(ev).catch(e => console.error('semi zoom', e.message));   // セミナーの会議の出入り（だめでも、自習室の記録はもう済んでいる）
 }

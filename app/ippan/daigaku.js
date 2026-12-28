@@ -136,6 +136,8 @@
       ['chou-senryaku', '戦略編', [0]],
       ['chou-wayaku', '英文和訳', [1]],
       ['chou-eiyaku', '和文英訳', [2]],
+      ['chou-goi', '共通語補充・1語記述', [3]],
+      ['chou-seijo', '整序・空所補充', [4]],
       ['chou-tango', '単語帳', [7]],
     ],
     hteitei: [

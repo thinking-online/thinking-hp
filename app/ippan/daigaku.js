@@ -41,6 +41,7 @@
       ['ksho-moshi', '総合模試', [7, 8, 9]],
     ],
     mhou: [
+      ['mhou-senryaku', '戦略編', [0]],
       ['mhou-iikae', '下線部の言い換え', [1]],
       ['mhou-naiyou', '英問英答・内容一致', [2]],
       ['mhou-kijutsu', '記述対策', [3]],

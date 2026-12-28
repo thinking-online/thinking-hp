@@ -75,6 +75,7 @@
       ['msho-moshi', '総合模試', [6, 7]],
     ],
     mbun: [
+      ['mbun-senryaku', '戦略編', [0]],
       ['mbun-kyotsu', '多義語・共通語', [1]],
       ['mbun-hasei', '活用形・派生語', [2]],
       ['mbun-chobun', '長文読解', [3]],

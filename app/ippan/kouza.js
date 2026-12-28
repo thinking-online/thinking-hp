@@ -312,7 +312,7 @@
   var AN = '<span class="t-badge gold kz-an">案</span>';
   /* 絵（docs/OUSAMA_CHARA.md の J.）：art は王様＋持ち物（紹介・申込の見出し）、item は持ち物だけ（表紙・小さな印）。無い時は大きな字（data-g） */
   var DONE_ART = '/app/img/962a635b18.webp';   // 本入部が済んだ（部員証を下げて喜ぶ王様）
-  function thumb(c, sm) { return '<span class="kz-thumb' + (sm ? ' sm' : '') + (c.item ? ' has-art' : '') + '" data-g="' + c.g + '" style="--kz-c:' + c.color + '" aria-hidden="true">' + (c.item ? '<img src="' + c.item + '" alt="" loading="lazy">' : '') + '</span>'; }
+  function thumb(c, sm) { if (sm && c.dai && c.subs) return '<img class="kz-hyo" src="/app/img/hyoshi/wsho/s3.webp" width="320" height="452" alt="" loading="lazy">'; return '<span class="kz-thumb' + (sm ? ' sm' : '') + (c.item ? ' has-art' : '') + '" data-g="' + c.g + '" style="--kz-c:' + c.color + '" aria-hidden="true">' + (c.item ? '<img src="' + c.item + '" alt="" loading="lazy">' : '') + '</span>'; }
   function heroArt(c, src, item) { src = src || c.art; return src ? '<div class="kz-stage' + (item ? ' item' : '') + '" style="--kz-c:' + c.color + '"><img class="' + (item ? '' : 't-ou ') + 'kz-stage-art" src="' + src + '" alt=""></div>' : ''; }
   // 講座の名前：案の名前（an.title）は ?an=1 の時だけ。ふだんは決まっている名前
   function nm(c, an) { return an && c.an.title ? esc(c.an.title) : esc(c.name); }

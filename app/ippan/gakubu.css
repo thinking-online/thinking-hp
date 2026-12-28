@@ -103,7 +103,7 @@ body:has(#s-room.gk.on) { background: var(--gk-bg, var(--canvas)); }
 /* 戦略編のもくじ：ほかの1冊のホームと同じ、紙の上の見出しに */
 .gk .rm-hero { padding: 6px 0 0; border-radius: 0; background: none; color: var(--ink); } .gk .rm-hero h1 { font-size: 25px; } .gk .rm-hero .rm-bar { background: var(--hair); } .gk .rm-hero .rm-bar i { background: var(--accent); } .gk .rm-hero .yo-p, .gk .rm-hero .yo-p b { color: var(--ink); }
 @media (max-width: 379px) { .gk-hs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }   /* 狭いスマホは3列（名前を短い言葉の途中で折らない） */
-.gk-s .cv h2, .gk-st b { word-break: keep-all; } .gk-hs .ka { font-size: 11px; }
+.gk-s .cv h2 { display: block; } .gk-s .cv h2, .gk-st b { word-break: keep-all; } .gk-hs .ka { font-size: 11px; }
 
 /* ───── 部屋の外の、学部のカード（あなたの講座・塾生の講座・払った後の画面） ───── */
 .gk-own { overflow: hidden; border-radius: var(--r-xl); background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); text-align: left; word-break: keep-all; overflow-wrap: anywhere; } .gk-own p { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink2); word-break: auto-phrase; } .gk-own :where(button:not(.t-btn)) { width: 100%; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }

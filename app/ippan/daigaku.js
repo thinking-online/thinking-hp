@@ -111,6 +111,7 @@
       ['rbun-kaiwa', '会話文', [4]],
       ['rbun-hojuu', '1語補充', [5]],
       ['rbun-tango', '単語帳', [6]],
+      ['rbun-moshi', '総合模試', [7, 8]],
     ],
     ckyotsu: [
       ['ckyotsu-senryaku', '戦略編', [0]],

@@ -233,7 +233,7 @@
       }, true);
     }
     function mark() { s.querySelectorAll('[data-w]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.w === L.v)); }); }
-    s.classList.toggle('gk-done', !!o.done); if (!o.done) { L.was = false; return; }
+    s.classList.toggle('gk-done', !!o.done); if (!o.done) { L.was = false; if (window.GakubuTan && GakubuTan.is(KR().id()) && !o.ex && !o.m.no) GakubuTan.solve(o); return; }
     var K = KR(), first = !L.was; L.was = true; s.dataset.v = L.v; o.B.hidden = false; o.foot.hidden = false;
     if (!s.querySelector('.gk-sg')) {
       var g = document.createElement('div'); g.className = 'gk-sg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', '見る物の切りかえ'); g.innerHTML = '<button type="button" data-w="why">解説</button><button type="button" data-w="txt">本文と訳</button>'; s.insertBefore(g, s.querySelector('.rm-qh'));
@@ -256,6 +256,7 @@
       bx.className = 'gk-ev'; bx.innerHTML = h; var ref = art.querySelector('.yn-pa, .ke-ex, details.ke-more'); if (ref && ref.parentNode === art) art.insertBefore(bx, ref); else art.appendChild(bx);
     }
     if (o.n > 1 && o.cur < o.n - 1 && !o.foot.querySelector('.gk-q')) { var nx = o.foot.querySelector('[data-nx]'); if (nx) { nx.classList.add('ghost'); nx.insertAdjacentHTML('beforebegin', '<button type="button" class="t-btn gk-q">次の問の解説へ</button>'); o.foot.querySelector('.gk-q').onclick = function () { o.go(o.cur + 1, true); }; } }
+    if (window.GakubuTan && GakubuTan.is(KR().id()) && !o.ex && !o.m.no) GakubuTan.solve(o);
     if (first || L.up) { L.up = 0; requestAnimationFrame(function () { window.scrollTo(0, 0); if (innerWidth >= 960) { var e = o.D.querySelector('.yn-g.ev'); if (e) o.D.scrollTop = Math.max(0, e.offsetTop - 60); o.s.querySelector('#ynS').scrollTop = 0; } }); }
   }
 
@@ -304,5 +305,5 @@
   }
 
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gk-open]'); if (b && by[b.dataset.gkOpen]) window.KouzaRoom.open(b.dataset.gkOpen); });   // ほかの画面から学部のホームへ（data-gk-open="学部の id"）
-  window.Gakubu = { short: function (id) { return short(by[id]); }, sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, card: card, row: row, gate: gate, uni: function (id) { return UNI[by[id].uni]; }, _cut: cut };
+  window.Gakubu = { short: function (id) { return short(by[id]); }, sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, card: card, row: row, _mi: MI, rh: function (id, T, n) { var s = by[id], r = roomOf(id), p = T.n ? T.d / T.n * 100 : 0; return '<header class="gk-rh">' + hy(s.id, r.vols[0]) + '<div class="m"><p>Vol.' + r.vols.join('・') + '</p><h1>' + esc(r.vols.length > 1 ? r.name : volName(s, r.vols[0])) + '</h1>' + (T.a ? '<div class="g">' + bar(p) + pc(p) + '</div><p class="s">完成した単元 ' + T.fin + ' / ' + n + '</p>' : '<p class="s">' + n + '単元</p>') + '</div></header>'; }, gate: gate, uni: function (id) { return UNI[by[id].uni]; }, _cut: cut };
 })();

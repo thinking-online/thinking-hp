@@ -192,8 +192,8 @@
     return String(t || '').normalize('NFKC').replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/\s+/g, '').toLowerCase();
   }
   function recentGet() { try { return JSON.parse(localStorage.getItem('tpa.staff.recent') || '[]'); } catch (e) { return []; } }
-  function goStudent(pid) {
-    try { sessionStorage.setItem('tp.as', pid); } catch (x) {}
+  function goStudent(pid, saki) {
+    try { sessionStorage.setItem('tp.as', pid); if (saki) sessionStorage.setItem('tp.saki', '1'); else sessionStorage.removeItem('tp.saki'); } catch (x) {}
     try { var r = recentGet().filter(function (x) { return x !== pid; }); r.unshift(pid); localStorage.setItem('tpa.staff.recent', JSON.stringify(r.slice(0, 5))); } catch (x) {}
     location.reload();
   }
@@ -206,7 +206,7 @@
     if (!cur) return;
     var bar = document.createElement('div'); bar.className = 'asbar';
     bar.innerHTML = '<button type="button" class="as-nav" data-d="-1" aria-label="前の生徒"' + (i > 0 ? '' : ' disabled') + '>' + IC.l + '</button>' +
-      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + (cur.beta ? '<span class="as-ro as-beta">最新版</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code, cur.beta ? '2/3（水）の画面' : ''].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
+      '<button type="button" class="as-who" aria-label="表示する生徒を選ぶ"><span class="t"><small>表示中' + (p.ro ? '<span class="as-ro">見るだけ</span>' : '') + (cur.beta ? '<span class="as-ro as-beta">' + (SAKI ? '先の見本' : '今の画面') + '</span>' : '') + '</small><b>' + esc(sNm(cur)) + '</b><i>' + esc([cur.grade, cur.code, SAKI ? '2/3（水）の画面' : ''].filter(Boolean).join('・')) + '</i></span><span class="s">' + IC.s + '</span></button>' +
       '<button type="button" class="as-nav" data-d="1" aria-label="次の生徒"' + (i < students.length - 1 ? '' : ' disabled') + '>' + IC.r + '</button>';
     var top = document.querySelector('#p-home .top'); top.parentNode.insertBefore(bar, top.nextSibling);
     Array.prototype.forEach.call(bar.querySelectorAll('.as-nav'), function (b) { b.onclick = function () { var s = students[i + +b.dataset.d]; if (s) goStudent(s.person_id); }; });
@@ -237,9 +237,11 @@
       if (pn && pn.indexOf(f) >= 0) return { ok: true, at: 'pn' };
       return { ok: false };
     }
-    function row(s) {
-      var on = s.person_id === view, sub = s.pen_name ? sKana(s) + (sKana(s) ? '・' : '') + 'ペンネーム ' + s.pen_name : sKana(s);
-      return '<button type="button" class="stpk-r' + (on ? ' cur' : '') + '" data-id="' + esc(s.person_id) + '"' + (on ? ' aria-current="true"' : '') + '><span class="t"><b>' + esc(sNm(s)) + (s.beta ? '<span class="as-ro as-beta">最新版</span>' : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
+    // 見本の生徒は2行：今のポータル（塾生と同じ画面）と、先の見本（2/3・まだ出していない機能つき）
+    function rows(s) { return s.beta ? row(s, false) + row(s, true) : row(s); }
+    function row(s, saki) {
+      var on = s.person_id === view && (!s.beta || saki === SAKI), sub = s.beta ? (saki ? '2/3の日付・出す前の機能つき' : '今日の日付・塾生と同じ画面') : s.pen_name ? sKana(s) + (sKana(s) ? '・' : '') + 'ペンネーム ' + s.pen_name : sKana(s);
+      return '<button type="button" class="stpk-r' + (on ? ' cur' : '') + '" data-id="' + esc(s.person_id) + '"' + (saki ? ' data-saki="1"' : '') + (on ? ' aria-current="true"' : '') + '><span class="t"><b>' + esc(sNm(s)) + (s.beta ? '<span class="as-ro as-beta">' + (saki ? '先の見本' : '今の画面') + '</span>' : '') + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' +
         '<span class="m">' + esc(s.grade || '') + '<span>' + esc(s.code) + '</span></span></button>';
     }
     function paint() {
@@ -249,16 +251,16 @@
       shown = students.filter(function (s) { var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; return (!g || k === g) && hit(s, f).ok; });
       var h = '';
       if (!shown.length) h = '<p class="stpk-empty">' + (q ? '「' + esc(q) + '」に当てはまる生徒はいません' : 'この学年の生徒はいません') + '</p>';
-      else if (f) h = '<div class="stpk-sec"><span>見つかった生徒</span><span>' + shown.length + '人</span></div><div class="stpk-g">' + shown.map(row).join('') + '</div>';
+      else if (f) h = '<div class="stpk-sec"><span>見つかった生徒</span><span>' + shown.length + '人</span></div><div class="stpk-g">' + shown.map(rows).join('') + '</div>';
       else {
         var rec = recentGet().map(function (id) { return students.find(function (s) { return s.person_id === id; }); }).filter(function (s) { return s && (!g || s.grade === g || (g === 'その他' && GRADES.indexOf(s.grade) < 0)); }).slice(0, 5);
-        // 最新版の見本（見本 太郎）は、いつもいちばん上。すぐ戻れるように
+        // 見本（見本 太郎）は、いつもいちばん上。すぐ戻れるように
         var pin = students.filter(function (s) { return s.beta; });
-        if (pin.length && !g) h += '<div class="stpk-sec"><span>最新版の見本</span></div><div class="stpk-g">' + pin.map(row).join('') + '</div>';
+        if (pin.length && !g) h += '<div class="stpk-sec"><span>見本の生徒</span></div><div class="stpk-g">' + pin.map(rows).join('') + '</div>';
         rec = rec.filter(function (s) { return !s.beta; });
-        if (rec.length && !g) h += '<div class="stpk-sec"><span>最近見た生徒</span></div><div class="stpk-g">' + rec.map(row).join('') + '</div>';
+        if (rec.length && !g) h += '<div class="stpk-sec"><span>最近見た生徒</span></div><div class="stpk-g">' + rec.map(function (s) { return row(s); }).join('') + '</div>';
         var groups = {}; shown.forEach(function (s) { if (s.beta) return; var k = GRADES.indexOf(s.grade) < 0 ? 'その他' : s.grade; (groups[k] = groups[k] || []).push(s); });
-        chips.slice(1).forEach(function (k) { if (groups[k]) h += '<div class="stpk-sec"><span>' + esc(k) + '</span><span>' + groups[k].length + '人</span></div><div class="stpk-g">' + groups[k].map(row).join('') + '</div>'; });
+        chips.slice(1).forEach(function (k) { if (groups[k]) h += '<div class="stpk-sec"><span>' + esc(k) + '</span><span>' + groups[k].length + '人</span></div><div class="stpk-g">' + groups[k].map(function (s) { return row(s); }).join('') + '</div>'; });
       }
       list.innerHTML = h;
     }
@@ -267,8 +269,8 @@
     clr.onclick = function (e) { e.preventDefault(); inp.value = q = ''; paint(); inp.focus(); };
     Array.prototype.forEach.call(el.querySelectorAll('[data-g]'), function (b) { b.onclick = function () { g = b.dataset.g; paint(); list.scrollTop = 0; }; });
     el.querySelector('.stpk-x').onclick = close;
-    function pick(id) { if (id === view) return close(); var r = list.querySelector('[data-id="' + id + '"]'); if (r) r.classList.add('busy'); goStudent(id); }
-    list.onclick = function (e) { var r = e.target.closest('.stpk-r'); if (r) pick(r.dataset.id); };
+    function pick(id, saki) { if (id === view && !!saki === SAKI) return close(); var r = list.querySelector('[data-id="' + id + '"]' + (saki ? '[data-saki]' : '')); if (r) r.classList.add('busy'); goStudent(id, saki); }
+    list.onclick = function (e) { var r = e.target.closest('.stpk-r'); if (r) pick(r.dataset.id, !!r.dataset.saki); };
     paint();
     requestAnimationFrame(function () { el.classList.add('on'); });
     var c = list.querySelector('.stpk-r.cur'); if (c && !recentGet().length) c.scrollIntoView({ block: 'center' });
@@ -422,9 +424,10 @@
   function dowMon(ymd) { return (new Date(ymd + 'T00:00:00Z').getUTCDay() + 6) % 7; } // 月=0 … 日=6
   function startOf(ymd) { return Date.parse(ymd + 'T00:00:00+09:00'); }
 
-  /* ---------- 見本の生徒は、日割りが毎日決まっている時期（1/31の後）の日付で見せる ----------
-     先生が見本 太郎を開いた時だけ。時刻（何時何分）はそのままで、日付だけを SAMPLE_DAY にずらす */
-  var SAMPLE_DAY = '2027-02-03', FAKED = false;
+  /* ---------- 見本の生徒（見本 太郎）の見せ方は2つ（塾長 2026/12/28「見本太郎から見ても今のポータルの状態がわかるように」） ----------
+     ふつう … 今日の日付で、塾生に出している物（features の all）だけ。塾生と同じ画面
+     先の見本（SAKI）… 先生が「先の見本」を選んだ時だけ。日割りが毎日決まっている時期（1/31の後）の日付 SAMPLE_DAY で、まだ出していない機能（beta）も出す。時刻はそのまま */
+  var SAMPLE_DAY = '2027-02-03', FAKED = false, SAKI = false;
   function fakeDay(ymd) {
     var off = startOf(ymd) - startOf(jst()), RD = Date;
     if (!off) return;
@@ -579,7 +582,9 @@
         students = sortStudents(rows);
         var want = Q.get('as'); try { want = want || sessionStorage.getItem('tp.as'); } catch (e) {}
         view = rows.some(function (r) { return r.person_id === want; }) ? want : (rows[0] && rows[0].person_id);
-        if (rows.some(function (r) { return r.person_id === view && r.beta; })) fakeDay(SAMPLE_DAY);
+        var saki = null; try { saki = sessionStorage.getItem('tp.saki'); } catch (e) {}
+        SAKI = saki === '1' && rows.some(function (r) { return r.person_id === view && r.beta; });
+        if (SAKI) fakeDay(SAMPLE_DAY);
       });
     }
     return first.then(function () {
@@ -599,7 +604,7 @@
         sb('features?select=key,stage').catch(function () { return []; }),
         sb('ask_notes?select=item&student_id=eq.' + view + '&order=cid.desc&limit=40').catch(function () { return null; })
       ]).then(function (r) {
-        // 期限は本当の日付で見る（見本 太郎は画面の日付を2/3にずらしているが、リンクは今の会議のものを使う）
+        // 期限は本当の日付で見る（先の見本は画面の日付を2/3にずらしているが、リンクは今の会議のものを使う）
         var realToday = jst(REAL_NOW());
         var links = (r[2] || []).filter(function (x) { return !x.zoom_rooms || (x.zoom_rooms.active && x.zoom_rooms.last_day >= realToday); })
           .sort(function (a, b) { return ((a.zoom_rooms || a).first_day || '') < ((b.zoom_rooms || b).first_day || '') ? -1 : 1; });
@@ -610,10 +615,10 @@
         var st6 = (r[6] && r[6][0]) || {};
         window.TP.member = st6.membership || (p.role === 'student' && p.member) || 'full';
         window.TP.until = st6.room_until || null;
-        // 機能のスイッチ：all は全員、beta は最新版を先に見る見本の生徒（見本 太郎）だけ
+        // 機能のスイッチ：all は全員、beta は見本の生徒の「先の見本」だけ
         window.TP.beta = !!(r[6] && r[6][0] && r[6][0].beta);
         window.TP.ft = {}; (r[8] || []).forEach(function (f) { window.TP.ft[f.key] = f.stage; });
-        window.TP.on = function (k) { var st = window.TP.ft[k]; return st === 'all' || (st === 'beta' && window.TP.beta); };
+        window.TP.on = function (k) { var st = window.TP.ft[k]; return st === 'all' || (st === 'beta' && SAKI); };
         // 冬合宿・講座（家勉部の受け口）：ポータルの通行証を渡すだけ。LINE のログインには触らない（netlify/lib/juku.mjs）
         window.TP.fuyu = function (op, body) {
           return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: JSON.stringify(Object.assign({}, body || {}, { op: 'juku_' + op, as: p.role === 'staff' ? view : undefined })) })

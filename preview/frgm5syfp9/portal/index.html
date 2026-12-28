@@ -3553,7 +3553,7 @@ const presOn=()=>!(window.TP&&TP.real)||TP.on('people');
 function presShort(){
   if(!presOn())return (typeof roomRule==='function'&&roomRule())?'入室は21:00まで':'24時間あいています';
   const P=pres();
-  if(P.n)return 'いま'+P.n+'人が自習中'+(P.coach?'・コーチも':'');
+  if(P.n)return P.coach?'自習中 '+P.n+'人・コーチも':'いま'+P.n+'人が自習中';   // 320px でも1行に入る長さ
   if(P.coach)return 'いまコーチがいます';
   return P.today?'今日は'+P.today+'人が来た':'24時間あいています';
 }

@@ -259,15 +259,31 @@ async function looksAll(pg, root, body) {
     const ST = [...Array(30)].map((_, i) => { const n = NM[i % NM.length]; return { person_id: '00000000-0000-0000-0000-' + String(1000 + i).padStart(12, '0'), code: 'T' + (1001 + i), grade: n[2], pen_name: i % 4 ? 'ペン' + i : null, beta: i === 0, people: { name: n[0] + (i >= NM.length ? i : ''), name_kana: n[1] } }; });
     let PRES = { n: 7, names: ['ニンバス2000とながいペンネーム', 'なつ☺︎', 'Haru'], coach: true, today: 12 };
     let ROOMS = [{ joined_at: '2027-02-02T22:00:00Z', left_at: '2027-02-02T23:24:00Z' }];
-    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/rpc/room_now') ? PRES : u.includes('/zoom_links?') ? [{ join_url: 'https://example.com/zoom-test', zoom_rooms: null }] : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: u.includes(ST[0].person_id) }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'beta' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }, { key: 'people', stage: 'beta' }, { key: 'kyotsu', stage: 'beta' }] : [] }); });
+    await q.route('https://kfjewvmwflpusoofigsj.supabase.co/**', r => { const u = r.request().url(); r.fulfill({ json: u.includes('/rpc/room_now') ? PRES : u.includes('/zoom_links?') ? [{ join_url: 'https://example.com/zoom-test', zoom_rooms: null }] : u.includes('/room_sessions?select=joined_at,left_at&') ? ROOMS : u.includes('/students?select=person_id') ? ST : u.includes('/people?') ? [{ name: '山田 太郎' }] : u.includes('/students?') ? [{ grade: '高3', pen_name: 'ペン', beta: u.includes(ST[0].person_id) }] : u.includes('/features?') ? [{ key: 'lv', stage: 'beta' }, { key: 'streak', stage: 'beta' }, { key: 'record', stage: 'beta' }, { key: 'nav2', stage: 'all' }, { key: 'habit', stage: 'off' }, { key: 'alert', stage: 'beta' }, { key: 'roomrule', stage: 'beta' }, { key: 'people', stage: 'all' }, { key: 'kyotsu', stage: 'all' }] : [] }); });
     await q.route(/fonts\.(googleapis|gstatic)|cloudfront|utagesystem|cdnjs/, r => r.abort());
     await q.goto('https://thinking-online.com/app/');
     await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
     const bar = await q.evaluate(() => { const e = document.querySelector('.asbar'); return e ? e.innerText : ''; });
     if (!bar.includes('見るだけ') || !bar.includes('T')) bad.push('先生：表示中の生徒の欄が出ていない ' + bar);
     for (const m of await q.evaluate(LOOKS)) bad.push('先生のホーム：' + m);
-    // 見本の生徒（最新版）：beta の機能が出て、off の機能は出ない
-    const ft = await q.evaluate(() => [!document.querySelector('#lvCard').hidden, !document.querySelector('#stkHome').hidden, TP.on('habit'), document.querySelector('.asbar').innerText.includes('最新版'), !document.querySelector('#kyotsuOpen').hidden && document.querySelector('#kyotsuOpen').getBoundingClientRect().height > 0]);
+    // 見本の生徒：ふつうは今のポータル（今日の日付・塾生に出している物だけ）。「先の見本」を選ぶと 2/3 の日付と、まだ出していない機能（塾長 2026/12/28）
+    const sakiGo = async () => { await q.click('.asbar .as-who'); await q.waitForSelector('.stpk.on'); await q.waitForTimeout(250); await Promise.all([q.waitForNavigation(), q.click('.stpk [data-saki]')]); await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500); };
+    const now0 = await q.evaluate(() => { const d = new Date(Date.now() + 9 * 3600e3), t = d.toISOString().slice(0, 10); return [TP.week[TP.today] === t && t < '2027-02-01', TP.on('lv'), TP.on('nav2'), document.querySelector('#lvCard').hidden, document.querySelector('.asbar').innerText.includes('今の画面'), document.querySelector('.asbar').innerText.includes('2/3')]; });
+    if (now0.join() !== 'true,false,true,true,true,false') bad.push('見本の生徒：今のポータル（塾生と同じ画面）になっていない ' + now0.join());
+    for (const vw of [390, 320]) {
+      await q.setViewportSize({ width: vw, height: 844 }); await q.waitForTimeout(150); for (const m of await q.evaluate(LOOKS)) bad.push('見本の生徒・今のポータル（' + vw + 'px）：' + m);
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-ima' + vw + '.png') });
+      await q.click('.asbar .as-who'); await q.waitForSelector('.stpk.on'); await q.waitForTimeout(350);
+      const two = await q.evaluate(() => [...document.querySelectorAll('.stpk-g')][0].querySelectorAll('.stpk-r').length + '/' + document.querySelectorAll('.stpk .stpk-r.cur').length);
+      if (two !== '2/1') bad.push('見本の生徒：選ぶ画面に2つの見方が出ていない ' + two);
+      for (const m of await q.evaluate(LOOKS)) bad.push('生徒を選ぶ・見本の2行（' + vw + 'px）：' + m);
+      if (process.env.SHOT) await q.screenshot({ path: process.env.SHOT.replace('.png', '-erabu' + vw + '.png') });
+      await q.click('.stpk-x'); await q.waitForTimeout(300);
+    }
+    await q.setViewportSize({ width: 390, height: 844 });
+    await sakiGo();
+    // 先の見本：beta の機能が出て、off の機能は出ない
+    const ft = await q.evaluate(() => [!document.querySelector('#lvCard').hidden, !document.querySelector('#stkHome').hidden, TP.on('habit'), document.querySelector('.asbar').innerText.includes('先の見本'), !document.querySelector('#kyotsuOpen').hidden && document.querySelector('#kyotsuOpen').getBoundingClientRect().height > 0]);
     if (ft.join() !== 'true,true,false,true,true') bad.push('最新版：見本の生徒に機能が出ていない ' + ft.join());
     // 共通テスト講座（ポータルの中の iframe）に通行証を渡せる。見本の生徒は日付をずらしているが、期限は本当の時計で見る
     const kyTok = await q.evaluate(() => new Promise(ok => { addEventListener('message', e => { if (e.data && e.data.type === 'ky-session') ok(e.data.token); }); postMessage({ type: 'ky-need-session' }, location.origin); setTimeout(() => ok(null), 2000); }));
@@ -330,6 +346,8 @@ async function looksAll(pg, root, body) {
     if (q.url() !== u0 || !gd.includes('先生の画面からは入れません')) bad.push('先生：生徒の画面から自習室に入れてしまう ' + gd);
     await q.click('#tabbar [data-go="home"]'); await q.waitForTimeout(250);
     await q.click('.asbar .as-nav[data-d="-1"]'); await q.waitForSelector('#tpStage:not([hidden])'); await q.waitForTimeout(500);
+    if (await q.evaluate(() => document.querySelector('.asbar').innerText.includes('2/3'))) bad.push('見本の生徒：となりの生徒から戻った時に、今のポータルにならない');
+    await sakiGo();
     const fk = await q.evaluate(() => [TP.week[0], TP.today, document.querySelector('.asbar').innerText.includes('2/3（水）')]);
     if (fk.join() !== '2027-02-01,2,true') bad.push('見本の生徒：2/3（水）の画面になっていない ' + fk.join());
     for (const w of [390, 320]) {

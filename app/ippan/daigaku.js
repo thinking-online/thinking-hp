@@ -53,6 +53,7 @@
     mseikei: [
     ],
     msho: [
+      ['msho-senryaku', '戦略編', [0]],
       ['msho-bunpo', '文法・語法', [1]],
       ['msho-kaiwa', '会話文・物語文', [2]],
       ['msho-chobun', '長文読解', [3]],

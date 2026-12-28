@@ -89,8 +89,8 @@
   function sample(q) {
     var hs = q.get('semi') === '21', a = Date.parse('2026-12-28T' + (hs ? '21' : '19') + ':00:00+09:00'), z = a + 3600e3, w = q.get('semit') || 'before';
     var t = { before: a - 3 * 3600e3, soon: a - 10 * 60e3, live: a + 10 * 60e3, end: z }[w] || a - 3 * 3600e3;
-    return { id: 'pv' + (hs ? 21 : 19), title: hs ? '残りの期間、志望校別にやること。' : '冬休み、基礎の完成。',
-      lead: hs ? '入試までの残りの時間を、志望校の対策にどう使うか。学部ごとの考え方を話します。' : '「この単元だけはできた」を1つずつ増やす、冬休みの進め方を話します。',
+    return { id: 'pv' + (hs ? 21 : 19), title: hs ? '残りの日は、志望学部で使い方が変わる' : 'この冬、「この単元だけはできた」を作る',
+      lead: hs ? '残りの日数を志望学部別にどう分けるか、過去問1年分を次の点につなげる直し方を話します。' : '最初にやり切る1単元の選び方と、冬休みの残りの日の使い方を話します。',
       start: new Date(a).toISOString(), end: new Date(z).toISOString(), now: t, url: w !== 'before' && q.get('semiurl') !== '0' ? 'https://zoom.us/' : undefined };
   }
   var pv = null;

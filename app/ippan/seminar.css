@@ -10,7 +10,7 @@
 .sm-t { display: inline-flex; align-items: baseline; gap: 4px; }
 .sm-t b { font: 800 44px/1.1 var(--f-num); letter-spacing: -.02em; }
 .sm-t small { font-size: 14px; font-weight: 700; }
-.sm-sheet h3 { margin: 16px 0 0; font: 900 24px/1.45 var(--f-disp); }
+.sm-sheet h3 { margin: 16px 0 0; font: 900 22px/1.45 var(--f-disp); }
 .sm-sheet h3 span { display: inline-block; }
 .sm-l { max-width: 340px; margin: 10px auto 0; font-size: 15px; line-height: 1.8; text-align: left; }
 .sm-n { display: flex; flex-wrap: wrap; justify-content: center; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid color-mix(in srgb, var(--on-brand) 18%, transparent); font-size: 13px; line-height: 1.7; color: var(--on-brand2); }

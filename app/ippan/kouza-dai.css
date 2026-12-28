@@ -12,9 +12,9 @@
 .kd-g h3 { margin: 0; font: 900 20px/1.4 var(--f-disp); color: var(--yellow); }
 .kd-u { margin-top: 16px; border-radius: var(--r-lg); background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
 .kd-u h4 { margin: 0; padding: 14px 18px 6px; font-size: 13px; font-weight: 700; color: var(--on-brand2); }
-.kd-p { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px 8px 18px; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--on-brand); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.kd-p { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 64px; padding: 10px 14px 8px 18px; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--on-brand); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .kd-u h4 + .kd-p { border-top: 0; }
-.kd-p .m { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; min-width: 0; }
+.kd-p .m { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .kd-p b { min-width: 0; font-size: 16px; line-height: 1.45; }
 .kd-p small { flex: none; font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
 .kd-p.on small { color: var(--yellow); }
@@ -60,7 +60,7 @@
 .kd-wait, .kz-close .kd-wait { width: 100%; margin: 16px 0 0; font-size: 13px; line-height: 1.75; text-align: left; }
 .kd-wait b { display: block; }
 .kd-oya .kd-vols { margin-top: 18px; }
-@media (max-width: 359px) { .kd-p { padding: 8px 10px 8px 14px; gap: 6px; } .kd-p .m { gap: 6px; } .kd-p b { font-size: 15px; } .kd-vols li { gap: 8px; grid-template-columns: 34px minmax(0, 1fr) auto; } .kd-open b { font-size: 26px; } .kd-e { gap: 10px; padding: 14px 12px; } }
+@media (max-width: 359px) { .kd-p { padding: 10px 10px 10px 14px; } .kd-u h4 { padding-left: 14px; } .kd-vols li { gap: 8px; grid-template-columns: 34px minmax(0, 1fr) auto; } .kd-open b { font-size: 26px; } .kd-e { gap: 10px; padding: 14px 12px; } }
 .kd-chk { width: 100%; margin: 0 0 18px !important; padding: 14px 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); font-size: 13px; line-height: 1.75; }
 .kd-chk b { display: block; font-size: 15px; }
 
@@ -116,6 +116,7 @@
 .ki-r { margin: 12px 0 0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ki-c .t-btn, .ki-f .t-btn { margin-top: 16px; background: var(--brand); color: var(--on-brand); }
 .ki-f { margin-top: 32px; }
+.ki-c .ki-f2 { background: transparent; color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--line); }
 .ki-f .t-field + .t-field { margin-top: 22px; }
 .ki-f label, .ki-lb { font-size: 14px; font-weight: 700; }
 .ki-f .t-input { color: var(--brand); }

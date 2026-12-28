@@ -25,7 +25,7 @@
   function promo(ic, open) {
     var G = [['kokuritsu', '国公立（二次の英語）', '徹底解説があります'], ['shiritsu', '私立（上の20以外）', '徹底解説があります'], ['mondai', '問題集がもうある所', '徹底解説はありません']];
     return '<section class="kz-sec kd-irai" id="kdIrai"><header class="kz-ch"><h2><span class="t-nw">ここに無い大学も、</span><span class="t-nw">申し込めます</span></h2></header>' +
-      '<p class="kd-lead">問題集は、申し込みを受けてから作ります。国公立の二次の英語も、一覧に無い大学も大丈夫です。</p>' + steps() +
+      '<p class="kd-lead">問題集は、申し込みを受けてから作ります。国公立の二次の英語も、一覧に無い大学も大丈夫です。過去問が手に入らず、作れないこともあります。</p>' + steps() +
       '<div class="kd-gl">' + G.map(function (g) {
         var U = {}, O = []; T()[g[0]].forEach(function (r) { if (!U[r[0]]) { U[r[0]] = []; O.push(r[0]); } U[r[0]].push(r[1] + (r[2].length ? '（' + r[2].length + '年度分）' : '')); });
         return '<details><summary><span><b>' + g[1] + '</b><small>' + O.length + '大学・' + g[2] + '</small></span>' + ic('chev', 'kz-fq-c') + '</summary><ul>' + O.map(function (u) { return '<li><b>' + esc(u) + '</b><span>' + U[u].map(esc).join('／') + '</span></li>'; }).join('') + '</ul></details>';
@@ -40,7 +40,7 @@
   function card(r) {
     var st = r.status, id = 'irai' + r.no.slice(1), dl = Date.parse(r.at) + 24 * 3600e3;
     return '<article class="ki-c ' + st + '"><p class="ki-no">受付番号 <b class="t-num">' + esc(r.no) + '</b></p><h3>' + esc(r.uni) + '<span>' + esc(r.fac) + '</span></h3>' +
-      (st === 'new' ? '<p class="ki-s"><b>お返事をお待ちください</b>' + when(new Date(dl).toISOString()) + ' までに、作れるかと渡せる日をお知らせします。' + ph('まだお金はかかっていません') + '</p>'
+      (st === 'new' ? '<p class="ki-s"><b>お返事をお待ちください</b>' + when(new Date(dl).toISOString()) + ' までに、作れるかと渡せる日をお知らせします。お返事は、この画面と公式LINEで届きます。' + ph('まだお金はかかっていません') + '</p>' + '<a class="t-btn ki-f2" href="https://line.me/R/ti/p/@499yrupi" target="_blank" rel="noopener">公式LINEを友だちに追加</a><p class="ki-h">追加がまだだと、LINEのお返事が届きません</p>'
         : st === 'ng' ? '<p class="ki-s"><b>今回は、作れませんでした</b>お支払いはありません</p>'
         : '<p class="ki-s"><b>' + (st === 'paid' ? 'お支払い済みです' : '作れます') + '</b></p><dl class="ki-d"><dt>お渡しする日</dt><dd>' + esc(r.deliver) + '</dd></dl>') +
       (r.reply ? '<p class="ki-r">' + esc(r.reply) + '</p>' : '') + (st === 'ok' ? '<button class="t-btn" type="button" data-pay="' + id + '">内容を見て、支払いへ進む</button>' : '') + '</article>';

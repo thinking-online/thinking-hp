@@ -32,7 +32,7 @@
         var U = []; S.forEach(function (t) { if (g[1].test(t.uni) && U.indexOf(t.uni) < 0) U.push(t.uni); });
         return '<section class="kd-g" id="kd' + i + '"><h3>' + g[0] + '</h3>' + U.map(function (u) {
           return '<div class="kd-u"><h4>' + esc(u) + '</h4>' + S.filter(function (t) { return t.uni === u; }).map(function (t) {
-            var on = have && have[t.id], m = '<span class="m"><b>' + esc(short(t)) + '</b>' + (on ? '<small>申込ずみ</small>' : '<small>' + t.vols.length + '冊分</small>') + '</span><span class="kz-chev">' + H.ic('chev') + '</span>';
+            var on = have && have[t.id], m = '<span class="m"><b>' + esc(short(t)) + '</b><small>' + (on ? '申込ずみ' : '問題集など ' + t.vols.length + '冊・徹底解説 ' + years(t).length + '年度分') + '</small></span><span class="kz-chev">' + H.ic('chev') + '</span>';
             return inApp ? '<button type="button" class="kd-p' + (on ? ' on' : '') + '" data-kz-sub="' + t.id + '">' + m + '</button>' : '<a class="kd-p' + (on ? ' on' : '') + '" href="' + H.pageUrl(t) + '">' + m + '</a>';
           }).join('') + '</div>';
         }).join('') + '</section>';
@@ -93,7 +93,7 @@
       '<section class="kz-sec">' + H.chap('', '', 'よくある質問') + H.faqHTML(faq(c)) + '</section>';
     if (got) return h + H.footHTML();
     return h + '<div class="kz-close"><p class="k">受講料</p><p class="h">' + esc(c.name) + '</p>' + H.priceHTML(c, false, 'lg') + btn(H, c) + '<small>' + (c.open ? '家勉部にログインして、お申込みへ進みます' : 'お申込みの受付は準備中です') + '</small>' +
-      '<ul class="kz-trust"><li>' + H.ic('check') + '<span>支払いは1回だけ。月々の支払いはありません</span></li><li>' + H.ic('check') + '<span>' + openLine() + '。期限なしで見られます</span></li><li>' + H.ic('check') + '<span>1つの学部・日程の、英語の分です</span></li></ul></div>' + H.footHTML() +
+      '<ul class="kz-trust"><li>' + H.ic('check') + '<span>問題集など' + n + '冊分と、過去問の徹底解説' + years(c).length + '年度分</span></li><li>' + H.ic('check') + '<span>支払いは1回だけ。月々の支払いはありません</span></li><li>' + H.ic('check') + '<span>' + openLine() + '。期限なしで見られます</span></li><li>' + H.ic('check') + '<span>1つの学部・日程の、英語の分です</span></li></ul></div>' + H.footHTML() +
       '<div class="kz-bar"><div class="kz-bar-in"><div class="kz-bar-p"><span>' + esc(c.name) + '</span>' + H.priceHTML(c, false, 'sm') + '</div>' + btn(H, c, ' go') + '</div></div>';
   }
   /* 一覧の中の入口（小さく。中学生・高1・高2に目立たせない） */

@@ -111,6 +111,7 @@
     chou: [
     ],
     hteitei: [
+      ['hteitei-senryaku', '戦略編', [0]],
       ['hteitei-naiyou', '長文読解', [1]],
       ['hteitei-kuusho', '空所補充・語彙', [2]],
       ['hteitei-seijo', '語句整序', [3]],

@@ -98,7 +98,7 @@
       R.on(s, '[data-j]', function (b) { var x = b.dataset.j.split(':'); S.c[+x[0]] = +x[1]; solve(+x[0]); });
       R.on(s, '[data-mon]', function () { solve(S.z); }); R.on(s, '[data-end]', function () { finish(false); }); run(s, 0);
     }
-    function lab(r) { return r.l.replace('設問', '') + '-' + (r.n || (r.kind === 'title' ? 'タイトル' : r.k === 'C' ? '見出し' : r.k === 'J' ? '記述' : '整序')); }
+    function lab(r) { return (r.l ? r.l.replace('設問', '') + '-' : '') + (r.n || (r.kind === 'title' ? 'タイトル' : r.k === 'C' ? '見出し' : r.k === 'J' ? '記述' : '整序')); }
 
     /* ---------- 採点 ---------- */
     function score(A) { return M.map(function (m, i) { return window.KouzaEigo.judge(m, A[i]); }); }

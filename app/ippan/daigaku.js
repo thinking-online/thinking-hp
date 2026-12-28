@@ -68,6 +68,7 @@
       ['msho-moshi', '総合模試', [6, 7]],
     ],
     mbun: [
+      ['mbun-kyotsu', '多義語・共通語', [1]],
     ],
     mkeiei: [
     ],

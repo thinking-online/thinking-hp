@@ -16,7 +16,7 @@ def E(id,why,old,new):
     r=o['m']['q'][int(m[2])-1] if m else None
     if why=='札':
         k=old.strip('()');log.append([id,'札 '+k,r['w'][k][0],new]);r['w'][k][0]=new;return
-    if why=='訳':   # 訳が空の所に書く。old=何番目か（0から）
+    if why=='訳' and re.match(r'\d*$',str(old)):   # 訳が空の所に書く。old=何番目か（0から）
         o['m']['ja'][int(old or 0)]=new;log.append([id,why,old,new]);return
     if why=='別解': r.setdefault('alt',[]).append(new);log.append([id,why,'',new]);return
     if why=='正解':

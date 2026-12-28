@@ -45,6 +45,7 @@
       ['mhou-naiyou', '英問英答・内容一致', [2]],
       ['mhou-kijutsu', '記述対策', [3]],
       ['mhou-chobun', '本番形式の長文', [4]],
+      ['mhou-tango', '単語帳', [5]],
       ['mhou-moshi', '総合模試', [6, 7]],
     ],
     mseikei: [

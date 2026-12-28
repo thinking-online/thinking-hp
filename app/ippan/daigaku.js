@@ -84,6 +84,7 @@
       ['mbun-moshi', '総合模試', [6, 7]],
     ],
     mkeiei: [
+      ['mkeiei-kaiwa', '会話文', [5]],
     ],
     mjoho: [
       ['mjoho-senryaku', '戦略編', [0]],

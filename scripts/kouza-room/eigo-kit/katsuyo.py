@@ -7,5 +7,5 @@ for u in d['units']:
         for s in (v or {}).get('s',[]):
             y=s.get('y') or ''
             if len(re.findall(' [−–] ',y))>=2:
-                del s['y'];n+=1;v['x']='活用：'+y+('<br>'+v['x'] if v.get('x') else '')
+                del s['y'];n+=1;v['x']='活用：'+y+('。'+v['x'] if v.get('x') else '')
 json.dump(d,open(f,'w'),ensure_ascii=False);print('活用を注へ',n)

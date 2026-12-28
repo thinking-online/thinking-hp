@@ -69,6 +69,7 @@
     ],
     mbun: [
       ['mbun-kyotsu', '多義語・共通語', [1]],
+      ['mbun-hasei', '活用形・派生語', [2]],
     ],
     mkeiei: [
     ],

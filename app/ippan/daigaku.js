@@ -60,11 +60,14 @@
       ['azen-chobun', '長文読解', [1]],
       ['azen-kuusho', '長文の空所補充', [2]],
       ['azen-bunpo', '文法', [3]],
+      ['azen-idiom', '対話イディオム', [4]],
       ['azen-tango', '単語帳', [5]],
+      ['azen-moshi', '総合模試', [6, 7]],
     ],
     rbun: [
     ],
     ckyotsu: [
+      ['ckyotsu-tango', '単語帳', [6]],
     ],
     cbun: [
     ],

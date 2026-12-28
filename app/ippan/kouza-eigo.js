@@ -123,7 +123,7 @@
     function to(e, near) { var y = e.getBoundingClientRect(); if (near && y.top > 60 && y.top < innerHeight * .55) return; window.scrollTo({ top: Math.max(0, y.top + window.scrollY - 70), behavior: still() ? 'auto' : 'smooth' }); }
 
     /* 解説：1か所ずつ。まちがえた時は「選んだ物が、なぜちがうか」を先に出す */
-    function why(r, k) { var w = r.w && r.w[k]; return w ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p><p>' + esc(w[1]) + '</p>' : ''; }
+    function why(r, k) { var w = r.w && r.w[k]; return w ? (w[0] ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p>' : '') + '<p>' + esc(w[1]) + '</p>' : ''; }
     function other(r, vs) { return '<details class="ke-more"><summary>' + (r.er ? 'ほかの下線が正しい理由' : 'ほかの選択肢がちがう理由') + '</summary><dl>' + Object.keys(r.o).filter(function (k) { return r.w[k]; }).map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span><small>' + esc(tag(r.w[k][0])) + '</small></dt><dd>' + esc(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
     function explain() {
       var h = '';
@@ -379,7 +379,7 @@
     function link(t) { return esc(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }
     function jump(e) { e.querySelectorAll('[data-jp]').forEach(function (b) { b.onclick = function () { var g = D.querySelector('[data-p="' + b.dataset.jp + '"]'); to(g); g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); }; b.onkeydown = key; }); }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } }
-    function ty(w) { return '<p class="ke-ty"><b>' + esc(String(w[0]).split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</b></p>'; }
+    function ty(w) { return !w[0] ? '' : '<p class="ke-ty"><b>' + esc(String(w[0]).split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</b></p>'; }
     function explain(i) {
       var r = L[i], g = done !== 'gave' && good(i), my = r.k === 'S' ? A[i].length ? text(i) : '' : r.k === 'F' ? A[i].some(Boolean) ? text(i) : '' : r.k === 'J' ? text(i) : r.k === 'W' && A[i] && r.gv && whole(r, A[i]) !== wn(A[i]) ? r.gv + ' ' + A[i] : A[i], t = '<article class="yn-r">' + (done === 'gave' || L.length < 2 || pend ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '正解' : my ? '不正解' : '答えていません') + '</p>') + ask(r) + heads(r);
       if (r.k === 'J') return '<article class="yn-r">' + ask(r) + (pend === i + 1 || Q.indexOf(i) >= 0 || !my ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '合格ライン（' + jok(r) + '点）に届いた' : '合格ライン（' + jok(r) + '点）まで、あと' + (jok(r) - jsum(r, A[i])) + '点') + '</p>') + jiko(i, pend === i + 1) + (r.x ? '<h3 class="yj-h">根拠</h3><p>' + link(r.x) + '</p>' : '') + (r.ex ? '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + [].concat(e[1]).map(function (l) { return '<p>' + link(l) + '</p>'; }).join('') + '</dd></div>'; }).join('') + '</dl>' : '') + '</article>';
@@ -399,7 +399,7 @@
     function more(t, b, op) { return b ? '<details class="ke-more"' + (op ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>' : ''; }
     function summary() {
       var h = '', ts = {}, tn = 0;
-      L.forEach(function (r, i) { var w = r.w && r.kind !== 'err' && !good(i) && r.w[A[i]]; if (w) { ts[w[0]] = (ts[w[0]] || 0) + 1; tn++; } });
+      L.forEach(function (r, i) { var w = r.w && r.kind !== 'err' && !good(i) && r.w[A[i]]; if (w && w[0] && !/^(同じ意味|正しい文)$/.test(w[0])) { ts[w[0]] = (ts[w[0]] || 0) + 1; tn++; } });
       if (m.min && done !== 'gave' && sec) h += '<dl class="yn-time"><div><dt>かかった時間</dt><dd><b class="t-num">' + Math.max(1, Math.round(sec / 60)) + '</b>分</dd></div><div><dt>目安</dt><dd><b class="t-num">' + m.min + '</b>分</dd></div></dl>';
       if (tn) h += '<section class="yn-ts"><h3>今回選んだ誤答の型</h3><ul>' + Object.keys(ts).map(function (k) { return '<li><span>' + esc(k.split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</span><b><span class="t-num">' + ts[k] + '</span>問</b></li>'; }).join('') + '</ul></section>';
       if (m.sa) h += '<div class="rm-pt"><small>この題で身につけること</small><p>' + esc(m.sa) + '</p></div>';

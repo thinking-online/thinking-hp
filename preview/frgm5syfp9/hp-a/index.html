@@ -306,9 +306,9 @@ var ND=document.querySelector('nav .nd'),NV=$('nav'),NT=document.querySelector('
 scrub(document.querySelector('.ik'),steps([[1,function(v){en.classList.toggle('dn',v)}]]),.9,.62)};
 qa('section').forEach(function(s){see(s,function(){s.classList.add('i')},'0px 0px -28% 0px',function(){s.classList.remove('i')})});
 /* 0. 冒頭：えんぴつが打った「。」が、スクロールした分だけ広がって、そのまま次の場面の色になる */
-var MR=$('mr'),HS=$('hs'),DT=$('dt'),mc=[0,0,0,0],mx0=function(p){var W=HS.clientWidth,H=HS.clientHeight;if(mc[2]!==W||mc[3]!==H){var x=DT.offsetLeft+DT.offsetWidth/2,y=DT.offsetTop+DT.offsetHeight/2,e=DT.offsetParent;while(e&&e!==HS){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}mc=[x,y,W,H]}
+var MR=$('mr'),HS=$('hs'),DT=$('dt'),mc=[0,0,0,0],mx0=function(p){var W=HS.clientWidth,H=HS.clientHeight;if(mc[2]!==W||mc[3]!==H){var h=HS.getBoundingClientRect(),d=DT.getBoundingClientRect(),x=d.left+d.width/2-h.left,y=d.top+d.height/2-h.top;mc=[x,y,W,H]}
 var r0=DT.offsetWidth/2,R=Math.hypot(Math.max(mc[0],W-mc[0]),Math.max(mc[1],H-mc[1]))+4,k=p*p*(1.6-.6*p),r=r0+(R-r0)*k,c=seg(p,.4,1),v='circle('+r.toFixed(1)+'px at '+mc[0].toFixed(1)+'px '+mc[1].toFixed(1)+'px)';
-MR.style.visibility=p>0?'visible':'hidden';MR.style.clipPath=MR.style.webkitClipPath=v;MR.style.background='rgb('+[196-74*c,22-8*c,31-c].map(Math.round)+')';$('nav').classList.toggle('lt',r<Math.hypot(mc[0]-24,mc[1]-32))};
+MR.style.visibility=p>0?'visible':'hidden';MR.style.clipPath=MR.style.webkitClipPath=v;MR.style.background='rgb('+[196-74*c,22-8*c,31-c].map(Math.round)+')';$('nav').classList.toggle('lt',r<Math.hypot(Math.max(mc[0]-24,W-24-mc[0]),mc[1]-32))};
 scrub($('tp'),mx0,1,1.04).z=1;
 scrub($('fi'),function(p){$('fv').style.opacity=(1-eo(p)).toFixed(3)},.9,.12);
 /* 1. 今日のマスが、上から順に埋まる（終えた状態の本物の画面を、マスの形に切って重ねる） */

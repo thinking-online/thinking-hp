@@ -15,6 +15,7 @@
   var TY = { '逆': '向きが逆', '流れ×': '流れに合わない', 'すり替え': '人・向きのすり替え', '字義連想': '字面からの連想', '一部': '一部だけ', '言い過ぎ': '言い過ぎ', '語法': '語の使い方' };
   function tag(k) { return String(k).split('・').map(function (x) { return TY[x] || TN[x] || x; }).join('・'); }   // 誤答の型（「連想・同頭」のように2つの時もある）
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function br(s) { return esc(s).replace(/&lt;br&gt;/g, '<br>'); }   // 解説の文だけ：中身の <br> を改行に（ほかの印はそのまま文字）
   function still() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function long(o) { return Object.keys(o).some(function (k) { var t = String(o[k]); return t.length > 8 && t.indexOf(' ') > 0 || t.split(' ').some(function (w) { return w.length > 9; }); }) ? ' l' : ''; }   // 長い単語や、2語で1行に入らない物がある時は、狭い画面で1列にする
   function norm(t) { return String(t).replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').replace(/^[ .]+|[ .,!?]+$/g, '').toLowerCase(); }
@@ -126,7 +127,7 @@
     function to(e, near) { var y = e.getBoundingClientRect(); if (near && y.top > 60 && y.top < innerHeight * .55) return; window.scrollTo({ top: Math.max(0, y.top + window.scrollY - 70), behavior: still() ? 'auto' : 'smooth' }); }
 
     /* 解説：1か所ずつ。まちがえた時は「選んだ物が、なぜちがうか」を先に出す */
-    function why(r, k) { var w = r.w && r.w[k]; return w ? (w[0] ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p>' : '') + '<p>' + esc(w[1]) + '</p>' : ''; }
+    function why(r, k) { var w = r.w && r.w[k]; return w ? (w[0] ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p>' : '') + '<p>' + br(w[1]) + '</p>' : ''; }
     function other(r, vs) { return '<details class="ke-more"><summary>' + (r.er ? 'ほかの下線が正しい理由' : 'ほかの選択肢がちがう理由') + '</summary><dl>' + Object.keys(r.o).filter(function (k) { return r.w[k]; }).map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span><small>' + esc(tag(r.w[k][0])) + '</small></dt><dd>' + esc(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
     function explain() {
       var h = '';
@@ -137,10 +138,10 @@
           h += '<article class="ke-r ' + (done === 'gave' ? '' : g ? 'o' : 'x') + '" data-r="' + p.id + '"><header>' + (P.length > 1 ? '<span class="n">' + esc(p.n) + '</span>' : '') + (done === 'gave' ? '' : '<span class="j">' + c.ic(g ? c.I.o : c.I.x) + (g ? '正解' : '不正解') + '</span>') + '</header>' +
             '<p class="ke-v" lang="en">' + (r.k === 'S' ? '' : '<i>' + v + '</i>') + esc(r.k === 'S' ? r.v : r.o[v]) + '</p>';
           var hd = r.k === 'G' ? r.b[p.z][3] : r.hd; if (hd) h += '<p class="ke-hd">' + esc(/^（.*）$/.test(hd) ? hd.slice(1, -1) : hd) + '</p>';
-          if (r.k !== 'S') h += '<p>' + esc(x) + '</p>';
+          if (r.k !== 'S') h += '<p>' + br(x) + '</p>';
           if (done !== 'gave' && !g && r.k !== 'S' && my) { var o = r.k === 'G' && !r.w[my] ? r.b.filter(function (b) { return b[1] === my; })[0] : null; h += '<div class="ke-my"><small>あなたの答え</small><p class="a" lang="en"><i>' + my + '</i>' + esc(r.o[my]) + '</p>' + (o ? '<p>この答えは (' + esc(o[0]) + ') に入ります。' + '直前と直後の文に、もう一度つないで読みます。</p>' : why(r, my)) + '</div>'; }
           if (done !== 'gave' && !g && r.k === 'S') h += '<div class="ke-my"><small>あなたの答え</small><p class="a" lang="en">' + esc(sent(p).map(function (y) { return y.w; }).join(' ')) + '</p></div>';
-          if (r.k === 'S') h += '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + (Array.isArray(e[1]) ? e[1].map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') : esc(e[1])) + '</dd></div>'; }).join('') + '</dl>';
+          if (r.k === 'S') h += '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + (Array.isArray(e[1]) ? e[1].map(function (l) { return '<p>' + br(l) + '</p>'; }).join('') : br(e[1])) + '</dd></div>'; }).join('') + '</dl>';
           if (r.k === 'U') h += other(r);
           h += '</article>';
         });
@@ -387,7 +388,7 @@
     function draw(keep) { var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (window.Gakubu) Gakubu.after({ s: s, D: D, B: B, foot: foot, m: m, cur: cur, n: L.length, done: done && !pend, pn: pn, go: go }); if (keep) B.scrollTop = y; }
 
     /* 解説 */
-    function link(t) { return esc(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }
+    function link(t) { return br(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }
     function jump(e) { e.querySelectorAll('[data-jp]').forEach(function (b) { b.onclick = function () { var g = D.querySelector('[data-p="' + b.dataset.jp + '"]'); to(g); g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); }; b.onkeydown = key; }); }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } }
     function ty(w) { return !w[0] ? '' : '<p class="ke-ty"><b>' + esc(String(w[0]).split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</b></p>'; }

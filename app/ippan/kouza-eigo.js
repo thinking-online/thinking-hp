@@ -55,7 +55,7 @@
     /* 会話：空所はボタン。押すと、下の選択肢がその空所の物になる */
     function line(t) {
       t = esc(t);
-      t = t.replace(/\( ([ⅰⅱⅲⅳ1-9]) \)/g, function (_, n) { return hole('g' + n, solo ? '(　)' : '(' + n + ')'); }).replace('【 X 】', function () { return hole('s', 'X'); });
+      t = t.replace(/\( ([ⅰⅱⅲⅳ]|[1-9]\d?) \)/g, function (_, n) { return hole('g' + n, solo ? '(　)' : '(' + n + ')'); }).replace('【 X 】', function () { return hole('s', 'X'); });
       t = t.replace(/⟦(\d)\|(.+?)⟧/g, function (_, n, u) { return '<span role="button" tabindex="0" class="ke-u er' + (done ? n === m.q[0].v ? ' ok' : A.u === n ? ' ng' : '' : A.u === n ? ' cur' : '') + '" data-er="' + n + '">' + ern(n, u) + '</span>'; });
       m.q.forEach(function (r) { if (r.k === 'U' && !r.er) { var u = esc(r.u), k = r.n ? '(' + r.n + ')' + u : u, p = 'u' + r.n; t = t.replace(k, function () { var g = solo ? ['<span role="button" tabindex="0"', '</span>'] : ['<button type="button"', '</button>']; return g[0] + ' class="ke-u' + cls(p) + '" data-go="' + p + '">' + (r.n ? '<i>' + r.n + '</i>' : '') + u + g[1]; }); } });   // 1文だけの問題は、長い下線が行をまたぐので span
       return t;
@@ -78,7 +78,7 @@
       if (m.d.length < 4) return '';
       var mk = p.r.k === 'G' ? '( ' + p.n + ' )' : p.r.k === 'S' ? '【 X 】' : (p.r.n ? '(' + p.r.n + ')' : '') + p.r.u, k = -1; m.d.forEach(function (d, i) { if (d[1].indexOf(mk) >= 0) k = i; });
       return '<div class="ke-near" lang="en">' + [k - 1, k, k + 1].filter(function (i) { return m.d[i]; }).map(function (i) {
-        var t = esc(m.d[i][1]).replace(/\( ([ⅰⅱⅲⅳ1-9]) \)/g, function (_, n) { var on = i === k && mk === '( ' + n + ' )', v = A['g' + n]; return '<span class="' + (on ? 'on' : 'of') + '">' + (v ? esc(at['g' + n].r.o[v]) : '(' + n + ')') + '</span>'; }).replace('【 X 】', '<span class="' + (p.r.k === 'S' ? 'on' : 'of') + '">X</span>').replace(/\(([イロハ])\)/g, '');
+        var t = esc(m.d[i][1]).replace(/\( ([ⅰⅱⅲⅳ]|[1-9]\d?) \)/g, function (_, n) { var on = i === k && mk === '( ' + n + ' )', v = A['g' + n]; return '<span class="' + (on ? 'on' : 'of') + '">' + (v ? esc(at['g' + n].r.o[v]) : '(' + n + ')') + '</span>'; }).replace('【 X 】', '<span class="' + (p.r.k === 'S' ? 'on' : 'of') + '">X</span>').replace(/\(([イロハ])\)/g, '');
         if (i === k && p.r.k === 'U') t = t.replace(esc(p.r.u), function (u) { return '<u>' + u + '</u>'; });
         return '<p><b>' + esc(m.d[i][0]) + '</b>' + t + '</p>'; }).join('') + '</div>';
     }

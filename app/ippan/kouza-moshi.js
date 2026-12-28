@@ -4,7 +4,8 @@
     始める → 5つの大問を行き来しながら答えだけを入れる（採点も解説も出ない）→ 見直しと提出 → 採点 → 大問ごとの解説
   時計：始めた時刻から90分で終わり。閉じても止まらない（本番と同じ）。答え・大問ごとに使った秒・終わりの時刻は、その端末に残る。時間が来たら、そこまでの答えで採点する
   大問1つずつ解く形は、ふつうの1問（部屋の play）のまま
-    m.mo { go 目標の欄, safe 安全圏の欄, min 分, name 第1回, r: [{ go, safe }…] }・m.q[i].tp 設問の型・m.q[i].bu 戻る単元の名前
+    m.mo { go 目標の欄, safe 安全圏の欄, min 分, name 第1回, r: [{ go, safe }…] }・ほかの大学は、下の4つも付ける（無ければ早稲田商の物）：full 換算の満点・tp { 型: 見せる名前 }・back { 型: [部屋の id, 巻の名前] }・nt 目標の決め方の説明
+   ・m.q[i].tp 設問の型・m.q[i].bu 戻る単元の名前
   端末に残す物：kz_mo_講座_単元（解いているとちゅう）・kz_moh_講座_単元（終わった回。新しい順に5つ）。部屋の記録には、大問ごとに「目標に届いたか」を○×で残す
   解き終わるまで、話の題名は出さない（タイトルの設問のヒントになる）
   ★このファイル（公開）に問題の中身を書かない
@@ -18,11 +19,12 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function clock(s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
-  function given(r, a) { return r.k === 'S' ? !!a && a.length > 0 : !!a; }
+  function given(r, a) { return r.k === 'S' ? !!a && a.length > 0 : r.k === 'F' ? !!a && a.some(Boolean) : !!a; }
 
   /* R … 部屋から受け取る物 { id, u, v, my, stat, show, on, top, ic, I, day, LV, mark, naoshi, home, play, pdf, toast, rule, look } */
   function unit(R) {
     var its = R.v.items, M = its.map(function (x) { return x.m; }), mo = M[0].mo, K = 'kz_mo_' + R.id + '_' + R.u, H = 'kz_moh_' + R.id + '_' + R.u;
+    var TP0 = mo.tp || TP, BK = mo.back || (mo.tp ? {} : BACK), WR = mo.tp ? {} : WB, full = mo.full || 80;   // 大学ごとの型・戻る巻・満点
     var N = M.reduce(function (n, m) { return n + m.q.length; }, 0);
     var S = ls(K); if (S && (!S.A || S.A.length !== M.length)) S = null;
     clearInterval(tm);
@@ -32,7 +34,7 @@
     function left() { return Math.ceil((S.end - Date.now()) / 1000); }
     function cnt(i) { return M[i].q.filter(function (r, j) { return given(r, S.A[i][j]); }).length; }
     function hist() { return ls(H) || []; }
-    function pt(n) { return (n / N * 80).toFixed(1); }
+    function pt(n) { return (n / N * full).toFixed(1); }
 
     /* ---------- はじめの画面 ---------- */
     function page() {
@@ -41,13 +43,13 @@
         '<section class="mo-card"><h2>本番と同じ' + mo.min + '分で解く</h2><dl class="rm-facts"><div><dt>時間</dt><dd><b class="t-num">' + mo.min + '</b><span>分</span></dd></div><div><dt>答える所</dt><dd><b class="t-num">' + N + '</b><span>欄</span></dd></div><div><dt>目標</dt><dd><b class="t-num">' + mo.go + '</b><span>欄</span></dd></div></dl>' +
         (S ? '<p class="mo-run"><span>のこり</span><b class="t-num" id="moL">' + clock(left()) + '</b></p><button type="button" class="t-btn" data-go>つづきから解く</button><button type="button" class="t-btn ghost" data-fin>ここまでの答えで採点する</button>'
           : '<ul class="mo-rule"><li>始めると、時計は止まりません。画面を閉じても進みます</li><li>大問は、どの順番でも解けます</li><li>答えと解説は、終わるまで出ません</li><li>時間が来たら、そこまでの答えで採点します</li></ul><button type="button" class="t-btn" data-new>' + (l ? 'もう一度、' : '') + mo.min + '分を始める</button>') + '</section>';
-      if (h.length) t += '<h2 class="t-sec"><span>これまでの結果</span></h2><div class="mo-hs">' + h.map(function (x, i) { return '<button type="button" data-h="' + i + '"><span class="d">' + (+x.d.slice(5, 7)) + '月' + (+x.d.slice(8, 10)) + '日</span><span class="v"><b class="t-num">' + x.n + '</b> / ' + N + '欄</span><span class="p"><b class="t-num">' + pt(x.n) + '</b>点<small>80点換算</small></span>' + R.ic(R.I.chev) + '</button>'; }).join('') + '</div>';
+      if (h.length) t += '<h2 class="t-sec"><span>これまでの結果</span></h2><div class="mo-hs">' + h.map(function (x, i) { return '<button type="button" data-h="' + i + '"><span class="d">' + (+x.d.slice(5, 7)) + '月' + (+x.d.slice(8, 10)) + '日</span><span class="v"><b class="t-num">' + x.n + '</b> / ' + N + '欄</span><span class="p"><b class="t-num">' + pt(x.n) + '</b>点<small>' + full + '点換算</small></span>' + R.ic(R.I.chev) + '</button>'; }).join('') + '</div>';
       t += '<h2 class="t-sec"><span>大問を1つずつ解く</span></h2><p class="mo-n">1つ解くごとに、答えと解説が出ます。時間は目安です。</p><div class="mo-ls">' + its.map(function (x, i) { var st = R.stat(R.my[i + 1]); return '<button type="button" data-q="' + i + '"><i>' + esc(x.m.no) + '</i><span class="t"><b>' + esc(x.lv) + '</b><small>' + x.m.q.length + '欄・目安 ' + x.m.min + '分・目標 ' + x.m.go + '欄</small></span>' + (st[0] ? '<em class="' + (st[0] === 'x' ? 'x' : 'o') + '">' + (st[0] === 'x' ? 'やり直し' : '目標に届いた') + '</em>' : '') + R.ic(R.I.chev) + '</button>'; }).join('') + '</div>' +
         '<h2 class="t-sec"><span>印刷して解く</span></h2><div class="rm-pdf"><button type="button" data-pdf="q">' + R.ic(R.I.doc) + '<span>問題と解答用紙</span></button><button type="button" data-pdf="a">' + R.ic(R.I.doc) + '<span>解答・解説</span></button></div>' + R.rule;
       var s = R.show(t);
       R.on(s, '[data-back]', R.home); R.on(s, '[data-q]', function (b) { R.play(+b.dataset.q + 1); }); R.on(s, '[data-pdf]', function (b) { R.pdf(b, b.dataset.pdf); });
       R.on(s, '[data-h]', function (b) { result(+b.dataset.h); });
-      R.on(s, '[data-new]', function () { S = { st: Date.now(), end: Date.now() + mo.min * 6e4, z: 0, c: M.map(function () { return 0; }), t: M.map(function () { return 0; }), A: M.map(function (m) { return m.q.map(function (r) { return r.k === 'S' ? [] : ''; }); }) }; ls(K, S); solve(0); });
+      R.on(s, '[data-new]', function () { S = { st: Date.now(), end: Date.now() + mo.min * 6e4, z: 0, c: M.map(function () { return 0; }), t: M.map(function () { return 0; }), A: M.map(function (m) { return m.q.map(function (r) { return r.k === 'S' ? [] : r.k === 'F' ? r.b.map(function () { return ''; }) : ''; }); }) }; ls(K, S); solve(0); });
       R.on(s, '[data-go]', function () { solve(S.z); }); R.on(s, '[data-fin]', check);
       if (S) run(s, 0);
     }
@@ -106,24 +108,24 @@
     function gauge(n) { return '<div class="mo-g" role="img" aria-label="' + N + '欄のうち' + n + '欄 正解。目標' + mo.go + '欄、安全圏' + mo.safe + '欄"><span class="b"><i style="width:' + n / N * 100 + '%"></i></span><span class="k" style="left:' + mo.go / N * 100 + '%"></span><span class="k" style="left:' + mo.safe / N * 100 + '%"></span></div><dl class="mo-gl"><div class="' + (n >= mo.go ? 'ok' : '') + '"><dt>目標</dt><dd><b class="t-num">' + mo.go + '</b>欄<small>' + pt(mo.go) + '点</small></dd></div><div class="' + (n >= mo.safe ? 'ok' : '') + '"><dt>安全圏</dt><dd><b class="t-num">' + mo.safe + '</b>欄<small>' + pt(mo.safe) + '点</small></dd></div></dl>'; }
     function bar(a, b) { return '<span class="rm-bar"><i style="width:' + (b ? a / b * 100 : 0) + '%"></i></span>'; }
     function types(A, o) {   // 型ごとの点と、戻る単元
-      var T = {}; Object.keys(TP).forEach(function (k) { T[k] = { n: 0, ok: 0, bu: {} }; });
-      M.forEach(function (m, i) { m.q.forEach(function (r, j) { var t = T[r.tp]; t.n++; if (o[i][j]) { t.ok++; return; } var w = r.w && r.w[A[i][j]], b = (w && WB[r.tp] && WB[r.tp][w[0]]) || '', u = (r.kind === 'word' && b) || r.bu || b; if (u) t.bu[u] = (t.bu[u] || 0) + 1; }); });
+      var T = {}; Object.keys(TP0).forEach(function (k) { T[k] = { n: 0, ok: 0, bu: {} }; });
+      M.forEach(function (m, i) { m.q.forEach(function (r, j) { var t = T[r.tp]; if (!t) return; t.n++; if (o[i][j]) { t.ok++; return; } var w = r.w && r.w[A[i][j]], b = (w && WR[r.tp] && WR[r.tp][w[0]]) || '', u = (r.kind === 'word' && b) || r.bu || b; if (u) t.bu[u] = (t.bu[u] || 0) + 1; }); });
       return T;
     }
     function result(k, over) {
       clearInterval(tm); var h = hist(), x = h[k]; if (!x) return page();
       var o = score(x.A), n = x.n, T = types(x.A, o), pv = h[k + 1];
-      var bk = Object.keys(T).filter(function (t) { return T[t].ok < T[t].n && window.Kouza && window.Kouza.find(BACK[t][0]); }).sort(function (a, b) { return T[a].ok / T[a].n - T[b].ok / T[b].n; });
+      var bk = Object.keys(T).filter(function (t) { return T[t].ok < T[t].n && BK[t] && window.Kouza && window.Kouza.find(BK[t][0]); }).sort(function (a, b) { return T[a].ok / T[a].n - T[b].ok / T[b].n; });
       var t = R.top(R.v.t) + (over ? '<p class="mo-over" role="status">時間になったので、そこまでの答えで採点しました</p>' : '') +
-        '<section class="mo-res"><p class="s">' + esc(R.v.t) + 'の結果</p><p class="n"><b class="t-num">' + n + '</b><span>/ ' + N + '欄 正解</span></p><p class="p"><span>80点に直すと</span><b class="t-num">' + pt(n) + '</b><span>点</span></p>' + gauge(n) +
+        '<section class="mo-res"><p class="s">' + esc(R.v.t) + 'の結果</p><p class="n"><b class="t-num">' + n + '</b><span>/ ' + N + '欄 正解</span></p><p class="p"><span>' + full + '点に直すと</span><b class="t-num">' + pt(n) + '</b><span>点</span></p>' + gauge(n) +
         '<p class="m">' + (n >= mo.safe ? '安全圏に届いています。この配分のまま、次の回へ' : n >= mo.go ? '目標に届きました。安全圏まで、あと' + (mo.safe - n) + '欄です' : '目標まで、あと' + (mo.go - n) + '欄です') + '</p></section>' +
-        '<p class="mo-n">目標（70％）と安全圏（80％）は、THINKINGの目安です。大学が発表した合格点ではありません。配点は発表されていないので、どの欄も同じ重みで数えています。</p>' +
+        '<p class="mo-n">' + esc(mo.nt || '目標（70％）と安全圏（80％）は、THINKINGの目安です。大学が発表した合格点ではありません。配点は発表されていないので、どの欄も同じ重みで数えています。') + '</p>' +
         '<dl class="rm-facts two"><div><dt>かかった時間</dt><dd><b class="t-num">' + x.min + '</b><span>/ ' + mo.min + '分</span></dd></div><div><dt>' + (pv ? '前の回から' : '答えていない所') + '</dt><dd><b class="t-num">' + (pv ? (n >= pv.n ? '+' : '−') + Math.abs(n - pv.n) : M.reduce(function (a, m, i) { return a + m.q.filter(function (r, j) { return !given(r, x.A[i][j]); }).length; }, 0)) + '</b><span>欄</span></dd></div></dl>' +
         '<h2 class="t-sec"><span>大問ごとの点と解説</span></h2><div class="mo-ls r">' + M.map(function (m, i) { return '<button type="button" data-r="' + i + '"><i>' + m.no + '</i><span class="t"><b>' + esc(its[i].t) + '</b>' + bar(x.by[i], m.q.length) + '<small>目標 ' + m.go + '欄・時間 ' + Math.round(x.t[i] / 60) + '分（目安 ' + m.min + '分）</small></span><span class="v' + (x.by[i] >= m.go ? ' ok' : '') + '"><b class="t-num">' + x.by[i] + '</b><small>/ ' + m.q.length + '</small></span>' + R.ic(R.I.chev) + '</button>'; }).join('') + '</div>' +
-        '<h2 class="t-sec"><span>設問の型ごとの点</span></h2><div class="mo-tp">' + Object.keys(TP).map(function (t) { return '<div><b>' + TP[t] + '</b>' + bar(T[t].ok, T[t].n) + '<span><b class="t-num">' + T[t].ok + '</b> / ' + T[t].n + '欄</span></div>'; }).join('') + '</div>';
+        '<h2 class="t-sec"><span>設問の型ごとの点</span></h2><div class="mo-tp">' + Object.keys(TP0).map(function (t) { return '<div><b>' + TP0[t] + '</b>' + bar(T[t].ok, T[t].n) + '<span><b class="t-num">' + T[t].ok + '</b> / ' + T[t].n + '欄</span></div>'; }).join('') + '</div>';
       if (bk.length) t += '<h2 class="t-sec"><span>落とした型は、ここに戻る</span></h2><div class="mo-bk">' + bk.map(function (t) {
-        var c = window.Kouza.find(BACK[t][0]), us = Object.keys(T[t].bu).sort(function (a, b) { return T[t].bu[b] - T[t].bu[a]; }).slice(0, 3), go = R.look || (c.ready && window.Kouza.ctx && window.Kouza.ctx.paid && window.Kouza.ctx.paid(c));
-        return '<section><header><b>' + TP[t] + '</b><span>落とした所 <b class="t-num">' + (T[t].n - T[t].ok) + '</b>欄</span></header><p>「' + BACK[t][1] + '」の巻' + (us.length ? 'の、この単元から</p><ul>' + us.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' : '</p>') + (go ? '<button type="button" class="t-btn line" data-b="' + c.id + '">この巻をひらく</button>' : '') + '</section>'; }).join('') + '</div>';
+        var c = window.Kouza.find(BK[t][0]), us = Object.keys(T[t].bu).sort(function (a, b) { return T[t].bu[b] - T[t].bu[a]; }).slice(0, 3), go = R.look || (c.ready && window.Kouza.ctx && window.Kouza.ctx.paid && window.Kouza.ctx.paid(c));
+        return '<section><header><b>' + TP0[t] + '</b><span>落とした所 <b class="t-num">' + (T[t].n - T[t].ok) + '</b>欄</span></header><p>「' + BK[t][1] + '」の巻' + (us.length ? 'の、この単元から</p><ul>' + us.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' : '</p>') + (go ? '<button type="button" class="t-btn line" data-b="' + c.id + '">この巻をひらく</button>' : '') + '</section>'; }).join('') + '</div>';
       t += '<div class="rm-cta"><button type="button" class="t-btn" data-r="' + weak(x) + '">落とした所の解説を読む</button><button type="button" class="t-btn ghost" data-back>模試のページにもどる</button></div>' + R.rule;
       var s = R.show(t);
       R.on(s, '[data-back]', page); R.on(s, '[data-r]', function (b) { read(k, +b.dataset.r); }); R.on(s, '[data-b]', function (b) { window.KouzaRoom.open(b.dataset.b, 'もどる'); });

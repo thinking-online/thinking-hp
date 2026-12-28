@@ -3,6 +3,7 @@
   画面の1問＝会話1つ。その中に答える所が1つ以上ある（m.q の並び）：
     G … 会話の空所に、選択肢から入れる（各1回）。o 選択肢・b [[空所の番号, 正解, 理由, 表現と意味]…]・w ほかの選択肢 { 記号: [型, 理由] }
     U … 下線部の言い換え。n 記号（イ など）・u 下線の語句・o・v 正解・hd 表現と意味・x 理由・w
+    U の er:1 … 誤り指摘（2026/12/28）。文の中の ⟦1|語句⟧ が下線4つ。o { 1: 下線の語句…}・v 誤りの番号・hd 正しい形・w はほかの下線が正しい理由。文の下線を押しても選べる
     S … 整序。g 語群・n 指示・v 正解の文字列・alt ほかにも正解にする並び・at/gv 与えられた語（何番目か）・lack 1語補う・ex [[見出し, 文]…]
   m のほか：sc 場面（英文）・d 会話 [[話す人, 文]…]・ja 訳・go 本番形式の目標の数・min 目安の分・fl 話の流れ・sa 差がつく所・wd 語句
   長文（m.p がある物）の形は、下の naga() の上に書いてある。単語帳（m.v がある物）は tango() の上
@@ -15,9 +16,13 @@
   function tag(k) { return String(k).split('・').map(function (x) { return TY[x] || TN[x] || x; }).join('・'); }   // 誤答の型（「連想・同頭」のように2つの時もある）
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function still() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
-  function long(o) { return Object.keys(o).some(function (k) { return String(o[k]).split(' ').some(function (w) { return w.length > 9; }); }) ? ' l' : ''; }   // 長い単語がある時は、狭い画面で1列にする
+  function long(o) { return Object.keys(o).some(function (k) { var t = String(o[k]); return t.length > 8 && t.indexOf(' ') > 0 || t.split(' ').some(function (w) { return w.length > 9; }); }) ? ' l' : ''; }   // 長い単語や、2語で1行に入らない物がある時は、狭い画面で1列にする
   function norm(t) { return String(t).replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').replace(/^[ .]+|[ .,!?]+$/g, '').toLowerCase(); }
   function ja(t) { return Array.isArray(t) ? t.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') : esc(t).replace(/([。！？」]) ([A-Z] )/g, '$1<br>$2'); }
+
+  function ern(n, u) { return '<span class="nb"><i>' + n + '</i>' + u.replace(/ |$/, function (x) { return '</span>' + x; }); }   // 誤り指摘：番号と1語目を、行で分けない
+  function need(r) { return unit(r.g) === '個' && !r.lack && !r.more && !r.sh ? r.g.length + (r.at ? 1 : 0) : norm(r.v).split(' ').length; }   // 整序で並べる数。2語以上の札がある時だけ札の数、ほかは正解の語の数（使わない語がある問題は、語群の方が多い）
+  function unit(g) { return g.some(function (w) { return / /.test(w); }) ? '個' : '語'; }
 
   function play(c) {
     if (c.it.m.p) return naga(c);   // 長文は、下の naga()
@@ -35,7 +40,7 @@
 
     function full(p) { return p.r.k === 'S' ? sent(p).length === size(p) && (!p.r.lack || !!add(p)) : !!A[p.id]; }
     function add(p) { var x = A[p.id].filter(function (t) { return t.add != null; })[0]; return x ? x.add.trim() : ''; }
-    function size(p) { return norm(p.r.v).split(' ').length; }
+    function size(p) { return need(p.r); }   // 語群に2語以上の札（of all など）があってもよい
     function sent(p) {   // 並べた語（与えられた語は、決まった場所に入れる）
       var a = A[p.id].map(function (t) { return { w: t.add != null ? t.add || '＿＿' : p.r.g[t.i], t: t }; }), r = p.r;
       if (r.at) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 });
@@ -51,8 +56,9 @@
     /* 会話：空所はボタン。押すと、下の選択肢がその空所の物になる */
     function line(t) {
       t = esc(t);
-      t = t.replace(/\( ([ⅰⅱⅲⅳ1-9]) \)/g, function (_, n) { return hole('g' + n, solo ? '(　)' : '(' + n + ')'); }).replace('【 X 】', function () { return hole('s', 'X'); });
-      m.q.forEach(function (r) { if (r.k === 'U') { var u = esc(r.u), k = r.n ? '(' + r.n + ')' + u : u, p = 'u' + r.n; t = t.replace(k, function () { var g = solo ? ['<span role="button" tabindex="0"', '</span>'] : ['<button type="button"', '</button>']; return g[0] + ' class="ke-u' + cls(p) + '" data-go="' + p + '">' + (r.n ? '<i>' + r.n + '</i>' : '') + u + g[1]; }); } });   // 1文だけの問題は、長い下線が行をまたぐので span
+      t = t.replace(/\( ([ⅰⅱⅲⅳ]|[1-9]\d?) \)/g, function (_, n) { return hole('g' + n, solo ? '(　)' : '(' + n + ')'); }).replace('【 X 】', function () { return hole('s', 'X'); });
+      t = t.replace(/⟦(\d)\|(.+?)⟧/g, function (_, n, u) { return '<span role="button" tabindex="0" class="ke-u er' + (done ? n === m.q[0].v ? ' ok' : A.u === n ? ' ng' : '' : A.u === n ? ' cur' : '') + '" data-er="' + n + '">' + ern(n, u) + '</span>'; });
+      m.q.forEach(function (r) { if (r.k === 'U' && !r.er) { var u = esc(r.u), k = r.n ? '(' + r.n + ')' + u : u, p = 'u' + r.n; t = t.replace(k, function () { var g = solo ? ['<span role="button" tabindex="0"', '</span>'] : ['<button type="button"', '</button>']; return g[0] + ' class="ke-u' + cls(p) + '" data-go="' + p + '">' + (r.n ? '<i>' + r.n + '</i>' : '') + u + g[1]; }); } });   // 1文だけの問題は、長い下線が行をまたぐので span
       return t;
     }
     function cls(id) { return done ? (done === 'gave' ? ' ok' : good(at[id]) ? ' ok' : ' ng') : cur === id ? ' cur' : ''; }
@@ -65,6 +71,7 @@
     function drawD() {
       D.innerHTML = (m.sc ? '<p class="ke-sc">' + esc(m.sc) + '</p>' : '') + m.d.map(function (d) { return '<div class="ke-l' + (d[0].length > 1 || solo ? ' nm' : '') + '">' + (solo ? '' : '<b>' + esc(d[0]) + '</b>') + '<p>' + line(d[1]) + '</p></div>'; }).join('');
       D.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { if (done) { var e = res.querySelector('[data-r="' + b.dataset.go + '"]'); if (e) to(e); return; } cur = b.dataset.go; draw(); to(Q, 1); }; b.onkeydown = function (e) { if (b.tagName === 'SPAN' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } }; });
+      if (!done) D.querySelectorAll('[data-er]').forEach(function (b) { b.onclick = function () { A.u = b.dataset.er; draw(); }; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; });
     }
 
     /* 長い会話：いま答える所の、前後の発話を選択肢の上に出す（画面を行き来しなくてよいように） */
@@ -72,7 +79,7 @@
       if (m.d.length < 4) return '';
       var mk = p.r.k === 'G' ? '( ' + p.n + ' )' : p.r.k === 'S' ? '【 X 】' : (p.r.n ? '(' + p.r.n + ')' : '') + p.r.u, k = -1; m.d.forEach(function (d, i) { if (d[1].indexOf(mk) >= 0) k = i; });
       return '<div class="ke-near" lang="en">' + [k - 1, k, k + 1].filter(function (i) { return m.d[i]; }).map(function (i) {
-        var t = esc(m.d[i][1]).replace(/\( ([ⅰⅱⅲⅳ1-9]) \)/g, function (_, n) { var on = i === k && mk === '( ' + n + ' )', v = A['g' + n]; return '<span class="' + (on ? 'on' : 'of') + '">' + (v ? esc(at['g' + n].r.o[v]) : '(' + n + ')') + '</span>'; }).replace('【 X 】', '<span class="' + (p.r.k === 'S' ? 'on' : 'of') + '">X</span>').replace(/\(([イロハ])\)/g, '');
+        var t = esc(m.d[i][1]).replace(/\( ([ⅰⅱⅲⅳ]|[1-9]\d?) \)/g, function (_, n) { var on = i === k && mk === '( ' + n + ' )', v = A['g' + n]; return '<span class="' + (on ? 'on' : 'of') + '">' + (v ? esc(at['g' + n].r.o[v]) : '(' + n + ')') + '</span>'; }).replace('【 X 】', '<span class="' + (p.r.k === 'S' ? 'on' : 'of') + '">X</span>').replace(/\(([イロハ])\)/g, '');
         if (i === k && p.r.k === 'U') t = t.replace(esc(p.r.u), function (u) { return '<u>' + u + '</u>'; });
         return '<p><b>' + esc(m.d[i][0]) + '</b>' + t + '</p>'; }).join('') + '</div>';
     }
@@ -86,14 +93,14 @@
       if (done) { Q.innerHTML = ''; Q.hidden = true; return; }
       var p = at[cur], r = p.r, t = '';
       if (P.length > 1) t += '<div class="ke-nav" role="group" aria-label="答える所">' + P.map(function (x) { return '<button type="button" data-go="' + x.id + '" class="' + (full(x) ? 'in' : '') + '" aria-pressed="' + (x.id === cur) + '" aria-label="' + esc(x.n) + (full(x) ? '（答えた）' : '（まだ）') + '">' + esc(x.n) + '</button>'; }).join('') + '</div>';
-      t += near(p) + '<p class="ke-q">' + (r.k === 'G' && solo ? '<b>空所</b>に、いちばん合う物は？' : r.k === 'G' ? '<b>空所 (' + esc(p.n) + ')</b>に入る' + (/[ⅰⅱⅲⅳ]/.test(p.n) ? '語' : '文') + 'は？<small>同じ物は1回だけ</small>' : r.k === 'U' && solo && r.u.length > 40 ? '<b>下線部</b>の言い換えに、いちばん合う物は？' : r.k === 'U' ? '<b lang="en">' + esc(r.u) + '</b>の意味に、いちばん近い物は？' : '<b>空所 X</b>に入る語を、順に押す<small>' + esc(r.n) + '</small>') + '</p>';
+      t += near(p) + '<p class="ke-q">' + (r.er ? '<b>誤り</b>がある下線部は？' : r.k === 'G' && solo ? '<b>空所</b>に、いちばん合う物は？' : r.k === 'G' ? '<b>空所 (' + esc(p.n) + ')</b>に入る' + (/[ⅰⅱⅲⅳ]/.test(p.n) ? '語' : '文') + 'は？<small>同じ物は1回だけ</small>' : r.k === 'U' && solo && r.u.length > 40 ? '<b>下線部</b>の言い換えに、いちばん合う物は？' : r.k === 'U' ? '<b lang="en">' + esc(r.u) + '</b>の意味に、いちばん近い物は？' : '<b>空所 X</b>に入る語を、順に押す<small>' + esc(r.n) + '</small>') + '</p>';
       if (r.k === 'G') t += opts(r, function (k) { return A[cur] === k; }, function (k) { var u = P.filter(function (x) { return x.r === r && x.id !== cur && A[x.id] === k; })[0]; return u ? u.n : ''; });
       else if (r.k === 'U') t += opts(r, function (k) { return A[cur] === k; }, function () { return ''; });
       else {
         var a = A[cur], S = sent(p), has = a.some(function (x) { return x.add != null; });
         t += '<div class="ke-s" lang="en" aria-label="並べた語">' + (S.length ? S.map(function (x) { return x.gv ? '<span class="gv">' + esc(x.w) + '</span>' : x.t.add != null ? '<input class="t-input" id="keAdd" value="' + esc(x.t.add) + '" placeholder="1語" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14" aria-label="補う語">' : '<button type="button" data-out="' + a.indexOf(x.t) + '">' + esc(x.w) + '</button>'; }).join('') : '<em>ここに並びます</em>') + '</div>' +
           '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.some(function (x) { return x.i === i; }); return '<button type="button" data-in="' + i + '"' + (u || S.length >= size(p) ? ' disabled' : '') + (u ? ' class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (has || S.length >= size(p) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div>' +
-          '<div class="ke-sc2"><span class="t-num">' + S.length + ' / ' + size(p) + '語</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
+          '<div class="ke-sc2"><span class="t-num">' + S.length + ' / ' + size(p) + unit(r.g) + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
       }
       Q.innerHTML = t;
       Q.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { cur = b.dataset.go; draw(); }; });
@@ -117,7 +124,7 @@
 
     /* 解説：1か所ずつ。まちがえた時は「選んだ物が、なぜちがうか」を先に出す */
     function why(r, k) { var w = r.w && r.w[k]; return w ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p><p>' + esc(w[1]) + '</p>' : ''; }
-    function other(r, vs) { return '<details class="ke-more"><summary>ほかの選択肢がちがう理由</summary><dl>' + Object.keys(r.o).filter(function (k) { return r.w[k]; }).map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span><small>' + esc(tag(r.w[k][0])) + '</small></dt><dd>' + esc(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
+    function other(r, vs) { return '<details class="ke-more"><summary>' + (r.er ? 'ほかの下線が正しい理由' : 'ほかの選択肢がちがう理由') + '</summary><dl>' + Object.keys(r.o).filter(function (k) { return r.w[k]; }).map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span><small>' + esc(tag(r.w[k][0])) + '</small></dt><dd>' + esc(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
     function explain() {
       var h = '';
       m.q.forEach(function (r, i) {
@@ -157,10 +164,10 @@
   /* ---------- 長文（内容一致など）。2026/12/27 ----------
      画面の1問＝本文1つ。上に本文、下のシートに設問1つ（シートはたためる）。本文を見ながら答えられる
        m.p 本文の段落の並び（{ h: 小見出し・〔イ〕などの空欄 } か、文字列）。文字列の中の印：⟦イ|語句⟧＝下線、( A )＝空所、【 X 】＝整序の空所（2つある時は、設問の n と同じ字）
-       m.q 設問：k 'M' 4択 / 'T' 本文に合うか / 'C' 組み合わせ（8択） / 'S' 整序（会話文と同じ形）
+       m.q 設問：k 'M' 4択（kind 'err' は誤り指摘：本文の ⟦26.1|語句⟧ が問26の下線1） / 'T' 本文に合うか / 'C' 組み合わせ（8択） / 'S' 整序（会話文と同じ形）
          共通 l 設問の番号・n 記号・i 何を答えるか・s 設問文（英文）・v 正解・x 理由・p 根拠の段落 [番号…]・hl 根拠の語句 [[段落, 語句]…]
          M は o 選択肢・w { 記号: [誤答の型, 理由] }・hd 語句と意味（あれば）・once 同じ選択肢を分け合う設問の組（各1回。w に無い物は、ほかの空所の正解）、C は c 空欄の並び・hs 見出し・o { 記号: [番号…] }・ng 迷いやすい組
-       m.ja 段落ごとの訳（m.p と同じ並び）・sr 整理・fl 流れ・sa 身につけること・mt ドリルのまとめ・wd 語句・bg 背景・go 目標の数・min 目安の分
+       m.ja 段落ごとの訳（m.p と同じ並び）・sr 整理・fl 流れ・sa 身につけること・mt ドリルのまとめ・wd 語句・nw 本文の下に出す用語の注 [[語, 意味]…]・bg 背景・go 目標の数・min 目安の分
      記述の巻（2026/12/27）で足した物：
          S … n 空所の印（本文の【 あ 】と同じ字。h は見せる字）・lack 1語補う・sh 同じ語群を2つの空所で分け合う印
          W … 打って答える（抜き出し・和文英訳）。i 指示・v 正解・alt ほかの正解・wc 決まった語数・gv 最初の語・self 合わない時に、模範解答と自分で比べて決める
@@ -170,10 +177,13 @@
      総合模試（kouza-moshi.js）で足した形：段落 { w 話す人（'' は場面の説明）, t 文 }＝会話文・M の once 同じ組の空所で各1回だけ使う10択・S の sh 2つの空所で語群を分け合う・more 使わない語の数
        c.ex … 通しで解く時（答えだけを入れる。採点も解説も出さない）{ a 答え, put(答え), cur, head 上の帯, go(ずれ) となりの大問へ, last 最後の大問か }、c.rv … 採点の後に解説を見る時 { a 答え, sec, nx ボタンの言葉 }
      答え合わせの後：シートに1問ずつの解説、本文に根拠の段落と語句。解説の「第3段落」を押すと、本文のそこへ動く */
-  var TN = { '逆': '本文と逆', '記述なし': '本文に書いていない', 'すり替え': '人・物・数字のすり替え', '流用': '本文の語句の流用', '一部': '一部だけ・問いに答えていない', '言い過ぎ': '言い過ぎ', '論理': '前後の流れに合わない', '意味': '意味がちがう', '反意': '反対の意味', '連想': '字面からの連想', '語法': '語の使い方', '文法': '文の形', '本文どおり': '本文に合っている', '記述あり': '本文に書いてある', '同頭': '綴りが似ているだけ', '強弱': '強さがちがう', 'コロケーション': '語の結びつき' };
+  var TN = { '逆': '本文と逆', '記述なし': '本文に書いていない', 'すり替え': '人・物・数字のすり替え', '流用': '本文の語句の流用', '一部': '一部だけで足りない', '言い過ぎ': '言い過ぎ', '論理': '前後の流れに合わない', '意味': '意味がちがう', '反意': '反対の意味', '連想': '字面からの連想', '語法': '語の使い方', '文法': '文の形', '半分': '半分だけ正しい', '本文どおり': '本文に合っている', '記述あり': '本文に書いてある', '同頭': '綴りが似ているだけ', '強弱': '強さがちがう', 'コロケーション': '語の結びつき' };
   var TYP = 'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
   function put(r, a) { a = a.map(function (g) { return { w: r.g[g], g: g }; }); if (r.at && (a.length || !r.sh)) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 }); return a; }   // 並べた語に、与えられた語を足す
-  function hit(r, a) { return r.k !== 'S' ? !!a && a === r.v : !!a && !!a.length && [r.v].concat(r.alt || []).some(function (v) { return norm(v) === norm(put(r, a).map(function (x) { return x.w; }).join(' ')); }); }
+  function wn(t) { t = String(t); if (t.normalize) t = t.normalize('NFKC'); return t.replace(/[’‘`´′]/g, "'").replace(/[‐‑−ー]/g, '-').replace(/[—–]/g, ' ').replace(/[.,;:!?"“”()、。，．]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function whole(r, t) { var g = r.gv ? wn(r.gv) + ' ' : ''; t = wn(t); return g && t.indexOf(g) !== 0 ? g + t : t; }   // 最初の語が決まっている文：打っても打たなくてもよい
+  function gotF(r, a, k) { return [r.b].concat(r.alt || []).some(function (v) { return (k == null ? v : [v[k]]).every(function (x, j) { return wn(x) === wn(k == null ? a[j] : a[k]); }); }); }
+  function hit(r, a) { if (r.k === 'W') return !!a && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === whole(r, a); }); if (r.k === 'F') return !!a && gotF(r, a); return r.k !== 'S' ? !!a && a === r.v : !!a && !!a.length && [r.v].concat(r.alt || []).some(function (v) { return norm(v) === norm(put(r, a).map(function (x) { return x.w; }).join(' ')); }); }
   function judge(m, A) {   // 1題ぶんの○×。語群を分け合う整序の別解は、組（m.pair）でそろった時だけ
     var R = m.q.map(function (r, i) { return hit(r, A[i]); });
     (m.pair || []).forEach(function (p) { var ix = p[0]; if (p[1].every(function (v, k) { return norm(v) === norm(put(m.q[ix[k]], A[ix[k]] || []).map(function (x) { return x.w; }).join(' ')); })) ix.forEach(function (i) { R[i] = true; }); });
@@ -191,17 +201,14 @@
     var qb = s.querySelector('[data-quit]'); if (qb) qb.onclick = c.quit;
     if (window.ResizeObserver) new ResizeObserver(function () { s.style.paddingBottom = S.offsetHeight + 28 + 'px'; }).observe(S);   // シートの高さの分だけ、下をあける
 
-    function size(r) { return norm(r.v).split(' ').length; }
+    function size(r) { return need(r); }
     function sent(i) { var r = L[i], a = A[i].map(function (g) { return typeof g === 'object' ? { w: g.t || '＿＿', g: g, add: 1 } : { w: r.g[g], g: g }; }); if (r.at) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 }); return a; }
     function text(i) { return L[i].k === 'F' ? A[i].join(' / ') : L[i].k === 'W' ? A[i] : sent(i).map(function (x) { return x.w; }).join(' '); }
     function free(r) { return !!m.no && !!(r.sh || r.more); }   // 模試：使わない語がある・語群を分け合う整序は、語の数を教えない（打ち切りも可）
     function taken(i, k) { return find(function (r) { var j = L.indexOf(r); return j !== i && r.once && r.once === L[i].once && A[j] === k; }); }   // 各1回の10択：その記号を使った、ほかの空所
     function full(i) { return L[i].k === 'S' ? free(L[i]) ? A[i].length > 0 : sent(i).length === size(L[i]) && !A[i].some(function (g) { return g.t === ''; }) : L[i].k === 'F' ? A[i].every(Boolean) : L[i].k === 'W' ? !!words(A[i]) : !!A[i]; }
     /* 打って答える物（W 文・F 空所に1語ずつ）：大文字小文字・句読点・全角半角・引用符のちがいは、同じと見る */
-    function wn(t) { t = String(t); if (t.normalize) t = t.normalize('NFKC'); return t.replace(/[’‘`´′]/g, "'").replace(/[‐‑−ー]/g, '-').replace(/[—–]/g, ' ').replace(/[.,;:!?"“”()、。，．]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
     function words(t) { t = wn(t); return t ? t.split(' ').length : 0; }
-    function whole(r, t) { var g = r.gv ? wn(r.gv) + ' ' : ''; t = wn(t); return g && t.indexOf(g) !== 0 ? g + t : t; }   // 最初の語が決まっている文：打っても打たなくてもよい
-    function gotF(r, a, k) { return [r.b].concat(r.alt || []).some(function (v) { return (k == null ? v : [v[k]]).every(function (x, j) { return wn(x) === wn(k == null ? a[j] : a[k]); }); }); }
     function good(i) { var r = L[i]; return m.no ? judge(m, A)[i] : r.k === 'W' ? !!mine[i] || [r.v].concat(r.alt || []).some(function (v) { return wn(v) === whole(r, A[i]); }) : r.k === 'F' ? gotF(r, A[i]) : r.k === 'S' ? full(i) && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === wn(text(i)); }) : A[i] === r.v; }
     function left() { return L.filter(function (_, i) { return !full(i); }).length; }
     function cls(i) { return done ? (done === 'gave' || good(i) ? ' ok' : ' ng') + (i === cur ? ' cur' : '') : i === cur ? ' cur' : ''; }
@@ -215,8 +222,9 @@
     function para(t, k) {
       if (done) (L[cur].hl || []).forEach(function (x) { if (x[0] === k) t = t.replace(x[1], function (y) { return '\u0001' + y + '\u0002'; }); });
       return esc(t).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>')
+        .replace(/⟦(\d+)\.(\d)\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
         .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && /ref|para|word/.test(r.kind); }); return '<span role="button" tabindex="0" class="ke-u' + (i >= 0 && L[i].kind === 'word' ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
-        .replace(/\( ([A-Jⅰ-ⅹ1-9イロハニあ-え]) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
+        .replace(/\( ([A-Ja-jⅰ-ⅹイロハニあ-え]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
         .replace(/\( ([1-9]) \)/g, function (x, n) { var i = find(function (r) { return r.k === 'F'; }), v; if (i < 0) return x; v = done === 'gave' ? L[i].b[n - 1] : A[i][n - 1]; return '<span role="button" tabindex="0" class="ke-h yn-fh' + (done ? done === 'gave' || gotF(L[i], A[i], n - 1) ? ' ok' : ' ng' : '') + (v ? ' in' : '') + '" data-go="' + i + '" data-f="' + n + '" aria-label="空所' + n + (v ? ' ' + esc(v) : '') + '"><i>(' + n + ')</i>' + (v ? '&ensp;' + esc(v) : '') + '</span>'; })
         .replace(/【 (\S+) 】/g, function (_, n) { var i = find(function (r) { return r.k === 'S' && r.n === n; }); if (i < 0) i = find(function (r) { return r.k === 'S'; }); n = L[i].h || n; return slot(i, n, done === 'gave' ? L[i].v : A[i].length ? text(i) : ''); });
     }
@@ -227,10 +235,10 @@
         if (!jaP || !m.ja[i]) g = '';
         if (p.j) return '<p class="yn-n">' + esc(p.j) + '</p>';
         if (p.h) { var w = p.h.match(/^〔(.)〕$/), q = w ? find(function (r) { return r.k === 'C' && r.hs; }) : -1; if (q < 0) return '<h2 class="yn-h" lang="en">' + esc(p.h) + '</h2>' + g; var v = pick(q, L[q].c.indexOf(w[1])); return '<h2 class="yn-h">' + slot(q, p.h, v ? L[q].hs[v] : '') + '</h2>'; }
-        if (p.t != null) return '<div class="yn-tk' + (p.w ? '' : ' sc') + '">' + (p.w ? '<b>' + esc(p.w) + '</b>' : '') + '<p lang="en">' + para(p.t, 0) + '</p>' + g + (done && jaP && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : p.w ? 'この発言の訳' : '場面の訳') + '</button>' : '') + '</div>';
+        if (p.t != null) return '<div class="yn-tk' + (p.w ? '' : ' sc') + '">' + (p.w ? '<b>' + esc(p.w) + '</b>' : '') + '<p lang="en">' + para(p.t, 0) + '</p>' + g + (done && jaP && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : /^\d+$/.test(p.w) ? 'この文の訳' : p.w ? 'この発言の訳' : '場面の訳') + '</button>' : '') + '</div>';
         t = '<div class="yn-g' + (ev.indexOf(pn[i]) >= 0 ? ' ev' : '') + '" data-p="' + pn[i] + '"><b class="t-num" aria-hidden="true">' + pn[i] + '</b><div><p lang="en">' + para(p, pn[i]) + '</p>' + g + (done && jaP && m.ja[i] && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : 'この段落の訳') + '</button>' : '') + '</div></div>';
-        return t; }).join('');
-      D.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { go(+b.dataset.go, true); var f = b.dataset.f && B.querySelector('[data-f="' + b.dataset.f + '"]'); if (f) f.focus(); }; b.onkeydown = key; });
+        return t; }).join('') + (m.nw && m.nw.length ? '<dl class="yn-nw">' + m.nw.map(function (x) { return '<div><dt lang="en">' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '');
+      D.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { if (b.dataset.er && !done) A[+b.dataset.go] = b.dataset.er; go(+b.dataset.go, true); var f = b.dataset.f && B.querySelector('[data-f="' + b.dataset.f + '"]'); if (f) f.focus(); }; b.onkeydown = key; });
       D.querySelectorAll('[data-ja]').forEach(function (b) { b.onclick = function () { seen[b.dataset.ja] = !seen[b.dataset.ja]; drawP(); }; });
       var al = D.querySelector('[data-all]'); if (al) al.onclick = function () { seen.all = !seen.all; drawP(); };
     }
@@ -267,7 +275,7 @@
       else if (r.k === 'S') {
         var S1 = sent(cur), a = A[cur];
         t = ask(r) + '<div class="ke-s" lang="en" aria-label="並べた語">' + (S1.length ? S1.map(function (x) { return x.gv ? '<span class="gv">' + esc(x.w) + '</span>' : x.add ? '<input class="t-input" id="ynAdd" value="' + esc(x.g.t) + '" placeholder="1語" ' + TYP + ' maxlength="14" aria-label="補う語">' : '<button type="button" data-out="' + a.indexOf(x.g) + '">' + esc(x.w) + '</button>'; }).join('') : '<em>ここに並びます</em>') + '</div>' +
-          '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.indexOf(i) >= 0 || (r.sh && L.some(function (x, j) { return j !== cur && x.sh === r.sh && A[j].indexOf(i) >= 0; })); return '<button type="button" data-in="' + i + '"' + (u ? ' disabled class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (a.some(function (x) { return typeof x === 'object'; }) || S1.length >= size(r) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div><div class="ke-sc2"><span class="t-num">' + (!free(r) ? S1.length + ' / ' + size(r) + '語' : r.sh ? 'のこり ' + (r.g.length - L.reduce(function (n, x, j) { return n + (x.sh === r.sh ? A[j].length : 0); }, 0)) + '語' : '並べた語 ' + S1.length + '語') + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
+          '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.indexOf(i) >= 0 || (r.sh && L.some(function (x, j) { return j !== cur && x.sh === r.sh && A[j].indexOf(i) >= 0; })); return '<button type="button" data-in="' + i + '"' + (u ? ' disabled class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (a.some(function (x) { return typeof x === 'object'; }) || S1.length >= size(r) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div><div class="ke-sc2"><span class="t-num">' + (!free(r) ? S1.length + ' / ' + size(r) + unit(r.g) : r.sh ? 'のこり ' + (r.g.length - L.reduce(function (n, x, j) { return n + (x.sh === r.sh ? A[j].length : 0); }, 0)) + '語' : '並べた語 ' + S1.length + '語') + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
       } else if (r.k === 'W') {
         t = ask(r) + '<div class="yn-w">' + (r.gv ? '<b lang="en">' + esc(r.gv) + '</b>' : '') + '<textarea class="t-input" id="ynW" lang="en" rows="' + (words(r.v) > 4 ? 2 : 1) + '" ' + TYP + ' maxlength="240" placeholder="ここに英語を打つ" aria-label="答え">' + esc(A[cur]) + '</textarea></div><div class="ke-sc2"><span class="t-num" id="ynC"></span></div>';
       } else if (r.k === 'F') {
@@ -275,7 +283,7 @@
       } else {
         var o = r.k === 'T' ? { T: '合う', F: '合わない' } : r.o, ks = Object.keys(o);
         var tk = {}; if (r.once) ks.forEach(function (k) { var j = taken(cur, k); if (j >= 0) tk[k] = no(j); });
-        t = ask(r) + heads(r) + '<div class="ke-o' + (r.k !== 'M' || ks.every(function (k) { return o[k].length < 15; }) ? ' s' + (r.k === 'M' ? long(o) : '') : '') + '">' + ks.map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + (A[cur] === k) + '"' + (tk[k] ? ' class="used" aria-label="' + k + ' ' + esc(o[k]) + '（' + esc(tk[k]) + 'で使用）"' : '') + '><i>' + k + '</i>' + (r.k === 'C' ? combo(r, k) : '<span' + (r.k === 'M' ? ' lang="en"' : '') + '>' + esc(o[k]) + '</span>') + (tk[k] ? '<small>(' + esc(tk[k]) + ')で使用</small>' : '') + '</button>'; }).join('') + '</div>';
+        t = ask(r) + heads(r) + '<div class="ke-o' + (r.k !== 'M' || ks.every(function (k) { return o[k].length < 15; }) ? ' s' + (r.k === 'M' ? long(o) + (ks.some(function (k) { return o[k].split(' ').some(function (w) { return w.length > 11; }); }) ? ' xl' : '') : '') : '') + '">' + ks.map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + (A[cur] === k) + '"' + (tk[k] ? ' class="used" aria-label="' + k + ' ' + esc(o[k]) + '（' + esc(tk[k]) + 'で使用）"' : '') + '><i>' + k + '</i>' + (r.k === 'C' ? combo(r, k) : '<span' + (r.k === 'M' ? ' lang="en"' : '') + '>' + esc(o[k]) + '</span>') + (tk[k] ? '<small>(' + esc(tk[k]) + ')で使用</small>' : '') + '</button>'; }).join('') + '</div>';
       }
       B.innerHTML = t; B.hidden = shut;
       var W = B.querySelector('#ynW'), wc = B.querySelector('#ynC'), ad = B.querySelector('#ynAdd'), ab = B.querySelector('[data-add]'), cnt = function () { wc.textContent = (words(A[cur]) ? words(whole(L[cur], A[cur])) : 0) + '語' + (L[cur].wc ? ' / ' + L[cur].wc + '語' : ''); };
@@ -335,7 +343,7 @@
     function more(t, b, op) { return b ? '<details class="ke-more"' + (op ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>' : ''; }
     function summary() {
       var h = '', ts = {}, tn = 0;
-      L.forEach(function (r, i) { var w = r.w && !good(i) && r.w[A[i]]; if (w) { ts[w[0]] = (ts[w[0]] || 0) + 1; tn++; } });
+      L.forEach(function (r, i) { var w = r.w && r.kind !== 'err' && !good(i) && r.w[A[i]]; if (w) { ts[w[0]] = (ts[w[0]] || 0) + 1; tn++; } });
       if (m.min && done !== 'gave' && sec) h += '<dl class="yn-time"><div><dt>かかった時間</dt><dd><b class="t-num">' + Math.max(1, Math.round(sec / 60)) + '</b>分</dd></div><div><dt>目安</dt><dd><b class="t-num">' + m.min + '</b>分</dd></div></dl>';
       if (tn) h += '<section class="yn-ts"><h3>今回選んだ誤答の型</h3><ul>' + Object.keys(ts).map(function (k) { return '<li><span>' + esc(k.split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</span><b><span class="t-num">' + ts[k] + '</span>問</b></li>'; }).join('') + '</ul></section>';
       if (m.sa) h += '<div class="rm-pt"><small>この題で身につけること</small><p>' + esc(m.sa) + '</p></div>';

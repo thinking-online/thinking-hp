@@ -12,13 +12,13 @@ export function pick(cfg, who, now = Date.now()) {
     const s = cfg && cfg.semi;
     if (s === undefined || s === null) return undefined;
     if (!(s.on === true || (s.on === 'tester' && who.tester)) || !Array.isArray(s.list)) return null;   // on: 'tester' … 確かめる人だけに出す
-    if (who.juku && s.juku !== true) return null;
+    if (who.juku) return null;   // 塾生には出さない（設定でも出せない。塾長 2026/12/28）
     const L = s.list.map(x => {
       const id = str(x && x.id, 20), title = str(x && x.title, 40), a = Date.parse(x && x.start), z = Date.parse(x && x.end);
       return id && title && a < z && now < z && Array.isArray(x.lv) && x.lv.includes(who.lv) ? { x, id, title, a, z } : null;
     }).filter(Boolean).sort((p, q) => p.a - q.a);
     if (!L.length) return null;
     const { x, id, title, a, z } = L[0], url = now >= a - MAE ? https(x.url) : '', img = pic(x.img), icon = pic(x.icon);
-    return { id, title, lead: str(x.lead, 120), start: new Date(a).toISOString(), end: new Date(z).toISOString(), now, ...(img ? { img } : {}), ...(icon ? { icon } : {}), ...(url ? { url } : {}) };
+    return { id, title, lead: str(x.lead, 120), start: new Date(a).toISOString(), end: new Date(z).toISOString(), now, ...(img ? { img } : {}), ...(str(x.stamp, 8) ? { stamp: str(x.stamp, 8), sub: str(x.sub, 14), call: str(x.call, 14) } : {}), ...(icon ? { icon } : {}), ...(url ? { url } : {}) };
   } catch { return null; }
 }

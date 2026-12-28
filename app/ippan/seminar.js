@@ -26,10 +26,18 @@
 
   /* ---------- 下から出る画面 ---------- */
   function big() { return typeof S.img === 'string' && /^\/app\/img\/[\w-]+\.webp$/.test(S.img) && !ngImg[S.img] ? S.img : ''; }
-  function face(w, a, m, join) {   // 画像つきの形
-    return '<img class="sm-img" src="' + big() + '" width="800" height="1000" alt="' + esc(S.title.replace(/\n/g, '') + '（' + a.day + a.t + 'から）') + '">' +
-      '<button class="sm-x on-img" type="button" data-semix aria-label="とじる">' + X_SVG + '</button>' + (S.lead ? '<p class="sm-l">' + esc(S.lead) + '</p>' : '') +
-      '<p class="sm-h">' + (w === 'before' ? '<b>' + m.t + '</b>から、ここから入れます' : !join ? 'いま、入口を準備しています' : w === 'live' ? 'いま開催中' : 'まもなく始まります') + '</p>' +
+  function eve(a) { return a.k !== jst(now()).k ? a.day : +a.t.split(':')[0] >= 17 ? '今夜' : '今日'; }
+  function left() {   // 始まるまで（1分ごと）
+    var n = Math.max(1, Math.ceil((Date.parse(S.start) - now()) / 60e3)), d = Math.floor(n / 1440), h = Math.floor(n % 1440 / 60), u = function (v, t) { return '<b>' + v + '</b>' + t; };
+    return '開始まで あと ' + (d ? u(d, '日') : '') + (h ? u(h, '時間') : '') + (d || h && !(n % 60) ? '' : u(n % 60, '分'));
+  }
+  function face(w, a, m, join) {   // 画像つきの形。stamp がある時は「緊急開催決定！」の帯・呼びかけ・残り時間の形（塾長が 2026/12/28 に決めた見た目）
+    var im = '<img class="sm-img" src="' + big() + '" width="800" height="1000" alt="' + esc(S.title.replace(/\n/g, '') + '（' + a.day + a.t + 'から）') + '">', x = '<button class="sm-x on-img" type="button" data-semix aria-label="とじる">' + X_SVG + '</button>';
+    var ima = !join ? 'いま、入口を準備しています' : w === 'live' ? 'いま開催中' : 'まもなく始まります';
+    if (S.stamp) return '<p class="sm-st"><b>' + esc(S.stamp) + '</b></p>' + x + im + '<div class="sm-un"><p class="sm-call">' + (S.sub ? '<span>' + esc(S.sub) + '</span>' : '') + (S.call ? '<b>' + esc(S.call) + '</b>' : '') + '</p>' +
+      '<p class="sm-c' + (w === 'before' ? '" data-semileft>' + left() : join ? ' now">' + ima : ' jun">' + ima) + '</p>' +
+      (join ? go('t-btn go', 'いますぐ入る') : '<button class="t-btn go" type="button" data-semix>' + (w === 'before' ? eve(a) + ' 参加する' : 'わかった') + '</button>') + '</div>';
+    return x + im + (S.lead ? '<p class="sm-l">' + esc(S.lead) + '</p>' : '') + '<p class="sm-h">' + (w === 'before' ? '<b>' + m.t + '</b>から、ここから入れます' : ima) + '</p>' +
       (join ? go('t-btn go', '参加する') : '<button class="t-btn go" type="button" data-semix>わかった</button>');
   }
   function body(w) {
@@ -42,7 +50,7 @@
       '<p class="sm-n"><b>無料</b></p>' +
       (join ? go('t-btn go', '参加する') : '<p class="sm-h">' + (w === 'before' ? '<b>' + m.t + '</b>から、ここから入れます' : 'いま、入口を準備しています') + '</p><button class="t-btn go" type="button" data-semix>わかった</button>');
   }
-  function fill(w) { sheet.dataset.w = w + !!S.url; sheet.innerHTML = body(w); sheet.classList.toggle('pic', !!big());
+  function fill(w) { sheet.dataset.w = w + !!S.url; sheet.innerHTML = body(w); sheet.classList.toggle('pic', !!big()); sheet.classList.toggle('st', !!(big() && S.stamp));
     if (big()) {
       var u = S.img; sheet.removeAttribute('aria-labelledby'); sheet.setAttribute('aria-label', S.title.replace(/\n/g, ''));
       sheet.querySelector('.sm-img').onerror = function () { ngImg[u] = 1; if (sheet && S) fill(when()); };   // 画像が読めない時は、文字の形に
@@ -54,7 +62,8 @@
     scrim = document.createElement('div'); scrim.className = 't-scrim'; scrim.onclick = shut;
     sheet = document.createElement('section'); sheet.className = 't-sheet sm-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.tabIndex = -1;
     fill(w); document.body.appendChild(scrim); document.body.appendChild(sheet);
-    void sheet.offsetWidth; scrim.classList.add('on'); sheet.classList.add('on'); document.addEventListener('keydown', key);
+    void sheet.offsetWidth; if (big() && S.stamp) { sheet.classList.add('go-in'); scrim.classList.add('sm-dark'); setTimeout(function (s) { s.classList.remove('go-in'); }, 1300, sheet); }   // 出方（1.2秒まで）
+    scrim.classList.add('on'); sheet.classList.add('on'); document.addEventListener('keydown', key);
     try { sheet.focus({ preventScroll: true }); } catch (e) {}
     mark(S.id); want = false;
   }
@@ -72,10 +81,10 @@
     if (!bar) { bar = document.createElement('div'); bar.className = 'sm-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'セミナーのお知らせ'); }
     if (bar.parentNode !== tab.parentNode) tab.parentNode.insertBefore(bar, tab);
     document.body.classList.add('sm-on');
-    var a = jst(Date.parse(S.start)), ic = big() && typeof S.icon === 'string' && /^\/app\/img\/[\w-]+\.webp$/.test(S.icon) ? S.icon : '', k = [S.id, S.title, S.start, ic, w, S.url || '', jst(now()).k].join('|'); if (bar.dataset.k === k) return;
+    var a = jst(Date.parse(S.start)), ic = big() && typeof S.icon === 'string' && /^\/app\/img\/[\w-]+\.webp$/.test(S.icon) ? S.icon : '', k = [S.id, S.title, S.start, S.stamp, ic, w, S.url || '', jst(now()).k].join('|'); if (bar.dataset.k === k) return;
     bar.dataset.k = k;
-    var h = w === 'live' ? 'いま開催中' : w === 'soon' ? 'まもなく始まります' : (a.k === jst(now()).k ? '今日 ' : a.day + ' ') + a.t + 'から';
-    bar.innerHTML = '<button type="button" class="sm-b" aria-haspopup="dialog">' + (ic ? '<img src="' + ic + '" width="44" height="44" alt="">' : '') + '<span class="sm-bt"><b>' + h + '</b><span>' + esc(S.title.replace(/\n/g, '')) + '</span></span></button>' + (w !== 'before' && S.url ? go('sm-go', '参加する') : '<button type="button" class="sm-go sub">くわしく</button>');
+    var h = w === 'live' ? 'いま開催中' : w === 'soon' ? 'まもなく始まります' : S.stamp ? eve(a) + a.t : (a.k === jst(now()).k ? '今日 ' : a.day + ' ') + a.t + 'から';
+    bar.innerHTML = '<button type="button" class="sm-b" aria-haspopup="dialog">' + (ic ? '<img src="' + ic + '" width="44" height="44" alt="">' : '') + '<span class="sm-bt"><b>' + h + '</b><span>' + (S.stamp ? '<i class="sm-tag">' + esc(S.stamp.replace(/決定.*$/, '')) + '</i>' : '') + esc(S.title.replace(/\n/g, '')) + '</span></span></button>' + (w !== 'before' && S.url ? go('sm-go', S.stamp ? 'いますぐ入る' : '参加する') : '<button type="button" class="sm-go sub">くわしく</button>');
     bar.querySelectorAll('button').forEach(function (b) { b.onclick = function () { if (S) open(when()); }; });
   }
   function gone() { S = null; want = false; if (sheet) shut(); if (bar) { bar.remove(); bar.dataset.k = ''; } document.body.classList.remove('sm-on'); }
@@ -84,6 +93,7 @@
     if (!S) return;
     var w = when(); if (w === 'end') return gone();
     if (sheet && sheet.dataset.w !== w + !!S.url) fill(w);
+    var lf = sheet && sheet.querySelector('[data-semileft]'); if (lf) { var tx = left(); if (lf.innerHTML !== tx) lf.innerHTML = tx; }
     if (cur && !sheet && !(want && cur === 'room')) strip(w);
     if (want && !sheet && cur === 'room' && Date.now() >= ready && !busy()) open(w);
     // 入口がまだ届いていない時：自習室・ランキングは画面の読み直し（1分ごと）で届く。ほかのタブの間だけ、ここで取りに行く
@@ -106,7 +116,7 @@
     var t = { before: a - 3 * 3600e3, soon: a - 10 * 60e3, live: a + 10 * 60e3, end: z }[w] || a - 3 * 3600e3;
     var lv = +q.get('semilv') || (hs ? 12 : 10), pic = q.get('semiimg') !== '0';
     var LEAD = lv < 10 ? '中学生も参加できます。冬休みにやり切る1単元の選び方を話します。' : lv < 12 ? '最初にやり切る1単元の選び方と、冬休みの残りの日の使い方を話します。' : lv < 13 ? '残りの日数を志望学部別にどう分けるかと、今夜から3日間の予定の立て方を話します。' : '残りの日数を志望学部別にどう分けるか、過去問1年分を次の点につなげる直し方を話します。';
-    return { id: 'pv' + (hs ? 21 : 19), img: pic ? (hs ? '/app/img/c4b3af99db.webp' : '/app/img/dcf3c120da.webp') : undefined, icon: pic ? (hs ? '/app/img/6948d1e1ee.webp' : '/app/img/494184c9fb.webp') : undefined, title: hs ? '残りの日は、志望学部で使い方が変わる' : 'この冬、「この単元だけはできた」を作る',
+    return { id: 'pv' + (hs ? 21 : 19), stamp: pic ? '緊急開催決定！' : undefined, sub: '今夜、ゲリラ企画', call: lv < 10 ? '中学生も参加OK' : lv < 12 ? '高1・高2のきみへ' : '高3・既卒のきみへ', img: pic ? (hs ? '/app/img/c4b3af99db.webp' : '/app/img/dcf3c120da.webp') : undefined, icon: pic ? (hs ? '/app/img/6948d1e1ee.webp' : '/app/img/494184c9fb.webp') : undefined, title: hs ? '残りの日は、志望学部で使い方が変わる' : 'この冬、「この単元だけはできた」を作る',
       lead: LEAD,
       start: new Date(a).toISOString(), end: new Date(z).toISOString(), now: t, url: w !== 'before' && q.get('semiurl') !== '0' ? 'https://zoom.us/' : undefined };
   }

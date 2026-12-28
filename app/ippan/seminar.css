@@ -27,6 +27,35 @@
 .pic .sm-h { margin-top: 10px; }
 .pic .t-btn { margin-top: 12px; }
 
+/* 「緊急開催決定！」の形（.st。塾長 2026/12/28「もっともっと気になる感じに」。色は thinking-ui.css の --kin-*）。
+   赤いななめの帯は、シートの上のふちに重ねる（だから overflow は visible。背の低い画面だけは、中に入れてスクロールできるようにする） */
+.sm-sheet.st { max-height: none; overflow: visible; padding: 60px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.sm-st { position: absolute; z-index: 1; top: -30px; left: -8px; right: -8px; height: 74px; display: flex; align-items: center; justify-content: center; margin: 0; border: solid transparent; border-width: 7px 0; background: linear-gradient(var(--kin-aka), var(--kin-aka)) padding-box, repeating-linear-gradient(135deg, var(--kin-ki) 0 9px, var(--kin-kuro) 9px 18px) border-box; color: var(--on-brand); transform: rotate(-4deg); box-shadow: 0 8px 22px color-mix(in srgb, black 40%, transparent); }
+.sm-st b { font: 900 34px/1 var(--f-disp); letter-spacing: .02em; white-space: nowrap; -webkit-text-stroke: 1px currentColor; }
+.sm-sheet.st .sm-x { top: 56px; right: 0; width: 40px; height: 40px; background: none; }
+.st .sm-img { max-height: min(400px, calc(100vh - 262px)); }
+.sm-call { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 17px; line-height: 1.4; white-space: nowrap; }
+.sm-call b { font-weight: 900; }
+.sm-call span { padding: 3px 8px; border-radius: var(--r-xs); background: var(--kin-ki); color: var(--kin-kuro); font-size: 15px; font-weight: 900; }
+.sm-c { display: flex; align-items: baseline; justify-content: center; min-height: 32px; margin: 8px 0 0; font-size: 15px; line-height: 32px; font-weight: 700; white-space: pre; }
+.sm-c b { margin: 0 3px; color: var(--kin-ki); font: 800 28px/32px var(--f-num); }
+.sm-c.now { color: var(--kin-ki); font-size: 20px; font-weight: 900; }
+.st .t-btn { margin-top: 10px; }
+.sm-tag { margin-right: 5px; padding: 1px 5px; border-radius: var(--r-xs); background: var(--kin-aka); color: var(--on-brand); font-size: 11px; font-style: normal; font-weight: 900; }
+@media (max-width: 359px) { .sm-call { gap: 6px; font-size: 15px; } .sm-call span { padding: 3px 6px; font-size: 13px; } }
+@media (max-height: 620px) { .sm-sheet.st { padding: 54px 20px calc(12px + env(safe-area-inset-bottom, 0px)); } .sm-sheet.st .sm-x { top: 50px; } .st .sm-img { max-height: calc(100vh - 250px); } .sm-call { margin-top: 8px; } .sm-c { margin-top: 2px; } .st .t-btn { margin-top: 6px; } }
+@media (min-width: 720px) and (min-height: 760px) { .st .sm-img { max-height: 440px; } }
+@media (max-height: 460px) { .sm-sheet.st { max-height: 96vh; overflow: auto; padding-top: 88px; } .sm-st { top: 6px; } .sm-sheet.st .sm-x { top: 80px; } .st .sm-img { max-height: 240px; } }
+/* 出方：暗くなる → 帯がドンと押される（少しゆれる）→ 画像が上がる。1.2秒まで。1回だけ */
+.t-scrim.sm-dark { background: color-mix(in srgb, black 72%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .go-in .sm-st { animation: sm-don .42s .24s cubic-bezier(.2, .9, .3, 1) both; }
+  .go-in .sm-img { animation: sm-up .42s .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .go-in .sm-un { animation: sm-up .36s .78s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes sm-don { 0% { opacity: 0; transform: rotate(-10deg) scale(1.9); } 45% { opacity: 1; transform: rotate(-4deg) scale(.95); } 62% { transform: translateX(-5px) rotate(-5.2deg) scale(1.02); } 80% { transform: translateX(4px) rotate(-3.2deg); } 100% { opacity: 1; transform: rotate(-4deg); } }
+@keyframes sm-up { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+
 /* 細い帯：下のタブのすぐ上。タブが出ていない画面（家勉部・単語のテストなど）では見えない */
 .sm-bar { display: none; }
 .cs-on.sm-on .sm-bar { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 8px; max-width: var(--page, 520px); min-height: 48px; margin: 0 auto; padding: 0 8px 0 10px; background: var(--surface); color: var(--ink); border-top: 2px solid var(--yellow); }

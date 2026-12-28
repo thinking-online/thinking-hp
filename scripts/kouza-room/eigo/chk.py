@@ -59,7 +59,7 @@ for u,un in enumerate(U):
         if 'y' in m: continue
         if 'v' in m:
             v=m['v'];nq+=1
-            if not v.get('w') or not v.get('s') or any(not s.get('m') or not s.get('e') or not s.get('j') for s in v['s']): B(i,'単語の欄が空',v.get('w'))
+            if not v.get('w') or not v.get('s') or any(not s.get('m') or not v.get('ne') and (not s.get('e') or not s.get('j')) for s in v['s']): B(i,'単語の欄が空',v.get('w'))
             continue
         if 'd' in m:
             t=m['d'][0][1];q=m['q'][0];nq+=1

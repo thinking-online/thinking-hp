@@ -33,6 +33,9 @@ def ans(q):
     if q.get('ge'): r.append('減点の例：'+json.dumps(q['ge'],ensure_ascii=False))
     return '\n'.join(r)
 R=[]
+if sel:   # 単元の番号は0から。無い番号を渡したら止める
+    X={i['id'] for un in U for i in un['items']}|{str(n) for n in range(len(U))};no=[x for x in sel if x not in X]
+    if no: sys.exit('無い番号・ID：%s（単元は 0〜%d）'%(no,len(U)-1))
 for u,un in enumerate(U):
     L=[i for i in un['items'] if not sel or str(u) in sel or i['id'] in sel]
     if not L: continue

@@ -30,6 +30,12 @@
       ['wsho-moshi', '総合模試', [7, 8, 9]],
     ],
     kbun: [
+      ['kbun-wayaku', '下線部和訳', [1]],
+      ['kbun-setsumei', '内容説明', [2]],
+      ['kbun-eisaku', '英作文', [3]],
+      ['kbun-chobun', '長文演習', [4, 5]],
+      ['kbun-goi', '語彙・構文と空所補充', [6]],
+      ['kbun-moshi', '総合模試', [7, 8, 9]],
     ],
     ksho: [
       ['ksho-senryaku', '戦略編', [0]],

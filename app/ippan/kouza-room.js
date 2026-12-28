@@ -161,6 +161,7 @@
   }
   function row(i, u, c, n, name) {
     var fin = c.d >= n;
+    if (/（読む）$/.test(u && u.part || '')) return '<button type="button" class="rm-map" data-u="' + i + '"><span class="t">' + esc(name) + '</span><span class="v">' + (fin ? '読んだ' : 'まだ') + '</span></button>';   // 問題の部屋の中の「読む章」（区分の名前が「…（読む）」）
     return '<button type="button" class="rm-map' + (fin ? ' fin' : '') + '" ' + (i === WORD ? 'data-words' : 'data-u="' + i + '"') + '><span class="t">' + esc(name) + '</span><span class="v">' + (fin ? '<i class="cr">' + CROWN + '</i>完成' : '<b class="t-num">' + rate(c.d, n) + '</b>％') + '</span><span class="bar" role="img" aria-label="' + n + 'のうち' + c.d + 'できた">' + segs(c, n) + '</span><span class="m"><span>' + c.d + ' / ' + n + (i === WORD ? '語' : '問') + '</span>' + (c.x ? '<span class="x">やり直し ' + c.x + '</span>' : '') + '</span></button>';
   }
   function lookBar() {

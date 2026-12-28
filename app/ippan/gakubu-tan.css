@@ -97,6 +97,6 @@
 /* 1冊まとめて印刷 */
 .gt-hn { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); } .gt-hn .gk-hy { width: 92px; flex: none; } .gt-hn > div { flex: 1; min-width: 0; } .gt-hn .t-btn { padding: 0 8px; font-size: 15px; }
 .gt-u .gt-gr { padding: 14px var(--gutter) 6px; font-size: 14px; font-weight: 900; background: var(--canvas); border-bottom: 1px solid var(--line); }
-.gy .h .t .n { display: none; }
+.gy .h .t .n { display: none; } .gt-dx { margin-top: 3px; } .gt-dx dt { font-size: 13px; font-weight: 700; } .gt-dx dd { margin: 0 0 8px; font-size: 14px; line-height: 1.75; } .gt-w .q .n { margin-bottom: 4px; }
 @media (max-width: 359px) { .gt-h h1.l { font-size: 17px; } .gt-b .gk-rh h1 { font-size: 20px; } .gt-od small { font-size: 11px; letter-spacing: -.02em; } .gt-od div { gap: 0 8px; padding: 6px 8px; } }
 @media (min-width: 960px) { .gt-q:not(.yn) .ke-d .ke-h:not(.in) { display: inline-flex; align-items: center; line-height: 1.2; } .gt-q:not(.yn) .ke-d .ke-h i { line-height: 1; } }

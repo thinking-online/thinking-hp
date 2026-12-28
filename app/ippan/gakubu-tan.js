@@ -44,7 +44,8 @@
   function rest(R) { return all(R).filter(function (q) { return !R.my[q]; }); }
   function long(R) { return !!R.v.items[0].m.p; }
   function card(R) { return !!R.v.items[0].m.v; }
-  function noun(R) { return long(R) ? '本文' : !card(R) && talk(R.v.items[0].m) ? '会話' : ''; }   // 1つの中に答える所がいくつもある単元は、「本文2つ」「会話2つ」と数える
+  function noun(R) { return R.v.items.every(function (it) { return places(it, 1).length < 2; }) ? '' : long(R) ? '本文' : !card(R) && talk(R.v.items[0].m) ? '会話' : ''; }   // 1つの中に答える所がいくつもある単元は、「本文2つ」「会話2つ」と数える（1文に1問だけの物は、ふつうに「2問」）
+  function ko(n) { return n + (n < 10 ? 'つ' : 'こ'); }
   function talk(m) { return !!m.d && !(m.d.length === 1 && !m.d[0][0]); }
   /* めやすの時間：中身に「目安の分」がある物はその数。無い物は、選ぶ問い30秒・並べかえと書く問い1分・自己採点3分で数える（本文を読む分として、100語で40秒を足す） */
   function secs(it) { var m = it.m; if (!m || m.v || m.y) return 0; if (m.min) return m.min * 60; var w = (m.p || []).reduce(function (n, p) { return n + String(typeof p === 'string' ? p : p.t || '').split(/\s+/).length; }, 0); return places(it, 1).reduce(function (n, p) { return n + (p.ks ? 30 : p.r.k === 'J' ? 180 : 60); }, 0) + w * .4; }
@@ -77,12 +78,12 @@
   }
   function wday(d) { return +d.slice(5, 7) + '/' + +d.slice(8) + '（' + '日月火水木金土'[new Date(d + 'T00:00:00Z').getUTCDay()] + '）'; }
   function revs(R) { var o = null, n = 0; for (var q in R.my) { var m = R.my[q]; if (m[2] && m[2] < 4 && m[3]) { if (!o || m[3] < o) { o = m[3]; n = 1; } else if (m[3] === o) n++; } } return o && { d: o, n: n }; }
-  function revH(R) { var rv = revs(R); if (!rv) return ''; var td = window.KouzaRoom._.day(); return '<p class="gt-rv"><b>' + (rv.d <= td ? '今日が復習の日です' : '次の復習は ' + wday(rv.d)) + '</b><span>' + (noun(R) ? noun(R) + rv.n + 'つ' : rv.n + (card(R) ? '語' : '問')) + '。' + (rv.d <= td ? '' : 'この日になると、') + '学部のホームの「今日やること」に出ます</span></p>'; }
+  function revH(R) { var rv = revs(R); if (!rv) return ''; var td = window.KouzaRoom._.day(); return '<p class="gt-rv"><b>' + (rv.d <= td ? '今日が復習の日です' : '次の復習は ' + wday(rv.d)) + '</b><span>' + (noun(R) ? noun(R) + ko(rv.n) : rv.n + (card(R) ? '語' : '問')) + '。' + (rv.d <= td ? '' : 'この日になると、') + '学部のホームの「今日やること」に出ます</span></p>'; }
   function go(R, lab, a) { return '<button type="button" ' + a + '>' + lab + R.ic(R.I.chev) + '</button>'; }
   function head(R, cls) {
     var s = set(R), w = where(R), its = R.v.items, n = list(R, all(R)).length, t = R.v.t;
     return '<header class="gt-h ' + (cls || '') + '"><div class="p"><img src="/app/img/uni/' + Gakubu.uni(s.id) + '.webp" alt=""><p>Vol.' + vk(R) + '　' + esc(nm(R)) + '</p><h1' + (t.length > 8 ? ' class="l"' : '') + '>' + esc(t) + '</h1></div>' +
-      '<dl>' + (w ? '<div><dt>本番で出る所</dt><dd><small>大問</small> <b>' + w + '</b></dd></div>' : '') + (card(R) ? '<div><dt>単語</dt><dd>' + big(its.length, '語') + '</dd></div>' : '<div><dt>' + (noun(R) ? noun(R) + its.length + 'つの設問' : '問題') + '</dt><dd>' + big(n, '問') + '</dd></div><div><dt>めやす</dt><dd>' + big(mins(R, all(R)), '分') + '</dd></div>') + '</dl></header>';
+      '<dl>' + (w ? '<div><dt>本番で出る所</dt><dd><small>大問</small> <b>' + w + '</b></dd></div>' : '') + (card(R) ? '<div><dt>単語</dt><dd>' + big(its.length, '語') + '</dd></div>' : '<div><dt>' + (noun(R) ? noun(R) + ko(its.length) + 'の設問' : '問題') + '</dt><dd>' + big(n, '問') + '</dd></div><div><dt>めやす</dt><dd>' + big(mins(R, all(R)), '分') + '</dd></div>') + '</dl></header>';
   }
   function aim(R) { return R.v.ne ? '<p class="gt-aim">' + esc(R.v.ne) + '</p>' : ''; }   // この単元で取れるようになる事（無くてもよい）
   function tip(R) { return R.v.k && !R.v.k.b ? '<section class="gt-tip"><h2>' + (card(R) ? '覚え方' : '解き方のコツ') + '</h2><p>' + br(R.v.k) + '</p></section>' : ''; }
@@ -93,7 +94,7 @@
     return '<section class="gt-n"><h2>' + (noun(R) || (card(R) ? '単語' : '問題')) + 'ごとの結果</h2><div class="rm-nums">' + h + '</div><p>' + ['lv1', 'lv2', 'lv3', 'lv4', 'x'].filter(function (k) { return use[k]; }).map(function (k) { return '<span><i class="' + (k === 'x' ? 'rm-lvx' : 'tg-' + k) + '"></i>' + use[k] + '</span>'; }).join('') + '<span>番号を押すと、そこから始まります</span></p></section>';
   }
   function next(R) { var us = R.home.units; for (var k = 1; k < us.length; k++) { var y = (R.u + k) % us.length; if (R.count(y).a < us[y].n) return y; } return -1; }
-  function redoT(R, n) { var g = noun(R); return g ? R.v.items.length < 2 ? 'この' + g + 'を、もう一度解く' : 'まちがえた' + g + n + 'つを、もう一度' : card(R) ? 'まだの' + n + '語を、もう一度' : 'まちがえた' + n + '問を、もう一度'; }
+  function redoT(R, n) { var g = noun(R); return g ? R.v.items.length < 2 ? 'この' + g + 'を、もう一度解く' : 'まちがえた' + g + ko(n) + 'を、もう一度' : card(R) ? 'まだの' + n + '語を、もう一度' : 'まちがえた' + n + '問を、もう一度'; }
   function wire(R, s) {
     R.on(s, '[data-back]', R.drawHome); R.on(s, '[data-pp]', function () { paper(R); });
     R.on(s, '[data-q]', function (b) { R.play(all(R), +b.dataset.q - 1); }); R.on(s, '[data-pdf]', function (b) { R.pdf(b, b.dataset.pdf); });
@@ -108,8 +109,8 @@
     if (kp && L.length) t += '<section class="gt-now"><h2>紙で解いている途中です</h2><button type="button" class="t-btn" data-ans>解き終わった。答えを入れる</button><p><button type="button" class="gt-a" data-pp>問題をもう一度印刷する</button><br><button type="button" class="gt-a" data-sc>画面で解く方に変える</button></p></section>';
     else if (got) t += '<section class="gt-now"><h2>解きかけです<span>' + hf.a.length + '問中 ' + got + '問に答えた</span></h2><button type="button" class="t-btn" data-sc>つづきから</button><p><button type="button" class="gt-a" data-pp>紙で解く方に変える</button></p></section>' + tip(R);
     else if (!C.a) t += two(cd ? '見て、<br>めくって確かめる' : '1問ずつ、<br>すぐ解説', cd ? '覚える紙と、<br>テスト' : '印刷して、<br>まとめて丸つけ', wd) + '<p class="gt-s">とちゅうでやめても、次はつづきから始まります。</p>' + tip(R);
-    else if (L.length) t += '<section class="gt-now"><h2>' + (g ? 'のこりの' + g + ' ' + big(L.length, 'つ') : 'のこり ' + big(L.length, cd ? '語' : '問')) + (cd ? '' : '<span>約' + mins(R, L) + '分</span>') + '</h2><button type="button" class="t-btn" data-sc>つづきから' + (cd ? '' : '（' + (g || '問題') + L[0] + '）') + '</button><p><button type="button" class="gt-a" data-pp>' + (cd ? '紙で覚える' : 'のこりを紙で解く') + '</button></p></section>' + nums(R) + tip(R);
-    else t += '<section class="gt-now"><h2>' + (g && n < 2 ? 'この' + g + (C.d ? 'は、できました' : 'は、まだ目標に届いていません') : big(C.d, g ? 'つ' : cd ? '語' : '問') + '<span>' + n + (g ? 'つ中、できた' + g : cd ? '語中、おぼえた語' : '問中、できた問題') + '</span>') + '</h2>' + (w.length ? '<button type="button" class="t-btn" data-redo>' + redoT(R, w.length) + '</button>' : nu >= 0 ? '<button type="button" class="t-btn" data-nu="' + nu + '">次の単元へ</button>' : '') + revH(R) + '</section>' + nums(R) +
+    else if (L.length) t += '<section class="gt-now"><h2>' + (g ? 'のこりの' + g + ' ' + big(L.length, L.length < 10 ? 'つ' : 'こ') : 'のこり ' + big(L.length, cd ? '語' : '問')) + (cd ? '' : '<span>約' + mins(R, L) + '分</span>') + '</h2><button type="button" class="t-btn" data-sc>つづきから' + (cd ? '' : '（' + (g || '問題') + L[0] + '）') + '</button><p><button type="button" class="gt-a" data-pp>' + (cd ? '紙で覚える' : 'のこりを紙で解く') + '</button></p></section>' + nums(R) + tip(R);
+    else t += '<section class="gt-now"><h2>' + (g && n < 2 ? 'この' + g + (C.d ? 'は、できました' : 'は、まだ目標に届いていません') : big(C.d, g ? C.d < 10 ? 'つ' : 'こ' : cd ? '語' : '問') + '<span>' + (g ? ko(n) : n) + (g ? '中、できた' + g : cd ? '語中、おぼえた語' : '問中、できた問題') + '</span>') + '</h2>' + (w.length ? '<button type="button" class="t-btn" data-redo>' + redoT(R, w.length) + '</button>' : nu >= 0 ? '<button type="button" class="t-btn" data-nu="' + nu + '">次の単元へ</button>' : '') + revH(R) + '</section>' + nums(R) +
       '<section class="gt-l">' + go(R, 'もう一度、全部を画面で' + wd, 'data-all') + go(R, cd ? '紙で覚える' : 'もう一度、全部を紙で解く', 'data-pp') + (cd ? '' : go(R, '解答・解説を紙で見る', 'data-pdf="a"')) + '</section>';
     var s = R.show(t + '</div></div>' + R.rule, 'gt-u'); wire(R, s);
     R.on(s, '[data-sc]', function () { wip(key(R, 'kami'), null); R.play(all(R), (L[0] || 1) - 1); }); R.on(s, '[data-all]', function () { R.play(all(R), 0); });
@@ -151,7 +152,9 @@
   function txt(p, k) { var r = p.r; return r.k === 'T' ? k === 'T' ? '本文に合う' : '本文に合わない' : r.k === 'C' ? (r.o[k] || []).map(function (v, j) { return r.c[j] + '-' + v; }).join('　') : r.o && r.o[k] != null ? r.o[k] : ''; }
   function mk(t, r) { t = esc(t); if (r.u) t = t.replace(esc(r.u), '<u>' + esc(r.u) + '</u>'); return t.replace(/⟦(\S+?)\|(.+?)⟧/g, '<u><small>$1</small> $2</u>').replace(/\( ([1-9]\d?) \)/g, '(　　)').replace('【 X 】', '［　　　］'); }
   function q1(p) {
-    var r = p.r, m = p.m; if (m.p) return r.s ? '<span lang="en">' + esc(r.s) + '</span>' : esc(r.i || r.nt || (r.k === 'C' ? '組み合わせを選ぶ' : '')) + (r.k === 'M' && r.kind === 'err' ? '誤りのある下線部を選ぶ' : '');
+    var r = p.r, m = p.m, one = m.p && m.q.length < 2 && m.p.filter(function (t) { return typeof t === 'string' || t.j || t.t; }).map(function (t) { return typeof t === 'string' ? t : t.j || t.t; }).join(' ');   // 短い文に1問だけ（和訳・英訳など）は、その文を出す
+    if (one && one.length < 420) return (r.i && !r.s ? '<small class="n">' + esc(r.i) + '</small>' : r.s ? '<small class="n" lang="en">' + esc(r.s) + '</small>' : '') + '<span' + (/[ぁ-ん]/.test(one) ? '' : ' lang="en"') + '>' + mk(one.replace(/【 \S+ 】/g, '【 X 】'), {}) + '</span>';
+    if (m.p) return r.s ? '<span lang="en">' + esc(r.s) + '</span>' : esc(r.i || r.nt || (r.k === 'C' ? '組み合わせを選ぶ' : '')) + (r.k === 'M' && r.kind === 'err' ? '誤りのある下線部を選ぶ' : '');
     if (!talk(m)) return '<span lang="en">' + mk(m.d[0][1], r) + '</span>' + (r.k === 'S' && r.n ? '<small class="n">' + esc(r.n) + '</small>' : '');
     return r.k === 'G' ? '空所 (' + esc(p.n) + ') に入る物' : r.k === 'U' ? '<span lang="en">' + esc(r.u) + '</span>' : '空所 X の並べかえ' + (r.n ? '（' + esc(r.n) + '）' : '');
   }
@@ -161,8 +164,8 @@
     if (!p.ks && r.alt && r.alt.length) h += '<p class="al">ほかの正解：<span' + (en ? ' lang="en"' : '') + '>' + r.alt.map(function (a) { return esc(Array.isArray(a) ? a.join(' / ') : a); }).join('　') + '</span></p>';
     if (hd) h += '<p class="hd">' + esc(hd) + '</p>'; if (x) h += '<p>' + br(x) + '</p>';
     if (r.pt && r.pt.length && !p.ks) h += '<ul>' + r.pt.map(function (t) { return '<li><b>' + esc(t[0]) + '</b>' + (t[1] ? '　' + br(t[1]) : '') + '</li>'; }).join('') + '</ul>';
-    if (r.ex && !p.ks) h += r.ex.map(function (e) { return '<p><b>' + esc(e[0]) + '</b>　' + [].concat(e[1]).map(br).join('<br>') + '</p>'; }).join('');
-    return h + '</div>';
+    h += '</div>'; if (r.ex && !p.ks) h += '<details class="ke-more gt-dx"><summary>くわしい解説</summary><dl>' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + [].concat(e[1]).map(br).join('<br>') + '</dd></div>'; }).join('') + '</dl></details>';
+    return h;
   }
   function wrongB(p) { if (p.ok || !p.ks) return ''; var w = p.r.w && p.r.w[p.my]; return '<div class="b"><small>あなたの答え</small>' + (p.my ? '<p class="v"' + (/[TC]/.test(p.r.k) ? '' : ' lang="en"') + '><i>' + esc(p.my) + '</i>' + esc(txt(p, p.my)) + '</p>' + (w ? '<p>' + br(w[1]) + '</p>' : p.r.once || p.b ? '<p>これは、ほかの空所に入る答えです。</p>' : '') : '<p>答えていません</p>') + '</div>'; }
 
@@ -216,7 +219,7 @@
   function book(R) {
     var h = R.home, us = h.units, nx = R.next, s0 = set(R), T = R.total, pt = null, M = (window.GAKUBU_SU || {})[R.id], N = M && M.split(',').map(function (x) { return x.split(':').map(Number); }), kd = Gakubu.kind(R.id), H = h.hon || [];
     if (N && N.length !== us.length) N = null;   // 中身が変わって、数の表が古い時は出さない
-    function inf(u, i) { var x = N && N[i], n = x && x[0] || 0; return !n ? u.n + (N || kd === 't' ? '語' : '問') : kd === 'm' ? n + '問・' + x[1] + '分' : (n !== u.n ? (u.n > 1 ? '本文' + u.n + 'つ・' : '本文1つ・') : '') + n + '問' + (x[1] ? '・約' + x[1] + '分' : ''); }
+    function inf(u, i) { var x = N && N[i], n = x && x[0] || 0; return !n ? u.n + (N || kd === 't' ? '語' : '問') : kd === 'm' ? n + '問・' + x[1] + '分' : (n !== u.n ? '本文' + ko(u.n) + '・' : '') + n + '問' + (x[1] ? '・約' + x[1] + '分' : ''); }
     var t = R.top(Gakubu.short(s0.id), '') + (R.look || '') + '<div class="gt gt-b"><div class="l">' + Gakubu.rh(R.id, T, us.length, nx && nx.u);
     if (T.due) t += '<section class="gt-now"><button type="button" class="t-btn ghost" data-rev>今日の復習 ' + T.due + '問</button></section>';
     if (nx) { var u = us[nx.u], c = nx.c, w = nx.kind === 'redo'; t += '<section class="gt-nx"><p>' + (w ? 'やり直し' : c.a ? 'つづきから' : T.a ? '次の単元' : '最初の単元') + '</p><h2>' + esc(u.t) + '</h2><p class="i">' + (w ? 'まちがえた ' + c.x : c.a ? 'のこり ' + (u.n - c.a) : '') + (w || c.a ? kd === 't' ? '語' : N && N[nx.u][0] !== u.n ? 'つ' : '問' : inf(u, nx.u)) + '</p><button type="button" class="t-btn" data-u="' + nx.u + '">' + (w ? 'この単元をひらく' : c.a ? 'つづきをひらく' : 'この単元をひらく') + '</button></section>'; }

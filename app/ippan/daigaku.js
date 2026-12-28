@@ -63,8 +63,10 @@
     mkeiei: [
     ],
     mjoho: [
+      ['mjoho-chobun', '長文読解', [1]],
     ],
     mkokusai: [
+      ['mkokusai-senryaku', '戦略編', [0]],
       ['mkokusai-chobun', '長文読解', [1]],
       ['mkokusai-goi', '語彙・空所補充', [2]],
       ['mkokusai-kijutsu', '記述対策', [3]],

@@ -32,6 +32,7 @@
   function head(h, l, kind) {
     $('oyH').textContent = h; $('oyP').textContent = '保護者の方へ'; $('oyL').innerHTML = l;
     var f = face(), src = kind === 'ng' ? f.ng : kind === 'done' ? f.done : f.kv || f.art, cut = kind !== 'ng' && kind !== 'done' && D && dai() || kind !== 'ng' && D && bu(), old = $('oyArt').firstChild;
+    var bn = kind !== 'ng' && D && dai() ? KouzaDai.hero(null, C()) : ''; $('oyArt').classList.toggle('uni', !!bn); if (bn) { if (!$('oyArt').querySelector('.kd-a')) $('oyArt').innerHTML = bn; } else
     if (src && !(old && old.getAttribute('src') === src)) $('oyArt').innerHTML = '<img src="' + src + '" fetchpriority="high" width="1080" height="662" alt=""' + (cut ? ' class="cut"' : '') + '>';
   }
   /* 紹介（oya-lp.js）を出す・消す。to … 下の帯のボタンの行き先（お支払いの所） */

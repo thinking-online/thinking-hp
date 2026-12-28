@@ -14,6 +14,7 @@
     t: { n: '単語', t: ['必要な単語と', '熟語を覚える'], d: '必修の単語・熟語を、1冊にまとめています' },
     m: { n: '模試', t: ['通しで解いて、', '仕上がりを見る'], d: '本番と同じように通して解き、残りの弱点を見つけます' }
   };
+  var MIX = ['wsho', 'kdai', 'mhou', 'azen', 'rbun', 'cbun', 'hteitei', 'kgaku', 'dshi', 'ksho'];   // 一覧のいちばん上：Vol.0〜9 を、ちがう大学の表紙で（夜明け前 → 朝）
   var GROUPS = [['早慶', /^(早稲田|慶應)/], ['MARCH', /^(明治|青山|立教|中央|法政)/], ['関関同立', /^(関西|同志社|立命館)/]];
   function D() { return window.DAIGAKU; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -24,6 +25,29 @@
   function short(t) { return t.name.split(' ').slice(1).join(' '); }
   function openLine() { return when() === 'after' ? 'お支払いのあと、自動でひらきます' : '1/4（月）にひらきます'; }
 
+  /* 大学の絵と校色の帯・問題集の表紙・画面の見本：買った後の画面（gakubu.js）と同じ物を使う（塾長 2026/12/28「全部、最新版にそろえて」） */
+  var NOTE = '<p class="kd-nt">大学が運営・監修するものではありません</p>';
+  function uniOf(c) { return c && (c.uni || String(c.name || '').split(' ')[0]) || ''; }
+  function key(c) { return (D().uni || {})[uniOf(c)] || ''; }
+  function facOf(c) { var n = String(c.name || '').replace(/ 英語$/, ''), i = n.indexOf(' '); return i > 0 ? n.slice(i + 1) : n; }
+  function band(c, tag) {   // 絵の無い大学は ''（呼ぶ側が今までの絵を出す）
+    var k = key(c); if (!k) return ''; var f = facOf(c), l = f.length;
+    return '<div class="gk kd-a" data-uni="' + k + '"><img src="/app/img/uni/' + k + '.webp" width="640" height="570" alt=""><p class="u">' + esc(uniOf(c)) + '</p><' + (tag || 'p') + ' class="f' + (l > 8 ? ' ll' : l > 5 ? ' l' : '') + '">' + esc(f).replace(/（/, '<wbr>（').replace(/コミュニケーション/, '<wbr>$&<wbr>') + ' <small>英語</small></' + (tag || 'p') + '></div>' + (c.nittei ? '<p class="gk kd-ab" data-uni="' + k + '"><small>対応する入試</small><b>' + esc(c.nittei) + '</b></p>' : '');
+  }
+  function mix() { return '<div class="kd-hy mix" role="img" aria-label="いろいろな大学の問題集の表紙">' + MIX.map(function (x, i) { return cov(x, i); }).join('') + '</div>' + NOTE; }
+  function hero(H, c) { return c.subs ? mix() : band(c); }
+  function cov(id, k, cls) { return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="/app/img/hyoshi/' + id + '/s' + k + '.webp" width="320" height="452" alt="" loading="lazy">'; }
+  function covers(c, one) {   // Vol.0 から順に（白い線が、本から本へつながる）。one … 1列に全部
+    if (!c.vols) return ''; return '<div class="kd-hy' + (one ? ' one' : '') + '" style="--n:' + c.vols.length + '" role="img" aria-label="' + esc(facOf(c)) + 'の問題集の表紙。Vol.0 から Vol.' + (c.vols.length - 1) + ' まで">' + c.vols.map(function (v, i) { return cov(c.id, i); }).join('') + '</div>' + NOTE;
+  }
+  /* 画面の見本の写真（kouza/shots/gk-id.webp・gk-id-hon.webp。scripts/dai-shots.mjs で撮る）。全部の巻がそろった学部だけ。まだの学部は、同じ大学か早稲田 商学部の画面を、名前つきで見せる */
+  var SHOT = ['wsho', 'ksho', 'mhou', 'mseikei', 'msho', 'mjoho', 'mkokusai', 'azen', 'ckyotsu', 'cbun', 'hteitei', 'kdai', 'kgaku', 'dshi', 'rits'];
+  function shots(c) {
+    if (!SHOT.length) return ''; var id = SHOT.indexOf(c.id) >= 0 ? c.id : (D().sets.filter(function (t) { return t.uni === c.uni && SHOT.indexOf(t.id) >= 0; })[0] || { id: 'wsho' }).id, t = D().sets.filter(function (x) { return x.id === id; })[0];
+    var P = function (n, a, b) { return '<figure><span><img src="/app/ippan/kouza/shots/gk-' + id + n + '.webp" width="600" height="1300" alt="' + a + '" loading="lazy"></span><figcaption>' + b + '</figcaption></figure>'; };
+    return '<div class="kd-sh">' + P('', '学部のホームの画面。試験までの日数と、今日やること', ph('今日やることが、') + ph('ひと目でわかる')) + P('-hon', '学部のホームの画面。問題集と、過去問の徹底解説の棚', ph('問題集も過去問も、') + ph('ここから開く')) + '</div><p class="kd-nt">画面は見本です（' + esc(t.name.replace(/ 英語$/, '')) + '）。日数や％は例です</p>';
+  }
+
   /* 学部を選ぶ一覧。href(t) … 紹介のページ、inApp … 家勉部の中（押すと申込の画面へ） */
   function picks(H, inApp, have) {
     var S = D().sets;
@@ -31,12 +55,12 @@
       GROUPS.map(function (g, i) {
         var U = []; S.forEach(function (t) { if (g[1].test(t.uni) && U.indexOf(t.uni) < 0) U.push(t.uni); });
         return '<section class="kd-g" id="kd' + i + '"><h3>' + g[0] + '</h3>' + U.map(function (u) {
-          return '<div class="kd-u"><h4>' + esc(u) + '</h4>' + S.filter(function (t) { return t.uni === u; }).map(function (t) {
-            var on = have && have[t.id], m = '<span class="m"><b>' + esc(short(t)) + '</b><small>' + (on ? '申込ずみ' : '問題集など ' + t.vols.length + '冊・徹底解説 ' + years(t).length + '年度分') + '</small></span><span class="kz-chev">' + H.ic('chev') + '</span>';
+          return '<div class="kd-u"><h4 class="gk kd-a sm" data-uni="' + D().uni[u] + '"><img src="/app/img/uni/' + D().uni[u] + '.webp" width="640" height="570" alt="" loading="lazy"><span>' + esc(u) + '</span></h4>' + S.filter(function (t) { return t.uni === u; }).map(function (t) {
+            var on = have && have[t.id], m = cov(t.id, 3, 'cv') + '<span class="m"><b>' + esc(short(t)) + '</b><small>' + (on ? '申込ずみ' : '問題集など ' + t.vols.length + '冊・徹底解説 ' + years(t).length + '年度分') + '</small></span><span class="kz-chev">' + H.ic('chev') + '</span>';
             return inApp ? '<button type="button" class="kd-p' + (on ? ' on' : '') + '" data-kz-sub="' + t.id + '">' + m + '</button>' : '<a class="kd-p' + (on ? ' on' : '') + '" href="' + H.pageUrl(t) + '">' + m + '</a>';
           }).join('') + '</div>';
         }).join('') + '</section>';
-      }).join('');
+      }).join('') + NOTE;
   }
   function vols(c) {
     return '<ol class="kd-vols">' + c.vols.map(function (v, i) { return '<li><span class="no"><small>Vol.</small><b>' + i + '</b></span><span class="t">' + esc(v[1]) + '</span><em class="k-' + v[0] + '">' + KIND[v[0]].n + '</em></li>'; }).join('') + '</ol>';
@@ -68,25 +92,28 @@
   function md(s) { return Number(s.slice(0, 2)) + '/' + Number(s.slice(2)); }
   function mada(c) { return c.kaisetsu.some(function (k) { return k[3]; }); }
   var MADA = '「答えを確認中」は、解答がほかの資料と合っているかを、まだ確かめている途中の年度です';
+  function book(c, y) { return '<span class="gk kd-bk" data-uni="' + key(c) + '"><b>' + y + '</b><img src="/app/img/uni/' + key(c) + '.webp" width="640" height="570" alt="" loading="lazy"><small>徹底解説</small></span>'; }   // 過去問の年度の本（買った後の棚と同じ形）
   function kaisetsu(c) {
-    return '<ul class="kd-ys">' + years(c).map(function (y) { return '<li><b><span class="t-num">' + y.y + '</span>年度</b>' + (y.L[0][1] ? '<span class="d">' + y.L.map(function (k) { return '<span class="t-nw">' + md(k[1]) + (k[3] ? '（答えを確認中）' : '') + '</span>'; }).join('') + '</span>' : y.m ? '<span class="d"><span class="t-nw">答えを確認中</span></span>' : '') + '</li>'; }).join('') + '</ul>' + (mada(c) ? '<p class="kz-help">' + MADA + '</p>' : '');
+    var Y = years(c), dy = Y.some(function (y) { return y.L[0][1]; });
+    return '<ul class="kd-ys' + (dy ? ' dy' : '') + '">' + Y.map(function (y) { return '<li>' + book(c, y.y) + '<div><b><span class="t-num">' + y.y + '</span>年度</b>' + (dy ? '<span class="d">' + y.L.map(function (k) { return '<span class="t-nw">' + (k[1] ? md(k[1]) : '1日分') + (k[3] ? '（答えを確認中）' : '') + '</span>'; }).join('') + '</span>' : y.m ? '<span class="d">' + ph('答えを') + ph('確認中') + '</span>' : '') + '</div></li>'; }).join('') + '</ul>' + (mada(c) ? '<p class="kz-help">' + MADA + '</p>' : '');
   }
   /* 紹介のページ */
   function page(H, c) {
     var got = H.pageHave()[c.id];
-    if (!c.vols) return H.topbar(H.pageUrl(null), '講座の一覧') + H.heroArt(c) +
+    if (!c.vols) return H.topbar(H.pageUrl(null), '講座の一覧') + mix() +
       '<section class="kz-lp-h kd-h"><p class="kz-lp-n">大学・学部別講座（英語）</p><h1>' + sp(['受ける学部の英語に、', 'しぼって仕上げる']) + '</h1><p class="kz-lead">大問ごとの問題集・単語帳・模試と、過去問の徹底解説を、学部ごとに1セットにしました。</p></section>' +
       '<dl class="kz-facts"><div><dt>科目</dt><dd>英語だけ</dd></div><div><dt>スタート</dt><dd>' + (when() === 'after' ? '申込の後すぐ' : '1/4（月）') + '</dd></div><div><dt>支払い</dt><dd>1回だけ</dd></div></dl>' +
       '<section class="kz-sec" id="kzSubs">' + H.chap('', '', 'どこを受けますか？') + picks(H, false, H.pageHave()) + '</section>' + (window.KouzaIrai ? KouzaIrai.promo(H.ic, c.open) : '') +
       '<section class="kz-sec">' + H.chap('', '', 'よくある質問') + H.faqHTML(faq(c)) + '</section>' + H.footHTML();
-    var t = c.name.replace(/ 英語$/, ''), n = c.vols.length;
-    var h = H.topbar(H.pageUrl({ id: 'daigaku' }), '学部を選び直す') + H.heroArt(c) +
-      '<section class="kz-lp-h kd-h"><p class="kz-lp-n">' + esc(c.uni) + '</p><h1>' + sp([esc(short({ name: t })).replace(/（/, '<wbr>（'), '英語を、1セットで']) + '</h1><p class="kd-n"><b>対応する入試</b>' + esc(c.nittei) + '</p>' +
+    var n = c.vols.length;
+    var h = H.topbar(H.pageUrl({ id: 'daigaku' }), '学部を選び直す') + band(c, 'h1') +
+      '<section class="kz-lp-h kd-h f"><h2 class="kd-t">' + ph('この学部の英語を、') + ph('1セットで') + '</h2>' +
       '<div class="kl-first">' + (got ? '<a class="t-btn" href="/app/ippan/?kouza=' + c.id + '">申込ずみの講座へ</a>' : btn(H, c)) + '</div>' +
       (got ? '' : when() === 'before' ? '<p class="kd-by">' + ph('12/31（木）までのお支払いで、') + ph('<b>1/4（月）スタート</b>') + '</p>' : '<p class="kd-by"><b>' + openLine() + '</b></p>') + '</section>' +
       '<dl class="kz-facts"><div><dt>問題集・模試</dt><dd>' + n + '冊分</dd></div><div><dt>過去問の解説</dt><dd>' + years(c).length + '年度分</dd></div><div><dt>科目</dt><dd>英語だけ</dd></div></dl>' +
-      '<section class="kz-sec">' + H.chap('', '', '入っている' + n + '冊') + vols(c) + '<p class="kz-help">紙の本は届きません。家勉部の画面の中で解きます</p></section>' +
+      '<section class="kz-sec">' + H.chap('', '', '入っている' + n + '冊') + covers(c) + vols(c) + '<p class="kz-help">紙の本は届きません。家勉部の画面の中で解きます</p></section>' +
       '<section class="kz-sec">' + H.chap('', '', '過去問の徹底解説 ' + years(c).length + '年度分') + '<p class="kd-lead">どうして、その答えになるのか。根拠を1問ずつ示した、読むための PDF です。</p>' + kaisetsu(c) + '</section>' +
+      '<section class="kz-sec">' + H.chap('', '', 'こんな画面で進めます') + shots(c) + '</section>' +
       '<section class="kz-sec">' + H.chap('', '', 'この順で、仕上げる') + gains(c) + '</section>' +
       '<section class="kz-sec">' + H.chap('', '', 'お申込みから、始まるまで') + flow() + '</section>' +
       '<nav class="kl-chi"><a href="/app/ippan/hogosha/?c=' + c.id + '">保護者の方へ</a></nav>' +
@@ -98,7 +125,7 @@
   }
   /* 一覧の中の入口（小さく。中学生・高1・高2に目立たせない） */
   function entry(H, c) {
-    return '<a class="kd-e" href="' + H.pageUrl(c) + '"><img src="' + c.item + '" alt="" loading="lazy"><span class="m"><small>受ける大学が決まっている方へ</small><b>大学・学部別講座（英語）</b><span>' + D().sets.length + 'の学部・日程から選べます</span></span><span class="kz-chev">' + H.ic('chev') + '</span></a>';
+    return '<a class="kd-e" href="' + H.pageUrl(c) + '">' + cov('wsho', 3) + '<span class="m"><small>受ける大学が決まっている方へ</small><b>大学・学部別講座（英語）</b><span>' + D().sets.length + 'の学部・日程から選べます</span></span><span class="kz-chev">' + H.ic('chev') + '</span></a>';
   }
   var HELP = '<div class="kd-help"><b>困った時は</b><p>公式LINE「受験の王様｜THINKING」か、メール <a href="mailto:llcarc1110@gmail.com">llcarc1110@gmail.com</a> へ、申込番号をそえてお知らせください</p></div>';
   /* 払い終わった人の中身：ひらく前は「受け付けました」、後は部屋の一覧（row … kouza.js の ownRow） */
@@ -117,8 +144,8 @@
   function left(c) { var o = {}; c.rooms.forEach(function (r) { if (r.ready) r.vols.forEach(function (v) { o[v] = 1; }); }); return c.vols.some(function (v, i) { return !o[i]; }); }   // まだ部屋の無い巻があるか
   /* 保護者の方へ（お支払いページと、紹介だけのページ） */
   function oya(c) {
-    if (c.irai) return '<section class="ol-b kami kd-oya"><h2>' + sp([esc(c.name.replace(/ 英語$/, '')) + 'の、', '英語の講座です']) + '</h2><p class="d">お子さまが選んだ大学・学部に合わせて、お申込みを受けてから作る講座です。' + (c.deliver ? 'お渡しする日は <b>' + esc(c.deliver) + '</b> です。' : '') + '科目は英語だけです。お支払いは1回だけで、月々の支払いや自動の更新はありません。</p></section>';
-    return '<section class="ol-b kami kd-oya"><h2>' + sp([esc(c.name.replace(/ 英語$/, '')) + 'の、', '英語の講座です']) + '</h2><p class="d">対応する入試：' + esc(c.nittei) + '。大問ごとの問題集・単語帳・模試の' + c.vols.length + '冊分と、過去問の徹底解説' + years(c).length + '年度分（PDF）が入っています。お子さまのスマホやパソコンで使います。紙の本は届きません。</p>' + vols(c) + '</section>' +
+    if (c.irai) return '<section class="ol-b kami kd-oya"><h2>' + sp([esc(c.name.replace(/ 英語$/, '')).replace(/コミュニケーション/, '$&<wbr>') + 'の、', '英語の講座です']) + '</h2><p class="d">お子さまが選んだ大学・学部に合わせて、お申込みを受けてから作る講座です。' + (c.deliver ? 'お渡しする日は <b>' + esc(c.deliver) + '</b> です。' : '') + '科目は英語だけです。お支払いは1回だけで、月々の支払いや自動の更新はありません。</p></section>';
+    return '<section class="ol-b kami kd-oya"><h2>' + sp([esc(c.name.replace(/ 英語$/, '')).replace(/コミュニケーション/, '$&<wbr>') + 'の、', '英語の講座です']) + '</h2><p class="d">対応する入試：' + esc(c.nittei) + '。大問ごとの問題集・単語帳・模試の' + c.vols.length + '冊分と、過去問の徹底解説' + years(c).length + '年度分（PDF）が入っています。お子さまのスマホやパソコンで使います。紙の本は届きません。</p>' + covers(c) + vols(c) + '</section>' + '<section class="ol-b kami kd-oya"><h2>' + sp(['お子さまが使う', '画面です']) + '</h2>' + shots(c) + '</section>' +
       '<section class="ol-b kon ol-an top"><h2>' + sp(['お支払いの前に、', 'ご確認ください']) + '</h2><ul>' +
       [['科目は', '英語だけ', '国語・社会・数学などは入っていません。'], ['始まるのは', when() === 'after' ? '申込の後' : '1/4（月）', when() === 'after' ? 'お支払いのあと、自動でひらきます。' : (when() === 'before' ? '12/31（木）までのお支払いで、' : '') + ph('1/4（月）') + 'にひらきます。それまでは中身を見られません。'], ['お支払いは', '1回だけ', '月々の支払いも、自動の更新もありません。期限なしで見られます。'], ['1セットは', '1学部', 'お支払いのあとに、学部を変えることはできません。']]
         .map(function (x) { return '<li><small>' + x[0] + '</small><b>' + x[1] + '</b><p>' + x[2] + '</p></li>'; }).join('') + '</ul></section>' +
@@ -126,5 +153,5 @@
   }
   /* グループへ送る（アドレスの # は変えない。家勉部の中・保護者のページの # とぶつからないように） */
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-kd-jump]'); if (!a) return; e.preventDefault(); var x = document.getElementById(a.getAttribute('href').slice(1)); if (x) x.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
-  window.KouzaDai = { years: years, picks: picks, page: page, entry: entry, got: got, oya: oya, when: when, help: HELP };
+  window.KouzaDai = { hero: hero, covers: covers, years: years, picks: picks, page: page, entry: entry, got: got, oya: oya, when: when, help: HELP };
 })();

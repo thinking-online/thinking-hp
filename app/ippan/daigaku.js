@@ -252,5 +252,7 @@
       ['s', '出題分析・戦略編'], ['d', '大問I 長文総合（内容一致・主題）'], ['d', '大問II 長文総合（空所補充・指示内容）'], ['d', '大問III 会話文'], ['d', '大問IV 文法・慣用句'], ['d', '大問V 語彙（空所補充・同意語）'], ['t', '必修英単語・熟語帳'], ['m', '総合模試 第1回'], ['m', '総合模試 第2回']] }
   ];
   SETS.forEach(function (s) { s.kaisetsu = KAISETSU[s.id] || []; s.rooms = (ROOMS[s.id] || []).map(function (r) { return { id: r[0], name: r[1], vols: r[2] }; }); });
-  G.DAIGAKU = { price: PRICE, open: OPEN, sets: SETS };
+  /* 大学の絵（app/img/uni/◯.webp）と校色（thinking-ui.css の .gk[data-uni=◯]）の名前。申込前の画面（kouza-dai.js）と、買った後の画面（gakubu.js）の両方が使う */
+  var UNI = { '早稲田大学': 'waseda', '慶應義塾大学': 'keio', '明治大学': 'meiji', '青山学院大学': 'aoyama', '立教大学': 'rikkyo', '中央大学': 'chuo', '法政大学': 'hosei', '関西大学': 'kansai', '関西学院大学': 'kwansei', '同志社大学': 'doshisha', '立命館大学': 'ritsumeikan' };
+  G.DAIGAKU = { price: PRICE, open: OPEN, sets: SETS, uni: UNI };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

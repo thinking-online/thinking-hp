@@ -593,7 +593,8 @@
   function unlockHTML(c, v) {
     var bu = c.kind === 'bu', L = c.members || (bu ? [] : [c]), on = bu || c.dai ? bu || !!c.ready :  (L[0] && L[0].ready) || (v.pv && Kouza.ctx.pvReady !== '0'), art = bu ? DONE_ART : c.art;
     var first = function (x) { var u = x.units && x.units[0] && x.units[0][1][0]; return u ? { t: u[0], n: u[1] } : null; };
-    return '<section class="kz-ul' + (bu ? ' bu' : '') + '" data-kz-ul style="--kz-c:' + c.color + '"><div class="kz-ul-s" aria-hidden="true"><i class="r1"></i><i class="r2"></i><img class="k" src="' + art + '" alt=""><span class="kz-ul-k"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="sh" d="M20 30V20a12 12 0 0 1 24 0v10"/><rect x="13" y="30" width="38" height="26" rx="6" fill="currentColor" stroke="none"/><path class="ck" d="M24 43l6 6 11-12"/></svg></span></div>' +
+    var hr = c.dai ? dai('hero', c) : '';   // 学部別：王様の代わりに、大学の絵の帯
+    return hr + '<section class="kz-ul' + (bu ? ' bu' : '') + '" data-kz-ul style="--kz-c:' + c.color + '">' + (hr ? (c.vols ? '<div class="kd-ulh">' + KouzaDai.covers(c, true) + '</div>' : '') : '<div class="kz-ul-s" aria-hidden="true"><i class="r1"></i><i class="r2"></i><img class="k" src="' + art + '" alt=""><span class="kz-ul-k"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="sh" d="M20 30V20a12 12 0 0 1 24 0v10"/><rect x="13" y="30" width="38" height="26" rx="6" fill="currentColor" stroke="none"/><path class="ck" d="M24 43l6 6 11-12"/></svg></span></div>') +
       '<div class="kz-ul-t"><p>お支払いを確かめました</p><h1>' + (bu ? '本入部、<br>おめでとうございます' : esc(c.name) + (on ? 'が、<br>ひらきました' : 'の<br>お申込みができました')) + '</h1></div>' +
       (bu ? '<div class="kz-ul-c">' + todoHTML()
         : '<div class="kz-ul-b"><p>あなたの講座</p>' + L.map(function (x) { return '<div class="r">' + (on ? ring({ d: 0, n: 1 }) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<b>' + esc(x.name) + '</b>' + (c.dai ? '' : '<em>' + ic('check') + (on ? '加わりました' : '申込ずみ') + '</em>') + '</div>'; }).join('') + '</div><div class="kz-ul-c">' +
@@ -623,7 +624,7 @@
     if (c.irai && paid && v.paidAt) c.paidAt = v.paidAt;   // 渡す日（払った日から1週間）
     if (paid && st === 'new') return topbar('', 'もどる', true) + unlockHTML(c, v);
     var h = topbar('', 'もどる', true) +
-      heroArt(c, paid && bu ? DONE_ART : c.art) + '<section class="kz-hero kz-hero-c' + (c.art ? ' has-art' : '') + '" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow(bu ? '' : esc(c.tag), c) +
+      (c.dai && dai('hero', c) || heroArt(c, paid && bu ? DONE_ART : c.art)) + '<section class="kz-hero kz-hero-c' + (c.art ? ' has-art' : '') + '" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow(bu ? '' : esc(c.tag), c) +
       '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : c.subs ? (c.dai ? '学部を選ぶ' : c.id === 'sugaku' ? '範囲を選ぶ' : c.set ? '学年を選ぶ' : '科目を選ぶ') : 'お申込み') + '</span></h1>' + (bu ? '' : '<p class="kz-lead">' + esc(c.name) + '</p>') + '</section>';
     if (c.subs && st !== 'check') return h + subsHTML(c, false, true, Kouza.have) + '<div class="kz-after"><button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div>';
     h += '<div class="kz-close">';
@@ -643,7 +644,7 @@
       var many = v && v.plans && v.plans.length > 1;
       if (many) h += '<p class="k">払い方をえらんでください</p>' + plansHTML(v.plans, sel);
       else if (v && v.plans && v.plans.length === 1 && v.plans[0].plan === 'year') h += '<p class="k">部費（年払い）</p><span class="kz-price lg"><b class="t-num">' + yen(v.plans[0].price) + '</b><span class="u">円<em>／年</em></span><small>税込</small></span>';
-      else h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') + (c.dai ? '<p class="kd-chk">' + (c.irai ? iraiNen(c) + 'お渡しする日<b>' + esc(c.deliver || 'お返事のとおりです') + '</b>科目は英語だけです。' : '対応する入試：' + esc(c.nittei) + '<b>英語だけ・問題集など' + c.vols.length + '冊分と<span class="t-nw">解説' + KouzaDai.years(c).length + '年度分</span>' + (daiAfter() ? '' : '。<span class="t-nw">1/4（月）にひらきます</span>') + '</b>') + 'お支払いのあとに、学部は変えられません</p>' : '');
+      else h += (c.vols && window.KouzaDai ? KouzaDai.covers(c, true) : '') + '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') + (c.dai ? '<p class="kd-chk">' + (c.irai ? iraiNen(c) + 'お渡しする日<b>' + esc(c.deliver || 'お返事のとおりです') + '</b>科目は英語だけです。' : '対応する入試：' + esc(c.nittei) + '<b>英語だけ・問題集など' + c.vols.length + '冊分と<span class="t-nw">解説' + KouzaDai.years(c).length + '年度分</span>' + (daiAfter() ? '' : '。<span class="t-nw">1/4（月）にひらきます</span>') + '</b>') + 'お支払いのあとに、学部は変えられません</p>' : '');
       if (!v || st === 'load') h += '<button class="t-btn" type="button" disabled>確かめています…</button>';
       else if (!v.open) h += '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>' +
         '<button class="t-btn" type="button" disabled>受付準備中</button>';

@@ -24,7 +24,7 @@
     kgaku: { ds: ['2/1', '2/2'], min: 90, q: [['I', '長文', 25, { 2: 11, 1: 3 }], ['II', '長文', 17, { 2: 8, 1: 2 }], ['III', '長文', 17, { 1: 9 }], ['IV', '文法・語法・語彙', 6, { 3: 10 }], ['V', '整序', 10, { 4: 5 }], ['VI', '会話文', 10, { 5: 10 }]] }, dshi: { d: '2/5', min: 100, q: [['I', '長文', 35, { 2: 8, 3: 6, 1: 6 }], ['II', '長文（和訳あり）', 38, { 2: 8, 1: 7, 3: 6, 4: 1 }], ['III', '会話文（英作文あり）', 22, { 5: 8, 4: 1 }]] },
     rits: { ds: ['2/1', '2/2', '2/3', '2/4', '2/7', '2/8', '2/9', '3/7'], min: 80, q: [['I', '長文（内容一致）', 22, { 1: 10 }], ['II', '長文（空所・指示内容）', 24, { 2: 13 }], ['III', '会話文', 10, { 3: 8 }], ['IV', '文法・慣用句', 7, { 4: 8 }], ['V', '語彙', 8, { 5: 10 }]] }
   };
-  var UNI = { '早稲田大学': 'waseda', '慶應義塾大学': 'keio', '明治大学': 'meiji', '青山学院大学': 'aoyama', '立教大学': 'rikkyo', '中央大学': 'chuo', '法政大学': 'hosei', '関西大学': 'kansai', '関西学院大学': 'kwansei', '同志社大学': 'doshisha', '立命館大学': 'ritsumeikan' };
+  var UNI = D.uni || {};   // 大学の絵と校色の名前（daigaku.js）
   var by = {}; D.sets.forEach(function (s) { by[s.id] = s; s.rooms.forEach(function (r) { by[r.id] = s; }); });
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }

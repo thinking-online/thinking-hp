@@ -66,6 +66,7 @@
     ],
     mjoho: [
       ['mjoho-chobun', '長文読解', [1]],
+      ['mjoho-kuusho', '空所補充', [2]],
     ],
     mkokusai: [
       ['mkokusai-senryaku', '戦略編', [0]],

@@ -37,7 +37,8 @@
     function left() { return Math.ceil((S.end - Date.now()) / 1000); }
     function cnt(i) { return M[i].q.filter(function (r, j) { return given(r, S.A[i][j]); }).length; }
     function hist() { return ls(H) || []; }
-    function top(m) { return ten ? m.q.reduce(function (n, r) { return n + r.ten; }, 0) : m.q.length; }   // 大問の満点
+    function r1(n) { return Math.round(n * 10) / 10; }   // 1か所 3.35点 のような仮の配点でも、小数1けたまでにそろえる
+    function top(m) { return ten ? r1(m.q.reduce(function (n, r) { return n + r.ten; }, 0)) : m.q.length; }   // 大問の満点
     function gp(m) { return ten ? m.gp || Math.round(top(m) * .7) : m.go; }   // 大問の目標
     function pt(n) { return (n / N * full).toFixed(1); }
 
@@ -102,10 +103,10 @@
 
     /* ---------- 採点 ---------- */
     function score(A) { return M.map(function (m, i) { return window.KouzaEigo.judge(m, A[i]); }); }
-    function got(m, o, A) { return m.q.reduce(function (n, r, j) { return n + (!ten ? o[j] ? 1 : 0 : r.k === 'J' ? given(r, A[j]) ? Math.round(window.KouzaEigo.jiko.sum(r, A[j]) / window.KouzaEigo.jiko.max(r) * r.ten) : 0 : o[j] ? r.ten : 0); }, 0); }   // 大問の点
+    function got(m, o, A) { return r1(m.q.reduce(function (n, r, j) { return n + (!ten ? o[j] ? 1 : 0 : r.k === 'J' ? given(r, A[j]) ? Math.round(window.KouzaEigo.jiko.sum(r, A[j]) / window.KouzaEigo.jiko.max(r) * r.ten) : 0 : o[j] ? r.ten : 0); }, 0)); }   // 大問の点
     function yet(i, x) { return M[i].q.filter(function (r, j) { return r.k === 'J' && given(r, x.A[i][j]) && !window.KouzaEigo.jiko.set(r, x.A[i][j]); }).length; }   // 自己採点がまだの記述
     function todo(x) { return M.reduce(function (n, _, i) { return n + yet(i, x); }, 0); }
-    function count(x) { x.by = score(x.A).map(function (o, i) { return got(M[i], o, x.A[i]); }); x.n = x.by.reduce(function (a, b) { return a + b; }, 0); }
+    function count(x) { x.by = score(x.A).map(function (o, i) { return got(M[i], o, x.A[i]); }); x.n = r1(x.by.reduce(function (a, b) { return a + b; }, 0)); }
     function finish(over) {
       clearInterval(tm); var h = hist(), x = { d: R.day(), A: S.A, t: S.t.map(Math.round), min: over ? mo.min : Math.max(1, Math.round((Date.now() - S.st) / 6e4)), over: over ? 1 : 0 };
       count(x); h.unshift(x); ls(H, h.slice(0, 5)); ls(K, null); S = null;

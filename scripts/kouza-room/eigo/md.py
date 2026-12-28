@@ -29,6 +29,7 @@ def ans(q):
     if q.get('kind')!='next': r+=['(%s) %s ⇒【%s】%s'%(k,q['o'][k],w[0],w[1]) for k,w in (q.get('w') or {}).items()]
     if q.get('mo'): r.append('模範：'+json.dumps(q['mo'],ensure_ascii=False))
     if q.get('pt'): r.append('採点：'+json.dumps(q['pt'],ensure_ascii=False))
+    if q.get('ge'): r.append('減点の例：'+json.dumps(q['ge'],ensure_ascii=False))
     return '\n'.join(r)
 R=[]
 for u,un in enumerate(U):

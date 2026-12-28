@@ -1,5 +1,5 @@
 // 総合模試の動作検査：node run3.js all（通しで全問正解・全部まちがい・時間切れ・とちゅうで閉じる）／ look（見た目）
-const {chromium}=require('playwright'),fs=require('fs');const R='/workspace/thinking-hp',K=process.argv[3],X=process.env.OUT||process.cwd(),O=X+'/out/'+K+'/',ID=process.env.AS||K;
+const {chromium}=require('playwright'),fs=require('fs');const R=process.env.REPO||'/workspace/thinking-hp',K=process.argv[3],X=process.env.OUT||process.cwd(),O=X+'/out/'+K+'/',ID=process.env.AS||K;
 const m=fs.readFileSync(R+'/scripts/check-app.js','utf8').match(/const LOOKS = ([\s\S]*?)\n};\n/);const LOOKS=eval('('+m[1]+'\n})');
 const ix=JSON.parse(fs.readFileSync(O+'index.json')),U=i=>JSON.parse(fs.readFileSync(O+i+'/unit.json')),mode=process.argv[2],errs=new Set();
 (async()=>{const b=await chromium.launch();

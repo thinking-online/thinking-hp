@@ -140,6 +140,12 @@
     dshi: [
       ['dshi-senryaku', '戦略編', [0]],
       ['dshi-chobun', '内容一致・言い換え', [1]],
+      ['dshi-dougi', '下線部の同義', [2]],
+      ['dshi-kuusho', '空所補充・整序', [3]],
+      ['dshi-yakusu', '和訳・英作文', [4]],
+      ['dshi-kaiwa', '会話文', [5]],
+      ['dshi-tango', '単語帳', [6]],
+      ['dshi-moshi', '総合模試', [7, 8]],
     ],
     rits: [
       ['rits-senryaku', '戦略編', [0]],

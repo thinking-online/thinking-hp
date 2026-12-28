@@ -210,14 +210,16 @@
     kpu1: { kaisetsu: [[2026, '', 48, 0], [2025, '', 50, 0], [2024, '', 48, 0], [2023, '', 48, 0]] },
   };
   var I = G.DAIGAKU_IRAI;
-  /* いま渡せる徹底解説の年度（NAKAMI にある本だけ。上の表の年度は使わない）。1冊も無い学部は、自動で「返事のあとの支払い」。画面とサーバーの両方が、この soku で決める */
+  /* いま渡せる徹底解説の一覧（NAKAMI にある本だけ。上の表の年度は使わない）。1冊も無い学部は、自動で「返事のあとの支払い」。画面とサーバーの両方が、この soku で決める */
   I.nen = function (uni, fac) {
-    var r = I.shiritsu.concat(I.kokuritsu).filter(function (x) { return x[0] === uni && x[1] === fac; })[0]; return I.ys((r && NAKAMI[r[3]] || {}).kaisetsu);
+    var r = I.shiritsu.concat(I.kokuritsu).filter(function (x) { return x[0] === uni && x[1] === fac; })[0]; return (r && NAKAMI[r[3]] || {}).kaisetsu || [];
   };
   I.ys = function (K) { var o = []; (K || []).forEach(function (k) { if (o.indexOf(k[0]) < 0) o.push(k[0]); }); return o.sort(); };   // 徹底解説の一覧 → 年度（重なりなし・古い順）
   I.soku = function (uni, fac) { return !!I.watasu && I.nen(uni, fac).length > 0; };
-  /* 年度の書き方：続いていれば「2022〜2026の5年度分」、抜けがあれば「2022・2025の2年度分」 */
-  I.nenT = function (y) { var n = y.length; return !n ? '' : n === 1 ? y[0] + 'の1年度分だけ' : (n > 2 && y[n - 1] - y[0] === n - 1 ? y[0] + '〜' + y[n - 1] : y.join('・')) + 'の' + n + '年度分'; };
+  /* 年度の書き方（K … 徹底解説の一覧）。nenP は [年度, 答えを確認中の年度]、nenT は1つの文。答えを照合中の本（[3] が 1）がある年度は、支払いの前に必ず「答えを確認中」と出す。続いていれば「2022〜2026の5年度分」、抜けがあれば「2022・2025の2年度分」 */
+  I.nenP = function (K) { var y = I.ys(K), m = I.ys((K || []).filter(function (k) { return k[3]; })); return [nen(y), !m.length ? '' : m.length === y.length ? '（答えを確認中）' : '（' + m.join('・') + 'は答えを確認中）']; };
+  I.nenT = function (K) { return I.nenP(K).join(''); };
+  function nen(y) { var n = y.length; return !n ? '' : n === 1 ? y[0] + 'の1年度分だけ' : (n > 2 && y[n - 1] - y[0] === n - 1 ? y[0] + '〜' + y[n - 1] : y.join('・')) + 'の' + n + '年度分'; }
   if (!G.DAIGAKU) return;
   G.DAIGAKU.chumon = I.shiritsu.concat(I.kokuritsu).map(function (r) { return [r[0], r[1], r[3]]; }).concat(OTHER).map(function (r) {
     var n = NAKAMI[r[2]] || {};

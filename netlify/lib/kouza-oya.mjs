@@ -40,7 +40,7 @@ async function page({ o, m }) {
     kouza: o.kouza, name: v.name, deliver: v.deliver, appNo: o.app_no, nick: String(m.nickname || '').slice(0, 20), price: v.price,
     status: v.status, open: v.open && v.status === 'applied', test: v.test, pre: v.pre,
     plans: (v.plans || []).map(p => ({ plan: p.plan, label: p.label, price: p.price })),
-    nen: v.cid ? T.nenT(T.ys((globalThis.DAIGAKU.chumon.find(x => x.id === v.cid) || {}).kaisetsu)) || undefined : undefined,   // 20セット以外：入っている徹底解説の年度（支払いの前に見せる）
+    nen: v.cid ? T.nenT((globalThis.DAIGAKU.chumon.find(x => x.id === v.cid) || {}).kaisetsu) || undefined : undefined,   // 20セット以外：入っている徹底解説の年度（支払いの前に見せる）
     going: goMark(o) === 'self',                                                    // 子どもの側が、いま支払いの画面を開いているかもしれない
     uni: paid && COURSES[o.kouza].dai && !COURSES[o.kouza].irai ? await codeOf(o.kouza) || undefined : undefined,   // 学部のページの番号（お子さまに送る文のアドレス）
     has: paid ? [] : (g || []).filter(k => have[k]).map(k => COURSES[k].name),       // セットの中で、もう持っている講座

@@ -30,7 +30,7 @@
     return '<section class="kz-sec kd-irai" id="kdIrai"><header class="kz-ch"><h2><span class="t-nw">ここに無い大学も、</span><span class="t-nw">申し込めます</span></h2></header>' +
       '<p class="kd-lead">問題集は、申し込みを受けてから作ります。国公立の二次の英語も、一覧に無い大学も大丈夫です。</p>' + (T().watasu ? '<div class="kd-2"><div><b>徹底解説がある大学・学部</b><p>すぐに申し込めます。お渡しする日は ' + ph('<strong>' + esc(T().watasu) + '</strong>') + ' です。</p></div><div><b>それ以外の大学・学部</b><p>先にお返事をします。過去問が手に入らず、作れないこともあります。</p></div></div><h3 class="kd-h3">それ以外の大学・学部の流れ</h3>' : '<p class="kd-lead">過去問が手に入らず、作れないこともあります。</p>') + steps() +
       '<div class="kd-gl">' + G.map(function (g) {
-        var U = {}, O = []; T()[g[0]].forEach(function (r) { if (!U[r[0]]) { U[r[0]] = []; O.push(r[0]); } var y = g[0] === 'mondai' ? [] : T().nen(r[0], r[1]); U[r[0]].push(r[1] + (y.length ? '（' + T().nenT(y) + '）' : g[0] === 'mondai' ? '' : '（徹底解説なし・お返事のあとにお支払い）')); });
+        var U = {}, O = []; T()[g[0]].forEach(function (r) { if (!U[r[0]]) { U[r[0]] = []; O.push(r[0]); } var y = g[0] === 'mondai' ? [] : T().nen(r[0], r[1]); U[r[0]].push(r[1] + (y.length ? '：' + T().nenT(y) : g[0] === 'mondai' ? '' : '（徹底解説なし・お返事のあとにお支払い）')); });
         return '<details><summary><span><b>' + g[1] + '</b><small>' + O.length + '大学・' + g[2] + '</small></span>' + ic('chev', 'kz-fq-c') + '</summary><ul>' + O.map(function (u) { return '<li><b>' + esc(u) + '</b><span>' + U[u].map(esc).join('／') + '</span></li>'; }).join('') + '</ul></details>';
       }).join('') + '</div>' + (open ? '<a class="t-btn kd-ib" href="/app/ippan/?kouza=irai">大学を選んで申し込む</a><p class="kz-help">' + (T().watasu ? '次の画面で、大学と学部を選べます' : 'この申し込みでは、お金はかかりません') + '</p>' : '<button class="t-btn kd-ib" type="button" disabled>受付準備中</button>') + '</section>';
   }
@@ -74,7 +74,7 @@
   function btnText() { return soku(pick()) ? '内容と値段を見る' : 'この内容で申し込む'; }
   function note(s) {
     s.querySelector('#kiB').textContent = btnText();
-    s.querySelector('#kiNt').innerHTML = soku(pick()) ? ph('入っている徹底解説は') + '<br>' + ph('<strong>' + T().nenT(pick().y) + '</strong>') + '<br>' + ph('お渡しする日は') + '<br>' + ph('<strong>' + esc(T().watasu) + '</strong> です。') + '<br>' + ph('次の画面で、値段を見てから決められます') : ph('24時間以内に、作れるかと渡せる日を') + ph('お返事します。') + '<br>' + ph('お金は、お返事を見て') + '<br>' + ph('申し込むまでかかりません');
+    s.querySelector('#kiNt').innerHTML = soku(pick()) ? ph('入っている徹底解説は') + '<br>' + T().nenP(pick().y).filter(Boolean).map(function (x) { return ph('<strong>' + x + '</strong>'); }).join('<br>') + '<br>' + ph('お渡しする日は') + '<br>' + ph('<strong>' + esc(T().watasu) + '</strong> です。') + '<br>' + ph('次の画面で、値段を見てから決められます') : ph('24時間以内に、作れるかと渡せる日を') + ph('お返事します。') + '<br>' + ph('お金は、お返事を見て') + '<br>' + ph('申し込むまでかかりません');
   }
   function fac(s) {
     setTimeout(function () { if (s.querySelector('#kiB')) note(s); }, 0);

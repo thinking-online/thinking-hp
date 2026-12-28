@@ -617,7 +617,7 @@
   }
   function dayOf(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
   /* 20セット以外：入っている徹底解説の年度。支払いの前に必ず見せる（1〜2冊の学部で「5年分」と思われないように） */
-  function iraiNen(c) { var I = window.DAIGAKU_IRAI, y = I ? I.ys(c.kaisetsu) : []; return y.length ? '入っている徹底解説<b>' + I.nenT(y) + '</b>' : ''; }
+  function iraiNen(c) { var I = window.DAIGAKU_IRAI, p = I ? I.nenP(c.kaisetsu) : ['']; return p[0] ? '入っている徹底解説<b>' + p[0] + (p[1] ? '<small>' + p[1] + '</small>' : '') + '</b>' : ''; }
   function applyHTML(c, v, st, sel) {
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     if (c.irai && paid && v.paidAt) c.paidAt = v.paidAt;   // 渡す日（払った日から1週間）

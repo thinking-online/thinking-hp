@@ -63,6 +63,7 @@
 @media (max-width: 359px) { .kd-p { padding: 10px 10px 10px 14px; } .kd-u h4 { padding-left: 14px; } .kd-vols li { gap: 8px; grid-template-columns: 34px minmax(0, 1fr) auto; } .kd-open b { font-size: 26px; } .kd-e { gap: 10px; padding: 14px 12px; } }
 .kd-chk { width: 100%; margin: 0 0 18px !important; padding: 14px 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); font-size: 13px; line-height: 1.75; }
 .kd-chk b { display: block; font-size: 15px; }
+.kd-chk b small { display: block; font-size: 12px; }
 
 /* 過去問の徹底解説（年度） */
 .kd-lead { margin: 0 0 16px; font-size: 14px; line-height: 1.85; color: var(--ink2); }

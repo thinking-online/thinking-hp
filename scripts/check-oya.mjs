@@ -82,7 +82,7 @@ ob.status = 'canceled'; ok((await call({ op: 'oya', ...kb })).oya.open === false
       ok(me[id].n === '神戸大学 前期 英語' && me[id].c === e.id && me[id].p && me[e.id] && !me2[e.id], '買った人の画面：大学の名前・渡す日・中身がつながる（ほかの人には出ない）');
       ok((await call({ op: 'room_kaisetsu', kouza: e.id, y: '2026' }, 'm2')).error === 'not_paid' && !['not_paid', 'bad_kouza'].includes((await call({ op: 'room_kaisetsu', kouza: e.id, y: '2026' }, 'm1')).error), '徹底解説：払った人だけ・1/4 を待たない'); e.kaisetsu = []; }
     // 支払いの前に、入っている徹底解説の年度が保護者のページにも出る
-    { const z = await call({ op: 'irai_add', uni: '関西学院大学', fac: '英数日程（2月5日）' }, 'm1'), q = await call({ op: 'kouza_apply', kouza: 'irai' + z.no.slice(1), how: 'oya' }, 'm1'); ok((await call({ op: 'oya', ...q.oya })).oya.nen === '2022・2025の2年度分' && q.kouza.cid === 'kangaku3', '支払いの前：入っている徹底解説の年度が、保護者のページにも出る'); }
+    { const z = await call({ op: 'irai_add', uni: '関西学院大学', fac: '英数日程（2月5日）' }, 'm1'), q = await call({ op: 'kouza_apply', kouza: 'irai' + z.no.slice(1), how: 'oya' }, 'm1'); ok((await call({ op: 'oya', ...q.oya })).oya.nen === '2022・2025の2年度分（答えを確認中）' && q.kouza.cid === 'kangaku3', '支払いの前：入っている徹底解説の年度が、保護者のページにも出る'); }
     // 売りすぎを防ぐスイッチ（settings の kouza_irai）
     { const id = globalThis.DAIGAKU.chumon.find(c => c.uni === '広島大学').id, go = async (u, f) => { const z = await call({ op: 'irai_add', uni: u, fac: f }, 'm1'); return z.irai.find(q => q.no === z.no).status; };
       pay.stop = [id]; ok(await go('広島大学', '前期') === 'new' && await go('岡山大学', '前期') === 'ok', 'スイッチ：止めた学部だけ、返事のあとになる'); pay.stop = true; ok(await go('金沢大学', '前期') === 'new', 'スイッチ：全部止める'); delete pay.stop;

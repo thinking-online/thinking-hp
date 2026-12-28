@@ -67,9 +67,9 @@
   function years(c) { var o = []; c.kaisetsu.forEach(function (k) { var y = o.filter(function (x) { return x.y === k[0]; })[0]; if (!y) o.push(y = { y: k[0], n: 0, m: 0, L: [] }); y.n++; if (k[3]) y.m++; y.L.push(k); }); return o; }
   function md(s) { return Number(s.slice(0, 2)) + '/' + Number(s.slice(2)); }
   function mada(c) { return c.kaisetsu.some(function (k) { return k[3]; }); }
-  var MADA = '「照合中」は、解答がほかの資料と合っているかを、まだ確かめている途中の年度です';
+  var MADA = '「答えを確認中」は、解答がほかの資料と合っているかを、まだ確かめている途中の年度です';
   function kaisetsu(c) {
-    return '<ul class="kd-ys">' + years(c).map(function (y) { return '<li><b><span class="t-num">' + y.y + '</span>年度</b>' + (y.L[0][1] ? '<span class="d">' + y.L.map(function (k) { return '<span class="t-nw">' + md(k[1]) + (k[3] ? '（照合中）' : '') + '</span>'; }).join('') + '</span>' : y.m ? '<span class="d"><span class="t-nw">照合中</span></span>' : '') + '</li>'; }).join('') + '</ul>' + (mada(c) ? '<p class="kz-help">' + MADA + '</p>' : '');
+    return '<ul class="kd-ys">' + years(c).map(function (y) { return '<li><b><span class="t-num">' + y.y + '</span>年度</b>' + (y.L[0][1] ? '<span class="d">' + y.L.map(function (k) { return '<span class="t-nw">' + md(k[1]) + (k[3] ? '（答えを確認中）' : '') + '</span>'; }).join('') + '</span>' : y.m ? '<span class="d"><span class="t-nw">答えを確認中</span></span>' : '') + '</li>'; }).join('') + '</ul>' + (mada(c) ? '<p class="kz-help">' + MADA + '</p>' : '');
   }
   /* 紹介のページ */
   function page(H, c) {
@@ -112,7 +112,7 @@
     return '<div class="kd-open"><small>講座がひらく日</small><b>1/4（月）</b><p>この日になったら、ホームの「あなたの講座」からひらけます。' + ph('もう一度のお支払いはいりません') + '</p></div>' + (window.Gakubu ? '<button type="button" class="t-btn" data-gk-open="' + c.id + '">入っている物を見ておく</button>' : '') + HELP;
   }
   function pdfs(c) {   // 徹底解説の PDF（押すと kouza.js が受け取って開く）
-    return '<div class="kd-pdf"><h3>過去問の徹底解説</h3>' + years(c).map(function (y) { return '<div class="y"><b><span class="t-num">' + y.y + '</span>年度</b><div>' + y.L.map(function (k) { return '<button type="button" data-kd-pdf="' + k[0] + (k[1] ? '-' + k[1] : '') + '">' + (k[1] ? md(k[1]) : 'ひらく') + '<small>' + k[2] + 'ページ' + (k[3] ? '・照合中' : '') + '</small></button>'; }).join('') + '</div></div>'; }).join('') + (mada(c) ? '<p>' + MADA + '</p>' : '') + '</div>';
+    return '<div class="kd-pdf"><h3>過去問の徹底解説</h3>' + years(c).map(function (y) { return '<div class="y"><b><span class="t-num">' + y.y + '</span>年度</b><div>' + y.L.map(function (k) { return '<button type="button" data-kd-pdf="' + k[0] + (k[1] ? '-' + k[1] : '') + '">' + (k[1] ? md(k[1]) : 'ひらく') + '<small>' + k[2] + 'ページ' + (k[3] ? '・答えを確認中' : '') + '</small></button>'; }).join('') + '</div></div>'; }).join('') + (mada(c) ? '<p>' + MADA + '</p>' : '') + '</div>';
   }
   function left(c) { var o = {}; c.rooms.forEach(function (r) { if (r.ready) r.vols.forEach(function (v) { o[v] = 1; }); }); return c.vols.some(function (v, i) { return !o[i]; }); }   // まだ部屋の無い巻があるか
   /* 保護者の方へ（お支払いページと、紹介だけのページ） */

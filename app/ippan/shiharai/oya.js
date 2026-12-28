@@ -148,7 +148,7 @@
   function sample() {
     var id = Q.get('c') || 'sugaku1a', c = window.Kouza && Kouza.find(id), b = id === 'honnyubu';
     if (PV === 'bad') return badLink();
-    D = { kouza: id, nen: c.irai ? '2022・2025の2年度分' : undefined, name: b ? '家勉部 本入部' : c.name, appNo: 'K482915', nick: Q.get('nick') === '0' ? '' : 'みほん', price: c.price, status: /^(paid|thanks)$/.test(PV) ? 'paid' : PV === 'cancel' ? 'canceled' : 'applied', open: PV !== 'junbi', test: Q.get('test') === '1',
+    D = { kouza: id, nen: c.irai ? '2022・2025の2年度分（答えを確認中）' : undefined, name: b ? '家勉部 本入部' : c.name, appNo: 'K482915', nick: Q.get('nick') === '0' ? '' : 'みほん', price: c.price, status: /^(paid|thanks)$/.test(PV) ? 'paid' : PV === 'cancel' ? 'canceled' : 'applied', open: PV !== 'junbi', test: Q.get('test') === '1',
       plans: b ? [{ plan: 'month', label: '月払い', price: 980 }, { plan: 'year', label: '年払い', price: 9800 }] : [], going: PV === 'going', has: Q.get('has') ? ['中1講座'] : [], plan: b ? 'month' : '', renewAt: b ? '2027-02-07T03:00:00Z' : null };
     if (PV === 'wait' || PV === 'slow') return wait(PV === 'slow');
     draw();

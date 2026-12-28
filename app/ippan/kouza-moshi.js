@@ -133,7 +133,7 @@
       if (bk.length) t += '<h2 class="t-sec"><span>落とした型は、ここに戻る</span></h2><div class="mo-bk">' + bk.map(function (t) {
         var c = window.Kouza.find(BK[t][0]), us = Object.keys(T[t].bu).sort(function (a, b) { return T[t].bu[b] - T[t].bu[a]; }).slice(0, 3), go = R.look || (c.ready && window.Kouza.ctx && window.Kouza.ctx.paid && window.Kouza.ctx.paid(c));
         return '<section><header><b>' + TP0[t] + '</b><span>落とした所 <b class="t-num">' + (T[t].n - T[t].ok) + '</b>欄</span></header><p>「' + BK[t][1] + '」の巻' + (us.length ? 'の、この単元から</p><ul>' + us.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' : '</p>') + (go ? '<button type="button" class="t-btn line" data-b="' + c.id + '">この巻をひらく</button>' : '') + '</section>'; }).join('') + '</div>';
-      t += '<div class="rm-cta"><button type="button" class="t-btn' + (nj ? ' line' : '') + '" data-r="' + weak(x) + '">落とした所の解説を読む</button><button type="button" class="t-btn ghost" data-back>模試のページにもどる</button></div>' + R.rule;
+      t += '<div class="rm-cta"><button type="button" class="t-btn' + (nj ? ' line' : '') + '" data-r="' + weak(x) + '">' + (n >= FULL ? '解説を読む' : '落とした所の解説を読む') + '</button><button type="button" class="t-btn ghost" data-back>模試のページにもどる</button></div>' + R.rule;
       var s = R.show(t);
       R.on(s, '[data-back]', page); R.on(s, '[data-r]', function (b) { read(k, +b.dataset.r); }); R.on(s, '[data-b]', function (b) { window.KouzaRoom.open(b.dataset.b, 'もどる'); });
     }

@@ -39,5 +39,5 @@ def E(id,why,old,new):
     log.append([id,why,old,new])
 for f in sys.argv[3:]:
     for a in load(f): E(*a)
-json.dump(S,open(sys.argv[2],'w'),ensure_ascii=False,indent=1);json.dump(log,open(sys.argv[2].replace('src1','seigo') if 'src1' in sys.argv[2] else 'seigo.json','w'),ensure_ascii=False,indent=1)
+json.dump(S,open(sys.argv[2],'w'),ensure_ascii=False,indent=1);json.dump(log,open(sys.argv[2].replace('src1','seigo') if 'src1' in sys.argv[2] else sys.argv[2]+'.log','w'),ensure_ascii=False,indent=1)
 print('直した',len(log),'当たらない',len(ng));[print(' ',*x) for x in ng]

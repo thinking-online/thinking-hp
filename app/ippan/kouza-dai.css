@@ -1,0 +1,65 @@
+/* 大学・学部別講座（kouza-dai.js）の形。色は var(--名前) だけ。ほかの部品は kouza.css の .kz- */
+.kd-h h1 span { white-space: normal; }
+.kd-n { display: flex; flex-direction: column; gap: 2px; max-width: 24em; margin: 16px auto 0; font-size: 14px; line-height: 1.7; text-wrap: balance; }
+.kd-n b { font-size: 12px; color: var(--ink2); }
+.kd-by { margin: 14px 0 0; font-size: 14px; font-weight: 700; line-height: 1.7; }
+.kd-by b { color: var(--yellow); }
+
+/* 学部を選ぶ */
+.kd-jump { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kd-jump a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--line); color: inherit; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.kd-g { margin-top: 32px; scroll-margin-top: 16px; }
+.kd-g h3 { margin: 0; font: 900 20px/1.4 var(--f-disp); color: var(--yellow); }
+.kd-u { margin-top: 16px; border-radius: var(--r-lg); background: var(--brand2); box-shadow: inset 0 0 0 1px var(--hair); overflow: hidden; }
+.kd-u h4 { margin: 0; padding: 14px 18px 6px; font-size: 13px; font-weight: 700; color: var(--on-brand2); }
+.kd-p { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px 8px 18px; border: 0; border-top: 1px solid var(--hair); background: none; color: var(--on-brand); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.kd-u h4 + .kd-p { border-top: 0; }
+.kd-p .m { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; min-width: 0; }
+.kd-p b { min-width: 0; font-size: 16px; line-height: 1.45; }
+.kd-p small { flex: none; font-size: 12px; font-weight: 700; color: var(--on-brand2); white-space: nowrap; }
+.kd-p.on small { color: var(--yellow); }
+
+/* 入っている巻 */
+.kd-vols { margin: 0; padding: 0; list-style: none; }
+.kd-vols li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 10px 0; border-top: 1px solid var(--hair); }
+.kd-vols li:last-child { border-bottom: 1px solid var(--hair); }
+.kd-vols .no { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.kd-vols .no small { font: 700 12px/1 var(--f-num); opacity: .8; }
+.kd-vols .no b { font: 800 20px/1 var(--f-num); }
+.kd-vols .t { text-align: left; font-size: 15px; font-weight: 700; line-height: 1.55; }
+.kd-vols em { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 26px; padding: 0 8px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px currentColor; font-size: 12px; font-style: normal; font-weight: 700; white-space: nowrap; }
+
+/* 申込から始まるまで */
+.kd-flow { margin: 0; padding: 0; list-style: none; }
+.kd-flow li { position: relative; padding: 0 0 26px 30px; }
+.kd-flow li:last-child { padding-bottom: 0; }
+.kd-flow li::before { content: ""; position: absolute; left: 7px; top: 12px; bottom: -8px; width: 2px; background: var(--line); }
+.kd-flow li:last-child::before { content: none; }
+.kd-flow i { position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--brand); box-shadow: inset 0 0 0 3px var(--yellow); }
+.kd-flow li:last-child i { background: var(--yellow); }
+.kd-flow small { display: block; font-size: 13px; font-weight: 700; color: var(--yellow); }
+.kd-flow b { display: block; margin-top: 2px; font: 900 18px/1.45 var(--f-disp); }
+.kd-flow p { margin: 4px 0 0; font-size: 13px; line-height: 1.75; color: var(--ink2); }
+
+/* 一覧の中の入口 */
+.kd-e { display: grid; grid-template-columns: 56px minmax(0, 1fr) 18px; align-items: center; gap: 14px; margin-top: 16px; padding: 16px; border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); color: var(--on-brand); text-decoration: none; }
+.kd-e img { width: 56px; height: 56px; object-fit: contain; }
+.kd-e .m { display: flex; flex-direction: column; gap: 2px; }
+.kd-e b { font-size: 16px; line-height: 1.45; }
+.kd-e small, .kd-e .m span { font-size: 12px; line-height: 1.6; color: var(--on-brand2); }
+
+/* 払い終わった人（クリーム色の箱の中と、開いた時の画面の両方） */
+.kd-open { width: 100%; margin-top: 18px; padding: 22px 16px; border-radius: var(--r-md); background: var(--brand); color: var(--on-brand); text-align: center; }
+.kd-open small, .kz-close .kd-open small { display: block; margin: 0; font-size: 13px; font-weight: 700; color: var(--on-brand2); }
+.kd-open b { display: block; margin-top: 4px; font: 900 32px/1.35 var(--f-disp); color: var(--yellow); white-space: nowrap; }
+.kd-open p { margin: 8px 0 0; font-size: 13px; line-height: 1.8; }
+.kd-help { width: 100%; margin-top: 18px; font-size: 13px; line-height: 1.75; text-align: left; }
+.kd-help p { margin: 2px 0 0; }
+.kd-help a { color: inherit; overflow-wrap: anywhere; }
+.kd-rooms { width: 100%; margin-top: 18px; text-align: left; }
+.kd-wait, .kz-close .kd-wait { width: 100%; margin: 16px 0 0; font-size: 13px; line-height: 1.75; text-align: left; }
+.kd-wait b { display: block; }
+.kd-oya .kd-vols { margin-top: 18px; }
+@media (max-width: 359px) { .kd-p { padding: 8px 10px 8px 14px; gap: 6px; } .kd-p .m { gap: 6px; } .kd-p b { font-size: 15px; } .kd-vols li { gap: 8px; grid-template-columns: 34px minmax(0, 1fr) auto; } .kd-open b { font-size: 26px; } .kd-e { gap: 10px; padding: 14px 12px; } }
+.kd-chk { width: 100%; margin: 0 0 18px !important; padding: 14px 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--brand) 6%, var(--on-brand)); font-size: 13px; line-height: 1.75; }
+.kd-chk b { display: block; font-size: 15px; }

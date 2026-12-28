@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function tx(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, function (_, b) { return '<b' + (wid(b) < 21 ? ' class="nw"' : '') + '>' + b + '</b>'; }); }   // 短い太字は、途中で折らない
+  function tx(t) { return esc(t).replace(/ ([／→]) /g, '\u00a0$1 ').replace(/\*\*(.+?)\*\*/g, function (_, b) { return '<b' + (wid(b) < 21 ? ' class="nw"' : '') + '>' + b + '</b>'; }); }   // 短い太字は、途中で折らない。区切りの ／ → は行の頭に置かない
   function list(k, L) { return '<' + k + '>' + L.map(function (t) { return '<li><span>' + tx(t) + '</span></li>'; }).join('') + '</' + k + '>'; }
   function wid(t) { return String(t).replace(/\*\*/g, '').split('').reduce(function (n, c) { return n + (c.charCodeAt(0) > 255 ? 2 : 1); }, 0); }
   function table(b) {

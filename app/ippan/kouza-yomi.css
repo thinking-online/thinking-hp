@@ -36,6 +36,7 @@
 .yo-tc dl div.s { grid-column: auto; }
 .yo-tc dt { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--ink2); }
 .yo-tc dd { margin: 0; font-size: 15px; line-height: 1.75; }
+.yo-tc :is(p, dd) { text-wrap: pretty; }   /* 最後の行に1文字だけ落ちないように */
 .yo-p { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .yo-p b { font-size: 30px; line-height: 1; color: var(--yellow); }
 .yo-fin { margin: 0; font-weight: 700; line-height: 1.7; text-align: center; }

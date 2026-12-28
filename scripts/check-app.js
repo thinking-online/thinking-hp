@@ -50,7 +50,8 @@ const LOOKS = (root) => {
   });
   // 3. 短い言葉（見出し・ラベル・数字）が途中で改行されている（「自習した時／間」のような折り返し）
   for (const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT); w.nextNode();) {
-    const n = w.currentNode, t = n.nodeValue.trim(); if (!t || t.length > 9 || !vis(n.parentElement) || n.parentElement.closest('.sr,[data-jw],p,li')) continue;   // 読み上げ用の見えない文字・文章（行で折り返す物）は除く
+    const n = w.currentNode, t = n.nodeValue.trim(); if (!t || t.length > 9 || !vis(n.parentElement) || n.parentElement.closest('.sr,[data-jw],p,li')) continue;
+    const dd = n.parentElement.closest('.yo-tc dd'); if (dd && dd.textContent.trim().length > 30) continue;   // 戦略編の表の長い説明文（p と同じで、行で折り返す物）   // 読み上げ用の見えない文字・文章（行で折り返す物）は除く
     const rg = document.createRange(); rg.selectNodeContents(n);
     const tops = new Set([...rg.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top / 4)));
     if (tops.size > 1) out.push('短い言葉が途中で改行されている ' + name(n.parentElement));

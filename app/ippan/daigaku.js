@@ -47,6 +47,7 @@
     mkokusai: [
     ],
     azen: [
+      ['azen-chobun', '長文読解', [1]],
     ],
     rbun: [
     ],

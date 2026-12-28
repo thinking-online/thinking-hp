@@ -51,6 +51,7 @@
     azen: [
       ['azen-chobun', '長文読解', [1]],
       ['azen-kuusho', '長文の空所補充', [2]],
+      ['azen-tango', '単語帳', [5]],
     ],
     rbun: [
     ],

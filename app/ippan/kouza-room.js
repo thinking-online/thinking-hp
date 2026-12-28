@@ -38,7 +38,8 @@
     if (!s) { s = document.createElement('div'); s.className = 't-wrap ip-scr rm'; s.id = 's-room'; document.body.insertBefore(s, document.getElementById('tabbar')); }
     return s;
   }
-  function show(html, cls) { var s = el(); tok++; s.className = 't-wrap ip-scr rm ' + (cls || '') + (s.classList.contains('on') ? ' on' : ''); s.innerHTML = html; X().go('room'); window.scrollTo(0, 0); return s; }
+  function show(html, cls, gid) {   // gid … 学部のホーム（gakubu.js）
+    var s = el(); tok++; s.className = 't-wrap ip-scr rm ' + (cls || '') + (s.classList.contains('on') ? ' on' : ''); if (window.Gakubu) Gakubu.skin(s, gid || (S && S.id)); s.innerHTML = html; X().go('room'); window.scrollTo(0, 0); return s; }
   function on(s, q, f) { s.querySelectorAll(q).forEach(function (b) { b.onclick = function (e) { f(b, e); }; }); }
   function top(label, title, right) { return '<div class="rm-top"><button type="button" class="rm-back" data-back aria-label="' + esc(label) + 'へもどる">' + ic(I.back) + '<span>' + esc(label) + '</span></button>' + (title ? '<span class="rm-top-t">' + esc(title) + '</span>' : '') + (right || '') + '</div>'; }
   var RULE = '<p class="rm-rule">問題・解説・プリントは、' + (window.Juku && Juku.on ? '塾生' : '購入した方') + 'だけが使えます。複製・配布・転載・SNSへの投稿は禁止です。</p>';
@@ -49,7 +50,8 @@
     var s = show(top('もどる', '') + '<div class="t-empty rm-empty"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><b>' + (sk ? 'スタッフ用のリンクから開いてください' : nr ? 'この講座は、いま準備中です' : 'うまく開けませんでした') + '</b><p>' + (sk ? '塾長から届いたリンクを一度開くと、このスマホで見られるようになります' : nr ? 'お申込みは済んでいます。開いたら、公式LINEでお知らせします' : '通信を確かめて、もう一度開いてください') + '</p>' + (nr || sk ? '' : '<button type="button" class="t-btn" data-again>もう一度開く</button>') + '</div>');
     on(s, '[data-back]', leave); on(s, '[data-again]', function () { again(); });
   }
-  function leave() { if (S && S.try) { location.href = '/app/ippan/kouza/?c=' + S.id; return; } S = null; tok++; if (X().look) { location.href = '/app/ui/kakunin.html'; return; } window.Kouza.ctx.home(); }
+  function leave() { if (S && !S.try && window.Gakubu && Gakubu.of(S.id)) { var g = Gakubu.of(S.id).id; S = null; tok++; return Gakubu.open(g); }   // 学部別の部屋 → 学部のホームへ
+    if (S && S.try) { location.href = '/app/ippan/kouza/?c=' + S.id; return; } S = null; tok++; if (X().look) { location.href = '/app/ui/kakunin.html'; return; } window.Kouza.ctx.home(); }
 
   /* ---------- 結果を残す（送れない時はスマホに置いて、あとで送る） ---------- */
   function flush() {
@@ -99,6 +101,11 @@
     save(u, q, ok);
   }
   /* スタッフの確認：記録をこの端末の中だけに残す。kind … 見本の進み具合（zero はじめて・half とちゅう・near もうすぐ完成・full 全部完成） */
+  function mix(id, h) {   // サーバーの記録に、この端末に残っている分を足す
+    if (X().look) { var k = ls('kz_look_' + id); if (k && k.my) { h.my = k.my; h.days = k.days || []; h.last = k.last; } }
+    else (ls(KQ) || []).forEach(function (w) { if (w.kouza === id) { var my = h.my[w.u] || (h.my[w.u] = {}); my[w.q] = upd(my[w.q], w.ok); } });   // まだ送れていない分
+    return h;
+  }
   function lookKeep() { ls('kz_look_' + S.id, { my: S.home.my, days: S.home.days, last: S.home.last }); }
   function demo(h, kind) {
     var N = 0, i = 0, us = h.units.map(function (u, k) { return [k, u.n]; }), T = day();
@@ -181,6 +188,7 @@
   function yomiR(u) { return { c: S.c, home: S.home, u: u, v: S.units[u], count: count, show: show, on: on, top: top(u == null ? X().look ? '確認ページ' : S.back || 'もどる' : S.c.name, ''), ic: ic, I: I, rule: RULE, leave: leave, drawHome: drawHome, open: function (k) { openUnit(k); },
     mark: function () { mark(u, 1, true); }, pdf: function (b, k) { pdf(b, u, k); }, naoshi: u == null ? null : naoshi(u, 1) }; }
   function drawHome() {
+    if (window.Gakubu && Gakubu.of(S.id)) return gakubuHome();
     if (yomi()) return window.KouzaYomi.home(yomiR());
     var c = S.c, h = S.home, T = total(), p = rate(T.d, T.n), nx = nextOf(), parts = [], us = h.units, no = 0;
     var H = function (t, r) { no++; return '<div class="tg-h"><b>0' + no + '</b><h2>' + t + '</h2>' + (r ? '<span>' + r + '</span>' : '') + '</div>'; };
@@ -234,7 +242,7 @@
   function loadUnit(u) {
     if (pv() && (S.c.math || S.c.koten) && !S.units[u] && !(window.KouzaDemo && window.KouzaDemo.ts)) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
     if (S.units[u] && Date.now() - S.units[u].at < 5 * 3600e3) return Promise.resolve(S.units[u]);   // 絵のリンクは6時間で切れる
-    var p = pv() ? Promise.resolve(sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
+    var p = pv() ? Promise.resolve(window.Gakubu && Gakubu.of(S.id) ? Gakubu.sample(S.id, S.home.units[u]) : sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
     return p.then(function (v) { var x = v.items.filter(function (x) { return x.m; })[0]; return x ? eng(x).load().then(function () { return v; }) : v; }).then(function (v) { v.at = Date.now(); S.units[u] = v; return v; });
   }
   function openUnit(u, go) {
@@ -245,6 +253,13 @@
         var my = myOf(u); for (var q = 1; q <= v.items.length; q++) if (!my[q]) return play(u, all(v), q - 1); }
       drawUnit(u);
     }).catch(function (e) { if (t === tok) fail(e, function () { openUnit(u, go); }); });
+  }
+  function gakubuHome() {   // 学部別の1冊のホーム（組み方は gakubu.js の room()）
+    var h = S.home, T = total(true), nx = nextOf(), us = h.units;
+    var s = show(Gakubu.room({ id: S.id, home: h, look: X().look ? lookBar() : '', next: nx, total: T, rate: rate, stair: stairHTML(T, T.n), record: recordHTML(), row: function (i) { return row(i, us[i], count(i), us[i].n, us[i].t); } }));
+    on(s, '[data-back]', leave); on(s, '[data-next]', function () { if (nx.kind === 'redo') redo(nx.u); else openUnit(nx.u, 'go'); });
+    on(s, '[data-redo]', function () { for (var i = 0; i < us.length; i++) if (count(i).x) return redo(i); }); on(s, '[data-rev]', review); on(s, '[data-u]', function (b) { openUnit(+b.dataset.u); });
+    on(s, '[data-demo]', function (b) { demo(S.home, b.dataset.demo); lookKeep(); drawHome(); X().toast('「' + b.textContent + '」の人の画面にしました'); });
   }
   function all(v) { return v.items.map(function (_, i) { return i + 1; }); }
   function wrong(u) { var my = myOf(u); return all(S.units[u]).filter(function (q) { return my[q] && !my[q][2]; }); }
@@ -562,6 +577,7 @@
 
   /* ---------- 外から使う所 ---------- */
   window.KouzaRoom = {
+    _: { show: show, on: on, ic: ic, I: I, top: top, day: day, api: api, el: el, wait: wait, fail: function (e, again) { fail(e, again); }, tok: function () { return tok; }, mix: mix, rule: RULE, leave: function () { S = null; leave(); } },   // gakubu.js が使う
     tryOpen: tryOpen,
     trySample: function (id, step, open) {   // 見本（?pv=tryv）：中身は見本の問題
       var c = window.Kouza.find(id), w = id === 'kobun', a = sampleTextItems(), T = w ? { words: { list: [[1, 'みほん', '見本', ['見本の意味', '二つ目の意味'], '見本のコアイメージ', ['見本の解説です。'], 0], [2, 'たんごのれい', '', ['見本の意味'], '見本のコアイメージ', ['見本の解説です。'], 0]], img: { 1: '/app/img/5a594d48d9.webp', 2: '/app/img/5a594d48d9.webp' } } } : { items: [{ u: 1, q: 2, t: '見本の単元', it: a[0] }, { u: 1, q: 3, t: '見本の単元', it: a[3] }, { u: 2, q: 4, t: '見本の単元2', it: a[1] }] };
@@ -569,16 +585,18 @@
       tryOpen(id, T); if (step === 'end') setTimeout(function () { tryEnd(w ? [true, false] : [true, false, true]); }, 60);
     },
     open: function (id, back, go) {   // go … 'next'（つぎにやる所へまっすぐ）・'rev'（今日の復習へ）   // 講座の部屋を開く（id … sugaku1a など）
+      if (window.Gakubu && Gakubu.isSet(id)) { S = null; return Gakubu.open(id, back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム')); }   // 学部のホーム（gakubu.js）
       var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
       S = { id: id, c: c, units: {}, home: null, words: null, back: back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム') };
+      if (pv() && window.Gakubu && Gakubu.of(id)) { S.home = Gakubu.mihon(id); var pg = /^(u|go):(\d+)$/.exec(go || ''); if (go === 'rev') { var pr = nextOf(); pg = pr && [0, 'go', pr.u]; } else if (go === 'next') { var pn = nextOf(); pg = pn && [0, 'go', pn.u]; } drawHome(); if (pg) openUnit(+pg[2], pg[1] === 'go' ? 'go' : ''); return true; }   // 学部別の見本
       if (pv() && go) { S.home = sampleHome(id); drawHome(); return true; }
       if (pv()) { S.home = sampleHome(id); pvStep(X().params.get('step') || 'home'); return true; }
       var t; wait(); t = tok; flush();
       api('room', { kouza: id }).then(function (r) { if (t !== tok) return; S.home = r.room;
-        if (X().look) { var k = ls('kz_look_' + id); if (k && k.my) { S.home.my = k.my; S.home.days = k.days || []; S.home.last = k.last; } }
-        else (ls(KQ) || []).forEach(function (w) { if (w.kouza === id) { var my = myOf(w.u); my[w.q] = upd(my[w.q], w.ok); } });   // まだ送れていない分
+        mix(id, S.home);
         tryMerge(id);
         var jp = /^q:(\d+):(\d+)$/.exec(go || ''); if (jp && S.home.units[jp[1]]) { drawHome(); wait(); t = tok; return loadUnit(+jp[1]).then(function () { if (t === tok) play(+jp[1], [+jp[2]], 0); }); }   // 運営の一覧から、その問題へまっすぐ
+        var gu = /^(u|go):(\d+)$/.exec(go || ''); if (gu && S.home.units[gu[2]]) { drawHome(); return openUnit(+gu[2], gu[1] === 'go' ? 'go' : ''); }   // 学部のホームから、その単元へまっすぐ
         var nx = go === 'next' && nextOf(), rv = go === 'rev' && total(true).due; drawHome();
         if (rv) review(); else if (nx) { if (nx.kind === 'redo') redo(nx.u); else openUnit(nx.u, 'go'); } }).catch(function (e) { if (t === tok) fail(e, function () { window.KouzaRoom.open(id, back, go); }); });
       return true;

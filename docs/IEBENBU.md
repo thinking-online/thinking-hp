@@ -141,6 +141,17 @@
 - ミッション・メダル・メダルの画像：`app/ippan/camp-mission.js`・`camp-mission.css`（`window.CampM`。`camp-shell.js` が呼ぶ）。数え方は `netlify/lib/camp-mission.mjs`（ミッションの id は両方でそろえる）。題と説明は js の `MS`、日程と数え方は mjs の `MISSIONS`。確かめ：`?pv=camp&day=-1&tester=1`（始まる前・運営の確かめ）。
 - 友だち紹介の入口：`app/ippan/camp/index.html`（LINE に出る絵と題だけのページ。開くと `/app/ippan/?ref=…` へ進む）。絵を変える時は og:image のアドレスを変える（LINE は同じアドレスの絵をしばらく覚えている）。
 
+### 大学・学部別講座の、買った後の画面（2026/12/28）
+- 画面は `app/ippan/gakubu.js`、形は `app/ippan/gakubu.css`（`.gk`）、色は `app/ui/thinking-ui.css` の「大学・学部別講座」。学部別の部屋（`daigaku.js` にある id）の時だけ `#s-room` に `.gk` が付く。ほかの講座には効かない。
+- 入口：`KouzaRoom.open('wsho')`（学部の id）で学部のホーム。部屋の id なら、その1冊のホーム。どちらももどると学部のホーム → 家勉部のホーム。
+- 見本（ログインなし・単元と進み具合は見本）：`?pv=room&c=wsho`（20学部とも。`&prog=zero` ではじめての人）。本物の中身：スタッフ用リンクを開いた端末で `?look=wsho`。
+- **部屋を足す係へ**：今までどおり `daigaku.js` の `ROOMS` に1行足すだけで、ホームの本・今日やること・柱に出る。まだの巻は「準備中」と出る。
+- 模試ができた学部は、`gakubu.js` の `HON` に大問（番号・名前・分・どの巻が何問）を足すと、柱が「本番の大問」になる（無い間は、巻ごとの柱）。試験日・時間は【過去問ポータル】DB「入試の基本情報」の「確認済み」の行だけ。日が複数ある学部は `ds`（本人が選ぶ。その端末に残る）。
+- 「1週間前」の柱は、その端末に1日1回残した数とくらべる（別の端末では、その端末で開いた日から）。
+- 長文：答え合わせの後は、シートをやめて1問ずつ読む画面になる（`Gakubu.after()`）。本文に引いた線は、その問題を解いている間だけ残る。
+- 大学の絵は `app/img/uni/`（過去問ポータルの絵から、大学名と校章のような印を消した物）。**買った人の画面だけで使う**。広告・申込のページに使う時は、先に塾長に聞く。
+- 確かめ：`node scripts/check-gakubu.mjs`（30秒）。
+
 ### 合宿のミッションを足す（塾長の方針：これからも足していく）
 1. `netlify/lib/camp-mission.mjs` の `MISSIONS` に1行（`id`・届く日 `day`（0＝12/23）・数え方 `kind`・締め切りがあれば `until`）。自動で数える物は `missionStates` に1行、自分で報告する物は `submit` に1つ。
 2. `app/ippan/camp-mission.js` の `MS`（題と説明）・`ORDER`（並び＝番号）・`MD`（メダルの名前）・`headline`（メダルの画像の言葉）に同じ `id` で1行ずつ。報告の画面が要る物は `action` と `openText`。

@@ -242,7 +242,7 @@
     function good(i) { return !!mine[i] || judge(m, A)[i]; }
     function left() { return L.filter(function (_, i) { return !full(i); }).length; }
     function cls(i) { return done ? (done === 'gave' || good(i) ? ' ok' : ' ng') + (i === cur ? ' cur' : '') : i === cur ? ' cur' : ''; }
-    function no(i) { var r = L[i]; return m.no && r.k === 'M' && !r.kind.indexOf('text') ? '問' + r.n : m.no && r.k === 'S' ? '整序' + r.n : r.n || (r.k === 'S' ? '整序' : r.k === 'C' ? '組み合わせ' : r.kind === 'title' ? 'タイトル' : i + 1); }
+    function no(i) { var r = L[i]; return m.no && (r.k === 'M' && !r.kind.indexOf('text') || /^\d+$/.test(r.n) && /^(word|title)$/.test(r.kind) && L.some(function (x) { return x.l === r.l && x.k === 'M' && x.kind === 'text'; })) ? '問' + r.n : m.no && r.k === 'S' ? '整序' + r.n : r.n || (r.k === 'S' ? '整序' : r.k === 'C' ? '組み合わせ' : r.kind === 'title' ? 'タイトル' : i + 1); }
     function name(i) { var r = L[i]; return (r.l && !(r.n && r.n.indexOf(r.l) === 0) ? r.l + ' ' : '') + (r.k === 'S' && r.n ? '空所 ' + (r.h || r.n) : r.n ? (/^\d+$/.test(r.n) && !/word|hole/.test(r.kind) ? '問' + r.n : '(' + r.n + ')') : r.l ? '' : '設問'); }
 
     /* 本文 */

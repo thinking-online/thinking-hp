@@ -28,6 +28,9 @@ const SiteHeader = ({ current = "" }) => {
     { key: "blog",     label: "記事一覧",     en: "Journal",  href: "/blog" },
   ];
 
+  // パンフレットは、開いたメニューの下とフッターにだけ控えめに置く（見本ページだけ。塾長が決めたら、いつも出す）
+  const pamphlet = !!window.THINKING_PAMPHLET_LINK;
+
   return (
     <>
       <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
@@ -91,6 +94,7 @@ const SiteHeader = ({ current = "" }) => {
               </li>
             ))}
           </ul>
+          {pamphlet && <a href="/pamphlet/" onClick={() => setOpen(false)} style={{ display: "block", margin: "18px 0", fontSize: 14, color: "var(--ink-1)", textDecoration: "underline", textUnderlineOffset: 6 }}>紹介パンフレットを見る</a>}
           <a href={window.THINKING_LINE_LIFF_URL} target="_blank" rel="noopener noreferrer" className="cta site-drawer-cta" onClick={() => setOpen(false)}>
             LINEで無料相談
             <svg className="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

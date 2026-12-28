@@ -58,6 +58,7 @@
       ['msho-chobun', '長文読解', [3]],
       ['msho-gokei', '語形変化', [4]],
       ['msho-tango', '単語帳', [5]],
+      ['msho-moshi', '総合模試', [6, 7]],
     ],
     mbun: [
     ],
@@ -65,6 +66,7 @@
     ],
     mjoho: [
       ['mjoho-chobun', '長文読解', [1]],
+      ['mjoho-kuusho', '空所補充', [2]],
     ],
     mkokusai: [
       ['mkokusai-senryaku', '戦略編', [0]],
@@ -74,6 +76,7 @@
       ['mkokusai-bunpo', '文法・会話表現', [4]],
       ['mkokusai-interview', 'インタビュー記事', [5]],
       ['mkokusai-tango', '単語帳', [6]],
+      ['mkokusai-moshi', '総合模試', [7, 8]],
     ],
     azen: [
       ['azen-senryaku', '戦略編', [0]],
@@ -115,6 +118,10 @@
       ['kgaku-naiyou', '内容一致・言い換え', [1]],
       ['kgaku-kuusho', '空所補充・言い換え', [2]],
       ['kgaku-bunpo', '文法・語法・語彙', [3]],
+      ['kgaku-seijo', '整序', [4]],
+      ['kgaku-kaiwa', '会話文', [5]],
+      ['kgaku-tango', '単語帳', [6]],
+      ['kgaku-moshi', '総合模試', [7, 8]],
     ],
     dshi: [
     ],

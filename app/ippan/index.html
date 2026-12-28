@@ -841,6 +841,7 @@
 <script src="/app/ippan/juku.js"></script><!-- 塾生（塾生ポータルの中で開いた時 ?in=portal だけ動く）。ほかの物より先に読む -->
 <script src="/app/ippan/plan.js"></script>   <!-- 冬休み合宿の計画ツール（s-plan・s-planv・合宿の画面の「今日の計画」） -->
 <script src="/app/ippan/daigaku.js"></script>
+<script src="/app/ippan/uni.js"></script><!-- 学部ごとの、推測できないアドレス -->
 <script src="/app/ippan/daigaku-irai.js"></script>
 <script src="/app/ippan/kouza-irai.js"></script>
 <script src="/app/ippan/kouza-dai.js"></script>
@@ -891,7 +892,9 @@
   var TRY = params.get('try');                   // 講座のお試し（?try=nihonshi）：ログインなしで、選んだ問題だけ
   var NK = params.get('naoshi');                 // 運営の一覧「まちがいの知らせ」（?naoshi=1 塾長の LINE・?naoshi=staff スタッフ用のリンクを開いた端末）。naoshi-kanri.js
   var IK = params.get('irai');                   // 運営の一覧「大学・学部別の申し込み」（?irai=staff スタッフ用のリンクを開いた端末・?irai=1 塾長の LINE）。kouza-irai.js
-  var PV = LOOK ? 'look' : TRY ? 'try' : IK === 'staff' ? 'iraiks' : NK === 'staff' ? 'naoshis' : params.get('pv');
+  var UC = /^[a-z0-9]{6,12}$/.test(params.get('u') || '') ? params.get('u') : '';   // 学部ごとの、推測できないアドレス（/uni-番号 から来る）。uni.js
+  var SKD = false; try { SKD = !!localStorage.getItem('kk_staff') && !params.get('nosk'); } catch (e) {}   // スタッフ用のリンクを開いた端末
+  var PV = LOOK ? 'look' : TRY ? 'try' : UC && SKD ? 'unis' : params.get('uni') === 'staff' ? 'unis' : IK === 'staff' ? 'iraiks' : NK === 'staff' ? 'naoshis' : params.get('pv');
 
   var TABS = ['home', 'ev', 'win', 'kai', 'me', 'shelf'];   // shelf（本棚）は下のタブに出さないが、タブの画面として開く
   function go(name) {
@@ -925,6 +928,9 @@
   if (params.get('kouza')) ls(K.kz, { id: String(params.get('kouza')).slice(0, 20), t: Date.now(), paid: params.get('paid') === '1' || /(^|\.)stripe\.com\//.test(document.referrer.replace(/^https?:\/\//, '')) });   // Stripe で払い終わって戻ってきた時（paid=1 か、Stripe の画面から来た）
   if (params.get('room')) ls(K.kz, { id: String(params.get('room')).slice(0, 20), t: Date.now(), room: true });   // 買った講座の部屋へまっすぐ（?room=sugaku1a）
   if (NK === '1') ls('ip_naoshi', Date.now());   // LINE のログインをはさんでも、一覧へ着く
+  if (UC) ls('ip_uni', { c: UC, t: Date.now() });   // LINE のログインをはさんでも、学部のページへ着く
+  function fromUni() { var e = ls('ip_uni'); return e && Date.now() - e.t < 3600e3 ? e.c : ''; }
+  function openUni() { var c = fromUni(); if (!c || !window.Uni) return false; ls('ip_uni', null); Uni.open(c); return true; }
   if (IK === '1') ls('ip_irai', Date.now());
   function fromIk() { return Date.now() - (ls('ip_irai') || 0) < 3600e3; }
   function fromNk() { return Date.now() - (ls('ip_naoshi') || 0) < 3600e3; }
@@ -1023,7 +1029,7 @@
      ログインしていない人にも先に見せて、「申し込む」を押した時に LINE でログインする。アンケートの残りは、申込の後に家勉部のホームで聞く。
      出さない人：イベント・講座から来た人／塾生／小学生・保護者・大学生・社会人と答えた人／きょう「家勉部を見る」を押した人。1/7 の 0時から自動でふつうの画面にもどる */
   function iriOk() {
-    if (Date.now() >= Date.parse('2027-01-07T00:00:00+09:00') || fromEv() || fromKz() || fromNk() || ls(K.iri) === today()) return false;   // WINTER.end と同じ日
+    if (Date.now() >= Date.parse('2027-01-07T00:00:00+09:00') || fromEv() || fromKz() || fromUni() || fromNk() || ls(K.iri) === today()) return false;   // WINTER.end と同じ日
     var me = st.me, c = me && me.camp; if (!me) return !!st.campOpen;
     return !!(c && c.open && !c.joined && !c.applied && !me.juku && (!me.onboarded || ['中学生', '高校生', '既卒生'].indexOf(me.role) >= 0));
   }
@@ -1100,7 +1106,7 @@
     setTimeout(function () { land(true); }, 380);
   }
   // 開いた時の最初の画面：冬休みの間（〜1/6）は冬イベ、それ以外はホーム（塾長 2026/12/17）
-  function land(enter) { drawHome(enter); if (fromIk()) { ls('ip_irai', null); if (st.me.tester) return KouzaIrai.kanri(); } if (fromNk()) { ls('ip_naoshi', null); if (st.me.tester) return NaoshiKanri.open(); } if (window.CampShell && fromKz()) CampShell.from('plus'); if (openKz()) return; if (window.CampShell && CampShell.land(enter)) return; if (Date.now() < Date.parse('2027-01-07T00:00:00+09:00')) showTab('win'); }   // WINTER.end と同じ日
+  function land(enter) { drawHome(enter); if (openUni()) return; if (fromIk()) { ls('ip_irai', null); if (st.me.tester) return KouzaIrai.kanri(); } if (fromNk()) { ls('ip_naoshi', null); if (st.me.tester) return NaoshiKanri.open(); } if (window.CampShell && fromKz()) CampShell.from('plus'); if (openKz()) return; if (window.CampShell && CampShell.land(enter)) return; if (Date.now() < Date.parse('2027-01-07T00:00:00+09:00')) showTab('win'); }   // WINTER.end と同じ日
   $('loginBtn').onclick = function () {
     if (st.session && st.me) { if (inClub(st.me)) enterRoom(); else startOb(); return; }   // LINE で入り済み
     if (PV) return;
@@ -1120,7 +1126,7 @@
     var want = wantApply();
     if (iriOk()) { iriShow(); if (want) openApply(); return; }   // まだ申し込んでいない人は、合宿のページだけ
     if (!inClub(st.me)) { showLogin(); return; }   // はじめての人は、まず家勉部の入口から
-    if (ls(K.day) !== today() && !fromEv() && !fromKz() && !fromNk()) { showLogin(); return; }   // その日の最初だけ入口から（同じ日の2回目からはすぐホーム。冬休みの間は冬イベ）
+    if (ls(K.day) !== today() && !fromEv() && !fromKz() && !fromUni() && !fromNk()) { showLogin(); return; }   // その日の最初だけ入口から（同じ日の2回目からはすぐホーム。冬休みの間は冬イベ）
     land();
   }
 
@@ -1276,7 +1282,7 @@
     var b = $('qNext'); b.disabled = true; b.textContent = 'ひらいています…';
     save({ role: ans.role, level: LVQ[ans.role] ? ans.level : null, nickname: ans.nickname, answers: mine, done: true }).then(function () {
       var ev = fromEv(); ls(K.ev, null); ls(K.day, today());
-      drawHome(true); openKz();
+      drawHome(true); openUni() || openKz();
       toast(rest ? 'ありがとうございます。おすすめを合わせました' : ev ? 'イベントのページは、もうすぐ開けるようになります' : 'ようこそ、家勉部へ。今日から部員です');
     }).catch(function () { b.disabled = false; b.textContent = '家勉部をはじめる'; toast('保存できませんでした。もう一度押してください'); });
   }
@@ -1722,7 +1728,7 @@
 
   if (window.IPPlan) IPPlan.init({ api: api, go: go, toast: toast, st: st, PV: PV, params: params, showTab: showTab });   // 計画ツール（plan.js）
   if (window.Kouza) Kouza.ctx = {   // 講座の申込の画面（s-kouza）から使う
-    go: go, home: function () { if (window.Juku && Juku.on) return Juku.home(); if (!(window.CampShell && CampShell.back())) showTab('home'); }, homeLabel: function () { return window.Juku && Juku.on ? 'もどる' : window.CampShell && CampShell.backLabel(); }, api: PV ? null : api,
+    go: go, home: function () { if (window.Uni) Uni.off(); if (window.Juku && Juku.on) return Juku.home(); if (!(window.CampShell && CampShell.back())) showTab('home'); }, homeLabel: function () { return window.Juku && Juku.on ? 'もどる' : window.CampShell && CampShell.backLabel(); }, api: PV ? null : api,
     paid: function (id, set) { if (st.me) { var k = st.me.kouza = st.me.kouza || {}; k[id] = true; (set || []).forEach(function (x) { k[x.id] = true; }); Kouza.prog = null; if (id === 'honnyubu') { st.hplan = null; if (st.camp && st.camp.me) st.camp.me.honbu = true; } } },   // 本入部した時は、前に読んだ「見るだけ」の計画を捨てる
     bu: function () { var j = !!(st.camp || (st.me && st.me.camp && st.me.camp.joined)); return { camp: !!(st.camp && st.camp.plan), room: true, joined: j }; },
     buGo: function (k) { if (k === 'plan') return IPPlan.open(); if (k === 'words') return Tango.open(); if (window.CampShell && st.me && st.me.camp && st.me.camp.joined) return CampShell.tab('room'); showTab('home'); },   // 本入部の「今日からできること」の行き先
@@ -1733,7 +1739,7 @@
       return { id: c.id, price: c.price, open: x !== 'none', test: params.get('test') === '1', plans: plans, status: x === 'applied' || x === 'paid' ? x : 'none', oyaAt: params.get('sent') ? '2026-12-23T03:00:00Z' : null, going: params.get('going') === '1', appNo: x === 'applied' || x === 'paid' ? 'K482915' : '', cardUrl: '' };
     } : null
   };
-  window.IPB = { api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う
+  window.IPB = { fail: fail, liffReady: liffReady, api: api, go: go, st: st, PV: PV, params: params, toast: toast, showTab: showTab };   // 別のファイルの画面（tango.js など）が使う
 
   /* ---------- 見本の中身（?pv=）。ログインもデータベースも使わない ---------- */
   if (PV && window.Juku && Juku.on) return Juku.pv({ st: st, go: go, showTab: showTab, api: api, post: post, fail: fail, toast: toast, CLV: CLV, CPREFS: CPREFS, REGIONS: REGIONS, camp: pvCamp });   // 見本のポータルの中
@@ -1779,8 +1785,9 @@
     else if (PV === 'tryv') { st.me = { nickname: 'みほん', onboarded: true }; drawHome(); KouzaRoom.trySample(params.get('c') || 'nihonshi', params.get('step'), params.get('open') === '1'); }   // お試しの見本（&step=end・&open=1 受付中）
     else if (PV === 'naoshi') { st.me = { nickname: 'みほん', onboarded: true, tester: true }; drawHome(); NaoshiKanri.open(); }   // 運営の一覧の見本（&zero=1 で空）
     else if (PV === 'irai') { st.me = { nickname: 'みほん', onboarded: true, level: 12 }; drawHome(); KouzaIrai.open(); }   // 20セット以外の申し込み（&step=list 申し込んだ後）
+    else if (PV === 'unik') { st.me = { nickname: 'みほん', onboarded: true, tester: true }; drawHome(); Uni.kanri(); }   // 学部のアドレスの一覧の見本
     else if (PV === 'iraik') { st.me = { nickname: 'みほん', onboarded: true, tester: true }; drawHome(); KouzaIrai.kanri(); }   // その運営の一覧の見本（&zero=1 で空）
-    else if (PV === 'look' || PV === 'naoshis' || PV === 'iraiks') {
+    else if (PV === 'look' || PV === 'naoshis' || PV === 'iraiks' || PV === 'unis') {
       st.me = { nickname: 'スタッフ', lineName: '', grade: '高3', role: '高校生', level: 12, onboarded: true, juku: false }; drawHome();
       IPB.look = function (op, body) {
         var k = ''; try { k = localStorage.getItem('kk_staff') || ''; } catch (e) {}
@@ -1788,6 +1795,7 @@
       };
       if (PV === 'naoshis') return NaoshiKanri.open();
       if (PV === 'iraiks') return KouzaIrai.kanri();
+      if (PV === 'unis') { ls('ip_uni', null); return UC ? Uni.staff(UC) : Uni.kanri(); }
       KouzaRoom.open(LOOK) || KouzaRoom.open('sugaku1a');
     }
     else if (PV === 'room') { st.me = { nickname: 'みほん', lineName: 'みほん', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: false, kouza: { sugaku1a: true, kobun: true } }; drawHome(); KouzaRoom.open(params.get('c') || 'sugaku1a'); }   // 買った講座の部屋：&step=home|unit|play|ans|self|end|words|card|list・&zero=1

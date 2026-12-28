@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import { db } from './db.mjs';
 import { COURSES, view, paidMap, ended, goMark } from './kouza.mjs';
 import { nextRenew } from './honbu.mjs';
+import { codeOf } from './uni.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
 const bad = () => Object.assign(new Error('bad_link'), { code: 'bad_link' });
@@ -39,6 +40,7 @@ async function page({ o, m }) {
     status: v.status, open: v.open && v.status === 'applied', test: v.test, pre: v.pre,
     plans: (v.plans || []).map(p => ({ plan: p.plan, label: p.label, price: p.price })),
     going: goMark(o) === 'self',                                                    // 子どもの側が、いま支払いの画面を開いているかもしれない
+    uni: paid && COURSES[o.kouza].dai && !COURSES[o.kouza].irai ? await codeOf(o.kouza) || undefined : undefined,   // 学部のページの番号（お子さまに送る文のアドレス）
     has: paid ? [] : (g || []).filter(k => have[k]).map(k => COURSES[k].name),       // セットの中で、もう持っている講座
     plan: paid && bu ? o.plan || 'month' : '', renewAt: paid && bu && !o.cancel_requested_at && !ended(o) ? o.period_end || nextRenew(o.paid_at, o.plan) : null,
   };

@@ -98,6 +98,10 @@
 - 電子パンフレット「講座案内」（2026/12/22。塾長：大手塾を超える出来で、保護者の方も納得できる物を）：`app/ippan/kouza/pamphlet/`（16ページ・A4の形。スマホでは縦に並ぶ）。単元・問題の数・値段は `kouza.js` から自動。文は `pamphlet.js`、形は `pamphlet.css`。**講座の数や文を変えたら `node scripts/pamphlet.mjs` で PDF（`iebenbu-kouza.pdf`）も作り直して、一緒にコミットする**（はみ出しとページ数も調べる）。合格実績・点数の約束・値段の強調は書かない。
 - **大学・学部別講座（英語・20セット。2026/12/28）**：学部の表は `app/ippan/daigaku.js` の1か所だけ（画面とサーバーの両方が読む）。id・巻の名前・部屋・ひらく日時（`OPEN`＝1/4 0:00）がここにある。申込は学部ごと（`kz-mhou-K…`）、支払いリンクは `daigaku` の1本を共用。
   - **部屋ができたら**：① `daigaku.js` の `ROOMS` の、その学部の所に1行足す（`['mhou-iikae', '下線部の言い換え', [1]],`）② 置き場に中身を入れて確かめる ③ settings で部屋を開く：`update settings set value = jsonb_set(value, '{open,mhou-iikae}', 'true') where key = 'kouza_room';`。③ を先に済ませても、1/4 0:00 までは買った人に開かない（`kouza.mjs` の `roomOpen`）。もう払った人にも、足した部屋は自動で加わる。
+  - **学部ごとの、推測できないアドレス**（塾長 2026/12/28）：`https://thinking-online.com/uni-` ＋ランダム8文字。画面 `uni.js`、サーバー `netlify/lib/uni.mjs`・`netlify/functions/uni.mjs`。**番号と学部の対応は settings の `kouza_uni` だけにある。公開リポジトリ・コミット・報告・チャットに書かない。** 塾長に渡す時は、スタッフ用のリンクを開いた端末で一覧 `/app/ippan/?uni=staff` から（番号・できた巻・コピー）。
+    - 見られる人は、部屋に入れる人と同じ（`kouza.mjs` の `haveMap`。スタッフ用のリンクを開いた端末はいつでも）。それ以外の人には学部の名前も出さない。人を足す時は `haveMap`（塾生なら `juku.mjs` の `courses`）の1か所。
+    - 開いた後も、家勉部のホームから開いた時も、アドレス欄は番号のまま。**徹底解説の PDF を開いた窓だけは、置き場のアドレスに学部の id が出る**（30分だけの期限つきリンク）。
+    - 番号を足す・変える：settings の `kouza_uni.codes` に `{ "番号": "学部の id" }`（8文字。0・o・1・l・i は使わない。ランダムに作る）。確かめ：`node scripts/check-uni.mjs`。
   - **受付のスイッチ**（`kouza_pay.live` の `daigaku`）が入るまで、本番のどこにも出ない（`kouza.js` の `daiOut`）。確認用のページではいつも見える。開け方・閉じ方は `docs/SYSTEM_MAP.md` の 2026/12/28。
   - 画面は `kouza-dai.js`・`kouza-dai.css`（`.kd-`）。12/31・1/4 の言葉は、日付が過ぎると自動で変わる（`when()`）。見本：`/app/ippan/kouza/?c=daigaku`・`?c=mhou`、家勉部の `?pv=kouza&c=mhou&st=open|paid`（`&back=1` で払った直後）・`?pv=home&kz=1&own=dai|daiopen`、保護者 `shiharai/?pv=open&c=mhou`。
   - **徹底解説（過去問の解説 PDF）**：`daigaku.js` の `KAISETSU`（学部 → 年度）。置き場は `kaisetsu/学部の id/年度.pdf`（日程つきは `年度-月日.pdf`）。払った人に 1/4 0:00 から（受け口 `room_kaisetsu`。リンクは30分だけ）。増えたら、置き場に入れてから表に足す。

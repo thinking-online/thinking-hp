@@ -133,6 +133,7 @@
 .ki-n { margin: 12px 0 0; font-size: 12px; line-height: 1.8; text-align: center; }
 .ki-t { overflow-x: auto; }
 .ki-k .nn-h .t-badge { flex: none; white-space: nowrap; }
+.ki-k .nn-h h2 { min-width: 0; overflow-wrap: anywhere; }
 .ki-k .nn-h h2 span { display: block; width: 100%; }
 .ki-k .nn-v { grid-template-columns: 1fr; margin-top: 12px; }
 .ki-k details { margin-top: 14px; }

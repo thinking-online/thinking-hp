@@ -585,7 +585,7 @@
       tryOpen(id, T); if (step === 'end') setTimeout(function () { tryEnd(w ? [true, false] : [true, false, true]); }, 60);
     },
     open: function (id, back, go) {   // go … 'next'（つぎにやる所へまっすぐ）・'rev'（今日の復習へ）   // 講座の部屋を開く（id … sugaku1a など）
-      if (window.Gakubu && Gakubu.isSet(id)) { S = null; return Gakubu.open(id, back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム')); }   // 学部のホーム（gakubu.js）
+      if (window.Gakubu && Gakubu.isSet(id)) { S = null; if (window.Uni) Uni.at(id); return Gakubu.open(id, back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム')); }   // 学部のホーム（gakubu.js）
       var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
       S = { id: id, c: c, units: {}, home: null, words: null, back: back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム') };
       if (pv() && window.Gakubu && Gakubu.of(id)) { S.home = Gakubu.mihon(id); var pg = /^(u|go):(\d+)$/.exec(go || ''); if (go === 'rev') { var pr = nextOf(); pg = pr && [0, 'go', pr.u]; } else if (go === 'next') { var pn = nextOf(); pg = pn && [0, 'go', pn.u]; } drawHome(); if (pg) openUnit(+pg[2], pg[1] === 'go' ? 'go' : ''); return true; }   // 学部別の見本

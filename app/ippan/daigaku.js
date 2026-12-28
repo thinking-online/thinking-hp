@@ -20,6 +20,7 @@
 
   var ROOMS = {
     wsho: [
+      ['wsho-senryaku', '戦略編', [0]],
       ['wsho-kaiwa', '会話文', [1]],
       ['wsho-naiyou', '内容一致', [2]],
       ['wsho-goi', '長文の語彙', [3]],
@@ -72,6 +73,11 @@
     hteitei: [
     ],
     kdai: [
+      ['kdai-kaiwa', '会話文・段落整序', [1]],
+      ['kdai-kuusho', '空所補充・内容一致', [2]],
+      ['kdai-chobun', '下線部・内容一致', [3]],
+      ['kdai-tango', '単語帳', [4]],
+      ['kdai-moshi', '総合模試', [5, 6]],
     ],
     kgaku: [
     ],

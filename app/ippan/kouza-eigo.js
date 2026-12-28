@@ -233,7 +233,7 @@
     function left() { return L.filter(function (_, i) { return !full(i); }).length; }
     function cls(i) { return done ? (done === 'gave' || good(i) ? ' ok' : ' ng') + (i === cur ? ' cur' : '') : i === cur ? ' cur' : ''; }
     function no(i) { var r = L[i]; return m.no && r.k === 'M' && !r.kind.indexOf('text') ? '問' + r.n : m.no && r.k === 'S' ? '整序' + r.n : r.n || (r.k === 'S' ? '整序' : r.k === 'C' ? '組み合わせ' : r.kind === 'title' ? 'タイトル' : i + 1); }
-    function name(i) { var r = L[i]; return (r.l ? r.l + ' ' : '') + (r.k === 'S' && r.n ? '空所 ' + (r.h || r.n) : r.n ? (/^\d+$/.test(r.n) && !/word|hole/.test(r.kind) ? '問' + r.n : '(' + r.n + ')') : r.l ? '' : '設問'); }
+    function name(i) { var r = L[i]; return (r.l && !(r.n && r.n.indexOf(r.l) === 0) ? r.l + ' ' : '') + (r.k === 'S' && r.n ? '空所 ' + (r.h || r.n) : r.n ? (/^\d+$/.test(r.n) && !/word|hole/.test(r.kind) ? '問' + r.n : '(' + r.n + ')') : r.l ? '' : '設問'); }
 
     /* 本文 */
     function find(f) { for (var i = 0; i < L.length; i++) if (f(L[i])) return i; return -1; }
@@ -243,8 +243,8 @@
       if (done) (L[cur].hl || []).forEach(function (x) { if (x[0] === k) t = t.replace(x[1], function (y) { return '\u0001' + y + '\u0002'; }); });
       return esc(t).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>')
         .replace(/⟦(\d+)\.(\d)\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
-        .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && /ref|para|word/.test(r.kind); }); return '<span role="button" tabindex="0" class="ke-u' + (i >= 0 && L[i].kind === 'word' ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
-        .replace(/\( ([A-Ja-jⅰ-ⅹイロハニあ-え]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
+        .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && (/ref|para|word/.test(r.kind) || r.k === 'W'); }); if (i < 0) return '<u>' + u + '</u>'; return '<span role="button" tabindex="0" class="ke-u' + (i >= 0 && L[i].kind === 'word' ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
+        .replace(/\( ([A-Ja-jⅰ-ⅹイロハニあ-こ]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
         .replace(/\( ([1-9]) \)/g, function (x, n) { var i = find(function (r) { return r.k === 'F'; }), v; if (i < 0) return x; v = done === 'gave' ? L[i].b[n - 1] : A[i][n - 1]; return '<span role="button" tabindex="0" class="ke-h yn-fh' + (done ? done === 'gave' || gotF(L[i], A[i], n - 1) ? ' ok' : ' ng' : '') + (v ? ' in' : '') + '" data-go="' + i + '" data-f="' + n + '" aria-label="空所' + n + (v ? ' ' + esc(v) : '') + '"><i>(' + n + ')</i>' + (v ? '&ensp;' + esc(v) : '') + '</span>'; })
         .replace(/【 (\S+) 】/g, function (_, n) { var i = find(function (r) { return r.k === 'S' && r.n === n; }); if (i < 0) i = find(function (r) { return r.k === 'S'; }); n = L[i].h || n; return slot(i, n, done === 'gave' ? L[i].v : A[i].length ? text(i) : ''); });
     }

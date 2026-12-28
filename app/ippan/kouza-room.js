@@ -177,7 +177,11 @@
     return '<section class="rm-day"><div class="rm-day-h"><h2>' + esc(d.t) + '</h2><p>' + (ok ? '<b class="t-num">' + ok + '</b>日 達成・' : '') + 'あと<b class="t-num">' + (D.length - ok) + '</b>日ぶん</p></div><ul>' + d.us.map(function (u) { var b = based(u), p = us2(u); return '<li><button type="button" data-u="' + u + '"' + (b ? ' class="ok"' : '') + '><i>' + (b ? ic(I.check) : '') + '</i><span><small>' + p[0] + '</small>' + p[1] + '</span><em>' + (b ? 'きほん済み' : 'きほん5問') + '</em></button></li>'; }).join('') + '</ul><p class="n">3つとも前半の5問が済めば、この日は達成です。「1日目」は日付ではなく順番です。何日休んでも、続きの日から始まります。</p></section>';
   }
   function us2(u) { var t = S.home.units[u].t, k = t.indexOf('：'); return k > 0 ? [esc(t.slice(0, k)), esc(t.slice(k + 1))] : ['', esc(t)]; }
+  function yomi() { return !!(window.KouzaYomi && S && KouzaYomi.is(S.id)); }   // 戦略編（読む部屋）：もくじと章は kouza-yomi.js
+  function yomiR(u) { return { c: S.c, home: S.home, u: u, v: S.units[u], count: count, show: show, on: on, top: top(u == null ? X().look ? '確認ページ' : S.back || 'もどる' : S.c.name, ''), ic: ic, I: I, rule: RULE, leave: leave, drawHome: drawHome, open: function (k) { openUnit(k); },
+    mark: function () { mark(u, 1, true); }, pdf: function (b, k) { pdf(b, u, k); }, naoshi: u == null ? null : naoshi(u, 1) }; }
   function drawHome() {
+    if (yomi()) return window.KouzaYomi.home(yomiR());
     var c = S.c, h = S.home, T = total(), p = rate(T.d, T.n), nx = nextOf(), parts = [], us = h.units, no = 0;
     var H = function (t, r) { no++; return '<div class="tg-h"><b>0' + no + '</b><h2>' + t + '</h2>' + (r ? '<span>' + r + '</span>' : '') + '</div>'; };
     var t = top(X().look ? '確認ページ' : S.back || 'もどる', '') + (X().look ? lookBar() : '') +
@@ -237,7 +241,7 @@
     var t; wait(); t = tok;
     return loadUnit(u).then(function (v) {
       if (t !== tok) return;
-      if (go === 'go' && !(v.k && !count(u).a) && !moshi(v)) { if (chu()) return goChu(u);   // はじめての単元にポイントがある時は、先にそれを見せる
+      if (go === 'go' && !(v.k && !count(u).a) && !moshi(v) && !(v.items[0].m && v.items[0].m.y)) { if (chu()) return goChu(u);   // はじめての単元にポイントがある時は、先にそれを見せる
         var my = myOf(u); for (var q = 1; q <= v.items.length; q++) if (!my[q]) return play(u, all(v), q - 1); }
       drawUnit(u);
     }).catch(function (e) { if (t === tok) fail(e, function () { openUnit(u, go); }); });
@@ -248,6 +252,7 @@
   function stat(m) { return !m ? ['', 'まだ'] : m[2] ? ['lv' + m[2], LV[m[2]]] : ['x', 'やり直し']; }
   function moshi(v) { return !!(window.KouzaMoshi && v.items[0] && v.items[0].m && v.items[0].m.mo); }   // 総合模試の単元：通しで解く枠は kouza-moshi.js
   function drawUnit(u) {
+    if (S.units[u].items[0].m && S.units[u].items[0].m.y) return window.KouzaYomi.unit(yomiR(u));
     if (moshi(S.units[u])) return window.KouzaMoshi.unit({ id: S.id, u: u, v: S.units[u], my: myOf(u), stat: stat, show: show, on: on, top: function (t) { return top(t || S.c.name, ''); }, ic: ic, I: I, LV: LV, day: day, rule: RULE, look: !!X().look, toast: X().toast,
       home: drawHome, play: function (q) { play(u, all(S.units[u]), q - 1); }, pdf: function (b, k) { pdf(b, u, k); }, mark: function (q, ok) { mark(u, q, ok); }, naoshi: function (q) { return naoshi(u, q); } });
     var v = S.units[u], my = myOf(u), n = v.items.length, k = all(v), C = count(u), a = C.a, w = wrong(u), p = rate(C.d, n);
@@ -297,6 +302,7 @@
   function naoshi(u, q) { return function (el, mine) { if (S.try || !window.KouzaNaoshi) return; window.KouzaNaoshi.mount(el, { kouza: S.id, u: u, q: q, name: S.units[u].t, mine: mine, send: function (b) { return pv() ? Promise.resolve() : api('room_naoshi', b); } }); }; }
   function play(u, qs, i, rd, log) {
     var at = qs[i], rev = !!at.u || at.u === 0; if (rev) u = at.u;   // 復習は {u, q} の並び（単元をまたぐ）
+    if (S.units[u].items[0].m && S.units[u].items[0].m.y) return drawUnit(u);   // 読む章
     var v = S.units[u], q = rev ? at.q : at, it = v.items[q - 1], bs = it.b || [], ans = {}, done = false, was = myOf(u)[q]; if (!log) { log = []; log.p0 = total(true); log.u0 = count(u); }
     var nq = qs[i + 1];
     var o0 = S.try && S.t.words ? S.t.words.list.length : 0;   // お試しで古文単語もある時は、通しの番号にする

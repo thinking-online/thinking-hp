@@ -1,0 +1,50 @@
+/* 戦略編（Vol.0）を読む部屋（kouza-yomi.js）。2026/12/28。色は var(--名前) だけ */
+.yo { margin-top: 8px; padding: 6px 20px 24px; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sh); color: var(--ink); font-size: 16px; line-height: 1.9; overflow-wrap: anywhere; }
+.yo p { margin: 14px 0 0; }
+.yo b { font-weight: 900; }
+.yo .nw { white-space: nowrap; }
+.yo h2 { margin: 34px 0 0; padding-left: 12px; border-left: 4px solid var(--accent); font: 900 19px/1.5 var(--f-disp); word-break: auto-phrase; }
+.yo > h2:first-child { margin-top: 20px; }
+.yo h3 { margin: 24px 0 0; font-size: 16px; font-weight: 900; line-height: 1.6; color: var(--accent); word-break: auto-phrase; }
+.yo p.n { font-size: 13px; line-height: 1.8; color: var(--ink2); }
+.yo ul, .yo ol { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: yo; }
+.yo li { display: flex; gap: 10px; line-height: 1.8; }
+.yo li > span { min-width: 0; }
+.yo ul > li::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: .65em; border-radius: 50%; background: var(--accent); }
+.yo ol > li { counter-increment: yo; }
+.yo ol > li::before { content: counter(yo); display: flex; align-items: center; justify-content: center; flex: none; width: 25px; height: 25px; margin-top: 2px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 900; line-height: 1; }
+.yo aside { margin: 22px 0 0; padding: 16px 16px 18px; border-radius: var(--r-lg); background: var(--gold-soft); color: var(--ink); }
+.yo aside h3 { margin: 0; color: var(--ink); }
+.yo aside > :first-child { margin-top: 0; }
+.yo-st { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(132px, 46%), 1fr)); gap: 8px; margin: 18px 0 0; }
+.yo-st div { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 82px; padding: 10px 8px; border-radius: var(--r-md); background: var(--sunken); text-align: center; }
+.yo-st dd { margin: 0; font: 900 clamp(15px, 4.6vw, 19px)/1.35 var(--f-disp); word-break: keep-all; overflow-wrap: anywhere; }
+.yo-st dt { margin-top: 3px; font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--ink2); word-break: auto-phrase; }
+.yo-ts { margin: 16px -20px 0; padding: 0 20px 4px; overflow-x: auto; }
+.yo-ts table { min-width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.yo-ts th, .yo-ts td { padding: 9px 10px; border-bottom: 1px solid var(--hair); text-align: center; vertical-align: middle; white-space: nowrap; }
+.yo-ts thead th { background: var(--sunken); font-size: 12px; font-weight: 700; color: var(--ink2); }
+.yo-ts tbody th.nw { font-weight: 700; text-align: left; }
+.yo-ts tbody th:not(.nw) { min-width: 112px; max-width: 168px; font-weight: 700; text-align: left; white-space: normal; word-break: auto-phrase; }
+.yo-tc { display: grid; gap: 10px; margin: 16px 0 0; }
+.yo-tc section { padding: 13px 14px 14px; border-radius: var(--r-md); background: var(--sunken); }
+.yo-tc h4 { display: flex; align-items: baseline; gap: 7px; margin: 0; font-size: 15px; font-weight: 900; line-height: 1.6; }
+.yo-tc h4 small { flex: none; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.yo-tc p { margin: 4px 0 0; font-size: 15px; line-height: 1.8; }
+.yo-tc dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 6px 0 0; }
+.yo-tc dl div { grid-column: 1 / -1; }
+.yo-tc dl div.s { grid-column: auto; }
+.yo-tc dt { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--ink2); }
+.yo-tc dd { margin: 0; font-size: 15px; line-height: 1.75; }
+.yo-p { display: flex; align-items: baseline; gap: 6px; margin: 12px 0 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.yo-p b { font-size: 30px; line-height: 1; color: var(--yellow); }
+.yo-fin { margin: 0; font-weight: 700; line-height: 1.7; text-align: center; }
+.yo-ls { border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sh); overflow: hidden; }
+.yo-ls button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.yo-ls button + button { border-top: 1px solid var(--hair); }
+.yo-ls i { display: flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--sunken); font-size: 14px; font-style: normal; font-weight: 900; }
+.yo-ls .ok i { background: var(--good-soft); color: var(--good); }
+.rm .yo-ls i svg { width: 17px; height: 17px; stroke-width: 3; }
+.yo-ls span { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.55; word-break: auto-phrase; }
+.yo-ls em { flex: none; font-size: 12px; font-style: normal; font-weight: 700; color: var(--ink2); white-space: nowrap; }
+@media (max-width: 359px) { .yo { padding-left: 16px; padding-right: 16px; } .yo-ts { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } }

@@ -94,7 +94,7 @@ export async function mine(member) {
     rows.push(...r); if (r.length < 1000) break;
   }
   const o = {}, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  await Promise.all(ids.map(async id => { try { o[id] = sum(await file(id + '/index.json'), rows.filter(r => r.kouza === id), today, id.startsWith('chu')); } catch (e) { console.error('kouza mine', id, e.message); } }));   // 1つ読めなくても、ほかは出す
+  await Promise.all(ids.map(async id => { try { o[id] = sum(await file(id + '/index.json'), rows.filter(r => r.kouza === id), today, id.startsWith('chu')); if (id.endsWith('-senryaku')) o[id].due = 0; /* 戦略編（読む部屋）は、復習を出さない */ } catch (e) { console.error('kouza mine', id, e.message); } }));   // 1つ読めなくても、ほかは出す
   return o;
 }
 const HALF = 5;   // 中学生の講座の「きほん」（kouza-room.js の KH）

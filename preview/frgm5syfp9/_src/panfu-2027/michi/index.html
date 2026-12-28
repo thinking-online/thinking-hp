@@ -7,16 +7,9 @@
 .c{position:relative;aspect-ratio:792/1119;color:#fff;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #0002,0 16px 26px #5a2a1244}
 .c svg,.c img{display:block;width:100%;height:100%}
 .fog{position:absolute;left:0;top:490px;width:100%;height:170px;background:linear-gradient(#fff0d9 0,#ffe6c6d9 18%,#ffe0ba66 55%,#ffe0ba00)}
-</style><div class=sun></div><div class=w><div class=r id=r></div></div><div class=fog></div><script src=uv.js></script><script>
-/* 問題集がある学部だけ（HPの一覧で * のもの）。奥の2列は、早稲田商の実物の表紙 */
-var g={},o=[];UV.forEach(function(u){u[3].split(' ').forEach(function(f){var m=f.match(/^(.+?)(\d+)\*$/);if(m)(g[u[0]]=g[u[0]]||[]).push([u[1],m[1],u[2]])})});
-var K=['早稲田','慶應','明治','青学','立教','中央','法政','同志社','立命館','関学','関大'];while(K.some(function(k){return g[k].length}))K.forEach(function(k){if(g[k].length)o.push(g[k].shift())});
-window.N=[o.length,new Set(o.map(function(x){return x[0]})).size,o.map(function(x){return x[0]+x[1]}).join('/')];
-var Y=[[880,760],[760,700],[700,770],[770,690]],rows=[];
-var cv=o.map(function(x,i){var y=Y[i%4],n=x[1],big=n.replace('全学部日程','全').replace('全学日程','全').replace('全学統一方式','全').replace('共通選抜','共')[0],fs=Math.min(118,650/n.length),us=Math.min(92,650/x[0].length);
-var d='M0 '+y[0]+'C264 '+(y[0]-20)+' 528 '+(y[1]+30)+' 792 '+y[1],dy=y[0]*.0156+y[1]*.9844;
-var cy=function(t){return Math.pow(1-t,3)*y[0]+3*(1-t)*(1-t)*t*(y[0]-20)+3*(1-t)*t*t*(y[1]+30)+t*t*t*y[1]};
-return '<div class=c><svg viewBox="0 0 792 1119"><defs><linearGradient id="a'+i+'" x2=".3" y2="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".03"/></linearGradient><linearGradient id="b'+i+'" x2=".5" y2="1"><stop stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient></defs><rect width="792" height="1119" fill="'+x[2]+'"/><rect width="792" height="1119" fill="url(#a'+i+')"/><text x="770" y="840" text-anchor="end" font-family="S" font-size="470" fill="#fff" opacity=".13">'+big+'</text><path d="'+d+'V1119H0Z" fill="url(#b'+i+')"/><path d="'+d+'" fill="none" stroke="#fff" stroke-width="28"/><circle cx="594" cy="'+cy(.75)+'" r="43" fill="#fff"/><circle cx="594" cy="'+cy(.75)+'" r="20" fill="'+x[2]+'"/><text x="75" y="118" font-family="G" font-size="33" fill="#fff" letter-spacing="2">英語 学部別問題集</text><text x="72" y="270" font-family="S" font-size="'+us+'" fill="#fff">'+x[0]+'</text><text x="72" y="425" font-family="S" font-size="'+fs+'" fill="#fff">'+n+'</text><text x="75" y="1058" font-family="S" font-size="34" fill="#fff" letter-spacing="2">志望校へ、直行。</text></svg></div>'});
-['06','07','08','09','10','12','13','14'].forEach(function(n){cv.push('<div class=c><img src="../../hp-waseda-shou/img/'+n+'.webp"></div>')});
-while(cv.length)rows.unshift(cv.splice(0,4).join(''));r.innerHTML=rows.join('');
+</style><div class=sun></div><div class=w><div class=r id=r></div></div><div class=fog></div><script>
+/* 学部別問題集の実物の表紙（app/img/hyoshi/。塾長 2026/12/28「夜明けの表紙」）。手前の行は Vol.1 の夜、奥へ行くほど巻が進んで朝になり、地平線の朝日につながる */
+var A='wsho ksho mseikei azen rbun chou hteitei dshi rits kgaku kdai kbun mhou cbun msho ckyotsu mkeiei mbun mkokusai mjoho'.split(' '),M={wsho:9,ksho:9,mseikei:7,azen:7,rbun:8,chou:9,hteitei:7,dshi:8,rits:8,kgaku:8,kdai:6,kbun:9,mhou:7,cbun:7,msho:7,ckyotsu:8,mkeiei:8,mbun:7,mkokusai:8,mjoho:7},R=8,rows=[];
+for(var r0=0;r0<R;r0++){var h='';for(var c=0;c<4;c++){var a=A[(r0*4+c)%20],v=Math.max(1,Math.floor(M[a]*[0,.26,.46,.66,.86,1,1,1][r0]));h+='<div class=c><img src="../../../../../app/img/hyoshi/'+a+'/'+(r0?'':'L')+v+'.webp"></div>'}rows.unshift(h)}
+r.innerHTML=rows.join('');
 </script>

@@ -131,6 +131,49 @@
 /* まだ押せないボタンは、金や紺を薄めた濁った色にせず、線だけの枠と薄い文字にする（ghost ボタンと見分ける） */
 [data-world="ippan"] .t-btn:not(.ghost):is(:disabled, [aria-disabled="true"]) { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); opacity: 1; }
 
+/* ── 大学・学部別講座（買った後の部屋）の色。2026/12/28。#s-room.gk の中だけで入れかわる（形は app/ippan/gakubu.css・画面は gakubu.js）。
+   校色は data-uni ごとに、面・線・押す所だけに使う。正解は緑・不正解は橙（校色の赤とまぎれないように）。--gk-mk は根拠の文の色・--gk-sky は大学の絵の空 */
+.gk { --canvas: #f1f1ee; --surface: #ffffff; --sunken: #ecece7; --hair: #dcdcd6; --line: #b9bab6; --ink: #20222a; --ink2: #434753; --muted: #5f636f; --on-brand: #fffdf8; --on-accent: #fffdf8; --yellow: #fffdf8;
+  --good: #2c6b2f; --good-soft: #e4f0df; --crit: #a8480c; --crit-soft: #fbeadd; --gold: #6e5410; --gold-soft: #f7efd6; --gk-mk: #ffe58a; --gk-sky: #f6f0e8;
+  --f-disp: var(--f-ja); --f-en: "Source Serif 4", Georgia, "Times New Roman", serif; --r-xl: 14px; --r-lg: 8px; --r-md: 8px; --r-sm: 5px; --r-xs: 3px; --sh: 0 0 0 1px var(--hair); }
+.gk[data-uni="waseda"] { --brand: #7a1029; --on-brand2: #ecc9cf; --accent: #7a1029; --accent-soft: #f6e9eb; --on-yellow: #7a1029; }
+.gk[data-uni="keio"] { --brand: #10295c; --on-brand2: #c3cee6; --accent: #10295c; --accent-soft: #e8ecf5; --on-yellow: #10295c; }
+.gk[data-uni="meiji"] { --brand: #3b2468; --on-brand2: #d6cbe8; --accent: #3b2468; --accent-soft: #eeeaf5; --on-yellow: #3b2468; }
+.gk[data-uni="aoyama"] { --brand: #0b4f3c; --on-brand2: #bcdccf; --accent: #0b4f3c; --accent-soft: #e4f0eb; --on-yellow: #0b4f3c; }
+.gk[data-uni="rikkyo"] { --brand: #46176b; --on-brand2: #d8c6e6; --accent: #46176b; --accent-soft: #f0e9f6; --on-yellow: #46176b; }
+.gk[data-uni="chuo"] { --brand: #8e1428; --on-brand2: #efcbd1; --accent: #8e1428; --accent-soft: #f7e9eb; --on-yellow: #8e1428; }
+.gk[data-uni="hosei"] { --brand: #a8430a; --on-brand2: #f8dac6; --accent: #a8430a; --accent-soft: #faece2; --on-yellow: #a8430a; }
+.gk[data-uni="kansai"] { --brand: #470d4d; --on-brand2: #e0c4e3; --accent: #470d4d; --accent-soft: #f3e8f4; --on-yellow: #470d4d; }
+.gk[data-uni="kwansei"] { --brand: #0e3a70; --on-brand2: #c2d3e8; --accent: #0e3a70; --accent-soft: #e7eef6; --on-yellow: #0e3a70; }
+.gk[data-uni="doshisha"] { --brand: #501a49; --on-brand2: #e2c6de; --accent: #501a49; --accent-soft: #f4e9f2; --on-yellow: #501a49; }
+.gk[data-uni="ritsumeikan"] { --brand: #7c0a1f; --on-brand2: #ecc9cf; --accent: #7c0a1f; --accent-soft: #f6e9eb; --on-yellow: #7c0a1f; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .gk { --canvas: #14151b; --surface: #1d1f28; --sunken: #272a35; --hair: #33353f; --line: #5a5d6a; --ink: #ecebe6; --ink2: #c3c4cc; --muted: #a5a7b2; --good: #93cf8d; --good-soft: #1f3222; --crit: #f0a372; --crit-soft: #3a2619; --gold: #e3c777; --gold-soft: #3a331d; --gk-mk: #6a5714; --gk-sky: #6a6f8c; --on-accent: #14151b; }
+  :root:not([data-theme="light"]) .gk[data-uni="waseda"] { --brand: #7a1029; --accent: #f0a3b1; --accent-soft: #3a1f27; }
+  :root:not([data-theme="light"]) .gk[data-uni="keio"] { --brand: #10295c; --accent: #a9bdf0; --accent-soft: #1f2a48; }
+  :root:not([data-theme="light"]) .gk[data-uni="meiji"] { --brand: #3b2468; --accent: #c6b2f0; --accent-soft: #2c2540; }
+  :root:not([data-theme="light"]) .gk[data-uni="aoyama"] { --brand: #0b4f3c; --accent: #86d3b7; --accent-soft: #17332b; }
+  :root:not([data-theme="light"]) .gk[data-uni="rikkyo"] { --brand: #46176b; --accent: #d0aef0; --accent-soft: #30213f; }
+  :root:not([data-theme="light"]) .gk[data-uni="chuo"] { --brand: #8e1428; --accent: #f2a4b0; --accent-soft: #3a1f25; }
+  :root:not([data-theme="light"]) .gk[data-uni="hosei"] { --brand: #a8430a; --accent: #f3ae80; --accent-soft: #3c2618; }
+  :root:not([data-theme="light"]) .gk[data-uni="kansai"] { --brand: #470d4d; --accent: #dda5e4; --accent-soft: #331f36; }
+  :root:not([data-theme="light"]) .gk[data-uni="kwansei"] { --brand: #0e3a70; --accent: #9dc1ef; --accent-soft: #1b2c42; }
+  :root:not([data-theme="light"]) .gk[data-uni="doshisha"] { --brand: #501a49; --accent: #e0a6d6; --accent-soft: #362032; }
+  :root:not([data-theme="light"]) .gk[data-uni="ritsumeikan"] { --brand: #7c0a1f; --accent: #f0a3b1; --accent-soft: #3a1f27; }
+}
+:root[data-theme="dark"] .gk { --canvas: #14151b; --surface: #1d1f28; --sunken: #272a35; --hair: #33353f; --line: #5a5d6a; --ink: #ecebe6; --ink2: #c3c4cc; --muted: #a5a7b2; --good: #93cf8d; --good-soft: #1f3222; --crit: #f0a372; --crit-soft: #3a2619; --gold: #e3c777; --gold-soft: #3a331d; --gk-mk: #6a5714; --gk-sky: #6a6f8c; --on-accent: #14151b; }
+:root[data-theme="dark"] .gk[data-uni="waseda"] { --brand: #7a1029; --accent: #f0a3b1; --accent-soft: #3a1f27; }
+:root[data-theme="dark"] .gk[data-uni="keio"] { --brand: #10295c; --accent: #a9bdf0; --accent-soft: #1f2a48; }
+:root[data-theme="dark"] .gk[data-uni="meiji"] { --brand: #3b2468; --accent: #c6b2f0; --accent-soft: #2c2540; }
+:root[data-theme="dark"] .gk[data-uni="aoyama"] { --brand: #0b4f3c; --accent: #86d3b7; --accent-soft: #17332b; }
+:root[data-theme="dark"] .gk[data-uni="rikkyo"] { --brand: #46176b; --accent: #d0aef0; --accent-soft: #30213f; }
+:root[data-theme="dark"] .gk[data-uni="chuo"] { --brand: #8e1428; --accent: #f2a4b0; --accent-soft: #3a1f25; }
+:root[data-theme="dark"] .gk[data-uni="hosei"] { --brand: #a8430a; --accent: #f3ae80; --accent-soft: #3c2618; }
+:root[data-theme="dark"] .gk[data-uni="kansai"] { --brand: #470d4d; --accent: #dda5e4; --accent-soft: #331f36; }
+:root[data-theme="dark"] .gk[data-uni="kwansei"] { --brand: #0e3a70; --accent: #9dc1ef; --accent-soft: #1b2c42; }
+:root[data-theme="dark"] .gk[data-uni="doshisha"] { --brand: #501a49; --accent: #e0a6d6; --accent-soft: #362032; }
+:root[data-theme="dark"] .gk[data-uni="ritsumeikan"] { --brand: #7c0a1f; --accent: #f0a3b1; --accent-soft: #3a1f27; }
+
 .t-body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.6 var(--f-ja); -webkit-text-size-adjust: 100%; word-break: auto-phrase; }
 .t-body *, .t-body *::before, .t-body *::after { box-sizing: border-box; }
 .t-body :where(button, input, select, textarea) { font: inherit; color: inherit; }   /* :where で弱くして、部品の色を上書きしない */

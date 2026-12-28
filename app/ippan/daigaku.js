@@ -85,6 +85,7 @@
     chou: [
     ],
     hteitei: [
+      ['hteitei-tango', '単語帳', [5]],
     ],
     kdai: [
       ['kdai-senryaku', '戦略編', [0]],

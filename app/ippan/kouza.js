@@ -765,7 +765,8 @@
       Kouza._openP.then(function () { draw(); return Kouza.load(have); }).then(draw);
     },
     /* 買った講座を開く：部屋が開いていれば部屋、まだなら「準備中」の画面（申込の画面が出す） */
-    enter: function (id, go) { var c = find(id); if (c && c.dai && c.ready && go) { var pr = progOf(c), rm = pr && (go === 'rev' ? pr.rev : pr.rm) || c.rooms.filter(function (r) { return r.ready; })[0].id; return Kouza.enter(rm, pr ? go : ''); }   // 学部のカードの「つづきから」→ 最後にやった部屋へ
+    enter: function (id, go) { var c = find(id); if (c && c.dai && c.ready && window.Gakubu && KouzaRoom.open(id)) { Kouza.prog = null; return true; }   // 学部のカード → 学部のホーム（gakubu.js）
+      if (c && c.dai && c.ready && go) { var pr = progOf(c), rm = pr && (go === 'rev' ? pr.rev : pr.rm) || c.rooms.filter(function (r) { return r.ready; })[0].id; return Kouza.enter(rm, pr ? go : ''); }   // 学部のカードの「つづきから」→ 最後にやった部屋へ
       if (c && c.ready && window.KouzaRoom && KouzaRoom.open(id, '', go)) { Kouza.prog = null; return true; } return Kouza.open(id); },   // もどった時に進み具合を読み直す
     /* 買った講座の進み具合を読む（買った講座がある人だけ・1回）。読めなくても、カードは「ひらく」で使える */
     load: function (have) {

@@ -214,7 +214,7 @@
     return R;
   }
   function naga(c) {
-    var ex = c.ex, rv = c.rv, it = c.it, m = it.m, L = m.q, A = ex || rv ? (ex || rv).a : L.map(blank), cur = ex ? ex.cur || 0 : 0, pend = false, Q = [], mine = {}, done = false, shut = false, t0 = Date.now(), sec = 0, seen = {};
+    var ex = c.ex, rv = c.rv, it = c.it, m = it.m, L = m.q, A = ex || rv ? (ex || rv).a : L.map(blank), cur = ex ? ex.cur || 0 : 0, pend = false, Q = [], mine = {}, done = false, shut = !!(window.Gakubu && Gakubu.begin(c.it.m)) && !(ex && ex.cur) && !rv, t0 = Date.now(), sec = 0, seen = {};   // shut：学部別の長い本文は、設問を閉じて始める
     var pn = [], z = 0; m.p.forEach(function (p, i) { if (typeof p === 'string') pn[i] = ++z; });   // 段落の番号
     var jaP = Array.isArray(m.ja) && m.ja.length === m.p.length && m.ja.some(Boolean);
     var h = (c.head || '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + c.ic(c.I.x) + '</button><span class="rm-pbar"><i style="width:' + (c.pos / c.all * 100) + '%"></i></span><span class="rm-pn t-num">' + c.pos + ' / ' + c.all + '</span></div>') +
@@ -258,7 +258,7 @@
         if (p.j) return '<p class="yn-n">' + esc(p.j) + '</p>';
         if (p.h) { var w = p.h.match(/^〔(.)〕$/), q = w ? find(function (r) { return r.k === 'C' && r.hs; }) : -1; if (q < 0) return '<h2 class="yn-h" lang="en">' + esc(p.h) + '</h2>' + g; var v = pick(q, L[q].c.indexOf(w[1])); return '<h2 class="yn-h">' + slot(q, p.h, v ? L[q].hs[v] : '') + '</h2>'; }
         if (p.t != null) return '<div class="yn-tk' + (p.w ? '' : ' sc') + '">' + (p.w ? '<b>' + esc(p.w) + '</b>' : '') + '<p lang="en">' + para(p.t, 0) + '</p>' + g + (done && jaP && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : /^\d+$/.test(p.w) ? 'この文の訳' : p.w ? 'この発言の訳' : '場面の訳') + '</button>' : '') + '</div>';
-        t = '<div class="yn-g' + (ev.indexOf(pn[i]) >= 0 ? ' ev' : '') + '" data-p="' + pn[i] + '"><b class="t-num" aria-hidden="true">' + pn[i] + '</b><div><p lang="en">' + para(p, pn[i]) + '</p>' + g + (done && jaP && m.ja[i] && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : 'この段落の訳') + '</button>' : '') + '</div></div>';
+        t = '<div class="yn-g' + (ev.indexOf(pn[i]) >= 0 ? ' ev' : '') + '" data-p="' + pn[i] + '"><b class="t-num" aria-hidden="true">' + pn[i] + '</b><div><p lang="en">' + (window.Gakubu ? Gakubu.para(p, pn[i], para, done ? (L[cur].hl || []).filter(function (x) { return x[0] === pn[i]; }).map(function (x) { return x[1]; }) : []) : para(p, pn[i])) + '</p>' + g + (done && jaP && m.ja[i] && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : 'この段落の訳') + '</button>' : '') + '</div></div>';
         return t; }).join('') + (m.nw && m.nw.length ? '<dl class="yn-nw">' + m.nw.map(function (x) { return '<div><dt lang="en">' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' : '');
       D.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { if (b.dataset.er && !done) A[+b.dataset.go] = b.dataset.er; go(+b.dataset.go, true); var f = b.dataset.f && B.querySelector('[data-f="' + b.dataset.f + '"]'); if (f) f.focus(); }; b.onkeydown = key; });
       D.querySelectorAll('[data-ja]').forEach(function (b) { b.onclick = function () { seen[b.dataset.ja] = !seen[b.dataset.ja]; drawP(); }; });
@@ -375,7 +375,7 @@
       if (q) q.onclick = function () { for (var i = 1; i <= L.length; i++) { var x = (cur + i) % L.length; if (!full(x)) return go(x, true); } };
       if (k) k.onclick = function () { check('yes'); };
     }
-    function draw(keep) { var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (keep) B.scrollTop = y; }
+    function draw(keep) { var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (window.Gakubu) Gakubu.after({ s: s, D: D, B: B, foot: foot, m: m, cur: cur, n: L.length, done: done && !pend, pn: pn, go: go }); if (keep) B.scrollTop = y; }
 
     /* 解説 */
     function link(t) { return esc(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }

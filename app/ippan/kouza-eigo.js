@@ -148,7 +148,7 @@
         if (r.k === 'G') h += other(r);
       });
       if (m.sa) h += '<div class="rm-pt"><small>この題で差がつくところ</small><p>' + esc(m.sa) + '</p></div>';
-      h += '<details class="ke-more"><summary>' + (solo ? '訳' : '会話の訳') + '</summary><div class="ke-ja">' + (m.fl ? '<p class="fl">' + esc(m.fl) + '</p>' : '') + ja(m.ja) + '</div></details>';
+      if (m.fl || (Array.isArray(m.ja) ? m.ja.some(Boolean) : m.ja)) h += '<details class="ke-more"><summary>' + (solo ? '訳' : '会話の訳') + '</summary><div class="ke-ja">' + (m.fl ? '<p class="fl">' + esc(m.fl) + '</p>' : '') + ja(m.ja) + '</div></details>';
       if (m.wd && m.wd.length) h += '<details class="ke-more"><summary>語句</summary><div class="ke-ja">' + ja(m.wd) + '</div></details>';
       return h;
     }

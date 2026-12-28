@@ -30,6 +30,7 @@
       ['wsho-moshi', '総合模試', [7, 8, 9]],
     ],
     kbun: [
+      ['kbun-senryaku', '戦略編', [0]],
       ['kbun-wayaku', '下線部和訳', [1]],
       ['kbun-setsumei', '内容説明', [2]],
       ['kbun-eisaku', '英作文', [3]],
@@ -84,8 +85,14 @@
       ['mbun-moshi', '総合模試', [6, 7]],
     ],
     mkeiei: [
+      ['mkeiei-senryaku', '戦略編', [0]],
+      ['mkeiei-chobun', '長文読解', [1]],
+      ['mkeiei-wayaku', '和文英訳の空所', [2]],
+      ['mkeiei-graph', 'グラフ・図表', [3]],
+      ['mkeiei-shiryo', '掲示・案内・Eメール', [4]],
       ['mkeiei-kaiwa', '会話文', [5]],
       ['mkeiei-tango', '単語・文法', [6]],
+      ['mkeiei-moshi', '総合模試', [7, 8]],
     ],
     mjoho: [
       ['mjoho-senryaku', '戦略編', [0]],

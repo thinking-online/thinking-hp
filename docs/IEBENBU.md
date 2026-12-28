@@ -99,6 +99,10 @@
 - **大学・学部別講座（英語・20セット。2026/12/28）**：学部の表は `app/ippan/daigaku.js` の1か所だけ（画面とサーバーの両方が読む）。id・巻の名前・部屋・ひらく日時（`OPEN`＝1/4 0:00）がここにある。申込は学部ごと（`kz-mhou-K…`）、支払いリンクは `daigaku` の1本を共用。
   - **部屋ができたら**：① `daigaku.js` の `ROOMS` の、その学部の所に1行足す（`['mhou-iikae', '下線部の言い換え', [1]],`）② 置き場に中身を入れて確かめる ③ settings で部屋を開く：`update settings set value = jsonb_set(value, '{open,mhou-iikae}', 'true') where key = 'kouza_room';`。③ を先に済ませても、1/4 0:00 までは買った人に開かない（`kouza.mjs` の `roomOpen`）。もう払った人にも、足した部屋は自動で加わる。
   - 画面は `kouza-dai.js`・`kouza-dai.css`（`.kd-`）。12/31・1/4 の言葉は、日付が過ぎると自動で変わる（`when()`）。見本：`/app/ippan/kouza/?c=daigaku`・`?c=mhou`、家勉部の `?pv=kouza&c=mhou&st=open|paid`（`&back=1` で払った直後）・`?pv=home&kz=1&own=dai|daiopen`、保護者 `shiharai/?pv=open&c=mhou`。
+  - **徹底解説（過去問の解説 PDF）**：`daigaku.js` の `KAISETSU`（学部 → 年度）。置き場は `kaisetsu/学部の id/年度.pdf`（日程つきは `年度-月日.pdf`）。払った人に 1/4 0:00 から（受け口 `room_kaisetsu`。リンクは30分だけ）。増えたら、置き場に入れてから表に足す。
+  - **20セット以外の申し込み**（塾長 2026/12/28：申し込み → 24時間以内に返事 → 支払い）：画面 `kouza-irai.js`、候補の表 `daigaku-irai.js`、サーバー `netlify/lib/irai.mjs`、表 `kouza_irai`（0089）。入口は `?c=daigaku` の下と `/app/ippan/?kouza=irai`。返事は運営の一覧 `/app/ippan/?irai=staff`（スタッフ用のリンクを開いた端末）で入れ、「LINE で送る文をコピー」で本人に送る（自動では送らない）。「作れる」と返事した人だけが支払いに進める（講座の名前は `irai`＋受付番号の6けた・支払いリンクは同じ1本）。
+    - Slack（売上通知と同じ所・名前は出さない）：申し込み・返事・18時間たっても未返事（`irai-hourly.mjs`。1時間ごと・1件1回）・支払い。
+    - 見本：`?pv=irai`（`&step=list`・`&uni=大学名`）・`?pv=iraik`。確かめ：`node scripts/check-oya.mjs`（申し込み → 返事 → 支払い）。
   - 中を見る：スタッフ用リンクで `?look=部屋の id`（① だけで見られる）。確かめ：`node scripts/check-kouza-room.mjs`（お金と部屋）・`node scripts/check-daigaku.mjs`（20学部の画面。1分ほど）。
 - 隠す・出す：`LIST` と サーバーの `COURSES` の `hidden: true`（いまは無し）。
 - お金：申込と支払いは `netlify/lib/kouza.mjs`（表 `kouza_orders`）。受付を始めるのは settings の `kouza_pay.live` に支払いリンクを入れた時（画面の `open` は書きかえない）。`kouza_pay.pre` は本番のリンクを確かめる人だけに出す段階、`test` はテスト環境のリンク（確かめる人だけ）。確かめは `node scripts/check-kouza.mjs`。決めたことは `docs/SYSTEM_MAP.md` の 5.（2026/12/21）、Stripe に作る手順は `docs/STRIPE_KOUZA_CHROME.md`。

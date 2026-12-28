@@ -39,6 +39,9 @@
  *   { op: 'print_token' }                     → { token }  計画の印刷ページ（LINE の外で開く）の30分の通行証。買った人だけ（netlify/lib/camp-print.mjs）
  *   { op: 'print_view' }                      → { plan, pen, code, lv }  印刷ページの中身（買った人だけ）
  * だれでも
+ *   { op: 'irai' } → { irai } / { op: 'irai_add', uni, fac, note } → { no, irai }  大学・学部別の、20セット以外の申し込み（netlify/lib/irai.mjs → Slack）
+ *   { op: 'irai_list' } → { list } / { op: 'irai_reply', no, status, deliver, reply } → { ok }  その一覧と返事（確かめる人・スタッフの合いことばだけ）
+ *   { op: 'room_kaisetsu', kouza, y } → { pdf: { url } }  大学・学部別の徹底解説
  *   { op: 'kouza_open' } → { open: { 講座: true/false } }  受付中の講座（講座のページ。ログインなし）
  * 塾生ポータルから（通行証は塾生ポータルの物）
  *   { op: 'juku_door' | 'juku_join' | 'juku_open', as?, pref?, pen?, level? } … jukuOp・netlify/lib/juku.mjs
@@ -67,6 +70,7 @@ import * as Room from '../lib/kouza-room.mjs';
 import * as Yomu from '../lib/yomu.mjs';
 import * as Juku from '../lib/juku.mjs';
 import * as Naoshi from '../lib/kouza-naoshi.mjs';
+import * as Irai from '../lib/irai.mjs';
 
 const json = (d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store' } });
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -277,13 +281,16 @@ export default async (req) => {
     if (b.op === 'oya_go') return json(await Oya.go(b));                  // 払うボタン：もう一度確かめてから、支払いの URL
     if (b.op === 'try') return json({ try: await Room.trial(String(b.kouza || ''), b.sk ? await Room.staffLook(b.sk).catch(() => null) : null) });   // 講座のお試し（ログインなし・選んだ問題だけ）
     if (b.op === 'try_log') return json(await Room.trialLog(String(b.kouza || ''), String(b.step || '')));
-    if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save', 'room_naoshi', 'naoshi_list', 'naoshi_done'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
+    if (b.sk && ['room', 'room_unit', 'room_words', 'room_pdf', 'room_save', 'room_naoshi', 'naoshi_list', 'naoshi_done', 'irai_list', 'irai_reply', 'room_kaisetsu'].includes(b.op)) {   // スタッフの確認用（ログインなし・合いことば。見るだけ）
       const m = await Room.staffLook(b.sk), k = String(b.kouza || '');
       if (b.op === 'room') return json({ room: await Room.home(m, k) });
       if (b.op === 'room_unit') return json({ unit: await Room.unit(m, k, b.u) });
       if (b.op === 'room_words') return json({ words: await Room.words(m, b) });
       if (b.op === 'room_pdf') return json({ pdf: await Room.pdf(m, b) });
       if (b.op === 'room_naoshi') return json(await Naoshi.report(m, b));
+      if (b.op === 'irai_list') return json({ list: await Irai.list(m) });
+      if (b.op === 'irai_reply') return json(await Irai.reply(m, b));
+      if (b.op === 'room_kaisetsu') return json({ pdf: await Room.kaisetsu(m, b) });
       if (b.op === 'naoshi_list') return json({ list: await Naoshi.list(m) });
       if (b.op === 'naoshi_done') return json(await Naoshi.done(m, b));
       return json(await Room.save(m, b));
@@ -309,6 +316,11 @@ export default async (req) => {
     if (b.op === 'room_pdf') return json({ pdf: await Room.pdf(r, b) });
     if (b.op === 'room_save') return json(await Room.save(r, b));
     if (b.op === 'room_naoshi') return json(await Naoshi.report(r, b));   // 1問ごとの「まちがいかも、と知らせる」
+    if (b.op === 'room_kaisetsu') return json({ pdf: await Room.kaisetsu(r, b) });   // 大学・学部別の徹底解説（PDF）
+    if (b.op === 'irai') return json({ irai: await Irai.mine(r) });              // 20セット以外の申し込み：自分の分
+    if (b.op === 'irai_add') return json(await Irai.add(r, b));
+    if (b.op === 'irai_list') return json({ list: await Irai.list(r) });          // 運営の一覧（確かめる人だけ）
+    if (b.op === 'irai_reply') return json(await Irai.reply(r, b));
     if (b.op === 'naoshi_list') return json({ list: await Naoshi.list(r) });   // その一覧（確かめる人だけ）
     if (b.op === 'naoshi_done') return json(await Naoshi.done(r, b));
     if (b.op === 'kouza_apply') {   // 申し込む（申込番号・支払いリンク）。how: 'oya' … 保護者の方に送るリンクの材料も返す

@@ -5,7 +5,7 @@ import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'no
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), jwk = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ format: 'jwk' });
 Object.assign(process.env, { SUPABASE_URL: 'https://db.test', SUPABASE_SECRET_KEY: 'x', SUPABASE_JWT_PRIVATE_KEY: JSON.stringify({ ...jwk, kid: 't', alg: 'ES256' }), STRIPE_WEBHOOK_SECRET: 'whsec_live', SLACK_SALES_WEBHOOK_URL: 'https://hooks.slack.com/services/x' });
 let ng = 0; const ok = (c, m) => { if (!c) { ng++; console.log('NG', m); } else console.log('OK', m); };
-const orders = [], slack = [], audit = [], reads = [];
+const irai = [], orders = [], slack = [], audit = [], reads = [];
 const members = {}; for (const [id, x] of Object.entries({ m1: {}, m2: { nickname: '' }, t1: { tester: true }, s1: { stopped: true } })) members[id] = { id, nickname: 'てすと', line_name: 'ラインの名前', grade: '高2', role: '高校生', stopped: false, tester: false, ...x };
 const S = n => 'https://buy.stripe.com/' + n;
 let pay = { live: { sugaku: S('su'), chugaku: S('ch'), chuset: S('se'), daigaku: S('da'), honnyubu: S('m'), honnyubu_year: S('y') }, pre: {}, test: { kobun: S('test_k') } };
@@ -16,7 +16,9 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.host !== 'db.test') throw new Error('外へ出ようとした ' + u.host);
   if (p === 'settings') return R([{ value: pay }]);
   if (p === 'kouza_audit') { audit.push(JSON.parse(init.body)); return R(null, 201); }
-  const f = o => [...u.searchParams].every(([k, v]) => /^(select|order|limit|offset)$/.test(k) || (v.startsWith('eq.') ? String(o[k]) === v.slice(3) : v.startsWith('neq.') ? String(o[k]) !== v.slice(4) : true));
+  if (p === 'kouza_irai' && m === 'POST') { irai.push({ id: irai.length + 1, status: 'new', deliver: '', reply: '', created_at: new Date().toISOString(), warned_at: null, ...JSON.parse(init.body) }); return R(null, 201); }
+  const f = o => [...u.searchParams].every(([k, v]) => /^(select|order|limit|offset)$/.test(k) || (v.startsWith('eq.') ? String(o[k]) === v.slice(3) : v.startsWith('neq.') ? String(o[k]) !== v.slice(4) : v === 'is.null' ? o[k] == null : v.startsWith('lt.') ? o[k] < v.slice(3) : v.startsWith('in.') ? v.slice(4, -1).split(',').includes(String(o[k])) : true));
+  if (p === 'kouza_irai') { const L = irai.filter(f); if (m === 'PATCH') L.forEach(o => Object.assign(o, JSON.parse(init.body))); return R(L.map(o => ({ ...o, ippan_members: members[o.member_id] }))); }
   if (p === 'ippan_members') return R(Object.values(members).filter(f));
   if (p === 'kouza_orders') {
     reads.push(u.search); const rows = orders.filter(f);
@@ -57,6 +59,19 @@ ob.status = 'canceled'; ok((await call({ op: 'oya', ...kb })).oya.open === false
 { const a = (await call({ op: 'kouza_apply', kouza: 'mhou', how: 'oya' }, 'm2')).oya, v = (await call({ op: 'oya', ...a })).oya, g = await call({ op: 'oya_go', ...a });
   ok(v.open && v.price === 39800 && v.name === '明治 法学部 英語' && g.url === S('da') + '?client_reference_id=kz-mhou-' + a.n, '大学・学部別：保護者に学部の名前と値段・学部の申込番号つきの支払い先');
   await paidBy('kz-mhou-' + a.n, 39800); const me = (await call({ op: 'me' }, 'm2')).me.kouza, w = (await call({ op: 'oya', ...a })).oya; ok(me.mhou && !me.wsho && w.status === 'paid' && /明治 法学部/.test(slack.at(-1)), '大学・学部別：払うと、その学部だけ・Slack に学部の名前'); }
+// 20セット以外の申し込み：申し込み → 返事 → その人だけ支払い
+{ const a = await call({ op: 'irai_add', uni: ' 東北大学 ', fac: '前期', note: 'x' }, 'm2'), no = a.no, id = 'irai' + String(no).slice(1);
+  ok(/^R\d{6}$/.test(no) && a.irai[0].uni === '東北大学' && slack.at(-1).includes(no) && !/てすと|ラインの名前/.test(slack.at(-1)), '申し込み：受付番号が出て、Slack に名前なしで届く');
+  ok((await call({ op: 'irai_add', uni: '東北大学', fac: '前期' }, 'm2')).no === no && irai.length === 1, '申し込み：2回押しても1つ'); ok((await call({ op: 'irai_add', uni: '', fac: 'x' }, 'm2')).error === 'bad_input', '申し込み：大学が空は断る');
+  ok((await call({ op: 'irai_add', uni: 'a', fac: 'b' })).st === 401 && !(await call({ op: 'irai' }, 'm1')).irai.length, '申し込み：ログインが要る・ほかの人の申し込みは見えない');
+  ok((await call({ op: 'kouza_apply', kouza: id }, 'm2')).error === 'bad_kouza' && (await call({ op: 'kouza', kouza: id }, 'm2')).error === 'bad_kouza', '返事の前は、支払いに進めない');
+  ok((await call({ op: 'irai_list' }, 'm2')).error === 'not_staff' && (await call({ op: 'irai_reply', no, status: 'ok', deliver: 'x' }, 'm2')).error === 'not_staff', '一覧と返事は、運営だけ'); ok((await call({ op: 'irai_reply', no, status: 'ok' }, 't1')).error === 'bad_input', '「作れる」には、渡せる日が要る');
+  const { remind } = await L('lib/irai.mjs'); ok(await remind() === 0, '18時間たつ前は知らせない'); irai[0].created_at = new Date(Date.now() - 19 * 3600e3).toISOString(); ok(await remind() === 1 && /あと5時間/.test(slack.at(-1)) && await remind() === 0, '18時間を過ぎたら、1回だけ Slack に（あと◯時間）');
+  ok((await call({ op: 'irai_reply', no, status: 'ok', deliver: '1月10日', reply: 'y' }, 't1')).ok && (await call({ op: 'irai_list' }, 't1')).list[0].line === 'ラインの名前' && /お返事しました/.test(slack.at(-1)) && /1月10日/.test(slack.at(-1)) && !/てすと|ラインの名前/.test(slack.at(-1)), '返事：運営が渡せる日を入れる・Slack にも名前なしで届く');
+  ok((await call({ op: 'kouza_apply', kouza: id }, 'm1')).error === 'bad_kouza', '返事の後も、ほかの人は支払いに進めない');
+  const p = await call({ op: 'kouza_apply', kouza: id, how: 'oya' }, 'm2'), w = (await call({ op: 'oya', ...p.oya })).oya; ok(p.kouza.price === 39800 && p.kouza.deliver === '1月10日' && w.name === '東北大学 前期 英語' && w.deliver === '1月10日' && (await call({ op: 'oya_go', ...p.oya })).url === S('da') + '?client_reference_id=kz-' + id + '-' + p.oya.n, '返事の後：本人と保護者が、39,800円の支払いに進める');
+  await paidBy('kz-' + id + '-' + p.oya.n, 39800); ok(irai[0].status === 'paid' && (await call({ op: 'me' }, 'm2')).me.kouza[id] && slack.at(-1).includes('東北大学') && !/1\/4/.test(slack.at(-1)), '払うと「支払い済み」・Slack に大学の名前と渡す日'); ok((await call({ op: 'irai_reply', no, status: 'ng' }, 't1')).error === 'already_paid', '支払いの後は、返事を変えられない');
+  const D = globalThis.DAIGAKU; ok((await call({ op: 'room_kaisetsu', kouza: 'wsho', y: '2026' }, 'm2')).error === 'not_paid' && (await call({ op: 'room_kaisetsu', kouza: 'mhou', y: '../x' }, 'm2')).error === 'bad_kouza' && (Date.now() >= Date.parse(D.open) || (await call({ op: 'room_kaisetsu', kouza: 'mhou', y: '2026' }, 'm2')).error === 'not_ready'), '徹底解説：払っていない学部・無い年度・1/4 の前は渡さない'); }
 const kc = (await call({ op: 'kouza_apply', kouza: 'chu1', how: 'oya' }, 'm1')).oya, ks = (await call({ op: 'kouza_apply', kouza: 'chuset', how: 'oya' }, 'm1')).oya;
 ok((await call({ op: 'oya_go', ...ks })).url === S('se') + '?client_reference_id=kz-chuset-' + ks.n, 'セット：支払い先'); await paidBy('kz-chu1-' + kc.n, 4980); ok((await call({ op: 'oya', ...ks })).oya.has.join() === '中1講座', 'セット：もう持っている学年を知らせる');
 await paidBy('kz-chuset-' + ks.n, 9800); ok(/重ねて払った/.test(slack.at(-1)), 'セットと学年を重ねて払った時：Slack に知らせる');

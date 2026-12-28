@@ -24,8 +24,9 @@
     return ymd(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + m, Math.min(n.getUTCDate(), last)) - 9 * 3600e3);
   }
   function dai() { var c = C(); return !!(c && c.dai); }   // 大学・学部別（kouza-dai.js）。ひらく前は「1/4 にひらきます」
-  function mae() { return dai() && KouzaDai.when() !== 'after'; }
-  function C() { return D && window.Kouza ? Kouza.find(D.kouza) : null; }
+  function mae() { return dai() && (C().irai || KouzaDai.when() !== 'after'); }
+  function hiraku() { var c = C(); return c && c.irai ? (D.deliver ? 'お渡しする日は、' + esc(D.deliver) : 'お渡しする日は、お返事のとおり') : '講座がひらくのは、1/4（月）'; }
+  function C() { var c = D && window.Kouza ? Kouza.find(D.kouza) : null; if (c && c.irai) { c.name = D.name; c.deliver = D.deliver; } return c; }
   function face() { return window.Kouza ? Kouza.face(C() || Kouza.find('sugaku1a')) : {}; }
   /* 上の絵：講座の紹介ページの最初と同じ物。done … 払い終わった、ng … 使えないリンク */
   function head(h, l, kind) {
@@ -61,7 +62,7 @@
     clearTimeout(T);
     if (D.status === 'paid') return done();
     if (D.status !== 'applied') return sorry('このお申込みは取り消されています', 'お支払いが必要な時は、お子さまに、もう一度リンクを送ってもらってください。');
-    var c = window.Kouza ? Kouza.find(D.kouza) : null, L = c && c.members ? c.members : c ? [c] : [], un = 0, qn = 0;
+    var c = C(), L = c && c.members ? c.members : c ? [c] : [], un = 0, qn = 0;
     L.forEach(function (x) { un += Kouza.un(x); qn += Kouza.qn(x); });
     var intro = !!D.intro, f = face();
     head(bu() ? '「家だと、できない」を、「続けられる」に' : (f.p.ben || ['お支払いの', 'ご案内']).join(''), intro ? '家勉部の' + (bu() ? '本入部' : nmQ()) + 'を、保護者の方むけにご紹介します。' : kid() + 'が、家勉部の' + (bu() ? '本入部' : nmQ()) + 'を申し込みました。');
@@ -76,7 +77,7 @@
     var h = '<div id="oyPay">' + testNote();
     if (D.open && D.going) h += '<div class="oy-note"><b>お子さまの画面でも、お支払いの途中かもしれません</b>二重のお支払いを防ぐため、お子さまに確かめてから進んでください。</div>';
     if (D.has && D.has.length) h += '<div class="oy-note"><b>' + esc(D.has.join('・')) + 'は、もうお支払い済みです</b>残りの学年だけを申し込むこともできます。このまま進んでよいか、お子さまに確かめてください。</div>';
-    h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問' + (c.words ? '、イラスト古文単語' + c.words + '語' : '') + '。全部の問題に解説が付いています</p>' : dai() ? '<p class="s">英語だけの講座です。' + c.vols.length + '冊分が入っています</p>' : '');
+    h += '<section class="oy-card"><p class="k">お申込みの内容</p><h2>' + (bu() ? '家勉部 本入部' : esc(D.name)) + '</h2>' + (bu() ? '<p class="s">勉強の計画づくり・英単語帳6冊・24時間の自習室が使えます</p>' : un ? '<p class="s">' + un + '単元・' + yen(qn) + '問' + (c.words ? '、イラスト古文単語' + c.words + '語' : '') + '。全部の問題に解説が付いています</p>' : dai() ? '<p class="s">英語だけの講座です。' + (c.irai ? '' : '問題集など' + c.vols.length + '冊分と、過去問の解説' + KouzaDai.years(c).length + '年度分が入っています') + '</p>' : '');
     if (bu()) {
       if (D.plans.length && !D.plans.some(function (p) { return p.plan === plan; })) plan = D.plans[0].plan;
       if (D.plans.length) h += '<fieldset class="oy-pl"><legend>お支払い方法を選んでください（税込）</legend>' + D.plans.map(function (p) { var y = p.plan === 'year'; return '<label><input type="radio" name="p" value="' + p.plan + '"' + (p.plan === plan ? ' checked' : '') + '><span>' + esc(p.label) + '<small>' + (y ? '1年ごと' : '1か月ごと') + '</small></span>' + money(p.price, y ? '年' : '月') + '</label>'; }).join('') + '</fieldset>';
@@ -85,7 +86,7 @@
     if (!D.open) h += '<div class="oy-must"><b>お支払いの受付は、まだ始まっていません</b><ul><li>始まったら、同じリンクからお支払いいただけます。いまは何もしなくて大丈夫です。</li></ul></div></section>';
     else {
       h += '<div class="oy-must"><b>お支払いの前に、お読みください</b><ul id="oyMust"></ul></div><button class="t-btn oy-go" type="button" id="oyGo"></button><p id="oyErr">カード払い専門の会社「Stripe」の画面に移ります。カード番号は、家勉部には見えず、残りません。</p></section>';
-      h += '<section class="oy-sec"><h2>お支払いのあと</h2><ol><li>お支払いが済むと、この画面でお知らせします。</li><li>' + kid() + 'の画面で、自動で' + (bu() ? '本入部になります' : mae() ? '受付が済みます' : '講座がひらきます') + '（ふつうは数分以内）。' + (mae() ? '講座は1/4（月）にひらきます。' : '') + '</li><li>ご連絡や、申込番号の入力はいりません。</li></ol></section>';
+      h += '<section class="oy-sec"><h2>お支払いのあと</h2><ol><li>お支払いが済むと、この画面でお知らせします。</li><li>' + kid() + 'の画面で、自動で' + (bu() ? '本入部になります' : mae() ? '受付が済みます' : '講座がひらきます') + '（ふつうは数分以内）。' + (mae() ? hiraku() + 'です。' : '') + '</li><li>ご連絡や、申込番号の入力はいりません。</li></ol></section>';
     }
     h += '</div>';
     put(h); lp(true, c, un, qn, '#oyPay', D.open ? 'お支払いへ進む' : 'お申込みの内容', pr);
@@ -97,7 +98,7 @@
     var p = (D.plans || []).filter(function (x) { return x.plan === plan; })[0], y = plan === 'year', li = function (t) { return '<li>' + t + '</li>'; };
     $('oyMust').innerHTML = bu() ? li('<strong>やめるまで、' + (y ? '毎年' : '毎月') + '自動で' + yen(p.price) + '円のお支払いが続きます。</strong>今日お支払いの時、次は' + next(plan) + 'です。') +
         li('<strong>やめる時は、お子さまのLINEから手続きします。</strong>家勉部の「マイページ」→「本入部の管理」です。お困りの時は、公式LINEかメールにご連絡ください。') + li('途中でやめても、返金はありません。払った期間の終わりまで使えます。')
-      : li('デジタルの教材のため、<strong>お支払いのあとの返金はできません。</strong>') + (dai() ? li('英語だけの講座です。<strong>お支払いのあとに、学部を変えることはできません。</strong>') + (mae() ? li('<strong>講座がひらくのは1/4（月）です。</strong>それまでは中身を見られません。') : '') : li('先に、お試しの問題で、画面や難しさを確かめられます（無料・登録なし）。'));
+      : li('デジタルの教材のため、<strong>お支払いのあとの返金はできません。</strong>') + (dai() ? li('英語だけの講座です。<strong>お支払いのあとに、学部を変えることはできません。</strong>') + (mae() ? li('<strong>' + hiraku() + 'です。</strong>それまでは中身を見られません。') : '') : li('先に、お試しの問題で、画面や難しさを確かめられます（無料・登録なし）。'));
     $('oyGo').textContent = 'カードで支払う（' + yen(p ? p.price : D.price) + '円）';
   }
   function go() {
@@ -127,8 +128,8 @@
     lp(false);
     var now = PV ? PV === 'thanks' : !!mark(), c = window.Kouza ? Kouza.find(D.kouza) : null; clearTimeout(T);
     head(now ? 'お支払いできました' : 'お支払いは済んでいます', now ? 'ありがとうございます。' + what() + 'のお支払いを確かめました。' : what() + 'のお支払いを確かめています。あらためてのお支払いはいりません。', 'done');
-    var url = location.origin + '/app/ippan/' + (bu() || (c && c.members) ? '' : (dai() ? '?kouza=' : '?room=') + D.kouza), t = (bu() ? '本入部' : '「' + D.name + '」') + 'のお支払いが済んだよ。' + (mae() ? '1/4（月）になったら、家勉部をひらくと使えます。' : '家勉部をひらくと使えます。') + '\n' + url;
-    put(testNote() + '<div class="oy-card oy-big"><span class="oy-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>' + (mae() ? 'お申込みを受け付けました' : now ? 'お子さまの画面でひらきます' : 'お子さまの画面でひらいています') + '</h2><p>' + (mae() ? '講座は、<b>1/4（月）にひらきます。</b>' : '') + kid() + 'のスマホで' + (mae() ? '、この日になったら' : '') + '家勉部をひらくと、' + (bu() ? '本入部の機能が使えます。やめる時の手続きも、お子さまのLINEの家勉部「マイページ」から。' : 'すぐに始められます。') + 'このページは、閉じて大丈夫です。</p>' +
+    var url = location.origin + '/app/ippan/' + (bu() || (c && c.members) ? '' : (dai() ? '?kouza=' : '?room=') + D.kouza), t = (bu() ? '本入部' : '「' + D.name + '」') + 'のお支払いが済んだよ。' + (C() && C().irai ? '家勉部の「あなたの講座」に入っています。' : mae() ? '1/4（月）になったら、家勉部をひらくと使えます。' : '家勉部をひらくと使えます。') + '\n' + url;
+    put(testNote() + '<div class="oy-card oy-big"><span class="oy-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h2>' + (mae() ? 'お申込みを受け付けました' : now ? 'お子さまの画面でひらきます' : 'お子さまの画面でひらいています') + '</h2><p>' + (mae() ? '<b>' + hiraku() + 'です。</b>' : '') + (C() && C().irai ? '' : kid() + 'のスマホで' + (mae() ? '、この日になったら' : '') + '家勉部をひらくと、') + (bu() ? '本入部の機能が使えます。やめる時の手続きも、お子さまのLINEの家勉部「マイページ」から。' : C() && C().irai ? '' : 'すぐに始められます。') + 'このページは、閉じて大丈夫です。</p>' +
       '<a class="t-btn" target="_blank" rel="noopener" href="https://line.me/R/share?text=' + encodeURIComponent(t) + '">LINEで、お子さまに知らせる</a></div>' +
       '<section class="oy-card" style="margin-top:14px"><dl class="oy-dl" style="margin:0">' + row('お申込み', bu() ? '家勉部 本入部' : esc(D.name)) + (bu() ? row('お支払い方法', D.plan === 'year' ? '年払い' : '月払い') + (D.renewAt ? row('次のお支払い', ymd(D.renewAt)) : '') + row('やめる時', 'お子さまのLINEの家勉部から') : '') + row('申込番号', '<span class="oy-num">' + esc(D.appNo) + '</span>') + '</dl></section>');
     if (now) document.querySelector('.oy-dl div').style.borderTop = 0;

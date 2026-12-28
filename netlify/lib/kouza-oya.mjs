@@ -35,7 +35,7 @@ async function page({ o, m }) {
   const v = await view(m, o.kouza), g = COURSES[o.kouza].grants, have = g ? await paidMap(m.id) : {};
   const paid = v.status === 'paid', bu = o.kouza === 'honnyubu';
   return {
-    kouza: o.kouza, name: v.name, appNo: o.app_no, nick: String(m.nickname || '').slice(0, 20), price: v.price,
+    kouza: o.kouza, name: v.name, deliver: v.deliver, appNo: o.app_no, nick: String(m.nickname || '').slice(0, 20), price: v.price,
     status: v.status, open: v.open && v.status === 'applied', test: v.test, pre: v.pre,
     plans: (v.plans || []).map(p => ({ plan: p.plan, label: p.label, price: p.price })),
     going: goMark(o) === 'self',                                                    // 子どもの側が、いま支払いの画面を開いているかもしれない

@@ -19,7 +19,9 @@ import '../../app/ippan/daigaku.js';   // 大学・学部別の20セットの表
 
 const DAI = globalThis.DAIGAKU;
 
-export const COURSES = {
+/* 20セット以外の申し込み（irai.mjs）に「作れる」と返事した物。講座の名前は irai＋受付番号の6けた。表には並べず（Object.keys には出ない）、名前で引いた時だけこれを返す */
+const IRAI = { name: '大学・学部別講座（お申し込みの学部） 英語', price: DAI.price, link: 'daigaku', dai: true, irai: true }, isIrai = id => /^irai\d{6}$/.test(String(id));
+export const COURSES = new Proxy({
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
   daigaku: { name: '大学・学部別講座', price: DAI.price, group: true },   // まとめの名前。申込は学部ごと（下で足す）。1セット 39,800円・買い切り（塾長 2026/12/28）。受付は kouza_pay.live に daigaku のリンクを入れるまで開かない
   kobun: { name: '古典講座', price: 4980, room: true },   // 2026/12/22 一から作った物に差しかえて、okke の印を外した（受付は、まだ開けていない）
@@ -48,7 +50,7 @@ export const COURSES = {
   chu2: { name: '中2講座', price: 4980, link: 'chugaku', room: true },
   chu3: { name: '中3講座', price: 4980, link: 'chugaku', room: true },
   chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'] },   // grants … 払うと、この3つが開く
-};   // room … 買った人の部屋がある講座（kouza-room.mjs）
+}, { get: (o, k) => o[k] || (isIrai(k) ? IRAI : undefined) });   // room … 買った人の部屋がある講座（kouza-room.mjs）
 /* 大学・学部別の20セット（表は app/ippan/daigaku.js だけ）：支払いリンクは daigaku の1本を共用。grants … 払うと、その学部の部屋が全部開く（部屋を足すと、もう払った人にも自動で加わる） */
 for (const s of DAI.sets) COURSES[s.id] = { name: s.name + ' 英語', price: DAI.price, link: 'daigaku', dai: true, grants: s.rooms.map(r => r.id) };
 /* 学部の部屋（申し込む物ではないので COURSES には入れない）{ 部屋の id: 名前 } */
@@ -125,10 +127,17 @@ export const goMark = (o, now = Date.now()) => (o && o.status === 'applied' && o
 /* その講座が入ったセットを払い済みなら、その申込 */
 const owned = (rows, id) => rows.find(r => r.status === 'paid' && ((COURSES[r.kouza] || {}).grants || []).includes(id));
 
+/* 「作れる」と返事した申し込みの行。その人の物だけ・返事の前と「作れない」は支払いに進めない */
+async function iraiOf(memberId, id) {
+  const r = await db('kouza_irai?select=no,uni,fac,status,deliver&no=eq.R' + id.slice(4) + '&member_id=eq.' + encodeURIComponent(memberId)), x = r && r[0];
+  if (!x || !['ok', 'paid'].includes(x.status)) throw err('bad_kouza');
+  return { ...x, name: x.uni + ' ' + x.fac + ' 英語' };
+}
+
 /* 申込の画面の中身（講座ごと） */
 export async function view(member, id) {
   if (!COURSES[id]) throw err('bad_kouza');
-  const [c, rows] = await Promise.all([payCfg(), ordersOf(member.id)]);
+  const [c, rows, ir] = await Promise.all([payCfg(), ordersOf(member.id), isIrai(id) ? iraiOf(member.id, id) : null]);
   if (COURSES[id].group) {   // まとめの名前（支払いリンクから戻った時は、数学・理科までしかわからない）→ いちばん新しい申込の科目
     const o = rows.filter(r => COURSES[r.kouza] && COURSES[r.kouza].link === id).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0];
     if (!o) return { id, choose: true };
@@ -142,7 +151,7 @@ export async function view(member, id) {
   }).filter(p => p.open && !COURSES[id].hidden);
   const first = plans[0] || null;
   return {
-    id, name: COURSES[id].name, price: COURSES[id].price,
+    id, name: ir ? ir.name : COURSES[id].name, price: COURSES[id].price, deliver: ir ? ir.deliver : undefined,   // deliver … 渡せる日（申し込みの返事）
     open: !!first, test: plans.some(p => p.test), pre: plans.some(p => p.pre),
     plans: COURSES[id].plans ? plans : undefined,   // 本入部だけ（月払い・年払いのうち受付中の物）
     status: o ? (ended(o) ? 'canceled' : o.status) : 'none', appNo: o ? o.app_no : '', plan: o ? o.plan || '' : '', paidAt: o && o.status === 'paid' && !ended(o) ? o.paid_at : null,
@@ -155,6 +164,7 @@ export async function view(member, id) {
    how … self 自分で支払いの画面へ進む・oya 保護者の方に送る（リンクは受け口が kouza-oya.mjs の鍵で作る） */
 export async function apply(member, id, how) {
   if (!COURSES[id] || COURSES[id].group || COURSES[id].hidden) throw err('bad_kouza');   // 数学・理科は科目を選んでから
+  if (isIrai(id)) await iraiOf(member.id, id);
   const c = await payCfg();
   if (!Object.values(plansOf(id)).some(p => linkFor(c, p.link, !!member.tester))) throw err('not_open');
   const rows = await ordersOf(member.id);
@@ -219,12 +229,16 @@ export async function paid(s, live) {
   const mine = (await ordersOf(o.member_id).catch(() => [])).filter(x => x.id !== o.id && x.status === 'paid' && COURSES[x.kouza]), g = COURSES[o.kouza].grants || [];
   const over = mine.filter(x => g.includes(x.kouza) || (COURSES[x.kouza].grants || []).includes(o.kouza)).map(x => COURSES[x.kouza].name);   // セットと学年を重ねて買った（別の申込番号なので、上の「もう開いている」では見つからない）
   if (over.length) await twice(o, s, 'set');
-  const c = COURSES[o.kouza], name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
+  let c = COURSES[o.kouza];
+  if (c.irai) {   // 申し込みを「支払い済み」に。書けなくても、支払いの記録と知らせは止めない
+    try { const x = await iraiOf(o.member_id, o.kouza); c = { ...c, name: x.name + '（お申し込み ' + x.no + '・渡す日 ' + x.deliver + '）' }; await db('kouza_irai?no=eq.' + x.no, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) }); } catch (e) { console.error('kouza irai', e.message); }
+  }
+  const name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
   const warn = [Number(yen) !== want && `金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。`,
     over.length && `同じ中身を、もう持っています（${over.join('・')}）。重ねて払った可能性があります。本人か保護者に確かめてください。`,
     c.group && '科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。'].filter(Boolean);
   await tellSold({ item: c.name + (pl ? '（' + pl.label + '）' : ''), yen, name, lv: mem.level, test: !live, warn,
-    lines: ['申込番号　*' + o.app_no + '*', ...(c.dai && Date.now() < Date.parse(DAI.open) ? ['部屋　1/4（月）にひらきます（それまでは「受け付けました」の画面）'] : []), '支払い　カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール　' + esc(who || 'なし')],
+    lines: ['申込番号　*' + o.app_no + '*', ...(c.dai && !c.irai && Date.now() < Date.parse(DAI.open) ? ['部屋　1/4（月）にひらきます（それまでは「受け付けました」の画面）'] : []), '支払い　カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール　' + esc(who || 'なし')],
     text: `家勉部の講座　+${yenStr(yen)}円${live ? '' : '　（テスト環境・売上に数えない）'}　${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 ${o.app_no}`
       + (o.go_by === 'oya' ? '　保護者のお支払いページから' : '') + warn.map(w => '\n:warning: ' + esc(w)).join('') });
   return { ok: true };

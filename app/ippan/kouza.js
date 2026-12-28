@@ -198,7 +198,7 @@
   // 大学・学部別の部屋（学部の表 daigaku.js の ROOMS から。ここには書き足さない）：一覧には出さない。入れるのは、その学部を払った人（1/4 から）・確かめる人・スタッフの確認（?look=部屋の id）
   var DAI = window.DAIGAKU || { price: 39800, open: '2027-01-04T00:00:00+09:00', sets: [] };
   var DAIG = ALL.filter(function (c) { return c.id === 'daigaku'; })[0]; DAIG.price = DAI.price;
-  DAIG.subs = DAI.sets.map(function (t) { return { id: t.id, name: t.name + ' 英語', uni: t.uni, nittei: t.nittei, vols: t.vols, rooms: t.rooms }; });
+  DAIG.subs = DAI.sets.map(function (t) { return { id: t.id, name: t.name + ' 英語', uni: t.uni, nittei: t.nittei, vols: t.vols, rooms: t.rooms, kaisetsu: t.kaisetsu }; });
   DAI.sets.forEach(function (t) { t.rooms.forEach(function (r) {
     ALL.push({ id: r.id, set20: t.id, hidden: true, room: true, art: '/app/img/5a594d48d9.webp', item: '/app/img/2f14a40571.webp', g: '志', en: 'BY UNIVERSITY', kind: 'kouza', tag: '大学・学部別', name: t.name + ' ' + r.name, color: 'var(--s-en)', price: 0, open: false, fix: {}, an: { faq: [] } });
   }); });
@@ -282,7 +282,8 @@
   /* ---------- 小さな道具 ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function yen(n) { return Number(n).toLocaleString('ja-JP'); }
-  function find(id) {   // 科目（数学1A など）は、まとめの講座（数学）に名前と単元をかぶせて返す
+  function find(id) {   // irai＋6けた … 20セット以外の申し込みに返事した物（kouza-irai.js）。名前と渡す日は、サーバーの答えで入る
+    if (/^irai\d{6}$/.test(id)) { var ir = {}, ik, r0 = Kouza.irai; for (ik in DAIG) ir[ik] = DAIG[ik]; ir.id = id; ir.irai = true; ir.group = 'daigaku'; ir.subs = null; ir.rooms = []; ir.an = {}; ir.name = r0 && 'irai' + r0.no.slice(1) === id ? r0.uni + ' ' + r0.fac + ' 英語' : '大学・学部別講座（お申し込みの学部）'; ir.deliver = r0 && ir.name.indexOf(r0.uni) === 0 ? r0.deliver : ''; return ir; }   // 科目（数学1A など）は、まとめの講座（数学）に名前と単元をかぶせて返す
     for (var i = 0; i < ALL.length; i++) {
       var c = ALL[i]; if (c.id === id) return c;
       if (c.set && c.set.id === id) { var t = {}, z; for (z in c) t[z] = c[z]; for (z in c.set) t[z] = c.set[z]; t.group = c.id; t.subs = null; t.set = null; t.units = null; t.members = c.subs; t.open = !!c.setOpen; return t; }   // 3学年セット
@@ -445,6 +446,8 @@
   /* 大学・学部別の画面（kouza-dai.js）に、ここの小さな道具を渡す */
   var HP = { ic: ic, topbar: topbar, heroArt: heroArt, priceHTML: priceHTML, chap: chap, faqHTML: faqHTML, footHTML: footHTML, pageUrl: pageUrl, applyUrl: applyUrl, pageHave: pageHave };
   function dai(k, a, b, c) { return window.KouzaDai ? k === 'got' ? KouzaDai.got(a, b) : k === 'help' ? KouzaDai.help : KouzaDai[k](HP, a, b, c) : ''; }
+  function daiMae(c) { return c.dai && (c.irai || !daiAfter()); }   // 払っても、まだひらかない物
+  function daiHi(c) { return c.irai ? 'お渡しする日は、お返事のとおりです' : '講座は<span class="t-nw">1/4（月）</span>にひらきます'; }
   function daiAfter() { return !window.KouzaDai || KouzaDai.when() === 'after'; }   // 部屋がひらく日（1/4）を過ぎたか
   function detailHTML(c, an) {
     if (c.dai) return dai('page', c);
@@ -555,7 +558,7 @@
     return '<div class="kz-safe"><div class="kz-safe-h">' + ic('lock') + '<div><b>カード払いは「Stripe」が代行します</b><span>Stripe（ストライプ）は、世界中の会社やお店が使っている、ネットのカード払い専門の会社です</span></div></div><ul>' +
       li('カード番号は Stripe に直接送られます。<b>家勉部には見えず、残りません</b>') +
       li('ボタンを押すと、Stripe の支払い画面に移ります') +
-      li(d && !daiAfter() ? '払い終わると、受付が済みます。<b>講座は<span class="t-nw">1/4（月）</span>にひらきます</b>' : '払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます')) + '</ul></div>' + (bu ? exampleHTML(plan === 'year') : '');
+      li(d && daiMae(d) ? '払い終わると、受付が済みます。<b>' + daiHi(d) + '</b>' : '払い終わると、自動で' + (bu ? '本入部になります' : '講座が開きます')) + '</ul></div>' + (bu ? exampleHTML(plan === 'year') : '');
   }
   function exampleHTML(yr) {   // 例の日付：今日はじめて、少し後にやめた時（日本時間。31日などは、次の月の最後の日に合わせる＝Stripe と同じ）
     var n = new Date(Date.now() + 9 * 3600e3), Y = n.getUTCFullYear(), M = n.getUTCMonth(), D = n.getUTCDate();
@@ -595,7 +598,7 @@
     return '<p class="h">保護者の方に送る</p><small>この文を送ると、保護者の方が自分のスマホから払えます。LINEのログインはいりません</small><p class="kz-oya-t">' + esc(t) + '</p>' +
       '<a class="t-btn" href="https://line.me/R/share?text=' + encodeURIComponent(t) + '" target="_blank" rel="noopener">LINEで送る</a>' +
       '<div class="kz-oya-g"><button class="t-btn kz-sec-b" type="button" data-kz-copy>文をコピー</button>' + (navigator.share ? '<button class="t-btn kz-sec-b" type="button" data-kz-share>ほかの方法</button>' : '') + '</div>' +
-      '<ol class="kz-oya-s"><li>保護者の方が、リンクを開いて払います</li><li>' + (c.kind === 'bu' ? '自動で本入部になります' : c.dai && !daiAfter() ? 'お申込みの受付が済みます。講座は 1/4（月）にひらきます' : 'この講座が、自動でひらきます') + '</li><li>済んだかどうかは、下のボタンで確かめられます</li></ol>' +
+      '<ol class="kz-oya-s"><li>保護者の方が、リンクを開いて払います</li><li>' + (c.kind === 'bu' ? '自動で本入部になります' : daiMae(c) ? 'お申込みの受付が済みます。' + daiHi(c) : 'この講座が、自動でひらきます') + '</li><li>済んだかどうかは、下のボタンで確かめられます</li></ol>' +
       '<button class="t-btn kz-sec-b" type="button" data-kz-re>お支払いが済んだか確かめる</button><small>このリンクは、あなたの申込専用です。保護者の方だけに送ってください</small><small><button type="button" class="kz-lk" data-kz-notyet>申込の画面へもどる</button></small>';
   }
   function dayOf(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
@@ -623,18 +626,18 @@
       var many = v && v.plans && v.plans.length > 1;
       if (many) h += '<p class="k">払い方をえらんでください</p>' + plansHTML(v.plans, sel);
       else if (v && v.plans && v.plans.length === 1 && v.plans[0].plan === 'year') h += '<p class="k">部費（年払い）</p><span class="kz-price lg"><b class="t-num">' + yen(v.plans[0].price) + '</b><span class="u">円<em>／年</em></span><small>税込</small></span>';
-      else h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') + (c.dai ? '<p class="kd-chk">対応する入試：' + esc(c.nittei) + '<b>英語だけ・' + c.vols.length + '冊分' + (daiAfter() ? '' : '。<span class="t-nw">1/4（月）にひらきます</span>') + '</b>お支払いのあとに、学部は変えられません</p>' : '');
+      else h += '<p class="k">' + (bu ? '部費' : '受講料') + '</p>' + priceHTML(c, false, 'lg') + (c.dai ? '<p class="kd-chk">' + (c.irai ? 'お渡しする日<b>' + esc(c.deliver || 'お返事のとおりです') + '</b>科目は英語だけです。' : '対応する入試：' + esc(c.nittei) + '<b>英語だけ・問題集など' + c.vols.length + '冊分と<span class="t-nw">解説' + KouzaDai.years(c).length + '年度分</span>' + (daiAfter() ? '' : '。<span class="t-nw">1/4（月）にひらきます</span>') + '</b>') + 'お支払いのあとに、学部は変えられません</p>' : '');
       if (!v || st === 'load') h += '<button class="t-btn" type="button" disabled>確かめています…</button>';
       else if (!v.open) h += '<div class="kz-wait in"><img class="t-ou" src="/app/img/aad78bcbbc.webp" alt=""><div><b>受付は、もうすぐ始まります</b><span>始まったら公式LINEでお知らせします。この画面から、そのまま申し込めます</span></div></div>' +
         '<button class="t-btn" type="button" disabled>受付準備中</button>';
       else {
-        if (applied) h += '<p class="kz-yet">' + (v.going ? '保護者の方が、いま支払いの画面を開いているかもしれません。<b>二重に払わないように、先に確かめてください</b>' : v.oyaAt ? dayOf(v.oyaAt) + 'に、保護者の方へ送りました。お支払いが済むと、自動で' + (bu ? '本入部になります' : c.dai && !daiAfter() ? '受付が済みます' : 'ひらきます') : 'まだ、お支払いは済んでいません。ここから続けられます') + '</p>';
+        if (applied) h += '<p class="kz-yet">' + (v.going ? '保護者の方が、いま支払いの画面を開いているかもしれません。<b>二重に払わないように、先に確かめてください</b>' : v.oyaAt ? dayOf(v.oyaAt) + 'に、保護者の方へ送りました。お支払いが済むと、自動で' + (bu ? '本入部になります' : daiMae(c) ? '受付が済みます' : 'ひらきます') : 'まだ、お支払いは済んでいません。ここから続けられます') + '</p>';
         if (applied && (v.oyaAt || v.going)) h += '<button class="t-btn kz-sec-b kz-re" type="button" data-kz-re>お支払いが済んだか確かめる</button>';
         if (applied && v.appNo) h += '<dl class="kz-no"><dt>申込番号</dt><dd class="t-num">' + esc(v.appNo) + '</dd></dl>';
         var sp = many ? v.plans.filter(function (p) { return p.plan === sel; })[0] : null;
         var yg = young(), oyaB = '<button class="t-btn' + (yg ? '' : ' kz-sec-b') + '" type="button" data-kz-oya>保護者の方に送る</button><small class="kz-pay-n">保護者の方のスマホから、そのまま払えます</small>';
         if (yg) h += oyaB;
-        h += '<button class="t-btn' + (yg ? ' kz-sec-b' : '') + '" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>' + (yg ? '自分でカードで支払う' : 'カードで支払う') + '</span>') + '</button>' + (yg ? '' : oyaB) + '<p class="kz-minor">18歳未満の方は、保護者の方と相談してから申し込んでください</p>' + trustHTML(bu, sp ? sp.plan : (v.plans && v.plans[0] ? v.plans[0].plan : 'month'), c.dai);
+        h += '<button class="t-btn' + (yg ? ' kz-sec-b' : '') + '" type="button" data-kz-pay>' + ic('card') + (sp ? '<span>' + esc(sp.label) + '<span class="t-num"> ' + yen(sp.price) + '</span>円で' + (bu ? '本入部する' : '申し込む') + '</span>' : '<span>' + (yg ? '自分でカードで支払う' : 'カードで支払う') + '</span>') + '</button>' + (yg ? '' : oyaB) + '<p class="kz-minor">18歳未満の方は、保護者の方と相談してから申し込んでください</p>' + trustHTML(bu, sp ? sp.plan : (v.plans && v.plans[0] ? v.plans[0].plan : 'month'), c.dai && c);
       }
       if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
     }
@@ -649,7 +652,7 @@
      受付中の講座があれば全員に、無ければ確かめる人（台帳の tester。塾長の LINE）にだけ出す */
   /* ---------- 買った講座（塾長 2026/12/22：買った物は開いていて、まだの物はこれから、が見てわかるように）
      あなたの講座＝主役のカード（完成度の輪・つづきから・今日の復習）。進み具合は op room_mine（Kouza.prog）。払ったかどうかはサーバーの印（me.kouza）だけで決める */
-  function owned(have) { var L = []; ALL.forEach(function (c) { if (c.kind !== 'bu' && !c.set20) (c.subs || [c]).forEach(function (x) { if (have && have[x.id]) L.push(find(x.id)); }); });
+  function owned(have) { var L = []; ALL.forEach(function (c) { if (c.kind !== 'bu' && !c.set20) (c.subs || [c]).forEach(function (x) { if (have && have[x.id]) L.push(find(x.id)); }); }); Object.keys(have || {}).forEach(function (k) { if (/^irai\d{6}$/.test(k)) L.push(find(k)); });
     return L.sort(function (a, b) { var x = (progOf(a) || {}).at || '', y = (progOf(b) || {}).at || ''; return x < y ? 1 : x > y ? -1 : 0; }); }
   /* 進み具合。大学・学部別は、ひらいている部屋を足した物（next は最後にやった部屋の続き、rm はその部屋） */
   function progOf(c) {
@@ -668,8 +671,8 @@
   }
   function ownBig(c, wait) {
     var p = progOf(c), n = nextOf(p);
-    var h = '<article class="kz-own" style="--kz-c:' + c.color + '"><button type="button" class="kz-own-h" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.dai && !daiAfter() ? 'お支払い済み・1/4（月）にひらきます' : 'お支払い済み・部屋は準備中') : wait ? '進み具合を読んでいます' : p ? (p.next || p.d < p.n ? '完成した単元 ' + p.fin + ' / ' + p.un : '全部の単元が完成') : 'ひらいています') + '</span></span>' + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
-    if (!c.ready && c.dai) return h + '<p class="kz-own-n">' + (daiAfter() ? 'いま準備しています。ひらくと、ここから入れます' : 'お申込みを受け付けました。1/4（月）になったら、ここから入れます') + '</p></article>';
+    var h = '<article class="kz-own" style="--kz-c:' + c.color + '"><button type="button" class="kz-own-h" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.irai ? 'お支払い済み' : c.dai ? (daiAfter() ? 'ひらいています' : 'お支払い済み・1/4（月）にひらきます') : 'お支払い済み・部屋は準備中') : wait ? '進み具合を読んでいます' : p ? (p.next || p.d < p.n ? '完成した単元 ' + p.fin + ' / ' + p.un : '全部の単元が完成') : 'ひらいています') + '</span></span>' + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
+    if (!c.ready && c.dai) return h + '<p class="kz-own-n">' + (c.irai ? 'お申込みを受け付けました。渡す日は、上を押すと見られます' : daiAfter() ? '過去問の徹底解説は、もう見られます。上を押してください。問題集は、できた物から加わります' : 'お申込みを受け付けました。1/4（月）になったら、ここから入れます') + '</p></article>';
     if (!c.ready) return h + '<p class="kz-own-n">部屋がひらいたら、公式LINEでお知らせします。買った講座は、ずっと見られます</p></article>';
     h += '<button type="button" class="kz-own-go" data-kz-mine="' + c.id + '" data-go="next"' + (wait ? ' disabled' : '') + '><span><small>' + n.k + '</small><strong>' + esc(n.t) + '</strong>' + (n.m ? '<em>' + n.m + '</em>' : '') + '</span><i>' + ic('chev') + '</i></button>';
     if (p && p.due) h += '<button type="button" class="kz-own-rev" data-kz-mine="' + c.id + '" data-go="rev"><span>今日の復習</span><b class="t-num">' + p.due + '</b>問' + ic('chev') + '</button>';
@@ -677,7 +680,7 @@
   }
   function ownRow(c, wait) {
     var p = progOf(c), n = nextOf(p);
-    return '<button type="button" class="kz-ownr" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.dai && !daiAfter() ? '1/4（月）にひらきます' : '部屋は準備中') : wait ? '' : n.fin ? '全部の単元が完成' : esc(n.k + (p && p.next ? '：' + n.t : ''))) + '</span></span>' + (p && p.due ? '<em>復習 <b class="t-num">' + p.due + '</b></em>' : '') + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
+    return '<button type="button" class="kz-ownr" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.irai ? 'お支払い済み' : c.dai ? (daiAfter() ? '徹底解説を見る' : '1/4（月）にひらきます') : '部屋は準備中') : wait ? '' : n.fin ? '全部の単元が完成' : esc(n.k + (p && p.next ? '：' + n.t : ''))) + '</span></span>' + (p && p.due ? '<em>復習 <b class="t-num">' + p.due + '</b></em>' : '') + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
   }
   var SHOW = 5;   // いちばん最近の1つを大きく、つづく4つを行で。それより多い時は「すべて見る」
   function mineHTML(have) {   // 買った講座（本入部の状態に関係なく、いつも出す）
@@ -781,6 +784,7 @@
     },
     /* 家勉部の中で申込の画面を開く（本入部は Kouza.open('honnyubu')）。paid=true は Stripe から戻ってきた時 */
     open: function (id, paid) {
+      if (id === 'irai') return !!(window.KouzaIrai && KouzaIrai.open());   // 20セット以外の申し込み
       var c = find(id), X = Kouza.ctx; if (!c || c.hidden || !X) return false;
       var s = document.getElementById('s-kouza');
       if (!s) { s = document.createElement('div'); s.className = 't-wrap ip-scr kz kz-paper'; s.id = 's-kouza'; var tb = document.getElementById('tabbar'); document.body.insertBefore(s, tb || null); }
@@ -797,6 +801,11 @@
         s.querySelectorAll('[data-kz-do]').forEach(function (b) { b.onclick = function () { Kouza._t = null; X.buGo(b.dataset.kzDo); }; });
         var ul = s.querySelector('[data-kz-ul]'); if (ul) ul.onclick = function () { ul.classList.add('end'); };   // 押すと、動きを飛ばす
         mineOn(s);
+        s.querySelectorAll('[data-kd-pdf]').forEach(function (b) { b.onclick = function () {   // 徹底解説の PDF。先に空の窓を開けておく（押した後の通信を待つと、iPhone が窓を止める）
+          if (X.pv) { if (window.IPB) IPB.toast('見本なので、開きません'); return; }
+          var w = window.open('', '_blank'); b.disabled = true;
+          X.api('room_kaisetsu', { kouza: c.id, y: b.dataset.kdPdf }).then(function (r) { b.disabled = false; if (w) w.location.href = r.pdf.url; else location.href = r.pdf.url; }, function () { b.disabled = false; if (w) w.close(); if (window.IPB) IPB.toast('ひらけませんでした。もう一度押してください'); });
+        }; });
         var ag = s.querySelector('[data-kz-again]'); if (ag) ag.onclick = function () { tries = 0; draw('check'); load('check'); };
         var ny = s.querySelector('[data-kz-notyet]'); if (ny) ny.onclick = function () { draw(); };
         s.querySelectorAll('[data-kz-home]').forEach(function (b) { b.onclick = function () { Kouza._t = null; X.home(); }; });
@@ -836,7 +845,8 @@
         X.api('kouza', { kouza: c.id }).then(function (r) {
           v = r.kouza;
           if (v.choose) { c = find(id); return draw(''); }   // 数学・理科：まだどの科目も申し込んでいない
-          if (c.subs && v.id !== c.id) c = find(v.id) || c;  // 支払いから戻った時：いちばん新しい申込の科目
+          if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; }
+          if (c.subs && v.id !== c.id) { c = find(v.id) || c; if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; } }  // 支払いから戻った時：いちばん新しい申込の科目
           if (v.status === 'paid') { if (X.paid) X.paid(c.id, c.members || c.rooms); return draw(st === 'check' ? 'new' : ''); }
           if (st === 'check' && ++tries < 20) { draw('check'); return setTimeout(function () { load('check'); }, 3000); }   // 1分まで待つ
           draw(st === 'check' ? 'slow' : '');

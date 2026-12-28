@@ -51,6 +51,7 @@
       ['mhou-moshi', '総合模試', [6, 7]],
     ],
     mseikei: [
+      ['mseikei-senryaku', '戦略編', [0]],
       ['mseikei-chobun', '長文読解', [1]],
       ['mseikei-kijutsu', '記述対策', [2]],
       ['mseikei-seijo', '語句整序', [3]],

@@ -10,6 +10,7 @@ const NAGA = { eigo: 1, min: 5, p: ['The small shop on the corner had been quiet
   q: [{ k: 'M', kind: 'text', n: '1', s: 'What did the shop do?', o: O, v: 'b', p: [1], hl: [[1, 'kept it open until midnight']], x: '見本の理由です。', w: W }, { k: 'M', kind: 'word', n: 'イ', i: '下線部の意味は？', o: { a: 'later', b: 'soon', c: 'never', d: 'often' }, v: 'b', p: [2], hl: [[2, 'Before long']], x: '見本の理由です。', w: W }] };
 for (const s of globalThis.DAIGAKU.sets) for (const w of [320, 390]) for (const m of ['light', 'dark']) J.push([s.id, w, m]);
 for (const w of [320, 390, 1280]) for (const m of ['light', 'dark']) J.push(['naga', w, m]);
+for (const m of ['light', 'dark']) J.push(['tango', 390, m]);
 J.push(['hoka', 390, 'light'], ['nagare', 390, 'light']);
 const b = await chromium.launch(), n = J.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
@@ -17,7 +18,8 @@ await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
   await p.route('**/*', r => { const x = new URL(r.request().url()); if (x.origin !== H) return r.abort(); if (x.pathname.includes('/functions/')) return r.fulfill({ json: {} }); let f = path.join(ROOT, x.pathname); if (f.endsWith('/')) f += 'index.html'; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
   const look = async (k, q) => { const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.add(t + k + '：横に ' + o + 'px'); for (const x of await p.evaluate(LOOKS, q || '#s-room')) if (!/^文字が重なって.*gk-se/.test(x)) bad.add(t + k + '：' + x); }, need = async (k, f) => { if (!await p.evaluate(f)) bad.add(t + k); };
   try {
-    if (id === 'hoka') { await p.goto(H + '/app/ippan/?pv=room&c=sugaku1a'); await p.waitForSelector('.rm-hero'); await need('ほかの講座に学部別の見た目が付いている', () => !document.querySelector('.gk')); }
+    if (id === 'tango') { await p.goto(H + '/app/ippan/?pv=room&c=wsho-tango'); await p.waitForSelector('.gk-rh'); await p.locator('[data-next]').click(); await p.locator('.rm-foot [data-open]').click(); await p.waitForTimeout(200); await need('「まだ」と「おぼえた」が同じ色', () => getComputedStyle(document.querySelector('.rm-no')).backgroundColor !== getComputedStyle(document.querySelector('.rm-yes')).backgroundColor); await look('単語カード'); if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/tango-' + m + '.png' }); }
+    else if (id === 'hoka') { await p.goto(H + '/app/ippan/?pv=room&c=sugaku1a'); await p.waitForSelector('.rm-hero'); await need('ほかの講座に学部別の見た目が付いている', () => !document.querySelector('.gk')); }
     else if (id === 'nagare') {   // 払った人の本当の流れ（サーバーは偽物）：1/4 の前 → 待つ画面、0時から → ホーム・部屋・過去問、払っていない人 → 入れない
       const run = (now, paid, no) => p.evaluate(([now, paid, no]) => { const d = Date.parse(now) - Date.now(), D = Date.now.bind(Date); if (!window._D) window._D = D; Date.now = () => window._D() + Date.parse(now) - window._t0; window._t0 = window._D(); IPB.PV = null; IPB.look = null; window._api = [];
         window.open = () => ({ location: { set href(u) { window._url = u; } }, close() {} });

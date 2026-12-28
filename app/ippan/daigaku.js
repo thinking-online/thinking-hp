@@ -58,6 +58,7 @@
       ['msho-chobun', '長文読解', [3]],
       ['msho-gokei', '語形変化', [4]],
       ['msho-tango', '単語帳', [5]],
+      ['msho-moshi', '総合模試', [6, 7]],
     ],
     mbun: [
     ],

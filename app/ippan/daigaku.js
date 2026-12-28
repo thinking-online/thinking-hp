@@ -72,6 +72,7 @@
     mkeiei: [
     ],
     mjoho: [
+      ['mjoho-senryaku', '戦略編', [0]],
       ['mjoho-chobun', '長文読解', [1]],
       ['mjoho-kuusho', '空所補充', [2]],
       ['mjoho-gokei', '語形変化', [3]],

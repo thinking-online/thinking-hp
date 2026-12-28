@@ -103,6 +103,7 @@
       ['azen-moshi', '総合模試', [6, 7]],
     ],
     rbun: [
+      ['rbun-senryaku', '戦略編', [0]],
       ['rbun-chobun', '長文読解', [1]],
       ['rbun-wayaku', '英文和訳', [2]],
       ['rbun-ayamari', '誤り指摘', [3]],

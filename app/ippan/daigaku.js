@@ -85,6 +85,7 @@
     ],
     mkeiei: [
       ['mkeiei-kaiwa', '会話文', [5]],
+      ['mkeiei-tango', '単語・文法', [6]],
     ],
     mjoho: [
       ['mjoho-senryaku', '戦略編', [0]],

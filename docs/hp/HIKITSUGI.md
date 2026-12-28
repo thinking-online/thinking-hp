@@ -22,6 +22,7 @@
 
 - 元：`preview/frgm5syfp9/_src/panfu-2027/`（`hyoshi-ura-aka.html`＝表と赤一色の裏、`hyoshi-ura-ushiro.html`＝表と後ろ姿の裏、写真 `p_f.jpg`・`p_r.jpg`）。A4＋塗り足し3mm（216×303mm）・300dpi。
 - PDFにする：`node scripts/panfu-pdf.js hyoshi-ura-aka <出す場所.pdf>`。**PDFはリポジトリに入れない**（塾長に直接送る）。
+  - 先に `apt-get install -y fonts-noto-cjk` で書体を入れる。無いとエラーは出ずに、明朝が別の書体に変わる。作ったら `pdffonts <PDF>` に NotoSerifCJKjp が出るか見る。
 - 表の組み方：髪を結ぶ女子生徒の横顔（架空の人）。色は赤いヘアゴムとロゴの赤だけ。頭の輪郭に「本気の一年に、寄り道はいらない。」、黒い服の上に「志望校へ、直行。」とロゴ。
 - 顔・表情・手・光は変えない。文字とロゴはGPTに書かせない。参考の広告はGPTに添付しない。
 

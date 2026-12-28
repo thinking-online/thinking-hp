@@ -43,6 +43,7 @@
     mhou: [
       ['mhou-iikae', '下線部の言い換え', [1]],
       ['mhou-naiyou', '英問英答・内容一致', [2]],
+      ['mhou-moshi', '総合模試', [6, 7]],
     ],
     mseikei: [
     ],

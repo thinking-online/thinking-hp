@@ -443,10 +443,11 @@ function askForm(pre, btn) {
     + '<div class="fd"><label for="rF">学部・日程</label><input id="rF" name="f" type="text" list="dF" maxlength="40" autocomplete="off" placeholder="例：商学部、全学部日程" value="' + esc(pre.f ? fname(pre.f) : "") + '"><datalist id="dF"></datalist></div>'
     + '<fieldset class="fd"><legend>年度<small>8つまで。決まっていなければ空のままで送れます</small></legend>' + chips("y", "checkbox", [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017].concat(pre.y && +pre.y < 2017 ? [+pre.y] : []).map(function (y) { return [y, y]; }).concat([["etc", "ほかの年度"]]), pre.y) + '<div class="yo" id="yo" hidden><input id="rY" name="yo" type="text" maxlength="40" autocomplete="off" placeholder="例：2015年度、2012〜2016年度" aria-label="ほかの年度"></div></fieldset>'
     + '<fieldset class="fd"><legend>学年</legend>' + chips("g", "radio", [["高3", "高3"], ["高2", "高2"], ["高1", "高1"], ["既卒", "既卒"], ["保護者", "保護者"], ["その他", "その他"]]) + "</fieldset>"
+    + '<div class="fd"><label for="rL">LINEの名前</label><input id="rL" name="l" type="text" maxlength="30" autocomplete="off" placeholder="例：たろう" aria-describedby="rLh"><p class="fh" id="rLh">公開をお知らせする時に使います。LINEに表示されている名前を、そのまま入れてください。お知らせがいらない方は、空のままで送れます。</p></div>'
     + '<div class="fd"><label for="rM">くわしい希望<small>なくても送れます</small></label><textarea id="rM" name="m" maxlength="240" placeholder="例：英作文の採点基準がほしい。1月中に2年分解きたい"></textarea></div><input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
     + '<div class="hv" id="hv"></div><p class="er" id="er" role="alert"></p><button type="submit" class="go" style="width:100%">この内容で送る</button></form>';
   var f = sh.querySelector("form"), T = Date.now();
-  var get = function () { var d = new FormData(f), y = d.getAll("y"); return { u: fullUni(String(d.get("u")).trim(), us), f: String(d.get("f")).trim(), y: y.filter(function (q) { return q !== "etc"; }).map(Number), etc: y.indexOf("etc") >= 0, yo: y.indexOf("etc") >= 0 ? String(d.get("yo")).trim() : "", g: d.get("g") || "", m: String(d.get("m")).trim(), hp: d.get("hp") || "" }; };
+  var get = function () { var d = new FormData(f), y = d.getAll("y"); return { u: fullUni(String(d.get("u")).trim(), us), f: String(d.get("f")).trim(), y: y.filter(function (q) { return q !== "etc"; }).map(Number), etc: y.indexOf("etc") >= 0, yo: y.indexOf("etc") >= 0 ? String(d.get("yo")).trim() : "", g: d.get("g") || "", l: String(d.get("l")).trim(), m: String(d.get("m")).trim(), hp: d.get("hp") || "" }; };
   var fresh = function () {
     var x = get(), g = unis(S.all).filter(function (q) { return norm(q.u).replace(/大学$/, "") === norm(x.u).replace(/大学$/, ""); })[0];
     $("dF").innerHTML = g ? g.fo.map(function (k) { return '<option value="' + esc(fname(k)) + '">'; }).join("") : "";
@@ -465,14 +466,14 @@ function askForm(pre, btn) {
     var ok = function (no) { done(x, no); }, ng = function () { b.disabled = false; b.textContent = "もう一度送る"; $("er").textContent = "送れませんでした。通信の状態を確かめて、もう一度押してください。"; };
     if (MOCK) return setTimeout(function () { MOCK === "ng" ? ng() : ok("1024"); }, 300);
     // Content-Type を付けない（text/plain のまま）。付けると CORS の事前確認で GAS が失敗する
-    fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "kreq", u: x.u, f: x.f, y: x.y, g: x.g, m: (x.yo ? "【ほかの年度】" + x.yo + (x.m ? "　" : "") : "") + x.m, hp: x.hp, id: T + "-" + Math.random().toString(36).slice(2, 8), src: TANA.getAttribute("data-src") }) }).then(function (r) { return r.json(); }).then(function (r) { r && r.status === "ok" && r.no ? ok(r.no) : ng(); }).catch(ng);
+    fetch(GAS_URL, { method: "POST", body: JSON.stringify({ action: "kreq", u: x.u, f: x.f, y: x.y, g: x.g, l: x.l, m: (x.yo ? "【ほかの年度】" + x.yo + (x.m ? "　" : "") : "") + x.m, hp: x.hp, id: T + "-" + Math.random().toString(36).slice(2, 8), src: TANA.getAttribute("data-src") }) }).then(function (r) { return r.json(); }).then(function (r) { r && r.status === "ok" && r.no ? ok(r.no) : ng(); }).catch(ng);
   });
   fresh(); show();
 }
 /* 受付票：送った内容の控えと、LINE に入る文をそのまま見せる。LINE の文は、受け取る側がひと目で処理できる並び（見出し→番号→内容→お願い）。変えたら、公式LINEの返信文も合わせる */
 function done(x, no) {
   var ys = x.y.map(function (y) { return y + "年度"; }).concat(x.yo ? [x.yo] : []).join("、") || "指定なし";
-  var rows = [["大学", x.u], ["学部・日程", x.f], ["年度", ys], ["学年", x.g]].concat(x.m ? [["くわしい希望", x.m.replace(/\s+/g, " ")]] : []);
+  var rows = [["大学", x.u], ["学部・日程", x.f], ["年度", ys], ["学年", x.g]].concat(x.l ? [["LINEの名前", x.l]] : [], x.m ? [["くわしい希望", x.m.replace(/\s+/g, " ")]] : []);
   var msg = "【過去問解説のリクエスト】\n受付番号：" + no + "\n\n" + rows.map(function (r) { return r[0] + "：" + r[1]; }).join("\n") + "\n\n公開されたら、このLINEで知らせてください。\nよろしくお願いいたします。";
   $("sheet").innerHTML = '<button type="button" class="cls" data-close aria-label="閉じる"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="done"><h2 id="shT"><span class="nw">リクエストを</span><wbr><span class="nw">受け付けました。</span></h2>'
     + '<div class="tk"><p class="no"><span>受付番号</span>' + n(esc(no)) + '<time>' + new Date().toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric" }) + "</time></p><dl>" + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl></div>"

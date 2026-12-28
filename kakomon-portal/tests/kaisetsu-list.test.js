@@ -21,5 +21,9 @@ assert.strictEqual(kr({ u: "早稲田大学", f: "商学部", y: [], g: "高3" }
 assert.strictEqual(kr({ u: "早稲田大学", f: "=IMPORTXML(1)", y: [], g: "高3", m: "+1\n2" })[0]["学部・日程"], "'=IMPORTXML(1)");
 assert.strictEqual(kr({ u: "", f: "商学部", y: [], g: "高3" }), null);
 assert.strictEqual(kr({ u: "早稲田大学", f: "商学部", y: [], g: "x" }), null);
+// LINEの名前：年度ごとの行ぜんぶに入る・空でも送れる・式にしない
+assert.deepStrictEqual(kr({ u: "早稲田大学", f: "商学部", y: [2026, 2025], g: "高3", l: " たろう " }).map(r => r["LINEの名前"]), ["たろう", "たろう"]);
+assert.strictEqual(kr({ u: "早稲田大学", f: "商学部", y: [], g: "高3" })[0]["LINEの名前"], "");
+assert.strictEqual(kr({ u: "早稲田大学", f: "商学部", y: [], g: "高3", l: "@taro" })[0]["LINEの名前"], "'@taro");
 assert.ok(!("徹底解説の状態（自動）" in kr({ u: "早稲田大学", f: "商学部", y: [], g: "高3" })[0]));
 console.log("kaisetsu-list: ok");

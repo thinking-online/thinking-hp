@@ -911,9 +911,9 @@ async function looksAll(pg, root, body) {
     await q.click('.sp.plan'); await q.waitForTimeout(200); if (!(await q.$('#sheet a.go.ln')) || !(await q.$('#sheet [data-rq]'))) bad.push(NM + '：公開予定の本に、LINE とリクエストの入口がない');
     await look('公開予定の本', '#sheet'); await q.click('#sheet [data-rq]'); await q.waitForTimeout(500); await look('リクエストの用紙', '#sheet');
     await q.click('#sheet [type=submit]'); if (!/学年/.test(await q.innerText('#er'))) bad.push(NM + '：学年を選ばずに送れてしまう');
-    await q.check('#sheet input[value="高3"]'); await q.check('#sheet input[value="etc"]'); await q.click('#sheet [type=submit]'); if (!/ほかの年度/.test(await q.innerText('#er'))) bad.push(NM + '：「ほかの年度」を選んで、書かずに送れてしまう'); await q.fill('#rY', '2012〜2016年度'); await look('ほかの年度を書く', '#sheet'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
+    await q.check('#sheet input[value="高3"]'); await q.check('#sheet input[value="etc"]'); await q.click('#sheet [type=submit]'); if (!/ほかの年度/.test(await q.innerText('#er'))) bad.push(NM + '：「ほかの年度」を選んで、書かずに送れてしまう'); await q.fill('#rY', '2012〜2016年度'); await q.fill('#rL', 'たろう'); await look('ほかの年度を書く', '#sheet'); await q.click('#sheet [type=submit]'); await q.waitForTimeout(600);
     if (!/1024/.test(await q.innerText('#sheet')) || !/oaMessage/.test(await q.getAttribute('#sheet a.go', 'href') || '')) bad.push(NM + '：リクエストを送っても、受付番号と LINE のボタンが出ない');
-    { const t = await q.innerText('#ms'), h = decodeURIComponent(await q.getAttribute('#sheet a.go', 'href')); if (!/受付番号：1024/.test(t) || !/2012〜2016年度/.test(t) || !/学年：高3/.test(t) || !h.includes(t.trim())) bad.push(NM + '：見せている文と、LINE に入る文が違う・足りない'); }
+    { const t = await q.innerText('#ms'), h = decodeURIComponent(await q.getAttribute('#sheet a.go', 'href')); if (!/受付番号：1024/.test(t) || !/2012〜2016年度/.test(t) || !/学年：高3/.test(t) || !/LINEの名前：たろう/.test(t) || !h.includes(t.trim())) bad.push(NM + '：見せている文と、LINE に入る文が違う・足りない'); }
     await look('リクエストの受付', '#sheet');
     // ひとっ飛び：検索欄の下のボタン・大学名の一覧・まとまりの言葉や略した呼び方での検索（塾長 2026/12/25）
     await open('plan'); await q.setViewportSize({ width: 390, height: 844 });

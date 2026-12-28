@@ -130,7 +130,8 @@ var KAISETSU = { SHEET: '徹底解説', TTL: 300, FORMAT: 2 };
 
 /* ---------------- 作ってほしい過去問のリクエスト（公開ページ /kaisetsu/ から。ログイン不要） ----------------
  * 「解説リクエスト」タブに、1年度＝1行で足す（「どの年度でも」は年度を空に）。M・N列（自動の式）と O列には書かない。
- * 名前・連絡先は聞かない。受付番号を返し、本人が公式LINEでその番号を送ってくれた時に、D・C列へトークを控える。
+ * 本名・電話などは聞かない。LINEの名前（表示名。空でもよい）は C列へ入れる（塾長 2026/12/28：公開のお知らせのため）。
+ * 名前だけでは LINE を送れないので、受付番号を返し、本人が公式LINEでその番号を送ってくれた時に、D列へトークを控える。
  * だれでも送れる口なので：項目ごとに長さを切る・式として動く文字で始まる時は文字にする・1時間に KREQ.HOUR 件まで・同じ送信（id）は1回だけ。
  */
 var KREQ = { SHEET: '解説リクエスト', HOUR: 80, YMIN: 2012, YMAX: 2030, GRADES: ['高3', '高2', '高1', '既卒', '保護者', 'その他'] };
@@ -146,7 +147,7 @@ function kreqRows_(body, no, when) {
   if (KREQ.GRADES.indexOf(body.g) < 0) return null;
   var ys = (Array.isArray(body.y) ? body.y : []).map(Number).filter(function (y, i, a) { return y >= KREQ.YMIN && y <= KREQ.YMAX && y % 1 === 0 && a.indexOf(y) === i; }).slice(0, 8);
   return (ys.length ? ys : ['']).map(function (y) {
-    return { '受付日時': when, '状態': '未対応', '大学': u, '学部・日程': f, '年度（空＝どの年度でも）': y, '学年・受験する年': body.g, '要望・ひとこと': kreqClean_(body.m, 300), 'どこから来たか': body.src === '/products' ? 'HPの過去問解説' : '過去問解説ページ', '受付番号': no };
+    return { '受付日時': when, '状態': '未対応', 'LINEの名前': kreqClean_(body.l, 30), '大学': u, '学部・日程': f, '年度（空＝どの年度でも）': y, '学年・受験する年': body.g, '要望・ひとこと': kreqClean_(body.m, 300), 'どこから来たか': body.src === '/products' ? 'HPの過去問解説' : '過去問解説ページ', '受付番号': no };
   });
 }
 function kaisetsuRequest_(body) {

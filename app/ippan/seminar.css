@@ -1,0 +1,30 @@
+/* 合宿の画面に出す、セミナーのお知らせ（seminar.js）の形。.sm- で始める */
+
+/* 下から出る画面：昼も夜も紺 */
+.sm-sheet { padding: 24px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--brand); color: var(--on-brand); text-align: center; outline: 0; }
+.sm-x { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: var(--on-brand2); }
+.sm-x svg { width: 20px; height: 20px; }
+.sm-k { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 700; color: var(--on-brand2); }
+.sm-w { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0 0; color: var(--yellow); white-space: nowrap; }
+.sm-d { font-size: 17px; line-height: 1; font-weight: 900; }
+.sm-t { display: inline-flex; align-items: baseline; gap: 4px; }
+.sm-t b { font: 800 44px/1.1 var(--f-num); letter-spacing: -.02em; }
+.sm-t small { font-size: 14px; font-weight: 700; }
+.sm-sheet h3 { margin: 16px 0 0; font: 900 24px/1.45 var(--f-disp); }
+.sm-sheet h3 span { display: inline-block; }
+.sm-l { max-width: 340px; margin: 10px auto 0; font-size: 15px; line-height: 1.8; text-align: left; }
+.sm-n { display: flex; flex-wrap: wrap; justify-content: center; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid color-mix(in srgb, var(--on-brand) 18%, transparent); font-size: 13px; line-height: 1.7; color: var(--on-brand2); }
+.sm-n b { color: var(--on-brand); }
+.sm-h { margin: 12px 0 0; font-size: 15px; line-height: 1.6; font-weight: 700; }
+.sm-h b { color: var(--yellow); font: 800 17px/1 var(--f-num); }
+.sm-sheet .t-btn { margin-top: 14px; }
+
+/* 細い帯：下のタブのすぐ上。タブが出ていない画面（家勉部・単語のテストなど）では見えない */
+.sm-bar { display: none; }
+.cs-on.sm-on .sm-bar { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; max-width: var(--page, 520px); min-height: 48px; margin: 0 auto; padding: 0 8px 0 14px; background: var(--surface); color: var(--ink); border-top: 2px solid var(--yellow); }
+.sm-b { flex: 1 1 auto; min-width: 0; min-height: 46px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; }
+.sm-b b { font-size: 13px; line-height: 1.4; font-weight: 900; white-space: nowrap; }
+.sm-b span { font-size: 12px; line-height: 1.4; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-go { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-sm); background: var(--yellow); color: var(--on-yellow); font: 900 14px/1 var(--f-ja); text-decoration: none; white-space: nowrap; }
+.sm-go.sub { padding: 0 12px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 700; }
+.cs-on.sm-on .ip-scr.on { padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }

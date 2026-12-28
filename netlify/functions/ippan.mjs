@@ -56,6 +56,7 @@ import * as Tasuke from '../lib/room-tasuke.mjs';
 import * as Plan from '../lib/camp-plan.mjs';
 import * as Words from '../lib/words.mjs';
 import * as Mission from '../lib/camp-mission.mjs';
+import * as Semi from '../lib/seminar.mjs';
 import * as Print from '../lib/camp-print.mjs';
 import { meetingCapacity } from '../lib/zoom.mjs';
 import * as Kouza from '../lib/kouza.mjs';
@@ -225,6 +226,7 @@ async function campView(r, cm, lite) {   // lite … 開いている間の読み
   const { full } = may ? await Camp.seats(b.shared.live && b.shared.live.all) : {};
   const v = Camp.view(b, cm.member_id, { link: full ? null : link, full: full || undefined, invite, tester: !!r.tester || undefined, honbu: hb || undefined, juku: cm.juku || undefined });
   if (!cm.mihon && (may || cm.juku)) v.me.go = Camp.goUrl(cm);
+  try { await campOpen(); const semi = Semi.pick(campCfg.v, { lv: cm.level, juku: !!cm.juku, tester: !!r.tester }); if (semi !== undefined) v.semi = semi; } catch (e) { console.error('semi', e.message); }   // セミナーのお知らせ（学年に合う1件だけ。だめでも合宿の画面は出す）
   if (!lite && may && !cm.mihon && await Tasuke.stuck(cm.member_id)) v.me.stuck = true;   // 入ろうとしたのに、まだ入れていない人：「入れない時は」を大きく出す
   return lite ? { ...v, lite: true } : { ...v, plan, print: pm ? await Print.info(pm) : null };
 }

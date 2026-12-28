@@ -1,9 +1,9 @@
-/* 学部別講座の画面の案（見本）。説明は gakubu-mihon.html の先頭。形は gakubu-mihon.css の .gk */
+/* 学部別講座の画面の見本（塾長が選んだ形。2026/12/28）。説明は gakubu-mihon.html の先頭。形は gakubu-mihon.css の .gk */
 (function () {
   'use strict';
   var U = new URLSearchParams(location.search), $ = function (q, e) { return (e || document).querySelector(q); }, $$ = function (q, e) { return [].slice.call((e || document).querySelectorAll(q)); };
-  var V = { an: U.get('an') || 'd', s: U.get('s') || 'home', iro: /^(keio|shikon|midori|rikkyo|chuo|hosei|kansai|kwansei|doshisha|ritsu)$/.test(U.get('iro')) ? U.get('iro') : 'enji', t: U.get('t') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') };
-  var AN = { d: '3つを1つに', a: '本番の90分', b: '日めくり', c: '10冊の束' }, IRO = { enji: '早稲田 商', keio: '慶應 文', shikon: '明治 法', midori: '青学 全学部', rikkyo: '立教 文', chuo: '中央 法', hosei: '法政 T日程', kansai: '関大', kwansei: '関学', doshisha: '同志社', ritsu: '立命館' };
+  var V = { an: 'd', s: U.get('s') || 'home', iro: /^(keio|shikon|midori|rikkyo|chuo|hosei|kansai|kwansei|doshisha|ritsu)$/.test(U.get('iro')) ? U.get('iro') : 'enji', t: U.get('t') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') };
+  var IRO = { enji: '早稲田 商', keio: '慶應 文', shikon: '明治 法', midori: '青学 全学部', rikkyo: '立教 文', chuo: '中央 法', hosei: '法政 T日程', kansai: '関大', kwansei: '関学', doshisha: '同志社', ritsu: '立命館' };
   /* 大学の絵：塾生の過去問ポータルの絵から、空に入っていた大学名を消した物（gakubu-uni/）。公式に見えないように、名前は画面の文字で出す */
   var UNI = { enji: ['waseda', '早稲田大学', '商学部'], keio: ['keio', '慶應義塾大学', '文学部'], shikon: ['meiji', '明治大学', '法学部'], midori: ['aoyama', '青山学院大学', '全学部日程'], rikkyo: ['rikkyo', '立教大学', '文学部'], chuo: ['chuo', '中央大学', '法学部'], hosei: ['hosei', '法政大学', 'T日程'], kansai: ['kansai', '関西大学', '全学部日程'], kwansei: ['kwansei', '関西学院大学', '全学部日程'], doshisha: ['doshisha', '同志社大学', '全学部日程'], ritsu: ['ritsumeikan', '立命館大学', '全日程'] };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -38,14 +38,14 @@
   /* ---------- 切りかえ ---------- */
   function seg(k, o) { return '<div role="group">' + Object.keys(o).map(function (x) { return '<button type="button" data-v="' + k + '" data-x="' + x + '" aria-pressed="' + (V[k] === x) + '">' + o[x] + '</button>'; }).join('') + '</div>'; }
   function bar() {
-    $('#mh').innerHTML = seg('an', { d: '新しい案', a: 'A', b: 'B', c: 'C' }) + seg('s', { home: 'ホーム', yomu: '長文' }) + '<label>大学<select id="iro">' + Object.keys(IRO).map(function (k) { return '<option value="' + k + '"' + (V.iro === k ? ' selected' : '') + '>' + IRO[k] + '</option>'; }).join('') + '</select></label>' + seg('t', { light: '昼', dark: '夜' }) + '<p>' + (V.an === 'd' ? '大学を切りかえると、絵と色が変わります' : '前の案' + V.an.toUpperCase() + '「' + AN[V.an] + '」') + '。日数・大問・進み具合は早稲田商の仮の物</p>';
+    $('#mh').innerHTML = seg('s', { home: 'ホーム', yomu: '長文' }) + '<label>大学<select id="iro">' + Object.keys(IRO).map(function (k) { return '<option value="' + k + '"' + (V.iro === k ? ' selected' : '') + '>' + IRO[k] + '</option>'; }).join('') + '</select></label>' + seg('t', { light: '昼', dark: '夜' }) + '<p>大学を切りかえると、絵と色が変わります。日数・大問・進み具合は早稲田商の仮の物</p>';
     $$('[data-v]', $('#mh')).forEach(function (b) { b.onclick = function () { V[b.dataset.v] = b.dataset.x; draw(true); }; });
     $('#iro').onchange = function () { V.iro = this.value; draw(); };
   }
   function draw(top) {
     if (top) open = done;   // 長文をひらいた時は、本文だけ（選択肢は閉じておく）
     document.documentElement.dataset.theme = V.t; document.body.dataset.an = V.an; document.body.dataset.iro = V.iro; document.body.dataset.s = V.s;
-    history.replaceState(null, '', '?an=' + V.an + '&s=' + V.s + '&iro=' + V.iro + '&t=' + V.t);
+    history.replaceState(null, '', '?s=' + V.s + '&iro=' + V.iro + '&t=' + V.t);
     bar(); document.documentElement.style.setProperty('--mh', $('#mh').offsetHeight + 'px');
     $('#scr').className = 'g' + V.an + ' ' + V.s; (V.s === 'home' ? HOME : YOMU)[V.an]($('#scr'));
     $$('[data-yomu]').forEach(function (b) { b.onclick = function () { V.s = 'yomu'; draw(true); }; });
@@ -56,45 +56,7 @@
   function gauge(v) { return '<i class="gx" role="img" aria-label="できた割合 ' + v + '％"><i style="width:' + v + '%"></i></i>'; }
   function tasks() { return '<ol class="ta">' + TASK.map(function (t, i) { var now = i === 1; return '<li class="' + (t[3] ? 'ok' : now ? 'now' : '') + '"><button type="button"' + (now ? ' data-yomu' : '') + '><i class="ck">' + (t[3] ? ic(I.ok) : i + 1) + '</i><span><b>' + t[0] + '</b><small>' + t[1] + '</small></span>' + (t[3] ? '<em>すんだ</em>' : n(t[2], '分')) + '</button></li>'; }).join('') + '</ol>'; }
 
-  /* ---------- 学部のホーム ---------- */
-  var HOME = {
-    /* A：本番の問題冊子と同じ順。大問の高さ（PC は幅）＝かける時間。その中に、効く巻を置く */
-    a: function (e) {
-      var m = 0, h = '<header class="hd"><p>早稲田大学 商学部<span>英語</span></p><div class="hd-n"><div><small>試験まで</small>' + n(LEFT, '日', 'xl') + '</div><p>' + EXAM + '</p></div></header>' +
-        '<section class="td"><h2>今日やること<span>のこり ' + n(35, '分') + '</span></h2>' + tasks() + '<button type="button" class="go" data-yomu>つづきから<span>空所補充　つなぎ言葉 2</span></button></section>' +
-        '<div class="tw"><div class="tb" role="group" aria-label="教材の切りかえ"><button type="button" data-tab="mon" aria-pressed="' + (tab === 'mon') + '"><b>問題集</b><small>10冊</small></button><button type="button" data-tab="ka" aria-pressed="' + (tab === 'ka') + '"><b>過去問 徹底解説</b><small>7年分</small></button></div>' +
-        (tab === 'ka' ? kako() : '') + '<section class="ex"' + (tab === 'ka' ? ' hidden' : '') + '><h2>本番の90分<span>どの巻が、どの大問に効くか</span></h2><div class="ru">';
-      DAI.forEach(function (d) {
-        var sum = 0, w = 0; d[3].forEach(function (x) { sum += VOL[x[0]][1] * x[1]; w += x[1]; });
-        h += '<div class="rw" style="--m:' + d[2] + '"><span class="mi">' + m + '<small>分</small></span><div class="rw-b"><h3><b>' + d[0] + '</b><span>' + d[1] + '</span><small>' + d[2] + '分・' + w + '問</small></h3><div class="vs">' +
-          d[3].map(function (x) { var v = VOL[x[0]]; return '<button type="button" data-yomu class="' + (x[0] === 4 ? 'now' : '') + '"><span><b>' + v[0] + '</b><small>' + x[1] + '問</small></span>' + gauge(v[1]) + '</button>'; }).join('') + '</div></div></div>'; m += d[2];
-      });
-      h += '<div class="rw end" style="--m:7"><span class="mi">' + m + '<small>分</small></span><div class="rw-b"><h3><span>見直し</span><small>7分</small></h3></div></div></div></section>' +
-        '<section class="ot"' + (tab === 'ka' ? ' hidden' : '') + '><h2>大問をまたぐ巻</h2><ul>' + [[0, '最初に読む。時間の使い方と解く順番'], [6, '全部の大問に出る語'], [7, '90分を通しで。1月24日にやる予定'], [8, '2月7日にやる予定'], [9, '2月14日にやる予定']].map(function (x) { var v = VOL[x[0]]; return '<li><button type="button"><span><b>' + v[0] + '</b><small>' + x[1] + '</small></span>' + pct(v[1]) + ic(I.next) + '</button></li>'; }).join('') + '</ul></section></div>';
-      e.innerHTML = h; $$('[data-tab]', e).forEach(function (b) { b.onclick = function () { var y = scrollY; tab = b.dataset.tab; draw(); scrollTo(0, y); }; });
-      function kako() {   // 年度×大問。幅＝かける時間（本番の90分と同じ割合）
-        return '<section class="kk"><h2>年度ごとの本<span>押すと、その大問の解説から開く</span></h2><div class="kk-h" aria-hidden="true"><span></span><div>' + DAI.map(function (d) { return '<i style="--m:' + d[2] + '">' + d[0] + '</i>'; }).join('') + '</div><span></span></div><ul>' + KA.map(function (k) { return '<li><b class="y">' + k[0] + '</b><div>' + DAI.map(function (d, i) { return '<button type="button" style="--m:' + d[2] + '" class="' + (i < k[2] ? 'ok' : '') + '" aria-label="' + k[0] + '年度 大問' + d[0] + (i < k[2] ? '（解説まで読んだ）' : '（まだ）') + '">' + (i < k[2] ? ic(I.ok) : '') + '</button>'; }).join('') + '</div><small>' + kst(k) + '</small></li>'; }).join('') + '</ul><p class="kk-n"><i></i>解説まで読んだ大問</p></section>';
-      }
-    },
-    /* B：今日の1枚が主役。1/4 から試験日までが1本の道になっていて、いまどこかが分かる */
-    b: function (e) {
-      var d = '', i; for (i = 0; i < 49; i++) d += '<i class="' + (i < 8 ? (i === 5 ? 'no' : 'ok') : i === 8 ? 'now' : i === 48 ? 'ex' : i === 20 || i === 34 || i === 41 ? 'mo' : '') + '"></i>';
-      var W = [['今週', '1/12 – 1/17', '空所補充', '型のドリルを終える', ''], ['', '1/18 – 1/24', '語彙・内容一致', '24日に模試 第1回', 'mo', 2024], ['', '1/25 – 1/31', '記述', '整序と抜き出し', '', 2021], ['', '2/1 – 2/7', '長文を通しで', '7日に模試 第2回', 'mo', 2025], ['', '2/8 – 2/14', '×だった問題だけ', '14日に模試 第3回', 'mo', 2026], ['', '2/15 – 2/20', '単語と見直し', '新しい問題は足さない', '']];
-      e.innerHTML = '<section class="dy"><header><span>早稲田大学 商学部　英語</span></header><p class="dy-d">' + TODAY + '</p><p class="dy-n"><small>試験まで</small><b>' + LEFT + '</b><small>日</small></p><div class="dy-r" role="img" aria-label="1月4日から2月21日まで49日のうち、9日目">' + d + '</div><p class="dy-l"><span>1/4 はじまり</span><span>2/21 試験</span></p></section>' +
-        '<div class="bb"><section class="td"><h2>今日の3つ<span>のこり ' + n(35, '分') + '</span></h2>' + tasks() + '<button type="button" class="go" data-yomu>つづきから解く</button></section>' +
-        '<section class="wk"><h2>試験日までの予定</h2><ol>' + W.map(function (w, k) { return '<li class="' + (k ? '' : 'now ') + w[4] + '"><span class="wk-d">' + w[1] + (w[0] ? '<em>' + w[0] + '</em>' : '') + '</span><span><b>' + w[2] + '</b><small>' + w[3] + '</small></span>' + (w[5] ? '<button type="button" class="wk-k"><small>過去問</small><b>' + w[5] + '</b></button>' : '<span></span>') + '</li>'; }).join('') + '</ol></section>' +
-        '<section class="al"><h2>問題集<span>10冊の進み具合</span></h2><ul>' + VOL.map(function (v, k) { var to = DAI.filter(function (x) { return x[3].some(function (y) { return y[0] === k; }); }).map(function (x) { return x[0]; }); return '<li><button type="button"><small class="vn">Vol.' + k + '</small><b>' + v[0] + '</b><small>' + (to.length ? '大問 ' + to.join('・') : k === 0 ? '最初に' : k === 6 ? '全部' : '通し') + '</small>' + pct(v[1]) + '</button></li>'; }).join('') + '</ul></section>' +
-        '<section class="al"><h2>過去問 徹底解説<span>7年分</span></h2><ul>' + KA.map(function (k) { return '<li><button type="button"><b>' + k[0] + '年度</b><span class="pc">' + kst(k) + '</span><small>解説 ' + k[1] + 'ページ</small></button></li>'; }).join('') + '</ul></section></div>';
-    },
-    /* C：手もとの10冊。厚み＝問題の量、紙の色がついた所＝終わった所。いま使う1冊だけ引き出してある */
-    c: function (e) {
-      e.innerHTML = '<header class="hd"><p>早稲田大学 商学部<span>英語</span></p><p class="hd-s">試験まで ' + n(LEFT, '日') + '</p></header>' +
-        '<section class="op"><p class="op-k">いま使う1冊　Vol.4</p><h1>空所補充</h1><p class="op-w">大問 II・III・IV・V に出る</p><div class="op-u"><span><b>つなぎ言葉 2</b><small>20問・25分</small></span></div><button type="button" class="go" data-yomu>つづきをひらく</button><p class="op-n">このあと　単語帳 100語・10分</p></section>' +
-        '<div class="de"><section class="ta2"><h2>過去問 徹底解説<span>7年分。1年度で1冊</span></h2><ul>' + KA.map(function (k) { return '<li style="--h:' + Math.round(96 + (k[1] - 96) * .75) + 'px;--p:' + k[2] * 20 + '%" class="' + (k[2] && k[2] < 5 ? 'now' : '') + '"><button type="button" aria-label="' + k[0] + '年度の徹底解説（' + kst(k) + '）"><b>' + k[0] + '</b><small>' + kst(k) + '</small></button></li>'; }).join('') + '</ul></section>' +
-        '<section class="pi"><h2>問題集<span>色のついた所まで終わった</span></h2><ul>' + VOL.map(function (v, k) { var to = DAI.filter(function (x) { return x[3].some(function (y) { return y[0] === k; }); }).map(function (x) { return x[0]; });
-          return '<li class="k-' + v[3] + (k === 4 ? ' now' : '') + '" style="--p:' + v[1] + '%;--h:' + (v[3] === 't' ? 66 : 48 + Math.round(v[2] / 381 * 22)) + 'px"><button type="button"' + (k === 4 ? ' data-yomu' : '') + '><small class="vn">' + k + '</small><b>' + v[0] + '</b><small>' + (to.length ? '大問 ' + to.join('・') : k === 0 ? '最初に読む' : k === 6 ? '全部の大問に' : '90分を通しで') + '</small>' + pct(v[1]) + '</button></li>'; }).join('') + '</ul></section></div>';
-    }
-  };
+  var HOME = {};
 
   /* ---------- 長文を解く画面 ---------- */
   function hit(i) { return A[i] === Q[i].v; }
@@ -135,24 +97,6 @@
       var cl = $('.cl', e); if (cl) cl.onclick = function () { open = false; re(); };
       $$('[data-se]', e).forEach(function (s) { s.onclick = function () { if (done) return; var k = s.dataset.se; if (L[k]) delete L[k]; else L[k] = 1; s.classList.toggle('li'); }; });
       if (w) $$('.q', e).forEach(function (q, i) { q.addEventListener('mouseenter', function () { if (done && cur !== i) { cur = i; $$('.pg,.se', e).forEach(function (x) { x.classList.remove('ev', 'hl'); }); $('[data-pg="' + Q[i].p + '"]', e).classList.add('ev'); $('[data-se="' + Q[i].p + '-' + Q[i].e + '"]', e).classList.add('hl'); } }); });
-      wire(re);
-    },
-    /* B：上が本文、下が設問1つ。いつも両方が見える。境目を上下に動かせる。PC は左右 */
-    b: function re(e) {
-      e = $('#scr'); var o = $('.sp-t', e), y = o ? o.scrollTop : 0, h = e.style.getPropertyValue('--sp');
-      e.innerHTML = head('<span class="tp">' + n(cur + 1, '/ 5問') + '</span>') + '<div class="sp"><div class="sp-t" tabindex="0">' + body() + '</div><button type="button" class="sp-g" aria-label="本文の広さを変える"><i></i></button><div class="sp-b"><div class="sp-q">' + qh(cur) + opts(cur) + (done ? why(cur, true) : '') + '</div><footer>' + nums() + (done || A.every(function (x) { return x >= 0; }) ? act() : '<button type="button" class="go" data-nx' + (A[cur] < 0 ? ' disabled' : '') + '>次の問へ</button>') + '</footer></div></div>';
-      var T = $('.sp-t', e), g = $('.sp-g', e); T.scrollTop = y; if (h) e.style.setProperty('--sp', h);
-      var nx = $('[data-nx]', e); if (nx) nx.onclick = function () { for (var i = 1; i < 6; i++) if (A[(cur + i) % 5] < 0) { cur = (cur + i) % 5; break; } re(); };
-      var mv = 0; g.onpointerdown = function (v) { mv = 0; g.setPointerCapture(v.pointerId); g.onpointermove = function (m) { mv = 1; var b = $('.sp', e).getBoundingClientRect(); e.style.setProperty('--sp', Math.max(18, Math.min(78, (m.clientY - b.top) / b.height * 100)) + '%'); }; }; g.onpointerup = function () { g.onpointermove = null; };
-      g.onclick = function () { if (!mv) e.style.setProperty('--sp', parseFloat(e.style.getPropertyValue('--sp') || 46) > 60 ? '30%' : '72%'); };
-      wire(re, function () { return $('.sp-t', e); });
-    },
-    /* C：紙の冊子と同じ。本文のあとに設問が続く1枚。ボタン1つで、読んでいた所と設問を行き来する */
-    c: function re(e) {
-      e = $('#scr'); var w = pc();
-      e.innerHTML = head() + '<div class="bk2"><div class="pa">' + body() + '</div><div class="pa qa" id="qa">' + Q.map(function (_, i) { return '<section class="q" id="q' + i + '">' + qh(i) + opts(i) + (done ? why(i, true) : '') + '</section>'; }).join('') + act() + '</div></div>' + (w ? '' : '<button type="button" class="jp"></button>');
-      var j = $('.jp', e), inQ = function () { return $('#qa').getBoundingClientRect().top < innerHeight * .6; }, lb = function () { if (!j || !j.isConnected) return; var q = inQ(); pos[q ? 'q' : 'p'] = scrollY; j.innerHTML = ic(q ? I.up : I.down) + '<span>' + (q ? '読んでいた所へ' : '設問へ') + '</span>'; };
-      if (j) { lb(); onscroll = lb; j.onclick = function () { var q = inQ(), qy = scrollY + $('#qa').getBoundingClientRect().top - 70; scrollTo(0, q ? pos.p : Math.max(pos.q, qy)); }; }
       wire(re);
     }
   };

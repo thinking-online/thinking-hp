@@ -19,10 +19,10 @@
     ksho: { d: '2/14', min: 90, q: [['I', '長文', 20, { 1: 5, 2: 5 }], ['II', '長文', 18, { 1: 5, 2: 4 }], ['III', '長文', 19, { 1: 5, 2: 5 }], ['IV', '文法・語法', 5, { 3: 7 }], ['V', '中文の空所', 6, { 4: 6 }], ['VI', '短文4題', 8, { 4: 4 }], ['VII', '語形変化', 5, { 5: 6 }], ['VIII', '名詞化', 4, { 5: 5 }]] },
     mhou: { d: '2/14', min: 70, q: [['I', '長文', 30, { 1: 9, 2: 8, 3: 1 }], ['II', '長文（随筆）', 32, { 1: 7, 2: 5, 3: 2 }]] }, mseikei: { d: '2/11', min: 60 }, msho: { d: '2/16', min: 80 }, mbun: { d: '2/13', min: 60 }, mkeiei: { d: '2/10', min: 70 }, mjoho: { d: '2/8', min: 60 }, mkokusai: { d: '2/9', min: 80 },
     azen: { d: '2/7', min: 80, q: [['I', '長文読解', 35, { 1: 10 }], ['II', '長文の空所補充', 20, { 2: 15 }], ['III', '文法', 12, { 3: 10 }], ['IV', '対話イディオム', 6, { 4: 5 }]] },
-    rbun: { d: '2/11', min: 75 }, ckyotsu: { d: '2/9', min: 80 }, cbun: { d: '2/10', min: 80 }, chou: { d: '2/12', min: 90 }, hteitei: { d: '2/5', min: 90 },
+    rbun: { d: '2/11', min: 75 }, ckyotsu: { d: '2/9', min: 80, q: [['I', '文法・語法', 8, { 1: 15 }], ['II', '会話文', 4, { 3: 5 }], ['III', '誤り指摘', 8, { 2: 5 }], ['IV', '長文の空所補充', 15, { 4: 10 }], ['V', '長文の内容理解', 17, { 5: 10 }], ['VI', '長文の総合', 20, { 4: 10, 5: 5 }]] }, cbun: { d: '2/10', min: 80 }, chou: { d: '2/12', min: 90 }, hteitei: { d: '2/5', min: 90 },
     kdai: { ds: ['2/1', '2/2', '2/3', '2/5', '2/6', '2/7'], min: 90, q: [['I A', '会話文', 4, { 1: 5 }], ['I B', '段落整序', 9, { 1: 6 }], ['II', '長文（空所補充）', 31, { 2: 22 }], ['III', '長文（下線部）', 31, { 3: 17 }]] },
     kgaku: { ds: ['2/1', '2/2'], min: 90 }, dshi: { d: '2/5', min: 100 },
-    rits: { ds: ['2/1', '2/2', '2/3', '2/4', '2/7', '2/8', '2/9', '3/7'], min: 80 }
+    rits: { ds: ['2/1', '2/2', '2/3', '2/4', '2/7', '2/8', '2/9', '3/7'], min: 80, q: [['I', '長文（内容一致）', 22, { 1: 10 }], ['II', '長文（空所・指示内容）', 24, { 2: 13 }], ['III', '会話文', 10, { 3: 8 }], ['IV', '文法・慣用句', 7, { 4: 8 }], ['V', '語彙', 8, { 5: 10 }]] }
   };
   var UNI = { '早稲田大学': 'waseda', '慶應義塾大学': 'keio', '明治大学': 'meiji', '青山学院大学': 'aoyama', '立教大学': 'rikkyo', '中央大学': 'chuo', '法政大学': 'hosei', '関西大学': 'kansai', '関西学院大学': 'kwansei', '同志社大学': 'doshisha', '立命館大学': 'ritsumeikan' };
   var by = {}; D.sets.forEach(function (s) { by[s.id] = s; s.rooms.forEach(function (r) { by[r.id] = s; }); });
@@ -151,7 +151,7 @@
       if (q && us.indexOf(q.u) < 0) q = us.map(function (u) { return { u: u, c: cnt(h, [u]) }; }).filter(function (o) { return o.c.a < h.units[o.u].n; })[0];
       var x = sheet('<p class="k">Vol.' + k + (wh(k) ? '　' + esc(wh(k)) : '') + '</p><h2>' + esc(volName(s, k)) + '</h2><div class="g">' + bar(c.p) + pc(c.p) + '</div>' + '<div class="ls"><ol>' + us.map(function (u, i) {
         var U = h.units[u], z = cnt(h, [u]), st = z.d >= U.n ? 'ok' : z.a ? 'ha' : '', hd = U.part && U.part !== pt ? '<li class="pt">' + esc(pt = U.part) + '</li>' : '';
-        return hd + '<li><button type="button" data-u="' + u + '"><i class="' + st + '">' + (st === 'ok' ? K.ic(K.I.check) : i + 1) + '</i><b>' + esc(U.t) + '</b><small>' + (z.x ? '<em>やり直し ' + z.x + '</em>' : st === 'ok' ? '完成' : z.a ? z.d + ' / ' + U.n + w : U.n + w) + '</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ol></div>' +
+        return hd + '<li><button type="button" data-u="' + u + '"><i class="' + st + '">' + (st === 'ok' ? K.ic(K.I.check) : i + 1) + '</i><b>' + esc(U.t) + '</b><small>' + (z.x ? '<em>やり直し ' + z.x + '</em>' : w === '章' ? st === 'ok' ? '読んだ' : 'まだ' : st === 'ok' ? '完成' : z.a ? z.d + ' / ' + U.n + w : U.n + w) + '</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ol></div>' +
         '<div class="ft"><button type="button" class="t-btn" data-go>' + (q ? c.a ? 'つづきから' : 'はじめから' : 'この1冊をひらく') + '</button><button type="button" class="t-btn ghost" data-all>この1冊の記録</button></div>');
       K.on(x, '[data-u]', function (b) { x.close(); enter(id, 'u:' + b.dataset.u); }); K.on(x, '[data-go]', function () { x.close(); enter(id, q ? 'go:' + q.u : ''); }); K.on(x, '[data-all]', function () { x.close(); enter(id, ''); });
       var f = x.querySelector('i.ha') || x.querySelector('li button i:not(.ok)'); if (f && c.d) { var li = f.closest('li'); x.querySelector('.ls').scrollTop = Math.max(0, li.offsetTop - 60); }
@@ -257,5 +257,5 @@
   function sample(id, U) { var t = by[id].vols[roomOf(id).vols[0]][0] === 't', o = [], i; for (i = 0; i < U.n; i++) o.push(t ? { t: '見本', lv: '単語', b: [], m: { eigo: 1, v: Object.assign({}, MV[i % 2], { n: i + 1 }) } } : { t: 'The Table by the Window', lv: '見本', b: [], m: MI }); return { t: U.t, part: U.part, items: o }; }
 
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gk-open]'); if (b && by[b.dataset.gkOpen]) window.KouzaRoom.open(b.dataset.gkOpen); });   // ほかの画面から学部のホームへ（data-gk-open="学部の id"）
-  window.Gakubu = { sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, _cut: cut };
+  window.Gakubu = { short: function (id) { return short(by[id]); }, sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, _cut: cut };
 })();

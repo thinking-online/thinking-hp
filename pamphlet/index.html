@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THINKING 紹介パンフレット 2027｜志望校へ、直行。</title>
+<meta name="description" content="志望学部から逆算する、オンライン大学受験塾 THINKING の紹介パンフレット。表紙から1ページずつ、めくって読めます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="THINKING 紹介パンフレット 2027">
+<meta property="og:description" content="本気の一年に、寄り道はいらない。表紙から1ページずつ、めくって読めます。">
+<meta property="og:url" content="https://thinking-online.com/pamphlet/">
+<meta property="og:image" content="https://thinking-online.com/pamphlet/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://thinking-online.com/pamphlet/">
+<!-- めくるパンフレット。絵とリンクの場所は scripts/panfu-web.js が作る。確かめ：node scripts/check-panfu-web.js -->
+<style>
+:root{--k:#1f1013;--r:#d3122f;--g:#6d5a52;--bg:#ece3d8;--w:#fffdf9}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--k);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;display:flex;flex-direction:column}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;padding-top:env(safe-area-inset-top);box-sizing:content-box;flex:none;position:relative;z-index:2}
+header svg{display:block;width:112px;height:auto}
+.line{display:flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:20px;background:var(--r);color:#fff;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap}
+#st{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#st.z{overflow:hidden;cursor:move}
+#vw{position:absolute;inset:0;transform-origin:0 0}
+#bk{position:absolute;perspective:2600px}
+#ht{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;line-height:20px;color:var(--g);pointer-events:none;transition:opacity .4s}
+#ht.of{opacity:0}
+.pg{position:absolute;top:0;background:var(--w);box-shadow:0 10px 34px #3a1c1433;overflow:hidden}
+.pg img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.pg a{position:absolute;border-radius:4px}
+@media(hover:hover){.pg a:hover{box-shadow:0 0 0 3px var(--r)}}
+.sh{position:absolute;inset:0;pointer-events:none;opacity:0}
+.gt{position:absolute;inset:0;pointer-events:none}
+#lf{position:absolute;top:0;transform-style:preserve-3d;display:none;pointer-events:none}
+.s{position:absolute;top:0;height:100%;transform-style:preserve-3d;transform-origin:0 50%}
+.f{position:absolute;inset:0 -1.5px 0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat;background-color:var(--w)}
+.f.b{transform:rotateY(180deg)}
+.f i{position:absolute;inset:0}
+footer{position:relative;z-index:2;flex:none;padding:8px 16px calc(12px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto}
+.nm{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;line-height:20px;height:20px}
+.nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm span{white-space:nowrap;color:var(--g);font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;height:28px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--r) var(--v,0%),#cbbcae var(--v,0%))}
+input::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--r) var(--v,0%),#cbbcae var(--v,0%))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:var(--r);border:0}
+input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--r);border:0}
+.bt{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.bt button{display:flex;align-items:center;justify-content:center;height:44px;border-radius:22px;background:var(--w);font-size:14px;font-weight:700;white-space:nowrap}
+.bt button:disabled{opacity:.4;cursor:default}
+@media(max-height:480px){header{height:44px}.line{height:34px}footer{padding-top:2px;padding-bottom:4px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center}.nm{grid-column:1}.bt{grid-column:2;grid-row:1/3}input[type=range]{grid-column:1;height:20px}.bt button{height:38px}}
+</style>
+</head>
+<body>
+<header><a href="/" aria-label="THINKING のホームページへ"><svg viewBox="0 -2 667.5 104" role="img" aria-label="THINKING"><path d="M0 0H59L48 20H47V100H24V20H0Z" fill="#1f1013"/><path d="M58 0H76L65 20H47Z" fill="#d3122f"/><path d="M0 0H23V39H61V0H84V100H61V59H23V100H0Z" fill="#1f1013" transform="translate(83 0)"/><path d="M0 0H23V100H0Z" fill="#1f1013" transform="translate(184 0)"/><path d="M0 0H21L64 61V0H86V100H65L22 39V100H0Z" fill="#1f1013" transform="translate(224 0)"/><path d="M0 0H23V43L58 0H85L46 46L87 100H59L31 62L23 71V100H0Z" fill="#1f1013" transform="translate(327 0)"/><path d="M0 0H23V100H0Z" fill="#1f1013" transform="translate(426 0)"/><path d="M0 0H21L64 61V0H86V100H65L22 39V100H0Z" fill="#1f1013" transform="translate(466 0)"/><path d="M98.479 28.9A51.5 51.5 0 1 0 102.451 42.5H51.5V57.5H81.579A31 31 0 1 1 74.21 28.9Z" fill="#1f1013" transform="translate(564 0)"/><circle cx="615.5" cy="50" r="13.5" fill="#d3122f"/></svg></a><a class="line" id="ln" target="_blank" rel="noopener">LINEで相談する</a></header>
+<main id="st" aria-label="パンフレット。左右にめくれます"><div id="vw"><div id="bk"></div></div><p id="ht">気になる所は、2本の指で広げて読めます</p></main>
+<footer><div class="nm" aria-live="polite"><b id="nt"></b><span id="nn"></span></div>
+<input type="range" id="rg" min="0" value="0" aria-label="ページをえらぶ">
+<div class="bt"><button id="pv">前へ</button><button id="zo">大きくする</button><button id="nx">次へ</button></div></footer>
+<noscript>このパンフレットは、JavaScript を使ってめくります。</noscript>
+<script src="pages.js"></script><script src="mekuru.js"></script>
+</body>
+</html>

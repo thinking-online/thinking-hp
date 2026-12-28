@@ -59,6 +59,11 @@
     mjoho: [
     ],
     mkokusai: [
+      ['mkokusai-chobun', '長文読解', [1]],
+      ['mkokusai-goi', '語彙・空所補充', [2]],
+      ['mkokusai-kijutsu', '記述対策', [3]],
+      ['mkokusai-bunpo', '文法・会話表現', [4]],
+      ['mkokusai-interview', 'インタビュー記事', [5]],
     ],
     azen: [
       ['azen-chobun', '長文読解', [1]],

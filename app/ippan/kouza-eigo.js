@@ -208,9 +208,9 @@
     if (r.any) return r.any.indexOf(a) >= 0;   // 順不同で2つ・3つ選ぶ（once と一緒に使う）
     return r.k !== 'S' ? !!a && a === r.v : !!a && !!a.length && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === wn(put(r, a).map(function (x) { return x.w; }).join(' ')); });
   }
-  function judge(m, A) {   // 1題ぶんの○×。語群を分け合う整序の別解は、組（m.pair）でそろった時だけ
+  function judge(m, A) {   // 1題ぶんの○×。組の別解（m.pair ＝ [[[設問の番号（0から）…], [答え…]]…]。語群を分け合う整序と W）は、全部そろった時だけ
     var R = m.q.map(function (r, i) { return hit(r, A[i]); });
-    (m.pair || []).forEach(function (p) { var ix = p[0]; if (p[1].every(function (v, k) { return norm(v) === norm(put(m.q[ix[k]], A[ix[k]] || []).map(function (x) { return x.w; }).join(' ')); })) ix.forEach(function (i) { R[i] = true; }); });
+    (m.pair || []).forEach(function (p) { var ix = p[0]; if (p[1].every(function (v, k) { return m.q[ix[k]].k === 'W' ? wn(v) === whole(m.q[ix[k]], A[ix[k]] || '') : norm(v) === norm(put(m.q[ix[k]], A[ix[k]] || []).map(function (x) { return x.w; }).join(' ')); })) ix.forEach(function (i) { R[i] = true; }); });
     return R;
   }
   function naga(c) {

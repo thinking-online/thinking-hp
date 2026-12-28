@@ -31,6 +31,7 @@
     kbun: [
     ],
     ksho: [
+      ['ksho-bunpo', '文法・語法', [3]],
     ],
     mhou: [
     ],

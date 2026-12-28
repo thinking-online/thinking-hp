@@ -597,7 +597,7 @@
     return hr + '<section class="kz-ul' + (bu ? ' bu' : '') + '" data-kz-ul style="--kz-c:' + c.color + '">' + (hr ? (c.vols ? '<div class="kd-ulh">' + KouzaDai.covers(c, true) + '</div>' : '') : '<div class="kz-ul-s" aria-hidden="true"><i class="r1"></i><i class="r2"></i><img class="k" src="' + art + '" alt=""><span class="kz-ul-k"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="sh" d="M20 30V20a12 12 0 0 1 24 0v10"/><rect x="13" y="30" width="38" height="26" rx="6" fill="currentColor" stroke="none"/><path class="ck" d="M24 43l6 6 11-12"/></svg></span></div>') +
       '<div class="kz-ul-t"><p>お支払いを確かめました</p><h1>' + (bu ? '本入部、<br>おめでとうございます' : esc(c.name) + (on ? 'が、<br>ひらきました' : 'の<br>お申込みができました')) + '</h1></div>' +
       (bu ? '<div class="kz-ul-c">' + todoHTML()
-        : '<div class="kz-ul-b"><p>あなたの講座</p>' + L.map(function (x) { return '<div class="r">' + (on ? ring({ d: 0, n: 1 }) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<b>' + esc(x.name) + '</b>' + (c.dai ? '' : '<em>' + ic('check') + (on ? '加わりました' : '申込ずみ') + '</em>') + '</div>'; }).join('') + '</div><div class="kz-ul-c">' +
+        : (window.Gakubu && Gakubu.isSet(c.id) ? '' : '<div class="kz-ul-b"><p>あなたの講座</p>' + L.map(function (x) { return '<div class="r">' + (on ? ring({ d: 0, n: 1 }) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<b>' + esc(x.name) + '</b>' + (c.dai ? '' : '<em>' + ic('check') + (on ? '加わりました' : '申込ずみ') + '</em>') + '</div>'; }).join('') + '</div>') + '<div class="kz-ul-c">' +
           (on && !c.dai ? L.map(function (x) { var f = first(x); return '<button class="kz-own-go" type="button" data-kz-first="' + x.id + '"><span><small>' + (L.length > 1 ? esc(x.name) + 'を はじめる' : 'はじめる') + '</small><strong>' + esc(f ? f.t : x.name) + '</strong>' + (f ? '<em>' + (c.band === 'chu' ? 'きほん5問から' : f.n + '問') + '</em>' : '') + '</span><i>' + ic('chev') + '</i></button>'; }).join('') : c.dai ? dai('got', c, daiRow) : '<p class="kz-ul-n"><b>部屋は、いま準備中です</b>ひらいたら、公式LINEでお知らせします</p>')) +
       '<p class="kz-ul-f">' + (bu ? '' : 'この講座は、ずっと見られます') + (v.appNo ? (bu ? '' : '<br>') + '申込番号 <span class="t-num">' + esc(v.appNo) + '</span>' : '') + '</p><button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div></section>';
   }
@@ -623,11 +623,12 @@
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
     if (c.irai && paid && v.paidAt) c.paidAt = v.paidAt;   // 渡す日（払った日から1週間）
     if (paid && st === 'new') return topbar('', 'もどる', true) + unlockHTML(c, v);
+    var gs = paid && window.Gakubu && Gakubu.isSet(c.id);
     var h = topbar('', 'もどる', true) +
       (c.dai && dai('hero', c) || heroArt(c, paid && bu ? DONE_ART : c.art)) + '<section class="kz-hero kz-hero-c' + (c.art ? ' has-art' : '') + '" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow(bu ? '' : esc(c.tag), c) +
       '<h1><span>' + (paid ? (bu ? '本入部しています' : 'お申込み済み') : bu ? '本入部の申込' : c.subs ? (c.dai ? '学部を選ぶ' : c.id === 'sugaku' ? '範囲を選ぶ' : c.set ? '学年を選ぶ' : '科目を選ぶ') : 'お申込み') + '</span></h1>' + (bu ? '' : '<p class="kz-lead">' + esc(c.name) + '</p>') + '</section>';
     if (c.subs && st !== 'check') return h + subsHTML(c, false, true, Kouza.have) + '<div class="kz-after"><button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div>';
-    h += '<div class="kz-close">';
+    h += '<div class="kz-close' + (gs ? ' gk" data-uni="' + Gakubu.uni(c.id) : '') + '">';
     if (v && v.test) h += '<p class="kz-test">テスト環境（確かめる人だけ・本物のお金は動きません）</p>';
     else if (v && v.pre) h += '<p class="kz-test">確かめる人だけに出しています（本番の支払い・本物のお金が動きます）</p>';
     if (st === 'oya' && !paid && v && v.oya) h += oyaHTML(c, v);
@@ -688,7 +689,8 @@
     var n = p.next; return { k: p.at ? n.kind === 'redo' ? 'やり直し' : 'つづきから' : 'はじめる', t: n.t, m: n.kind === 'redo' ? 'あと ' + n.q + '問' : (n.of < 6 ? 'きほん ' : '問題 ') + n.q + ' / ' + n.of };
   }
   function ownBig(c, wait) {
-    var p = progOf(c), n = nextOf(p);
+    var p = progOf(c), n = nextOf(p), gk = window.Gakubu && c.dai && Gakubu.card(c.id, { p: p, n: n, v: pct(p), wait: wait, note: c.ready ? '' : daiAfter() ? '過去問の徹底解説は、もう見られます。問題集は、できた物から加わります' : 'お支払い済みです。<b>1/4（月）</b>にひらきます。入っている物は、もう見られます' });
+    if (gk) return gk;   // 大学・学部別：大学の色と絵のカード（gakubu.js）
     var h = '<article class="kz-own" style="--kz-c:' + c.color + '"><button type="button" class="kz-own-h" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.irai ? 'お支払い済み' : c.dai ? (daiAfter() ? 'ひらいています' : 'お支払い済み・1/4（月）にひらきます') : 'お支払い済み・部屋は準備中') : wait ? '進み具合を読んでいます' : p ? (p.next || p.d < p.n ? '完成した単元 ' + p.fin + ' / ' + p.un : '全部の単元が完成') : 'ひらいています') + '</span></span>' + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
     if (!c.ready && c.dai) return h + '<p class="kz-own-n">' + (c.irai ? (c.kaisetsu.length ? '過去問の徹底解説は、もう見られます。上を押してください。問題集は、できた物から加わります' : 'お申込みを受け付けました。渡す日は、上を押すと見られます') : daiAfter() ? '過去問の徹底解説は、もう見られます。上を押してください。問題集は、できた物から加わります' : 'お申込みを受け付けました。1/4（月）になったら、ここから入れます') + '</p></article>';
     if (!c.ready) return h + '<p class="kz-own-n">部屋がひらいたら、公式LINEでお知らせします。買った講座は、ずっと見られます</p></article>';
@@ -697,7 +699,8 @@
     return h + '</article>';
   }
   function ownRow(c, wait) {
-    var p = progOf(c), n = nextOf(p);
+    var p = progOf(c), n = nextOf(p), gk = window.Gakubu && c.dai && Gakubu.row(c.id, { p: p, v: c.ready && !wait ? pct(p) : null, note: !c.ready ? (daiAfter() ? '徹底解説を見る' : '1/4（月）にひらきます') : wait ? '進み具合を読んでいます' : n.fin ? '全部の単元が完成' : esc(n.k + (p && p.next ? '：' + n.t : '')) });
+    if (gk) return gk;
     return '<button type="button" class="kz-ownr" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.irai ? 'お支払い済み' : c.dai ? (daiAfter() ? '徹底解説を見る' : '1/4（月）にひらきます') : '部屋は準備中') : wait ? '' : n.fin ? '全部の単元が完成' : esc(n.k + (p && p.next ? '：' + n.t : ''))) + '</span></span>' + (p && p.due ? '<em>復習 <b class="t-num">' + p.due + '</b></em>' : '') + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
   }
   var SHOW = 5;   // いちばん最近の1つを大きく、つづく4つを行で。それより多い時は「すべて見る」

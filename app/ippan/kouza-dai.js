@@ -134,7 +134,8 @@
   function got(c, row) {
     if (c.irai) return '<div class="kd-open"><small>お申込みを受け付けました</small><b class="s">' + (due(c) || esc(c.deliver || 'お返事のとおりです')) + '</b><p>' + ph('お渡しする日です。') + ph('もう一度のお支払いはいりません') + '</p></div>' + (function () {   // できた物から出す
       var Q = c.rooms.filter(function (r) { return r.ready; }); return (Q.length ? '<div class="kd-rooms kz-ownrs">' + Q.map(row).join('') + '</div>' : '') + (c.kaisetsu.length ? pdfs(c) : ''); })() + HELP;
-    var R = c.rooms.filter(function (r) { return r.ready; }), w = when();
+    var R = c.rooms.filter(function (r) { return r.ready; }), w = when(), gk = window.Gakubu && Gakubu.gate(c.id, { open: R.length || w === 'after', left: left(c) });
+    if (gk) return gk + HELP;   // 20セット：大学の色のカードから、学部のホームへ（gakubu.js）
     if (R.length || w === 'after') return (R.length ? '<div class="kd-rooms kz-ownrs">' + R.map(row).join('') + '</div>' : '') + (left(c) ? '<p class="kd-wait"><b>' + (R.length ? 'のこりの巻は、' : '問題集は、いま') + '準備中です</b>できた物から、ここに加わります</p>' : '') + pdfs(c) + HELP;
     return '<div class="kd-open"><small>講座がひらく日</small><b>1/4（月）</b><p>この日になったら、ホームの「あなたの講座」からひらけます。' + ph('もう一度のお支払いはいりません') + '</p></div>' + (window.Gakubu ? '<button type="button" class="t-btn" data-gk-open="' + c.id + '">入っている物を見ておく</button>' : '') + HELP;
   }

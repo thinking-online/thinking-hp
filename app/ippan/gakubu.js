@@ -32,6 +32,7 @@
   function roomOf(id) { return by[id].rooms.filter(function (r) { return r.id === id; })[0]; }
   function short(s) { var i = s.name.indexOf(' '); return i > 0 ? s.name.slice(i + 1) : s.name; }   // 「早稲田 商学部」→「商学部」
   function volName(s, k) { var r = s.rooms.filter(function (x) { return x.vols.indexOf(k) >= 0; })[0]; return r && r.vols.length === 1 ? r.name : s.vols[k][1]; }
+  function nm(t) { return esc(t).replace(/([・＋の] ?)(?=.)/g, '$1<wbr>').replace(/（[^）]*）/g, '<wbr><span class="ka">$&</span>').replace(/([一-龠々])(?=[ァ-ヶ])|([ァ-ヶー]{4})(?=[一-龠])/g, '$&<wbr>'); }   // 名前は、・＋の のあと・（ の前・漢字と長いカタカナの間でだけ折る（CSS は keep-all。短い言葉の途中では折らない）
   function hy(id, k, c) { return '<img class="gk-hy' + (c ? ' ' + c : '') + '" src="/app/img/hyoshi/' + id + '/s' + k + '.webp" width="320" height="452" alt="" loading="lazy">'; }   // 問題集の表紙（夜明けのシリーズ。scripts/kouza-room/hyoshi/）
   function num(n, u, c) { return '<span class="gk-n' + (c ? ' ' + c : '') + '"><b>' + n + '</b><small>' + u + '</small></span>'; }
   function bar(p) { return '<i class="gk-b" role="img" aria-label="できた割合 ' + Math.round(p) + '％"><i style="width:' + p + '%"></i></i>'; }
@@ -93,14 +94,14 @@
   function tabs(s, L, op) { return L.length > 1 ? L.map(function (k) { return !!op[bid(k)]; }) : pages(s, bid(L[0]))[0].map(function (_, i) { return (op[bid(L[0])] || []).indexOf(i) >= 0; }); }
   function book(s, L, op, big) {   // L … その年度の本（日ごと）
     var t = tabs(s, L, op), p = Math.max.apply(null, L.map(function (k) { return k[2]; })), mk = L.every(function (k) { return k[3]; });
-    return '<span class="gk-bk' + (big ? ' big' : '') + (L.length > 1 ? ' pile' : '') + '" style="--t:' + (3 + Math.min(4, Math.round(p / 40))) + 'px"><span class="tab">' + t.map(function (x) { return '<i' + (x ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="cov"><b>' + L[0][0] + '</b><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt="" loading="lazy"><small>' + (mk ? '照合中' : '徹底解説') + '</small></span></span>';
+    return '<span class="gk-bk' + (big ? ' big' : '') + (L.length > 1 ? ' pile' : '') + '" style="--t:' + (3 + Math.min(4, Math.round(p / 40))) + 'px"><span class="tab">' + t.map(function (x) { return '<i' + (x ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="cov"><b>' + L[0][0] + '</b><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt="" loading="lazy"><small>' + (mk ? '確認中' : '徹底解説') + '</small></span></span>';
   }
   function shelf(s, off) {
     var L = s.kaisetsu || [], Y = [], op = seenK(s); if (!L.length) return ''; L.forEach(function (k) { if (Y.indexOf(k[0]) < 0) Y.push(k[0]); });
     var days = L.length > Y.length;
     return '<section class="gk-o"><h2>過去問 徹底解説<span>' + Y.length + '年度分' + (days ? '・' + L.length + '冊' : '') + '</span></h2><ul>' + Y.map(function (y) {
       var B = L.filter(function (k) { return k[0] === y; }), t = tabs(s, B, op), n = t.filter(Boolean).length, any = B.some(function (k) { return op[bid(k)]; }), w = off ? (B.length > 1 ? B.length + '日分' : B[0][2] + 'ページ') : n ? (B.length > 1 ? n + '/' + t.length + '日分' : '大問 ' + n + '/' + t.length) : any ? '開いた' : B.length > 1 ? B.length + '日分' : 'まだ';
-      return '<li><button type="button" data-o="' + y + '"' + (off ? ' disabled' : '') + ' aria-label="' + y + '年度の徹底解説 ' + w + (B.every(function (k) { return k[3]; }) ? '（照合中）' : '') + '">' + book(s, B, op) + '<em' + (n || any ? ' class="on"' : '') + '>' + w + '</em></button></li>'; }).join('') + '</ul>' + (off ? '' : '<p class="gk-k"><span><i class="y"></i>付箋1枚が、' + (days ? '1日分' : '大問1つ') + '。解説を開くと黄色くなります</span></p>') + '</section>';
+      return '<li><button type="button" data-o="' + y + '"' + (off ? ' disabled' : '') + ' aria-label="' + y + '年度の徹底解説 ' + w + (B.every(function (k) { return k[3]; }) ? '（答えを確認中）' : '') + '">' + book(s, B, op) + '<em' + (n || any ? ' class="on"' : '') + '>' + w + '</em></button></li>'; }).join('') + '</ul>' + (off ? '' : '<p class="gk-k"><span><i class="y"></i>付箋1枚が、' + (days ? '1日分' : '大問1つ') + '。解説を開くと黄色くなります</span></p>') + '</section>';
   }
   function md(x) { var a = x.split('/'); return new Date(Date.UTC(2027, a[0] - 1, +a[1])).toISOString().slice(0, 10); }
   function gap(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
@@ -119,8 +120,8 @@
     t += '</header>';
     if (H.early) {   // 払ってから、ひらくまで。中身は見えないが、何が入っていて、どの順に始めるかは分かる
       var ld = gap(T, S0), fd = s.vols.map(function (v, k) { return [v[0], k]; }), pk = function (z) { var f = fd.filter(function (x) { return x[0] === z; })[0]; return f && f[1]; }, st = [pk('s'), pk('d'), pk('t')].filter(function (k) { return k != null; });
-      t += '<section class="gk-t gk-w"><p class="d"><small>ひらく日</small><b>1月4日（月）</b>' + (ld > 0 ? '<span>あと' + num(ld, '日') + '</span>' : '') + '</p><p class="x">お支払いは済んでいます。この日の0時から、ここで始められます。</p>' + '</section></div><div class="gk-r"><section><h2>ひらいたら、この順に</h2><ol class="gk-st">' + st.map(function (k, i) { return '<li><i>' + (i + 1) + '</i><span><b>' + esc(volName(s, k)) + '</b><small>' + ['時間の使い方と、解く順番を先に知る', 'まず1単元。解いて、解説まで読む', '毎日すこしずつ'][['s', 'd', 't'].indexOf(s.vols[k][0])] + '</small></span></li>'; }).join('') + '</ol></section>' +
-        '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { return '<li><div><span class="h">' + hy(s.id, k) + '</span><b>' + esc(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></div></li>'; }).join('') + '</ul></section>' + shelf(s, true) + '<p class="gk-z">困った時は、公式LINE「受験の王様｜THINKING」へ、申込番号をそえてお知らせください。</p></div><dialog class="gk-s" id="gkS"></dialog>';
+      t += '<section class="gk-t gk-w"><p class="d"><small>ひらく日</small><b>1月4日（月）</b>' + (ld > 0 ? '<span>あと' + num(ld, '日') + '</span>' : '') + '</p><p class="x">お支払いは済んでいます。この日の0時から、ここで始められます。</p>' + '</section></div><div class="gk-r"><section><h2>ひらいたら、この順に</h2><ol class="gk-st">' + st.map(function (k, i) { return '<li><i>' + (i + 1) + '</i><span><b>' + nm(volName(s, k)) + '</b><small>' + ['時間の使い方と、解く順番を先に知る', 'まず1単元。解いて、解説まで読む', '毎日すこしずつ'][['s', 'd', 't'].indexOf(s.vols[k][0])] + '</small></span></li>'; }).join('') + '</ol></section>' +
+        '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { return '<li><div><span class="h">' + hy(s.id, k) + '</span><b>' + nm(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></div></li>'; }).join('') + '</ul></section>' + shelf(s, true) + '<p class="gk-z">困った時は、公式LINE「受験の王様｜THINKING」へ、申込番号をそえてお知らせください。</p></div><dialog class="gk-s" id="gkS"></dialog>';
       var e = K.show(t, 'gk-home gk-mae', H.id); K.on(e, '[data-back]', leave); K.on(e, '[data-date]', dates); again(); return;
     }
     /* 今日やること：復習 → つづき → 単語帳。数はどれも本物の記録から */
@@ -151,21 +152,21 @@
       '<p class="gk-k"><span><i></i>今</span>' + (old ? '<span><i class="o"></i>' + od7 + '</span>' : '') + (hon.q ? '<span>幅が広い大問ほど、時間がかかる</span>' : '') + '</p><div class="gk-d" id="gkD" aria-live="polite"></div></section>';
     function wh(k) { var q = (hon.q || []).filter(function (x) { return x[3][k]; }).map(function (x) { return x[0]; }), z = s.vols[k][0]; return z === 's' ? '最初に読む' : z === 't' ? '全部の大問に' : z === 'm' ? '本番と同じ時間で' : q.length ? '大問 ' + q.join('・') : ''; }
     var cv = go && go.r.vols[0];
-    t += '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { var c = V[k]; return '<li><button type="button" data-v="' + k + '"' + (k === cv ? ' class="now"' : '') + (c ? '' : ' disabled') + ' aria-label="Vol.' + k + ' ' + esc(volName(s, k)) + (c ? ' ' + Math.round(c.p) + '％' : ' 準備中') + '"><span class="h">' + hy(s.id, k) + (k === cv ? '<em>つぎ</em>' : '') + '</span>' + bar(c ? c.p : 0) + pc(c && c.p, c ? '' : '準備中') + '<b>' + esc(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></button></li>'; }).join('') + '</ul></section>' + shelf(s) + K.rule + '</div><dialog class="gk-s" id="gkS"></dialog>';
+    t += '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { var c = V[k]; return '<li><button type="button" data-v="' + k + '"' + (k === cv ? ' class="now"' : '') + (c ? '' : ' disabled') + ' aria-label="Vol.' + k + ' ' + esc(volName(s, k)) + (c ? ' ' + Math.round(c.p) + '％' : ' 準備中') + '"><span class="h">' + hy(s.id, k) + (k === cv ? '<em>つぎ</em>' : '') + '</span>' + bar(c ? c.p : 0) + pc(c && c.p, c ? '' : '準備中') + '<b>' + nm(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></button></li>'; }).join('') + '</ul></section>' + shelf(s) + K.rule + '</div><dialog class="gk-s" id="gkS"></dialog>';
     e = K.show(t, 'gk-home', H.id); K.on(e, '[data-back]', leave);
     function to(b) { enter(b.dataset.r, b.dataset.g); }
     K.on(e, '[data-r]', to); K.on(e, '[data-v]', function (b) { vol(+b.dataset.v); }); K.on(e, '[data-c]', function (b) { pick = +b.dataset.c; det(); }); K.on(e, '[data-date]', dates); K.on(e, '[data-o]', function (b) { hon1(+b.dataset.o); });
     det();
     function det() {
       var p = P[pick], rd = function (x) { return x.vs.some(function (y) { return V[y[0]]; }); }, lo = rd(p) && P.every(function (x) { return !rd(x) || x.p >= p.p; }) && P.some(function (x) { return x.p > p.p; }), d = e.querySelector('#gkD');
-      d.innerHTML = '<h3><b>' + (hon.q ? '大問 ' : 'Vol.') + p.k + '</b><span>' + esc(p.t) + (hon.q ? '・' + p.w + '問' : '') + '</span>' + (lo ? '<em>いちばん伸ばせる</em>' : '') + '</h3><ul>' + p.vs.map(function (x) { var c = V[x[0]]; return '<li><button type="button" data-v="' + x[0] + '"' + (c ? '' : ' disabled') + '><b>' + esc(volName(s, x[0])) + '</b><small>' + (x[1] ? x[1] + '問' : '') + '</small>' + bar(c ? c.p : 0) + pc(c && c.p, c ? '' : '準備中') + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ul>';
+      d.innerHTML = '<h3><b>' + (hon.q ? '大問 ' : 'Vol.') + p.k + '</b><span>' + esc(p.t) + (hon.q ? '・' + p.w + '問' : '') + '</span>' + (lo ? '<em>いちばん伸ばせる</em>' : '') + '</h3><ul>' + p.vs.map(function (x) { var c = V[x[0]]; return '<li><button type="button" data-v="' + x[0] + '"' + (c ? '' : ' disabled') + '><b>' + nm(volName(s, x[0])) + '</b><small>' + (x[1] ? x[1] + '問' : '') + '</small>' + bar(c ? c.p : 0) + pc(c && c.p, c ? '' : '準備中') + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ul>';
       e.querySelectorAll('[data-c]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.c === pick)); }); K.on(d, '[data-v]', function (b) { vol(+b.dataset.v); });
     }
     function sheet(h) { var x = e.querySelector('#gkS'); x.innerHTML = '<div class="in" tabindex="-1" autofocus><button type="button" class="cl" data-x aria-label="とじる">' + K.ic(K.I.x) + '</button>' + h + '</div>'; if (!x.open) x.showModal(); x.onclick = function (v) { if (v.target === x) x.close(); }; K.on(x, '[data-x]', function () { x.close(); }); return x; }
     function vol(k) {
       var id = room[k], h = H.homes[id], r = roomOf(id), us = split(r, h)[k], c = V[k], pt = '', w = s.vols[k][0] === 't' ? '語' : s.vols[k][0] === 's' ? '章' : '問', q = next({ units: h.units, my: h.my, last: h.last && us.indexOf(h.last.u) >= 0 ? h.last : null });
       if (q && us.indexOf(q.u) < 0) q = us.map(function (u) { return { u: u, c: cnt(h, [u]) }; }).filter(function (o) { return o.c.a < h.units[o.u].n; })[0];
-      var x = sheet('<div class="cv">' + hy(s.id, k, 'bk') + '<div class="m"><p class="k">Vol.' + k + (wh(k) ? '　' + esc(wh(k)) : '') + '</p><h2>' + esc(volName(s, k)) + '</h2><div class="g">' + bar(c.p) + pc(c.p) + '</div></div></div>' + '<div class="ls"><ol>' + us.map(function (u, i) {
+      var x = sheet('<div class="cv">' + hy(s.id, k, 'bk') + '<div class="m"><p class="k">Vol.' + k + (wh(k) ? '　' + esc(wh(k)) : '') + '</p><h2>' + nm(volName(s, k)) + '</h2><div class="g">' + bar(c.p) + pc(c.p) + '</div></div></div>' + '<div class="ls"><ol>' + us.map(function (u, i) {
         var U = h.units[u], z = cnt(h, [u]), st = z.d >= U.n ? 'ok' : z.a ? 'ha' : '', hd = U.part && U.part !== pt ? '<li class="pt">' + esc(pt = U.part) + '</li>' : '';
         return hd + '<li><button type="button" data-u="' + u + '"><i class="' + st + '">' + (st === 'ok' ? K.ic(K.I.check) : i + 1) + '</i><b>' + esc(U.t) + '</b><small>' + (z.x ? '<em>やり直し ' + z.x + '</em>' : w === '章' || /（読む）$/.test(U.part || '') ? st === 'ok' ? '読んだ' : 'まだ' : st === 'ok' ? '完成' : z.a ? z.d + ' / ' + U.n + w : U.n + w) + '</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ol></div>' +
         '<div class="ft"><button type="button" class="t-btn" data-go>' + (q ? c.a ? 'つづきから' : 'はじめから' : 'この1冊をひらく') + '</button><button type="button" class="t-btn ghost" data-all>この1冊の記録</button></div>');
@@ -272,6 +273,35 @@
     MV = [{"n": 1, "w": "economy", "pos": "名", "s": [{"m": "経済", "y": "the system of trade and money", "e": "The local economy depends on small shops.", "j": "地域の経済は、小さな店に支えられている。"}], "x": "economic 経済の", "hi": ["economy"]}, {"n": 2, "w": "inherit", "pos": "動", "s": [{"m": "〜を受けつぐ", "y": "receive from family", "e": "She inherited the shop from her uncle.", "j": "彼女は、おじから店を受けついだ。"}], "x": "inheritance 遺産", "hi": ["inherited"]}];
   function sample(id, U) { var t = by[id].vols[roomOf(id).vols[0]][0] === 't', o = [], i; for (i = 0; i < U.n; i++) o.push(t ? { t: '見本', lv: '単語', b: [], m: { eigo: 1, v: Object.assign({}, MV[i % 2], { n: i + 1 }) } } : { t: 'The Table by the Window', lv: '見本', b: [], m: MI }); return { t: U.t, part: U.part, items: o }; }
 
+  /* ---------- 部屋の外に出る、学部のカード（家勉部・塾生の「あなたの講座」、払った後の画面） ----------
+     大学の色はこの中だけ（.gk と data-uni）。kouza.js の ownBig・ownRow、kouza-dai.js の got から呼ぶ。学部別でない講座は '' を返す（元のカードのまま） */
+  function face(s) { return '<img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt="">'; }
+  function att(s) { return '" data-uni="' + UNI[s.uni] + '"'; }
+  function pg(v) { return '<span class="pg">' + bar(v) + '<small>できた <b class="t-num">' + v + '</b>％</small></span>'; }
+  function top(s, more) { return '<span class="hd">' + face(s) + '<span class="t"><small>' + esc(s.uni) + '</small><b' + (short(s).length > 8 ? ' class="l"' : '') + '>' + nm(short(s)).replace(/コミュニケーション/, '$&<wbr>') + '</b><small>英語</small></span>' + (more || '') + '</span>'; }
+  /* o … { p 進み具合, n 次にやる所（kouza.js の nextOf）, v ％, wait 読みこみ中, note ひらく前の文 } */
+  function card(id, o) {
+    var s = by[id], K = KR(), p = o.p, n = o.n; if (!isSet(id)) return '';
+    var h = '<article class="gk gk-own' + att(s) + '><button type="button" class="hb" data-kz-mine="' + id + '" aria-label="' + esc(s.name) + ' 英語 をひらく">' + top(s, K.ic(K.I.chev)) + '</button><div class="bd">';
+    if (o.note) return h + '<p>' + o.note + '</p></div></article>';
+    var r = p && p.rm && roomOf(p.rm), k = r ? r.vols[0] : 0;
+    h += o.wait ? '<p>進み具合を読んでいます</p>' : pg(o.v) + (p ? '<p>完成した単元 <b class="t-num">' + p.fin + '</b> / ' + p.un + '</p>' : '');
+    h += '<button type="button" class="go" data-kz-mine="' + id + '" data-go="next"' + (o.wait ? ' disabled' : '') + '>' + hy(id, k) + '<span><small>' + n.k + '</small><b>' + esc(n.t) + '</b>' + (n.m ? '<small>' + n.m + '</small>' : '') + '</span>' + K.ic(K.I.chev) + '</button>';
+    if (p && p.due) h += '<button type="button" class="rv" data-kz-mine="' + id + '" data-go="rev"><span>今日の復習</span>' + num(p.due, '問') + K.ic(K.I.chev) + '</button>';
+    return h + '</div></article>';
+  }
+  function row(id, o) {
+    var s = by[id], K = KR(); if (!isSet(id)) return '';
+    return '<button type="button" class="kz-ownr gk gk-ownr' + att(s) + ' data-kz-mine="' + id + '">' + face(s) + '<span class="m"><b>' + nm(s.name).replace(/コミュニケーション/, '$&<wbr>') + ' 英語</b><span>' + o.note + '</span>' + (o.v == null ? '' : pg(o.v)) + '</span>' + (o.p && o.p.due ? '<em>復習 <b class="t-num">' + o.p.due + '</b>問</em>' : '') + K.ic(K.I.chev) + '</button>';
+  }
+  /* 払った後の画面の入口：表紙を全部ならべて、学部のホームへ（大学の絵は、画面の上の帯 KouzaDai.hero が出す）。徹底解説も部屋の一覧も、学部のホームの中にある */
+  function gate(id, o) {
+    var s = by[id], Y = {}; if (!isSet(id)) return ''; (s.kaisetsu || []).forEach(function (k) { Y[k[0]] = 1; });
+    return '<div class="gk gk-own gk-gate' + att(s) + '><div class="bd">' + (o.open ? '' : '<p class="d"><small>ひらく日</small><b>1/4（月）</b></p>') + '<div class="cs" aria-hidden="true" style="--n:' + Math.ceil(s.vols.length / 2) + '">' + s.vols.map(function (v, k) { return hy(id, k); }).join('') + '</div>' +
+      '<p>問題集 <b class="t-num">' + s.vols.length + '</b>冊・過去問の徹底解説 <b class="t-num">' + Object.keys(Y).length + '</b><span class="t-nw">年度分</span></p>' + (o.left && o.open ? '<p>問題集は、できた物から加わります</p>' : '') +
+      '<button type="button" class="t-btn" data-gk-open="' + id + '">' + (o.open ? 'この講座をひらく' : '入っている物を見ておく') + '</button>' + (o.open ? '' : '<p>1/4になったら、ホームの「あなたの講座」からも入れます。<span class="t-nw">もう一度の</span>お支払いはいりません</p>') + '</div></div>';
+  }
+
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gk-open]'); if (b && by[b.dataset.gkOpen]) window.KouzaRoom.open(b.dataset.gkOpen); });   // ほかの画面から学部のホームへ（data-gk-open="学部の id"）
-  window.Gakubu = { short: function (id) { return short(by[id]); }, sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, _cut: cut };
+  window.Gakubu = { short: function (id) { return short(by[id]); }, sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, card: card, row: row, gate: gate, uni: function (id) { return UNI[by[id].uni]; }, _cut: cut };
 })();

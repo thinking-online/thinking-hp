@@ -103,7 +103,7 @@ const K0 = t => `<div class="nr0">${esc(t).split(/&lt;br&gt;|\n/).map(x => `<p${
         return `<article class="${big ? 'm' + (i || (mo && k === 'a') ? '' : ' f') : k === 'q' ? 'k' : ''}"><h2>${m.no ? `大問 ${m.no}` : `問題 ${i + 1}`}　${mo && k === 'q' || solo(m) ? '' : esc(it.t)}${m.go ? `（目安 ${m.min}分・目標 ${m.go}${mo ? '欄' : '問'}正解）` : ''}</h2>` + (m.p ? (k === 'q' ? text(m) + m.q.map(nline).join('') : m.q.map(nwhy).join('') + nend(m)) : k === 'q' ? talk(m) + (solo(m) ? '' : m.q.map(line).join(''))
           : m.q.map(why).join('') + (m.fl ? `<h3>話の流れ</h3><p class="n">${esc(m.fl)}</p>` : '') + (m.sa ? `<h3>差がつく所</h3><p class="n">${esc(m.sa)}</p>` : '') + ((Array.isArray(m.ja) ? m.ja.some(Boolean) : m.ja) ? '<h3>訳</h3>' + ja(m.ja) : '') + wd(m.wd)) + '</article>'; }).join('') + (k === 'a' ? vocab(L) : ''), mo = isMo(L), full = !mo ? body : k === 'q' ? cover(L, mo) + body + sheet(L) : key(L, mo) + body;
       if (SKIN) {
-        if (RMV) RM.v = `Vol.${RMV.vols[u]} ${RMV.name}`;   // 総合模試は、単元1つ＝1冊
+        if (RMV) RM.v = `Vol.${RMV.vols[Math.floor(u * RMV.vols.length / idx.units.length)]} ${RMV.name}`;   // 1つの部屋に数冊：単元を同じ数ずつ、順に分ける（模試1回＝1冊、模試＋追加演習＝1冊など）
         const y = !!L[0].m.y, kind = y ? '読む' : k === 'q' ? '問題' : '解答・解説', all = `${CSS}${NCSS}${WCSS}${L.some(x => x.m.p && x.m.p.some(p => p.z)) ? ZCSS : ''}${y ? YCSS : ''}${mo ? MCSS : ''}`.replace(/@page\{[^}]*\}/, '').replace(/#1f3a5f/g, RM.c);
         const F2 = k === 'q' && !y && !mo ? full.replace(/<\/h2>/g, '<span class="ck"><i></i><i></i></span></h2>') : full;
         await pg.setContent(`<!doctype html><html lang="ja"><meta charset="utf-8"><style>${all}${skin(U, k, kind)}</style>${HD(U, k, kind, y)}${k === 'q' && U.k ? K0(U.k) : ''}${F2}`);

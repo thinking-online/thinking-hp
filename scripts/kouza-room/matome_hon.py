@@ -50,7 +50,7 @@ res=[]
 for r in S['rooms']:
     U=json.load(open(f"{SRC}/{r['id']}/index.json"))['units'];read=r['id'].endswith('-senryaku');tan=r['id'].endswith('-tango')
     for j,v in enumerate(r['vols']):
-        one=len(r['vols'])>1;us=[j] if one else list(range(len(U)));UU=[U[i] for i in us]
+        V=len(r['vols']);w=len(U)//V;assert len(U)==w*V,f"{r['id']}：単元{len(U)}を{V}冊に同じ数で分けられない";us=list(range(j*w,(j+1)*w));one=w==1 and V>1;UU=[U[i] for i in us]
         for k in('q',) if read else 'qa':
             kind='読む本' if read else ('覚える紙' if k=='q' else 'テスト') if tan else ('問題' if k=='q' else '解答・解説')
             parts=[M.open(f"{SRC}/{r['id']}/{i}/{k}.pdf") for i in us];head=f"{DEP}　Vol.{v} {r['name']}"

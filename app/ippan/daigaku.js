@@ -51,6 +51,7 @@
     mseikei: [
     ],
     msho: [
+      ['msho-bunpo', '文法・語法', [1]],
     ],
     mbun: [
     ],

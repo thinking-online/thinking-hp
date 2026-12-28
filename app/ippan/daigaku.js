@@ -107,6 +107,7 @@
       ['rbun-ayamari', '誤り指摘', [3]],
       ['rbun-kaiwa', '会話文', [4]],
       ['rbun-hojuu', '1語補充', [5]],
+      ['rbun-tango', '単語帳', [6]],
     ],
     ckyotsu: [
       ['ckyotsu-senryaku', '戦略編', [0]],

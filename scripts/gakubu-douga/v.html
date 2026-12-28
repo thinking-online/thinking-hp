@@ -1,0 +1,88 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow:hidden;background:#0a0f2c}
+body{font-family:'Zen Kaku Gothic New';font-weight:900;color:#fff;letter-spacing:.01em;font-feature-settings:"palt"}
+#st{position:relative;width:var(--W);height:var(--H);overflow:hidden;--W:1920px;--H:1080px}
+body.v #st{--W:1080px;--H:1920px}
+.bg{position:absolute;inset:0}.star{position:absolute;border-radius:50%;background:#fff}
+.sc{position:absolute;inset:0;visibility:hidden}.ab{position:absolute}
+.nw{white-space:nowrap}em{font-style:normal;color:#ffd36a}
+/* 文と電話の場面 */
+.tx{position:absolute;left:130px;top:0;height:100%;width:1040px;display:flex;flex-direction:column;justify-content:center}
+.k{display:inline-flex;align-items:center;align-self:flex-start;font-size:30px;line-height:1;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);border-radius:999px;padding:14px 26px;margin-bottom:38px}
+.h{font-size:96px;line-height:1.28}.s{font-size:38px;line-height:1.6;font-weight:700;margin-top:34px;color:#e9e6ff}
+.ph{position:absolute;right:190px;top:60px;width:452px;height:960px;border-radius:62px;background:#0b0d18;padding:14px;box-shadow:0 50px 110px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.16)}
+.ph .in{position:relative;width:100%;height:100%;border-radius:50px;overflow:hidden;background:#f1f1ee}.ph img{position:absolute;left:0;top:0;width:100%}
+.tap{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;background:rgba(255,211,106,.55);border:5px solid #ffd36a;opacity:0}
+.ring{position:absolute;border:7px solid #ffb52e;border-radius:22px;opacity:0;box-shadow:0 0 0 2000px rgba(8,10,30,.42)}
+.cap{position:absolute;right:190px;bottom:16px;width:452px;text-align:center;font-size:20px;font-weight:500;color:rgba(255,255,255,.75)}
+body.v .tx{left:70px;top:130px;height:auto;width:940px;justify-content:flex-start}body.v .k{font-size:34px;margin-bottom:28px}body.v .h{font-size:86px}body.v .s{font-size:38px;margin-top:22px}
+body.v .ph{right:auto;left:50%;margin-left:-290px;top:690px;width:580px;height:1235px;border-radius:78px;padding:18px}body.v .ph .in{border-radius:62px}
+body.v .cap{right:auto;left:70px;width:auto;bottom:auto;top:640px;font-size:24px}#s8 .h{font-size:88px}body.v #s8 .h{font-size:78px}
+/* 1 */
+.q{position:absolute;font-size:120px;line-height:1}
+.mid{position:absolute;left:0;right:0;text-align:center}
+/* 2 */
+.row{position:absolute;display:flex;align-items:center;left:260px;width:1400px;height:170px;border-radius:26px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.28);padding:0 50px}
+.row b{font-size:48px;width:420px;color:#cfc4ff}.row span{font-size:66px}
+body.v .row{left:70px;width:940px;height:210px;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px}body.v .row b{font-size:42px;width:auto;line-height:1}body.v .row span{font-size:62px;line-height:1.1}
+.note{position:absolute;left:0;right:0;bottom:44px;text-align:center;font-size:22px;font-weight:500;color:rgba(255,255,255,.75)}
+/* 9 */
+.wall{position:absolute;display:grid;gap:22px}.wall img{width:100%;display:block;border-radius:8px}
+#pr{position:absolute;left:0;bottom:0;height:6px;background:#fff;opacity:.85}
+</style><body><div id="st"><div id="bgs"></div><div id="stars" class="bg"></div>
+<section class="sc" id="s1"></section><section class="sc" id="s2"></section><section class="sc" id="s3"></section>
+<section class="sc" id="s4"></section><section class="sc" id="s5"></section><section class="sc" id="s6"></section><section class="sc" id="s7"></section><section class="sc" id="s8"></section>
+<section class="sc" id="s9"></section><section class="sc" id="s10"></section><div id="wm" class="ab" style="left:130px;top:64px"></div><div id="pr"></div></div>
+<script>
+const V=/v/.test(location.hash);if(V)document.body.classList.add('v');const W=V?1080:1920,H=V?1920:1080,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T=[[1,0,6],[2,6,14],[3,14,22],[4,22,29],[5,29,37],[6,37,43],[7,43,48],[8,48,54],[9,54,60],[10,60,68]];const END=68;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),out=x=>1-Math.pow(1-cl(x),4),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},mix=(a,b,x)=>a+(b-a)*x;
+// 背景：夜 → 夜明け
+const BG=[[0,'#070b22','#1a2050'],[13,'#121748','#2d2a70'],[22,'#1d1a55','#46307c'],[37,'#33205f','#7a3a7c'],[48,'#4a2557','#a04a6c'],[55,'#161a4a','#3b2f74'],[60,'#f3a36f','#fdebc8'],[68,'#f7bd84','#fff6e2']];
+$('#bgs').innerHTML=BG.map((b,i)=>`<div class="bg" id="bg${i}" style="background:linear-gradient(180deg,${b[1]},${b[2]})"></div>`).join('');
+let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;$('#stars').innerHTML=Array.from({length:90},()=>{const r=1+R()*2.6;return `<i class="star" style="left:${R()*100}%;top:${R()*80}%;width:${r}px;height:${r}px;opacity:${.2+R()*.7}"></i>`}).join('');
+const e=(t,ty,cls,html,st='')=>`<div class="${cls}" data-t="${t}" data-y="${ty}" style="${st}">${html}</div>`;
+const LOGO=(id,red,w,st='')=>`<svg id="${id}" viewBox="0 -2 667.5 104" width="${w}" style="display:block;overflow:visible;${st}"><path d="M0 0H59L48 20H47V100H24V20H0Z" fill="currentColor"/><path class="pc" d="M58 0H76L65 20H47Z" fill="${red}"/><path d="M0 0H23V39H61V0H84V100H61V59H23V100H0Z" fill="currentColor" transform="translate(83 0)"/><path d="M0 0H23V100H0Z" fill="currentColor" transform="translate(184 0)"/><path d="M0 0H21L64 61V0H86V100H65L22 39V100H0Z" fill="currentColor" transform="translate(224 0)"/><path d="M0 0H23V43L58 0H85L46 46L87 100H59L31 62L23 71V100H0Z" fill="currentColor" transform="translate(327 0)"/><path d="M0 0H23V100H0Z" fill="currentColor" transform="translate(426 0)"/><path d="M0 0H21L64 61V0H86V100H65L22 39V100H0Z" fill="currentColor" transform="translate(466 0)"/><path d="M98.479 28.9A51.5 51.5 0 1 0 102.451 42.5H51.5V57.5H81.579A31 31 0 1 1 74.21 28.9Z" fill="currentColor" transform="translate(564 0)"/><line class="tr" stroke="${red}" stroke-width="9" stroke-linecap="round" opacity="0"/><circle class="gd" cx="615.5" cy="50" r="13.5" fill="${red}"/></svg>`;
+// 1 悩み
+const qs=[['単語？',V?90:210,V?430:180],['文法？',V?600:1330,V?620:230],['長文？',V?130:330,V?1180:720],['過去問？',V?500:1230,V?1400:760]];
+$('#s1').innerHTML=e(.15,'fade','mid',`受ける大学は、決めた。`,`font-size:${V?88:110}px;top:${V?860:475}px" data-o="1.75`)+qs.map((q,i)=>e(2+i*.5,'pop','q',q[0],`left:${q[1]}px;top:${q[2]}px`)).join('')+e(4,'pop','mid',V?'英語、<br><em>何から</em>やればいい？':'英語、<em>何から</em>やればいい？',`font-size:${V?108:132}px;line-height:1.35;top:${V?810:455}px`);
+// 2 学部で違う
+const rw=[['国公立の二次','和訳・英作文を書く'],['私立の長文','内容一致を選びきる'],['学部によっては','要約・グラフの読み取り']];
+$('#s2').innerHTML=e(6.1,'up','mid','同じ「入試の英語」でも、',`font-size:${V?74:78}px;top:${V?250:100}px`)+rw.map((r,i)=>e(7+i*.75,'left','row',`<b>${r[0]}</b><span>${r[1]}</span>`,`top:${V?470+i*250:250+i*200}px`)).join('')+e(10,'pop','mid',V?'大学・学部で、<br><em>出る形がちがう。</em>':'大学・学部で、<em>出る形がちがう。</em>',`font-size:${V?112:112}px;line-height:1.3;top:${V?1290:865}px`)+`<div class="note" style="${V?'bottom:70px;font-size:26px':'bottom:22px'}">出題の形は、大学・学部・年度で変わります。例として挙げています</div>`;
+// 3 1セット
+$('#s3').innerHTML=`<div id="pan" class="ab" style="left:0;top:0;height:100%;white-space:nowrap;font-size:0">${['wsho/L0','ksho/L1','mhou/2','azen/L3','rbun/4','chou/5','hteitei/6','dshi/7','kgaku/8','ksho/L9'].map(i=>`<img src="img/hyoshi/${i}.webp" style="height:100%;display:inline-block">`).join('')}</div><div id="pv" class="bg" style="background:rgba(8,10,34,.72)"></div>`+e(14.1,'pop','mid','だから、',`font-size:${V?76:80}px;top:${V?700:330}px" data-o="17.6`)+e(14.8,'pop','mid',V?'受ける大学に、<br><em>しぼる。</em>':'受ける大学に、<em>しぼる。</em>',`font-size:${V?140:160}px;line-height:1.25;top:${V?830:450}px" data-o="17.6`)+
+`<div id="lab" class="ab" style="left:${V?60:110}px;${V?'right:60px;':''}bottom:${V?150:90}px;background:rgba(9,12,40,.86);border-radius:28px;padding:${V?'44px 46px':'40px 54px'}">${LOGO("l3","#ff4a5f",250,"margin-bottom:26px")}<div class="nw" style="font-size:${V?44:42}px;line-height:1.2;color:#ffd36a">大学・学部別講座</div><div class="nw" style="font-size:${V?58:74}px;line-height:1.35;margin-top:12px">戦略・大問別・単語・模試</div><div class="nw" style="font-size:${V?58:74}px;line-height:1.35">きみの受ける英語を、1セットに。</div><div class="nw" style="font-size:24px;line-height:1;margin-top:20px;font-weight:500;color:#d8d6f0">表紙は一例です</div></div>`;
+// 4-8 できるようになる事
+const ph=(t,imgs,x='')=>`<div class="ph" data-t="${t}" data-y="phone"><div class="in">${imgs}${x}</div></div><div class="cap" data-t="${t+.4}" data-y="fade">画面は見本です。日数や％は例です</div>`;
+const tx=(t,k,h,s)=>`<div class="tx"><div class="k" data-t="${t}" data-y="up">${k}</div><div class="h">${h.map((l,i)=>`<div class="nw" data-t="${t+.2+i*.18}" data-y="up">${l}</div>`).join('')}</div><div class="s">${s.map((l,i)=>`<div class="nw" data-t="${t+.9+i*.15}" data-y="up">${l}</div>`).join('')}</div></div>`;
+$('#s4').innerHTML=tx(22.1,'迷わない',['「今日なにやろう」が、','<em>なくなる。</em>'],['開けば、今日やることが出ています。','試験までの日数も、大学・学部ごとに。'])+ph(22.1,'<img src="ui/home.png"><img src="ui/homeM.png" id="i41">','<div class="ring" id="rg4"></div>');
+$('#s5').innerHTML=tx(29.1,'わかる',['「なんで×？」が、','<em>その場でわかる。</em>'],['正解の理由だけでなく、','自分の答えが、どこで外れたのかまで。'])+ph(29.1,'<img src="ui/q0.png"><img src="ui/q1.png" id="i51"><img src="ui/q2.png" id="i52">','<i class="tap" id="t51" style="left:25%;top:35.5%"></i><i class="tap" id="t52" style="left:67%;top:95%"></i>');
+$('#s6').innerHTML=tx(37.1,'のこさない',['×だけを、','<em>もう一度。</em>'],['まちがえた問題も、次に復習する日も、','画面が覚えています。'])+ph(37.1,'<img src="ui/end7.png">','<i class="tap" id="t61" style="left:50%;top:46.5%"></i>');
+$('#s7').innerHTML=tx(43.1,'選べる',['画面でも、','<em>紙でも。</em>'],['印刷して解いて、丸つけは画面で。','やりやすい方で進められます。'])+ph(43.1,'<img src="ui/unit.png"><img src="ui/paper.png" id="i71">','<i class="tap" id="t71" style="left:73%;top:39%"></i>');
+$('#s8').innerHTML=tx(48.1,'過去問の徹底解説つき',['過去問は、','<em>「なぜその答えか」</em>まで。'],['根拠を1問ずつ示した徹底解説も、','同じセットに入っています。'])+ph(48.1,'<img src="ui/homeF.png" id="i81">')+`<div class="note" style="text-align:left;left:${V?70:130}px;${V?'top:604px;bottom:auto;font-size:24px':''}" data-t="49.3" data-y="fade">収録する年度は、大学・学部・日程でちがいます</div>`;
+// 9 壁
+const U='wsho kbun ksho mhou mseikei msho mbun mkeiei mjoho mkokusai azen rbun ckyotsu cbun chou hteitei kdai kgaku dshi rits'.split(' ');const vol=(i)=>[2,5,7,3,6,1,4,7,2,5,6,3,1,4,7,5,2,6,3,4][i];
+$('#s9').innerHTML=`<div class="wall" id="wall" style="grid-template-columns:repeat(${V?4:7},1fr);width:${V?1240:2100}px;left:${V?-80:-90}px;top:0">${[...U,...U,...(V?[]:[U[0]])].slice(0,V?28:28).map((u,i)=>`<img src="img/hyoshi/${u}/${vol(i%20)}.webp">`).join('')}</div><div class="bg" style="background:rgba(9,11,38,.8)"></div>`+e(54.1,'pop','mid','国公立も、',`font-size:${V?170:180}px;line-height:1;top:${V?560:210}px`)+e(54.7,'pop','mid','私立も。',`font-size:${V?170:180}px;line-height:1;color:#ffd36a;top:${V?780:430}px`)+e(55.8,'up','mid',V?'二次の記述も、一般入試も。<br>受ける大学・学部に合わせて。':'二次の記述も、一般入試も。受ける大学・学部に合わせて。',`font-size:${V?58:56}px;line-height:1.55;top:${V?1110:730}px`);
+$("#wm").innerHTML=LOGO("lw","#ff4a5f",230);
+// 10 締め
+$('#s10').innerHTML=`<svg id="last" class="ab" style="left:0;top:0" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><radialGradient id="g"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff3cf" stop-opacity=".6"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient></defs><g id="sun"><circle r="${V?620:640}" fill="url(#g)"/><circle r="${V?430:420}" fill="#fff" opacity=".16"/><circle r="${V?300:290}" fill="#fff" opacity=".2"/></g><path id="ln" d="M0 ${V?1500:985} C ${W*.4} ${V?1480:985}, ${W*.62} ${V?1420:800}, ${W} ${V?1290:560}" fill="none" stroke="#fff" stroke-width="${V?26:24}"/><g id="rg"><circle r="${V?88:84}" fill="#fff"/><circle r="${V?58:55}" fill="#ffc64a"/></g></svg>`+`<div class="ab" style="color:#141a44;left:${V?70:130}px;top:${V?200:150}px"><div class="nw" data-t="60.5" data-y="up" style="font-size:${V?46:44}px;line-height:1.2;color:#8a1230">大学・学部別講座</div><div data-t="61" data-y="up" class="nw" style="font-size:${V?94:112}px;line-height:1.35;margin-top:26px">受ける大学の英語に、</div><div class="nw" data-t="61.4" data-y="up" style="font-size:${V?94:112}px;line-height:1.35">しぼって仕上げる。</div><div data-t="62.6" data-y="up" class="nw" style="margin-top:${V?40:40}px;font-size:${V?50:52}px;line-height:1.3">国公立から私立まで、学部ごとに。</div><div class="nw" data-t="63" data-y="up" style="margin-top:46px;font-size:44px;line-height:1;color:#8a1230">志望校へ、直行。</div><div data-t="63.3" data-y="up" style="margin-top:26px">${LOGO("lg","#d3122f",520)}</div></div><div class="note" style="color:#141a44;text-align:left;left:${V?70:130}px;bottom:${V?40:40}px;${V?'font-size:24px':''}">大学が運営・監修するものではありません</div>`;
+const A=$$('[data-t]').map(n=>({n,t:+n.dataset.t,y:n.dataset.y,o:n.dataset.o?+n.dataset.o:0}));
+const tap=(id,t,at)=>{const x=(t-at)/.5,n=$(id);n.style.opacity=x<-.6||x>1?0:x<0?cl((x+.6)/.4):1-cl(x);n.style.transform=`scale(${x<0?1.25-.25*cl((x+.6)/.6):1+x*.9})`};
+window.seek=t=>{
+ BG.forEach((b,i)=>{$('#bg'+i).style.opacity=i===0?1:cl((t-(b[0]-(i===6?.6:2)))/(i===6?.9:2.4))});$('#stars').style.opacity=t<20?1:cl(1-(t-20)/8);$('#stars').style.transform=`translateY(${-t*2}px)`;
+ for(const[n,a,b]of T){const s=$('#s'+n),on=t>=a-.001&&t<b+(n===10?1:0);s.style.visibility=on?'visible':'hidden';if(on){const x=n===10?0:cl((t-(b-.28))/.28);s.style.opacity=(n===3||n===9||n===10?cl((t-a)/.35):1)*(1-x);s.style.transform=x?`translateX(${-60*x*x}px)`:''}}
+ for(const{n,t:t0,y,o}of A){const x=t-t0;let op=cl(x/.3),tr='';if(y==='up')tr=`translateY(${(1-out(x/.6))*60}px)`;else if(y==='left')tr=`translateX(${(1-out(x/.6))*160}px)`;else if(y==='pop')tr=`scale(${x<0?.6:mix(.6,1,back(x/.42))})`;else if(y==='phone')tr=`translateY(${(1-out(x/.9))*500}px) rotate(${(1-out(x/.9))*7}deg)`;if(o&&t>o)op*=1-cl((t-o)/.3);n.style.opacity=op;n.style.transform=tr}
+ if(t<6&&t>=4){$$('#s1 .q').forEach((q,i)=>{const x=out((t-4)/.4);q.style.opacity=mix(1,.22,x);q.style.transform=`scale(${mix(1,.86,x)}) rotate(${(i%2?4:-4)*x}deg)`})}
+ {const p=$('#pan'),w=H*1270/1796*10,x=io((t-14)/7.9);p.style.transform=`translateX(${-(w-W)*x}px)`;$('#pv').style.opacity=1-cl((t-17.5)/.5);const l=$('#lab'),y=out((t-18.2)/.6);l.style.opacity=cl((t-18.2)/.3);l.style.transform=`translateY(${(1-y)*80}px)`}
+ $('#i41').style.opacity=cl((t-26)/.3);{const r=$('#rg4');r.style.left='1.5%';r.style.width='97%';r.style.top='33.6%';r.style.height='33%';r.style.opacity=cl((t-24)/.35)*(1-cl((t-27.8)/.4));r.style.transform=`scale(${mix(1.12,1,out((t-24)/.45))})`}
+ tap('#t51',t,30.6);$('#i51').style.opacity=cl((t-30.7)/.1);tap('#t52',t,31.8);$('#i52').style.opacity=cl((t-31.95)/.18);
+ tap('#t61',t,40);tap('#t71',t,44.9);$('#i71').style.opacity=cl((t-45.05)/.18);
+ {const i=$('#i81'),pw=i.parentNode.clientWidth,h=pw*6471/1170,max=h-i.parentNode.clientHeight;i.style.transform=`translateY(${-max*io((t-48.6)/2.6)}px)`}
+ {const h=$('#wall').offsetHeight;$('#wall').style.transform=`translateY(${-(h-H)*cl((t-54)/6)*.9}px)`;}
+ {const q=$('#ln'),l=q.getTotalLength(),x=out((t-60)/2.6),pt=q.getPointAtLength(l*(V?.72:.8)*x);q.style.strokeDasharray=l;q.style.strokeDashoffset=l*(1-cl(x*1.02));for(const i of['#sun','#rg'])$(i).setAttribute('transform',`translate(${pt.x},${pt.y})`)}
+ $('#wm').style.opacity=t<54?cl((t-22)/.5)*(1-cl((t-53.7)/.3)):0;
+ {const g=$('#lg'),m=io((t-64)/.95),x=61+554.5*m,y=10+40*m,b=cl((m-.45)/.55)**2,on=m>0&&m<1,f=g.querySelector('.gd'),l=g.querySelector('.tr');f.setAttribute('cx',x);f.setAttribute('cy',y);f.setAttribute('opacity',m>0?1:0);const z=cl((t-64.95)/.4);f.setAttribute('r',13.5*(1+(m>=1?.7*Math.sin(Math.PI*z)*(1-z*.3):0)));l.setAttribute('x2',x);l.setAttribute('y2',y);l.setAttribute('x1',61+554.5*b);l.setAttribute('y1',10+40*b);l.setAttribute('opacity',on?.85:0)}
+ $('#pr').style.width=(t/END*100)+'%';
+};window.seek(0);
+</script></body></html>

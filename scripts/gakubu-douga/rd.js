@@ -1,0 +1,7 @@
+// node rd.js h|v shots t1,t2..  ／ node rd.js h|v frames 出す所 始め 終わり
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');const [m,mode,a,f0,f1]=process.argv.slice(2),R=__dirname;
+const s=http.createServer((q,r)=>{let p=path.join(R,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){console.log('404',p);r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':/html$/.test(p)?'text/html;charset=utf-8':/webp$/.test(p)?'image/webp':'image/png'});r.end(d)})}).listen(0,async()=>{
+const b=await chromium.launch();const p=await b.newPage({viewport:m==='v'?{width:1080,height:1920}:{width:1920,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://127.0.0.1:'+s.address().port+'/v.html#'+m);await p.evaluate(()=>document.fonts.ready);await p.waitForLoadState('networkidle');await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>console.log('x',i.src)))));
+if(mode==='shots'){for(const t of a.split(',')){await p.evaluate(t=>seek(t),+t);await p.screenshot({path:`${process.env.SD||"s"}/${m}_${String(+t*10).padStart(4,'0')}.png`})}console.log(await p.evaluate(()=>document.fonts.check('900 40px "Zen Kaku Gothic New"')))}
+else for(let f=+f0;f<+f1;f++){await p.evaluate(t=>seek(t),f/30);await p.screenshot({path:`${a}/${String(f).padStart(5,'0')}.jpg`,type:'jpeg',quality:94})}
+await b.close();s.close()});

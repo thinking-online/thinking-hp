@@ -55,6 +55,7 @@
       ['mseikei-kijutsu', '記述対策', [2]],
       ['mseikei-seijo', '語句整序', [3]],
       ['mseikei-kaiwa', '会話文', [4]],
+      ['mseikei-tango', '単語帳', [5]],
       ['mseikei-moshi', '総合模試', [6, 7]],
     ],
     msho: [

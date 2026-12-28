@@ -36,7 +36,7 @@
   /* ---------- 切りかえ ---------- */
   function seg(k, o) { return '<div role="group">' + Object.keys(o).map(function (x) { return '<button type="button" data-v="' + k + '" data-x="' + x + '" aria-pressed="' + (V[k] === x) + '">' + o[x] + '</button>'; }).join('') + '</div>'; }
   function bar() {
-    $('#mh').innerHTML = seg('an', { a: '案A', b: '案B', c: '案C' }) + seg('s', { home: 'ホーム', yomu: '長文' }) + '<label>色<select id="iro">' + Object.keys(IRO).map(function (k) { return '<option value="' + k + '"' + (V.iro === k ? ' selected' : '') + '>' + IRO[k] + '</option>'; }).join('') + '</select></label>' + seg('t', { light: '昼', dark: '夜' }) + '<p>案' + V.an.toUpperCase() + '「' + AN[V.an] + '」の見本。試験日と進み具合は仮です</p>';
+    $('#mh').innerHTML = seg('an', { a: '案A', b: '案B', c: '案C' }) + seg('s', { home: 'ホーム', yomu: '長文' }) + '<label>色<select id="iro">' + Object.keys(IRO).map(function (k) { return '<option value="' + k + '"' + (V.iro === k ? ' selected' : '') + '>' + IRO[k] + '</option>'; }).join('') + '</select></label>' + seg('t', { light: '昼', dark: '夜' }) + '<p>案' + V.an.toUpperCase() + '「' + AN[V.an] + '」の見本。進み具合は仮です</p>';
     $$('[data-v]', $('#mh')).forEach(function (b) { b.onclick = function () { V[b.dataset.v] = b.dataset.x; draw(true); }; });
     $('#iro').onchange = function () { V.iro = this.value; draw(); };
   }

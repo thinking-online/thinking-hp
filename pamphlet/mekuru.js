@@ -115,6 +115,7 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && Z.s > 1) return glide([1, 0, 0]); if (e.target === rg) return; if (e.key === 'ArrowRight') flip(1); if (e.key === 'ArrowLeft') flip(-1); });
 
   if (!matchMedia('(pointer:coarse)').matches) ht.textContent = '気になる所は、ダブルクリックで大きくなります';
+  var open = location.hash === '#open';   // トップページから来た時は、表紙がひとりでに開く
   var m = location.hash.match(/^#p(\d+)$/); if (m) pno = Math.min(N, Math.max(1, +m[1])); if (pno > 1) pno -= pno % 2;
-  var tm; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if (!leaf && !busy && (st.clientWidth !== sw || st.clientHeight !== sh)) size(); }, 120); }); size();
+  var tm; addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(function () { if (!leaf && !busy && (st.clientWidth !== sw || st.clientHeight !== sh)) size(); }, 120); }); size(); if (open) setTimeout(function () { if (idx() === 0) flip(1); }, 700);
 })();

@@ -1,0 +1,39 @@
+/* トップページの紹介パンフレットの場面（components/PamphletEntry.jsx） */
+.pe{position:relative;overflow:hidden;background:radial-gradient(60% 70% at 68% 52%,#2b2217 0,#15120e 55%,var(--bg-0) 100%)}
+.pe-title{margin:18px 0 0;font-family:var(--serif-jp);font-weight:600;font-size:clamp(28px,3.6vw,46px);line-height:1.5;color:var(--ink-0)}
+.pe-title span{display:block;white-space:nowrap}
+.pe-body{margin:22px 0 0;max-width:27em;font-size:15px;line-height:2;color:var(--ink-1)}
+.pe-link{display:inline-flex;align-items:center;gap:14px;margin-top:28px;padding:0 0 10px;border-bottom:1px solid var(--gold);color:var(--gold-bright);font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap}
+.pe-link svg{width:20px;height:20px;transition:transform .3s var(--ease)}.pe-link:hover svg{transform:translateX(6px)}
+.pe-note{margin:14px 0 0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.pe img{display:block;width:100%;height:auto}
+.pe a:focus-visible{outline:2px solid var(--gold-bright);outline-offset:6px}
+/* 案A */
+.pe-a .pe-inner{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px}
+.pe-book{position:relative;display:block;width:min(100%,380px);aspect-ratio:210/297;margin:0 auto;perspective:1700px;perspective-origin:60% 45%}
+.pe-book::after{content:"";position:absolute;z-index:-1;left:4%;right:-6%;bottom:-5%;height:12%;background:radial-gradient(closest-side,#000c,#0000)}
+.pe-book{isolation:isolate}
+.pe-p3,.pe-leaf,.pe-cover{position:absolute;inset:0;transform-origin:0 50%;transition:transform 1.5s var(--ease-out)}
+.pe-p3{height:100%!important;box-shadow:3px 3px 0 #cfc8bd,6px 6px 0 #a89f91,0 30px 60px #000a}
+.pe-leaf{background:linear-gradient(90deg,#b9b2a8,#efebe4 22%,#f7f4ee)}
+.pe-cover{backface-visibility:visible;box-shadow:18px 10px 40px #0007}
+.pe-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0005,#0000 9%,#fff2 12%,#0000 30%)}
+.in .pe-l2{transform:rotateY(-13deg)}.in .pe-l1{transform:rotateY(-20deg)}.in .pe-cover{transform:rotateY(-31deg)}
+@media(hover:hover){.in .pe-book:hover .pe-l2{transform:rotateY(-20deg)}.in .pe-book:hover .pe-l1{transform:rotateY(-32deg)}.in .pe-book:hover .pe-cover{transform:rotateY(-52deg)}}
+/* 案B */
+.pe-b{background:linear-gradient(#0a0907,#1a150e 60%,#0a0907)}
+.pe-b .pe-text{display:grid;grid-template-columns:1fr auto;column-gap:48px;align-items:end}
+.pe-b .pe-text>*{grid-column:1}.pe-b .pe-link{grid-column:2;grid-row:2}.pe-b .pe-note{grid-column:2;grid-row:3;align-self:start;margin-top:22px}
+.pe-row{display:flex;align-items:center;gap:22px;margin:52px calc(50% - 50vw) 0;padding:10px max(24px,calc(50vw - var(--maxw)/2)) 26px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:max(24px,calc(50vw - var(--maxw)/2));scrollbar-width:none}
+.pe-row::-webkit-scrollbar{display:none}
+.pe-row a{flex:none;scroll-snap-align:start;text-decoration:none;color:var(--ink-2);font-size:13px;line-height:1.6;opacity:0;transform:translateX(60px);transition:opacity .8s var(--ease),transform 1s var(--ease-out)}
+.pe-row a:nth-child(2){transition-delay:.15s}.pe-row a:nth-child(3){transition-delay:.3s}.pe-row a:nth-child(4){transition-delay:.45s}.pe-row a:nth-child(5){transition-delay:.6s}
+.in .pe-row a{opacity:1;transform:none}
+.pe-front{width:300px;box-shadow:4px 4px 0 #a89f91,0 24px 60px #000c}
+.pe-sp{width:480px}.pe-sp img{box-shadow:0 14px 40px #000a}.pe-sp span{display:block;margin-top:12px;white-space:nowrap}
+@media(max-width:860px){
+.pe-a .pe-inner{grid-template-columns:1fr;gap:44px}.pe-book{width:min(62vw,300px)}
+.pe-title{font-size:clamp(25px,7.6vw,36px)}
+.pe-b .pe-text{display:block}.pe-row{margin-top:36px;gap:16px}.pe-front{width:min(56vw,240px)}.pe-sp{width:min(78vw,380px)}
+}
+@media(prefers-reduced-motion:reduce){.pe *{transition:none!important}}

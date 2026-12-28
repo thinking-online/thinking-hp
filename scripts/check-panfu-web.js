@@ -25,5 +25,6 @@ srv.listen(0, async () => {
     if (w < 900) { const c = await p.context().newCDPSession(p), T = (type, g) => c.send('Input.dispatchTouchEvent', { type, touchPoints: g ? [{ x: w * .7 - g, y, id: 1 }, { x: w * .7 + g, y, id: 2 }] : [] }); await T('touchStart', 20); for (const g of [30, 45, 60, 75]) await T('touchMove', g); await T('touchEnd'); await p.waitForTimeout(400); const q = (await sc())[0]; if (q < 3 || q > 4.2) ng('2本の指の広がりがちがう ' + q); if (SH) await p.screenshot({ path: path.join(SH, n + '-8.png') }); }
     await p.click('#pv'); await quiet(was - 1).catch(() => ng('広げた後に、めくれない')); if ((await sc())[0] !== 1) ng('めくった後も広がったまま');
   }));
+  { const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.goto(url + '#open'); await p.waitForFunction(() => document.getElementById('rg').value === '1' && !document.getElementById('lf'), null, { timeout: 6000 }).catch(() => bad.push('トップから来た時（#open）に、表紙が開かない')); await p.close(); }
   await b.close(); srv.close(); if (bad.length) { console.log('直す所：\n - ' + [...new Set(bad)].join('\n - ')); process.exit(1); } console.log('めくるパンフレット：OK');
 });

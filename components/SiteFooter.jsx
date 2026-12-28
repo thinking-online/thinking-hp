@@ -96,6 +96,7 @@ const SiteFooter = () => {
             <h4 className="footer-col-title"><i>Resource</i><span>情報</span></h4>
             <ul>
               <li><a href="/founder">代表紹介</a></li>
+              {window.THINKING_PAMPHLET_LINK && <li><a href="/pamphlet/">紹介パンフレット</a></li>}
               <li><a href="/faq">よくある質問</a></li>
               <li><a href="/blog">記事一覧</a></li>
               <li><a href={window.THINKING_LINE_LIFF_URL} target="_blank" rel="noopener noreferrer">無料相談予約</a></li>

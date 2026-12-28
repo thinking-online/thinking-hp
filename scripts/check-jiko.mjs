@@ -24,7 +24,7 @@ async function run(W) {
     r.fulfill({ body: fs.readFileSync(f), contentType: /js$/.test(f) ? 'text/javascript' : /css$/.test(f) ? 'text/css' : /webp$/.test(f) ? 'image/webp' : 'text/html' });
   });
   await pg.addInitScript(() => { try { for (const k of ['kz_sk', 'ip_look', 'look_sk', 'kakunin_sk']) localStorage.setItem(k, 'x'.repeat(30)); } catch (e) {} });
-  const open = async u => { await pg.goto('https://thinking-online.com/app/ippan/?look=' + K); await pg.waitForSelector('.rm-map'); await pg.click(`.rm-map[data-u="${u}"]`); };
+  const open = async u => { await pg.goto('https://thinking-online.com/app/ippan/?look=' + K); await pg.waitForSelector('.gt-b'); await pg.click(`.gt-b .r [data-u="${u}"]`); };
   const look = async n => {
     if (SH) await pg.screenshot({ path: `${SH}/${W}-${n}.png` });
     const st = await pg.addStyleTag({ content: '.rm-foot,.rm-ptop,.mo-top{position:static!important}.yn-b{max-height:none!important}' }), H = await pg.evaluate(() => document.body.scrollHeight);
@@ -35,7 +35,7 @@ async function run(W) {
   const rate = async g => { ok(await pg.isDisabled('[data-dec]'), '全部選ぶ前に決められる'); for (let i = 0; i < g.length; i++) await pg.click(`[data-g="${i}:${g[i]}"]`); };
   const fail = async e => { if (SH) await pg.screenshot({ path: `${SH}/${W}-とまった所.png` }); throw e; };
   try {
-  await open(0); await pg.click('.rm-cta [data-go]'); await pg.waitForSelector('#ynJ');
+  await open(0); await pg.click('.gt-2 [data-sc]'); await pg.waitForSelector('#ynJ');
   ok(await pg.isDisabled('[data-q]'), '空のまま進める'); await pg.fill('#ynJ', 'あ'.repeat(52)); ok(/52字 \/ 50字/.test(await pg.innerText('#ynJc')) && await pg.$('#ynJc.yj-ov'), '字数の数え方'); await look('書く');
   await pg.click('[data-chk]'); await pg.waitForSelector('.yj-g'); ok(/こえています/.test(await pg.innerText('.yj-w')), '字数超過の知らせ'); ok(!(await pg.$('[data-g="2:1"]')), '△なしのポイントに△'); await look('採点');
   await rate([2, 1, 0]); ok(/12点で決める/.test((await pg.innerText('[data-dec]')).replace(/\s/g, '')), '点の合計'); await look('選んだ'); await pg.click('[data-dec]');

@@ -120,7 +120,7 @@
     }
     function drawFoot() {
       var n = P.filter(full).length, ok = n === P.length;
-      foot.innerHTML = '<button type="button" class="t-btn ghost rm-see" data-see>わからない</button><button type="button" class="t-btn" data-chk' + (ok ? '' : ' disabled') + '>' + (P.length > 1 && !ok ? '<span>あと<b class="t-num">' + (P.length - n) + '</b>か所</span>' : '答え合わせ') + '</button>';
+      foot.innerHTML = '<button type="button" class="t-btn ghost rm-see" data-see>わからない</button><button type="button" class="t-btn" data-chk' + (ok ? '' : ' disabled') + '>' + (P.length > 1 && !ok ? '<span>あと<b class="t-num">' + (P.length - n) + '</b>か所</span>' : c.tan ? '丸つけする' : '答え合わせ') + '</button>';
       foot.querySelector('[data-see]').onclick = function () { check('gave'); }; foot.querySelector('[data-chk]').onclick = function () { if (P.every(full)) check('yes'); };
     }
     function draw() { drawD(); drawA(); drawFoot(); }
@@ -156,13 +156,14 @@
       if (done) return; done = how; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       var n = how === 'gave' ? 0 : P.filter(good).length, ok = how !== 'gave' && n >= (m.go || P.length), was = c.was, up = was && was[2] && was[2] < 4 && was[3] && was[3] <= c.day();
       draw0();
-      res.innerHTML = (how === 'gave' ? '' : '<div class="rm-judge ' + (ok ? 'o' : 'x') + '">' + c.ic(ok ? c.I.o : c.I.x) + '<div><b>' + (P.length > 1 ? P.length + 'か所中 ' + n + 'か所 正解' : ok ? '正解' : 'おしい') + '</b><span>' + (mock ? '目標は' + m.go + 'か所。' + (ok ? '届きました' : 'あと' + (m.go - n) + 'か所です') : ok ? (was && !was[2] ? 'できるようになりました' : up ? '「' + c.LV[was[2] + 1] + '」に上がりました' : '決め手も、解説で確かめましょう') : '解説を読んで、あとでもう一度解きます') + '</span></div></div>') + explain();
-      foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next;
-      c.mark(ok); if (c.naoshi) c.naoshi(res, P.map(function (p) { return p.n + ':' + (p.r.k === 'S' ? sent(p).map(function (x) { return x.w; }).join(' ') : A[p.id] || ''); }).join(' , '));
+      res.innerHTML = (how === 'gave' ? '' : '<div class="rm-judge ' + (ok ? 'o' : 'x') + '">' + c.ic(ok ? c.I.o : c.I.x) + '<div><b>' + (P.length > 1 ? P.length + 'か所中 ' + n + 'か所 正解' : ok ? '正解' : c.tan ? 'ちがいます' : 'おしい') + '</b><span>' + (mock ? '目標は' + m.go + 'か所。' + (ok ? '届きました' : 'あと' + (m.go - n) + 'か所です') : ok ? (was && !was[2] ? 'できるようになりました' : up ? '「' + c.LV[was[2] + 1] + '」に上がりました' : '決め手も、解説で確かめましょう') : '解説を読んで、あとでもう一度解きます') + '</span></div></div>') + explain();
+      foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.rv ? c.rv.nx : c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next;
+      if (!c.rv) c.mark(ok, P.map(function (p) { var w = p.r.w && p.r.w[A[p.id]]; return { id: p.id, my: A[p.id], ok: how !== 'gave' && good(p), ty: how === 'gave' ? '' : w && w[0] }; })); if (c.naoshi) c.naoshi(res, P.map(function (p) { return p.n + ':' + (p.r.k === 'S' ? sent(p).map(function (x) { return x.w; }).join(' ') : A[p.id] || ''); }).join(' , '));
+      if (c.tan && window.GakubuTan) { GakubuTan.after({ s: s, Q: Q, res: res, m: m, P: P, A: A, how: how }); return window.scrollTo(0, 0); }   // 学部別：選択肢を残して、正解と自分の答えを見くらべる
       to(how === 'gave' ? D : res);
     }
     function draw0() { drawD(); drawA(); }
-    cur = P[0].id; draw();
+    cur = P[0].id; if (c.rv) { A = c.rv.a; check('yes'); } else draw();   // rv … 丸つけの後に、解説だけを見る（記録しない）
   }
 
   /* ---------- 長文（内容一致など）。2026/12/27 ----------
@@ -222,7 +223,7 @@
   }
   function naga(c) {
     if (c.it.m.q) c.it.m.q.forEach(jself);
-    var ex = c.ex, rv = c.rv, it = c.it, m = it.m, L = m.q, A = ex || rv ? (ex || rv).a : L.map(blank), cur = ex ? ex.cur || 0 : 0, pend = false, Q = [], mine = {}, done = false, shut = !!(window.Gakubu && Gakubu.begin(c.it.m)) && !(ex && ex.cur) && !rv, t0 = Date.now(), sec = 0, seen = {};   // shut：学部別の長い本文は、設問を閉じて始める
+    var ex = c.ex, rv = c.rv, it = c.it, m = it.m, L = m.q, wp = !ex && !rv && c.wip && c.wip(), A = ex || rv || wp ? (ex || rv || wp).a : L.map(blank), cur = ex ? ex.cur || 0 : rv && rv.cur || wp && wp.cur || 0, pend = false, Q = [], mine = {}, done = false, shut = !!(window.Gakubu && Gakubu.begin(c.it.m)) && !(ex && ex.cur) && !rv, t0 = Date.now(), sec = 0, seen = {};   // shut：学部別の長い本文は、設問を閉じて始める
     var pn = [], z = 0; m.p.forEach(function (p, i) { if (typeof p === 'string') pn[i] = ++z; });   // 段落の番号
     var jaP = Array.isArray(m.ja) && m.ja.length === m.p.length && m.ja.some(Boolean);
     var h = (c.head || '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + c.ic(c.I.x) + '</button><span class="rm-pbar"><i style="width:' + (c.pos / c.all * 100) + '%"></i></span><span class="rm-pn t-num">' + c.pos + ' / ' + c.all + '</span></div>') +
@@ -351,10 +352,11 @@
       if (!r.jz && r.ge && r.ge.length) t += '<details class="ke-more"><summary>減点される答えの例</summary><dl>' + r.ge.map(function (e) { return '<div><dt><span' + (r.lang === 'en' ? ' lang="en"' : '') + '>' + esc(e[0]) + '</span><small>' + esc(e[1]) + '</small></dt><dd>' + link(e[2]) + '</dd></div>'; }).join('') + '</dl></details>';
       return t;
     }
+    function info() { return L.map(function (r, i) { var w = r.w && r.w[A[i]]; return { i: i, my: A[i], ok: done !== 'gave' && good(i), ty: done === 'gave' ? '' : w && w[0] }; }); }   // 終わりの画面用：設問ごとの答え・○×・まちがえた型
     function decided() {   // 1つ決めたら、次の自己採点へ。全部済んだら記録する
       Q.shift(); pend = Q.length ? Q[0] + 1 : false;
       if (pend) return go(pend - 1, true);
-      if (rv) { if (rv.grade) rv.grade(A); } else c.mark(L.filter(function (_, i) { return good(i); }).length >= (m.go || L.length));
+      if (rv) { if (rv.grade) rv.grade(A); } else c.mark(L.filter(function (_, i) { return good(i); }).length >= (m.go || L.length), info());
       res.innerHTML = summary(); jump(res); draw(); B.scrollTop = 0;
     }
     function typed() { drawP(); drawNav(); drawFoot(); }   // 打っている間は、入力の所は作り直さない（文字が消えないように）
@@ -379,13 +381,13 @@
       if (done) { foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next; return; }
       var l = left(), any = l < L.length;
       foot.hidden = shut;
-      foot.innerHTML = (l ? '<button type="button" class="t-btn ghost rm-see" data-see>' + (any ? 'ここまでで採点' : 'わからない') + '</button>' : '') + (l ? '<button type="button" class="t-btn" data-q' + (full(cur) ? '' : ' disabled') + '><span>次の問いへ</span></button>' : '<button type="button" class="t-btn" data-chk>答え合わせ</button>');
+      foot.innerHTML = (l ? '<button type="button" class="t-btn ghost rm-see" data-see>' + (any ? 'ここまでで採点' : 'わからない') + '</button>' : '') + (l ? '<button type="button" class="t-btn" data-q' + (full(cur) ? '' : ' disabled') + '><span>次の問いへ</span></button>' : '<button type="button" class="t-btn" data-chk>' + (c.tan ? '丸つけする' : '答え合わせ') + '</button>');
       var a = foot.querySelector('[data-see]'), q = foot.querySelector('[data-q]'), k = foot.querySelector('[data-chk]');
       if (a) a.onclick = function () { check(any ? 'yes' : 'gave'); };
       if (q) q.onclick = function () { for (var i = 1; i <= L.length; i++) { var x = (cur + i) % L.length; if (!full(x)) return go(x, true); } };
       if (k) k.onclick = function () { check('yes'); };
     }
-    function draw(keep) { var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (window.Gakubu) Gakubu.after({ s: s, D: D, B: B, foot: foot, m: m, cur: cur, n: L.length, done: done && !pend, pn: pn, go: go }); if (keep) B.scrollTop = y; }
+    function draw(keep) { if (c.wip && !ex && !rv) c.wip(done ? null : { a: A, cur: cur }); var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (window.Gakubu) Gakubu.after({ s: s, D: D, B: B, foot: foot, m: m, cur: cur, n: L.length, done: done && !pend, pn: pn, go: go, ex: !!ex, shut: shut, any: left() < L.length, got: L.length - left(), chk: function () { check(left() < L.length ? 'yes' : 'gave'); }, set: function (v) { shut = v; draw(); } }); if (keep) B.scrollTop = y; }
 
     /* 解説 */
     function link(t) { return br(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }
@@ -426,7 +428,7 @@
       if (done) return; if (!rv) tick(); clearInterval(tm); done = how; shut = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       var n = how === 'gave' ? 0 : L.filter(function (_, i) { return good(i); }).length, ok = how !== 'gave' && n >= (m.go || L.length), f = how === 'gave' ? 0 : find(function (r) { return !good(L.indexOf(r)); });
       if (how === 'yes') { L.forEach(function (r, i) { if (r.k === 'J' ? given(r, A[i]) && !jset(r, A[i]) && (!rv || rv.grade) : !rv && r.self && given(r, A[i]) && !good(i)) Q.push(i); }); if (Q.length) { pend = Q[0] + 1; f = Q[0]; } }   // 答えが1つに決まらない物は、模範解答と自分で比べてから記録する
-      if (!pend) { res.innerHTML = summary(); jump(res); } if (!pend && !rv) c.mark(ok);
+      if (!pend) { res.innerHTML = summary(); jump(res); } if (!pend && !rv) c.mark(ok, info());
       if (c.naoshi) c.naoshi(res, L.map(function (r, i) { return name(i) + ':' + (/[SWFJ]/.test(r.k) ? text(i).slice(0, 80) : A[i]); }).join(' , '));
       go(f < 0 ? 0 : f, true);
     }

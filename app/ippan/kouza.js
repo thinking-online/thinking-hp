@@ -372,7 +372,7 @@
     if (b === 'chu') g = [{ t: '中学生は、ここから', L: J }, { t: '高校生になったら', d: '高校の勉強が始まったら、ここから追加できます', L: H }];
     else g = [{ t: 'いまの悩みから、選ぶ', L: H }].concat(b === 'kou' ? [] : [{ t: '中学生は、ここから', L: J }]);
     // 大学・学部別：中学生には出さない。高3・既卒と分かっている人だけ先に、ほかの人は高校の講座の終わりに小さく（塾長 2026/12/28：高1・高2の一覧で目立たせない）
-    if (b !== 'chu') { if (lv >= 12) H.unshift(DAIG); else H.push(DAIG); }
+    if (b !== 'chu' && daiOut()) { if (lv >= 12) H.unshift(DAIG); else H.push(DAIG); }
     return g.filter(function (x) { return x.L.length; });
   }
   function itemsHTML(an, have) {   // 本入部のカードと講座の一覧（講座のページと、合宿の「＋α強化」のタブの両方で使う）。have … 払い済みの講座 { honnyubu: true, … }（本入部のカードを出さない・「申込ずみ」の札）
@@ -446,6 +446,10 @@
   /* 大学・学部別の画面（kouza-dai.js）に、ここの小さな道具を渡す */
   var HP = { ic: ic, topbar: topbar, heroArt: heroArt, priceHTML: priceHTML, chap: chap, faqHTML: faqHTML, footHTML: footHTML, pageUrl: pageUrl, applyUrl: applyUrl, pageHave: pageHave };
   function dai(k, a, b, c) { return window.KouzaDai ? k === 'got' ? KouzaDai.got(a, b) : k === 'help' ? KouzaDai.help : KouzaDai[k](HP, a, b, c) : ''; }
+  /* 大学・学部別は、受付のスイッチ（settings の kouza_pay.live の daigaku）が入るまで、本番のどこにも出さない（塾長 2026/12/28：「出して」の一言で一気に開く）。
+     確認用のページ（main--thinking-hp.netlify.app）と手元では、いつも見える。もう払った人・返事を待つ人の画面は、閉じた後も見られる */
+  var MIHON = !/(^|\.)thinking-online\.com$/.test(location.hostname);
+  function daiOut() { return MIHON || DAIG.open; }
   function daiMae(c) { return c.dai && (c.irai || !daiAfter()); }   // 払っても、まだひらかない物
   function daiHi(c) { return c.irai ? 'お渡しする日は、お返事のとおりです' : '講座は<span class="t-nw">1/4（月）</span>にひらきます'; }
   function daiAfter() { return !window.KouzaDai || KouzaDai.when() === 'after'; }   // 部屋がひらく日（1/4）を過ぎたか
@@ -728,7 +732,7 @@
   var Kouza = {
     un: un, qn: qn, list: LIST,
     face: function (c) { var p = lpOf(c) || {}; return { kv: c.kv || p.kv || '', art: c.art, done: c.kind === 'bu' ? DONE_ART : SCENE_ART.kansei, ng: SCENE_ART.nayami, shot: PAGE + 'shots/' + shotsOf(c), home: PAGE + 'shots/' + homeOf(c), unit: PAGE + 'shots/' + homeOf(c, 'unit'), p: p, oya: p.oya || '' }; },   /* 保護者のお支払いページ（shiharai/oya.js）：紹介ページと同じ絵と写真 */
-    testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
+    daiOut: daiOut, openFetch: openFetch, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     groups: groups, canTry: canTry, me: null, ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
       if (!el) return;
@@ -784,6 +788,16 @@
     },
     /* 家勉部の中で申込の画面を開く（本入部は Kouza.open('honnyubu')）。paid=true は Stripe から戻ってきた時 */
     open: function (id, paid) {
+      var X0 = Kouza.ctx;
+      if (X0 && !X0.pv && (id === 'irai' || (find(id) || {}).dai) && !daiOut() && !(Kouza.have || {})[id] && !Kouza._daiOk) {   // まだ出していない時：サーバーに聞いて、開いていれば進む。閉じていれば家勉部のホームへ
+        var shut = function () { X0.home(); if (window.IPB) IPB.toast('この講座は、まだ準備中です'); }, next = function () { Kouza._daiOk = true; Kouza.open(id, paid); Kouza._daiOk = false; };
+        openFetch().then(function () {
+          if (daiOut()) return next();
+          if (id === 'irai') return X0.api('irai').then(function (r) { (r.irai || []).length ? next() : shut(); });
+          return X0.api('kouza', { kouza: id }).then(function (r) { r.kouza && r.kouza.status === 'paid' ? next() : shut(); });
+        }).catch(shut);
+        return true;
+      }
       if (id === 'irai') return !!(window.KouzaIrai && KouzaIrai.open());   // 20セット以外の申し込み
       var c = find(id), X = Kouza.ctx; if (!c || c.hidden || !X) return false;
       var s = document.getElementById('s-kouza');
@@ -869,14 +883,15 @@
   /* ---------- 講座のページ（/app/ippan/kouza/）なら、そこに描く ---------- */
   var root = document.getElementById('kz');
   if (root) {
-    var q = new URLSearchParams(location.search), an = q.get('an') === '1', get = function () { var x = find(q.get('c')); if (x && x.members) x = find(x.group); return x && x.hidden ? null : x; }, c = get();
-    var last = '', paint = function () { var x = c ? detailHTML(c, an) : listHTML(an); if (x === last) return; last = x; root.innerHTML = x; if (c && lpOf(c)) { KouzaLP.run(root); if (location.hash === '#oya') document.getElementById('oya').scrollIntoView(); } }; paint();   // 中身が変わった時だけ描き直す
+    var q = new URLSearchParams(location.search), an = q.get('an') === '1', get = function () { var x = find(q.get('c')); if (x && x.members) x = find(x.group); return x && (x.hidden || (x.dai && !daiOut())) ? null : x; }, c = get(), daiQ = !c && !!(find(q.get('c')) || {}).dai, wait = daiQ;   // daiQ … 学部別のアドレスで来た（受付のスイッチを聞くまで、一覧を見せずに待つ）
+    var last = '', paint = function () { var x = wait ? topbar(PORTAL, '家勉部') + '<div class="kz-wait" role="status"><div><b>開いています</b></div></div>' : c ? detailHTML(c, an) : listHTML(an); if (x === last) return; last = x; root.innerHTML = x; if (c && lpOf(c)) { KouzaLP.run(root); if (location.hash === '#oya') document.getElementById('oya').scrollIntoView(); } }; paint();   // 中身が変わった時だけ描き直す
     root.classList.toggle('has-bar', !!c);
     document.title = c ? c.name + '｜家勉部' : '講座｜家勉部';
     fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })
       .then(function (r) { return r.json(); }).then(function (d) {
+        if (wait) { wait = false; if (d && d.open) Kouza._open(d.open, d.room); c = get(); root.classList.toggle('has-bar', !!c); document.title = c ? c.name + '｜家勉部' : '講座｜家勉部'; return paint(); }
         if (!d || !d.open || !(d.room && Object.keys(d.room).length) && !LIST.some(function (x) { return !!d.open[x.id] !== !!x.open || (x.year && !!d.open[x.id + '_year'] !== !!x.yearOpen); })) return;
         Kouza._open(d.open, d.room); c = get(); paint();   // 受付中が変わった時だけ描き直す
-      }).catch(function () {});
+      }).catch(function () { if (wait) { wait = false; paint(); } });
   }
 })();

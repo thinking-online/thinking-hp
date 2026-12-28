@@ -657,9 +657,10 @@ function hardColors(file) {
       for (const m of await g.evaluate(LOOKS, 'main')) bad.push(gt + m);
       // 大きな絵と、次の文字・カードの間（塾長 2026/12/22：文字と写真の合間がなくて、プロが作ったように見えない）
       for (const m of await g.evaluate(() => [...document.querySelectorAll('.kz-kv')].map(k => { const n = k.nextElementSibling; return n ? Math.round(n.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 99; }).filter(d => d < 20))) bad.push(gt + '大きな絵と、下の文字の間が ' + m + 'px しかない（20px 以上あける）');
-      const hid = q === '?c=daigaku';   // 学部を選ぶ画面：申込のボタンと値段は、学部を選んだ後に出す
-      if (hid && (await g.$$('.kd-p')).length !== 20) bad.push(gt + '20の学部・日程が並んでいない');
-      if (!/daigaku|mhou|ckyotsu|dshi|tokushoho/.test(q) && await g.evaluate(() => /39,800/.test(document.body.innerText))) bad.push(gt + '一覧などに 39,800 円が出ている（値段は学部の中身のあと）');
+      const shut = !open && /daigaku|ckyotsu/.test(q), hid = shut || q === '?c=daigaku';   // 学部を選ぶ画面：申込のボタンと値段は、学部を選んだ後に出す
+      if (shut && await g.evaluate(() => /学部別|39,800/.test(document.body.innerText))) bad.push(gt + '受付のスイッチの前に、大学・学部別が出ている');
+      if (hid && !shut && (await g.$$('.kd-p')).length !== 20) bad.push(gt + '20の学部・日程が並んでいない');
+      if (!/mhou|dshi/.test(q) && !(open && /daigaku/.test(q)) && await g.evaluate(() => /39,800/.test(document.body.innerText))) bad.push(gt + '一覧などに 39,800 円が出ている（値段は学部の中身のあと）');
       for (const m of await g.$$eval('img', a => a.filter(i => { i.loading = 'eager'; return !i.getAttribute('src'); }).length ? ['絵のアドレスが空'] : [])) bad.push(gt + m);
       if (q.startsWith('?c=') && !hid && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
       if (q.startsWith('?c=') && !q.includes('an=1') && (await g.$('.kz-an'))) bad.push(gt + 'ふだんの見え方に「案」が出ている');

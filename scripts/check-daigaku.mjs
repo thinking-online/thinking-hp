@@ -24,4 +24,16 @@ await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
     await p.addStyleTag({ content: '.kz-bar, #tabbar, .ol-bar, .cs-tabs, .cs-bar { display: none !important }' }); for (const m of await p.evaluate(LOOKS, 'body')) bad.add(t + m);   // 下に固定の帯は、中身と重なって当たり前なので、外して見る
   } catch (e) { bad.add(t + e.message.split('\n')[0]); }
   await c.close(); } }));
+/* 受付のスイッチが入るまで、本番のアドレスではどこにも出ない・申し込めない（塾長 2026/12/28）。入れると、同じアドレスでそのまま出る */
+{ let on = false, called = []; const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await c.route('**/*', r => { const x = new URL(r.request().url()); if (x.origin !== H) return r.abort(); if (x.pathname.includes('/functions/')) return r.fulfill({ json: { open: { daigaku: on, sugaku: true }, room: {} } }); let f = path.join(ROOT, x.pathname); if (f.endsWith('/')) f += 'index.html'; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
+  const see = async u => { const p = await c.newPage(); p.on('pageerror', e => bad.add('スイッチ ' + u + '：エラー ' + e.message)); await p.goto(H + u); await p.waitForTimeout(700); const t = await p.evaluate(() => document.body.innerText); await p.close(); return /学部別|39,800|明治 法学部/.test(t); };
+  const U = ['/app/ippan/kouza/', '/app/ippan/kouza/?c=daigaku', '/app/ippan/kouza/?c=mhou', '/app/ippan/hogosha/?c=mhou', '/app/ippan/kouza/tokushoho.html'];
+  for (const u of U) if (await see(u)) bad.add('スイッチの前なのに出ている：' + u); on = true; for (const u of U) if (!await see(u)) bad.add('スイッチを入れたのに出ない：' + u);
+  // 家勉部の中：ログインした人がアドレスで開いた時
+  const inApp = async (id, o, api) => { on = o; const p = await c.newPage(); await p.goto(H + '/app/ippan/?pv=home'); await p.waitForTimeout(400);
+    const r = await p.evaluate(async ([id, api]) => { const X = Kouza.ctx, C = []; X.pv = null; X.pvSt = null; Kouza.have = {}; let h = 0; X.home = () => { h++; }; X.api = (op, b) => { C.push(op); return Promise.resolve(api[op] || {}); }; Kouza._open({}, {}); Kouza.open(id); await new Promise(r => setTimeout(r, 700)); const s = [...document.querySelectorAll('.ip-scr.on')].map(x => x.id).join(); return { h, s, C }; }, [id, api]); await p.close(); return r; };
+  const none = { irai: { irai: [] }, kouza: { kouza: { id: 'mhou', name: '明治 法学部 英語', status: 'none', open: true } } }, had = { irai: { irai: [{ no: 'R100001', uni: 'x', fac: 'y', status: 'new', at: new Date().toISOString(), deliver: '', reply: '', note: '' }] }, kouza: { kouza: { id: 'mhou', name: '明治 法学部 英語', status: 'paid', open: false } } };
+  for (const id of ['irai', 'mhou']) { let r = await inApp(id, false, none); if (!r.h || /irai|kouza/.test(r.s)) bad.add('スイッチの前なのに、家勉部で開く：' + id + ' ' + JSON.stringify(r)); r = await inApp(id, true, none); if (r.h || !/irai|kouza/.test(r.s)) bad.add('スイッチを入れたのに、家勉部で開かない：' + id + ' ' + JSON.stringify(r)); r = await inApp(id, false, had); if (r.h || !/irai|kouza/.test(r.s)) bad.add('もう申し込んだ人が、閉じた後に見られない：' + id + ' ' + JSON.stringify(r)); }
+  await c.close(); }
 await b.close(); bad.forEach(x => console.log('NG ' + x)); console.log(bad.size ? 'NG ' + bad.size : '全部 OK（' + n + '画面）'); process.exit(bad.size ? 1 : 0);

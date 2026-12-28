@@ -155,7 +155,9 @@
   }
   if (document.body.dataset.intro) {   // 紹介だけのページ（/app/ippan/hogosha/?c=講座）
     var ic = Kouza.find(Q.get('c') || 'sugaku1a'); if (!ic || ic.hidden || ic.subs) { location.replace('/app/ippan/kouza/' + (ic && ic.subs ? '?c=' + ic.id + '#oya' : '')); return; }
-    D = { intro: true, kouza: ic.id, name: ic.name, price: ic.price, status: 'applied', plans: [], has: [] }; document.title = ic.name + '｜保護者の方へ｜家勉部'; return draw();
+    D = { intro: true, kouza: ic.id, name: ic.name, price: ic.price, status: 'applied', plans: [], has: [] }; document.title = ic.name + '｜保護者の方へ｜家勉部';
+    if (ic.dai && !Kouza.daiOut()) { var no = function () { location.replace('/app/ippan/kouza/'); }; return void Kouza.openFetch().then(function () { Kouza.daiOut() ? draw() : no(); }, no); }   // 大学・学部別は、受付のスイッチが入るまで出さない
+    return draw();
   }
   if (PV) return sample();
   window.addEventListener('hashchange', load);

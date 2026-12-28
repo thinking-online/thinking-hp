@@ -82,10 +82,25 @@
   }
   function leave() { H = null; KR().leave(); }
   function mdp(x) { return +x.slice(0, 2) + '/' + +x.slice(2); }
-  function shelf(s, off) {   // 過去問の棚：1年度＝1冊。背の高さ＝ページ数。開いた年度は色がつく（この端末の記録）
-    var L = s.kaisetsu || [], Y = [], op = (ls('gk_kako') || {})[s.id] || {}; L.forEach(function (k) { var y = Y.filter(function (z) { return z.y === k[0]; })[0]; if (!y) Y.push(y = { y: k[0], p: 0, n: 0, m: 0, o: 0 }); y.p = Math.max(y.p, k[2]); y.n++; if (k[3]) y.m++; if (op[k[0] + (k[1] ? '-' + k[1] : '')]) y.o = 1; }); if (!Y.length) return '';
-    var ps = Y.map(function (y) { return y.p; }), lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
-    return '<section class="gk-o"><h2>過去問 徹底解説<span>' + Y.length + '年度分' + (L.length > Y.length ? '・' + L.length + '冊' : '') + '</span></h2><ul class="' + (Y.length > 7 ? 'many' : '') + '">' + Y.map(function (y) { var mk = y.m === y.n; return '<li' + (y.o ? ' class="op"' : '') + ' style="--h:' + Math.round(118 + (hi > lo ? (y.p - lo) / (hi - lo) * 26 : 12)) + 'px"><button type="button" data-o="' + y.y + '"' + (off ? ' disabled' : '') + ' aria-label="' + y.y + '年度の徹底解説 ' + (y.n > 1 ? y.n + '冊' : y.p + 'ページ') + (mk ? '（答えを確認中）' : '') + (y.o ? '（開いた）' : '') + '"><b>' + y.y + '</b>' + (mk ? '<small>答えを確認中</small>' : '') + '</button></li>'; }).join('') + '</ul>' + (off ? '' : '<p class="gk-k">開いた年度に、色がつきます</p>') + '</section>';
+  /* 過去問の徹底解説：大学の色の表紙に、大学の絵。上に出ている付箋1枚＝大問1つ（日が2つ以上ある年度は、付箋1枚＝1日分）。その解説を開くと黄色くなる。
+     本の右の紙の厚み＝ページ数。開いた記録はこの端末だけ：gk_kako { 学部: { '2026' か '2026-0201': [開いた大問の番号…] } }（はじめから開いた時は空の並び） */
+  function pages(s, id) { return ((window.GAKUBU_PAGES || {})[s.id] || {})[id] || [[], 0]; }
+  function bid(k) { return k[0] + (k[1] ? '-' + k[1] : ''); }
+  function seenK(s) {
+    if (X().PV && !X().look) { if (X().params.get('prog') === 'zero' || X().params.get('mae')) return {}; var o = {}; (s.kaisetsu || []).forEach(function (k, i, L) { var a = L[L.length - 1][0], n = pages(s, bid(k))[0].map(function (_, z) { return z; }); if (k[0] === a) o[bid(k)] = n; else if (k[0] === a + 1) o[bid(k)] = n.slice(0, 2); }); if (s.kaisetsu && s.kaisetsu[0][1]) delete o[bid(s.kaisetsu[s.kaisetsu.length - 1])]; return o; }   // 見本の進み具合
+    var v = (ls('gk_kako') || {})[s.id] || {}; Object.keys(v).forEach(function (k) { if (!Array.isArray(v[k])) v[k] = []; }); return v;
+  }
+  function tabs(s, L, op) { return L.length > 1 ? L.map(function (k) { return !!op[bid(k)]; }) : pages(s, bid(L[0]))[0].map(function (_, i) { return (op[bid(L[0])] || []).indexOf(i) >= 0; }); }
+  function book(s, L, op, big) {   // L … その年度の本（日ごと）
+    var t = tabs(s, L, op), p = Math.max.apply(null, L.map(function (k) { return k[2]; })), mk = L.every(function (k) { return k[3]; });
+    return '<span class="gk-bk' + (big ? ' big' : '') + (L.length > 1 ? ' pile' : '') + '" style="--t:' + (3 + Math.min(4, Math.round(p / 40))) + 'px"><span class="tab">' + t.map(function (x) { return '<i' + (x ? ' class="on"' : '') + '></i>'; }).join('') + '</span><span class="cov"><b>' + L[0][0] + '</b><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt="" loading="lazy"><small>' + (mk ? '照合中' : '徹底解説') + '</small></span></span>';
+  }
+  function shelf(s, off) {
+    var L = s.kaisetsu || [], Y = [], op = seenK(s); if (!L.length) return ''; L.forEach(function (k) { if (Y.indexOf(k[0]) < 0) Y.push(k[0]); });
+    var days = L.length > Y.length;
+    return '<section class="gk-o"><h2>過去問 徹底解説<span>' + Y.length + '年度分' + (days ? '・' + L.length + '冊' : '') + '</span></h2><ul>' + Y.map(function (y) {
+      var B = L.filter(function (k) { return k[0] === y; }), t = tabs(s, B, op), n = t.filter(Boolean).length, any = B.some(function (k) { return op[bid(k)]; }), w = off ? (B.length > 1 ? B.length + '日分' : B[0][2] + 'ページ') : n ? (B.length > 1 ? n + '/' + t.length + '日分' : '大問 ' + n + '/' + t.length) : any ? '開いた' : B.length > 1 ? B.length + '日分' : 'まだ';
+      return '<li><button type="button" data-o="' + y + '"' + (off ? ' disabled' : '') + ' aria-label="' + y + '年度の徹底解説 ' + w + (B.every(function (k) { return k[3]; }) ? '（照合中）' : '') + '">' + book(s, B, op) + '<em' + (n || any ? ' class="on"' : '') + '>' + w + '</em></button></li>'; }).join('') + '</ul>' + (off ? '' : '<p class="gk-k"><span><i class="y"></i>付箋1枚が、' + (days ? '1日分' : '大問1つ') + '。解説を開くと黄色くなります</span></p>') + '</section>';
   }
   function md(x) { var a = x.split('/'); return new Date(Date.UTC(2027, a[0] - 1, +a[1])).toISOString().slice(0, 10); }
   function gap(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
@@ -158,21 +173,21 @@
       var f = x.querySelector('i.ha') || x.querySelector('li button i:not(.ok)'); if (f && c.d) { var li = f.closest('li'); x.querySelector('.ls').scrollTop = Math.max(0, li.offsetTop - 60); }
     }
     function hon1(y) {   // 過去問の年度の本。日程が2つ以上ある年は、上で選ぶ
-      var L = s.kaisetsu.filter(function (k) { return k[0] === y; }), at = 0, op = (ls('gk_kako') || {})[s.id] || {}; if (dx) L.forEach(function (k, i) { if (k[1] && mdp(k[1]) === dx) at = i; });
+      var L = s.kaisetsu.filter(function (k) { return k[0] === y; }), at = 0; if (dx) L.forEach(function (k, i) { if (k[1] && mdp(k[1]) === dx) at = i; });
       function draw1() {
-        var k = L[at], id = k[0] + (k[1] ? '-' + k[1] : ''), pg = ((window.GAKUBU_PAGES || {})[s.id] || {})[id] || [[], 0];
-        var x = sheet('<div class="cv"><div class="bk"><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt=""><b>' + y + '</b></div><div><p class="k">過去問 徹底解説</p><h2>' + y + '年度</h2><p class="ds">' + esc(s.name) + (k[1] ? '　' + mdp(k[1]) + 'の問題' : '') + '<br>' + k[2] + 'ページ' + (k[3] ? '・<b>答えを確認中</b>' : '') + '</p></div></div>' +
+        var k = L[at], id = bid(k), pg = pages(s, id), op = seenK(s), on = op[id] || [];
+        var x = sheet('<div class="cv">' + book(s, [k], op, 1) + '<div class="m"><p class="k">過去問 徹底解説</p><h2>' + y + '年度</h2><p class="ds">' + esc(s.name) + (k[1] ? '　' + mdp(k[1]) + 'の問題' : '') + '<br>' + k[2] + 'ページ' + (k[3] ? '・<b>答えを確認中</b>' : '') + '</p></div></div>' +
           (L.length > 1 ? '<div class="dy" role="group" aria-label="問題の日を選ぶ">' + L.map(function (z, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === at) + '">' + mdp(z[1]) + (z[3] ? '<small>答えを確認中</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
-          '<div class="ls"><ol>' + pg[0].map(function (q) { return '<li><button type="button" data-pg="' + q[1] + '"><i class="ro">' + esc(q[0].replace(/ /g, '')) + '</i><b>大問 ' + esc(q[0]) + ' の解説</b><small>' + q[1] + 'ページから</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + (pg[1] ? '<li><button type="button" data-pg="' + pg[1] + '"><i>' + K.ic(K.I.check) + '</i><b>答えの一覧</b><small>' + pg[1] + 'ページ</small>' + K.ic(K.I.chev) + '</button></li>' : '') + '</ol></div>' +
+          '<div class="ls"><ol>' + pg[0].map(function (q, i) { return '<li><button type="button" data-pg="' + q[1] + '" data-q="' + i + '"><i class="ro' + (on.indexOf(i) >= 0 ? ' hi' : '') + '">' + esc(q[0].replace(/ /g, '')) + '</i><b>大問 ' + esc(q[0]) + ' の解説</b><small>' + q[1] + 'ページから</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + (pg[1] ? '<li><button type="button" data-pg="' + pg[1] + '"><i>' + K.ic(K.I.check) + '</i><b>答えの一覧</b><small>' + pg[1] + 'ページ</small>' + K.ic(K.I.chev) + '</button></li>' : '') + '</ol></div>' +
           (pg[0].length ? '<p class="nt">スマホによっては、1ページ目から開きます。右のページの数まで進んでください。</p>' : '') + (k[3] ? '<p class="nt">「答えを確認中」は、解答がほかの資料と合っているかを、まだ確かめている途中の年度です。</p>' : '') + '<div class="ft one"><button type="button" class="t-btn" data-pg="1">' + (op[id] ? 'もう一度ひらく' : 'はじめから読む') + '</button></div>');
-        K.on(x, '[data-i]', function (b) { at = +b.dataset.i; draw1(); }); K.on(x, '[data-pg]', function (b) { read(b, id, +b.dataset.pg); });
+        K.on(x, '[data-i]', function (b) { at = +b.dataset.i; draw1(); }); K.on(x, '[data-pg]', function (b) { read(b, id, +b.dataset.pg, b.dataset.q, draw1); });
       }
       draw1();
     }
-    function read(b, id, pg) {   // PDF を開く。先に空の窓を開けておく（通信を待ってから開くと、iPhone が止める）
+    function read(b, id, pg, q, re) {   // PDF を開く。先に空の窓を開けておく（通信を待ってから開くと、iPhone が止める）
       if (X().PV && !X().look) return X().toast('見本なので、開きません');
       var jl = window.Juku && Juku.on && Juku.inLine(), w = jl ? null : window.open('', '_blank'); b.disabled = true;
-      K.api('room_kaisetsu', { kouza: s.id, y: id }).then(function (r) { b.disabled = false; var u = r.pdf.url + (pg > 1 ? '#page=' + pg : ''), o = ls('gk_kako') || {}; (o[s.id] = o[s.id] || {})[id] = 1; ls('gk_kako', o); var c = e.querySelector('[data-o="' + id.slice(0, 4) + '"]'); if (c) c.closest('li').classList.add('op'); if (jl) return Juku.out(u); if (w) w.location.href = u; else location.href = u; }, function () { b.disabled = false; if (w) w.close(); X().toast('開けませんでした。もう一度押してください'); });
+      K.api('room_kaisetsu', { kouza: s.id, y: id }).then(function (r) { b.disabled = false; var u = r.pdf.url + (pg > 1 ? '#page=' + pg : ''), o = ls('gk_kako') || {}, a = seenK(s), z = a[id] || (a[id] = []); if (q != null && z.indexOf(+q) < 0) z.push(+q); o[s.id] = a; ls('gk_kako', o); re(); var se = e.querySelector('.gk-o'); if (se) { se.outerHTML = shelf(s); K.on(e, '[data-o]', function (c) { hon1(+c.dataset.o); }); } if (jl) return Juku.out(u); if (w) w.location.href = u; else location.href = u; }, function () { b.disabled = false; if (w) w.close(); X().toast('開けませんでした。もう一度押してください'); });
     }
     function dates() { var x = sheet('<p class="k">' + esc(s.name) + '</p><h2>受ける日はいつですか</h2><p class="ds">いちばん最初に受ける日を選ぶと、「試験まで何日」が出ます。あとで変えられます。</p><div class="dt">' + ds.map(function (d) { return '<button type="button" data-d="' + d + '">' + d + '</button>'; }).join('') + '</div>'); K.on(x, '[data-d]', function (b) { var c = ls('gk_date') || {}; c[s.id] = b.dataset.d; ls('gk_date', c); x.close(); home(); }); }
     again();

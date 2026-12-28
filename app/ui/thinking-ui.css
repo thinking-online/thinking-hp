@@ -134,7 +134,7 @@
 /* ── 大学・学部別講座（買った後の部屋）の色。2026/12/28。#s-room.gk の中だけで入れかわる（形は app/ippan/gakubu.css・画面は gakubu.js）。
    校色は data-uni ごとに、面・線・押す所だけに使う。正解は緑・不正解は橙（校色の赤とまぎれないように）。--gk-mk は根拠の文の色・--gk-sky は大学の絵の空 */
 .gk { --canvas: #f1f1ee; --surface: #ffffff; --sunken: #ecece7; --hair: #dcdcd6; --line: #b9bab6; --ink: #20222a; --ink2: #434753; --muted: #5f636f; --on-brand: #fffdf8; --on-accent: #fffdf8; --yellow: #fffdf8;
-  --good: #2c6b2f; --good-soft: #e4f0df; --crit: #a8480c; --crit-soft: #fbeadd; --gold: #6e5410; --gold-soft: #f7efd6; --gk-mk: #ffe58a; --gk-sky: #f6f0e8;
+  --good: #2c6b2f; --good-soft: #e4f0df; --crit: #a8480c; --crit-soft: #fbeadd; --gold: #6e5410; --gold-soft: #f7efd6; --gk-mk: #ffe58a; --gk-sky: #f6f0e8; --gk-sora: #f6f0e8; --gk-kami: #fbf7ec; --gk-kami2: #bdb49d; --gk-fu: #f5c518; --gk-fui: #20222a;   /* sora 本の絵の空・kami 紙の束・fu 付箋（昼も夜も同じ） */
   --f-disp: var(--f-ja); --f-en: "Source Serif 4", Georgia, "Times New Roman", serif; --r-xl: 14px; --r-lg: 8px; --r-md: 8px; --r-sm: 5px; --r-xs: 3px; --sh: 0 0 0 1px var(--hair); }
 .gk[data-uni="waseda"] { --brand: #7a1029; --on-brand2: #ecc9cf; --accent: #7a1029; --accent-soft: #f6e9eb; --on-yellow: #7a1029; }
 .gk[data-uni="keio"] { --brand: #10295c; --on-brand2: #c3cee6; --accent: #10295c; --accent-soft: #e8ecf5; --on-yellow: #10295c; }

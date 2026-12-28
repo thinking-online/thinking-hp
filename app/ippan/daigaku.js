@@ -72,6 +72,7 @@
       ['mbun-kyotsu', '多義語・共通語', [1]],
       ['mbun-hasei', '活用形・派生語', [2]],
       ['mbun-chobun', '長文読解', [3]],
+      ['mbun-kaiwa', '会話文・物語文', [4]],
     ],
     mkeiei: [
     ],

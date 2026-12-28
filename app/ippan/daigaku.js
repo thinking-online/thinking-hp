@@ -71,6 +71,7 @@
       ['mkokusai-tango', '単語帳', [6]],
     ],
     azen: [
+      ['azen-senryaku', '戦略編', [0]],
       ['azen-chobun', '長文読解', [1]],
       ['azen-kuusho', '長文の空所補充', [2]],
       ['azen-bunpo', '文法', [3]],
@@ -81,7 +82,14 @@
     rbun: [
     ],
     ckyotsu: [
+      ['ckyotsu-senryaku', '戦略編', [0]],
+      ['ckyotsu-bunpo', '文法・語法', [1]],
+      ['ckyotsu-ayamari', '誤り指摘', [2]],
+      ['ckyotsu-kaiwa', '会話文', [3]],
+      ['ckyotsu-kuusho', '長文の空所補充', [4]],
+      ['ckyotsu-naiyou', '長文の内容理解', [5]],
       ['ckyotsu-tango', '単語帳', [6]],
+      ['ckyotsu-moshi', '総合模試', [7, 8]],
     ],
     cbun: [
     ],

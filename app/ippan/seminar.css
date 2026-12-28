@@ -21,12 +21,11 @@
 
 /* 画像つきの形（.pic）：画像は 4:5 のまま。ボタンまで1画面に入るように、画面の高さに合わせて縮める */
 .sm-sheet.pic { padding-top: 16px; }
-.sm-img { display: block; width: auto; max-width: 100%; height: auto; max-height: max(160px, calc(92vh - 264px)); aspect-ratio: 4 / 5; margin: 0 auto; border-radius: var(--r-lg); object-fit: contain; }
+.sm-img { display: block; width: auto; max-width: 100%; height: auto; max-height: max(160px, calc(92vh - 224px)); aspect-ratio: 4 / 5; margin: 0 auto; border-radius: var(--r-lg); object-fit: contain; }
 .sm-x.on-img { top: 22px; right: 26px; width: 40px; height: 40px; background: color-mix(in srgb, var(--brand) 72%, transparent); color: var(--on-brand); }
 .pic .sm-l { margin-top: 12px; font-size: 14px; line-height: 1.6; }
-.pic .sm-n { margin-top: 10px; padding-top: 8px; }
-.pic .sm-h { margin-top: 4px; }
-.pic .t-btn { margin-top: 10px; }
+.pic .sm-h { margin-top: 10px; }
+.pic .t-btn { margin-top: 12px; }
 
 /* 細い帯：下のタブのすぐ上。タブが出ていない画面（家勉部・単語のテストなど）では見えない */
 .sm-bar { display: none; }

@@ -53,7 +53,7 @@ async function one({ w, h, theme, t, url, lv, pic }) {
     const z = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), i = r('.sm-img'), b = r('.sm-sheet .t-btn'), s = document.querySelector('.sm-sheet'); return { hi: i.width / i.height, top: i.top, btn: innerHeight - b.bottom, sc: s.scrollHeight - s.clientHeight, w: i.width, alt: document.querySelector('.sm-img').alt }; });
     ok(Math.abs(z.hi - .8) < .01 && z.top >= 0 && z.btn >= 0 && z.sc <= 1 && z.w > 150 && /12\/28.*から/.test(z.alt), n + '：画像は 4:5・ボタンまで1画面 ' + JSON.stringify(z)); }
   ok(await has(p, '.sm-sheet.on'), n + '：開いた時に1回出る'); ok(await p.locator('.sm-sheet .t-btn').count() === 1 && await p.locator('.sm-sheet .t-btn').innerText() === (join ? '参加する' : 'わかった'), n + '：ボタンは1つ・言葉');
-  ok(await p.locator('[data-semigo]').count() === (join ? 1 : 0), n + '：入口が無い時に「参加する」を出さない'); ok(/無料。/.test(await p.innerText('.sm-sheet')) && /講座のご案内/.test(await p.innerText('.sm-sheet')), n + '：無料と、最後のご案内');
+  ok(await p.locator('[data-semigo]').count() === (join ? 1 : 0), n + '：入口が無い時に「参加する」を出さない'); ok(!/講座のご案内/.test(await p.innerText('.sm-sheet')) && /無料/.test(await p.innerText('.sm-sheet')) === !pic, n + '：「講座のご案内」は書かない・「無料」は画像の中か、文字の形だけ');
   await looks(p, '.sm-sheet', n); await shot(p, n + '-sheet');
   await p.click('.sm-x'); await p.waitForTimeout(350); ok(!await has(p, '.sm-sheet') && await has(p, '.sm-bar'), n + '：閉じると帯だけ');
   await looks(p, '.sm-bar', n + ' 帯'); await shot(p, n + '-bar');

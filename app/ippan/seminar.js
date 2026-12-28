@@ -29,7 +29,6 @@
   function face(w, a, m, join) {   // 画像つきの形
     return '<img class="sm-img" src="' + big() + '" width="800" height="1000" alt="' + esc(S.title.replace(/\n/g, '') + '（' + a.day + a.t + 'から）') + '">' +
       '<button class="sm-x on-img" type="button" data-semix aria-label="とじる">' + X_SVG + '</button>' + (S.lead ? '<p class="sm-l">' + esc(S.lead) + '</p>' : '') +
-      '<p class="sm-n"><b>無料。</b><span>最後に講座のご案内があります。</span></p>' +
       '<p class="sm-h">' + (w === 'before' ? '<b>' + m.t + '</b>から、ここから入れます' : !join ? 'いま、入口を準備しています' : w === 'live' ? 'いま開催中' : 'まもなく始まります') + '</p>' +
       (join ? go('t-btn go', '参加する') : '<button class="t-btn go" type="button" data-semix>わかった</button>');
   }
@@ -40,7 +39,7 @@
       '<p class="sm-k">' + (w === 'live' ? 'いま開催中' : w === 'soon' ? 'まもなく始まります' : 'オンラインセミナー') + '</p>' +
       '<div class="sm-w"><span class="sm-d">' + a.day + '</span><span class="sm-t"><b>' + a.t + '</b><small>から</small></span></div>' +
       '<h3 id="smH">' + lines(S.title) + '</h3>' + (S.lead ? '<p class="sm-l">' + esc(S.lead) + '</p>' : '') +
-      '<p class="sm-n"><b>無料。</b><span>最後に講座のご案内があります。</span></p>' +
+      '<p class="sm-n"><b>無料</b></p>' +
       (join ? go('t-btn go', '参加する') : '<p class="sm-h">' + (w === 'before' ? '<b>' + m.t + '</b>から、ここから入れます' : 'いま、入口を準備しています') + '</p><button class="t-btn go" type="button" data-semix>わかった</button>');
   }
   function fill(w) { sheet.dataset.w = w + !!S.url; sheet.innerHTML = body(w); sheet.classList.toggle('pic', !!big());

@@ -85,6 +85,7 @@
     hteitei: [
     ],
     kdai: [
+      ['kdai-senryaku', '戦略編', [0]],
       ['kdai-kaiwa', '会話文・段落整序', [1]],
       ['kdai-kuusho', '空所補充・内容一致', [2]],
       ['kdai-chobun', '下線部・内容一致', [3]],
@@ -96,6 +97,7 @@
     dshi: [
     ],
     rits: [
+      ['rits-senryaku', '戦略編', [0]],
       ['rits-naiyou', '内容一致・主題', [1]],
       ['rits-kuusho', '空所補充・指示内容', [2]],
       ['rits-kaiwa', '会話文', [3]],

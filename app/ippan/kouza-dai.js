@@ -41,7 +41,7 @@
     if (!c.vols) return ''; return '<div class="kd-hy' + (one ? ' one' : '') + '" style="--n:' + c.vols.length + '" role="img" aria-label="' + esc(facOf(c)) + 'の問題集の表紙。Vol.0 から Vol.' + (c.vols.length - 1) + ' まで">' + c.vols.map(function (v, i) { return cov(c.id, i); }).join('') + '</div>' + NOTE;
   }
   /* 画面の見本の写真（kouza/shots/gk-id.webp・gk-id-hon.webp。scripts/dai-shots.mjs で撮る）。全部の巻がそろった学部だけ。まだの学部は、同じ大学か早稲田 商学部の画面を、名前つきで見せる */
-  var SHOT = ['wsho', 'ksho', 'mhou', 'mseikei', 'msho', 'mjoho', 'mkokusai', 'azen', 'rbun', 'ckyotsu', 'cbun', 'hteitei', 'kdai', 'kgaku', 'dshi', 'rits'];
+  var SHOT = ['wsho', 'ksho', 'mhou', 'mseikei', 'msho', 'mbun', 'mjoho', 'mkokusai', 'azen', 'rbun', 'ckyotsu', 'cbun', 'chou', 'hteitei', 'kdai', 'kgaku', 'dshi', 'rits'];
   function shots(c) {
     if (!SHOT.length) return ''; var id = SHOT.indexOf(c.id) >= 0 ? c.id : (D().sets.filter(function (t) { return t.uni === c.uni && SHOT.indexOf(t.id) >= 0; })[0] || { id: 'wsho' }).id, t = D().sets.filter(function (x) { return x.id === id; })[0];
     var P = function (n, a, b) { return '<figure><span><img src="/app/ippan/kouza/shots/gk-' + id + n + '.webp" width="600" height="1300" alt="' + a + '" loading="lazy"></span><figcaption>' + b + '</figcaption></figure>'; };

@@ -108,7 +108,7 @@
 .yn-h { margin: 22px 0 6px 28px; font-size: 17px; font-weight: 900; line-height: 1.6; }
 .yn-p .yn-ja { margin: 6px 0 2px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); font-size: 14px; line-height: 1.85; }
 .yn-p .yn-h + .yn-ja { margin-left: 28px; }
-.yn-t, .yn-allja button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink2); font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
+.yn-p .yn-t, .yn-allja button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink2); font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
 .yn-t { margin-top: 6px; }
 .yn-g.ev .yn-t, .yn-p .yn-g.ev .yn-ja { background: var(--surface); }
 .yn-allja { display: flex; justify-content: flex-end; margin: 0 6px 8px; }
@@ -192,6 +192,38 @@
 @media (min-width: 720px) { .yn-b .ke-o { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 700px) { .yn-b { max-height: 34vh; } .yn-bar { min-height: 42px; } .rm-foot.yn-s { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .yn-g.hit { animation: none; background: var(--gold-soft); } }
+
+/* 自己採点（記述。kouza-eigo.js の J） */
+.yj-fr { margin: 0 0 10px !important; padding: 9px 12px; border-radius: var(--r-md); background: var(--sunken); font-size: 15px; line-height: 1.7; }
+.yj-fr b { white-space: nowrap; }
+.yj-t { display: block; width: 100%; padding: 10px 12px; font-size: 16px; line-height: 1.7; resize: none; }
+.yj-pa { margin: 0; padding: 14px 12px; border-radius: var(--r-md); background: var(--sunken); font-size: 15px; font-weight: 700; text-align: center; }
+.ke-sc2 .yj-ov { color: var(--crit); }
+.yn-r .yj-my { margin: 0 0 10px; }
+.yj-w { margin: 0 0 10px !important; padding: 9px 12px; border-radius: var(--r-md); background: var(--crit-soft); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.6; }
+.yj-v { padding: 12px 14px; border-radius: var(--r-md); background: var(--good-soft); color: var(--ink); }
+.yj-v small { display: block; font-size: 12px; font-weight: 700; color: var(--good); }
+.yj-v p { font-size: 16px; font-weight: 700; line-height: 1.75; }
+.yj-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 4px; font-size: 15px; font-weight: 900; line-height: 1.5; }
+.yj-h span { display: flex; align-items: baseline; gap: 2px; font-size: 13px; white-space: nowrap; }
+.yj-h b { font-size: 18px; }
+.yj-n { font-size: 14px; color: var(--ink2); }
+.yj-pt { margin: 0; padding: 0; list-style: none; }
+.yj-pt li { padding: 12px 0; border-top: 1px solid var(--line); }
+.yj-pt .h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-weight: 900; line-height: 1.55; }
+.yj-pt .h span { flex: none; font-size: 13px; line-height: 1.8; color: var(--ink2); }
+.yj-pt .d { margin-top: 2px; font-size: 14px; line-height: 1.75; }
+.yj-g { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 9px; }
+.yj-g button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 6px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
+.yj-g i, .yj-r i { font-style: normal; font-size: 17px; font-weight: 900; line-height: 1; }
+.yj-g .g2[aria-pressed="true"] { border-color: var(--good); background: var(--good); color: var(--surface); }
+.yj-g .g1[aria-pressed="true"] { border-color: var(--warn); background: var(--warn); color: var(--surface); }
+.yj-g .g0[aria-pressed="true"] { border-color: var(--crit); background: var(--crit); color: var(--surface); }
+.yn-r .yj-r { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; margin-top: 7px; padding: 0 11px; border-radius: var(--r-xs); background: var(--sunken); font-size: 13px; font-weight: 700; line-height: 1; }
+.yj-r.g2 { color: var(--good); }
+.yj-r.g1 { color: var(--warn); }
+.yj-r.g0 { color: var(--crit); }
+.yn-r .ke-more dt small { margin-left: 0; }
 
 /* 単語帳の1枚（kouza-eigo.js の tango()）。土台は kouza-room.css の .rm-card */
 .yt .rm-card-w b.l { font-size: clamp(22px, 6.4vw, 28px); text-wrap: balance; }

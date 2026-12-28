@@ -47,7 +47,9 @@ for u,i,it in items(S):
             if r['k']=='U':
                 q+=1;opt(I,r['o'],r['w'],[r['v']])
                 k=('(%s)'%r['n'] if r['n'] else '')+r['u']
-                if T.count(k)!=1: bad(I,'下線の語句が文の中にちょうど1つない',r['u'],T.count(k))
+                if r.get('er'):
+                    if sorted(re.findall(r'⟦(\d)\|',T))!=sorted(r['o']): bad(I,'誤り指摘の下線の数')
+                elif T.count(k)!=1: bad(I,'下線の語句が文の中にちょうど1つない',r['u'],T.count(k))
             elif r['k']=='G':
                 q+=len(r['b']);opt(I,r['o'],r['w'],[b[1] for b in r['b']])
                 for b in r['b']:
@@ -72,7 +74,7 @@ for u,i,it in items(S):
             else: opt(J,r['o'],r['w'],[r['v']])
             if kd in('para','word','ref') and T.count('⟦%s|'%r['n'])!=1: bad(J,'下線の印',r['n'])
             if kd=='hole' and T.count('( %s )'%r['n'])!=1: bad(J,'空所の印',r['n'],T.count('( %s )'%r['n']))
-            if kd=='hole' and not re.match('[A-Jⅰ-ⅹ1-9イロハニあ-え]$',r['n']): bad(J,'空所の記号が画面で使えない（A〜J・1〜9・ⅰ〜ⅹ）',r['n'])
+            if kd=='hole' and not re.match('([A-Ja-jⅰ-ⅹイロハニあ-え]|[1-9]\\d?)$',r['n']): bad(J,'空所の記号が画面で使えない（A〜J・1〜9・ⅰ〜ⅹ）',r['n'])
             if kd=='text' and not(r.get('s') or r.get('i')): bad(J,'設問文が無い')
         elif k=='T':
             if r['v'] not in('T','F'): bad(J,'T/F')
@@ -102,6 +104,8 @@ for u,i,it in items(S):
     for t in [r.get('x','') for r in m['q']]+[w[1] for r in m['q'] for w in (r.get('w') or {}).values()]:
         for x in re.findall(r'第(\d+)段落',t):
             if int(x)>np: bad(I,'無い段落の番号',x,t[:30])
+for a,b in S.get('try') or []:
+    if not(0<=a<len(S['units']) and 1<=b<=len(S['units'][a]['L'])): bad('try','お試しの番号（単元は0から・問は1から）',a,b)
 print('単元',len(S['units']),'画面の問題',n,'答える所',q,'／ 気になる所',len(B))
 c=collections.Counter(b[1] for b in B);print(dict(c))
 sh=collections.Counter()

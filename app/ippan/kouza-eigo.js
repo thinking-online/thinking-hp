@@ -270,6 +270,7 @@
     function go(i, open) { cur = i; if (open) shut = false; draw(); B.scrollTop = 0; to(done ? D.querySelector('.yn-g.ev') || D.querySelector('.cur') : D.querySelector('.cur')); }
 
     /* 下のシート */
+    var twin = L.some(function (r, i) { return r.n && L.some(function (x, j) { return j < i && x.n === r.n && x.l !== r.l; }); });   // 問1 と 問2 に同じ記号 (A) がある時は、番号の帯に「問1」などの区切りを出す
     function clock() { var x = Math.floor(sec / 60); return x + ':' + ('0' + sec % 60).slice(-2); }
     function drawBar() {
       var n = L.filter(function (_, i) { return done && done !== 'gave' && good(i); }).length, ok = n >= (m.go || L.length);
@@ -281,7 +282,7 @@
     }
     function drawNav() {
       nav.hidden = L.length < 2;
-      nav.innerHTML = L.map(function (r, i) { return (m.no && r.l && (!i || L[i - 1].l !== r.l) ? '<span class="yn-l1">' + esc(r.l.replace('設問', '設問 ')) + '</span>' : '') + '<button type="button" data-n="' + i + '" class="' + (done ? done === 'gave' || Q.indexOf(i) >= 0 ? '' : good(i) ? 'ok' : 'ng' : full(i) ? 'in' : '') + (String(no(i)).length > 1 ? ' w' : '') + '" aria-pressed="' + (i === cur) + '" aria-label="' + esc(name(i)) + (done ? done === 'gave' ? '' : Q.indexOf(i) >= 0 ? '（採点はこれから）' : good(i) ? '（正解）' : '（不正解）' : full(i) ? '（答えた）' : '（まだ）') + '">' + esc(no(i)) + '</button>'; }).join('') + (done && !pend && res.innerHTML ? '<button type="button" class="w" data-sum>まとめ</button>' : '');
+      nav.innerHTML = L.map(function (r, i) { return ((m.no || twin) && r.l && (!i || L[i - 1].l !== r.l) ? '<span class="yn-l1">' + esc(r.l.replace('設問', '設問 ')) + '</span>' : '') + '<button type="button" data-n="' + i + '" class="' + (done ? done === 'gave' || Q.indexOf(i) >= 0 ? '' : good(i) ? 'ok' : 'ng' : full(i) ? 'in' : '') + (String(no(i)).length > 1 ? ' w' : '') + '" aria-pressed="' + (i === cur) + '" aria-label="' + esc(name(i)) + (done ? done === 'gave' ? '' : Q.indexOf(i) >= 0 ? '（採点はこれから）' : good(i) ? '（正解）' : '（不正解）' : full(i) ? '（答えた）' : '（まだ）') + '">' + esc(no(i)) + '</button>'; }).join('') + (done && !pend && res.innerHTML ? '<button type="button" class="w" data-sum>まとめ</button>' : '');
       nav.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { go(+b.dataset.n, true); }; });
       var sm = nav.querySelector('[data-sum]'); if (sm) sm.onclick = function () { shut = true; draw(); window.scrollTo({ top: res.getBoundingClientRect().top + scrollY - 70, behavior: still() ? 'auto' : 'smooth' }); };
       var on = nav.querySelector('[aria-pressed="true"]'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + 22;

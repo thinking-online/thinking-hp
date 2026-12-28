@@ -109,6 +109,9 @@
 2. 解く＋校正（`TEHON_kousei.md` を渡す）：`md.py … blind` を解く → `md.py … kousei` を読む → `naoshi*.json`。`ans.py` で答えの突き合わせ、`fix.py` で `src1.json` と `seigo.json`。問題を変えた問いは、答えを知らない担当がもう一度。
 3. 組む・確かめる：`build.py` → `run.js all`（全問を画面で正解どおりに。4つ同時）→ `W=0〜3 run.js look`（390・320・1280・夜）→ `eigo_print.js`（FROM・STEP で分ける）→ `upload.py`。
 4. 原稿の控え：`src1.json`・`seigo.json`・`naoshi*.json`・`parse.py` を `講座/_src.json` に。中身はリポジトリに入れない。
+5. 続けて動かす道具：`split.sh`（単元で分けて問題と校正の紙を作る）→ `kumu.sh`（直しを当てる → 検査 → 組む → 全問。部屋ごとの後始末は `ato.py`）→ `dasu.sh`（PDF → 置き場）。単語カードがある部屋は、先に `daigaku.js` に1行足し、最新の main にしてから `dasu.sh`。
+6. 年度と数の確かめ：`nendo.py`（単語カードの「出題：◯年度」を徹底解説の文字と照合）・`kazoe.py`（徹底解説の解答一覧から、設問ごとの型を1問ずつ出す。戦略編の「型ごとの出題数」はこれで突き合わせる）。
+- カードの注（`v.x`）・意味・訳にはタグが使えない（`<br>` が字のまま出る）。活用形は言い換え（`y`）に入れず、注に「活用：…」と書く。
 
 ## 20セットを作る時の共通の道具（`scripts/kouza-room/eigo/`。2026/12/28）
 

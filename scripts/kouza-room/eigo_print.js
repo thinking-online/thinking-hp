@@ -88,7 +88,7 @@ body{font-family:"Ja","Ipa";color:#1c1c20;font-size:9.4pt;line-height:1.62;-webk
 .hd{position:relative;height:17.4mm;border-bottom:.9pt solid ${RM.c};margin:0 0 4mm}article{margin-bottom:4.6mm}.hd .k{position:absolute;left:0;top:1mm;font-size:8pt;line-height:4mm;color:#4c4d55;white-space:nowrap}.hd .k b{color:#1c1c20;margin-left:2.5mm}.hd h1{position:absolute;left:0;top:6.5mm;font-size:16pt;line-height:8mm;font-weight:700;white-space:nowrap;margin:0}
 .rec{position:absolute;right:0;top:1mm;display:grid;grid-auto-flow:column;gap:2mm}.rec div{width:31mm;height:13.5mm;border:.5pt solid #8a8b92;border-radius:1mm;padding:1mm 2mm;font-size:7.5pt;line-height:4mm;color:#4c4d55}.rec p{line-height:6.8mm;margin:0}
 .nr0{margin:0 0 4mm;padding:1.6mm 3.5mm;border-left:1.2mm solid ${RM.c};font-size:8.6pt;line-height:1.55;color:#2b2c33;break-inside:avoid}.nr0 p{padding-left:1em;text-indent:-1em}.nr0 p.z{padding:0;text-indent:0}
-article>h2{position:relative;font-size:11.5pt;color:${RM.c};padding-bottom:.6mm;line-height:1.45;border-bottom:.35pt solid #c9cad0;margin-bottom:1.8mm}article>h2 .ck{position:absolute;right:0;top:.9mm;display:flex;gap:1.2mm}article>h2 .ck i{width:3.4mm;height:3.4mm;border:.55pt solid #6f7078;border-radius:.4mm}
+article>h2{position:relative;font-size:11.5pt;color:${RM.c};padding-bottom:.6mm;line-height:1.45;border-bottom:.35pt solid #c9cad0;margin-bottom:1.8mm}article>h2:has(.ck){padding-right:11mm}article>h2 .ck{position:absolute;right:0;top:.9mm;display:flex;gap:1.2mm}article>h2 .ck i{width:3.4mm;height:3.4mm;border:.55pt solid #6f7078;border-radius:.4mm}
 h3{font-size:9.6pt}.nq .l{color:${RM.c};font-weight:700}.a{margin-top:4.6mm}.ja,.n,.r{text-wrap:pretty}.ja,.y .yst div,.y th,.y .ytb td{word-break:auto-phrase}.y .yst div{text-wrap:balance}.y .ytb tr:first-child{break-after:avoid}.y .ytb .nb{white-space:nowrap}
 .cv{border-color:${RM.c}}.r b.v,.ky p b,.r .v{color:#c1121f}td,th{border-color:#b9bac1}th{background:none;color:#4c4d55;font-size:8.4pt}`.replace(/\n/g, '');
 const HD = (U, k, kind, y) => `<div class="hd"><div class="k">${esc(RM.n)}　${esc(RM.v)}<b>${kind}</b></div><h1>${esc(U.t)}</h1>${k === 'q' && !y ? `<div class="rec">${[1, 2].map(x => `<div>${x}回目　　　／<p>正解</p></div>`).join('')}</div>` : ''}</div>`;
@@ -105,8 +105,12 @@ const K0 = t => `<div class="nr0">${esc(t).split(/&lt;br&gt;|\n/).map(x => `<p${
       if (SKIN) {
         if (RMV) RM.v = `Vol.${RMV.vols[Math.floor(u * RMV.vols.length / idx.units.length)]} ${RMV.name}`;   // 1つの部屋に数冊：単元を同じ数ずつ、順に分ける（模試1回＝1冊、模試＋追加演習＝1冊など）
         const y = !!L[0].m.y, kind = y ? '読む' : k === 'q' ? '問題' : '解答・解説', all = `${CSS}${NCSS}${WCSS}${L.some(x => x.m.p && x.m.p.some(p => p.z)) ? ZCSS : ''}${y ? YCSS : ''}${mo ? MCSS : ''}`.replace(/@page\{[^}]*\}/, '').replace(/#1f3a5f/g, RM.c);
-        const F2 = k === 'q' && !y && !mo ? full.replace(/<\/h2>/g, '<span class="ck"><i></i><i></i></span></h2>') : full;
-        await pg.setContent(`<!doctype html><html lang="ja"><meta charset="utf-8"><style>${all}${skin(U, k, kind)}</style>${HD(U, k, kind, y)}${k === 'q' && U.k ? K0(U.k) : ''}${F2}`);
+        const F2 = k === 'q' && !y && !mo ? full.replace(/<\/h2>/g, '<span class="ck"><i></i><i></i></span></h2>') : full, F3 = F2.replace(/&lt;br&gt;/g, '<br>');   // 中身の <br> は改行（画面の br() と同じ）
+        await pg.setContent(`<!doctype html><html lang="ja"><meta charset="utf-8"><style>${all}${skin(U, k, kind)}</style>${HD(U, k, kind, y)}${k === 'q' && U.k ? K0(U.k) : ''}${F3}`);
+        if (!y && !mo) await pg.evaluate(async q => {   // 紙のむだを減らす：短い問題（ページの半分くらいまで）は続けて置く。解答は全部続けて置く。長い文章と総合模試は、今までどおり新しいページから
+          await document.fonts.ready; const B = document.body.style; B.width = '178mm'; const A = [...document.querySelectorAll('article.m')], H = A.map(e => e.getBoundingClientRect().height); B.width = '';
+          A.forEach((e, i) => { if (!q) e.style.breakBefore = 'auto'; else if (H[i] < 145 * 96 / 25.4) { e.style.breakBefore = 'auto'; e.style.breakInside = 'avoid'; } });
+        }, k === 'q');
         await pg.evaluate(() => { document.querySelectorAll('.ytb td,.ytb th').forEach(c => { if (c.textContent.trim().length < 8) c.classList.add('nb'); }); document.querySelectorAll('.hd').forEach(H => { const h = H.querySelector('h1'), r = H.querySelector('.rec'), m = r ? r.getBoundingClientRect().left - 14 : H.getBoundingClientRect().right; for (let z = 16; z > 10 && h.getBoundingClientRect().right > m; z -= .5) h.style.fontSize = z + 'pt'; }); return document.fonts.ready.then(() => 1); });
         await pg.pdf({ path: path.join(dir, String(u), k + '.pdf'), preferCSSPageSize: true, printBackground: true }); n++; continue;
       }

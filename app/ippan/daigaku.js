@@ -68,6 +68,7 @@
     mjoho: [
       ['mjoho-chobun', '長文読解', [1]],
       ['mjoho-kuusho', '空所補充', [2]],
+      ['mjoho-gokei', '語形変化', [3]],
     ],
     mkokusai: [
       ['mkokusai-senryaku', '戦略編', [0]],

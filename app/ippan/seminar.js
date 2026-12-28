@@ -116,7 +116,7 @@
     var t = { before: a - 3 * 3600e3, soon: a - 10 * 60e3, live: a + 10 * 60e3, end: z }[w] || a - 3 * 3600e3;
     var lv = +q.get('semilv') || (hs ? 12 : 10), pic = q.get('semiimg') !== '0';
     var LEAD = lv < 10 ? '中学生も参加できます。冬休みにやり切る1単元の選び方を話します。' : lv < 12 ? '最初にやり切る1単元の選び方と、冬休みの残りの日の使い方を話します。' : lv < 13 ? '残りの日数を志望学部別にどう分けるかと、今夜から3日間の予定の立て方を話します。' : '残りの日数を志望学部別にどう分けるか、過去問1年分を次の点につなげる直し方を話します。';
-    return { id: 'pv' + (hs ? 21 : 19), stamp: pic ? '緊急開催決定！' : undefined, sub: '今夜、ゲリラ企画', call: lv < 10 ? '中学生も参加OK' : lv < 12 ? '高1・高2のきみへ' : '高3・既卒のきみへ', img: pic ? (hs ? '/app/img/c4b3af99db.webp' : '/app/img/dcf3c120da.webp') : undefined, icon: pic ? (hs ? '/app/img/6948d1e1ee.webp' : '/app/img/494184c9fb.webp') : undefined, title: hs ? '残りの日は、志望学部で使い方が変わる' : 'この冬、「この単元だけはできた」を作る',
+    return { id: 'pv' + (hs ? 21 : 19), stamp: pic ? '緊急開催決定！' : undefined, sub: '今夜、ゲリラ企画', call: lv < 10 ? '中学生も参加OK' : lv < 12 ? '高1・高2のきみへ' : '高3・既卒のきみへ', img: pic ? (hs ? '/app/img/semi-live21.webp' : '/app/img/semi-live19.webp') : undefined, icon: pic ? (hs ? '/app/img/6948d1e1ee.webp' : '/app/img/494184c9fb.webp') : undefined, title: hs ? '私大も、国公立二次も、志望学部別に攻める｜50分の作戦LIVE' : 'まず1単元を、3日で「できた」にする｜45分の勉強法LIVE',
       lead: LEAD,
       start: new Date(a).toISOString(), end: new Date(z).toISOString(), now: t, url: w !== 'before' && q.get('semiurl') !== '0' ? 'https://zoom.us/' : undefined };
   }

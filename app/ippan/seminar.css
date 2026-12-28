@@ -32,8 +32,8 @@
 .sm-sheet.st { max-height: none; overflow: visible; padding: 60px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
 .sm-st { position: absolute; z-index: 1; top: -30px; left: -8px; right: -8px; height: 74px; display: flex; align-items: center; justify-content: center; margin: 0; border: solid transparent; border-width: 7px 0; background: linear-gradient(var(--kin-aka), var(--kin-aka)) padding-box, repeating-linear-gradient(135deg, var(--kin-ki) 0 9px, var(--kin-kuro) 9px 18px) border-box; color: var(--on-brand); transform: rotate(-4deg); box-shadow: 0 8px 22px color-mix(in srgb, black 40%, transparent); }
 .sm-st b { font: 900 34px/1 var(--f-disp); letter-spacing: .02em; white-space: nowrap; -webkit-text-stroke: 1px currentColor; }
-.sm-sheet.st .sm-x { top: 56px; right: 0; width: 40px; height: 40px; background: none; }
-.st .sm-img { max-height: min(400px, calc(100vh - 262px)); }
+.sm-sheet.st .sm-x { z-index: 2; top: 27px; right: 4px; width: 44px; height: 40px; background: none; }
+.st .sm-img { max-height: min(440px, calc(100vh - 262px)); }
 .sm-call { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 17px; line-height: 1.4; white-space: nowrap; }
 .sm-call b { font-weight: 900; }
 .sm-call span { padding: 3px 8px; border-radius: var(--r-xs); background: var(--kin-ki); color: var(--kin-kuro); font-size: 15px; font-weight: 900; }
@@ -43,8 +43,8 @@
 .st .t-btn { margin-top: 10px; }
 .sm-tag { margin-right: 5px; padding: 1px 5px; border-radius: var(--r-xs); background: var(--kin-aka); color: var(--on-brand); font-size: 11px; font-style: normal; font-weight: 900; }
 @media (max-width: 359px) { .sm-call { gap: 6px; font-size: 15px; } .sm-call span { padding: 3px 6px; font-size: 13px; } }
-@media (max-height: 620px) { .sm-sheet.st { padding: 54px 20px calc(12px + env(safe-area-inset-bottom, 0px)); } .sm-sheet.st .sm-x { top: 50px; } .st .sm-img { max-height: calc(100vh - 250px); } .sm-call { margin-top: 8px; } .sm-c { margin-top: 2px; } .st .t-btn { margin-top: 6px; } }
-@media (min-width: 720px) and (min-height: 760px) { .st .sm-img { max-height: 440px; } }
+@media (max-height: 620px) { .sm-sheet.st { padding: 57px 20px calc(12px + env(safe-area-inset-bottom, 0px)); } .sm-sheet.st .sm-x { top: 26px; } .st .sm-img { max-height: calc(100vh - 207px); } .sm-call { display: none; } .sm-c { margin-top: 2px; } .st .t-btn { margin-top: 6px; } }
+@media (min-width: 720px) and (min-height: 760px) { .st .sm-img { max-height: min(540px, calc(100vh - 290px)); } }
 @media (max-height: 460px) { .sm-sheet.st { max-height: 96vh; overflow: auto; padding-top: 88px; } .sm-st { top: 6px; } .sm-sheet.st .sm-x { top: 80px; } .st .sm-img { max-height: 240px; } }
 /* 出方：暗くなる → 帯がドンと押される（少しゆれる）→ 画像が上がる。1.2秒まで。1回だけ */
 .t-scrim.sm-dark { background: color-mix(in srgb, black 72%, transparent); }

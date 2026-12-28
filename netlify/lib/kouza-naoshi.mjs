@@ -6,7 +6,7 @@
 import { db } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 import { enter, file } from './kouza-room.mjs';
-import { COURSES } from './kouza.mjs';
+import { COURSES, DROOMS } from './kouza.mjs';
 
 const err = code => Object.assign(new Error(code), { code }), KIND = { ans: '答えがちがうかも', exp: '解説がおかしいかも', view: '文字や図の見え方', etc: 'そのほか' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n);
@@ -23,14 +23,14 @@ export async function report(member, b) {
     if (t.length >= DAY) throw err('too_many');
   }
   await db('kouza_reports', { method: 'POST', body: JSON.stringify(row) });
-  await slackSales(`:pencil2: *講座：まちがいかも、の知らせ*${member.look ? '（スタッフ）' : ''}\n${esc((COURSES[id] || {}).name || id)}　${esc(ix.units[u].t)}　*問${q}*\n${KIND[kind]}${row.note ? '：' + esc(row.note) : ''}${row.mine ? '\nこの人が入れた答え：' + esc(row.mine) : ''}`);
+  await slackSales(`:pencil2: *講座：まちがいかも、の知らせ*${member.look ? '（スタッフ）' : ''}\n${esc(nameOf(id))}　${esc(ix.units[u].t)}　*問${q}*\n${KIND[kind]}${row.note ? '：' + esc(row.note) : ''}${row.mine ? '\nこの人が入れた答え：' + esc(row.mine) : ''}`);
   return { ok: true };
 }
 
 /* ---------- 一覧と片づけ（確かめる人・スタッフの合いことばだけ） ---------- */
 const staff = m => { if (!m.tester) throw err('not_staff'); };
 const OUT = 'select=id,kouza,unit,q,kind,note,mine,status,created_at,done_at';
-const nameOf = id => (COURSES[id] || {}).name || id;
+const nameOf = id => (COURSES[id] || {}).name || DROOMS[id] || id;
 
 export async function list(member) {
   staff(member);

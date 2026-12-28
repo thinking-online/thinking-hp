@@ -136,6 +136,18 @@ const h0 = await Room.home(st, 'kobun'); ok(!Object.keys(h0.my).length && !h0.da
   const q1 = { id: 'j1' }, x = await K.apply(q1, 'chu3'); await K.paid({ id: 'cs_1', client_reference_id: 'kz-chu3-' + x.appNo, amount_total: 4980, customer_details: {} }, true); const q2 = await K.paidMap('j1'); ok(q2.chu3 && !q2.chu1 && !q2.chu2, '中3だけ買った人は、中3だけ');
   ok((await K.view(q1, 'chugaku')).id === 'chu3', '支払いから戻った時、どの学年かがわかる');
   }
-await no(() => K.apply(z, 'daigaku'), 'bad_kouza', '隠している講座（大学・学部別）は申し込めない'); ok(om.daigaku === false, '隠している講座は、受付中にならない');
+// 大学・学部別の20セット（表は app/ippan/daigaku.js）：リンクを開けるまで申し込めない・学部ごとの申込番号・部屋は 1/4 まで開かない・ほかの学部は開かない
+{ const D = globalThis.DAIGAKU, sql = (await import('node:fs')).readFileSync(new URL('../supabase/migrations/0088_kouza_daigaku.sql', import.meta.url), 'utf8'), rs = D.sets.flatMap(x => x.rooms.map(r => r.id));
+  ok(D.sets.length === 20 && D.sets.every(x => /^[a-z]{4,8}$/.test(x.id) && sql.includes("'" + x.id + "'") && K.COURSES[x.id].price === 39800 && !K.COURSES[x.id].room), '20セット：データベースに名前がある・39,800円');
+  ok(new Set(rs).size === rs.length && D.sets.every(x => x.rooms.every(r => r.id.startsWith(x.id + '-') && /^[a-z0-9-]+$/.test(r.id) && r.name && r.vols.every(v => x.vols[v]))), '部屋の表：id は「学部の id-名前」・重なりなし・巻の番号がある');
+  await no(() => K.apply(z, 'daigaku'), 'bad_kouza', '学部を選ばないと申し込めない'); await no(() => K.apply(z, 'mhou'), 'not_open', '支払いリンクを開けるまで、学部別は申し込めない'); ok(om.daigaku === false, '支払いリンクを開けるまで、学部別は受付中にならない');
+  const c = await K.payCfg(); c.live.daigaku = 'https://buy.stripe.com/d'; const w = { id: 'w' }, x = await K.apply(w, 'wsho'), y = await K.apply(w, 'mhou');
+  ok((await K.openMap()).daigaku && x.price === 39800 && x.cardUrl === 'https://buy.stripe.com/d?client_reference_id=kz-wsho-' + x.appNo && x.appNo !== y.appNo, '学部ごとに別の申込番号・同じ支払いリンク');
+  slack.length = 0; await K.paid({ id: 'cs_w', client_reference_id: 'kz-wsho-' + x.appNo, amount_total: 39800, customer_details: {} }, true); const p = await K.paidMap('w');
+  ok(p.wsho && p['wsho-kaiwa'] && !p.mhou && slack.length === 1 && /早稲田 商学部/.test(slack[0]), '払った学部だけが開く・売上の通知に学部の名前が出る'); ok((await K.view(w, 'daigaku')).id === 'wsho', '支払いから戻ると、その学部の画面');
+  files['wsho-kaiwa/index.json'] = { units: [{ t: 'W', part: 'P', n: 1 }] }; const keep = open, now = Date.now; open = { ...open, 'wsho-kaiwa': true };
+  Date.now = () => Date.parse('2027-01-03T23:59:00+09:00'); await no(() => Room.home(w, 'wsho-kaiwa'), 'not_ready', '1/4 の前は、部屋の印があっても開かない'); ok(!(await K.roomMap())['wsho-kaiwa'] && !(await Room.mine(w))['wsho-kaiwa'], '1/4 の前は「ひらいています」と出さない');
+  Date.now = () => Date.parse('2027-01-04T00:00:01+09:00'); ok((await Room.home(w, 'wsho-kaiwa')).units.length === 1 && (await Room.mine(w))['wsho-kaiwa'], '1/4 0:00 から、払った人に開く'); await no(() => Room.home(w, 'wsho-goi'), 'not_ready', 'まだできていない部屋は「準備中」'); await no(() => Room.home(a, 'wsho-kaiwa'), 'not_paid', '1/4 の後も、払っていない人は入れない'); Date.now = now;
+  await no(() => Room.trial('wsho-kaiwa', null), 'bad_kouza', '学部の部屋を、お試しで外に出さない'); open = keep; }
 ok(JSON.stringify(await K.roomMap()) === '{"kobun":true,"sugaku1a":true}', '部屋を開いた講座の一覧');
 console.log(ng ? 'NG ' + ng : '全部 OK');

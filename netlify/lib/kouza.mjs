@@ -15,10 +15,13 @@ import crypto from 'node:crypto';
 import { db, dbAll, setting } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 import { tellSold } from './uriage.mjs';
+import '../../app/ippan/daigaku.js';   // 大学・学部別の20セットの表（画面と同じ1つのファイル）。globalThis.DAIGAKU に入る
+
+const DAI = globalThis.DAIGAKU;
 
 export const COURSES = {
   honnyubu: { name: '家勉部 本入部', price: 980, plans: { month: { price: 980, link: 'honnyubu', label: '月払い' }, year: { price: 9800, link: 'honnyubu_year', label: '年払い' } } },
-  daigaku: { name: '大学・学部別講座', price: 39800, hidden: true },   // hidden … 中身ができるまで出さない（塾長 2026/12/22）。受付中にならず、新しい申込も受けない。出す時は、ここと kouza.js の hidden を消す
+  daigaku: { name: '大学・学部別講座', price: DAI.price, group: true },   // まとめの名前。申込は学部ごと（下で足す）。1セット 39,800円・買い切り（塾長 2026/12/28）。受付は kouza_pay.live に daigaku のリンクを入れるまで開かない
   kobun: { name: '古典講座', price: 4980, room: true },   // 2026/12/22 一から作った物に差しかえて、okke の印を外した（受付は、まだ開けていない）
   sugaku: { name: '数学講座', price: 4980, group: true },   // まとめの名前。申込は下の科目ごと（塾長 2026/12/21：それぞれ 4,980円）
   rika: { name: '理科講座', price: 4980, group: true },
@@ -46,6 +49,12 @@ export const COURSES = {
   chu3: { name: '中3講座', price: 4980, link: 'chugaku', room: true },
   chuset: { name: '中学 3学年セット', price: 9800, grants: ['chu1', 'chu2', 'chu3'] },   // grants … 払うと、この3つが開く
 };   // room … 買った人の部屋がある講座（kouza-room.mjs）
+/* 大学・学部別の20セット（表は app/ippan/daigaku.js だけ）：支払いリンクは daigaku の1本を共用。grants … 払うと、その学部の部屋が全部開く（部屋を足すと、もう払った人にも自動で加わる） */
+for (const s of DAI.sets) COURSES[s.id] = { name: s.name + ' 英語', price: DAI.price, link: 'daigaku', dai: true, grants: s.rooms.map(r => r.id) };
+/* 学部の部屋（申し込む物ではないので COURSES には入れない）{ 部屋の id: 名前 } */
+export const DROOMS = Object.fromEntries(DAI.sets.flatMap(s => s.rooms.map(r => [r.id, s.name + ' ' + r.name])));
+/* 買った人に部屋を開くか（cfg … settings の kouza_room）。学部の部屋は、open に入れてあっても DAI.open（1/4 0:00）までは開かない */
+export const roomOpen = (cfg, id, now = Date.now()) => !!(cfg && cfg.open && cfg.open[id]) && (!DROOMS[id] || now >= Date.parse(DAI.open));
 /* okke … 中身のもとが Dr.okke の解説の講座（塾長 2026/12/22：塾生以外に売ってよいと確かめていない）。印がある間は、kouza_pay.live にリンクがあっても受付中にならず、申し込めない（確かめる人の pre・test は今のまま）。
    オリジナルに差しかえて、別の担当の確かめが0件になってから外す（手順は scripts/kouza-room/SASHIKAE.md）。リンクを共用する科目（数学・理科）は、全部の印が外れるまで1つも開かない */
 export const mada = link => Object.entries(COURSES).some(([id, c]) => c.okke && (c.link || id) === link);
@@ -77,7 +86,7 @@ function linkFor(c, id, tester) {
 }
 /* ログインなしで見られる「受付中」の講座（講座のページが使う） */
 /* 部屋を開いた講座（settings の kouza_room.open。画面が「準備中」と「ひらく」を分ける） */
-export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of IDS) if (COURSES[id].room && v && v.open && v.open[id]) o[id] = true; return o; }
+export async function roomMap() { const v = await setting('kouza_room', {}).catch(() => ({})), o = {}; for (const id of [...IDS.filter(k => COURSES[k].room), ...Object.keys(DROOMS)]) if (roomOpen(v, id)) o[id] = true; return o; }
 export async function openMap() {
   const c = await payCfg(), o = {};
   for (const id of IDS) if (!COURSES[id].link) for (const p of Object.values(plansOf(id))) o[p.link] = !COURSES[id].hidden && !mada(p.link) && STRIPE(c.live[p.link]);
@@ -215,7 +224,7 @@ export async function paid(s, live) {
     over.length && `同じ中身を、もう持っています（${over.join('・')}）。重ねて払った可能性があります。本人か保護者に確かめてください。`,
     c.group && '科目を選ぶ形になる前の申込です。どの科目がよいかを本人に聞いて、申込の科目を直してください。'].filter(Boolean);
   await tellSold({ item: c.name + (pl ? '（' + pl.label + '）' : ''), yen, name, lv: mem.level, test: !live, warn,
-    lines: ['申込番号　*' + o.app_no + '*', '支払い　カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール　' + esc(who || 'なし')],
+    lines: ['申込番号　*' + o.app_no + '*', ...(c.dai && Date.now() < Date.parse(DAI.open) ? ['部屋　1/4（月）にひらきます（それまでは「受け付けました」の画面）'] : []), '支払い　カード' + (o.go_by === 'oya' ? '（保護者のお支払いページから）' : ''), '名前・メール　' + esc(who || 'なし')],
     text: `家勉部の講座　+${yenStr(yen)}円${live ? '' : '　（テスト環境・売上に数えない）'}　${esc(c.name)}${pl ? '（' + pl.label + '）' : ''}　申込番号 ${o.app_no}`
       + (o.go_by === 'oya' ? '　保護者のお支払いページから' : '') + warn.map(w => '\n:warning: ' + esc(w)).join('') });
   return { ok: true };

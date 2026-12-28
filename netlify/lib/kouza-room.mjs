@@ -10,14 +10,14 @@
  */
 import crypto from 'node:crypto';
 import { db, dbAll, setting } from './db.mjs';
-import { haveMap, COURSES } from './kouza.mjs';
+import { haveMap, COURSES, DROOMS, roomOpen } from './kouza.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
 export const WORD_UNIT = 100;
 const HOURS = 6;   // 絵のリンクの期限（1単元を解き終わるのに十分な長さ）
 const err = code => Object.assign(new Error(code), { code });
-const MIHON = ['wsho-kaiwa', 'wsho-naiyou', 'wsho-goi', 'wsho-kuusho', 'wsho-kijutsu', 'wsho-tango', 'wsho-moshi', 'sugaku-orig', 'sugaku2bc-orig', 'sugaku3-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig'];   // 見本の部屋（一から作っている数学・理科。塾長 2026/12/22。古典は、できて本物の部屋 kobun に入れたので外した）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
-const rooms = Object.keys(COURSES).filter(k => COURSES[k].room).concat(MIHON);
+const MIHON = ['sugaku-orig', 'sugaku2bc-orig', 'sugaku3-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig'];   // 見本の部屋（一から作っている数学・理科。塾長 2026/12/22。古典は、できて本物の部屋 kobun に入れたので外した）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
+const rooms = Object.keys(COURSES).filter(k => COURSES[k].room).concat(Object.keys(DROOMS), MIHON);   // DROOMS … 大学・学部別の部屋（app/ippan/daigaku.js）。その学部を払った人だけ・1/4 0:00 から
 
 const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + path, {
   ...opt, headers: { apikey: env('SUPABASE_SECRET_KEY'), Authorization: 'Bearer ' + env('SUPABASE_SECRET_KEY'), 'Content-Type': 'application/json' },
@@ -57,7 +57,7 @@ export async function enter(member, id) {
   if (member.tester) return;
   const [paid, cfg] = await Promise.all([haveMap(member), setting('kouza_room', {}).catch(() => ({}))]);
   if (!paid[id]) throw err('not_paid');
-  if (!(cfg && cfg.open && cfg.open[id])) throw err('not_ready');
+  if (!roomOpen(cfg, id)) throw err('not_ready');
 }
 const int = (v, a, z) => { const n = Number(v); if (!Number.isInteger(n) || n < a || n > z) throw err('bad_input'); return n; };
 const rowsOf = async (m, id, unit) => {
@@ -86,7 +86,7 @@ export async function home(member, id) {
    部屋を開いていない講座（kouza_room.open）は入れない → 画面は「準備中」。つぎにやる所の決め方は kouza-room.js の nextOf と同じ */
 export async function mine(member) {
   const [paid, cfg] = await Promise.all([haveMap(member), setting('kouza_room', {}).catch(() => ({}))]);
-  const ids = rooms.filter(id => paid[id] && cfg && cfg.open && cfg.open[id]);
+  const ids = rooms.filter(id => paid[id] && roomOpen(cfg, id));
   if (!ids.length) return {};
   const rows = [];
   for (let from = 0; ; from += 1000) {
@@ -122,7 +122,7 @@ export function sum(ix, rows, today, chu) {
 /* お試し（塾長 2026/12/22：1科目3問・登録もカードもなし・解説まで全部）：講座/try.json に選んだ問題（{ q: [[単元, 問], …] }、古文単語は { w: [番号, …] }（両方あれば、単語 → 問題の順）、見本は { s: [問題, …] }）だけを返す。
    ★ 番号は受け取らない（変えても、ほかの問題・解説・プリントは取れない）。数を変える時は try.json だけを直す。まだ隠している講座は、確かめる人とスタッフだけ */
 export async function trial(id, member) {
-  if (!rooms.includes(id) || (COURSES[id].hidden && !(member && member.tester))) throw err('bad_kouza');
+  if (!rooms.includes(id) || ((!COURSES[id] || COURSES[id].hidden) && !(member && member.tester))) throw err('bad_kouza');
   const [t, ix] = await Promise.all([file(id + '/try.json'), file(id + '/index.json')]);
   const pick = async () => Promise.all(t.q.map(async ([u, q]) => ({ u, q, t: ix.units[u].t, it: out((await file(id + '/' + u + '/unit.json'))[q - 1], {}, '') })));
   if (t.w) {
@@ -138,7 +138,7 @@ export async function trial(id, member) {
 }
 /* お試しの数（だれかは残さない）：start 始めた・done 終えた・apply 申込へ進んだ */
 export async function trialLog(id, step) {
-  if (!rooms.includes(id) || COURSES[id].hidden || !['start', 'done', 'apply'].includes(step)) throw err('bad_input');
+  if (!rooms.includes(id) || !COURSES[id] || COURSES[id].hidden || !['start', 'done', 'apply'].includes(step)) throw err('bad_input');
   await db('rpc/kouza_try_add', { method: 'POST', body: JSON.stringify({ p_kouza: id, p_step: step }) });
   return { ok: true };
 }

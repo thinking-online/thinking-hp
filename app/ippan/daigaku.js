@@ -111,8 +111,15 @@
       ['ckyotsu-moshi', '総合模試', [7, 8]],
     ],
     cbun: [
+      ['cbun-senryaku', '戦略編', [0]],
+      ['cbun-taiwa', '対話文の空所補充', [1]],
+      ['cbun-seijo', '語句整序', [2]],
+      ['cbun-ayamari', '誤り指摘', [3]],
+      ['cbun-chobun', '長文読解', [4]],
+      ['cbun-tango', '単語帳', [5]],
     ],
     chou: [
+      ['chou-senryaku', '戦略編', [0]],
     ],
     hteitei: [
       ['hteitei-senryaku', '戦略編', [0]],

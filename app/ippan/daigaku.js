@@ -32,7 +32,12 @@
     ],
     ksho: [
       ['ksho-chobun1', '長文A 経済・経営・社会', [1]],
+      ['ksho-chobun2', '長文B 歴史・科学・文化', [2]],
       ['ksho-bunpo', '文法・語法', [3]],
+      ['ksho-chubun', '中文の空所・短文', [4]],
+      ['ksho-gokei', '語形変化・名詞化', [5]],
+      ['ksho-tango', '単語帳', [6]],
+      ['ksho-moshi', '総合模試', [7, 8, 9]],
     ],
     mhou: [
     ],

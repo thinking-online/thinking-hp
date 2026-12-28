@@ -31,6 +31,7 @@
     kbun: [
     ],
     ksho: [
+      ['ksho-chobun1', '長文A 経済・経営・社会', [1]],
       ['ksho-bunpo', '文法・語法', [3]],
     ],
     mhou: [

@@ -21,6 +21,7 @@
   function ja(t) { return Array.isArray(t) ? t.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') : esc(t).replace(/([。！？」]) ([A-Z] )/g, '$1<br>$2'); }
 
   function ern(n, u) { return '<span class="nb"><i>' + n + '</i>' + u.replace(/ |$/, function (x) { return '</span>' + x; }); }   // 誤り指摘：番号と1語目を、行で分けない
+  function need(r) { return unit(r.g) === '個' && !r.lack && !r.more && !r.sh ? r.g.length + (r.at ? 1 : 0) : norm(r.v).split(' ').length; }   // 整序で並べる数。2語以上の札がある時だけ札の数、ほかは正解の語の数（使わない語がある問題は、語群の方が多い）
   function unit(g) { return g.some(function (w) { return / /.test(w); }) ? '個' : '語'; }
 
   function play(c) {
@@ -39,7 +40,7 @@
 
     function full(p) { return p.r.k === 'S' ? sent(p).length === size(p) && (!p.r.lack || !!add(p)) : !!A[p.id]; }
     function add(p) { var x = A[p.id].filter(function (t) { return t.add != null; })[0]; return x ? x.add.trim() : ''; }
-    function size(p) { var r = p.r; return r.lack || r.more ? norm(r.v).split(' ').length : r.g.length + (r.at ? 1 : 0); }   // 語群に2語以上の札（of all など）があってもよい
+    function size(p) { return need(p.r); }   // 語群に2語以上の札（of all など）があってもよい
     function sent(p) {   // 並べた語（与えられた語は、決まった場所に入れる）
       var a = A[p.id].map(function (t) { return { w: t.add != null ? t.add || '＿＿' : p.r.g[t.i], t: t }; }), r = p.r;
       if (r.at) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 });
@@ -200,7 +201,7 @@
     var qb = s.querySelector('[data-quit]'); if (qb) qb.onclick = c.quit;
     if (window.ResizeObserver) new ResizeObserver(function () { s.style.paddingBottom = S.offsetHeight + 28 + 'px'; }).observe(S);   // シートの高さの分だけ、下をあける
 
-    function size(r) { return r.lack || r.more || r.sh ? norm(r.v).split(' ').length : r.g.length + (r.at ? 1 : 0); }
+    function size(r) { return need(r); }
     function sent(i) { var r = L[i], a = A[i].map(function (g) { return typeof g === 'object' ? { w: g.t || '＿＿', g: g, add: 1 } : { w: r.g[g], g: g }; }); if (r.at) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 }); return a; }
     function text(i) { return L[i].k === 'F' ? A[i].join(' / ') : L[i].k === 'W' ? A[i] : sent(i).map(function (x) { return x.w; }).join(' '); }
     function free(r) { return !!m.no && !!(r.sh || r.more); }   // 模試：使わない語がある・語群を分け合う整序は、語の数を教えない（打ち切りも可）

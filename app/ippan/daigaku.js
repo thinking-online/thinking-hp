@@ -55,6 +55,7 @@
     msho: [
       ['msho-bunpo', '文法・語法', [1]],
       ['msho-kaiwa', '会話文・物語文', [2]],
+      ['msho-chobun', '長文読解', [3]],
       ['msho-gokei', '語形変化', [4]],
       ['msho-tango', '単語帳', [5]],
     ],

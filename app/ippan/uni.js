@@ -13,7 +13,13 @@
   function put(code) { now = code; var set = function () { if (now === code) try { history.replaceState(history.state, '', '/uni-' + code); document.title = 'THINKING'; } catch (e) {} };
     if (X().look || !X().liffReady) return set(); Promise.race([X().liffReady().catch(function () {}), new Promise(function (r) { setTimeout(r, 4000); })]).then(set); }   // LINE の準備は、もとのアドレスのうちに済ませる
   function off() { if (!now) return; now = ''; try { history.replaceState(history.state, '', '/app/ippan/'); } catch (e) {} }
-  function no(code) { return code === 'not_found' ? X().fail('ページが見つかりません', 'アドレスを、もう一度確かめてください') : code === 'not_paid' ? X().fail('このページは開けません', '見られる人が決まっているページです。申し込んだ時の LINE で開いているか、確かめてください') : X().fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); }
+  /* 見られない人：学部の名前は出さない。LINE が家勉部とつながっていない塾生が迷わないよう、塾生ポータルへの入口を出す（この時だけ） */
+  function kime() {
+    X().fail('このページは開けません', '見られる人が決まっているページです。申し込んだ時の LINE で開いているか、確かめてください');
+    var b = document.getElementById('erRetry'); if (!b || document.getElementById('erJuku')) return;
+    b.insertAdjacentHTML('beforebegin', '<div id="erJuku" class="ip-errj"><p>塾生の人は、塾生ポータルの<span class="t-nw">「講座」</span>から<span class="t-nw">見られます</span></p><a class="t-btn" href="/app/">塾生ポータルをひらく</a></div>'); b.classList.add('ghost');
+  }
+  function no(code) { return code === 'not_found' ? X().fail('ページが見つかりません', 'アドレスを、もう一度確かめてください') : code === 'not_paid' ? kime() : X().fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); }
   function go(id, code) { if (window.Kouza && Kouza.jukuOpen) Kouza.jukuOpen((X().st && X().st.me || {}).kouza); if (window.KouzaRoom && KouzaRoom.open(id)) put(code); else no('not_paid'); }
   function open(code) { X().api('uni', { code: code }).then(function (r) { go(r.uni.id, code); }, function (e) { no(e.message); }); }   // ログインした人
   function staff(code) {   // スタッフ用のリンクを開いた端末。合いことばが古い時は、ふつうのログインへ

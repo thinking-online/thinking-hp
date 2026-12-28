@@ -33,6 +33,7 @@
   function short(s) { var i = s.name.indexOf(' '); return i > 0 ? s.name.slice(i + 1) : s.name; }   // 「早稲田 商学部」→「商学部」
   function volName(s, k) { var r = s.rooms.filter(function (x) { return x.vols.indexOf(k) >= 0; })[0]; return r && r.vols.length === 1 ? r.name : s.vols[k][1]; }
   function nm(t) { return esc(t).replace(/([・＋の] ?)(?=.)/g, '$1<wbr>').replace(/（[^）]*）/g, '<wbr><span class="ka">$&</span>').replace(/([一-龠々])(?=[ァ-ヶ])|([ァ-ヶー]{4})(?=[一-龠])/g, '$&<wbr>'); }   // 名前は、・＋の のあと・（ の前・漢字と長いカタカナの間でだけ折る（CSS は keep-all。短い言葉の途中では折らない）
+  var NOTE = '<p class="gk-nt">大学が運営・監修するものではありません</p>';   // 表紙がならぶ所の近くに、画面の文字で必ず出す
   function hy(id, k, c) { return '<img class="gk-hy' + (c ? ' ' + c : '') + '" src="/app/img/hyoshi/' + id + '/s' + k + '.webp" width="320" height="452" alt="" loading="lazy">'; }   // 問題集の表紙（夜明けのシリーズ。scripts/kouza-room/hyoshi/）
   function num(n, u, c) { return '<span class="gk-n' + (c ? ' ' + c : '') + '"><b>' + n + '</b><small>' + u + '</small></span>'; }
   function bar(p) { return '<i class="gk-b" role="img" aria-label="できた割合 ' + Math.round(p) + '％"><i style="width:' + p + '%"></i></i>'; }
@@ -121,7 +122,7 @@
     if (H.early) {   // 払ってから、ひらくまで。中身は見えないが、何が入っていて、どの順に始めるかは分かる
       var ld = gap(T, S0), fd = s.vols.map(function (v, k) { return [v[0], k]; }), pk = function (z) { var f = fd.filter(function (x) { return x[0] === z; })[0]; return f && f[1]; }, st = [pk('s'), pk('d'), pk('t')].filter(function (k) { return k != null; });
       t += '<section class="gk-t gk-w"><p class="d"><small>ひらく日</small><b>1月4日（月）</b>' + (ld > 0 ? '<span>あと' + num(ld, '日') + '</span>' : '') + '</p><p class="x">お支払いは済んでいます。この日の0時から、ここで始められます。</p>' + '</section></div><div class="gk-r"><section><h2>ひらいたら、この順に</h2><ol class="gk-st">' + st.map(function (k, i) { return '<li><i>' + (i + 1) + '</i><span><b>' + nm(volName(s, k)) + '</b><small>' + ['時間の使い方と、解く順番を先に知る', 'まず1単元。解いて、解説まで読む', '毎日すこしずつ'][['s', 'd', 't'].indexOf(s.vols[k][0])] + '</small></span></li>'; }).join('') + '</ol></section>' +
-        '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { return '<li><div><span class="h">' + hy(s.id, k) + '</span><b>' + nm(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></div></li>'; }).join('') + '</ul></section>' + shelf(s, true) + '<p class="gk-z">困った時は、公式LINE「受験の王様｜THINKING」へ、申込番号をそえてお知らせください。</p></div><dialog class="gk-s" id="gkS"></dialog>';
+        '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { return '<li><div><span class="h">' + hy(s.id, k) + '</span><b>' + nm(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></div></li>'; }).join('') + '</ul>' + NOTE + '</section>' + shelf(s, true) + '<p class="gk-z">困った時は、公式LINE「受験の王様｜THINKING」へ、申込番号をそえてお知らせください。</p></div><dialog class="gk-s" id="gkS"></dialog>';
       var e = K.show(t, 'gk-home gk-mae', H.id); K.on(e, '[data-back]', leave); K.on(e, '[data-date]', dates); again(); return;
     }
     /* 今日やること：復習 → つづき → 単語帳。数はどれも本物の記録から */
@@ -152,7 +153,7 @@
       '<p class="gk-k"><span><i></i>今</span>' + (old ? '<span><i class="o"></i>' + od7 + '</span>' : '') + (hon.q ? '<span>幅が広い大問ほど、時間がかかる</span>' : '') + '</p><div class="gk-d" id="gkD" aria-live="polite"></div></section>';
     function wh(k) { var q = (hon.q || []).filter(function (x) { return x[3][k]; }).map(function (x) { return x[0]; }), z = s.vols[k][0]; return z === 's' ? '最初に読む' : z === 't' ? '全部の大問に' : z === 'm' ? '本番と同じ時間で' : q.length ? '大問 ' + q.join('・') : ''; }
     var cv = go && go.r.vols[0];
-    t += '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { var c = V[k]; return '<li><button type="button" data-v="' + k + '"' + (k === cv ? ' class="now"' : '') + (c ? '' : ' disabled') + ' aria-label="Vol.' + k + ' ' + esc(volName(s, k)) + (c ? ' ' + Math.round(c.p) + '％' : ' 準備中') + '"><span class="h">' + hy(s.id, k) + (k === cv ? '<em>つぎ</em>' : '') + '</span>' + bar(c ? c.p : 0) + pc(c && c.p, c ? '' : '準備中') + '<b>' + nm(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></button></li>'; }).join('') + '</ul></section>' + shelf(s) + K.rule + '</div><dialog class="gk-s" id="gkS"></dialog>';
+    t += '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-hs" style="--n:' + s.vols.length + '">' + s.vols.map(function (v, k) { var c = V[k]; return '<li><button type="button" data-v="' + k + '"' + (k === cv ? ' class="now"' : '') + (c ? '' : ' disabled') + ' aria-label="Vol.' + k + ' ' + esc(volName(s, k)) + (c ? ' ' + Math.round(c.p) + '％' : ' 準備中') + '"><span class="h">' + hy(s.id, k) + (k === cv ? '<em>つぎ</em>' : '') + '</span>' + bar(c ? c.p : 0) + pc(c && c.p, c ? '' : '準備中') + '<b>' + nm(volName(s, k).replace(/^総合模試 /, '模試 ')) + '</b></button></li>'; }).join('') + '</ul>' + NOTE + '</section>' + shelf(s) + K.rule + '</div><dialog class="gk-s" id="gkS"></dialog>';
     e = K.show(t, 'gk-home', H.id); K.on(e, '[data-back]', leave);
     function to(b) { enter(b.dataset.r, b.dataset.g); }
     K.on(e, '[data-r]', to); K.on(e, '[data-v]', function (b) { vol(+b.dataset.v); }); K.on(e, '[data-c]', function (b) { pick = +b.dataset.c; det(); }); K.on(e, '[data-date]', dates); K.on(e, '[data-o]', function (b) { hon1(+b.dataset.o); });
@@ -297,7 +298,7 @@
   /* 払った後の画面の入口：表紙を全部ならべて、学部のホームへ（大学の絵は、画面の上の帯 KouzaDai.hero が出す）。徹底解説も部屋の一覧も、学部のホームの中にある */
   function gate(id, o) {
     var s = by[id], Y = {}; if (!isSet(id)) return ''; (s.kaisetsu || []).forEach(function (k) { Y[k[0]] = 1; });
-    return '<div class="gk gk-own gk-gate' + att(s) + '><div class="bd">' + (o.open ? '' : '<p class="d"><small>ひらく日</small><b>1/4（月）</b></p>') + '<div class="cs" aria-hidden="true" style="--n:' + Math.ceil(s.vols.length / 2) + '">' + s.vols.map(function (v, k) { return hy(id, k); }).join('') + '</div>' +
+    return '<div class="gk gk-own gk-gate' + att(s) + '><div class="bd">' + (o.open ? '' : '<p class="d"><small>ひらく日</small><b>1/4（月）</b></p>') + '<div class="cs" aria-hidden="true" style="--n:' + Math.ceil(s.vols.length / 2) + '">' + s.vols.map(function (v, k) { return hy(id, k); }).join('') + '</div>' + NOTE +
       '<p>問題集 <b class="t-num">' + s.vols.length + '</b>冊・過去問の徹底解説 <b class="t-num">' + Object.keys(Y).length + '</b><span class="t-nw">年度分</span></p>' + (o.left && o.open ? '<p>問題集は、できた物から加わります</p>' : '') +
       '<button type="button" class="t-btn" data-gk-open="' + id + '">' + (o.open ? 'この講座をひらく' : '入っている物を見ておく') + '</button>' + (o.open ? '' : '<p>1/4になったら、ホームの「あなたの講座」からも入れます。<span class="t-nw">もう一度の</span>お支払いはいりません</p>') + '</div></div>';
   }

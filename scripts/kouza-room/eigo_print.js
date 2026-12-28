@@ -23,7 +23,7 @@ const talk = m => solo(m) ? (t => { const r = m.q[0]; return `<p class="so">${r.
 const opts = o => { const v = Object.entries(o), w = v.some(x => x[1].length > 13); return `<div class="o${w ? ' w' : ''}">` + v.map(([k, x]) => `<span>${k}. ${esc(x)}</span>`).join('') + '</div>'; };
 const ja = t => (Array.isArray(t) ? t : String(t).split(/(?<=[。！？」]) (?=[A-Z] )/)).map(l => `<p class="ja">${esc(l)}</p>`).join('');
 const lab = r => r.l ? r.l + '　' : '';
-const line = r => r.k === 'G' ? `<h3>${lab(r)}空所に入るものを1つずつ選びなさい（同じ記号は1回だけ）。</h3>${opts(r.o)}<div class="a">${r.b.map(b => `<span>( ${b[0]} ) <i></i></span>`).join('')}</div>`
+const line = r => r.k === 'G' ? `<h3>${lab(r)}${r.b.length < 2 ? '空所に入るものを選びなさい。' : '空所に入るものを1つずつ選びなさい（同じ記号は1回だけ）。'}</h3>${opts(r.o)}<div class="a">${r.b.map(b => `<span>( ${b[0]} ) <i></i></span>`).join('')}</div>`
   : r.k === 'U' ? `<h3>${lab(r)}下線部${r.n ? `(${r.n})` : ''}に意味がいちばん近いものを選びなさい。</h3>${opts(r.o)}<div class="a"><span>答え <i></i></span></div>`
   : `<h3>${lab(r)}【 X 】に入るように並べ替えなさい（${esc(r.n)}）。${r.gv ? `${r.at ? r.at + '番目の語は ' : '与えられた語 '}${esc(r.gv)}` : ''}</h3><p>〔 ${r.g.slice(0, r.ga || r.g.length).map(esc).join(' / ')} 〕${r.ga ? `　補う語（1つだけ使う）：${r.g.slice(r.ga).map(esc).join(' / ')}` : ''}</p><div class="a"><span>答え <i class="l"></i></span></div>`;
 const why = r => r.k === 'G' ? (r.l ? `<h3>${r.l}</h3>` : '') + r.b.map(b => `<div class="r">${r.b.length > 1 || r.l ? `<b>( ${b[0]} )</b> ` : ''}<b class="v">${b[1]}. ${esc(r.o[b[1]])}</b>　${b[3] ? `<b>${esc(b[3])}</b> ` : ''}${esc(b[2])}</div>`).join('') + '<h3>ほかの選択肢</h3>' + Object.entries(r.w).map(([k, v]) => `<div class="n">${k}. ${esc(r.o[k])}　${esc(v[1])}</div>`).join('')

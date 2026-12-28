@@ -96,7 +96,7 @@
       if (done) { Q.innerHTML = ''; Q.hidden = true; return; }
       var p = at[cur], r = p.r, t = '';
       if (P.length > 1) t += '<div class="ke-nav" role="group" aria-label="答える所">' + P.map(function (x) { return '<button type="button" data-go="' + x.id + '" class="' + (full(x) ? 'in' : '') + '" aria-pressed="' + (x.id === cur) + '" aria-label="' + esc(x.n) + (full(x) ? '（答えた）' : '（まだ）') + '">' + esc(x.n) + '</button>'; }).join('') + '</div>';
-      t += near(p) + '<p class="ke-q">' + (r.er ? '<b>誤り</b>がある下線部は？' : r.k === 'G' && solo ? '<b>空所</b>に、いちばん合う物は？' : r.k === 'G' ? '<b>空所 (' + esc(p.n) + ')</b>に入る' + (/[ⅰⅱⅲⅳ]/.test(p.n) ? '語' : '文') + 'は？<small>同じ物は1回だけ</small>' : r.k === 'U' && solo && r.u.length > 40 ? '<b>下線部</b>の言い換えに、いちばん合う物は？' : r.k === 'U' ? '<b lang="en">' + esc(r.u) + '</b>の意味に、いちばん近い物は？' : '<b>空所 X</b>に入る語を、順に押す<small>' + esc(r.n) + '</small>') + '</p>';
+      t += near(p) + '<p class="ke-q">' + (r.er ? '<b>誤り</b>がある下線部は？' : r.k === 'G' && solo ? '<b>空所</b>に、いちばん合う物は？' : r.k === 'G' ? '<b>空所 (' + esc(p.n) + ')</b>に入る' + (r.b.length < 2 ? '物は？' : (/[ⅰⅱⅲⅳ]/.test(p.n) ? '語' : '文') + 'は？<small>同じ物は1回だけ</small>') : r.k === 'U' && solo && r.u.length > 40 ? '<b>下線部</b>の言い換えに、いちばん合う物は？' : r.k === 'U' ? '<b lang="en">' + esc(r.u) + '</b>の意味に、いちばん近い物は？' : '<b>空所 X</b>に入る語を、順に押す<small>' + esc(r.n) + '</small>') + '</p>';
       if (r.k === 'G') t += opts(r, function (k) { return A[cur] === k; }, function (k) { var u = P.filter(function (x) { return x.r === r && x.id !== cur && A[x.id] === k; })[0]; return u ? u.n : ''; });
       else if (r.k === 'U') t += opts(r, function (k) { return A[cur] === k; }, function () { return ''; });
       else {

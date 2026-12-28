@@ -84,7 +84,10 @@
     dshi: [
     ],
     rits: [
+      ['rits-naiyou', '内容一致・主題', [1]],
+      ['rits-kuusho', '空所補充・指示内容', [2]],
       ['rits-kaiwa', '会話文', [3]],
+      ['rits-bunpo', '文法・慣用句', [4]],
     ],
   };
 

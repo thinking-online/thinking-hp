@@ -392,7 +392,7 @@
       if (pend) t += '<p class="yn-self">自分の文が、条件を守っていて、同じ意味になっているかを確かめて、下のボタンを押します。</p>';
       if (r.pa) t += '<dl class="ke-ex yn-pa">' + r.pa.map(function (x) { return '<div><dt>本文</dt><dd>' + esc(x[0]) + '</dd><dt>選択肢</dt><dd><b>' + esc(x[1]) + '</b></dd></div>'; }).join('') + '</dl>';
       if (r.ex) t += '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + [].concat(e[1]).map(function (l) { return '<p>' + link(l) + '</p>'; }).join('') + '</dd></div>'; }).join('') + '</dl>';
-      if (r.k === 'M') { var ks = Object.keys(r.o).filter(function (k) { return r.w[k] && (k !== my || g || done === 'gave'); }); t += '<details class="ke-more"' + (g || done === 'gave' ? '' : '') + '><summary>' + (ks.length < 3 ? 'ほかの選択肢' : '選ばない物の理由') + '</summary><dl>' + ks.map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span></dt><dd>' + ty(r.w[k]) + link(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
+      if (r.k === 'M') { var ks = Object.keys(r.o).filter(function (k) { return r.w && r.w[k] && (k !== my || g || done === 'gave'); }); if (ks.length) t += '<details class="ke-more"' + (g || done === 'gave' ? '' : '') + '><summary>' + (ks.length < 3 ? 'ほかの選択肢' : '選ばない物の理由') + '</summary><dl>' + ks.map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span></dt><dd>' + ty(r.w[k]) + link(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
       return t + '</article>';
     }
     function rows(a) { return Array.isArray(a) ? '<dl class="yn-sr">' + a.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + link(x[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; }

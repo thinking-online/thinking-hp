@@ -74,7 +74,9 @@ for u,un in enumerate(U):
                 if q['v'] not in 'TF' or len(q.get('x',''))<6: B(j,'T の形')
             elif k=='F':
                 if sum(TX.count('( %d )'%(a+1)) for a in range(len(q['b'])))!=len(q['b']): B(j,'F の空所')
-            elif k not in('W','J','C'): B(j,'k',k)
+            elif k=='J':
+                if not q.get('v') or not q.get('pt') or any(len(x)<3 or not isinstance(x[2],(int,float)) for x in q.get('pt',[])): B(j,'J の採点')
+            elif k not in('W','C'): B(j,'k',k)
             used.add(str(n))
         for n in re.findall(r'⟦(.+?)\|',TX)+re.findall(r'(?<=\( )(?:[A-Jあ-こ]|\d{1,2})(?= \))',TX)+re.findall(r'【 (\S+) 】',TX):
             if n not in used and not any(q['k'] in 'FC' for q in m['q']): B(i,'設問の無い印',n)

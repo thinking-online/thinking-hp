@@ -4,6 +4,7 @@
  * 入口の URL は、始まる30分前から終わりまでの間だけ渡す。どんな値が入っていても、例外は出さない。 */
 export const MAE = 30 * 60e3;
 const str = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
+const pic = x => (typeof x === 'string' && /^\/app\/img\/[\w-]{1,40}\.webp$/.test(x) ? x : '');   // 画像は app/img の webp だけ
 function https(u) { try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password ? x.href : ''; } catch { return ''; } }
 
 export function pick(cfg, who, now = Date.now()) {
@@ -17,7 +18,7 @@ export function pick(cfg, who, now = Date.now()) {
       return id && title && a < z && now < z && Array.isArray(x.lv) && x.lv.includes(who.lv) ? { x, id, title, a, z } : null;
     }).filter(Boolean).sort((p, q) => p.a - q.a);
     if (!L.length) return null;
-    const { x, id, title, a, z } = L[0], url = now >= a - MAE ? https(x.url) : '';
-    return { id, title, lead: str(x.lead, 120), start: new Date(a).toISOString(), end: new Date(z).toISOString(), now, ...(url ? { url } : {}) };
+    const { x, id, title, a, z } = L[0], url = now >= a - MAE ? https(x.url) : '', img = pic(x.img), icon = pic(x.icon);
+    return { id, title, lead: str(x.lead, 120), start: new Date(a).toISOString(), end: new Date(z).toISOString(), now, ...(img ? { img } : {}), ...(icon ? { icon } : {}), ...(url ? { url } : {}) };
   } catch { return null; }
 }

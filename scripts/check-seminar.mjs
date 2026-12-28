@@ -20,6 +20,7 @@ ok(P({ lv: 10, juku: true }, '14:00') === null && P({ lv: 10, juku: true }, '14:
 ok(P({ lv: 10 }, '14:00', { ...semi, on: 'tester' }) === null && P({ lv: 10, tester: true }, '14:00', { ...semi, on: 'tester' }).id === 's19' && P({ lv: 10 }, '14:00', { ...semi, on: false }) === null, 'on: false・tester');
 ok(pick({ open: true }, { lv: 10 }) === undefined && pick(null, { lv: 10 }) === undefined && pick({}, { lv: 10 }) === undefined, 'semi が無い時は、返事に何も足さない');
 for (const bad of ['x', 5, true, [], {}, { on: true }, { on: true, list: 'x' }, { on: true, list: [null, 1, {}, { id: 'a' }, { id: 'a', title: 'b', lv: 10, start: 'x', end: 'y' }, { id: 'a', title: 'b', lv: [10], start: semi.list[0].end, end: semi.list[0].start }] }]) ok(P({ lv: 10 }, '14:00', bad) === null, '形がおかしい時：' + JSON.stringify(bad));
+for (const [im, r] of [['/app/img/a1.webp', true], ['https://example.com/a.webp', false], ['/app/img/../x.webp', false], ['/app/img/a.webp" onload="x', false], [5, false], [undefined, false]]) { const g = P({ lv: 10 }, '14:00', { on: true, list: [{ ...semi.list[0], img: im, icon: im }] }); ok(g && ('img' in g) === r && ('icon' in g) === r, '画像は app/img の webp だけ：' + im); }
 ok(pick({ semi }, null) === null, '例外を外に出さない');
 { const f = fs.readFileSync(new URL('../netlify/functions/ippan.mjs', import.meta.url), 'utf8'); ok(/try \{ await campOpen\(\); const semi = Semi\.pick\(/.test(f), '受け口は try の中で呼ぶ'); }
 
@@ -41,8 +42,16 @@ const shot = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path:
 const looks = async (p, sel, n) => { for (const m of await p.evaluate(LOOKS, sel)) ok(false, n + '：' + m); };
 const has = (p, sel) => p.evaluate(x => { const e = document.querySelector(x); return !!(e && e.getClientRects().length); }, sel);
 
-for (const w of [390, 320]) for (const theme of ['light', 'dark']) for (const semi of ['19', '21']) for (const t of ['before', 'soon', 'live']) for (const url of t === 'soon' ? ['', '&semiurl=0'] : ['']) {
-  const n = [semi, t + (url ? '-nourl' : ''), w, theme].join('-'), p = await open('&semi=' + semi + '&semit=' + t + url, { w, h: w === 320 ? 568 : 844, theme }), join = t !== 'before' && !url;
+const LV = { 7: ['19', '中学生も参加できます'], 10: ['19', '1単元の選び方と'], 12: ['21', '今夜から3日間'], 13: ['21', '過去問1年分'] }, jobs = [];
+// 画像つき（学年4通り × 状態4つ）と、画像なしの形（今までの形）。4枚ずつ同時に見る
+for (const [w, h] of [[390, 844], [320, 568], [1280, 800]]) for (const theme of ['light', 'dark']) for (const t of ['before', 'soon', 'live']) for (const url of t === 'soon' ? ['', '&semiurl=0'] : ['']) for (const lv of t === 'before' ? [7, 10, 12, 13] : [10, 12]) for (const pic of w !== 1280 && lv % 2 === 0 ? [1, 0] : [1]) jobs.push({ w, h, theme, t, url, lv, pic });
+await Promise.all([0, 1, 2, 3].map(async () => { for (let j; (j = jobs.shift());) await one(j); }));
+async function one({ w, h, theme, t, url, lv, pic }) {
+  const semi = LV[lv][0], n = [semi, lv, t + (url ? '-nourl' : ''), w, theme, pic ? 'pic' : 'moji'].join('-'), p = await open('&semi=' + semi + '&semilv=' + lv + '&semit=' + t + url + (pic ? '' : '&semiimg=0'), { w, h, theme }), join = t !== 'before' && !url;
+  ok((await p.innerText('.sm-sheet')).includes(LV[lv][1]), n + '：学年に合う文');
+  if (pic) { await p.waitForFunction(() => { const i = document.querySelector('.sm-img'); return i && i.complete && i.naturalWidth; }, null, { timeout: 5000 }).catch(() => ok(false, n + '：画像が読める'));
+    const z = await p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), i = r('.sm-img'), b = r('.sm-sheet .t-btn'), s = document.querySelector('.sm-sheet'); return { hi: i.width / i.height, top: i.top, btn: innerHeight - b.bottom, sc: s.scrollHeight - s.clientHeight, w: i.width, alt: document.querySelector('.sm-img').alt }; });
+    ok(Math.abs(z.hi - .8) < .01 && z.top >= 0 && z.btn >= 0 && z.sc <= 1 && z.w > 150 && /12\/28.*から/.test(z.alt), n + '：画像は 4:5・ボタンまで1画面 ' + JSON.stringify(z)); }
   ok(await has(p, '.sm-sheet.on'), n + '：開いた時に1回出る'); ok(await p.locator('.sm-sheet .t-btn').count() === 1 && await p.locator('.sm-sheet .t-btn').innerText() === (join ? '参加する' : 'わかった'), n + '：ボタンは1つ・言葉');
   ok(await p.locator('[data-semigo]').count() === (join ? 1 : 0), n + '：入口が無い時に「参加する」を出さない'); ok(/無料。/.test(await p.innerText('.sm-sheet')) && /講座のご案内/.test(await p.innerText('.sm-sheet')), n + '：無料と、最後のご案内');
   await looks(p, '.sm-sheet', n); await shot(p, n + '-sheet');
@@ -53,6 +62,7 @@ for (const w of [390, 320]) for (const theme of ['light', 'dark']) for (const se
   await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(80); ok(await p.evaluate(() => { const e = [...document.querySelectorAll('#winBody .c-rules')].pop().getBoundingClientRect(), a = document.querySelector('.sm-bar').getBoundingClientRect(); return e.bottom <= a.top; }), n + '：いちばん下の文が帯にかくれない');
   await p.context().close();
 }
+{ const p = await open('&semi=19', { block: /dcf3c120da/ }); await p.waitForTimeout(300); ok(await p.locator('.sm-sheet h3').count() === 1 && !await p.locator('.sm-img').count(), '画像が読めない時は、文字の形になる'); await looks(p, '.sm-sheet', '画像なし'); await p.context().close(); }
 // タブを変えても帯だけ・同じ人には2回目を出さない
 { const p = await open('&semi=19&semit=soon&tab=words'); await p.waitForTimeout(2300); ok(!await has(p, '.sm-sheet') && await has(p, '.sm-bar'), '英単語のタブ：帯だけ'); await shot(p, 'words');
   for (const t of ['plan', 'rank', 'plus']) { await p.click('[data-ct="' + t + '"]'); await p.waitForTimeout(250); ok(!await has(p, '.sm-sheet') && await has(p, '.sm-bar'), t + ' のタブ：帯だけ'); await shot(p, t); }

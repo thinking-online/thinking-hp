@@ -19,12 +19,23 @@
 .sm-h b { color: var(--yellow); font: 800 17px/1 var(--f-num); }
 .sm-sheet .t-btn { margin-top: 14px; }
 
+/* 画像つきの形（.pic）：画像は 4:5 のまま。ボタンまで1画面に入るように、画面の高さに合わせて縮める */
+.sm-sheet.pic { padding-top: 16px; }
+.sm-img { display: block; width: auto; max-width: 100%; height: auto; max-height: max(160px, calc(92vh - 264px)); aspect-ratio: 4 / 5; margin: 0 auto; border-radius: var(--r-lg); object-fit: contain; }
+.sm-x.on-img { top: 22px; right: 26px; width: 40px; height: 40px; background: color-mix(in srgb, var(--brand) 72%, transparent); color: var(--on-brand); }
+.pic .sm-l { margin-top: 12px; font-size: 14px; line-height: 1.6; }
+.pic .sm-n { margin-top: 10px; padding-top: 8px; }
+.pic .sm-h { margin-top: 4px; }
+.pic .t-btn { margin-top: 10px; }
+
 /* 細い帯：下のタブのすぐ上。タブが出ていない画面（家勉部・単語のテストなど）では見えない */
 .sm-bar { display: none; }
-.cs-on.sm-on .sm-bar { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; max-width: var(--page, 520px); min-height: 48px; margin: 0 auto; padding: 0 8px 0 14px; background: var(--surface); color: var(--ink); border-top: 2px solid var(--yellow); }
-.sm-b { flex: 1 1 auto; min-width: 0; min-height: 46px; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; }
+.cs-on.sm-on .sm-bar { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 8px; max-width: var(--page, 520px); min-height: 48px; margin: 0 auto; padding: 0 8px 0 10px; background: var(--surface); color: var(--ink); border-top: 2px solid var(--yellow); }
+.sm-b { flex: 1 1 auto; min-width: 0; min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; }
+.sm-b img { flex: none; width: 44px; height: 44px; border-radius: var(--r-sm); object-fit: cover; }
+.sm-bt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
 .sm-b b { font-size: 13px; line-height: 1.4; font-weight: 900; white-space: nowrap; }
-.sm-b span { font-size: 12px; line-height: 1.4; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-bt > span { font-size: 12px; line-height: 1.4; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sm-go { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-sm); background: var(--yellow); color: var(--on-yellow); font: 900 14px/1 var(--f-ja); text-decoration: none; white-space: nowrap; }
-.sm-go.sub { padding: 0 12px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 700; }
+.sm-go.sub { padding: 0 9px; background: var(--sunken); color: var(--ink); font-size: 13px; font-weight: 700; }
 .cs-on.sm-on .ip-scr.on { padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }

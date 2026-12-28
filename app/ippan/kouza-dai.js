@@ -106,7 +106,7 @@
     if (c.irai) return '<div class="kd-open"><small>お申込みを受け付けました</small><b class="s">' + esc(c.deliver || 'お返事のとおりです') + '</b><p>' + ph('お渡しする日です。') + ph('もう一度のお支払いはいりません') + '</p></div>' + HELP;
     var R = c.rooms.filter(function (r) { return r.ready; }), w = when();
     if (R.length || w === 'after') return (R.length ? '<div class="kd-rooms kz-ownrs">' + R.map(row).join('') + '</div>' : '') + (left(c) ? '<p class="kd-wait"><b>' + (R.length ? 'のこりの巻は、' : '問題集は、いま') + '準備中です</b>できた物から、ここに加わります</p>' : '') + pdfs(c) + HELP;
-    return '<div class="kd-open"><small>講座がひらく日</small><b>1/4（月）</b><p>この日になったら、ホームの「あなたの講座」からひらけます。' + ph('もう一度のお支払いはいりません') + '</p></div>' + HELP;
+    return '<div class="kd-open"><small>講座がひらく日</small><b>1/4（月）</b><p>この日になったら、ホームの「あなたの講座」からひらけます。' + ph('もう一度のお支払いはいりません') + '</p></div>' + (window.Gakubu ? '<button type="button" class="t-btn" data-gk-open="' + c.id + '">入っている物を見ておく</button>' : '') + HELP;
   }
   function pdfs(c) {   // 徹底解説の PDF（押すと kouza.js が受け取って開く）
     return '<div class="kd-pdf"><h3>過去問の徹底解説</h3>' + years(c).map(function (y) { return '<div class="y"><b><span class="t-num">' + y.y + '</span>年度</b><div>' + y.L.map(function (k) { return '<button type="button" data-kd-pdf="' + k[0] + (k[1] ? '-' + k[1] : '') + '">' + (k[1] ? md(k[1]) : 'ひらく') + '<small>' + k[2] + 'ページ' + (k[3] ? '・照合中' : '') + '</small></button>'; }).join('') + '</div></div>'; }).join('') + (mada(c) ? '<p>' + MADA + '</p>' : '') + '</div>';

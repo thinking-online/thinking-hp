@@ -32,6 +32,7 @@
     kbun: [
     ],
     ksho: [
+      ['ksho-senryaku', '戦略編', [0]],
       ['ksho-chobun1', '長文A 経済・経営・社会', [1]],
       ['ksho-chobun2', '長文B 歴史・科学・文化', [2]],
       ['ksho-bunpo', '文法・語法', [3]],
@@ -41,6 +42,7 @@
       ['ksho-moshi', '総合模試', [7, 8, 9]],
     ],
     mhou: [
+      ['mhou-senryaku', '戦略編', [0]],
       ['mhou-iikae', '下線部の言い換え', [1]],
       ['mhou-naiyou', '英問英答・内容一致', [2]],
       ['mhou-kijutsu', '記述対策', [3]],
@@ -66,6 +68,7 @@
       ['mkokusai-kijutsu', '記述対策', [3]],
       ['mkokusai-bunpo', '文法・会話表現', [4]],
       ['mkokusai-interview', 'インタビュー記事', [5]],
+      ['mkokusai-tango', '単語帳', [6]],
     ],
     azen: [
       ['azen-chobun', '長文読解', [1]],

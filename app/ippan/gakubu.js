@@ -17,7 +17,7 @@
     wsho: { d: '2/21', min: 90, q: [['I', '会話文', 8, { 1: 11 }], ['II', '長文', 20, { 4: 10, 2: 3, 5: 1 }], ['III', '長文', 21, { 3: 7, 2: 5, 4: 4, 5: 1 }], ['IV', '長文', 13, { 4: 4, 2: 4, 3: 3, 5: 2 }], ['V', '長文', 21, { 3: 5, 2: 4, 4: 4, 5: 2 }]] },
     kbun: { d: '2/15', min: 120 },
     ksho: { d: '2/14', min: 90, q: [['I', '長文', 20, { 1: 5, 2: 5 }], ['II', '長文', 18, { 1: 5, 2: 4 }], ['III', '長文', 19, { 1: 5, 2: 5 }], ['IV', '文法・語法', 5, { 3: 7 }], ['V', '中文の空所', 6, { 4: 6 }], ['VI', '短文4題', 8, { 4: 4 }], ['VII', '語形変化', 5, { 5: 6 }], ['VIII', '名詞化', 4, { 5: 5 }]] },
-    mhou: { d: '2/14', min: 70 }, mseikei: { d: '2/11', min: 60 }, msho: { d: '2/16', min: 80 }, mbun: { d: '2/13', min: 60 }, mkeiei: { d: '2/10', min: 70 }, mjoho: { d: '2/8', min: 60 }, mkokusai: { d: '2/9', min: 80 },
+    mhou: { d: '2/14', min: 70, q: [['I', '長文', 30, { 1: 9, 2: 8, 3: 1 }], ['II', '長文（随筆）', 32, { 1: 7, 2: 5, 3: 2 }]] }, mseikei: { d: '2/11', min: 60 }, msho: { d: '2/16', min: 80 }, mbun: { d: '2/13', min: 60 }, mkeiei: { d: '2/10', min: 70 }, mjoho: { d: '2/8', min: 60 }, mkokusai: { d: '2/9', min: 80 },
     azen: { d: '2/7', min: 80, q: [['I', '長文読解', 35, { 1: 10 }], ['II', '長文の空所補充', 20, { 2: 15 }], ['III', '文法', 12, { 3: 10 }], ['IV', '対話イディオム', 6, { 4: 5 }]] },
     rbun: { d: '2/11', min: 75 }, ckyotsu: { d: '2/9', min: 80 }, cbun: { d: '2/10', min: 80 }, chou: { d: '2/12', min: 90 }, hteitei: { d: '2/5', min: 90 },
     kdai: { ds: ['2/1', '2/2', '2/3', '2/5', '2/6', '2/7'], min: 90, q: [['I A', '会話文', 4, { 1: 5 }], ['I B', '段落整序', 9, { 1: 6 }], ['II', '長文（空所補充）', 31, { 2: 22 }], ['III', '長文（下線部）', 31, { 3: 17 }]] },
@@ -66,29 +66,47 @@
     var s = by[id], K = KR(), my = {}; H = my; my.id = id; my.back = back; my.homes = {}; my.wait = 0; ls('gk_last', id);
     K.wait(); skin(K.el(), id); var t = K.tok();
     var rs = s.rooms.filter(function (r) { return r.ready !== false || X().look || X().PV; });
+    if (X().PV && !X().look && X().params.get('mae')) { my.early = 1; home(); return true; }   // 見本：1/4 より前（&mae=1）
     if (X().PV && !X().look) { rs.forEach(function (r) { my.homes[r.id] = Gakubu.mihon(r.id); }); home(); return true; }
-    Promise.all(rs.map(function (r) { return K.api('room', { kouza: r.id }).then(function (x) { my.homes[r.id] = K.mix(r.id, x.room); }, function (e) { my.err = e; }); })).then(function () {
+    var ks = s.kaisetsu && s.kaisetsu[0], before = Date.now() < Date.parse(D.open) && !X().look && ks;
+    /* 1/4 より前：先に1回だけ聞く。払った人は not_ready（→ 待っている間の画面）、確かめる人は通る、払っていない人は not_paid */
+    (before ? K.api('room_kaisetsu', { kouza: id, y: ks[0] + (ks[1] ? '-' + ks[1] : '') }).then(function () { rs = s.rooms; }, function (e) { if (code(e) !== 'not_ready') throw e; my.early = 1; rs = []; }) : Promise.resolve()).then(function () {
+      return Promise.all(rs.map(function (r) { return K.api('room', { kouza: r.id }).then(function (x) { my.homes[r.id] = K.mix(r.id, x.room); }, function (e) { my.err = e; }); })); }).then(function () {
       if (H !== my || t !== K.tok()) return;   // 待っている間に、ほかへ移った
-      if (!Object.keys(my.homes).length) return K.fail(my.err || 'not_ready', function () { open(id, back); }, function () { leave(); });
-      home(); });
+      if (!my.early && my.err && !Object.keys(my.homes).length && code(my.err) !== 'not_ready') return bad(my.err);
+      home(); }).catch(function (e) { if (H === my && t === K.tok()) bad(e); });
+    function code(e) { return String(e && (e.code || e.error || e.message)); }
+    function bad(e) { K.fail(e, function () { open(id, back); }); }
     return true;
   }
   function leave() { H = null; KR().leave(); }
+  function mdp(x) { return +x.slice(0, 2) + '/' + +x.slice(2); }
+  function shelf(s, off) {   // 過去問の棚：1年度＝1冊。背の高さ＝ページ数。開いた年度は色がつく（この端末の記録）
+    var L = s.kaisetsu || [], Y = [], op = (ls('gk_kako') || {})[s.id] || {}; L.forEach(function (k) { var y = Y.filter(function (z) { return z.y === k[0]; })[0]; if (!y) Y.push(y = { y: k[0], p: 0, n: 0, m: 0, o: 0 }); y.p = Math.max(y.p, k[2]); y.n++; if (k[3]) y.m++; if (op[k[0] + (k[1] ? '-' + k[1] : '')]) y.o = 1; }); if (!Y.length) return '';
+    var ps = Y.map(function (y) { return y.p; }), lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
+    return '<section class="gk-o"><h2>過去問 徹底解説<span>' + Y.length + '年度分' + (L.length > Y.length ? '・' + L.length + '冊' : '') + '</span></h2><ul class="' + (Y.length > 7 ? 'many' : '') + '">' + Y.map(function (y) { var mk = y.m === y.n; return '<li' + (y.o ? ' class="op"' : '') + ' style="--h:' + Math.round(118 + (hi > lo ? (y.p - lo) / (hi - lo) * 26 : 12)) + 'px"><button type="button" data-o="' + y.y + '"' + (off ? ' disabled' : '') + ' aria-label="' + y.y + '年度の徹底解説 ' + (y.n > 1 ? y.n + '冊' : y.p + 'ページ') + (mk ? '（照合中）' : '') + (y.o ? '（開いた）' : '') + '"><b>' + y.y + '</b>' + (mk ? '<small>照合中</small>' : '') + '</button></li>'; }).join('') + '</ul>' + (off ? '' : '<p class="gk-k">開いた年度に、色がつきます</p>') + '</section>';
+  }
   function md(x) { var a = x.split('/'); return new Date(Date.UTC(2027, a[0] - 1, +a[1])).toISOString().slice(0, 10); }
   function gap(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
   function home() {
     var K = KR(), s = by[H.id], hon = HON[s.id] || {}, T = K.day(), V = {}, room = {}, today = 0, seen = {};
     s.rooms.forEach(function (r) { var h = H.homes[r.id]; if (!h) return; var o = split(r, h); r.vols.forEach(function (v) { V[v] = cnt(h, o[v]); room[v] = r.id; }); (h.days || []).forEach(function (d) { seen[d[0]] = 1; if (d[0] === T) today += d[1]; }); });
     /* 試験日 */
-    var ds = hon.ds || (hon.d ? [hon.d] : []), ch = ls('gk_date') || {}, dx = hon.ds ? (hon.ds.indexOf(ch[s.id]) >= 0 ? ch[s.id] : '') : hon.d || '', ex = dx && md(dx), left = ex ? gap(T, ex) : null, S0 = (D.open || '2027-01-04').slice(0, 10), wait = T < S0;
+    var ds = hon.ds || (hon.d ? [hon.d] : []), ch = ls('gk_date') || {}, dx = hon.ds ? (hon.ds.indexOf(ch[s.id]) >= 0 ? ch[s.id] : '') : hon.d || '', ex = dx && md(dx), left = ex ? gap(T, ex) : null, S0 = (D.open || '2027-01-04').slice(0, 10);
     var t = K.top(X().look ? '確認ページ' : H.back || 'もどる', '') + '<div class="gk-l"><header class="gk-h"><div class="gk-a"><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt=""><p class="u">' + esc(s.uni) + '</p><h1' + (short(s).length > 8 ? ' class="l"' : '') + '>' + esc(short(s)).replace(/(コミュニケーション|共通|（)/, function (x) { return x === '（' ? '<wbr>（' : x + '<wbr>'; }) + '<small>英語</small></h1>' +
       (ex ? left > 0 ? '<p class="c"><small>試験まで</small>' + num(left, '日', 'xl') + '</p>' : left === 0 ? '<p class="c"><b class="on">今日が試験日</b></p>' : '<p class="c"><b class="on">おつかれさまでした</b></p>' : '<p class="c"><button type="button" data-date>受ける日を選ぶ</button></p>') + '</div>';
     if (ex) {
       var n = Math.max(1, gap(S0, ex)), g = '', cur = Math.max(0, Math.min(n, gap(S0, T)));
-      for (var i = 0; i <= n; i++) { var dd = new Date(Date.parse(S0) + i * 864e5).toISOString().slice(0, 10); g += '<i class="' + (i === n ? 'ex' : i === cur ? 'now' : i < cur ? seen[dd] ? 'ok' : 'no' : '') + '"></i>'; }
-      t += '<div class="gk-m"><div class="r" role="img" aria-label="はじまりの日から試験日までの' + (n + 1) + '日のうち、今日は' + (cur + 1) + '日目">' + g + '</div><p><span>' + (+S0.slice(5, 7)) + '/' + (+S0.slice(8)) + ' はじまり</span><span>' + dx + ' 試験' + (hon.min ? '・英語' + hon.min + '分' : '') + '</span></p></div>';
+      for (var i = 0; i <= n; i++) { var dd = new Date(Date.parse(S0) + i * 864e5).toISOString().slice(0, 10); g += '<i class="' + (i === n ? 'ex' : i === cur && !H.early ? 'now' : i < cur ? seen[dd] ? 'ok' : 'no' : '') + '"></i>'; }
+      t += '<div class="gk-m"><div class="r" role="img" aria-label="はじまりの日から試験日までの' + (n + 1) + '日' + (H.early ? '' : 'のうち、今日は' + (cur + 1) + '日目') + '">' + g + '</div><p><span>' + (+S0.slice(5, 7)) + '/' + (+S0.slice(8)) + ' はじまり</span><span>' + dx + ' 試験' + (hon.min ? '・英語' + hon.min + '分' : '') + '</span></p></div>';
     }
     t += '</header>';
+    if (H.early) {   // 払ってから、ひらくまで。中身は見えないが、何が入っていて、どの順に始めるかは分かる
+      var ld = gap(T, S0), fd = s.vols.map(function (v, k) { return [v[0], k]; }), pk = function (z) { var f = fd.filter(function (x) { return x[0] === z; })[0]; return f && f[1]; }, st = [pk('s'), pk('d'), pk('t')].filter(function (k) { return k != null; });
+      t += '<section class="gk-t gk-w"><p class="d"><small>ひらく日</small><b>1月4日（月）</b>' + (ld > 0 ? '<span>あと' + num(ld, '日') + '</span>' : '') + '</p><p class="x">お支払いは済んでいます。この日の0時から、ここで始められます。</p>' + '</section></div><div class="gk-r"><section><h2>ひらいたら、この順に</h2><ol class="gk-st">' + st.map(function (k, i) { return '<li><i>' + (i + 1) + '</i><span><b>' + esc(volName(s, k)) + '</b><small>' + ['時間の使い方と、解く順番を先に知る', 'まず1単元。解いて、解説まで読む', '毎日すこしずつ'][['s', 'd', 't'].indexOf(s.vols[k][0])] + '</small></span></li>'; }).join('') + '</ol></section>' +
+        '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul class="gk-pl">' + s.vols.map(function (v, k) { return '<li><small>Vol.' + k + '</small><b>' + esc(volName(s, k)) + '</b></li>'; }).join('') + '</ul></section>' + shelf(s, true) + '<p class="gk-z">困った時は、公式LINE「受験の王様｜THINKING」へ、申込番号をそえてお知らせください。</p></div><dialog class="gk-s" id="gkS"></dialog>';
+      var e = K.show(t, 'gk-home gk-mae', H.id); K.on(e, '[data-back]', leave); K.on(e, '[data-date]', dates); again(); return;
+    }
     /* 今日やること：復習 → つづき → 単語帳。数はどれも本物の記録から */
     var L = [], rv = null, due = 0, tan = null, go = null, ord = s.rooms.filter(function (r) { return H.homes[r.id]; });
     ord.forEach(function (r) { var c = cnt(H.homes[r.id]), kind = s.vols[r.vols[0]][0]; due += c.due; if (c.due && (!rv || c.due > rv.c.due)) rv = { id: r.id, c: c }; if (kind === 't') tan = r; });
@@ -97,9 +115,11 @@
     if (!go) ord.forEach(function (r) { if (!go && r !== tan) { var z = next(H.homes[r.id]); if (z) go = { r: r, nx: z }; } });
     if (due) L.push([rv.id, 'rev', '今日の復習', '忘れかけたころに、もう一度', due, '問']);
     function unit(o) { var u = H.homes[o.r.id].units[o.nx.u], k = u.n - o.nx.c.a, w = s.vols[o.r.vols[0]][0]; return [o.r.id, 'next', u.t, 'Vol.' + o.r.vols[0] + ' ' + o.r.name, k, w === 't' ? '語' : w === 's' ? '章' : '問']; }
+    var nw = !ord.some(function (r) { return cnt(H.homes[r.id]).a; }) && !Object.keys(seen).length;   // 初めてひらいた日
     if (go) L.push(unit(go));
+    if (nw && go && s.vols[go.r.vols[0]][0] === 's') { var d1 = main.filter(function (r) { return s.vols[r.vols[0]][0] === 'd'; })[0], n1 = d1 && next(H.homes[d1.id]); if (n1) L.push(unit({ r: d1, nx: n1 })); }
     if (tan) { var tn = next(H.homes[tan.id]); if (tn) L.push(unit({ r: tan, nx: tn })); }
-    t += '<section class="gk-t"><h2>今日やること<span>今日 解いた数 ' + num(today, '問') + '</span></h2>' + (L.length ? '<ol>' + L.map(function (x, k) { return '<li' + (k ? '' : ' class="now"') + '><button type="button" data-r="' + x[0] + '" data-g="' + x[1] + '"><i>' + (k + 1) + '</i><span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></span>' + num(x[4], x[5]) + '</button></li>'; }).join('') + '</ol><button type="button" class="t-btn" data-r="' + L[0][0] + '" data-g="' + L[0][1] + '">' + (L[0][1] === 'rev' ? '復習から始める' : today || Object.keys(seen).length ? 'つづきから解く' : 'はじめる') + '</button>' : '<p class="gk-z">' + (ord.length ? 'いまある問題は、全部できました。日をおくと、ここに復習が出ます。' : '問題集は、いま準備中です。') + '</p>') + '</section></div>';
+    t += '<section class="gk-t"><h2>' + (nw && L.length ? 'はじめの日は、この' + L.length + 'つ' : '今日やること') + (nw ? '' : '<span>今日 解いた数 ' + num(today, '問') + '</span>') + '</h2>' + (L.length ? '<ol>' + L.map(function (x, k) { return '<li' + (k ? '' : ' class="now"') + '><button type="button" data-r="' + x[0] + '" data-g="' + x[1] + '"><i>' + (k + 1) + '</i><span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></span>' + num(x[4], x[5]) + '</button></li>'; }).join('') + '</ol><button type="button" class="t-btn" data-r="' + L[0][0] + '" data-g="' + L[0][1] + '">' + (L[0][1] === 'rev' ? '復習から始める' : today || Object.keys(seen).length ? 'つづきから解く' : 'はじめる') + '</button>' : '<p class="gk-z">' + (ord.length ? 'いまある問題は、全部できました。日をおくと、ここに復習が出ます。' : '問題集は、いま準備中です。') + '</p>') + '</section></div>';
 
     /* いまの自分：大問の柱（模試がまだの学部は、大問別の巻の柱） */
     var P = hon.q ? hon.q.map(function (q) { var w = 0, a = 0, vs = Object.keys(q[3]); vs.forEach(function (v) { w += q[3][v]; a += q[3][v] * (V[v] ? V[v].p : 0); }); return { k: q[0], t: q[1], m: q[2], w: w, p: a / w, vs: vs.map(function (v) { return [+v, q[3][v]]; }).sort(function (x, y) { return y[1] - x[1]; }) }; })
@@ -115,13 +135,10 @@
       '<p class="gk-k"><span><i></i>今</span>' + (old ? '<span><i class="o"></i>' + od7 + '</span>' : '') + (hon.q ? '<span>幅が広い大問ほど、時間がかかる</span>' : '') + '</p><div class="gk-d" id="gkD" aria-live="polite"></div></section>';
     function wh(k) { var q = (hon.q || []).filter(function (x) { return x[3][k]; }).map(function (x) { return x[0]; }), z = s.vols[k][0]; return z === 's' ? '最初に読む' : z === 't' ? '全部の大問に' : z === 'm' ? '本番と同じ時間で' : q.length ? '大問 ' + q.join('・') : ''; }
     var cv = go && go.r.vols[0];
-    var KA = X().PV && !X().look ? [[2026, 142, 0], [2025, 138, 0], [2024, 126, 2], [2023, 131, 9], [2022, 118, 9], [2021, 112, 0], [2020, 96, 0]] : [];   // 過去問の徹底解説（年度の本）[年度, ページ数, 読んだ大問の数]。いまは見本だけ。中身を渡す仕組みができたら、ここにつなぐ
-    function kst(k) { return k[2] >= P.length ? 'すんだ' : k[2] ? '途中' : 'まだ'; }
-    t += '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul>' + s.vols.map(function (v, k) { var c = V[k]; return '<li><button type="button" data-v="' + k + '"' + (k === cv ? ' class="now"' : '') + (c ? '' : ' disabled') + '><small>Vol.' + k + (k === cv ? '<em>つぎ</em>' : '') + '</small><span><b>' + esc(volName(s, k)) + '</b>' + pc(c && c.p, c ? '' : '準備中') + '</span>' + bar(c ? c.p : 0) + '<small>' + esc(wh(k)) + '</small></button></li>'; }).join('') + '</ul></section>' + (KA.length ? '<section class="gk-o"><h2>過去問 徹底解説<span>' + KA.length + '年分。1年度で1冊</span></h2><ul>' + KA.map(function (k, i) { return '<li style="--h:' + Math.round(104 + (k[1] - 96) * .75) + 'px;--p:' + Math.min(100, k[2] / P.length * 100) + '%"><button type="button" data-o="' + i + '" aria-label="' + k[0] + '年度の徹底解説（' + kst(k) + '）"><b>' + k[0] + '</b><small>' + kst(k) + '</small></button></li>'; }).join('') + '</ul></section>' : '') + K.rule + '</div><dialog class="gk-s" id="gkS"></dialog>';
-    var e = K.show(t, 'gk-home', H.id); K.on(e, '[data-back]', leave);
-    if (wait) e.querySelector('.gk-l').classList.add('early');
+    t += '<section class="gk-v"><h2>問題集<span>' + s.vols.length + '冊</span></h2><ul>' + s.vols.map(function (v, k) { var c = V[k]; return '<li><button type="button" data-v="' + k + '"' + (k === cv ? ' class="now"' : '') + (c ? '' : ' disabled') + '><small>Vol.' + k + (k === cv ? '<em>つぎ</em>' : '') + '</small><span><b>' + esc(volName(s, k)) + '</b>' + pc(c && c.p, c ? '' : '準備中') + '</span>' + bar(c ? c.p : 0) + '<small>' + esc(wh(k)) + '</small></button></li>'; }).join('') + '</ul></section>' + shelf(s) + K.rule + '</div><dialog class="gk-s" id="gkS"></dialog>';
+    e = K.show(t, 'gk-home', H.id); K.on(e, '[data-back]', leave);
     function to(b) { enter(b.dataset.r, b.dataset.g); }
-    K.on(e, '[data-r]', to); K.on(e, '[data-v]', function (b) { vol(+b.dataset.v); }); K.on(e, '[data-c]', function (b) { pick = +b.dataset.c; det(); }); K.on(e, '[data-date]', dates); K.on(e, '[data-o]', function (b) { hon1(KA[+b.dataset.o]); });
+    K.on(e, '[data-r]', to); K.on(e, '[data-v]', function (b) { vol(+b.dataset.v); }); K.on(e, '[data-c]', function (b) { pick = +b.dataset.c; det(); }); K.on(e, '[data-date]', dates); K.on(e, '[data-o]', function (b) { hon1(+b.dataset.o); });
     det();
     function det() {
       var p = P[pick], rd = function (x) { return x.vs.some(function (y) { return V[y[0]]; }); }, lo = rd(p) && P.every(function (x) { return !rd(x) || x.p >= p.p; }) && P.some(function (x) { return x.p > p.p; }), d = e.querySelector('#gkD');
@@ -139,12 +156,26 @@
       K.on(x, '[data-u]', function (b) { x.close(); enter(id, 'u:' + b.dataset.u); }); K.on(x, '[data-go]', function () { x.close(); enter(id, q ? 'go:' + q.u : ''); }); K.on(x, '[data-all]', function () { x.close(); enter(id, ''); });
       var f = x.querySelector('i.ha') || x.querySelector('li button i:not(.ok)'); if (f && c.d) { var li = f.closest('li'); x.querySelector('.ls').scrollTop = Math.max(0, li.offsetTop - 60); }
     }
-    function hon1(k) {   // 過去問の年度の本
-      var x = sheet('<div class="cv"><div class="bk"><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt=""><b>' + k[0] + '</b></div><div><p class="k">過去問 徹底解説</p><h2>' + k[0] + '年度</h2><p class="ds">' + esc(s.name) + '<br>解説 ' + k[1] + 'ページ</p></div></div><div class="ls"><ol>' + (hon.q || []).map(function (q, i) { return '<li><button type="button" data-z><i class="ro' + (i < k[2] ? ' ok' : '') + '">' + q[0] + '</i><b>' + esc(q[1]) + '</b><small>' + (i < k[2] ? '読んだ' : 'まだ') + '</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + '</ol></div><div class="ft one"><button type="button" class="t-btn" data-z>解説を読む</button></div>');
-      K.on(x, '[data-z]', function () { x.close(); X().toast('見本なので、開きません'); });
+    function hon1(y) {   // 過去問の年度の本。日程が2つ以上ある年は、上で選ぶ
+      var L = s.kaisetsu.filter(function (k) { return k[0] === y; }), at = 0, op = (ls('gk_kako') || {})[s.id] || {}; if (dx) L.forEach(function (k, i) { if (k[1] && mdp(k[1]) === dx) at = i; });
+      function draw1() {
+        var k = L[at], id = k[0] + (k[1] ? '-' + k[1] : ''), pg = ((window.GAKUBU_PAGES || {})[s.id] || {})[id] || [[], 0];
+        var x = sheet('<div class="cv"><div class="bk"><img src="/app/img/uni/' + UNI[s.uni] + '.webp" alt=""><b>' + y + '</b></div><div><p class="k">過去問 徹底解説</p><h2>' + y + '年度</h2><p class="ds">' + esc(s.name) + (k[1] ? '　' + mdp(k[1]) + 'の問題' : '') + '<br>' + k[2] + 'ページ' + (k[3] ? '・<b>照合中</b>' : '') + '</p></div></div>' +
+          (L.length > 1 ? '<div class="dy" role="group" aria-label="問題の日を選ぶ">' + L.map(function (z, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === at) + '">' + mdp(z[1]) + (z[3] ? '<small>照合中</small>' : '') + '</button>'; }).join('') + '</div>' : '') +
+          '<div class="ls"><ol>' + pg[0].map(function (q) { return '<li><button type="button" data-pg="' + q[1] + '"><i class="ro">' + esc(q[0].replace(/ /g, '')) + '</i><b>大問 ' + esc(q[0]) + ' の解説</b><small>' + q[1] + 'ページから</small>' + K.ic(K.I.chev) + '</button></li>'; }).join('') + (pg[1] ? '<li><button type="button" data-pg="' + pg[1] + '"><i>' + K.ic(K.I.check) + '</i><b>答えの一覧</b><small>' + pg[1] + 'ページ</small>' + K.ic(K.I.chev) + '</button></li>' : '') + '</ol></div>' +
+          (pg[0].length ? '<p class="nt">スマホによっては、1ページ目から開きます。右のページの数まで進んでください。</p>' : '') + (k[3] ? '<p class="nt">「照合中」は、解答がほかの資料と合っているかを、まだ確かめている途中の年度です。</p>' : '') + '<div class="ft one"><button type="button" class="t-btn" data-pg="1">' + (op[id] ? 'もう一度ひらく' : 'はじめから読む') + '</button></div>');
+        K.on(x, '[data-i]', function (b) { at = +b.dataset.i; draw1(); }); K.on(x, '[data-pg]', function (b) { read(b, id, +b.dataset.pg); });
+      }
+      draw1();
+    }
+    function read(b, id, pg) {   // PDF を開く。先に空の窓を開けておく（通信を待ってから開くと、iPhone が止める）
+      if (X().PV && !X().look) return X().toast('見本なので、開きません');
+      var jl = window.Juku && Juku.on && Juku.inLine(), w = jl ? null : window.open('', '_blank'); b.disabled = true;
+      K.api('room_kaisetsu', { kouza: s.id, y: id }).then(function (r) { b.disabled = false; var u = r.pdf.url + (pg > 1 ? '#page=' + pg : ''), o = ls('gk_kako') || {}; (o[s.id] = o[s.id] || {})[id] = 1; ls('gk_kako', o); var c = e.querySelector('[data-o="' + id.slice(0, 4) + '"]'); if (c) c.closest('li').classList.add('op'); if (jl) return Juku.out(u); if (w) w.location.href = u; else location.href = u; }, function () { b.disabled = false; if (w) w.close(); X().toast('開けませんでした。もう一度押してください'); });
     }
     function dates() { var x = sheet('<p class="k">' + esc(s.name) + '</p><h2>受ける日はいつですか</h2><p class="ds">いちばん最初に受ける日を選ぶと、「試験まで何日」が出ます。あとで変えられます。</p><div class="dt">' + ds.map(function (d) { return '<button type="button" data-d="' + d + '">' + d + '</button>'; }).join('') + '</div>'); K.on(x, '[data-d]', function (b) { var c = ls('gk_date') || {}; c[s.id] = b.dataset.d; ls('gk_date', c); x.close(); home(); }); }
-    if (hon.ds && ex) { var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ch'; cb.textContent = '受ける日を変える'; cb.onclick = dates; e.querySelector('.gk-a').appendChild(cb); }
+    again();
+    function again() { if (!hon.ds || !ex) return; var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'ch'; cb.textContent = '受ける日を変える'; cb.onclick = dates; e.querySelector('.gk-a').appendChild(cb); }
   }
   function enter(id, go) { var l = ls('gk_room') || {}, s = by[id], k = s.vols[roomOf(id).vols[0]][0]; if (go !== 'rev' && k !== 't') { l[s.id] = id; ls('gk_room', l); } window.KouzaRoom.open(id, short(s), go); }
 
@@ -225,5 +256,6 @@
     MV = [{"n": 1, "w": "economy", "pos": "名", "s": [{"m": "経済", "y": "the system of trade and money", "e": "The local economy depends on small shops.", "j": "地域の経済は、小さな店に支えられている。"}], "x": "economic 経済の", "hi": ["economy"]}, {"n": 2, "w": "inherit", "pos": "動", "s": [{"m": "〜を受けつぐ", "y": "receive from family", "e": "She inherited the shop from her uncle.", "j": "彼女は、おじから店を受けついだ。"}], "x": "inheritance 遺産", "hi": ["inherited"]}];
   function sample(id, U) { var t = by[id].vols[roomOf(id).vols[0]][0] === 't', o = [], i; for (i = 0; i < U.n; i++) o.push(t ? { t: '見本', lv: '単語', b: [], m: { eigo: 1, v: Object.assign({}, MV[i % 2], { n: i + 1 }) } } : { t: 'The Table by the Window', lv: '見本', b: [], m: MI }); return { t: U.t, part: U.part, items: o }; }
 
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-gk-open]'); if (b && by[b.dataset.gkOpen]) window.KouzaRoom.open(b.dataset.gkOpen); });   // ほかの画面から学部のホームへ（data-gk-open="学部の id"）
   window.Gakubu = { sample: sample, mihon: function (id) { if (!mem[id]) mem[id] = mihon(by[id], roomOf(id)); return mem[id]; }, isSet: isSet, of: function (id) { return by[id] || null; }, open: open, room: room, skin: skin, begin: begin, para: para, after: after, HON: HON, _cut: cut };
 })();

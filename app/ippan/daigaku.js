@@ -105,6 +105,7 @@
       ['rbun-chobun', '長文読解', [1]],
       ['rbun-ayamari', '誤り指摘', [3]],
       ['rbun-kaiwa', '会話文', [4]],
+      ['rbun-hojuu', '1語補充', [5]],
     ],
     ckyotsu: [
       ['ckyotsu-senryaku', '戦略編', [0]],

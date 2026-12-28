@@ -79,6 +79,7 @@
       ['mbun-hasei', '活用形・派生語', [2]],
       ['mbun-chobun', '長文読解', [3]],
       ['mbun-kaiwa', '会話文・物語文', [4]],
+      ['mbun-tango', '単語帳', [5]],
       ['mbun-moshi', '総合模試', [6, 7]],
     ],
     mkeiei: [

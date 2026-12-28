@@ -13,28 +13,29 @@ export const meetingOf = url => { const m = /\/(?:j|w|s)\/(\d{9,12})(?:[/?#]|$)/
 const add = row => db('semi_log', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
 const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
 
-let dame = 0;   // 名前入りのリンクが作れないと分かったら、10分は聞かない（入る人を待たせない）
+/* 待たせない：リンク作りは全部で1.2秒まで。過ぎたら共通の URL（塾長・司令塔 2026/12/28：どれが失敗しても2秒以内に入れる） */
+let dame = 0;   // 名前入りのリンクが作れないと分かったら、10分は聞かない（時間切れの時は20秒だけ）
+const LINK_MS = 1200;
 export async function linkFor(cm, url, now = Date.now()) {
   const id = meetingOf(url), name = cm.code + ' ' + (String(cm.pen_name || '').trim().slice(0, 30) || '部員');
   if (!id || now < dame) return { link: url, named: false, err: id ? 'yasumi' : 'no_id' };
-  try {
-    const r = await within(Z.call('POST', '/meetings/' + id + '/invite_links', { attendees: [{ name }], ttl: 14400 }, { quick: true }), 3500);
-    const j = r && r.attendees && r.attendees[0] && r.attendees[0].join_url;
-    if (!/^https:\/\/[\w.-]*zoom\.us\//.test(j || '')) throw new Error('no_link');
-    return { link: j, named: true, name };
-  } catch (e) {
-    try {   // 自習室と同じ「登録」の方法。会議で「登録」が入っている時だけできる
-      const z = await within(Z.registerCamper(id, { code: cm.code, pen: cm.pen_name, quick: true }), 2500);
-      if (/^https:\/\/[\w.-]*zoom\.us\//.test(z.joinUrl || '')) return { link: z.joinUrl, named: true, name: z.name };
-    } catch (x) { e.message += ' / ' + x.message; }
-    dame = now + 600e3; console.error('semi link', e.message); return { link: url, named: false, err: String(e.message).slice(0, 300) };
-  }
+  const good = u => /^https:\/\/[\w.-]*zoom\.us\//.test(u || ''), make = async () => {   // 会議の設定は変えない（登録制にすると、LINE の共通の URL の人が入れなくなる）
+    try {
+      const r = await Z.call('POST', '/meetings/' + id + '/invite_links', { attendees: [{ name }], ttl: 14400 }, { quick: true }), j = r && r.attendees && r.attendees[0] && r.attendees[0].join_url;
+      if (!good(j)) throw new Error('no_link'); return j;
+    } catch (e) {   // 会議がもともと登録制の時だけ、自習室と同じ「登録」でできる
+      const z = await Z.registerCamper(id, { code: cm.code, pen: cm.pen_name, quick: true }).catch(x => { throw new Error(e.message + ' / ' + x.message); });
+      if (!good(z.joinUrl)) throw e; return z.joinUrl;
+    }
+  };
+  try { return { link: await within(make(), LINK_MS), named: true, name }; }
+  catch (e) { dame = now + (e.message === 'timeout' ? 20e3 : 600e3); console.error('semi link', e.message); return { link: url, named: false, err: String(e.message).slice(0, 300) }; }
 }
 /** 押した印。前に作った名前入りのリンクがあれば、それを使う */
 export async function goLink(cm, semi, url, ua) {
-  const old = await within(db('semi_log?select=link&kind=eq.go&named=is.true&semi=eq.' + encodeURIComponent(semi) + '&member_id=eq.' + cm.member_id + '&at=gt.' + encodeURIComponent(new Date(Date.now() - 3 * 3600e3).toISOString()) + '&order=at.desc&limit=1'), 2000).catch(() => []);
+  const old = await within(db('semi_log?select=link&kind=eq.go&named=is.true&semi=eq.' + encodeURIComponent(semi) + '&member_id=eq.' + cm.member_id + '&at=gt.' + encodeURIComponent(new Date(Date.now() - 3 * 3600e3).toISOString()) + '&order=at.desc&limit=1'), 300).catch(() => []);
   const r = old && old[0] && old[0].link ? { link: old[0].link, named: true } : await linkFor(cm, url);
-  if (!isBot(ua)) await within(add({ semi, kind: 'go', member_id: cm.member_id, name: r.name || null, meeting_id: meetingOf(url), named: r.named, link: r.named ? r.link : null, err: r.err || null, dev: devOf(ua) }), 2000).catch(e => console.error('semi go', e.message));
+  if (!isBot(ua)) await within(add({ semi, kind: 'go', member_id: cm.member_id, name: r.name || null, meeting_id: meetingOf(url), named: r.named, link: r.named ? r.link : null, err: r.err || null, dev: devOf(ua) }), 400).catch(e => console.error('semi go', e.message));
   return r.link;
 }
 

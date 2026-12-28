@@ -12,7 +12,7 @@ globalThis.fetch = async (u, i = {}) => {
     if (u.includes('/camp_members?select=member_id&')) return J([{ member_id: 'm1' }]);
     if (u.includes('/camp_members')) return J(st.cm ? [st.cm] : []);
     if (u.includes('/settings')) return J([{ value: { semi: { on: true, list: [{ id: 's', lv: [10], title: 't', start: start(st.start), end: start(st.start + 60), url: U }] } } }]);
-    if (u.includes('/semi_log')) { if (st.logDown) return J({ m: 'x' }, 500); if (i.method === 'POST') { log.push(JSON.parse(i.body)); return new Response('', { status: 201 }); } return J(log.filter(r => r.named)); }
+    if (u.includes('/semi_log')) { if (st.logDown) return st.logDown === 'slow' ? new Promise(() => {}) : J({ m: 'x' }, 500); if (i.method === 'POST') { log.push(JSON.parse(i.body)); return new Response('', { status: 201 }); } return J(log.filter(r => r.named)); }
   }
   if (u.includes('oauth/token')) return st.zoom === 'down' ? J({}, 500) : J({ access_token: 't', expires_in: 3600 });
   if (u.includes('/invite_links')) { if (st.zoom === 'slow') return new Promise(() => {}); return st.zoom === 'ok' ? J({ attendees: [{ name: JSON.parse(i.body).attendees[0].name, join_url: 'https://us06web.zoom.us/w/1?tk=9' }] }, 201) : J({ message: 'scope' }, 400); }
@@ -23,8 +23,9 @@ const go = (ua = 'Mozilla/5.0 (iPhone) Safari', q = '') => live(new Request('htt
 console.error = () => {};
 reset(); { const r = await go(); ok(r.status === 302 && /\/w\/1\?tk=9/.test(r.headers.get('location')), '名前入りのリンクへ'); ok(log.length === 1 && log[0].kind === 'go' && log[0].member_id === 'm1' && log[0].named && log[0].name === 'W12345 ひなた', '押した人が残る'); st.zoom = 'ng'; ok(/tk=9/.test((await go()).headers.get('location')), '2回目は同じリンク'); }
 reset({ zoom: 'reg' }); ok(/tk=reg/.test((await go()).headers.get('location')) && log[0].named, '名前入りのリンクがだめなら、自習室と同じ登録の方法で');
-for (const z of ['ng', 'down', 'slow']) { reset({ zoom: z }); const t = realNow(), r = await go(); ok(r.headers.get('location') === U && log.length === 1 && log[0].named === false && log[0].err, 'Zoom が ' + z + '：共通の URL で入れる・記録も残る'); ok(realNow() - t < 8000, z + '：待たせすぎない ' + (realNow() - t)); }
-reset({ logDown: true }); ok((await go()).status === 302, '記録ができなくても入れる');
+for (const z of ['ng', 'down', 'slow']) { reset({ zoom: z }); const t = realNow(), r = await go(); ok(r.headers.get('location') === U && log.length === 1 && log[0].named === false && log[0].err, 'Zoom が ' + z + '：共通の URL で入れる・記録も残る'); ok(realNow() - t < 2000, z + '：待たせすぎない ' + (realNow() - t)); }
+for (const d of [true, 'slow']) { reset({ logDown: d }); const t = realNow(); ok((await go()).status === 302 && realNow() - t < 2000, '記録ができなくても・遅くても入れる ' + d); }
+reset({ logDown: 'slow', zoom: 'slow' }); { const t = realNow(); ok((await go()).headers.get('location') === U && realNow() - t < 2000, '全部が遅くても、2秒以内に共通の URL ' + (realNow() - t)); }
 reset({ start: 6 }); { const r = await go(), x = await r.text(); ok(r.status === 200 && /から入れます/.test(x) && !x.includes('zoom.us') && !log.length, '5分前より前：時刻を出す・URL は出さない'); }
 reset({ start: -61 }); ok(!/zoom/.test(await (await go()).text()), '終わった後：入れない');
 for (const [n, o] of [['ポータルから', { juku: true }], ['家勉部のLINEから', { ippan_members: { person_id: 'p', stopped: false } }]]) { reset(); Object.assign(st.cm, o); const r = await go(); ok(r.status === 200 && !(await r.text()).includes('zoom.us') && !log.length, '塾生（' + n + '）：入口を出さない'); }

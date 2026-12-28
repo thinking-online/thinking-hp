@@ -128,6 +128,7 @@ export const goMark = (o, now = Date.now()) => (o && o.status === 'applied' && o
 const owned = (rows, id) => rows.find(r => r.status === 'paid' && ((COURSES[r.kouza] || {}).grants || []).includes(id));
 
 /* 「作れる」と返事した申し込みの行。その人の物だけ・返事の前と「作れない」は支払いに進めない */
+const dueOf = t => { const d = new Date(new Date(t).getTime() + (7 * 24 + 9) * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + '日月火水木金土'[d.getUTCDay()] + '）'; };   // 払った日から7日後（日本時間）
 async function iraiOf(memberId, id) {
   const r = await db('kouza_irai?select=no,uni,fac,status,deliver&no=eq.R' + id.slice(4) + '&member_id=eq.' + encodeURIComponent(memberId)), x = r && r[0];
   if (!x || !['ok', 'paid'].includes(x.status)) throw err('bad_kouza');
@@ -231,7 +232,7 @@ export async function paid(s, live) {
   if (over.length) await twice(o, s, 'set');
   let c = COURSES[o.kouza];
   if (c.irai) {   // 申し込みを「支払い済み」に。書けなくても、支払いの記録と知らせは止めない
-    try { const x = await iraiOf(o.member_id, o.kouza); c = { ...c, name: x.name + '（お申し込み ' + x.no + '・渡す日 ' + x.deliver + '）' }; await db('kouza_irai?no=eq.' + x.no, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) }); } catch (e) { console.error('kouza irai', e.message); }
+    try { const x = await iraiOf(o.member_id, o.kouza); c = { ...c, name: x.name + '（お申し込み ' + x.no + '・渡す日 ' + x.deliver + (/1週間以内/.test(x.deliver) ? '＝' + dueOf(at) + 'まで' : '') + '）' }; await db('kouza_irai?no=eq.' + x.no, { method: 'PATCH', body: JSON.stringify({ status: 'paid' }) }); } catch (e) { console.error('kouza irai', e.message); }
   }
   const name = mem.nickname || mem.line_name || '', pl = ref.plan ? c.plans[ref.plan] : null, want = pl ? pl.price : c.price;
   const warn = [Number(yen) !== want && `金額が値段（${yenStr(want)}円）と違います。Stripe の値段の設定を確かめてください。`,

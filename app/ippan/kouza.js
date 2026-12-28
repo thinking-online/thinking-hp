@@ -608,6 +608,7 @@
   function dayOf(t) { var d = new Date(Date.parse(t) + 9 * 3600e3); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; }
   function applyHTML(c, v, st, sel) {
     var bu = c.kind === 'bu', paid = v && v.status === 'paid', applied = v && v.status === 'applied';
+    if (c.irai && paid && v.paidAt) c.paidAt = v.paidAt;   // 渡す日（払った日から1週間）
     if (paid && st === 'new') return topbar('', 'もどる', true) + unlockHTML(c, v);
     var h = topbar('', 'もどる', true) +
       heroArt(c, paid && bu ? DONE_ART : c.art) + '<section class="kz-hero kz-hero-c' + (c.art ? ' has-art' : '') + '" style="--kz-c:' + c.color + '" data-g="' + c.g + '">' + eyebrow(bu ? '' : esc(c.tag), c) +
@@ -860,8 +861,8 @@
         X.api('kouza', { kouza: c.id }).then(function (r) {
           v = r.kouza;
           if (v.choose) { c = find(id); return draw(''); }   // 数学・理科：まだどの科目も申し込んでいない
-          if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; }
-          if (c.subs && v.id !== c.id) { c = find(v.id) || c; if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; } }  // 支払いから戻った時：いちばん新しい申込の科目
+          if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; c.paidAt = v.paidAt; }
+          if (c.subs && v.id !== c.id) { c = find(v.id) || c; if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; c.paidAt = v.paidAt; } }  // 支払いから戻った時：いちばん新しい申込の科目
           if (v.status === 'paid') { if (X.paid) X.paid(c.id, c.members || c.rooms); return draw(st === 'check' ? 'new' : ''); }
           if (st === 'check' && ++tries < 20) { draw('check'); return setTimeout(function () { load('check'); }, 3000); }   // 1分まで待つ
           draw(st === 'check' ? 'slow' : '');

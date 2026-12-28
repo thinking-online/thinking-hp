@@ -11,7 +11,8 @@ for (const q of ['kouza&c=mhou&st=applied&wait=slow', 'kouza&c=mhou&st=applied&w
 P.push(['/app/ippan/shiharai/?pv=thanks&c=mhou', before, '1/4（月）'], ['/app/ippan/hogosha/?c=mhou', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=wsho&st=paid&own=daiopen', after, '会話文'], ['/app/ippan/?pv=home&kz=1&own=daiopen', after, 'つづきから']);
 for (const [q, t] of [['irai', '大学'], ['irai&step=list', '受付番号'], ['irai&uni=東北大学', '徹底解説5年度分'], ['irai&uni=早稲田大学', '政治経済学部'], ['irai&hi=1月20日（水）&uni=東北大学', 'すぐ申し込めます'], ['iraik', 'あと'], ['iraik&zero=1', 'いま、返事を待っている人はいません'], ['kouza&c=irai305127&st=open', '39,800'], ['kouza&c=irai305127&st=paid', 'お申込みを受け付けました']]) P.push(['/app/ippan/?pv=' + q, before, t]);
 P.push(['/app/ippan/shiharai/?pv=open&c=irai305127', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=mhou&st=paid', after, '過去問の徹底解説'], ['/app/ippan/?pv=kouza&c=kdai&st=paid', after, '過去問の徹底解説'], ['/app/ippan/?pv=home&kz=1&own=dai', after, '徹底解説は、もう見られます']);
-for (const w of [320, 390]) for (const s of ['light', 'dark']) for (const p of P) J.push([w, s, ...p]);
+const ONLY = process.env.ONLY || '';   // 分けて流す時：ONLY=320・ONLY=390・ONLY=switch（何も付けなければ全部）
+for (const w of [320, 390]) if (!ONLY || ONLY === String(w)) for (const s of ['light', 'dark']) for (const p of P) J.push([w, s, ...p]);
 const b = await chromium.launch(), n = J.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
   const [w, s, u, now, want, no] = J.shift(), t = u + ' ' + w + (s === 'dark' ? '夜' : '昼') + '：', c = await b.newContext({ viewport: { width: w, height: 844 }, colorScheme: s, reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => bad.add(t + 'エラー ' + e.message));
@@ -25,7 +26,7 @@ await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
   } catch (e) { bad.add(t + e.message.split('\n')[0]); }
   await c.close(); } }));
 /* 受付のスイッチが入るまで、本番のアドレスではどこにも出ない・申し込めない（塾長 2026/12/28）。入れると、同じアドレスでそのまま出る */
-{ let on = false, called = []; const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+if (!ONLY || ONLY === 'switch') { let on = false; const c = await b.newContext({ viewport: { width: 390, height: 844 } });
   await c.route('**/*', r => { const x = new URL(r.request().url()); if (x.origin !== H) return r.abort(); if (x.pathname.includes('/functions/')) return r.fulfill({ json: { open: { daigaku: on, sugaku: true }, room: {} } }); let f = path.join(ROOT, x.pathname); if (f.endsWith('/')) f += 'index.html'; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
   const see = async u => { const p = await c.newPage(); p.on('pageerror', e => bad.add('スイッチ ' + u + '：エラー ' + e.message)); await p.goto(H + u); await p.waitForTimeout(700); const t = await p.evaluate(() => document.body.innerText); await p.close(); return /学部別|39,800|明治 法学部/.test(t); };
   const U = ['/app/ippan/kouza/', '/app/ippan/kouza/?c=daigaku', '/app/ippan/kouza/?c=mhou', '/app/ippan/hogosha/?c=mhou', '/app/ippan/kouza/tokushoho.html'];

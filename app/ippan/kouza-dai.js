@@ -102,8 +102,10 @@
   }
   var HELP = '<div class="kd-help"><b>困った時は</b><p>公式LINE「受験の王様｜THINKING」か、メール <a href="mailto:llcarc1110@gmail.com">llcarc1110@gmail.com</a> へ、申込番号をそえてお知らせください</p></div>';
   /* 払い終わった人の中身：ひらく前は「受け付けました」、後は部屋の一覧（row … kouza.js の ownRow） */
+  /* 「お支払いから1週間以内」の時：払った日から7日後の日にち（日本時間） */
+  function due(c) { if (!c.paidAt || !/1週間以内/.test(c.deliver || '')) return ''; var d = new Date(Date.parse(c.paidAt) + (7 * 24 + 9) * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '（' + '日月火水木金土'.charAt(d.getUTCDay()) + '）まで'; }
   function got(c, row) {
-    if (c.irai) return '<div class="kd-open"><small>お申込みを受け付けました</small><b class="s">' + esc(c.deliver || 'お返事のとおりです') + '</b><p>' + ph('お渡しする日です。') + ph('もう一度のお支払いはいりません') + '</p></div>' + HELP;
+    if (c.irai) return '<div class="kd-open"><small>お申込みを受け付けました</small><b class="s">' + (due(c) || esc(c.deliver || 'お返事のとおりです')) + '</b><p>' + ph('お渡しする日です。') + ph('もう一度のお支払いはいりません') + '</p></div>' + HELP;
     var R = c.rooms.filter(function (r) { return r.ready; }), w = when();
     if (R.length || w === 'after') return (R.length ? '<div class="kd-rooms kz-ownrs">' + R.map(row).join('') + '</div>' : '') + (left(c) ? '<p class="kd-wait"><b>' + (R.length ? 'のこりの巻は、' : '問題集は、いま') + '準備中です</b>できた物から、ここに加わります</p>' : '') + pdfs(c) + HELP;
     return '<div class="kd-open"><small>講座がひらく日</small><b>1/4（月）</b><p>この日になったら、ホームの「あなたの講座」からひらけます。' + ph('もう一度のお支払いはいりません') + '</p></div>' + (window.Gakubu ? '<button type="button" class="t-btn" data-gk-open="' + c.id + '">入っている物を見ておく</button>' : '') + HELP;

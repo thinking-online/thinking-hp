@@ -95,4 +95,4 @@
 .mo-bk li { display: flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: var(--r-sm); background: var(--sunken); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
 .mo-bk .t-btn { margin-top: 12px; }
 @media (min-width: 720px) { .mo-tp { grid-template-columns: 1fr 1fr; gap: 16px 28px; } }
-@media (max-width: 359px) { .mo-tabs small { font-size: 10px; } .mo-tabs button { gap: 3px; } .mo-hs .p small { display: none; } .mo-res .n b { font-size: 52px; } }
+@media (max-width: 359px) { .mo-tabs small { font-size: 10px; } .mo-tabs button { flex-direction: column; gap: 2px; line-height: 1; } .mo-hs .p small { display: none; } .mo-res .n b { font-size: 52px; } }

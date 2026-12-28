@@ -147,7 +147,10 @@
       ['chou-eiyaku', '和文英訳', [2]],
       ['chou-goi', '共通語補充・1語記述', [3]],
       ['chou-seijo', '整序・空所補充', [4]],
+      ['chou-ayamari', '誤り指摘', [5]],
+      ['chou-chobun', '長文読解', [6]],
       ['chou-tango', '単語帳', [7]],
+      ['chou-moshi', '総合模試', [8, 9]],
     ],
     hteitei: [
       ['hteitei-senryaku', '戦略編', [0]],

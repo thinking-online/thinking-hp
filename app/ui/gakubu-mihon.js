@@ -13,6 +13,9 @@
   var LEFT = 40, TODAY = '1月12日（火）', EXAM = '2月21日（日）';
   var VOL = [['戦略編', 100, 0, 's'], ['会話文', 62, 245, 'd'], ['内容一致', 34, 80, 'd'], ['語彙', 21, 360, 'd'], ['空所補充', 28, 381, 'd'], ['記述', 0, 294, 'd'], ['単語帳', 18, 2580, 't'], ['模試 第1回', 0, 70, 'm'], ['模試 第2回', 0, 70, 'm'], ['模試 第3回', 0, 70, 'm']];
   var DAI = [['I', '会話文', 8, [[1, 11]]], ['II', '長文', 20, [[4, 10], [2, 3], [5, 1]]], ['III', '長文', 21, [[3, 7], [2, 5], [4, 4], [5, 1]]], ['IV', '長文', 13, [[4, 4], [2, 4], [3, 3], [5, 2]]], ['V', '長文', 21, [[3, 5], [2, 4], [4, 4], [5, 2]]]];
+  /* 過去問の徹底解説：1年度＝1冊。[年度, ページ数, 解説まで読んだ大問の数]（どれも仮） */
+  var KA = [[2026, 142, 0], [2025, 138, 0], [2024, 126, 2], [2023, 131, 5], [2022, 118, 5], [2021, 112, 0], [2020, 96, 0]], tab = U.get('tab') || 'mon';
+  function kst(k) { return k[2] === 5 ? 'すんだ' : k[2] ? '途中' : 'まだ'; }
   var TASK = [['きのうまでの復習', '8問', 10, 1], ['空所補充　つなぎ言葉 2', 'Vol.4・20問', 25, 0], ['単語帳　経済の基本', 'Vol.6・100語', 10, 0]];
   var P = [
     'When Rosa Delgado took over her uncle’s laundromat in 2019, she planned to sell it within a year. The machines were old, the rent was rising, and most of her customers paid in coins. “I thought of it as a problem I had inherited,” she says.',
@@ -57,31 +60,37 @@
     a: function (e) {
       var m = 0, h = '<header class="hd"><p>早稲田大学 商学部<span>英語</span></p><div class="hd-n"><div><small>試験まで</small>' + n(LEFT, '日', 'xl') + '</div><p>' + EXAM + '</p></div></header>' +
         '<section class="td"><h2>今日やること<span>のこり ' + n(35, '分') + '</span></h2>' + tasks() + '<button type="button" class="go" data-yomu>つづきから<span>空所補充　つなぎ言葉 2</span></button></section>' +
-        '<section class="ex"><h2>本番の90分<span>どの巻が、どの大問に効くか</span></h2><div class="ru">';
+        '<div class="tw"><div class="tb" role="group" aria-label="教材の切りかえ"><button type="button" data-tab="mon" aria-pressed="' + (tab === 'mon') + '"><b>問題集</b><small>10冊</small></button><button type="button" data-tab="ka" aria-pressed="' + (tab === 'ka') + '"><b>過去問 徹底解説</b><small>7年分</small></button></div>' +
+        (tab === 'ka' ? kako() : '') + '<section class="ex"' + (tab === 'ka' ? ' hidden' : '') + '><h2>本番の90分<span>どの巻が、どの大問に効くか</span></h2><div class="ru">';
       DAI.forEach(function (d) {
         var sum = 0, w = 0; d[3].forEach(function (x) { sum += VOL[x[0]][1] * x[1]; w += x[1]; });
         h += '<div class="rw" style="--m:' + d[2] + '"><span class="mi">' + m + '<small>分</small></span><div class="rw-b"><h3><b>' + d[0] + '</b><span>' + d[1] + '</span><small>' + d[2] + '分・' + w + '問</small></h3><div class="vs">' +
           d[3].map(function (x) { var v = VOL[x[0]]; return '<button type="button" data-yomu class="' + (x[0] === 4 ? 'now' : '') + '"><span><b>' + v[0] + '</b><small>' + x[1] + '問</small></span>' + gauge(v[1]) + '</button>'; }).join('') + '</div></div></div>'; m += d[2];
       });
       h += '<div class="rw end" style="--m:7"><span class="mi">' + m + '<small>分</small></span><div class="rw-b"><h3><span>見直し</span><small>7分</small></h3></div></div></div></section>' +
-        '<section class="ot"><h2>大問をまたぐ巻</h2><ul>' + [[0, '最初に読む。時間の使い方と解く順番'], [6, '全部の大問に出る語'], [7, '90分を通しで。1月24日にやる予定'], [8, '2月7日にやる予定'], [9, '2月14日にやる予定']].map(function (x) { var v = VOL[x[0]]; return '<li><button type="button"><span><b>' + v[0] + '</b><small>' + x[1] + '</small></span>' + pct(v[1]) + ic(I.next) + '</button></li>'; }).join('') + '</ul></section>';
-      e.innerHTML = h;
+        '<section class="ot"' + (tab === 'ka' ? ' hidden' : '') + '><h2>大問をまたぐ巻</h2><ul>' + [[0, '最初に読む。時間の使い方と解く順番'], [6, '全部の大問に出る語'], [7, '90分を通しで。1月24日にやる予定'], [8, '2月7日にやる予定'], [9, '2月14日にやる予定']].map(function (x) { var v = VOL[x[0]]; return '<li><button type="button"><span><b>' + v[0] + '</b><small>' + x[1] + '</small></span>' + pct(v[1]) + ic(I.next) + '</button></li>'; }).join('') + '</ul></section></div>';
+      e.innerHTML = h; $$('[data-tab]', e).forEach(function (b) { b.onclick = function () { var y = scrollY; tab = b.dataset.tab; draw(); scrollTo(0, y); }; });
+      function kako() {   // 年度×大問。幅＝かける時間（本番の90分と同じ割合）
+        return '<section class="kk"><h2>年度ごとの本<span>押すと、その大問の解説から開く</span></h2><div class="kk-h" aria-hidden="true"><span></span><div>' + DAI.map(function (d) { return '<i style="--m:' + d[2] + '">' + d[0] + '</i>'; }).join('') + '</div><span></span></div><ul>' + KA.map(function (k) { return '<li><b class="y">' + k[0] + '</b><div>' + DAI.map(function (d, i) { return '<button type="button" style="--m:' + d[2] + '" class="' + (i < k[2] ? 'ok' : '') + '" aria-label="' + k[0] + '年度 大問' + d[0] + (i < k[2] ? '（解説まで読んだ）' : '（まだ）') + '">' + (i < k[2] ? ic(I.ok) : '') + '</button>'; }).join('') + '</div><small>' + kst(k) + '</small></li>'; }).join('') + '</ul><p class="kk-n"><i></i>解説まで読んだ大問</p></section>';
+      }
     },
     /* B：今日の1枚が主役。1/4 から試験日までが1本の道になっていて、いまどこかが分かる */
     b: function (e) {
       var d = '', i; for (i = 0; i < 49; i++) d += '<i class="' + (i < 8 ? (i === 5 ? 'no' : 'ok') : i === 8 ? 'now' : i === 48 ? 'ex' : i === 20 || i === 34 || i === 41 ? 'mo' : '') + '"></i>';
-      var W = [['今週', '1/12 – 1/17', '空所補充', '型のドリルを終える', ''], ['', '1/18 – 1/24', '語彙・内容一致', '24日に模試 第1回', 'mo'], ['', '1/25 – 1/31', '記述', '整序と抜き出し', ''], ['', '2/1 – 2/7', '長文を通しで', '7日に模試 第2回', 'mo'], ['', '2/8 – 2/14', '×だった問題だけ', '14日に模試 第3回', 'mo'], ['', '2/15 – 2/20', '単語と見直し', '新しい問題は足さない', '']];
+      var W = [['今週', '1/12 – 1/17', '空所補充', '型のドリルを終える', ''], ['', '1/18 – 1/24', '語彙・内容一致', '24日に模試 第1回', 'mo', 2024], ['', '1/25 – 1/31', '記述', '整序と抜き出し', '', 2021], ['', '2/1 – 2/7', '長文を通しで', '7日に模試 第2回', 'mo', 2025], ['', '2/8 – 2/14', '×だった問題だけ', '14日に模試 第3回', 'mo', 2026], ['', '2/15 – 2/20', '単語と見直し', '新しい問題は足さない', '']];
       e.innerHTML = '<section class="dy"><header><span>早稲田大学 商学部　英語</span></header><p class="dy-d">' + TODAY + '</p><p class="dy-n"><small>試験まで</small><b>' + LEFT + '</b><small>日</small></p><div class="dy-r" role="img" aria-label="1月4日から2月21日まで49日のうち、9日目">' + d + '</div><p class="dy-l"><span>1/4 はじまり</span><span>2/21 試験</span></p></section>' +
         '<div class="bb"><section class="td"><h2>今日の3つ<span>のこり ' + n(35, '分') + '</span></h2>' + tasks() + '<button type="button" class="go" data-yomu>つづきから解く</button></section>' +
-        '<section class="wk"><h2>試験日までの予定</h2><ol>' + W.map(function (w, k) { return '<li class="' + (k ? '' : 'now ') + w[4] + '"><span class="wk-d">' + w[1] + (w[0] ? '<em>' + w[0] + '</em>' : '') + '</span><span><b>' + w[2] + '</b><small>' + w[3] + '</small></span></li>'; }).join('') + '</ol></section>' +
-        '<section class="al"><h2>10冊の進み具合</h2><ul>' + VOL.map(function (v, k) { var to = DAI.filter(function (x) { return x[3].some(function (y) { return y[0] === k; }); }).map(function (x) { return x[0]; }); return '<li><button type="button"><small class="vn">Vol.' + k + '</small><b>' + v[0] + '</b><small>' + (to.length ? '大問 ' + to.join('・') : k === 0 ? '最初に' : k === 6 ? '全部' : '通し') + '</small>' + pct(v[1]) + '</button></li>'; }).join('') + '</ul></section></div>';
+        '<section class="wk"><h2>試験日までの予定</h2><ol>' + W.map(function (w, k) { return '<li class="' + (k ? '' : 'now ') + w[4] + '"><span class="wk-d">' + w[1] + (w[0] ? '<em>' + w[0] + '</em>' : '') + '</span><span><b>' + w[2] + '</b><small>' + w[3] + '</small></span>' + (w[5] ? '<button type="button" class="wk-k"><small>過去問</small><b>' + w[5] + '</b></button>' : '<span></span>') + '</li>'; }).join('') + '</ol></section>' +
+        '<section class="al"><h2>問題集<span>10冊の進み具合</span></h2><ul>' + VOL.map(function (v, k) { var to = DAI.filter(function (x) { return x[3].some(function (y) { return y[0] === k; }); }).map(function (x) { return x[0]; }); return '<li><button type="button"><small class="vn">Vol.' + k + '</small><b>' + v[0] + '</b><small>' + (to.length ? '大問 ' + to.join('・') : k === 0 ? '最初に' : k === 6 ? '全部' : '通し') + '</small>' + pct(v[1]) + '</button></li>'; }).join('') + '</ul></section>' +
+        '<section class="al"><h2>過去問 徹底解説<span>7年分</span></h2><ul>' + KA.map(function (k) { return '<li><button type="button"><b>' + k[0] + '年度</b><span class="pc">' + kst(k) + '</span><small>解説 ' + k[1] + 'ページ</small></button></li>'; }).join('') + '</ul></section></div>';
     },
     /* C：手もとの10冊。厚み＝問題の量、紙の色がついた所＝終わった所。いま使う1冊だけ引き出してある */
     c: function (e) {
       e.innerHTML = '<header class="hd"><p>早稲田大学 商学部<span>英語</span></p><p class="hd-s">試験まで ' + n(LEFT, '日') + '</p></header>' +
         '<section class="op"><p class="op-k">いま使う1冊　Vol.4</p><h1>空所補充</h1><p class="op-w">大問 II・III・IV・V に出る</p><div class="op-u"><span><b>つなぎ言葉 2</b><small>20問・25分</small></span></div><button type="button" class="go" data-yomu>つづきをひらく</button><p class="op-n">このあと　単語帳 100語・10分</p></section>' +
-        '<section class="pi"><h2>10冊の束<span>色のついた所まで終わった</span></h2><ul>' + VOL.map(function (v, k) { var to = DAI.filter(function (x) { return x[3].some(function (y) { return y[0] === k; }); }).map(function (x) { return x[0]; });
-          return '<li class="k-' + v[3] + (k === 4 ? ' now' : '') + '" style="--p:' + v[1] + '%;--h:' + (v[3] === 't' ? 66 : 48 + Math.round(v[2] / 381 * 22)) + 'px"><button type="button"' + (k === 4 ? ' data-yomu' : '') + '><small class="vn">' + k + '</small><b>' + v[0] + '</b><small>' + (to.length ? '大問 ' + to.join('・') : k === 0 ? '最初に読む' : k === 6 ? '全部の大問に' : '90分を通しで') + '</small>' + pct(v[1]) + '</button></li>'; }).join('') + '</ul></section>';
+        '<div class="de"><section class="ta2"><h2>過去問 徹底解説<span>7年分。1年度で1冊</span></h2><ul>' + KA.map(function (k) { return '<li style="--h:' + Math.round(96 + (k[1] - 96) * .75) + 'px;--p:' + k[2] * 20 + '%" class="' + (k[2] && k[2] < 5 ? 'now' : '') + '"><button type="button" aria-label="' + k[0] + '年度の徹底解説（' + kst(k) + '）"><b>' + k[0] + '</b><small>' + kst(k) + '</small></button></li>'; }).join('') + '</ul></section>' +
+        '<section class="pi"><h2>問題集<span>色のついた所まで終わった</span></h2><ul>' + VOL.map(function (v, k) { var to = DAI.filter(function (x) { return x[3].some(function (y) { return y[0] === k; }); }).map(function (x) { return x[0]; });
+          return '<li class="k-' + v[3] + (k === 4 ? ' now' : '') + '" style="--p:' + v[1] + '%;--h:' + (v[3] === 't' ? 66 : 48 + Math.round(v[2] / 381 * 22)) + 'px"><button type="button"' + (k === 4 ? ' data-yomu' : '') + '><small class="vn">' + k + '</small><b>' + v[0] + '</b><small>' + (to.length ? '大問 ' + to.join('・') : k === 0 ? '最初に読む' : k === 6 ? '全部の大問に' : '90分を通しで') + '</small>' + pct(v[1]) + '</button></li>'; }).join('') + '</ul></section></div>';
     }
   };
 

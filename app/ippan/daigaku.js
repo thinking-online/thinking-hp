@@ -109,6 +109,9 @@
       ['kdai-moshi', '総合模試', [5, 6]],
     ],
     kgaku: [
+      ['kgaku-naiyou', '内容一致・言い換え', [1]],
+      ['kgaku-kuusho', '空所補充・言い換え', [2]],
+      ['kgaku-bunpo', '文法・語法・語彙', [3]],
     ],
     dshi: [
     ],

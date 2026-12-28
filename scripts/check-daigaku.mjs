@@ -1,0 +1,25 @@
+// 大学・学部別講座（20セット）の画面だけを、短く確かめる（1分ほど）。2026/12/28　使い方：node scripts/check-daigaku.mjs（外には何も送らない）
+// 全部の学部の紹介・申込・支払い後・ひらいた後・保護者のページを、320・390 × 昼・夜で。見た目（check-app.js の LOOKS）・横のはみ出し・エラー・大事な言葉（英語だけ・1/4・値段）
+import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), rq = createRequire(import.meta.url), { chromium } = rq('playwright');
+await import('../app/ippan/daigaku.js'); const src = fs.readFileSync(path.join(ROOT, 'scripts/check-app.js'), 'utf8'), a0 = src.indexOf('const LOOKS = ') + 14, LOOKS = eval('(' + src.slice(a0, src.indexOf('\n};\n', a0) + 2) + ')');
+const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp' }, H = 'https://thinking-online.com', bad = new Set(), J = [];
+const ids = globalThis.DAIGAKU.sets.map(s => s.id), before = '2026-12-29T10:00:00+09:00', after = '2027-01-05T10:00:00+09:00';
+const P = [['/app/ippan/kouza/?c=daigaku', before, '英語だけ'], ['/app/ippan/kouza/?c=mhou', '2027-01-02T10:00:00+09:00', '1/4（月）にひらきます', '12/31'], ['/app/ippan/kouza/?c=mhou', after, 'お支払いのあと、自動でひらきます', '12/31']];
+for (const i of ids) P.push(['/app/ippan/kouza/?c=' + i, before, '12/31（木）まで'], ['/app/ippan/?pv=kouza&c=' + i + '&st=open', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=' + i + '&st=paid', before, '1/4（月）'], ['/app/ippan/shiharai/?pv=open&c=' + i, before, 'カードで支払う（39,800円）']);
+for (const q of ['kouza&c=mhou&st=applied&wait=slow', 'kouza&c=mhou&st=applied&wait=check', 'kouza&c=mhou&st=applied&wait=oya', 'kouza&c=mhou&st=paid&back=1', 'kouza&c=daigaku&st=open', 'home&kz=1&own=dai', 'camp&day=5&plan=1&tab=plus&own=dai']) P.push(['/app/ippan/?pv=' + q, before, '']);
+P.push(['/app/ippan/shiharai/?pv=thanks&c=mhou', before, '1/4（月）'], ['/app/ippan/hogosha/?c=mhou', before, '英語だけ'], ['/app/ippan/?pv=kouza&c=wsho&st=paid&own=daiopen', after, '会話文'], ['/app/ippan/?pv=home&kz=1&own=daiopen', after, 'つづきから']);
+for (const w of [320, 390]) for (const s of ['light', 'dark']) for (const p of P) J.push([w, s, ...p]);
+const b = await chromium.launch(), n = J.length;
+await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
+  const [w, s, u, now, want, no] = J.shift(), t = u + ' ' + w + (s === 'dark' ? '夜' : '昼') + '：', c = await b.newContext({ viewport: { width: w, height: 844 }, colorScheme: s, reducedMotion: 'reduce' }), p = await c.newPage(); p.on('pageerror', e => bad.add(t + 'エラー ' + e.message));
+  await p.addInitScript(x => { const D = Date.now, d = Date.parse(x) - D(); Date.now = () => D() + d; }, now);
+  await p.route('**/*', r => { const x = new URL(r.request().url()); if (x.origin !== H) return r.abort(); if (x.pathname.includes('/functions/')) return r.fulfill({ json: { open: { daigaku: true, sugaku: true }, room: {} } }); let f = path.join(ROOT, x.pathname); if (f.endsWith('/')) f += 'index.html'; return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[f.split('.').pop()] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
+  try { await p.goto(H + u); await p.waitForTimeout(350);
+    const x = await p.evaluate(() => ({ o: document.documentElement.scrollWidth - innerWidth, t: document.body.innerText })); if (x.o > 0) bad.add(t + '横に ' + x.o + 'px はみ出し');
+    if (want && !x.t.replace(/\s/g, '').includes(want)) bad.add(t + '「' + want + '」が無い'); if (no && x.t.includes(no)) bad.add(t + '「' + no + '」が残っている');
+    const B = await p.$('.kz-bar'); if (B) for (const m of await p.evaluate(LOOKS, '.kz-bar')) bad.add(t + '下の帯：' + m);
+    await p.addStyleTag({ content: '.kz-bar, #tabbar, .ol-bar, .cs-tabs, .cs-bar { display: none !important }' }); for (const m of await p.evaluate(LOOKS, 'body')) bad.add(t + m);   // 下に固定の帯は、中身と重なって当たり前なので、外して見る
+  } catch (e) { bad.add(t + e.message.split('\n')[0]); }
+  await c.close(); } }));
+await b.close(); bad.forEach(x => console.log('NG ' + x)); console.log(bad.size ? 'NG ' + bad.size : '全部 OK（' + n + '画面）'); process.exit(bad.size ? 1 : 0);

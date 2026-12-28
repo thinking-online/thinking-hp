@@ -612,7 +612,7 @@
 .kz-subc .kz-sub-m svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
 .kz-subc.got { border-color: var(--yellow); }
 /* 払い終わった直後：王様が出る → 鍵がひらく → 「あなたの講座」に入る（3秒ほどで止まる。押すと飛ばせる） */
-.kz-ul { padding: 10px 0; text-align: center; }
+.kz-ul { padding: 10px 0; text-align: center; overflow-x: clip; }
 .kz-ul-s { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 250px; }
 .kz-ul-s .k { position: relative; width: 236px; height: 236px; object-fit: contain; animation: kz-kg .7s cubic-bezier(.25, 1.35, .5, 1) both, kz-hop .5s 1.5s ease-out; }
 .kz-ul-k { position: absolute; left: 50%; bottom: 8px; display: flex; align-items: center; justify-content: center; width: 78px; height: 78px; margin-left: 46px; border-radius: 50%; background: var(--yellow); color: var(--on-yellow); box-shadow: 0 0 0 5px var(--brand), 0 10px 22px rgba(0, 0, 0, .3); animation: kz-k 1.9s .3s both; }

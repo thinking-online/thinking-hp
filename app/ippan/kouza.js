@@ -639,7 +639,7 @@
       if (st === 'err') h += '<p class="kz-err">うまく進めませんでした。通信を確かめて、もう一度押してください</p>';
     }
     h += '</div>';
-    h += '<div class="kz-after">' + (paid ? '' : '<a class="t-btn line" href="' + pageUrl(c.members ? find(c.group) : c) + '">' + esc(c.name) + 'の紹介を見る</a>') +
+    h += '<div class="kz-after">' + (paid ? '' : '<a class="t-btn line" href="' + pageUrl(c.members ? find(c.group) : c) + '">' + (c.dai ? 'この講座' : esc(c.name)) + 'の紹介を見る</a>') +
       '<button class="t-btn ghost" type="button" data-kz-home>' + ((Kouza.ctx && Kouza.ctx.homeLabel && Kouza.ctx.homeLabel()) || 'ホームへもどる') + '</button></div>';
     if (!paid && v && v.open) h += '<p class="kz-tail"><a href="' + PAGE + 'tokushoho.html">特定商取引法に基づく表記</a></p>';
     return h;

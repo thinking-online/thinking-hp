@@ -640,7 +640,7 @@ function hardColors(file) {
       if (open) await g.route('**/.netlify/functions/ippan', r => r.fulfill({ json: { open: { honnyubu: true, kobun: true, sugaku: true, rika: true, daigaku: true }, room: rdy ? { kobun: true, sugaku1a: true, sugaku2bc: true, sugaku3: true, butsurik: true, kagakuk: true, seibutsuk: true, chigakuk: true, butsuri: true, kagaku: true, seibutsu: true } : {} } }));
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
       await g.goto('https://thinking-online.com/app/ippan/kouza/' + q); await g.waitForTimeout(250);
-      if (open && q.startsWith('?c=') && !(await g.$('.kz-bar a.t-btn[href*="kouza="], .kz-bar a.t-btn[href="#kzSubs"]'))) bad.push('講座のページ（受付中 ' + q + '）：申し込むボタンが出ていない');
+      if (open && q !== '?c=daigaku' && q.startsWith('?c=') && !(await g.$('.kz-bar a.t-btn[href*="kouza="], .kz-bar a.t-btn[href="#kzSubs"]'))) bad.push('講座のページ（受付中 ' + q + '）：申し込むボタンが出ていない');
       const gt = '講座のページ（' + (open ? '受付中・' : '') + (q || '一覧') + '）' + width + 'px・' + (theme === 'light' ? '昼' : '夜') + '：';
       const x = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (x > 0) bad.push(gt + '画面が横に ' + x + 'px はみ出している');

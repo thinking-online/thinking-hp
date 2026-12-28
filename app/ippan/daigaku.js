@@ -115,6 +115,10 @@
       ['kgaku-naiyou', '内容一致・言い換え', [1]],
       ['kgaku-kuusho', '空所補充・言い換え', [2]],
       ['kgaku-bunpo', '文法・語法・語彙', [3]],
+      ['kgaku-seijo', '整序', [4]],
+      ['kgaku-kaiwa', '会話文', [5]],
+      ['kgaku-tango', '単語帳', [6]],
+      ['kgaku-moshi', '総合模試', [7, 8]],
     ],
     dshi: [
     ],

@@ -23,7 +23,7 @@ def quotes(t,P):
     return o
 for un in U:
     for it in un['items']:
-        it['m']=m=Q(it['m']);it['t']=qt(it['t'])
+        it['m']=m=Q({k:v for k,v in it['m'].items() if v not in([],'') or k in('p','q','ja','d')});it['t']=qt(it['t'])
         if 'v' in m:
             v=m['v'];h=[]
             for s in v['s']:

@@ -166,6 +166,7 @@
        m.p 本文の段落の並び（{ h: 小見出し・〔イ〕などの空欄 } か、文字列）。文字列の中の印：⟦イ|語句⟧＝下線、( A )＝空所、【 X 】＝整序の空所（2つある時は、設問の n と同じ字）
        m.q 設問：k 'M' 4択（kind 'err' は誤り指摘：本文の ⟦26.1|語句⟧ が問26の下線1） / 'T' 本文に合うか / 'C' 組み合わせ（8択） / 'S' 整序（会話文と同じ形）
          共通 l 設問の番号・n 記号・i 何を答えるか・s 設問文（英文）・v 正解・x 理由・p 根拠の段落 [番号…]・hl 根拠の語句 [[段落, 語句]…]
+         M の any ['b','f'] … 「合う物を2つ選ぶ（順不同）」。選ぶ数だけ設問を並べ、どれにも同じ once と any を付ける（v は1つずつ）
          M は o 選択肢・w { 記号: [誤答の型, 理由] }・hd 語句と意味（あれば）・once 同じ選択肢を分け合う設問の組（各1回。w に無い物は、ほかの空所の正解）、C は c 空欄の並び・hs 見出し・o { 記号: [番号…] }・ng 迷いやすい組
        m.ja 段落ごとの訳（m.p と同じ並び）・sr 整理・fl 流れ・sa 身につけること・mt ドリルのまとめ・wd 語句・nw 本文の下に出す用語の注 [[語, 意味]…]・bg 背景・go 目標の数・min 目安の分
      記述の巻（2026/12/27）で足した物：
@@ -204,6 +205,7 @@
     if (r.k === 'J') return given(r, a) && jset(r, a) && jsum(r, a) >= jok(r);
     if (r.k === 'W') return [r.v].concat(r.alt || []).some(function (v) { return whole(r, v) === whole(r, a || ''); });
     if (r.k === 'F') return !!a && gotF(r, a);
+    if (r.any) return r.any.indexOf(a) >= 0;   // 順不同で2つ・3つ選ぶ（once と一緒に使う）
     return r.k !== 'S' ? !!a && a === r.v : !!a && !!a.length && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === wn(put(r, a).map(function (x) { return x.w; }).join(' ')); });
   }
   function judge(m, A) {   // 1題ぶんの○×。語群を分け合う整序の別解は、組（m.pair）でそろった時だけ
@@ -243,7 +245,7 @@
       if (done) (L[cur].hl || []).forEach(function (x) { if (x[0] === k) t = t.replace(x[1], function (y) { return '\u0001' + y + '\u0002'; }); });
       return esc(t).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>')
         .replace(/⟦(\d+)\.(\d)\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
-        .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && (/ref|para|word/.test(r.kind) || r.k === 'W'); }); if (i < 0) return '<u>' + u + '</u>'; return '<span role="button" tabindex="0" class="ke-u' + (i >= 0 && L[i].kind === 'word' ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
+        .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && (/ref|para|word/.test(r.kind) || r.k === 'W'); }); if (i < 0) return '<u>' + u + '</u>'; return '<span role="button" tabindex="0" class="ke-u' + (L[i].kind === 'word' && u.length < 25 ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
         .replace(/\( ([A-Za-zⅰ-ⅹイロハニあ-こ]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
         .replace(/\( ([1-9]) \)/g, function (x, n) { var i = find(function (r) { return r.k === 'F'; }), v; if (i < 0) return x; v = done === 'gave' ? L[i].b[n - 1] : A[i][n - 1]; return '<span role="button" tabindex="0" class="ke-h yn-fh' + (done ? done === 'gave' || gotF(L[i], A[i], n - 1) ? ' ok' : ' ng' : '') + (v ? ' in' : '') + '" data-go="' + i + '" data-f="' + n + '" aria-label="空所' + n + (v ? ' ' + esc(v) : '') + '"><i>(' + n + ')</i>' + (v ? '&ensp;' + esc(v) : '') + '</span>'; })
         .replace(/【 (\S+) 】/g, function (_, n) { var i = find(function (r) { return r.k === 'S' && r.n === n; }); if (i < 0) i = find(function (r) { return r.k === 'S'; }); n = L[i].h || n; return slot(i, n, done === 'gave' ? L[i].v : A[i].length ? text(i) : ''); });

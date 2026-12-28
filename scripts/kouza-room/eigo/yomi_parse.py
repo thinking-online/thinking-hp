@@ -4,6 +4,7 @@
 #  skip_sections=[入れない節の見出し]  drop_columns=[入れない表の列]  chart_heads=[[名前の列,値の列],…]
 #  replace=[(正規表現,置きかえ),…](ほかの巻の中の「PART n」などの言い方)
 #  examples=dict(units=[dict(key='I'|'II'|…|'W',t=単元名,title,min,tags={一度だけ使う選択肢:札})]) / False
+#  style={STYLE の上書き}(色・大きさが違う本)
 # 出したら: tool/chk_yomi.py と tool/chk.py。「要確認」が出たら正解一覧と解説が合っていない。
 import sys,re,json,runpy,os
 import pymupdf as fitz
@@ -11,7 +12,14 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ulseg import segs
 STYLE=dict(accent='4d1323',accent2='4e1424',emph='111111',gold='ad8530',gray='5b5f66',
   grid=('d8d4c8','4d1323'),box=('f6edef','f8ebeb'),quote=('fbf9f6','faf9f5'),mark_bar=('b52f2a',),
-  chart_bg='ebe6e2',footer_y=795)
+  chart_bg='ebe6e2',footer_y=795,
+  band=('692133','b52f2a'),        # 帯グラフの色(accent のほか)
+  box_title_cols=(),               # 囲みの題の色(accent2・b5302a のほか)
+  st_min_z=0,                      # これより小さい字の箱は「大きい数字」でなく囲みにする
+  chap_y=80,                       # 章の帯の上端がこれより上(途中の帯がある本は大きくする)
+  frame=(),                        # 細い枠だけの囲み(枠を塗りで描く本)。枠の色
+  hmerge_once=False,               # 横に結合したセルは左の1つにだけ入れる
+  tight_gold=False)                # 章の下の字間をあけた行の「9 0 分」を「90分」に
 hexc=lambda c:None if c is None else ''.join('%02x'%int(v*255+1e-6) for v in c)
 near=lambda a,bs:a is not None and any(all(abs(int(a[i:i+2],16)-int(b[i:i+2],16))<=1 for i in(0,2,4)) for b in bs)
 shex=lambda i:'%06x'%i
@@ -84,7 +92,10 @@ def draws(pg):
         r=g['rect'];f=hexc(g.get('fill'));c=hexc(g.get('color'))
         if g['type']=='s':
             if near(c,STYLE['grid']) and len(g['items'])==1 and g['items'][0][0]=='l': S.append(r)
-        elif f: R.append((f,r))
+        elif f:
+            R.append((f,r))
+            if near(f,STYLE['frame']) and [i[0] for i in g['items']]==['re','re'] and r.width>60 and 25<r.height<300 and all(0.3<v<3 for v in (g['items'][0][1].x0-r.x0,g['items'][0][1].y0-r.y0,r.x1-g['items'][0][1].x1,r.y1-g['items'][0][1].y1)):
+                if not any(near(c,STYLE['box']) and abs(q.x0-r.x0)<2 and abs(q.y0-r.y0)<2 and abs(q.width-r.width)<2 for c,q in R): R.append(('ffffff',r))
     return R,S
 def clusters(S):
     par=list(range(len(S)))
@@ -132,7 +143,7 @@ def table(cl,R,L):
             if rows and s['origin'][1]-rows[-1][0]<4: rows[-1][1].append(s)
             else: rows.append((s['origin'][1],[s]))
         return cat([[(s['text'],'Bold' in s['font'] and shex(s['color'])==STYLE['emph']) for s in sorted(r,key=lambda s:s['bbox'][0])] for _,r in rows])
-    M=[[text(cells.get(f((i,j)),[])) for j in range(nc)] for i in range(nr)]
+    M=[[[] if STYLE['hmerge_once'] and j and f((i,j))==f((i,j-1)) else text(cells.get(f((i,j)),[])) for j in range(nc)] for i in range(nr)]
     head=0
     for i in range(nr):
         my=(ys[i]+ys[i+1])/2;mx=(xs[0]+xs[1])/2
@@ -152,7 +163,7 @@ def blocks_of_lines(L,R,inbox=False):
     L.sort(key=lambda l:(l['y'],l['x']))
     for l in L:
         t=md(l['segs'],False);z=l['z'];col=l['col'];kind=None;segs_=l['segs']
-        if re.match(r'\s*[—□]\s',t+' ') and (col==STYLE['gold'] or t.startswith('□') or col=='1f1f1f'):
+        if re.match(r'\s*(?:—\s|□)',t+' ') and (col==STYLE['gold'] or t.startswith('□') or col=='1f1f1f'):
             kind='ul';tx=None
             sp=[s for s in l['spans']];k=next(i for i,s in enumerate(sp) if s['text'].strip())
             first=sp[k]['text'].lstrip()[1:]
@@ -160,7 +171,7 @@ def blocks_of_lines(L,R,inbox=False):
             rest=[s for s in sp[k:] if s['text'].strip(' —□')]
             tx=rest[0]['bbox'][0] if rest else l['x']+14
         elif l.get('ol'): kind='ol';tx=l['x']
-        elif 'Bold' in l['font'] and col in(STYLE['accent2'],STYLE['gold'],'b5302a') and (z>=9) : kind='h' if z>=11 else 's'
+        elif 'Bold' in l['font'] and col in(STYLE['accent2'],STYLE['gold'],'b5302a') and (z>=9) and all('Bold' in v['font'] for v in l['spans'] if v['text'].strip()): kind='h' if z>=11 else 's'
         elif col==STYLE['gray']: kind='n'
         else: kind='p'
         if kind in('ul','ol'):
@@ -193,9 +204,10 @@ def read_page(d,n):
     def inside(l,r): cx=(l['x']+l['x1'])/2;cy=l['y']-l['z']*.35;return r.x0<cx<r.x1 and r.y0<cy<r.y1
     # 章の帯
     for c,r in R:
-        if near(c,[STYLE['accent']]) and r.width>400 and 35<r.height<100 and r.y0<80:
+        if near(c,[STYLE['accent']]) and r.width>400 and 35<r.height<100 and r.y0<STYLE['chap_y']:
             I=[l for l in L if inside(l,r)]
             lab=re.sub(r'\s','',''.join(md(l['segs'],False) for l in I if l['z']<9))
+            if r.y0>=80 and not lab.startswith('PART'): continue
             title=md(cat([l['segs'] for l in I if l['z']>=12]),False)
             out.append(dict(t='chapter',y=r.y0,label=lab,title=title));used+=I
     # 表
@@ -210,7 +222,10 @@ def read_page(d,n):
     for r in st:
         I=sorted([l for l in L if inside(l,r)],key=lambda l:(l['y'],l['x']))
         if not I: continue
-        used+=I;rows.setdefault(round(r.y0),[]).append([md(I[0]['segs'],False),md(cat([l['segs'] for l in I[1:]]),False)])
+        used+=I
+        if max(s['size'] for s in I[0]['spans'])<STYLE['st_min_z']:
+            out.append(dict(t='box',y=r.y0+r.x0*.001,title=md(I[0]['segs'],False),b=blocks_of_lines(I[1:],R,True),quote=False,lines=I));continue
+        rows.setdefault(round(r.y0),[]).append([md(I[0]['segs'],False),md(cat([l['segs'] for l in I[1:]]),False)])
     out+=[dict(t='st',y=y,v=v) for y,v in rows.items()]
     # 横棒グラフ → 行(名前, 値)
     bars=sorted([r for c,r in R if near(c,[STYLE['chart_bg']]) and r.width>100 and r.height<20],key=lambda r:r.y0)
@@ -225,7 +240,7 @@ def read_page(d,n):
     # 色を並べた帯グラフ(同じ数字が表にある)は、下の目盛りごと読まない
     band={}
     for c,r in R:
-        if 30<r.height<60 and 20<r.width<250 and (near(c,[STYLE['accent']]) or near(c,['692133','b52f2a'])): band.setdefault((round(r.y0),round(r.y1)),[]).append(r)
+        if 30<r.height<60 and 20<r.width<250 and (near(c,[STYLE['accent']]) or near(c,STYLE['band'])): band.setdefault((round(r.y0),round(r.y1)),[]).append(r)
     for (y0,y1),v in band.items():
         if len(v)>=4: L=[l for l in L if not (y0<l['y']<y1+22)]
     # 囲み
@@ -235,7 +250,7 @@ def read_page(d,n):
             I=[l for l in L if inside(l,r)]
             if not I: continue
             used+=I;B=blocks_of_lines(I,R,True);title=''
-            if B and B[0]['t'] in('h','s') or (B and not q and B[0]['t']=='p' and B[0].get('col') in(STYLE['accent2'],'b5302a')): title=md(B.pop(0)['segs'],False)
+            if B and B[0]['t'] in('h','s') or (B and not q and B[0]['t']=='p' and B[0].get('col') in(STYLE['accent2'],'b5302a',*STYLE['box_title_cols'])): title=md(B.pop(0)['segs'],False)
             out.append(dict(t='box',y=r.y0,title=title,b=B,quote=q,lines=I))
     L=[l for l in L if l not in used]
     out+=columns(L,R)
@@ -296,11 +311,18 @@ def to_yomi(B,C):
         k=b['t']
         if k in('h','s'):
             title=md(b['segs'],False)
-            if k=='h': skip=any(x in title for x in C.get('skip_sections',[]))
+            if k=='h' or any(x in title for x in C.get('skip_sections',[])): skip=any(x in title for x in C.get('skip_sections',[]))
             if not skip: y.append({k:paper(title,C)})
             continue
         if skip: continue
-        if k in('p','n'): y.append({k:T(b['segs'],k=='p')})
+        if k in('p','n'):
+            t=T(b['segs'],k=='p')
+            if STYLE['tight_gold'] and b.get('col')==STYLE['gold'] and re.search(r'\d [\d年月問分択マ]|I I',t):
+                t=re.sub(r'(?<=\d) (?=[\d,])|(?<=,) (?=\d)','',t);t=re.sub(r'(?<=\d) / (?=\d)','/',t)
+                t=re.sub(r'\b(I+) - (?=[AB])',r'\1-',t);t=re.sub(r'(?<=I) I (?=I?-)','I',t);t=re.sub(r'(?<=\d) (?=％)','',t)
+                t=re.sub(r'\bI (?=I{1,2}-)','I',t)
+                t=re.sub(r'(?<=\d) (?=[年月日問分択回巻語段]|マーク)','',t).replace(' ・','・')
+            y.append({k:t})
         elif k in('ul','ol'):
             if y and k in y[-1]: y[-1][k].append(T(b['segs']))
             else: y.append({k:[T(b['segs'])]})
@@ -319,6 +341,7 @@ def to_yomi(B,C):
 def main():
     pdf,out,conf=sys.argv[1:4]
     C=runpy.run_path(conf)['CONF']
+    STYLE.update(C.get('style',{}))
     d=fitz.open(pdf);ch=read_book(d);U=[];n=0
     for c in ch:
         if c['no'] in C['example_parts'] or c['no'] not in C['chapters']: continue
@@ -327,6 +350,7 @@ def main():
     if C.get('examples'):
         from yomi_rei import examples
         U+=examples(d,ch,C)
+    if C.get('post'): U=C['post'](U)      # 本ごとの手直し
     json.dump(U,open(out,'w'),ensure_ascii=False,indent=1)
     print('章',n,'例題の単元',len(U)-n)
 if __name__=='__main__':

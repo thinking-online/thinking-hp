@@ -29,6 +29,8 @@ def E(id,why,old,new):
         log.append([id,why,old,new]);return
     if why=='理由を足す':   # w に無い誤答の理由： old=記号、new=[札,理由]
         one[0].setdefault('w',{})[old.strip('()')]=new;log.append([id,why,old,new]);return
+    if why=='まとまり':   # 読む章：[ID,'まとまり',何番目,新しい形]
+        log.append([id,why,o['m']['y'][int(old)],new]);o['m']['y'][int(old)]=new;return
     if why=='欄':   # 単語カードの欄をまるごと：old=欄（m・y・e・j・x・w）
         v=o['m']['v'];t=v if old in('x','w') else v['s'][0];log.append([id,why,t.get(old,''),new]);t[old]=new;return
     if why=='別解':   # 整序・打つ問題の、ほかの正解
@@ -51,6 +53,8 @@ for f in sorted(glob.glob(D+'/k/naoshi*.json')):
     for a in json.load(open(f)):
         try: E(*a)
         except Exception as e: ng.append((f,a[:2],repr(e)))
+for it in by.values():
+    if 'v' in it['m']: it['t']=it['m']['v']['w']   # 単語カードの題は、見出し語にそろえる
 for f in glob.glob(D+'/k/ja*.json'):   # 本に訳が無い問題の訳
     for i,t in json.load(open(f)).items():
         if i not in by: ng.append((i,'訳のID'));continue

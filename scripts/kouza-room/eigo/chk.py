@@ -59,6 +59,7 @@ for u,un in enumerate(U):
             if not(q.get('i') or q.get('s')): B(j,'問いの文が無い')
             if k=='M':
                 opt(j,q,bool(q.get('once')));kd=q.get('kind')
+                if q.get('any') and (not q.get('once') or sorted(q['any'])!=sorted(x['v'] for x in m['q'] if x.get('once')==q['once'])): B(j,'any と v が合わない')
                 if kd not in('hole','word','para','ref','text','next','title'): B(j,'kind',kd)
                 if kd=='hole' and TX.count('( %s )'%n)!=1: B(j,'空所の印',n,TX.count('( %s )'%n))
                 if kd in('word','para','ref') and TX.count('⟦%s|'%n)!=1: B(j,'下線の印',n,TX.count('⟦%s|'%n))

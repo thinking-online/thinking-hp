@@ -243,14 +243,14 @@
   function loadUnit(u) {
     if (pv() && (S.c.math || S.c.koten) && !S.units[u] && !(window.KouzaDemo && window.KouzaDemo.ts)) return sampleMath(u).then(function (v) { v.at = Date.now(); return S.units[u] = v; });
     if (S.units[u] && Date.now() - S.units[u].at < 5 * 3600e3) return Promise.resolve(S.units[u]);   // 絵のリンクは6時間で切れる
-    var p = pv() ? Promise.resolve(window.Gakubu && Gakubu.of(S.id) ? tan() ? GakubuTan.sample(S.home.units[u]) : Gakubu.sample(S.id, S.home.units[u]) : sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
+    var p = pv() ? Promise.resolve(window.Gakubu && Gakubu.of(S.id) ? Gakubu.sample(S.id, S.home.units[u]) : sampleUnit(u)) : api('room_unit', { kouza: S.id, u: u }).then(function (r) { return r.unit; });
     return p.then(function (v) { var x = v.items.filter(function (x) { return x.m; })[0]; return x ? eng(x).load().then(function () { return v; }) : v; }).then(function (v) { v.at = Date.now(); S.units[u] = v; return v; });
   }
   function openUnit(u, go) {
     var t; wait(); t = tok;
     return loadUnit(u).then(function (v) {
       if (t !== tok) return;
-      if (go === 'go' && !(v.k && !count(u).a) && !moshi(v) && !(v.items[0].m && v.items[0].m.y)) { if (chu()) return goChu(u);   // はじめての単元にポイントがある時は、先にそれを見せる
+      if (go === 'go' && !((v.k || tan()) && !count(u).a) && !moshi(v) && !(v.items[0].m && v.items[0].m.y)) { if (chu()) return goChu(u);   // はじめての単元にポイントがある時は、先にそれを見せる
         var my = myOf(u); for (var q = 1; q <= v.items.length; q++) if (!my[q]) return play(u, all(v), q - 1); }
       drawUnit(u);
     }).catch(function (e) { if (t === tok) fail(e, function () { openUnit(u, go); }); });
@@ -268,9 +268,10 @@
   function redo(u) { var t; wait(); t = tok; loadUnit(u).then(function (v) { if (t !== tok) return; var w = wrong(u); if (w.length) play(u, w, 0, true); else drawUnit(u); }).catch(function (e) { if (t === tok) fail(e, function () { redo(u); }); }); }
   function stat(m) { return !m ? ['', 'まだ'] : m[2] ? ['lv' + m[2], LV[m[2]]] : ['x', 'やり直し']; }
   function moshi(v) { return !!(window.KouzaMoshi && v.items[0] && v.items[0].m && v.items[0].m.mo); }   // 総合模試の単元：通しで解く枠は kouza-moshi.js
-  function tan() { return !!(window.GakubuTan && S && GakubuTan.is(S.id)); }   // 学部別：単元〜終わりの新しい画面（gakubu-tan.js。いまは見本の時だけ）
-  function tanR(u) { return { id: S.id, u: u, v: u == null ? null : S.units[u], c: S.c, home: S.home, my: u == null ? null : myOf(u), count: count, stat: stat, show: show, on: on, top: top, ic: ic, I: I, rule: RULE, total: total(true), next: nextOf(), drawHome: drawHome, leave: leave, open: function (k) { openUnit(k); }, unit: function () { drawUnit(u); },
-    wrong: function () { return wrong(u); }, mark: function (q, ok) { mark(u, q, ok); }, pdf: function (b, k) { pdf(b, u, k); }, play: function (qs, i, rd) { play(u, qs, i, rd); },
+  function tan() { return !!(window.GakubuTan && S && GakubuTan.is(S.id)); }   // 学部別：単元〜終わりの新しい画面（gakubu-tan.js）
+  function tanR(u) { return { id: S.id, u: u, v: u == null ? null : S.units[u], c: S.c, home: S.home, my: u == null ? null : myOf(u), count: count, stat: stat, show: show, on: on, top: top, ic: ic, I: I, rule: RULE, total: total(true), next: nextOf(), drawHome: drawHome, leave: leave, review: review, look: u == null && X().look ? lookBar() : '', stair: u == null ? stairHTML(total(true), total(true).n) : '', record: u == null ? recordHTML() : '',
+    demo: function (b) { demo(S.home, b.dataset.demo); lookKeep(); drawHome(); X().toast('「' + b.textContent + '」の人の画面にしました'); }, open: function (k) { openUnit(k); }, unit: function () { drawUnit(u); },
+    wrong: function () { return wrong(u); }, mark: function (q, ok) { mark(u, q, ok); }, pdf: function (b, k, vol) { pdf(b, u || 0, k, vol); }, play: function (qs, i, rd) { play(u, qs, i, rd); },
     play1: function (q, rv, pos, all, quit, next) { var it = S.units[u].items[q - 1]; eng(it).play({ it: it, q: q, name: S.units[u].t, rv: rv, pos: pos, all: all, show: function (h, k) { var s = show(h, k); GakubuTan.dress(s, { pos: pos, all: all, min: it.m.min }); return s; }, ic: ic, I: I, LV: LV, day: day, naoshi: naoshi(u, q), tan: true, mark: function () {}, quit: quit, next: next }); } }; }
   function drawUnit(u) {
     if (S.units[u].items[0].m && S.units[u].items[0].m.y) return window.KouzaYomi.unit(yomiR(u));
@@ -303,11 +304,11 @@
     on(s, '[data-q]', function (b) { play(u, k, +b.dataset.q - 1); });
     on(s, '[data-pdf]', function (b) { pdf(b, u, b.dataset.pdf); });
   }
-  function pdf(b, u, kind) {
+  function pdf(b, u, kind, vol) {   // kind … q 問題・a 解答解説・hq / ha 1冊まとめ（学部別。vol 巻）
     if (pv()) return X().toast('見本では、プリントは開きません');
     var jl = window.Juku && Juku.on && Juku.inLine(), win = jl ? null : window.open('', '_blank');   // 押した時に開いておく（あとからだと止められる）
     b.disabled = true;
-    api('room_pdf', { kouza: S.id, u: u, kind: kind }).then(function (r) { b.disabled = false; if (jl) return Juku.out(r.pdf.url); if (win) win.location.href = r.pdf.url; else location.href = r.pdf.url; }).catch(function () { b.disabled = false; if (win) win.close(); X().toast('開けませんでした。もう一度押してください'); });
+    api('room_pdf', { kouza: S.id, u: u, kind: kind, vol: vol }).then(function (r) { b.disabled = false; if (jl) return Juku.out(r.pdf.url); if (win) win.location.href = r.pdf.url; else location.href = r.pdf.url; }).catch(function () { b.disabled = false; if (win) win.close(); X().toast('開けませんでした。もう一度押してください'); });
   }
 
   /* ---------- 1問ずつ解く ----------
@@ -329,7 +330,7 @@
     var v = S.units[u], q = rev ? at.q : at, it = v.items[q - 1], bs = it.b || [], ans = {}, done = false, was = myOf(u)[q]; if (!log) { log = []; log.p0 = total(true); log.u0 = count(u); }
     var nq = qs[i + 1];
     var o0 = S.try && S.t.words ? S.t.words.list.length : 0;   // お試しで古文単語もある時は、通しの番号にする
-    if (it.m) return eng(it).play({ it: it, q: S.try ? o0 + i + 1 : q, name: v.t, rev: rev && !S.try, trial: !!S.try, was: was, pos: o0 + i + 1, all: o0 + qs.length, show: !tan() ? show : function (h, k) { var s = show(h, k); GakubuTan.dress(s, { pos: i + 1, all: qs.length, min: it.m.min }); return s; }, ic: ic, I: I, LV: LV, day: day, naoshi: naoshi(u, q), tan: tan(), wip: tan() ? function (v) { return GakubuTan.wip('n' + u + ':' + q, v); } : null,   // 数学（文字と数式）：1問の画面は eng()
+    if (it.m) return eng(it).play({ it: it, q: S.try ? o0 + i + 1 : q, name: v.t, rev: rev && !S.try, trial: !!S.try, was: was, pos: o0 + i + 1, all: o0 + qs.length, show: !tan() ? show : function (h, k) { var s = show(h, k); GakubuTan.dress(s, { pos: i + 1, all: qs.length, min: it.m.min, rev: rev, card: !!it.m.v, no: !!it.m.no }); return s; }, ic: ic, I: I, LV: LV, day: day, naoshi: naoshi(u, q), tan: tan(), wip: tan() ? function (v) { return GakubuTan.wip(S.id + ':n' + u + ':' + q, v); } : null,   // 数学（文字と数式）：1問の画面は eng()
       quit: function () { if (S.try) leave(); else if (rev) drawHome(); else drawUnit(u); }, mark: function (r, d) { log.push([q, r, u, d]); mark(u, q, r); }, next: function () { if (i + 1 < qs.length) play(u, qs, i + 1, rd, log); else if (S.try) tryEnd(log.map(function (x) { return x[1]; })); else { log.rev = rev; end(u, log, rd); } } });
     var auto = bs.length > 0 && bs.every(function (b) { return b.c || b.n; });
     var nx = nq && (rev ? S.units[nq.u].items[nq.q - 1] : v.items[nq - 1]); [it.x, nx && nx.q].forEach(function (x) { if (x) { var pre = new Image(); pre.src = x[0]; } });   // 解説と次の問題を先に読んでおく（押した時に待たせない）
@@ -407,7 +408,7 @@
     return '<div class="rm-gr"><p><span>' + l + '</span><span class="v">' + (x === y ? '' : '<small class="t-num">' + x + '％ →</small>') + '<b class="t-num">' + y + '</b>％</span></p><span class="rm-seg"><i class="old" style="width:' + x + '%"></i><i class="new" style="--w:' + Math.max(0, y - x) + '%"></i></span></div>';
   }
   function end(u, log, rd) {
-    if (tan() && !log.rev) return GakubuTan.end(tanR(u), log);
+    if (tan()) return GakubuTan.end(tanR(u), log, !!log.rev || log.some(function (x) { return x[2] !== u; }));
     var v = S.units[u], rev = log.some(function (x) { return x[2] !== u; }) || !!log.rev, ok = log.filter(function (x) { return x[1]; }).length, w = rev ? [] : wrong(u), us = S.home.units, C = count(u), U0 = log.u0 || C, P0 = log.p0 || total(true), P = total(true), fin = !rev && C.d === us[u].n, nw = fin && U0.d < us[u].n, nu = -1;
     for (var k = 1; k < us.length; k++) { var y = (u + k) % us.length; if (count(y).a < us[y].n) { nu = y; break; } }
     var t = top(S.c.name, '') + '<section class="rm-end' + (nw ? ' fin' : '') + '"><img class="t-ou" src="' + (fin ? '/app/img/962a635b18.webp' : S.c.art) + '" alt="">' + (nw ? '<span class="seal">' + CROWN + '</span>' : '') + '<p>' + (rev ? '今日の復習' : esc(v.t)) + '</p><h1>' + (nw ? P.fin + 'つ目の単元が完成しました' : fin ? '完成した単元です' : rev || rd ? 'やり直し、おつかれさまでした' : 'ここまで、おつかれさまでした') + '</h1></section>' +
@@ -597,7 +598,7 @@
       if (window.Gakubu && Gakubu.isSet(id)) { S = null; if (window.Uni) Uni.at(id); return Gakubu.open(id, back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム')); }   // 学部のホーム（gakubu.js）
       var c = window.Kouza && window.Kouza.find(id); if (!c || !c.room) return false;
       S = { id: id, c: c, units: {}, home: null, words: null, back: back || (window.Kouza.ctx.homeLabel && window.Kouza.ctx.homeLabel() ? 'もどる' : 'ホーム') };
-      if (pv() && window.Gakubu && Gakubu.of(id)) { S.home = Gakubu.mihon(id); var pg = /^(u|go):(\d+)$/.exec(go || ''); if (go === 'rev') { var pr = nextOf(); pg = pr && [0, 'go', pr.u]; } else if (go === 'next') { var pn = nextOf(); pg = pn && [0, 'go', pn.u]; } if (tan()) { S.home = GakubuTan.mihon(); pg = GakubuTan.start() ? [0, 'u', GakubuTan.start()] : pg; } drawHome(); if (pg) openUnit(+pg[2], pg[1] === 'go' ? 'go' : ''); return true; }   // 学部別の見本
+      if (pv() && window.Gakubu && Gakubu.of(id)) { S.home = Gakubu.mihon(id); var pg = /^(u|go):(\d+)$/.exec(go || ''); if (go === 'rev') { var pr = nextOf(); pg = pr && [0, 'go', pr.u]; } else if (go === 'next') { var pn = nextOf(); pg = pn && [0, 'go', pn.u]; } if (!pg && /^\d$/.test(X().params.get('u') || '')) pg = [0, 'u', X().params.get('u')]; drawHome(); if (pg) openUnit(+pg[2], pg[1] === 'go' ? 'go' : ''); return true; }   // 学部別の見本
       if (pv() && go) { S.home = sampleHome(id); drawHome(); return true; }
       if (pv()) { S.home = sampleHome(id); pvStep(X().params.get('step') || 'home'); return true; }
       var t; wait(); t = tok; flush();

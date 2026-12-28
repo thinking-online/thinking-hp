@@ -30,7 +30,7 @@ async function run(W) {
   });
   await p.addInitScript(() => { try { for (const k of ['kz_sk', 'ip_look', 'look_sk', 'kakunin_sk']) localStorage.setItem(k, 'x'.repeat(30)); } catch (e) {} });
   await p.clock.install({ time: new Date('2026-12-28T01:00:00Z') });
-  const open = async () => { await p.goto('https://thinking-online.com/app/ippan/?look=' + K); await p.waitForSelector('.rm-map'); await p.click('.rm-map[data-u="0"]'); await p.waitForSelector('.mo-card,.mo-res'); };
+  const open = async () => { await p.goto('https://thinking-online.com/app/ippan/?look=' + K); await p.waitForSelector('.gt-b'); await p.click('.gt-b .r [data-u="0"]'); await p.waitForSelector('.mo-card,.mo-res'); };
   const look = async n => {
     const st = await p.addStyleTag({ content: '.rm-foot,.rm-ptop,.mo-top{position:static!important}.yn-b{max-height:none!important}' }), H = await p.evaluate(() => document.body.scrollHeight);
     for (let y = 0; y < H; y += 300) { await p.evaluate(y => scrollTo(0, y), y); for (const x of await p.evaluate(LOOKS, 'body')) if (!/重なっている.*(mark|ke-h)/.test(x)) ok(0, `${W} ${n}：${x}`); }   // 行をまたぐ空所と根拠の線は、囲みの四角が重なるだけ

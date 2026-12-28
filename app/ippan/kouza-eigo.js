@@ -381,13 +381,13 @@
       if (done) { foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next; return; }
       var l = left(), any = l < L.length;
       foot.hidden = shut;
-      foot.innerHTML = (l ? '<button type="button" class="t-btn ghost rm-see" data-see>' + (any ? 'ここまでで採点' : 'わからない') + '</button>' : '') + (l ? '<button type="button" class="t-btn" data-q' + (full(cur) ? '' : ' disabled') + '><span>次の問いへ</span></button>' : '<button type="button" class="t-btn" data-chk>答え合わせ</button>');
+      foot.innerHTML = (l ? '<button type="button" class="t-btn ghost rm-see" data-see>' + (any ? 'ここまでで採点' : 'わからない') + '</button>' : '') + (l ? '<button type="button" class="t-btn" data-q' + (full(cur) ? '' : ' disabled') + '><span>次の問いへ</span></button>' : '<button type="button" class="t-btn" data-chk>' + (c.tan ? '丸つけする' : '答え合わせ') + '</button>');
       var a = foot.querySelector('[data-see]'), q = foot.querySelector('[data-q]'), k = foot.querySelector('[data-chk]');
       if (a) a.onclick = function () { check(any ? 'yes' : 'gave'); };
       if (q) q.onclick = function () { for (var i = 1; i <= L.length; i++) { var x = (cur + i) % L.length; if (!full(x)) return go(x, true); } };
       if (k) k.onclick = function () { check('yes'); };
     }
-    function draw(keep) { if (c.wip && !ex && !rv) c.wip(done ? null : { a: A, cur: cur }); var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (window.Gakubu) Gakubu.after({ s: s, D: D, B: B, foot: foot, m: m, cur: cur, n: L.length, done: done && !pend, pn: pn, go: go, ex: !!ex, shut: shut, any: left() < L.length, got: L.length - left(), set: function (v) { shut = v; draw(); } }); if (keep) B.scrollTop = y; }
+    function draw(keep) { if (c.wip && !ex && !rv) c.wip(done ? null : { a: A, cur: cur }); var y = B.scrollTop; drawP(); drawBar(); drawNav(); drawB(); drawFoot(); if (window.Gakubu) Gakubu.after({ s: s, D: D, B: B, foot: foot, m: m, cur: cur, n: L.length, done: done && !pend, pn: pn, go: go, ex: !!ex, shut: shut, any: left() < L.length, got: L.length - left(), chk: function () { check(left() < L.length ? 'yes' : 'gave'); }, set: function (v) { shut = v; draw(); } }); if (keep) B.scrollTop = y; }
 
     /* 解説 */
     function link(t) { return br(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }

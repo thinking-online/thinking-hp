@@ -73,14 +73,24 @@ const rowsOf = async (m, id, unit) => {
 /* 1問の記録を画面に渡す形：[初回, いま, 段, つぎに解き直す日]。段の決まりは supabase/migrations/0069_kouza_steps.sql（画面の kouza-room.js の upd と同じ） */
 const cell = r => [r.first ? 1 : 0, r.last ? 1 : 0, r.step || 0, r.due || ''];
 
+/* 学部別：1冊まとめた印刷の本（部屋/hon巻-q.pdf・-a.pdf。印刷の係が作る）の、ある物だけの名前 ['1q','1a'…]。無い部屋・読めない時は空（画面はボタンを出さない） */
+async function hons(id) {
+  if (!globalThis.DAIGAKU || !globalThis.DAIGAKU.sets.some(s => s.rooms.some(r => r.id === id))) return [];
+  const c = cache.get('hon:' + id); if (c && Date.now() - c.at < 600e3) return c.v;
+  try {
+    const r = await st('list/kouza', { method: 'POST', body: JSON.stringify({ prefix: id + '/', search: 'hon', limit: 40 }) }); if (!r.ok) return [];
+    const v = (await r.json()).map(x => /^hon(\d+)-([qa])\.pdf$/.exec(x.name || '')).filter(Boolean).map(m => m[1] + m[2]);
+    cache.set('hon:' + id, { at: Date.now(), v }); return v;
+  } catch { return []; }
+}
 /* 講座のホーム：単元の一覧と、自分の記録（全部の問題の分。1講座で多くて600ほど） */
 export async function home(member, id) {
   await enter(member, id);
-  const [ix, rows, days] = await Promise.all([file(id + '/index.json'), rowsOf(member, id), member.look ? [] : db('kouza_days?select=day,n,ok&member_id=eq.' + member.id + '&kouza=eq.' + id + '&order=day&limit=1000')]);
+  const [ix, rows, days, hon] = await Promise.all([file(id + '/index.json'), rowsOf(member, id), member.look ? [] : db('kouza_days?select=day,n,ok&member_id=eq.' + member.id + '&kouza=eq.' + id + '&order=day&limit=1000'), hons(id)]);
   const my = {};
   for (const r of rows) (my[r.unit] = my[r.unit] || {})[r.q] = cell(r);
   const last = rows.filter(x => x.unit < WORD_UNIT).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0];
-  return { id, units: ix.units.map(u => ({ t: u.t, part: u.part, n: u.n })), my, days: (days || []).map(d => [d.day, d.n, d.ok]), last: last ? { u: last.unit, q: last.q } : null, words: ix.words || 0 };
+  return { id, units: ix.units.map(u => ({ t: u.t, part: u.part, n: u.n })), my, days: (days || []).map(d => [d.day, d.n, d.ok]), last: last ? { u: last.unit, q: last.q } : null, words: ix.words || 0, ...(hon.length ? { hon } : {}) };
 }
 
 /* 「あなたの講座」のカード：買った講座ごとの進み具合（問題は渡さない）。{ 講座: { d できた・n 全部・x やり直し・due 今日の復習・fin 完成した単元・un 単元・at 最後にやった時・next つぎにやる所 } }
@@ -198,7 +208,9 @@ export async function pdf(member, b) {
   const ix = await file(id + '/index.json');
   const all = b.kind === 'allq' || b.kind === 'alla';   // スタッフの確認だけ：全単元を1冊にまとめたプリント（scripts/kouza-room/matome.py が作る）
   if (all && !member.look) throw err('bad_input');
-  const p = all ? '_kakunin/' + id + '-' + b.kind.slice(3) + '.pdf' : b.kind === 'w' && ix.words ? id + '/words.pdf' : id + '/' + int(b.u, 0, ix.units.length - 1) + '/' + (b.kind === 'a' ? 'a' : 'q') + '.pdf';
+  const hon = b.kind === 'hq' || b.kind === 'ha';   // 1冊まとめ（学部別）：ある本だけ
+  if (hon && !(await hons(id)).includes(int(b.vol, 0, 20) + b.kind[1])) throw err('not_ready');
+  const p = hon ? id + '/hon' + int(b.vol, 0, 20) + '-' + b.kind[1] + '.pdf' : all ? '_kakunin/' + id + '-' + b.kind.slice(3) + '.pdf' : b.kind === 'w' && ix.words ? id + '/words.pdf' : id + '/' + int(b.u, 0, ix.units.length - 1) + '/' + (b.kind === 'a' ? 'a' : 'q') + '.pdf';
   const url = (await sign([p]))[p];
   if (!url) throw err('not_ready');
   return { url };

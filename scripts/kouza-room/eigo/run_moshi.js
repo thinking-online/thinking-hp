@@ -8,8 +8,8 @@ await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.host!=='thinkin
  if(/room_unit/.test(s))return J({ok:true,unit:{id:ID,u:q.u,t:ix.units[q.u].t,part:ix.units[q.u].part,my:{},items:U(q.u)}});if(/"room"/.test(s))return J({ok:true,room:{id:ID,units:ix.units,my:{},days:[],last:null,words:0}});return J({ok:true});}
  let f=R+u.pathname;if(f.endsWith('/'))f+='index.html';if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({body:fs.readFileSync(f),contentType:/js$/.test(f)?'text/javascript':/css$/.test(f)?'text/css':/webp$/.test(f)?'image/webp':'text/html'})});
 await p.addInitScript(d=>{for(const k of ['kz_sk','ip_look','look_sk','kakunin_sk'])localStorage.setItem(k,'x'.repeat(30));if(d)localStorage.setItem('ip_theme','dark')},dark);
-p.go=async()=>{await p.goto('https://thinking-online.com/app/ippan/?look='+ID);await p.waitForSelector('.rm-map',{timeout:20000})};
-p.unit=async u=>{await p.click(`.rm-map[data-u="${u}"]`);await p.waitForSelector('.mo-card,.mo-res')};return p}
+p.go=async()=>{await p.goto('https://thinking-online.com/app/ippan/?look='+ID);await p.waitForSelector('.gt-b',{timeout:20000})};
+p.unit=async u=>{await p.click(`.gt-b .r [data-u="${u}"]`);await p.waitForSelector('.mo-card,.mo-res')};return p}
 const look=async(p,t)=>{const st=await p.addStyleTag({content:'.rm-foot,.rm-ptop,.mo-top{position:static!important}.yn-b{max-height:none!important}'});const H=await p.evaluate(()=>document.body.scrollHeight);for(let y=0;y<H;y+=300){await p.evaluate(y=>scrollTo(0,y),y);for(const x of await p.evaluate(LOOKS,'body'))if(!/重なっている.*(mark|ke-h|「\(?[A-JXY]\)?」)/.test(x))errs.add(t+'：'+x)}if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))errs.add(t+'：横はみ出し');await st.evaluate(e=>e.remove());await p.evaluate(()=>scrollTo(0,0))};
 // 1つの大問に答える（wrong … 全部ちがう物）
 const ans=(p,it,wrong)=>p.evaluate(({it,wrong})=>{const $=s=>document.querySelector(s),cl=s=>{const e=$(s);if(!e)throw Error('no '+s);if(e.disabled)throw Error('dis '+s);e.click()},n=t=>t.replace(/’/g,"'").toLowerCase();

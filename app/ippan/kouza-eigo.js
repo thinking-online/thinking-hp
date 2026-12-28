@@ -22,6 +22,9 @@
 
   function ern(n, u) { return '<span class="nb"><i>' + n + '</i>' + u.replace(/ |$/, function (x) { return '</span>' + x; }); }   // 誤り指摘：番号と1語目を、行で分けない
   function need(r) { return unit(r.g) === '個' && !r.lack && !r.more && !r.sh ? r.g.length + (r.at ? 1 : 0) : norm(r.v).split(' ').length; }   // 整序で並べる数。2語以上の札がある時だけ札の数、ほかは正解の語の数（使わない語がある問題は、語群の方が多い）
+  /* 整序の ga（2026/12/28）：g の ga 番目から後ろは「補う語の候補」。1つだけ使う（more は候補の数−1）。1つ選ぶと、ほかの候補は押せなくなる */
+  function gaH(r, i) { return r.ga && i === r.ga ? '<span class="ga" lang="ja">補う語（1つだけ使う）</span>' : ''; }
+  function gaX(r, i, has) { return !!r.ga && i >= r.ga && r.g.some(function (_, j) { return j >= r.ga && has(j); }); }
   function unit(g) { return g.some(function (w) { return / /.test(w); }) ? '個' : '語'; }
 
   function play(c) {
@@ -69,7 +72,7 @@
       return '<button type="button" class="ke-h' + cls(id) + (v ? ' in' : '') + '" data-go="' + id + '" aria-label="空所' + esc(p.n) + (v ? ' ' + esc(v) : '') + '">' + (solo && v ? '' : '<i>' + n + '</i>') + (!v ? '' : solo ? esc(v) : '<span>' + esc(v) + '</span>') + '</button>';
     }
     function drawD() {
-      D.innerHTML = (m.sc ? '<p class="ke-sc">' + esc(m.sc) + '</p>' : '') + m.d.map(function (d) { return '<div class="ke-l' + (d[0].length > 1 || solo ? ' nm' : '') + '">' + (solo ? '' : '<b>' + esc(d[0]) + '</b>') + '<p>' + line(d[1]) + '</p></div>'; }).join('');
+      D.innerHTML = (m.sc ? '<p class="ke-sc' + (/[ぁ-ん]/.test(m.sc) ? ' ja' : '') + '">' + esc(m.sc) + '</p>' : '') + m.d.map(function (d) { return '<div class="ke-l' + (d[0].length > 1 || solo ? ' nm' : '') + '">' + (solo ? '' : '<b>' + esc(d[0]) + '</b>') + '<p>' + line(d[1]) + '</p></div>'; }).join('');
       D.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { if (done) { var e = res.querySelector('[data-r="' + b.dataset.go + '"]'); if (e) to(e); return; } cur = b.dataset.go; draw(); to(Q, 1); }; b.onkeydown = function (e) { if (b.tagName === 'SPAN' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } }; });
       if (!done) D.querySelectorAll('[data-er]').forEach(function (b) { b.onclick = function () { A.u = b.dataset.er; draw(); }; b.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; });
     }
@@ -99,7 +102,7 @@
       else {
         var a = A[cur], S = sent(p), has = a.some(function (x) { return x.add != null; });
         t += '<div class="ke-s" lang="en" aria-label="並べた語">' + (S.length ? S.map(function (x) { return x.gv ? '<span class="gv">' + esc(x.w) + '</span>' : x.t.add != null ? '<input class="t-input" id="keAdd" value="' + esc(x.t.add) + '" placeholder="1語" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14" aria-label="補う語">' : '<button type="button" data-out="' + a.indexOf(x.t) + '">' + esc(x.w) + '</button>'; }).join('') : '<em>ここに並びます</em>') + '</div>' +
-          '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.some(function (x) { return x.i === i; }); return '<button type="button" data-in="' + i + '"' + (u || S.length >= size(p) ? ' disabled' : '') + (u ? ' class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (has || S.length >= size(p) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div>' +
+          '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var has = function (j) { return a.some(function (x) { return x.i === j; }); }, u = has(i); return gaH(r, i) + '<button type="button" data-in="' + i + '"' + (u || S.length >= size(p) || gaX(r, i, has) ? ' disabled' : '') + (u ? ' class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (has || S.length >= size(p) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div>' +
           '<div class="ke-sc2"><span class="t-num">' + S.length + ' / ' + size(p) + unit(r.g) + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
       }
       Q.innerHTML = t;
@@ -246,7 +249,7 @@
       return esc(t).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>')
         .replace(/⟦(\d+)\.(\d)\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
         .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && (/ref|para|word/.test(r.kind) || r.k === 'W'); }); if (i < 0) return '<u>' + u + '</u>'; return '<span role="button" tabindex="0" class="ke-u' + (L[i].kind === 'word' && u.length < 25 ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
-        .replace(/\( ([A-Za-zⅰ-ⅹイロハニあ-こ]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
+        .replace(/\( ([A-Za-zⅰ-ⅹア-オイロハニあ-こ]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
         .replace(/\( ([1-9]) \)/g, function (x, n) { var i = find(function (r) { return r.k === 'F'; }), v; if (i < 0) return x; v = done === 'gave' ? L[i].b[n - 1] : A[i][n - 1]; return '<span role="button" tabindex="0" class="ke-h yn-fh' + (done ? done === 'gave' || gotF(L[i], A[i], n - 1) ? ' ok' : ' ng' : '') + (v ? ' in' : '') + '" data-go="' + i + '" data-f="' + n + '" aria-label="空所' + n + (v ? ' ' + esc(v) : '') + '"><i>(' + n + ')</i>' + (v ? '&ensp;' + esc(v) : '') + '</span>'; })
         .replace(/【 (\S+) 】/g, function (_, n) { var i = find(function (r) { return r.k === 'S' && r.n === n; }); if (i < 0) i = find(function (r) { return r.k === 'S'; }); n = L[i].h || n; return slot(i, n, done === 'gave' ? L[i].v : A[i].length ? text(i) : ''); });
     }
@@ -298,7 +301,7 @@
       else if (r.k === 'S') {
         var S1 = sent(cur), a = A[cur];
         t = ask(r) + '<div class="ke-s" lang="en" aria-label="並べた語">' + (S1.length ? S1.map(function (x) { return x.gv ? '<span class="gv">' + esc(x.w) + '</span>' : x.add ? '<input class="t-input" id="ynAdd" value="' + esc(x.g.t) + '" placeholder="1語" ' + TYP + ' maxlength="14" aria-label="補う語">' : '<button type="button" data-out="' + a.indexOf(x.g) + '">' + esc(x.w) + '</button>'; }).join('') : '<em>ここに並びます</em>') + '</div>' +
-          '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.indexOf(i) >= 0 || (r.sh && L.some(function (x, j) { return j !== cur && x.sh === r.sh && A[j].indexOf(i) >= 0; })); return '<button type="button" data-in="' + i + '"' + (u ? ' disabled class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (a.some(function (x) { return typeof x === 'object'; }) || S1.length >= size(r) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div><div class="ke-sc2"><span class="t-num">' + (!free(r) ? S1.length + ' / ' + size(r) + unit(r.g) : r.sh ? 'のこり ' + (r.g.length - L.reduce(function (n, x, j) { return n + (x.sh === r.sh ? A[j].length : 0); }, 0)) + '語' : '並べた語 ' + S1.length + '語') + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
+          '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.indexOf(i) >= 0 || (r.sh && L.some(function (x, j) { return j !== cur && x.sh === r.sh && A[j].indexOf(i) >= 0; })); return gaH(r, i) + '<button type="button" data-in="' + i + '"' + (u ? ' disabled class="used"' : gaX(r, i, function (j) { return a.indexOf(j) >= 0; }) ? ' disabled' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (a.some(function (x) { return typeof x === 'object'; }) || S1.length >= size(r) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div><div class="ke-sc2"><span class="t-num">' + (!free(r) ? S1.length + ' / ' + size(r) + unit(r.g) : r.sh ? 'のこり ' + (r.g.length - L.reduce(function (n, x, j) { return n + (x.sh === r.sh ? A[j].length : 0); }, 0)) + '語' : '並べた語 ' + S1.length + '語') + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
       } else if (r.k === 'W') {
         t = ask(r) + '<div class="yn-w">' + (r.gv ? '<b lang="en">' + esc(r.gv) + '</b>' : '') + '<textarea class="t-input" id="ynW" lang="en" rows="' + (words(r.v) > 4 ? 2 : 1) + '" ' + TYP + ' maxlength="240" placeholder="ここに英語を打つ" aria-label="答え">' + esc(A[cur]) + '</textarea></div><div class="ke-sc2"><span class="t-num" id="ynC"></span></div>';
       } else if (r.k === 'J') {

@@ -104,6 +104,9 @@
     chou: [
     ],
     hteitei: [
+      ['hteitei-naiyou', '長文読解', [1]],
+      ['hteitei-kuusho', '空所補充・語彙', [2]],
+      ['hteitei-seijo', '語句整序', [3]],
       ['hteitei-tango', '単語帳', [5]],
     ],
     kdai: [

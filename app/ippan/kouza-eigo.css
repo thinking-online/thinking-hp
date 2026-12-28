@@ -45,6 +45,7 @@
 .ke-s input { width: 96px; height: 46px; padding: 0 10px; font-size: 17px; font-weight: 700; }
 .ke-g { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .ke-g button:disabled { opacity: .4; cursor: default; }
+.ke-g .ga { flex-basis: 100%; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--ink2); }
 .ke-g .add { border-style: dashed; font-size: 15px; }
 .ke-sc2 { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--ink2); }
 .ke-sc2 button { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
@@ -250,3 +251,7 @@
 /* 誤り指摘の下線：押せる大きさにする */
 .ke-u.er { padding: 4px 2px; }
 .ke-u.er .nb { white-space: nowrap; }
+.ke-sc.ja { font-style: normal; font-weight: 700; color: var(--ink); }
+/* 日本文のある整序：斜体にしない */
+/* 根拠の文に長い答えが入る時、下地の余白だけが右へはみ出して横に動くのを止める */
+.gk-ev { overflow-x: clip; }

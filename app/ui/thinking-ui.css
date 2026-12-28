@@ -359,3 +359,9 @@ textarea.t-input { min-height: 96px; padding: 12px 14px; line-height: 1.6; resiz
 
 /* 家勉部：押さない札は、まんまるにしない（押せる物と見分けがつくように） */
 [data-world="ippan"] .t-badge { border-radius: var(--r-xs); }
+
+/* ── 英語の問題のグラフの色（1つ目の系列から順に使う。順番を変えない）。2026/12/28。形は app/ippan/kouza-zu.js。
+   色覚のちがいで見分けられる組か、機械で確かめた並び。--zu-w / --zu-b は、色の面の中の文字 */
+:root { --zu1: #257de0; --zu2: #f47230; --zu3: #00b894; --zu4: #f2a600; --zu5: #ee7fac; --zu6: #008a17; --zu7: #6a4ce2; --zu-w: #ffffff; --zu-b: #111111; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --zu1: #338ced; --zu2: #e76624; --zu3: #00a888; --zu4: #d28e05; --zu5: #e24d8b; --zu6: #0aac23; --zu7: #9887ef; --zu-w: #ffffff; --zu-b: #111111; } }
+:root[data-theme="dark"] { --zu1: #338ced; --zu2: #e76624; --zu3: #00a888; --zu4: #d28e05; --zu5: #e24d8b; --zu6: #0aac23; --zu7: #9887ef; --zu-w: #ffffff; --zu-b: #111111; }

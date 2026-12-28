@@ -12,6 +12,7 @@ def body(m,ja=False):
         if isinstance(p,str): n+=1;o.append('[%d] '%n+mk(p))
         elif 'h' in p: o.append('**%s**'%p['h'])
         elif 'j' in p: o.append('（和文）'+p['j'])
+        elif 'z' in p: o.append('（図のデータ）'+json.dumps(p['z'],ensure_ascii=False))
         else: o.append((p['w']+': ' if p['w'] else '（場面）')+mk(p['t']))
         if ja and m['ja'][i]: o.append('　訳 '+m['ja'][i])
     if m.get('nw'): o.append('(注) '+'／'.join('%s %s'%tuple(x) for x in m['nw']))

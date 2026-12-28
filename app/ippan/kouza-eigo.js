@@ -166,7 +166,7 @@
 
   /* ---------- 長文（内容一致など）。2026/12/27 ----------
      画面の1問＝本文1つ。上に本文、下のシートに設問1つ（シートはたためる）。本文を見ながら答えられる
-       m.p 本文の段落の並び（{ h: 小見出し・〔イ〕などの空欄 } か、文字列）。文字列の中の印：⟦イ|語句⟧＝下線、( A )＝空所、【 X 】＝整序の空所（2つある時は、設問の n と同じ字）
+       m.p 本文の段落の並び（{ h: 小見出し・〔イ〕などの空欄 } か、文字列。{ z: … } は図（グラフ・表・メールの頭書き。kouza-zu.js））。文字列の中の印：⟦イ|語句⟧＝下線、( A )＝空所、【 X 】＝整序の空所（2つある時は、設問の n と同じ字）
        m.q 設問：k 'M' 4択（kind 'err' は誤り指摘：本文の ⟦26.1|語句⟧ が問26の下線1） / 'T' 本文に合うか / 'C' 組み合わせ（8択） / 'S' 整序（会話文と同じ形）
          共通 l 設問の番号・n 記号・i 何を答えるか・s 設問文（英文）・v 正解・x 理由・p 根拠の段落 [番号…]・hl 根拠の語句 [[段落, 語句]…]
          M の any ['b','f'] … 「合う物を2つ選ぶ（順不同）」。選ぶ数だけ設問を並べ、どれにも同じ once と any を付ける（v は1つずつ）
@@ -259,6 +259,7 @@
         var t = '', g = jaP && (seen.all || seen[i]) ? '<p class="yn-ja">' + esc(m.ja[i]) + '</p>' : '';
         if (!jaP || !m.ja[i]) g = '';
         if (p.j) return '<p class="yn-n">' + esc(p.j) + '</p>';
+        if (p.z) return '<div class="yn-z">' + (window.KouzaZu ? KouzaZu(p.z) : '') + '</div>';   // 図（グラフ・表・メールの頭書き）。形は kouza-zu.js
         if (p.h) { var w = p.h.match(/^〔(.)〕$/), q = w ? find(function (r) { return r.k === 'C' && r.hs; }) : -1; if (q < 0) return '<h2 class="yn-h" lang="en">' + esc(p.h) + '</h2>' + g; var v = pick(q, L[q].c.indexOf(w[1])); return '<h2 class="yn-h">' + slot(q, p.h, v ? L[q].hs[v] : '') + '</h2>'; }
         if (p.t != null) return '<div class="yn-tk' + (p.w ? '' : ' sc') + '">' + (p.w ? '<b>' + esc(p.w) + '</b>' : '') + '<p lang="en">' + para(p.t, 0) + '</p>' + g + (done && jaP && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : /^\d+$/.test(p.w) ? 'この文の訳' : p.w ? 'この発言の訳' : '場面の訳') + '</button>' : '') + '</div>';
         t = '<div class="yn-g' + (ev.indexOf(pn[i]) >= 0 ? ' ev' : '') + '" data-p="' + pn[i] + '"><b class="t-num" aria-hidden="true">' + pn[i] + '</b><div><p lang="en">' + (window.Gakubu ? Gakubu.para(p, pn[i], para, done ? (L[cur].hl || []).filter(function (x) { return x[0] === pn[i]; }).map(function (x) { return x[1]; }) : []) : para(p, pn[i])) + '</p>' + g + (done && jaP && m.ja[i] && !seen.all ? '<button type="button" class="yn-t" data-ja="' + i + '" aria-pressed="' + !!seen[i] + '">' + (seen[i] ? '訳をしまう' : 'この段落の訳') + '</button>' : '') + '</div></div>';

@@ -4,6 +4,30 @@ U=json.load(open(sys.argv[1]));bad=[];noW=[];ids={};nq=0;ni=0;paper=[]
 TN=set('逆 記述なし すり替え 流用 一部 言い過ぎ 論理 意味 反意 連想 語法 文法 本文どおり 記述あり 同頭 強弱 コロケーション'.split())
 nm=lambda t:re.sub(r'\s+',' ',t.replace('’',"'").replace('‘',"'")).strip(' .').lower()
 def B(i,*a): bad.append((i,)+a)
+def zu(i,z):   # 図（kouza-zu.js）：数の個数・目盛り・割合の合計
+    k=z.get('k')
+    if k in('line','bar','stack','barh'):
+        n=len(z.get('x',[]))
+        for a,v in z['s']:
+            if len(v)!=n or not all(isinstance(x,(int,float)) for x in v): B(i,'図の数の個数',a)
+        if k!='barh':
+            if not z.get('st') or 'hi' not in z: B(i,'図の目盛り',z.get('t'));return
+            T=[sum(s[1][j] for s in z['s']) for j in range(n)] if k=='stack' else [x for s in z['s'] for x in s[1]]
+            if max(T)>z['hi'] or min(T)<z.get('lo',0): B(i,'図の目盛りの外',z.get('t'),max(T))
+            if z.get('tot'):
+                for t,g in zip(z['tot'],T):
+                    if abs(float(re.sub(r'[^0-9.]','',t))-g)>.051: B(i,'図の合計',t,g)
+    elif k=='pie':
+        for a,v in z['s']:
+            if abs(sum(x[1] for x in v)-100)>.3: B(i,'円の合計が100でない',a,sum(x[1] for x in v))
+    elif k=='dots':
+        for d in z['d']:
+            if not(z['xlo']<=d[0]<=z['xhi'] and z['lo']<=d[1]<=z['hi']): B(i,'点が枠の外',d)
+    elif k=='table':
+        if any(len(r)!=len(z['h']) for r in z['r']): B(i,'表の列の数',z.get('t'))
+    elif k=='mail':
+        if any(len(r)!=2 for r in z['h']): B(i,'頭書き')
+    else: B(i,'図の種類',k)
 def opt(i,q,once=False):
     o=q.get('o') or {};v=q.get('v')
     if len(o)<2: B(i,'選択肢が足りない')
@@ -52,7 +76,8 @@ for u,un in enumerate(U):
         if len(m.get('ja',[]))!=len(P): B(i,'訳の数',len(m.get('ja',[])),len(P))
         if any(not x for x in m.get('ja',[])): noW.append((i,'訳なし'))
         for p in P:
-            if not (p if isinstance(p,str) else p.get('t') or p.get('h') or p.get('j')): B(i,'空の段落')
+            if not (p if isinstance(p,str) else p.get('t') or p.get('h') or p.get('j') or p.get('z')): B(i,'空の段落')
+            if isinstance(p,dict) and p.get('z'): zu(i,p['z'])
         used=set()
         for z,q in enumerate(m['q']):
             j='%s#%d'%(i,z+1);nq+=1;k=q['k'];n=q.get('n','')

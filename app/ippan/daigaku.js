@@ -20,6 +20,7 @@
 
   var ROOMS = {
     wsho: [
+      ['wsho-senryaku', '戦略編', [0]],
       ['wsho-kaiwa', '会話文', [1]],
       ['wsho-naiyou', '内容一致', [2]],
       ['wsho-goi', '長文の語彙', [3]],
@@ -32,9 +33,16 @@
     ],
     ksho: [
       ['ksho-chobun1', '長文A 経済・経営・社会', [1]],
+      ['ksho-chobun2', '長文B 歴史・科学・文化', [2]],
       ['ksho-bunpo', '文法・語法', [3]],
+      ['ksho-chubun', '中文の空所・短文', [4]],
+      ['ksho-gokei', '語形変化・名詞化', [5]],
+      ['ksho-tango', '単語帳', [6]],
+      ['ksho-moshi', '総合模試', [7, 8, 9]],
     ],
     mhou: [
+      ['mhou-iikae', '下線部の言い換え', [1]],
+      ['mhou-naiyou', '英問英答・内容一致', [2]],
     ],
     mseikei: [
     ],
@@ -52,11 +60,14 @@
       ['azen-chobun', '長文読解', [1]],
       ['azen-kuusho', '長文の空所補充', [2]],
       ['azen-bunpo', '文法', [3]],
+      ['azen-idiom', '対話イディオム', [4]],
       ['azen-tango', '単語帳', [5]],
+      ['azen-moshi', '総合模試', [6, 7]],
     ],
     rbun: [
     ],
     ckyotsu: [
+      ['ckyotsu-tango', '単語帳', [6]],
     ],
     cbun: [
     ],
@@ -65,12 +76,21 @@
     hteitei: [
     ],
     kdai: [
+      ['kdai-kaiwa', '会話文・段落整序', [1]],
+      ['kdai-kuusho', '空所補充・内容一致', [2]],
+      ['kdai-chobun', '下線部・内容一致', [3]],
+      ['kdai-tango', '単語帳', [4]],
+      ['kdai-moshi', '総合模試', [5, 6]],
     ],
     kgaku: [
     ],
     dshi: [
     ],
     rits: [
+      ['rits-naiyou', '内容一致・主題', [1]],
+      ['rits-kuusho', '空所補充・指示内容', [2]],
+      ['rits-kaiwa', '会話文', [3]],
+      ['rits-bunpo', '文法・慣用句', [4]],
     ],
   };
 

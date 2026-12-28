@@ -77,6 +77,7 @@
       try { sessionStorage.setItem(KEY, JSON.stringify({ t: t, at: Date.now() })); } catch (e) {}
     } else if (!tb.hidden) { last = ''; try { sessionStorage.removeItem(KEY); } catch (e) {} }
     var wb = tb.querySelector('[data-tab="win"]'); if (wb) wb.lastChild.textContent = on() ? '合宿' : '冬イベ';   // 家勉部の側から合宿へ戻るタブ
+    semi();
   }
 
   /* ---------- タブを開く ---------- */
@@ -124,7 +125,9 @@
     build();
     if (cur === 'rank') paintRankTab();
     paintRoom(quiet);
+    semi();
   }
+  function semi() { try { if (window.Seminar) Seminar.draw(X, cur); } catch (e) {} }   // セミナーのお知らせ（seminar.js）。だめでも、合宿の画面はそのまま
   function paintRoom(quiet) {
     var c = X.st.camp, me = c.me, now = Date.now(), t = c.today, pre = t < 0, over = now >= Date.parse(c.end) || !!(X.PV && X.params.get('over'));
     var ti = Math.min(Math.max(t, 0), c.days - 1), todayMin = pre ? 0 : me.mins[ti] || 0;

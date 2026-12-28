@@ -10,10 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui/thinking-ui.css">
 <link rel="stylesheet" href="/app/ippan/plan.css">
-<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css"><link rel="stylesheet" href="/app/ippan/shoukai.css"><link rel="stylesheet" href="/app/ippan/machi.css"><link rel="stylesheet" href="/app/ippan/yomu.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-eigo.css"><link rel="stylesheet" href="/app/ippan/kouza-moshi.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><link rel="stylesheet" href="/app/ippan/kouza-dai.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
+<link rel="stylesheet" href="/app/ippan/mikata.css"><link rel="stylesheet" href="/app/ippan/kinou.css"><link rel="stylesheet" href="/app/ippan/tsumi.css"><link rel="stylesheet" href="/app/ippan/tozai.css"><link rel="stylesheet" href="/app/ippan/gotochi.css"><link rel="stylesheet" href="/app/ippan/dan.css"><link rel="stylesheet" href="/app/ippan/shoukai.css"><link rel="stylesheet" href="/app/ippan/machi.css"><link rel="stylesheet" href="/app/ippan/yomu.css"><link rel="stylesheet" href="/app/ippan/kouza-room.css"><link rel="stylesheet" href="/app/ippan/kouza-math.css"><link rel="stylesheet" href="/app/ippan/kouza-koten.css"><link rel="stylesheet" href="/app/ippan/kouza-eigo.css"><link rel="stylesheet" href="/app/ippan/kouza-moshi.css"><link rel="stylesheet" href="/app/ippan/kouza-yomi.css"><link rel="stylesheet" href="/app/ippan/kouza-naoshi.css"><link rel="stylesheet" href="/app/ippan/kouza.css"><link rel="stylesheet" href="/app/ippan/kouza-dai.css"><!-- 有料講座（本入部・講座）の形。中身は kouza.js -->
 <link rel="stylesheet" href="/app/ippan/tango.css">
 <link rel="stylesheet" href="/app/ippan/camp-mission.css">
 <link rel="stylesheet" href="/app/ippan/camp-shell.css">
+<link rel="stylesheet" href="/app/ippan/seminar.css">
 <!-- 一般生ポータルだけのアイコン（受験の王様）。塾生の画面・サイト全体には付けない -->
 <link rel="icon" href="/app/img/a5ef55144d.webp">
 <link rel="apple-touch-icon" href="/app/img/ee8fb17e6b.png">
@@ -849,7 +850,7 @@
 <script src="/app/ippan/kouza-math.js"></script><!-- 数学の問題（文字と数式）。部屋が呼ぶ -->
 <script src="/app/ippan/kouza-koten.js"></script><!-- 古文法・漢文の問題（縦書きの文字）。部屋が呼ぶ -->
 <script src="/app/ippan/kouza-eigo.js"></script><!-- 英語（会話文など）の問題。部屋が呼ぶ -->
-<script src="/app/ippan/kouza-moshi.js"></script><!-- 総合模試（通しで解く枠）。部屋が呼ぶ -->
+<script src="/app/ippan/kouza-moshi.js"></script><script src="/app/ippan/kouza-yomi.js"></script><!-- 総合模試（通しで解く枠）。部屋が呼ぶ -->
 <script src="/app/ippan/kouza-room.js"></script><!-- 買った講座の部屋（s-room。1問ずつ解く・やり直し・古文単語帳） -->
 <script src="/app/ippan/tsumi.js"></script><!-- 積み上げた本の山（honbu.js と camp-shell.js が使う） -->
 <script src="/app/ippan/honbu.js"></script><!-- 本入部の管理と解約（s-honbu。入口はマイページ） --><!-- 有料講座：講座の一覧・紹介は /app/ippan/kouza/、ここでは入口と申込の画面（Kouza.open） -->
@@ -865,6 +866,7 @@
 <script src="/app/ippan/tozai.js"></script><!-- 東西対決の絵（赤と青の王様。camp-shell.js が使う） -->
 <script src="/app/ippan/hroom.js"></script><!-- 本入部した人の自習室（1/7 から） -->
 <script src="/app/ippan/roomlink.js"></script><!-- 自分専用の自習室リンク（camp-shell.js・juku.js・マイページが使う） -->
+<script src="/app/ippan/seminar.js"></script><!-- セミナーのお知らせ（合宿の画面。camp-shell.js が呼ぶ） -->
 <script src="/app/ippan/camp-shell.js"></script><!-- 合宿生（申し込んだ人）の画面：下の5つのタブ・自習室・ランキング・＋α強化・メニュー -->
 <script>
 (function () {

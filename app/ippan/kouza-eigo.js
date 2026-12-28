@@ -123,7 +123,7 @@
     function to(e, near) { var y = e.getBoundingClientRect(); if (near && y.top > 60 && y.top < innerHeight * .55) return; window.scrollTo({ top: Math.max(0, y.top + window.scrollY - 70), behavior: still() ? 'auto' : 'smooth' }); }
 
     /* 解説：1か所ずつ。まちがえた時は「選んだ物が、なぜちがうか」を先に出す */
-    function why(r, k) { var w = r.w && r.w[k]; return w ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p><p>' + esc(w[1]) + '</p>' : ''; }
+    function why(r, k) { var w = r.w && r.w[k]; return w ? (w[0] ? '<p class="ke-ty"><b>' + esc(tag(w[0])) + '</b></p>' : '') + '<p>' + esc(w[1]) + '</p>' : ''; }
     function other(r, vs) { return '<details class="ke-more"><summary>' + (r.er ? 'ほかの下線が正しい理由' : 'ほかの選択肢がちがう理由') + '</summary><dl>' + Object.keys(r.o).filter(function (k) { return r.w[k]; }).map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span><small>' + esc(tag(r.w[k][0])) + '</small></dt><dd>' + esc(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
     function explain() {
       var h = '';
@@ -233,7 +233,7 @@
     function left() { return L.filter(function (_, i) { return !full(i); }).length; }
     function cls(i) { return done ? (done === 'gave' || good(i) ? ' ok' : ' ng') + (i === cur ? ' cur' : '') : i === cur ? ' cur' : ''; }
     function no(i) { var r = L[i]; return m.no && r.k === 'M' && !r.kind.indexOf('text') ? '問' + r.n : m.no && r.k === 'S' ? '整序' + r.n : r.n || (r.k === 'S' ? '整序' : r.k === 'C' ? '組み合わせ' : r.kind === 'title' ? 'タイトル' : i + 1); }
-    function name(i) { var r = L[i]; return (r.l ? r.l + ' ' : '') + (r.k === 'S' && r.n ? '空所 ' + (r.h || r.n) : r.n ? (/^\d+$/.test(r.n) && !/word|hole/.test(r.kind) ? '問' + r.n : '(' + r.n + ')') : r.l ? '' : '設問'); }
+    function name(i) { var r = L[i]; return (r.l && !(r.n && r.n.indexOf(r.l) === 0) ? r.l + ' ' : '') + (r.k === 'S' && r.n ? '空所 ' + (r.h || r.n) : r.n ? (/^\d+$/.test(r.n) && !/word|hole/.test(r.kind) ? '問' + r.n : '(' + r.n + ')') : r.l ? '' : '設問'); }
 
     /* 本文 */
     function find(f) { for (var i = 0; i < L.length; i++) if (f(L[i])) return i; return -1; }
@@ -243,8 +243,8 @@
       if (done) (L[cur].hl || []).forEach(function (x) { if (x[0] === k) t = t.replace(x[1], function (y) { return '\u0001' + y + '\u0002'; }); });
       return esc(t).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>')
         .replace(/⟦(\d+)\.(\d)\|(.+?)⟧/g, function (_, n, k, u) { var i = find(function (r) { return r.kind === 'err' && r.n === n; }), v = L[i].v; return '<span role="button" tabindex="0" class="ke-u er' + (done ? k === v ? ' ok' : A[i] === k ? ' ng' : '' : A[i] === k ? ' cur' : '') + '" data-go="' + i + '" data-er="' + k + '">' + ern(k, u) + '</span>'; })
-        .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && /ref|para|word/.test(r.kind); }); return '<span role="button" tabindex="0" class="ke-u' + (i >= 0 && L[i].kind === 'word' ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
-        .replace(/\( ([A-Ja-jⅰ-ⅹイロハニあ-え]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
+        .replace(/⟦(.+?)\|(.+?)⟧/g, function (_, n, u) { var i = find(function (r) { return r.n === n && (/ref|para|word/.test(r.kind) || r.k === 'W'); }); if (i < 0) return '<u>' + u + '</u>'; return '<span role="button" tabindex="0" class="ke-u' + (i >= 0 && L[i].kind === 'word' ? ' wd' : '') + cls(i) + '" data-go="' + i + '"><i>' + n + '</i>' + u + '</span>'; })
+        .replace(/\( ([A-Za-zⅰ-ⅹイロハニあ-こ]|[1-9]\d?) \)/g, function (_, n) { var i = find(function (r) { return r.kind === 'hole' && r.n === n; }); if (i >= 0) return slot(i, '(' + n + ')', pick(i)); i = find(function (r) { return r.k === 'C' && !r.hs; }); return i < 0 ? _ : slot(i, '(' + n + ')', pick(i, L[i].c.indexOf(n))); })
         .replace(/\( ([1-9]) \)/g, function (x, n) { var i = find(function (r) { return r.k === 'F'; }), v; if (i < 0) return x; v = done === 'gave' ? L[i].b[n - 1] : A[i][n - 1]; return '<span role="button" tabindex="0" class="ke-h yn-fh' + (done ? done === 'gave' || gotF(L[i], A[i], n - 1) ? ' ok' : ' ng' : '') + (v ? ' in' : '') + '" data-go="' + i + '" data-f="' + n + '" aria-label="空所' + n + (v ? ' ' + esc(v) : '') + '"><i>(' + n + ')</i>' + (v ? '&ensp;' + esc(v) : '') + '</span>'; })
         .replace(/【 (\S+) 】/g, function (_, n) { var i = find(function (r) { return r.k === 'S' && r.n === n; }); if (i < 0) i = find(function (r) { return r.k === 'S'; }); n = L[i].h || n; return slot(i, n, done === 'gave' ? L[i].v : A[i].length ? text(i) : ''); });
     }
@@ -270,6 +270,7 @@
     function go(i, open) { cur = i; if (open) shut = false; draw(); B.scrollTop = 0; to(done ? D.querySelector('.yn-g.ev') || D.querySelector('.cur') : D.querySelector('.cur')); }
 
     /* 下のシート */
+    var twin = L.some(function (r, i) { return r.n && L.some(function (x, j) { return j < i && x.n === r.n && x.l !== r.l; }); });   // 問1 と 問2 に同じ記号 (A) がある時は、番号の帯に「問1」などの区切りを出す
     function clock() { var x = Math.floor(sec / 60); return x + ':' + ('0' + sec % 60).slice(-2); }
     function drawBar() {
       var n = L.filter(function (_, i) { return done && done !== 'gave' && good(i); }).length, ok = n >= (m.go || L.length);
@@ -281,7 +282,7 @@
     }
     function drawNav() {
       nav.hidden = L.length < 2;
-      nav.innerHTML = L.map(function (r, i) { return (m.no && r.l && (!i || L[i - 1].l !== r.l) ? '<span class="yn-l1">' + esc(r.l.replace('設問', '設問 ')) + '</span>' : '') + '<button type="button" data-n="' + i + '" class="' + (done ? done === 'gave' || Q.indexOf(i) >= 0 ? '' : good(i) ? 'ok' : 'ng' : full(i) ? 'in' : '') + (String(no(i)).length > 1 ? ' w' : '') + '" aria-pressed="' + (i === cur) + '" aria-label="' + esc(name(i)) + (done ? done === 'gave' ? '' : Q.indexOf(i) >= 0 ? '（採点はこれから）' : good(i) ? '（正解）' : '（不正解）' : full(i) ? '（答えた）' : '（まだ）') + '">' + esc(no(i)) + '</button>'; }).join('') + (done && !pend && res.innerHTML ? '<button type="button" class="w" data-sum>まとめ</button>' : '');
+      nav.innerHTML = L.map(function (r, i) { return ((m.no || twin) && r.l && (!i || L[i - 1].l !== r.l) ? '<span class="yn-l1">' + esc(r.l.replace('設問', '設問 ')) + '</span>' : '') + '<button type="button" data-n="' + i + '" class="' + (done ? done === 'gave' || Q.indexOf(i) >= 0 ? '' : good(i) ? 'ok' : 'ng' : full(i) ? 'in' : '') + (String(no(i)).length > 1 ? ' w' : '') + '" aria-pressed="' + (i === cur) + '" aria-label="' + esc(name(i)) + (done ? done === 'gave' ? '' : Q.indexOf(i) >= 0 ? '（採点はこれから）' : good(i) ? '（正解）' : '（不正解）' : full(i) ? '（答えた）' : '（まだ）') + '">' + esc(no(i)) + '</button>'; }).join('') + (done && !pend && res.innerHTML ? '<button type="button" class="w" data-sum>まとめ</button>' : '');
       nav.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { go(+b.dataset.n, true); }; });
       var sm = nav.querySelector('[data-sum]'); if (sm) sm.onclick = function () { shut = true; draw(); window.scrollTo({ top: res.getBoundingClientRect().top + scrollY - 70, behavior: still() ? 'auto' : 'smooth' }); };
       var on = nav.querySelector('[aria-pressed="true"]'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + 22;
@@ -378,7 +379,7 @@
     function link(t) { return esc(t).replace(/第(\d+)(?:[〜・](?:第)?\d+)*段落/g, function (x, n) { return +n <= z ? '<span role="button" tabindex="0" class="yn-l" data-jp="' + n + '">' + x + '</span>' : x; }); }
     function jump(e) { e.querySelectorAll('[data-jp]').forEach(function (b) { b.onclick = function () { var g = D.querySelector('[data-p="' + b.dataset.jp + '"]'); to(g); g.classList.remove('hit'); void g.offsetWidth; g.classList.add('hit'); }; b.onkeydown = key; }); }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } }
-    function ty(w) { return '<p class="ke-ty"><b>' + esc(String(w[0]).split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</b></p>'; }
+    function ty(w) { return !w[0] ? '' : '<p class="ke-ty"><b>' + esc(String(w[0]).split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</b></p>'; }
     function explain(i) {
       var r = L[i], g = done !== 'gave' && good(i), my = r.k === 'S' ? A[i].length ? text(i) : '' : r.k === 'F' ? A[i].some(Boolean) ? text(i) : '' : r.k === 'J' ? text(i) : r.k === 'W' && A[i] && r.gv && whole(r, A[i]) !== wn(A[i]) ? r.gv + ' ' + A[i] : A[i], t = '<article class="yn-r">' + (done === 'gave' || L.length < 2 || pend ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '正解' : my ? '不正解' : '答えていません') + '</p>') + ask(r) + heads(r);
       if (r.k === 'J') return '<article class="yn-r">' + ask(r) + (pend === i + 1 || Q.indexOf(i) >= 0 || !my ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '合格ライン（' + jok(r) + '点）に届いた' : '合格ライン（' + jok(r) + '点）まで、あと' + (jok(r) - jsum(r, A[i])) + '点') + '</p>') + jiko(i, pend === i + 1) + (r.x ? '<h3 class="yj-h">根拠</h3><p>' + link(r.x) + '</p>' : '') + (r.ex ? '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + [].concat(e[1]).map(function (l) { return '<p>' + link(l) + '</p>'; }).join('') + '</dd></div>'; }).join('') + '</dl>' : '') + '</article>';
@@ -391,14 +392,14 @@
       if (pend) t += '<p class="yn-self">自分の文が、条件を守っていて、同じ意味になっているかを確かめて、下のボタンを押します。</p>';
       if (r.pa) t += '<dl class="ke-ex yn-pa">' + r.pa.map(function (x) { return '<div><dt>本文</dt><dd>' + esc(x[0]) + '</dd><dt>選択肢</dt><dd><b>' + esc(x[1]) + '</b></dd></div>'; }).join('') + '</dl>';
       if (r.ex) t += '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + [].concat(e[1]).map(function (l) { return '<p>' + link(l) + '</p>'; }).join('') + '</dd></div>'; }).join('') + '</dl>';
-      if (r.k === 'M') { var ks = Object.keys(r.o).filter(function (k) { return r.w[k] && (k !== my || g || done === 'gave'); }); t += '<details class="ke-more"' + (g || done === 'gave' ? '' : '') + '><summary>' + (ks.length < 3 ? 'ほかの選択肢' : '選ばない物の理由') + '</summary><dl>' + ks.map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span></dt><dd>' + ty(r.w[k]) + link(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
+      if (r.k === 'M') { var ks = Object.keys(r.o).filter(function (k) { return r.w && r.w[k] && (k !== my || g || done === 'gave'); }); if (ks.length) t += '<details class="ke-more"' + (g || done === 'gave' ? '' : '') + '><summary>' + (ks.length < 3 ? 'ほかの選択肢' : '選ばない物の理由') + '</summary><dl>' + ks.map(function (k) { return '<div><dt><i>' + k + '</i><span lang="en">' + esc(r.o[k]) + '</span></dt><dd>' + ty(r.w[k]) + link(r.w[k][1]) + '</dd></div>'; }).join('') + '</dl></details>'; }
       return t + '</article>';
     }
     function rows(a) { return Array.isArray(a) ? '<dl class="yn-sr">' + a.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd>' + link(x[1]) + '</dd></div>'; }).join('') + '</dl>' : ''; }
     function more(t, b, op) { return b ? '<details class="ke-more"' + (op ? ' open' : '') + '><summary>' + t + '</summary>' + b + '</details>' : ''; }
     function summary() {
       var h = '', ts = {}, tn = 0;
-      L.forEach(function (r, i) { var w = r.w && r.kind !== 'err' && !good(i) && r.w[A[i]]; if (w) { ts[w[0]] = (ts[w[0]] || 0) + 1; tn++; } });
+      L.forEach(function (r, i) { var w = r.w && r.kind !== 'err' && !good(i) && r.w[A[i]]; if (w && w[0] && !/^(同じ意味|正しい文)$/.test(w[0])) { ts[w[0]] = (ts[w[0]] || 0) + 1; tn++; } });
       if (m.min && done !== 'gave' && sec) h += '<dl class="yn-time"><div><dt>かかった時間</dt><dd><b class="t-num">' + Math.max(1, Math.round(sec / 60)) + '</b>分</dd></div><div><dt>目安</dt><dd><b class="t-num">' + m.min + '</b>分</dd></div></dl>';
       if (tn) h += '<section class="yn-ts"><h3>今回選んだ誤答の型</h3><ul>' + Object.keys(ts).map(function (k) { return '<li><span>' + esc(k.split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</span><b><span class="t-num">' + ts[k] + '</span>問</b></li>'; }).join('') + '</ul></section>';
       if (m.sa) h += '<div class="rm-pt"><small>この題で身につけること</small><p>' + esc(m.sa) + '</p></div>';

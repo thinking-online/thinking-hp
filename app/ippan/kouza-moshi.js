@@ -4,7 +4,7 @@
     始める → 5つの大問を行き来しながら答えだけを入れる（採点も解説も出ない）→ 見直しと提出 → 採点 → 大問ごとの解説
   時計：始めた時刻から90分で終わり。閉じても止まらない（本番と同じ）。答え・大問ごとに使った秒・終わりの時刻は、その端末に残る。時間が来たら、そこまでの答えで採点する
   大問1つずつ解く形は、ふつうの1問（部屋の play）のまま
-    m.mo { go 目標の欄, safe 安全圏の欄, min 分, name 第1回, r: [{ go, safe }…] }・ほかの大学は、下の4つも付ける（無ければ早稲田商の物）：full 換算の満点・tp { 型: 見せる名前 }・back { 型: [部屋の id, 巻の名前] }・nt 目標の決め方の説明
+    m.mo { go 目標の欄, safe 安全圏の欄, min 分, name 第1回, r: [{ go, safe }…] }・ほかの大学は、下の4つも付ける（無ければ早稲田商の物）：full 換算の満点・tp { 型: 見せる名前 }・back { 型: [部屋の id, 巻の名前] }・nt 目標の決め方の説明・sn 「安全圏」の代わりの言葉
    ・m.q[i].tp 設問の型・m.q[i].bu 戻る単元の名前
     点で数える模試（2026/12/28。学部ごとの仮の配点がある物）：mo.ten 満点（150 など。go・safe も点）・m.q[i].ten その問いの点・m.gp 大問の目標の点。1問ずつ解く時の目標の数は m.go
     記述の自己採点（kouza-eigo.js の J）がある時：提出の後に、書いた物だけ自分で採点する。それまでは「記述の採点がまだ」と出し、点に入れない
@@ -26,7 +26,7 @@
   /* R … 部屋から受け取る物 { id, u, v, my, stat, show, on, top, ic, I, day, LV, mark, naoshi, home, play, pdf, toast, rule, look } */
   function unit(R) {
     var its = R.v.items, M = its.map(function (x) { return x.m; }), mo = M[0].mo, K = 'kz_mo_' + R.id + '_' + R.u, H = 'kz_moh_' + R.id + '_' + R.u;
-    var TP0 = mo.tp || TP, BK = mo.back || (mo.tp ? {} : BACK), WR = mo.tp ? {} : WB, full = mo.full || 80;   // 大学ごとの型・戻る巻・満点
+    var TP0 = mo.tp || TP, BK = mo.back || (mo.tp ? {} : BACK), WR = mo.tp ? {} : WB, full = mo.full || 80, sfn = mo.sn || '安全圏';   // 大学ごとの型・戻る巻・満点
     var N = M.reduce(function (n, m) { return n + m.q.length; }, 0);
     var S = ls(K); if (S && (!S.A || S.A.length !== M.length)) S = null;
     var ten = mo.ten, U = ten ? '点' : '欄', FULL = ten || N;   // ten … 点で数える
@@ -98,7 +98,7 @@
       R.on(s, '[data-j]', function (b) { var x = b.dataset.j.split(':'); S.c[+x[0]] = +x[1]; solve(+x[0]); });
       R.on(s, '[data-mon]', function () { solve(S.z); }); R.on(s, '[data-end]', function () { finish(false); }); run(s, 0);
     }
-    function lab(r) { return (r.l ? r.l.replace('設問', '') + '-' : '') + (r.n || (r.kind === 'title' ? 'タイトル' : r.k === 'C' ? '見出し' : r.k === 'J' ? '記述' : '整序')); }
+    function lab(r) { return r.n && r.l && r.n.indexOf(r.l) === 0 ? r.n : (r.l ? r.l.replace('設問', '') + '-' : '') + (r.n || (r.kind === 'title' ? 'タイトル' : r.k === 'C' ? '見出し' : r.k === 'J' ? '記述' : '整序')); }
 
     /* ---------- 採点 ---------- */
     function score(A) { return M.map(function (m, i) { return window.KouzaEigo.judge(m, A[i]); }); }
@@ -112,7 +112,7 @@
       x.by.forEach(function (v, i) { if (!yet(i, x)) R.mark(i + 1, v >= gp(M[i])); });   // 自己採点がまだの大問は、採点した後に記録する
       result(0, over);
     }
-    function gauge(n) { return '<div class="mo-g" role="img" aria-label="' + FULL + U + 'のうち' + n + U + '。目標' + mo.go + U + '、安全圏' + mo.safe + U + '"><span class="b"><i style="width:' + n / FULL * 100 + '%"></i></span><span class="k" style="left:' + mo.go / FULL * 100 + '%"></span><span class="k" style="left:' + mo.safe / FULL * 100 + '%"></span></div><dl class="mo-gl"><div class="' + (n >= mo.go ? 'ok' : '') + '"><dt>目標</dt><dd><b class="t-num">' + mo.go + '</b>' + U + (ten ? '' : '<small>' + pt(mo.go) + '点</small>') + '</dd></div><div class="' + (n >= mo.safe ? 'ok' : '') + '"><dt>安全圏</dt><dd><b class="t-num">' + mo.safe + '</b>' + U + (ten ? '' : '<small>' + pt(mo.safe) + '点</small>') + '</dd></div></dl>'; }
+    function gauge(n) { return '<div class="mo-g" role="img" aria-label="' + FULL + U + 'のうち' + n + U + '。目標' + mo.go + U + '、' + sfn + mo.safe + U + '"><span class="b"><i style="width:' + n / FULL * 100 + '%"></i></span><span class="k" style="left:' + mo.go / FULL * 100 + '%"></span><span class="k" style="left:' + mo.safe / FULL * 100 + '%"></span></div><dl class="mo-gl"><div class="' + (n >= mo.go ? 'ok' : '') + '"><dt>目標</dt><dd><b class="t-num">' + mo.go + '</b>' + U + (ten ? '' : '<small>' + pt(mo.go) + '点</small>') + '</dd></div><div class="' + (n >= mo.safe ? 'ok' : '') + '"><dt>' + sfn + '</dt><dd><b class="t-num">' + mo.safe + '</b>' + U + (ten ? '' : '<small>' + pt(mo.safe) + '点</small>') + '</dd></div></dl>'; }
     function bar(a, b) { return '<span class="rm-bar"><i style="width:' + (b ? a / b * 100 : 0) + '%"></i></span>'; }
     function types(A, o) {   // 型ごとの点と、戻る単元
       var T = {}; Object.keys(TP0).forEach(function (k) { T[k] = { n: 0, ok: 0, bu: {} }; });
@@ -125,7 +125,7 @@
       var bk = Object.keys(T).filter(function (t) { return T[t].ok < T[t].n && BK[t] && window.Kouza && window.Kouza.find(BK[t][0]); }).sort(function (a, b) { return T[a].ok / T[a].n - T[b].ok / T[b].n; });
       var t = R.top(R.v.t) + (over ? '<p class="mo-over" role="status">時間になったので、そこまでの答えで採点しました</p>' : '') +
         '<section class="mo-res"><p class="s">' + esc(R.v.t) + 'の結果</p><p class="n"><b class="t-num">' + n + '</b><span>/ ' + (ten ? ten + '点' : N + '欄 正解') + '</span></p>' + (ten ? '' : '<p class="p"><span>' + full + '点に直すと</span><b class="t-num">' + pt(n) + '</b><span>点</span></p>') + gauge(n) +
-        '<p class="m">' + (nj ? '記述がまだ入っていない点です。下で採点すると、点が足されます' : n >= mo.safe ? '安全圏に届いています。この配分のまま、次の回へ' : n >= mo.go ? '目標に届きました。安全圏まで、あと' + (mo.safe - n) + U + 'です' : '目標まで、あと' + (mo.go - n) + U + 'です') + '</p></section>' + (nj ? '<div class="rm-cta"><button type="button" class="t-btn" data-r="' + fj + '">記述 ' + nj + '問を自分で採点する</button></div>' : '') +
+        '<p class="m">' + (nj ? '記述がまだ入っていない点です。下で採点すると、点が足されます' : n >= mo.safe ? sfn + 'に届いています。この配分のまま、次の回へ' : n >= mo.go ? '目標に届きました。' + sfn + 'まで、あと' + (mo.safe - n) + U + 'です' : '目標まで、あと' + (mo.go - n) + U + 'です') + '</p></section>' + (nj ? '<div class="rm-cta"><button type="button" class="t-btn" data-r="' + fj + '">記述 ' + nj + '問を自分で採点する</button></div>' : '') +
         '<p class="mo-n">' + esc(mo.nt || '目標（70％）と安全圏（80％）は、THINKINGの目安です。大学が発表した合格点ではありません。配点は発表されていないので、どの欄も同じ重みで数えています。') + '</p>' +
         '<dl class="rm-facts two"><div><dt>かかった時間</dt><dd><b class="t-num">' + x.min + '</b><span>/ ' + mo.min + '分</span></dd></div><div><dt>' + (pv ? '前の回から' : '答えていない所') + '</dt><dd><b class="t-num">' + (pv ? (n >= pv.n ? '+' : '−') + Math.abs(n - pv.n) : M.reduce(function (a, m, i) { return a + m.q.filter(function (r, j) { return !given(r, x.A[i][j]); }).length; }, 0)) + '</b><span>' + (pv ? U : '欄') + '</span></dd></div></dl>' +
         '<h2 class="t-sec"><span>大問ごとの点と解説</span></h2><div class="mo-ls r">' + M.map(function (m, i) { return '<button type="button" data-r="' + i + '"><i>' + m.no + '</i><span class="t"><b>' + esc(its[i].t) + '</b>' + bar(x.by[i], top(m)) + '<small>目標 ' + gp(m) + U + '・時間 ' + Math.round(x.t[i] / 60) + '分（目安 ' + m.min + '分）</small></span><span class="v' + (x.by[i] >= gp(m) ? ' ok' : '') + '"><b class="t-num">' + x.by[i] + '</b><small>/ ' + top(m) + '</small></span>' + R.ic(R.I.chev) + '</button>'; }).join('') + '</div>' +

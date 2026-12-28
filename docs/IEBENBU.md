@@ -126,6 +126,7 @@
 - 買った講座の見せ方：`kouza.js` の `mineHTML`・`other`・`unlockHTML`・`Kouza.load`。見本：`?pv=camp&day=5&plan=1&tab=plus&own=none|one|part|all|many`（`&ready=0` 部屋が準備中・`&prog=0` 読みこみ中）、`?pv=kouza&c=sugaku1a&st=paid&back=1`（払い終わった直後）・`&st=applied&wait=check|slow`。
 - お試し：`kouza.js` の `TRY`（出す講座と数）・`tryHTML`、`kouza-room.js` の `tryOpen`・`tryEnd`・`tryMerge`、サーバー `trial`・`trialLog`。問題を変える時は、置き場の `講座/try.json`（`{ q: [[単元0から, 問1から], …] }`・古文単語は `{ w: [番号, …] }`）。見本：`?pv=tryv&c=nihonshi|kobun`（`&step=end`・`&open=1`）。
 - 講座の一覧の出し分け（中学生／高校生から上／まだ分からない人）：`kouza.js` の `band()`・`groups()`。
+- 戦略編（大学・学部別の Vol.0。2026/12/28）：部屋の id が `-senryaku` で終わる物だけ、もくじと「読む章」の画面 `app/ippan/kouza-yomi.js`・`kouza-yomi.css`（`.yo-`）になる。「読んだ」が記録に残るだけで、復習・正答率は出ない。作り方は `scripts/kouza-room/EIGO_GUIDE.md`。
 - 数学の問題（文字と数式。2026/12/22 から、講座 `sugaku1a`・`sugaku2bc`・`sugaku3` の本物の中身。原稿は置き場の `sugaku-orig`・`sugaku2bc-orig`・`sugaku3-orig` の `_src.json`）：1問の画面は `app/ippan/kouza-math.js`・`kouza-math.css`（`.km-`・図は `.kf-`）。`unit.json` の1問に `m` があると、部屋の `play()` がこちらへ渡す。数式は KaTeX（`app/vendor/katex-0.16.22/`。自分のサイトに置いた物）。書き方・作り方・確かめ方は `scripts/kouza-room/SUGAKU_GUIDE.md`。見本：`?pv=room&c=sugaku1a&step=play|ans`（問題は画面用の見本）。`sugaku-orig` は売る講座の表（`COURSES`）に無く、入れるのは確かめる人とスタッフの確認だけ。図は `math_fig.py`（グラフ・数直線）・`math_fig2.py`（図形・ベン図・樹形図・箱ひげ図・ヒストグラム・散布図）が式から描く。書き方の見本は `math/zu_mihon.py`。確かめは `check_math.mjs`（見た目・全コマ）と `check_tosu.mjs`（始めから終わりまで通す）。単元をまとめるのは `math_join.py`。王様の新しい絵の指示書は `docs/SUGAKU_E_CHATGPT.md`。
 - 理科の問題（2026/12/22 から、講座 `butsurik`・`kagakuk`・`seibutsuk`・`chigakuk`・`butsuri`・`kagaku`・`seibutsu` の本物の中身。原稿は置き場の `科目-orig/_src.json`、先生に見てほしい所は `butsurik-orig/_sensei.json`）：画面は数学と同じ `kouza-math.js`。図の色と線は `kouza-math.css` の `.kr-`、答えの箱は小数も打てる（`d`）。紹介の写真とお試しの確かめは、数学と同じ `math/math_shots.mjs`。書き方・作り方・確かめ方は `scripts/kouza-room/RIKA_GUIDE.md`。
 - 古文法・漢文の問題（縦書きの文字。2026/12/22 に一から作った15単元・150問。部屋は `kobun`、原稿は置き場の `kobun-orig/_genkou/`）：`m.koten` が 1 の問題は `app/ippan/kouza-koten.js`・`kouza-koten.css`（`.kt-`。箱と見出しは `kouza-math.css` の `.km-`）が受け持つ。単元の `k` が `{ s, b }` の形なら「はじめに、ここだけ見る」の図になる。書き方・作り方・確かめ方は `scripts/kouza-room/KOTEN_GUIDE.md`。見本：`?pv=room&c=kobun&step=unit|play|ans`（`&q=1` で漢文の形。文は組み方の見本）。
@@ -145,6 +146,15 @@
 3. 見本（`CampM.pv` の `day`）にも足して、`?pv=camp&day=◯` で届いた日の見え方を確かめる。`node scripts/check-ui.js`。
 4. `docs/SYSTEM_MAP.md` の 5. のミッションの表に1行。メダルの数は自動で増える（東西のメダル対決にも入る）。
 - 届いたミッションを後から消す・数え方を変えると、もう取った人のメダルや王冠が変わる。変える時は塾長に聞く。
+
+### セミナーのお知らせ（合宿の画面に出すポップ。2026/12/28）
+- 自習室を開いた時に1回だけ下から出る画面（日時・題名・1〜2文・「無料。最後に講座のご案内があります」・ボタン1つ）。閉じると、下のタブの上に細い帯だけ残る。始まる30分前から帯とボタンが「参加する」になり、終わると自動で全部消える。きのうのがんばりやほかのシートとは重ねない（閉じてから出す）。開いたままの人に後から届いた時は、帯だけ。
+- 作り：`app/ippan/seminar.js`・`seminar.css`（`camp-shell.js` の `semi()` が呼ぶ。こわれても合宿の画面はそのまま）。学年で1件を選ぶのは `netlify/lib/seminar.mjs`（受け口の `campView`）。入口の URL は、始まる30分前から終わりまでの間しか画面に渡さない。
+- 中身は settings の `camp` の `semi`（本番に出し直さずに直せる。1分ほどで反映、開いたままの人は自習室・ランキングで2分ほど）。**書くのは塾長の OK の後。ほかの設定を消さないように `jsonb_set` で1つだけ足す。URL はリポジトリに書かない。**
+  - `on`：`true`＝出す・`"tester"`＝確かめる人だけ・`false`＝出さない（鍵ごと消すより `false` にする。開いたままの画面からもすぐ消える）
+  - `juku`：`true` の時だけ、塾生（塾生ポータルから開いた合宿）にも出す
+  - `list`：`id`（英数字。変えると、見た人にももう一度出る）・`lv`（学年の番号の並び。7〜9＝中1〜中3、10〜12＝高1〜高3、13＝既卒）・`title`（40字まで。「、」の後ろで折る）・`lead`（120字まで）・`start`・`end`（`+09:00` つき。`end` は消える時刻なので、少し長めに）・`url`（https だけ。無い間は「参加する」を出さない）
+- 見本：`?pv=camp&day=5&semi=19`（中1〜高2）・`&semi=21`（高3・既卒）＋`&semit=before|soon|live|end`・`&semiurl=0`（入口がまだ無い時）。確かめ：`node scripts/check-seminar.mjs`。
 
 ### きのうのがんばり（合宿生。2026/12/22）
 - 合宿生が、その日の最初に自習室を開いた時に1回だけ、画面いっぱいに出る（12/24 から。1/7 は最終日の分）。きのうの勉強した時間 → 王冠が降って積もる → スタンプ → 次のメダルまでの線 → 「今日もはじめる」。お休みの日は責めず、貯めた王冠が残っている絵で今日にさそう。

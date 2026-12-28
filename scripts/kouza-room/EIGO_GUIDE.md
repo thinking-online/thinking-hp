@@ -101,3 +101,22 @@
 2. 解く＋校正（`TEHON_kousei.md` を渡す）：`md.py … blind` を解く → `md.py … kousei` を読む → `naoshi*.json`。`ans.py` で答えの突き合わせ、`fix.py` で `src1.json` と `seigo.json`。問題を変えた問いは、答えを知らない担当がもう一度。
 3. 組む・確かめる：`build.py` → `run.js all`（全問を画面で正解どおりに。4つ同時）→ `W=0〜3 run.js look`（390・320・1280・夜）→ `eigo_print.js`（FROM・STEP で分ける）→ `upload.py`。
 4. 原稿の控え：`src1.json`・`seigo.json`・`naoshi*.json`・`parse.py` を `講座/_src.json` に。中身はリポジトリに入れない。
+
+## 20セットを作る時の共通の道具（`scripts/kouza-room/eigo/`。2026/12/28）
+
+どの巻も、読み取った物を最初から画面の形（`KATACHI.md`）の `src0.json` にそろえる。あとの道具は全部の巻で同じ。
+
+1. 読み取る（決まりは `KATACHI.md`）→ `chk.py`。単語帳は `spans.py` → `twords.py`（関西大・立命館の組み方）か `twords2.py`（関西学院・同志社の組み方）→ `twunits*.py`。
+2. `md.py … blind`（答えを見せない版）・`kousei`（見せる版）→ 答えを見ない担当が解いて校正（`TEHON.md`・単語は `TEHON_TANGO.md`）→ `fix.py`（直しを当てて `src1.json`・答えの突き合わせ）。問題文を変えた物は、別の担当がもう一度解く。
+3. `pack.py`（引用符・根拠の段落・例文の太字）→ `eigo_print.js` → `run.js all`・`run.js look`（まだ表に無い部屋は `AS=wsho-tango` で開く）→ `upload.py`。原稿と直しの控えは、置き場の `部屋/_src.json`。
+- 段落整序（関西大など）は、断片を `{ w: 'A', t }`、設問を `kind: 'next'`（「A の次に来るものは？」）にする。**別の並びも成り立つ題が4つに1つあった**（関西大30題のうち7題）。つなぎの手がかりを英文に足して1つに決める。
+- 総合模試は、1問目の `m.mo` に `full`（換算の満点）・`tp`・`back`・`nt` を付ける（`kouza-moshi.js` の先頭）。
+
+- 共通の部品（`kouza-eigo.js`・`kouza-moshi.js`・`kouza-room.js`・`eigo_print.js`）を直した時：`getroom.py` で main にある部屋の中身を取り、`allold.sh` で全部の部屋の全問を動かしてから main に入れる。
+
+## 戦略編（Vol.0）を読む部屋（2026/12/28）
+
+- 部屋の id は「学部の id-senryaku」。この終わりの部屋だけ、もくじと章の画面が `app/ippan/kouza-yomi.js` になる（1章＝1ページ・「読んだ。次の章」・印刷）。階段・復習・正答率は出ない。
+- データは `eigo/KATACHI_YOMI.md` のとおり（見出し・文・箇条書き・囲み・表・大きい数字）。例題の章は、ほかの部屋と同じ問題の単元にする。
+- 本の文と数字をそのまま写し、`eigo/chk_yomi.py` で「本に無い文・数字」が0か確かめる。見た目と動きは `eigo/run_yomi.js 部屋の id`。印刷は `eigo_print.js`（同じ物）。
+- 部屋の登録は `app/ippan/daigaku.js` の `ROOMS` に `['mhou-senryaku', '戦略編', [0]]`。

@@ -10,7 +10,7 @@ const NAGA = { eigo: 1, min: 5, p: ['The small shop on the corner had been quiet
   q: [{ k: 'M', kind: 'text', n: '1', s: 'What did the shop do?', o: O, v: 'b', p: [1], hl: [[1, 'kept it open until midnight']], x: '見本の理由です。', w: W }, { k: 'M', kind: 'word', n: 'イ', i: '下線部の意味は？', o: { a: 'later', b: 'soon', c: 'never', d: 'often' }, v: 'b', p: [2], hl: [[2, 'Before long']], x: '見本の理由です。', w: W }] };
 for (const s of globalThis.DAIGAKU.sets) for (const w of [320, 390]) for (const m of ['light', 'dark']) J.push([s.id, w, m]);
 for (const w of [320, 390, 1280]) for (const m of ['light', 'dark']) J.push(['naga', w, m]);
-J.push(['hoka', 390, 'light']);
+J.push(['hoka', 390, 'light'], ['nagare', 390, 'light']);
 const b = await chromium.launch(), n = J.length;
 await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
   const [id, w, m] = J.shift(), t = id + ' ' + w + (m === 'dark' ? '夜' : '昼') + '：', c = await b.newContext({ viewport: { width: w, height: 844 }, colorScheme: m, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => bad.add(t + 'エラー ' + e.message));
@@ -18,11 +18,23 @@ await Promise.all(Array.from({ length: 5 }, async () => { while (J.length) {
   const look = async (k, q) => { const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.add(t + k + '：横に ' + o + 'px'); for (const x of await p.evaluate(LOOKS, q || '#s-room')) if (!/^文字が重なって.*gk-se/.test(x)) bad.add(t + k + '：' + x); }, need = async (k, f) => { if (!await p.evaluate(f)) bad.add(t + k); };
   try {
     if (id === 'hoka') { await p.goto(H + '/app/ippan/?pv=room&c=sugaku1a'); await p.waitForSelector('.rm-hero'); await need('ほかの講座に学部別の見た目が付いている', () => !document.querySelector('.gk')); }
-    else if (id !== 'naga') {
+    else if (id === 'nagare') {   // 払った人の本当の流れ（サーバーは偽物）：1/4 の前 → 待つ画面、0時から → ホーム・部屋・過去問、払っていない人 → 入れない
+      const run = (now, paid, no) => p.evaluate(([now, paid, no]) => { const d = Date.parse(now) - Date.now(), D = Date.now.bind(Date); if (!window._D) window._D = D; Date.now = () => window._D() + Date.parse(now) - window._t0; window._t0 = window._D(); IPB.PV = null; IPB.look = null; window._api = [];
+        window.open = () => ({ location: { set href(u) { window._url = u; } }, close() {} });
+        IPB.api = (op, b) => { window._api.push(op); const e = !paid ? 'not_paid' : Date.now() < Date.parse(DAIGAKU.open) || (no && op === 'room') ? 'not_ready' : ''; if (e) return Promise.reject(new Error(e)); return Promise.resolve(op === 'room_kaisetsu' ? { pdf: { url: 'https://example.com/a.pdf' } } : { room: { id: b.kouza, units: [{ t: '単元1', part: '型', n: 5 }, { t: '単元2', part: '型', n: 5 }], my: {}, days: [], last: null, words: 0 } }); }; return KouzaRoom.open('wsho'); }, [now, paid, no]);
+      await p.goto(H + '/app/ippan/?pv=room&c=wsho'); await p.waitForSelector('.gk-home');
+      await run('2027-01-03T23:50:00+09:00', true); await p.waitForTimeout(250); await need('1/4 の前に、待つ画面が出ない', () => document.querySelector('.gk-mae') && /1月4日/.test(document.querySelector('.gk-w').textContent)); await need('1/4 の前に、部屋の中身を読みに行っている', () => !window._api.includes('room'));
+      await run('2027-01-04T00:01:00+09:00', true); await p.waitForTimeout(300); await need('1/4 0時から、ホームが開かない', () => document.querySelector('.gk-home:not(.gk-mae) .gk-t ol') && /はじめの日/.test(document.querySelector('.gk-t h2').textContent));
+      await p.locator('.gk-o button').first().click(); await p.locator('#gkS [data-pg]').nth(1).click(); await p.waitForTimeout(150); await need('過去問の PDF が、大問のページで開かない', () => /a\.pdf#page=\d+$/.test(window._url || '')); await need('開いた年度に色がつかない', () => !!document.querySelector('.gk-o li.op'));
+      await run('2027-01-04T00:01:00+09:00', true, true); await p.waitForTimeout(300); await need('部屋が準備中でも、過去問は読める画面が出ない', () => document.querySelector('.gk-home .gk-o'));
+      await run('2027-01-04T00:01:00+09:00', false); await p.waitForTimeout(300); await need('払っていない人に、学部のホームが出ている', () => !document.querySelector('.gk-home'));
+      await run('2027-01-03T00:01:00+09:00', false); await p.waitForTimeout(300); await need('払っていない人に、待つ画面が出ている', () => !document.querySelector('.gk-home'));
+    } else if (id !== 'naga') {
       await p.goto(H + '/app/ippan/?pv=room&c=' + id); await p.waitForSelector('.gk-home'); await p.waitForTimeout(250); await look('ホーム');
       if (await p.locator('.gk-a [data-date]').count()) { await p.locator('.gk-a [data-date]').click(); await look('受ける日', '#gkS'); await p.locator('#gkS [data-d]').first().click(); await need('日を選んでも、試験まで何日が出ない', () => /試験まで/.test(document.querySelector('.gk-a').textContent)); await look('ホーム（日を選んだ後）'); }
       const v = p.locator('.gk-v button:not(:disabled)'); if (await v.count()) { await v.first().click(); await look('1冊の中身', '#gkS'); await p.locator('#gkS .cl').click(); }
-      await p.locator('.gk-o button').nth(2).click(); await look('年度の本', '#gkS');
+      await p.locator('.gk-o button').nth(2).click(); await look('年度の本', '#gkS'); if (await p.locator('#gkS .dy button').count()) { await p.locator('#gkS .dy button').last().click(); await look('年度の本（日を選んだ後）', '#gkS'); } await need('大問から開く所が無い', () => document.querySelectorAll('#gkS [data-pg]').length > 2);
+      await p.goto(H + '/app/ippan/?pv=room&mae=1&c=' + id); await p.waitForSelector('.gk-mae'); await p.waitForTimeout(200); await look('ひらくまで'); await p.goto(H + '/app/ippan/?pv=room&prog=zero&c=' + id); await p.waitForSelector('.gk-home'); await p.waitForTimeout(200); await look('初めての日');
     } else {
       await p.goto(H + '/app/ippan/?pv=room&c=wsho'); await p.waitForSelector('.gk-home'); await p.evaluate(m => { const K = KouzaRoom._; window._m = []; KouzaEigo.play({ it: { t: '見本', lv: '型のドリル', m }, q: 1, name: '見本', pos: 1, all: 1, show: (h, c) => K.show(h, c, 'wsho'), ic: K.ic, I: K.I, quit() {}, next() {}, mark: r => window._m.push(r) }); }, NAGA);
       await look('長文'); await p.locator('.gk-se').nth(1).click(); await need('線が引けない', () => document.querySelectorAll('.gk-se.li').length === 1); await need('Mr. の後ろで文が切れている', () => /^Mr\. Reed kept/.test(document.querySelectorAll('.gk-se')[1].textContent));

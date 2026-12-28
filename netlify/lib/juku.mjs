@@ -9,7 +9,7 @@
  * - 見本の生徒は camp_members.mihon。本物のランキング・人数には数えない（0079）。
  */
 import { AuthError, verifySession } from './session.mjs';
-import { db } from './db.mjs';
+import { db, setting } from './db.mjs';
 import * as Camp from './camp.mjs';
 import { COURSES } from './kouza.mjs';
 import { stopCampers, camperEmail } from './zoom.mjs';
@@ -52,7 +52,23 @@ export function forLevel(lv) {
 /** 塾生に無料で開いている講座 { 講座: true }。在籍している間（退塾すると student() が null になり閉じる）。受付・支払い（kouza_pay）とは関係しない */
 export async function courses(s) {
   if (!s.full || !(await can(s, 'jkouza'))) return {};
-  return Object.fromEntries(forLevel(s.level).map(k => [k, true]));
+  return { ...Object.fromEntries(forLevel(s.level).map(k => [k, true])), ...(await gakubu(s)) };
+}
+/** 大学・学部別講座（英語）：今の塾生には追加のお金なしで、今すぐ見せる（塾長 2026/12/28「塾生には学部別講座は見れるようにしてしまっていいよ」）。1/4 も、申込の受付のスイッチも関係しない
+    出すのは「全部の巻の部屋がそろい、全部の部屋に開く印（settings の kouza_room.open ＝ 点検ずみの印）がある」学部だけ。作りかけは出さない・そろうと自動で出る。中学生には出さない
+    値 … 'juku'（塾生として開いている印。画面は、値段も「準備中」も出さない）。志望校の大学が合うと 'juku1'、学部まで合うと 'juku2'（一覧の並び順）。読めない時は出さないだけで、ログインは止めない */
+export async function gakubu(s) {
+  if (s.level && s.level <= 9) return {};
+  try {
+    const on = ((await setting('kouza_room', {})) || {}).open || {}, L = globalThis.DAIGAKU.sets.filter(x => x.kaisetsu.length && x.rooms.every(r => on[r.id]) && x.vols.every((v, i) => x.rooms.some(r => r.vols.includes(i))));
+    if (!L.length) return {};
+    const T = ((await db('targets?select=university,faculty&student_id=eq.' + s.pid).catch(() => [])) || []).map(t => (String(t.university || '') + String(t.faculty || '')).replace(/[\s　]/g, '').replace(/慶応/g, '慶應')), o = {};
+    for (const x of L) {
+      const [u, ...f] = x.name.split(' '), uni = { 青学: '青山' }[u] || u, hit = Math.max(0, ...T.map(t => (!t.includes(uni) ? 0 : t.includes(f.join('')) ? 2 : 1)));
+      for (const k of [x.id, ...x.rooms.map(r => r.id)]) o[k] = 'juku' + (hit || '');
+    }
+    return o;
+  } catch (e) { console.error('juku gakubu', e.message); return {}; }
 }
 
 const rowOf = async (pid, cols) => ((await db('ippan_members?select=' + cols + '&person_id=eq.' + pid)) || [])[0] || null;

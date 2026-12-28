@@ -296,6 +296,11 @@
     var s = (DAI.chumon || []).filter(function (x) { return x.id === cid; })[0]; c.cid = cid || ''; c.kaisetsu = s ? s.kaisetsu : [];
     c.rooms = s ? s.rooms.map(function (r) { return { id: r.id, name: r.name, vols: r.vols, ready: !!(find(r.id) || {}).ready }; }) : []; c.ready = c.rooms.some(function (r) { return r.ready; }); return c;
   }
+  /* 塾生に開いている学部別（サーバーの値が 'juku…'。netlify/lib/juku.mjs の gakubu）：部屋を、1/4 を待たずに「ひらいている」にする・照合中の年度は出さない */
+  function jk(v) { return /^juku/.test(String(v || '')); }
+  function jukuOpen(have) {
+    DAI.sets.forEach(function (t) { if (!jk((have || {})[t.id])) return; t.kaisetsu = t.kaisetsu.filter(function (k) { return !k[3]; }); t.rooms.forEach(function (r) { r.ready = true; var a = find(r.id); if (a) a.ready = true; }); DAIG.subs.forEach(function (x) { if (x.id === t.id) { x.ready = true; x.kaisetsu = t.kaisetsu; } }); });
+  }
   function has(have, c) { return !!(have && (have[c.id] || (c.subs || []).some(function (x) { return have[x.id]; }))); }   // 払い済みか（まとめの講座は、どれか1科目でも）
   function qn(c) { return (c.units || []).reduce(function (n, g) { return g[1].reduce(function (m, u) { return m + u[1]; }, n); }, 0); }
   function un(c) { return (c.units || []).reduce(function (n, g) { return n + g[1].length; }, 0); }
@@ -662,7 +667,7 @@
      受付中の講座があれば全員に、無ければ確かめる人（台帳の tester。塾長の LINE）にだけ出す */
   /* ---------- 買った講座（塾長 2026/12/22：買った物は開いていて、まだの物はこれから、が見てわかるように）
      あなたの講座＝主役のカード（完成度の輪・つづきから・今日の復習）。進み具合は op room_mine（Kouza.prog）。払ったかどうかはサーバーの印（me.kouza）だけで決める */
-  function owned(have) { var L = []; ALL.forEach(function (c) { if (c.kind !== 'bu' && !c.set20) (c.subs || [c]).forEach(function (x) { if (have && have[x.id]) L.push(find(x.id)); }); }); Object.keys(have || {}).forEach(function (k) { if (/^irai\d{6}$/.test(k)) L.push(find(k)); });
+  function owned(have) { var L = []; ALL.forEach(function (c) { if (c.kind !== 'bu' && !c.set20) (c.subs || [c]).forEach(function (x) { if (have && have[x.id] && (!jk(have[x.id]) || (window.Juku && Juku.on))) L.push(find(x.id)); }); }); Object.keys(have || {}).forEach(function (k) { if (/^irai\d{6}$/.test(k)) L.push(find(k)); });
     return L.sort(function (a, b) { var x = (progOf(a) || {}).at || '', y = (progOf(b) || {}).at || ''; return x < y ? 1 : x > y ? -1 : 0; }); }
   /* 進み具合。大学・学部別は、ひらいている部屋を足した物（next は最後にやった部屋の続き、rm はその部屋） */
   function progOf(c) {
@@ -738,7 +743,7 @@
   var Kouza = {
     un: un, qn: qn, list: LIST,
     face: function (c) { var p = lpOf(c) || {}; return { kv: c.kv || p.kv || '', art: c.art, done: c.kind === 'bu' ? DONE_ART : SCENE_ART.kansei, ng: SCENE_ART.nayami, shot: PAGE + 'shots/' + shotsOf(c), home: PAGE + 'shots/' + homeOf(c), unit: PAGE + 'shots/' + homeOf(c, 'unit'), p: p, oya: p.oya || '' }; },   /* 保護者のお支払いページ（shiharai/oya.js）：紹介ページと同じ絵と写真 */
-    daiOut: daiOut, openFetch: openFetch, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
+    jukuOpen: jukuOpen, daiOut: daiOut, openFetch: openFetch, testRooms: testRooms, buShow: buShow, find: find, pageUrl: pageUrl, applyUrl: applyUrl, thumb: thumb,
     groups: groups, canTry: canTry, me: null, ctx: null,   // 家勉部の index.html が入れる { go(name), home(), api(op, body), paid(講座), pv（見本の時だけ） }
     home: function (el, me, force) {   // 家勉部のホームの入口。受付中かはサーバーから1回だけ読む
       if (!el) return;
@@ -749,10 +754,11 @@
     },
     jukuShelf: function (el, me) {   // 塾生の「講座」（juku.js）：塾生に開いている講座だけ。売り込み・値段は出さない。学年に合う物が先
       Kouza.me = me; var have = me.kouza || {};
+      Kouza.have = have;
       var draw = function () {
-        var wait = !Kouza.prog && !Kouza.progNg, L = owned(have), P = Kouza.prog || {}, now = L.filter(function (c) { return (P[c.id] || {}).at; })[0], chu = me.level && me.level <= 9;
-        var cat = ALL.filter(function (c) { return c.kind !== 'bu'; }).map(function (c) { return { c: c, L: (c.subs || [c]).filter(function (x) { return have[x.id]; }).map(function (x) { return find(x.id); }) }; }).filter(function (g) { return g.L.length; });
-        var sec = function (g) { return '<h2 class="t-sec">' + esc(g.c.tag) + '</h2><div class="kz-ownrs">' + g.L.map(function (c) { return ownRow(c, wait); }).join('') + '</div>'; };
+        jukuOpen(have); var wait = !Kouza.prog && !Kouza.progNg, L = owned(have), P = Kouza.prog || {}, now = L.filter(function (c) { return (P[c.id] || {}).at; })[0], chu = me.level && me.level <= 9;
+        var cat = ALL.filter(function (c) { return c.kind !== 'bu'; }).map(function (c) { return { c: c, L: (c.subs || [c]).filter(function (x) { return have[x.id]; }).map(function (x) { return find(x.id); }).sort(function (a, b) { return a.dai && b.dai ? String(have[b.id]).slice(4) - String(have[a.id]).slice(4) : 0; }) }; }).filter(function (g) { return g.L.length; });   // 学部別は、志望校に合う物が上
+        var sec = function (g) { return '<h2 class="t-sec">' + esc(g.c.dai ? '大学・学部別（英語）' : g.c.tag) + '</h2><div class="kz-ownrs">' + g.L.map(function (c) { return ownRow(c, wait); }).join('') + '</div>'; };
         var A = cat.filter(function (g) { return (g.c.band === 'chu') === !!chu; }), B = cat.filter(function (g) { return A.indexOf(g) < 0; });
         el.innerHTML = !L.length ? '<div class="t-empty"><b>いま開いている講座はありません</b></div>'
           : (now ? '<section class="kz-owns"><header class="kz-own-t"><h2>つづきから</h2></header>' + ownBig(now, wait) + '</section>' : '') + A.map(sec).join('') +
@@ -879,7 +885,7 @@
     },
     /* 講座のページ：受付中かをサーバーから読んで描き直す */
     _open: function (map, rooms) { LIST.forEach(function (c) { c.open = !!(map && map[c.id]); c.ready = !!(rooms && (c.subs ? c.subs.every(function (x) { return rooms[x.id]; }) : rooms[c.id])); (c.subs || []).forEach(function (x) { x.ready = !!(rooms && rooms[x.id]); }); if (c.set) c.setOpen = !!(map && map[c.set.id]); if (c.year) c.yearOpen = !!(map && map[c.id + '_year']); });
-      ALL.forEach(function (c) { if (c.set20) c.ready = !!(rooms && rooms[c.id]); }); DAIG.subs.forEach(function (x) { x.rooms.forEach(function (r) { r.ready = !!(rooms && rooms[r.id]); }); x.ready = x.rooms.some(function (r) { return r.ready; }); }); }
+      ALL.forEach(function (c) { if (c.set20) c.ready = !!(rooms && rooms[c.id]); }); DAIG.subs.forEach(function (x) { x.rooms.forEach(function (r) { r.ready = !!(rooms && rooms[r.id]); }); x.ready = x.rooms.some(function (r) { return r.ready; }); }); jukuOpen(Kouza.have); }
   };
   function openFetch() {   // 受付中の講座（ログインなし）
     return fetch('/.netlify/functions/ippan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'kouza_open' }) })

@@ -102,6 +102,7 @@
     - 見られる人は、部屋に入れる人と同じ（`kouza.mjs` の `haveMap`。スタッフ用のリンクを開いた端末はいつでも）。それ以外の人には学部の名前も出さない。人を足す時は `haveMap`（塾生なら `juku.mjs` の `courses`）の1か所。
     - 開いた後も、家勉部のホームから開いた時も、アドレス欄は番号のまま。**徹底解説の PDF を開いた窓だけは、置き場のアドレスに学部の id が出る**（30分だけの期限つきリンク）。
     - 番号を足す・変える：settings の `kouza_uni.codes` に `{ "番号": "学部の id" }`（8文字。0・o・1・l・i は使わない。ランダムに作る）。確かめ：`node scripts/check-uni.mjs`。
+  - **塾生に見せる**（塾長 2026/12/28）：`netlify/lib/juku.mjs` の `gakubu`。全部の巻に部屋があり、その全部に `kouza_room.open` の印が入ると、その学部が塾生ポータルの「講座」に自動で出る（1/4 を待たない）。**印を入れる＝点検ずみ・塾生にすぐ見える、という意味になるので、確かめてから入れる。** 照合中の年度の徹底解説は、塾生には出さない。値段・申込は出さない。確かめ：`node scripts/check-juku.mjs`・`check-daigaku.mjs`。
   - **受付のスイッチ**（`kouza_pay.live` の `daigaku`）が入るまで、本番のどこにも出ない（`kouza.js` の `daiOut`）。確認用のページではいつも見える。開け方・閉じ方は `docs/SYSTEM_MAP.md` の 2026/12/28。
   - 画面は `kouza-dai.js`・`kouza-dai.css`（`.kd-`）。12/31・1/4 の言葉は、日付が過ぎると自動で変わる（`when()`）。見本：`/app/ippan/kouza/?c=daigaku`・`?c=mhou`、家勉部の `?pv=kouza&c=mhou&st=open|paid`（`&back=1` で払った直後）・`?pv=home&kz=1&own=dai|daiopen`、保護者 `shiharai/?pv=open&c=mhou`。
   - **徹底解説（過去問の解説 PDF）**：`daigaku.js` の `KAISETSU`（学部 → 年度）。置き場は `kaisetsu/学部の id/年度.pdf`（日程つきは `年度-月日.pdf`）。払った人に 1/4 0:00 から（受け口 `room_kaisetsu`。リンクは30分だけ）。増えたら、置き場に入れてから表に足す。

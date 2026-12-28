@@ -10,13 +10,14 @@
  */
 import crypto from 'node:crypto';
 import { db, dbAll, setting } from './db.mjs';
-import { haveMap, COURSES, DROOMS, roomOpen } from './kouza.mjs';
+import { haveMap, paidMap, COURSES, DROOMS, roomOpen } from './kouza.mjs';
 
 const env = k => (globalThis.process && process.env[k]) || '';
 export const WORD_UNIT = 100;
 const HOURS = 6;   // 絵のリンクの期限（1単元を解き終わるのに十分な長さ）
 const err = code => Object.assign(new Error(code), { code });
 const MIHON = ['sugaku-orig', 'sugaku2bc-orig', 'sugaku3-orig', 'butsurik-orig', 'kagakuk-orig', 'seibutsuk-orig', 'chigakuk-orig', 'butsuri-orig', 'kagaku-orig', 'seibutsu-orig'];   // 見本の部屋（一から作っている数学・理科。塾長 2026/12/22。古典は、できて本物の部屋 kobun に入れたので外した）：売る講座の表（COURSES）に無いので、申し込めず、買った人にも開かない。入れるのは確かめる人とスタッフの確認だけ
+const jk = (member, id) => /^juku/.test(String((member.jkouza || {})[id] || ''));   // 塾生（juku.mjs の gakubu）：学部別の部屋に、1/4 を待たずに入れる
 const rooms = Object.keys(COURSES).filter(k => COURSES[k].room).concat(Object.keys(DROOMS), MIHON);   // DROOMS … 大学・学部別の部屋（app/ippan/daigaku.js）。その学部を払った人だけ・1/4 0:00 から
 
 const st = (path, opt) => fetch(env('SUPABASE_URL') + '/storage/v1/object/' + path, {
@@ -57,7 +58,7 @@ export async function enter(member, id) {
   if (member.tester) return;
   const [paid, cfg] = await Promise.all([haveMap(member), setting('kouza_room', {}).catch(() => ({}))]);
   if (!paid[id]) throw err('not_paid');
-  if (!roomOpen(cfg, id)) throw err('not_ready');
+  if (!roomOpen(cfg, id, jk(member, id) ? Infinity : undefined)) throw err('not_ready');
 }
 const int = (v, a, z) => { const n = Number(v); if (!Number.isInteger(n) || n < a || n > z) throw err('bad_input'); return n; };
 const rowsOf = async (m, id, unit) => {
@@ -86,7 +87,7 @@ export async function home(member, id) {
    部屋を開いていない講座（kouza_room.open）は入れない → 画面は「準備中」。つぎにやる所の決め方は kouza-room.js の nextOf と同じ */
 export async function mine(member) {
   const [paid, cfg] = await Promise.all([haveMap(member), setting('kouza_room', {}).catch(() => ({}))]);
-  const ids = rooms.filter(id => paid[id] && roomOpen(cfg, id));
+  const ids = rooms.filter(id => paid[id] && roomOpen(cfg, id, jk(member, id) ? Infinity : undefined));
   if (!ids.length) return {};
   const rows = [];
   for (let from = 0; ; from += 1000) {
@@ -182,7 +183,9 @@ export async function kaisetsu(member, b) {
   if (!k) throw err('bad_kouza');
   if (!member.tester) {
     if (!(await haveMap(member))[s.id]) throw err('not_paid');
-    if (D.sets.includes(s) && Date.now() < Date.parse(D.open)) throw err('not_ready');
+    const early = D.sets.includes(s) && Date.now() < Date.parse(D.open), own = !jk(member, s.id) || (await paidMap(member.id))[s.id];
+    if (!own && k[3]) throw err('not_ready');   // 塾生には、解答の照合がまだの年度を開かない
+    if (early && !jk(member, s.id)) throw err('not_ready');
   }
   const p = 'kaisetsu/' + s.id + '/' + b.y + '.pdf', url = (await sign([p], 1800))[p];
   if (!url) throw err('not_ready');

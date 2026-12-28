@@ -150,6 +150,7 @@
       X = x; var c = x.camp, st = x.st;
       st.me = { nickname: 'みほん', lineName: '', grade: '高3', role: '高校生', level: 12, target: '', onboarded: true, juku: true, camp: { can: true, open: true, joined: true, code: '' } };
       Kouza.sample('many', st.me); Object.keys(st.me.kouza).slice(3).forEach(function (k) { Kouza.prog[k].at = ''; Kouza.prog[k].d = Kouza.prog[k].fin = Kouza.prog[k].due = 0; });
+      (window.DAIGAKU || { sets: [] }).sets.forEach(function (t) { if (['mhou', 'wsho', 'azen'].indexOf(t.id) >= 0) { st.me.kouza[t.id] = t.id === 'wsho' ? 'juku2' : 'juku'; t.rooms.forEach(function (r) { st.me.kouza[r.id] = 'juku'; }); } });   // 大学・学部別（塾生に開いている学部の見本。早稲田商が志望校の人）
       var mk = function (a) { var v = c(a); v.me.lv = (a && a.level) || 12; v.me.link = null; v.me.juku = true; if (Q.get('plan')) v.plan = IPPlan.sample(v); v.print = { paid: true, free: true, url: '', yen: 300 }; return v; };
       if (AT === 'kouza') { kouza(); return ready(); }
       window.__jkCamp = mk;

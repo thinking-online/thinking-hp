@@ -14,13 +14,13 @@
     if (X().look || !X().liffReady) return set(); Promise.race([X().liffReady().catch(function () {}), new Promise(function (r) { setTimeout(r, 4000); })]).then(set); }   // LINE の準備は、もとのアドレスのうちに済ませる
   function off() { if (!now) return; now = ''; try { history.replaceState(history.state, '', '/app/ippan/'); } catch (e) {} }
   function no(code) { return code === 'not_found' ? X().fail('ページが見つかりません', 'アドレスを、もう一度確かめてください') : code === 'not_paid' ? X().fail('このページは開けません', '見られる人が決まっているページです。申し込んだ時の LINE で開いているか、確かめてください') : X().fail('うまく開けませんでした', '通信を確かめて、もう一度開いてください'); }
-  function go(id, code) { if (window.KouzaRoom && KouzaRoom.open(id)) put(code); else no('not_paid'); }
+  function go(id, code) { if (window.Kouza && Kouza.jukuOpen) Kouza.jukuOpen((X().st && X().st.me || {}).kouza); if (window.KouzaRoom && KouzaRoom.open(id)) put(code); else no('not_paid'); }
   function open(code) { X().api('uni', { code: code }).then(function (r) { go(r.uni.id, code); }, function (e) { no(e.message); }); }   // ログインした人
   function staff(code) {   // スタッフ用のリンクを開いた端末。合いことばが古い時は、ふつうのログインへ
     X().look('uni', { code: code }).then(function (r) { go(r.uni.id, code); }, function (e) { if (e.message === 'bad_staff_key') location.replace('/app/ippan/?u=' + code + '&nosk=1'); else no(e.message); });
   }
   function at(id) {   // 学部のホームを開いた時：番号が分かれば、アドレス欄を番号に
-    if (X().PV && !X().look || now) return;
+    if (X().PV && !X().look || now || (window.Juku && Juku.on)) return;   // 塾生ポータルの枠の中では変えない
     (map ? Promise.resolve(map) : (X().look ? X().look('uni_mine') : X().api('uni_mine')).then(function (r) { return (map = r.uni || {}); })).then(function (m) { if (m[id] && document.querySelector('#s-room.on')) put(m[id]); }, function () {});
   }
 

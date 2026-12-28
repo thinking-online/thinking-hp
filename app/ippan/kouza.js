@@ -451,7 +451,7 @@
   var MIHON = !/(^|\.)thinking-online\.com$/.test(location.hostname);
   function daiOut() { return MIHON || DAIG.open; }
   function daiMae(c) { return c.dai && (c.irai || !daiAfter()); }   // 払っても、まだひらかない物
-  function daiHi(c) { return c.irai ? 'お渡しする日は、お返事のとおりです' : '講座は<span class="t-nw">1/4（月）</span>にひらきます'; }
+  function daiHi(c) { return c.irai ? 'お渡しする日は、' + (c.deliver ? '<span class="t-nw">' + esc(c.deliver) + '</span>' : 'お返事のとおり') + 'です' : '講座は<span class="t-nw">1/4（月）</span>にひらきます'; }
   function daiAfter() { return !window.KouzaDai || KouzaDai.when() === 'after'; }   // 部屋がひらく日（1/4）を過ぎたか
   function detailHTML(c, an) {
     if (c.dai) return dai('page', c);

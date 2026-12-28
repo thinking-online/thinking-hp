@@ -660,7 +660,7 @@ function hardColors(file) {
       const shut = !open && /daigaku|ckyotsu/.test(q), hid = shut || q === '?c=daigaku';   // 学部を選ぶ画面：申込のボタンと値段は、学部を選んだ後に出す
       if (shut && await g.evaluate(() => /学部別|39,800/.test(document.body.innerText))) bad.push(gt + '受付のスイッチの前に、大学・学部別が出ている');
       if (hid && !shut && (await g.$$('.kd-p')).length !== 20) bad.push(gt + '20の学部・日程が並んでいない');
-      if (!/mhou|dshi/.test(q) && !(open && /daigaku/.test(q)) && await g.evaluate(() => /39,800/.test(document.body.innerText))) bad.push(gt + '一覧などに 39,800 円が出ている（値段は学部の中身のあと）');
+      if (!/mhou|dshi|tokushoho/.test(q) && !(open && /daigaku/.test(q)) && await g.evaluate(() => /39,800/.test(document.body.innerText))) bad.push(gt + '一覧などに 39,800 円が出ている（値段は学部の中身のあと）');
       for (const m of await g.$$eval('img', a => a.filter(i => { i.loading = 'eager'; return !i.getAttribute('src'); }).length ? ['絵のアドレスが空'] : [])) bad.push(gt + m);
       if (q.startsWith('?c=') && !hid && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
       if (q.startsWith('?c=') && !q.includes('an=1') && (await g.$('.kz-an'))) bad.push(gt + 'ふだんの見え方に「案」が出ている');

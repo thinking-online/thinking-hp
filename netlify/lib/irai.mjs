@@ -2,6 +2,7 @@
  * 大学・学部別講座：20セット以外の申し込み。2026/12/28（塾長：申し込み（お金はかからない）→ 24時間以内に返事 → 支払い）
  *   申し込む（add）→ kouza_irai に残す → Slack に「学部・受付番号・時刻」→ 塾長かスタッフが一覧（list）で返事（reply）
  *   → 「作れる」と返事した人だけが支払いに進める（kouza.mjs：講座の名前は irai＋受付番号の6けた。支払いリンクは daigaku と同じ1本）→ 払うと status が paid
+ *   徹底解説がある大学・学部は、返事を待たずに、申し込むとすぐ「作れる」になり支払いへ進める（soku。塾長 2026/12/28）
  *   返事をした時も Slack に（塾長 2026/12/28：Slack と連動。申し込み → 返事 → 18時間たって未返事 → 支払い、の全部が届く。支払いは kouza.mjs の paid）
  *   返事が18時間無い時は、Slack にもう一度（remind。irai-hourly.mjs が1時間ごと）
  * ★ Slack には名前・連絡先を書かない。一覧（スタッフだけ）には、返事を送るために LINE の名前を出す
@@ -10,12 +11,15 @@ import crypto from 'node:crypto';
 import { db } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 import { openMap } from './kouza.mjs';
+import '../../app/ippan/daigaku-irai.js';   // 候補の表（画面と同じ1つのファイル）
 
 const err = code => Object.assign(new Error(code), { code }), clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]+/g, ' ').trim().slice(0, n);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const md = t => { const d = new Date(new Date(t).getTime() + 9 * 3600e3); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
 export const HOURS = 24, WARN = 18, MAX = 5;   // 返事の約束・もう一度知らせる時間・1人が返事を待てる数
 const LISTURL = 'https://thinking-online.com/app/ippan/?irai=staff';
+/* 徹底解説がある大学・学部か（そのまま支払いへ進める）。渡す日（watasu）が決まるまでは、全部「返事のあと」 */
+const T = globalThis.DAIGAKU_IRAI, soku = r => !!T.watasu && [...T.shiritsu, ...T.kokuritsu].some(x => x[0] === r.uni && x[1] === r.fac && x[2].length);
 const out = r => ({ no: r.no, uni: r.uni, fac: r.fac, note: r.note, status: r.status, deliver: r.deliver, reply: r.reply, at: r.created_at, replied: r.replied_at });
 
 export async function mine(member) {
@@ -27,14 +31,16 @@ export async function add(member, b) {
   if (!member.tester && !(await openMap()).daigaku) throw err('not_open');
   const M = await mine(member), same = M.find(r => r.uni === row.uni && r.fac === row.fac && r.status !== 'ng');
   if (same) return { no: same.no, irai: M };   // 2回押した・同じ物
-  if (M.filter(r => r.status === 'new').length >= MAX) throw err('too_many');
+  if (M.filter(r => r.status === 'new').length >= MAX || M.length >= 30) throw err('too_many');
+  const now = soku(row); if (now) Object.assign(row, { status: 'ok', deliver: T.watasu, replied_at: new Date().toISOString() });
   let no = '';
   for (let i = 0; i < 6 && !no; i++) {
     const n = 'R' + crypto.randomInt(100000, 1000000);
     try { await db('kouza_irai', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ...row, no: n }) }); no = n; } catch (e) { if (!/409|23505/.test(e.message)) throw e; }
   }
   if (!no) throw err('http');
-  await slackSales(`:memo: *大学・学部別講座：申し込み（まだお金はかかっていません）*\n${esc(row.uni)}　${esc(row.fac)}\n受付番号 *${no}*　受付 ${md(Date.now())}\n:point_right: *24時間以内にお返事*（作れるか・渡せる日）：${LISTURL}`);
+  await slackSales(now ? `:memo: *大学・学部別講座：申し込み（そのまま支払いへ進めます。まだお金はかかっていません）*\n${esc(row.uni)}　${esc(row.fac)}\n受付番号 *${no}*　受付 ${md(Date.now())}　渡す日 ${esc(T.watasu)}\n問題集は、支払いのあとに作ります`
+    : `:memo: *大学・学部別講座：申し込み（まだお金はかかっていません）*\n${esc(row.uni)}　${esc(row.fac)}\n受付番号 *${no}*　受付 ${md(Date.now())}\n:point_right: *24時間以内にお返事*（作れるか・渡せる日）：${LISTURL}`);
   return { no, irai: await mine(member) };
 }
 

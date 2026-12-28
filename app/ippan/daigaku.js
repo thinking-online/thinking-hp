@@ -124,9 +124,11 @@
       ['cbun-ayamari', '誤り指摘', [3]],
       ['cbun-chobun', '長文読解', [4]],
       ['cbun-tango', '単語帳', [5]],
+      ['cbun-moshi', '総合模試', [6, 7]],
     ],
     chou: [
       ['chou-senryaku', '戦略編', [0]],
+      ['chou-tango', '単語帳', [7]],
     ],
     hteitei: [
       ['hteitei-senryaku', '戦略編', [0]],

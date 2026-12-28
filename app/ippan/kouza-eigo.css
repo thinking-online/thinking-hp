@@ -214,6 +214,8 @@
 .yj-pt .h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-weight: 900; line-height: 1.55; }
 .yj-pt .h span { flex: none; font-size: 13px; line-height: 1.8; color: var(--ink2); }
 .yj-pt .d { margin-top: 2px; font-size: 14px; line-height: 1.75; }
+.yj-ge { margin: 0 0 14px; padding-left: 1.2em; }
+.yj-ge li { margin-top: 6px; line-height: 1.75; }
 .yj-g { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 9px; }
 .yj-g button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 6px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
 .yj-g i, .yj-r i { font-style: normal; font-size: 17px; font-weight: 900; line-height: 1; }

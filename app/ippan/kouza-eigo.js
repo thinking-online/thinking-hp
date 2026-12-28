@@ -171,26 +171,48 @@
      記述の巻（2026/12/27）で足した物：
          S … n 空所の印（本文の【 あ 】と同じ字。h は見せる字）・lack 1語補う・sh 同じ語群を2つの空所で分け合う印
          W … 打って答える（抜き出し・和文英訳）。i 指示・v 正解・alt ほかの正解・wc 決まった語数・gv 最初の語・self 合わない時に、模範解答と自分で比べて決める
+         J … 自己採点（日本語の説明・要約・和訳・英作文。2026/12/28）。打つか紙に書く → 模範解答と採点のポイントを見て、ポイントごとに ○△× を付ける。使い方は scripts/kouza-room/EIGO_GUIDE.md の「自己採点」
+             i 指示（s 英文の問い）・lang 'ja'（書かなければこれ）か 'en'・lim 字数（日本語。50 か [40, 50]）・wc 語数（英語。100 か [80, 100]）・pre 前の決まった文・post 後の決まった文
+             v 模範解答・alt ほかの満点の答え […]・pt 採点のポイント [[見出し, 求める中身, 点, △の点（書かなければ半分。0 なら△なし）]…]・ok ○にする点（書かなければ6割）
+             x 根拠・p・hl・ex は、ほかの設問と同じ。ge 減点される答えの例 [[答え, 得点, どこが減点か]…]。答え A[i] は { t 打った文, pa 紙に書いた, g ポイントごとの 0×・1△・2○ }
          F … 本文の ( 1 )( 2 )… に1語ずつ打つ。b 正解の並び・v 見せる正解・alt ほかの正解の並び
          m.p の { j } は日本語の文（訳す文）
        ほかに pa 言い換えの対応 [[本文, 選択肢]…]・nt 整序の条件・m.ld この大問の形と決め手・jk 時間内の解き方・kb 構文・hy 会話の表現・no 大問の番号（ある時は、番号の帯に「設問1」などの区切りを出す）
      総合模試（kouza-moshi.js）で足した形：段落 { w 話す人（'' は場面の説明）, t 文 }＝会話文・M の once 同じ組の空所で各1回だけ使う10択・S の sh 2つの空所で語群を分け合う・more 使わない語の数
-       c.ex … 通しで解く時（答えだけを入れる。採点も解説も出さない）{ a 答え, put(答え), cur, head 上の帯, go(ずれ) となりの大問へ, last 最後の大問か }、c.rv … 採点の後に解説を見る時 { a 答え, sec, nx ボタンの言葉 }
+       c.ex … 通しで解く時（答えだけを入れる。採点も解説も出さない）{ a 答え, put(答え), cur, head 上の帯, go(ずれ) となりの大問へ, last 最後の大問か }、c.rv … 採点の後に解説を見る時 { a 答え, sec, nx ボタンの言葉, grade 自己採点がまだの記述があれば先に採点して、終わったら呼ぶ }
      答え合わせの後：シートに1問ずつの解説、本文に根拠の段落と語句。解説の「第3段落」を押すと、本文のそこへ動く */
-  var TN = { '逆': '本文と逆', '記述なし': '本文に書いていない', 'すり替え': '人・物・数字のすり替え', '流用': '本文の語句の流用', '一部': '一部だけで足りない', '言い過ぎ': '言い過ぎ', '論理': '前後の流れに合わない', '意味': '意味がちがう', '反意': '反対の意味', '連想': '字面からの連想', '語法': '語の使い方', '文法': '文の形', '半分': '半分だけ正しい', '本文どおり': '本文に合っている', '記述あり': '本文に書いてある', '同頭': '綴りが似ているだけ', '強弱': '強さがちがう', 'コロケーション': '語の結びつき' };
+  var TN = { '逆': '本文と逆', '記述なし': '本文に書いていない', 'すり替え': '人・物・数字のすり替え', '流用': '本文の語句の流用', '一部': '一部だけで足りない', '言い過ぎ': '言い過ぎ', '論理': '前後の流れに合わない', '意味': '意味がちがう', '反意': '反対の意味', '連想': '字面からの連想', '語法': '語の使い方', '文法': '文の形', '半分': '半分だけ正しい', '本文どおり': '本文に合っている', '記述あり': '本文に書いてある', '同頭': '綴りが似ているだけ', '強弱': '強さがちがう', 'コロケーション': '語の結びつき',
+    '字義': '字面どおりに読んだ誤り', '反対': '反対の意味', '別義': '別の場面での意味', '形似': '形が似ているだけ', '近い名詞': '近くの名詞に引かれた', '寄せ集め': '本文の語の寄せ集め', '言い足りない': '言い足りない', '根拠なし': '本文に根拠がない' };
   var TYP = 'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"';
-  function put(r, a) { a = a.map(function (g) { return { w: r.g[g], g: g }; }); if (r.at && (a.length || !r.sh)) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 }); return a; }   // 並べた語に、与えられた語を足す
+  function put(r, a) { a = a.map(function (g) { return typeof g === 'object' ? { w: g.t || '＿＿', g: g, add: 1 } : { w: r.g[g], g: g }; }); if (r.at && (a.length || !r.sh)) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 }); return a; }   // 並べた語に、与えられた語を足す
+  /* 打って答える物（W 文・F 空所に1語ずつ）：大文字小文字・句読点・全角半角・引用符のちがいは、同じと見る */
   function wn(t) { t = String(t); if (t.normalize) t = t.normalize('NFKC'); return t.replace(/[’‘`´′]/g, "'").replace(/[‐‑−ー]/g, '-').replace(/[—–]/g, ' ').replace(/[.,;:!?"“”()、。，．]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function words(t) { t = wn(t); return t ? t.split(' ').length : 0; }
   function whole(r, t) { var g = r.gv ? wn(r.gv) + ' ' : ''; t = wn(t); return g && t.indexOf(g) !== 0 ? g + t : t; }   // 最初の語が決まっている文：打っても打たなくてもよい
   function gotF(r, a, k) { return [r.b].concat(r.alt || []).some(function (v) { return (k == null ? v : [v[k]]).every(function (x, j) { return wn(x) === wn(k == null ? a[j] : a[k]); }); }); }
-  function hit(r, a) { if (r.k === 'W') return !!a && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === whole(r, a); }); if (r.k === 'F') return !!a && gotF(r, a); return r.k !== 'S' ? !!a && a === r.v : !!a && !!a.length && [r.v].concat(r.alt || []).some(function (v) { return norm(v) === norm(put(r, a).map(function (x) { return x.w; }).join(' ')); }); }
+  /* 自己採点（J）：点の数え方 */
+  function jl(p, g) { return g === 2 ? p[2] : g === 1 ? (p[3] == null ? Math.round(p[2] / 2) : p[3]) : 0; }
+  function jmax(r) { return r.pt.reduce(function (n, p) { return n + p[2]; }, 0); }
+  function jsum(r, a) { return a && a.g && a.g.length ? r.pt.reduce(function (n, p, k) { return n + jl(p, a.g[k]); }, 0) : 0; }
+  function jok(r) { return r.ok || Math.ceil(jmax(r) * .6); }
+  function jset(r, a) { return !!a && !!a.g && r.pt.every(function (_, k) { return a.g[k] != null; }); }   // 全部のポイントに点を付けた
+  function letters(t) { return Array.from(String(t).replace(/[\s\u3000]+/g, '')).length; }
+  function range(v) { return Array.isArray(v) ? v : [0, v]; }
+  function blank(r) { return r.k === 'S' ? [] : r.k === 'F' ? r.b.map(function () { return ''; }) : r.k === 'J' ? { t: '', g: [] } : ''; }
+  function given(r, a) { return r.k === 'S' ? !!a && a.length > 0 : r.k === 'F' ? !!a && a.some(Boolean) : r.k === 'J' ? !!a && (!!a.pa || !!String(a.t || '').trim()) : r.k === 'W' ? !!words(a || '') : !!a; }
+  function hit(r, a) {
+    if (r.k === 'J') return given(r, a) && jset(r, a) && jsum(r, a) >= jok(r);
+    if (r.k === 'W') return [r.v].concat(r.alt || []).some(function (v) { return whole(r, v) === whole(r, a || ''); });
+    if (r.k === 'F') return !!a && gotF(r, a);
+    return r.k !== 'S' ? !!a && a === r.v : !!a && !!a.length && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === wn(put(r, a).map(function (x) { return x.w; }).join(' ')); });
+  }
   function judge(m, A) {   // 1題ぶんの○×。語群を分け合う整序の別解は、組（m.pair）でそろった時だけ
     var R = m.q.map(function (r, i) { return hit(r, A[i]); });
     (m.pair || []).forEach(function (p) { var ix = p[0]; if (p[1].every(function (v, k) { return norm(v) === norm(put(m.q[ix[k]], A[ix[k]] || []).map(function (x) { return x.w; }).join(' ')); })) ix.forEach(function (i) { R[i] = true; }); });
     return R;
   }
   function naga(c) {
-    var ex = c.ex, rv = c.rv, it = c.it, m = it.m, L = m.q, A = ex || rv ? (ex || rv).a : L.map(function (r) { return r.k === 'S' ? [] : r.k === 'F' ? r.b.map(function () { return ''; }) : ''; }), cur = ex ? ex.cur || 0 : 0, pend = false, mine = {}, done = false, shut = false, t0 = Date.now(), sec = 0, seen = {};
+    var ex = c.ex, rv = c.rv, it = c.it, m = it.m, L = m.q, A = ex || rv ? (ex || rv).a : L.map(blank), cur = ex ? ex.cur || 0 : 0, pend = false, Q = [], mine = {}, done = false, shut = false, t0 = Date.now(), sec = 0, seen = {};
     var pn = [], z = 0; m.p.forEach(function (p, i) { if (typeof p === 'string') pn[i] = ++z; });   // 段落の番号
     var jaP = Array.isArray(m.ja) && m.ja.length === m.p.length && m.ja.some(Boolean);
     var h = (c.head || '<div class="rm-ptop"><button type="button" class="rm-x" data-quit aria-label="やめて単元にもどる">' + c.ic(c.I.x) + '</button><span class="rm-pbar"><i style="width:' + (c.pos / c.all * 100) + '%"></i></span><span class="rm-pn t-num">' + c.pos + ' / ' + c.all + '</span></div>') +
@@ -202,14 +224,12 @@
     if (window.ResizeObserver) new ResizeObserver(function () { s.style.paddingBottom = S.offsetHeight + 28 + 'px'; }).observe(S);   // シートの高さの分だけ、下をあける
 
     function size(r) { return need(r); }
-    function sent(i) { var r = L[i], a = A[i].map(function (g) { return typeof g === 'object' ? { w: g.t || '＿＿', g: g, add: 1 } : { w: r.g[g], g: g }; }); if (r.at) a.splice(Math.min(r.at - 1, a.length), 0, { w: r.gv, gv: 1 }); return a; }
-    function text(i) { return L[i].k === 'F' ? A[i].join(' / ') : L[i].k === 'W' ? A[i] : sent(i).map(function (x) { return x.w; }).join(' '); }
+    function sent(i) { return put(L[i].sh ? L[i] : Object.assign({}, L[i], { sh: 0 }), A[i]); }
+    function text(i) { return L[i].k === 'F' ? A[i].join(' / ') : L[i].k === 'W' ? A[i] : L[i].k === 'J' ? A[i].pa ? '（紙に書いた）' : A[i].t : sent(i).map(function (x) { return x.w; }).join(' '); }
     function free(r) { return !!m.no && !!(r.sh || r.more); }   // 模試：使わない語がある・語群を分け合う整序は、語の数を教えない（打ち切りも可）
     function taken(i, k) { return find(function (r) { var j = L.indexOf(r); return j !== i && r.once && r.once === L[i].once && A[j] === k; }); }   // 各1回の10択：その記号を使った、ほかの空所
-    function full(i) { return L[i].k === 'S' ? free(L[i]) ? A[i].length > 0 : sent(i).length === size(L[i]) && !A[i].some(function (g) { return g.t === ''; }) : L[i].k === 'F' ? A[i].every(Boolean) : L[i].k === 'W' ? !!words(A[i]) : !!A[i]; }
-    /* 打って答える物（W 文・F 空所に1語ずつ）：大文字小文字・句読点・全角半角・引用符のちがいは、同じと見る */
-    function words(t) { t = wn(t); return t ? t.split(' ').length : 0; }
-    function good(i) { var r = L[i]; return m.no ? judge(m, A)[i] : r.k === 'W' ? !!mine[i] || [r.v].concat(r.alt || []).some(function (v) { return wn(v) === whole(r, A[i]); }) : r.k === 'F' ? gotF(r, A[i]) : r.k === 'S' ? full(i) && [r.v].concat(r.alt || []).some(function (v) { return wn(v) === wn(text(i)); }) : A[i] === r.v; }
+    function full(i) { return L[i].k === 'S' ? free(L[i]) ? A[i].length > 0 : sent(i).length === size(L[i]) && !A[i].some(function (g) { return g.t === ''; }) : L[i].k === 'F' ? A[i].every(Boolean) : /[WJ]/.test(L[i].k) ? given(L[i], A[i]) : !!A[i]; }
+    function good(i) { return !!mine[i] || judge(m, A)[i]; }
     function left() { return L.filter(function (_, i) { return !full(i); }).length; }
     function cls(i) { return done ? (done === 'gave' || good(i) ? ' ok' : ' ng') + (i === cur ? ' cur' : '') : i === cur ? ' cur' : ''; }
     function no(i) { var r = L[i]; return m.no && r.k === 'M' && !r.kind.indexOf('text') ? '問' + r.n : m.no && r.k === 'S' ? '整序' + r.n : r.n || (r.k === 'S' ? '整序' : r.k === 'C' ? '組み合わせ' : r.kind === 'title' ? 'タイトル' : i + 1); }
@@ -253,20 +273,20 @@
     function clock() { var x = Math.floor(sec / 60); return x + ':' + ('0' + sec % 60).slice(-2); }
     function drawBar() {
       var n = L.filter(function (_, i) { return done && done !== 'gave' && good(i); }).length, ok = n >= (m.go || L.length);
-      if (pend) { bar.innerHTML = '<p class="yn-j" role="status"><b>模範解答と比べる</b></p>'; return; }
-      bar.innerHTML = (done ? '<p class="yn-j ' + (done === 'gave' ? '' : ok ? 'o' : 'x') + '" role="status">' + (done === 'gave' ? '<b>正解と解説</b>' : c.ic(ok ? c.I.o : c.I.x) + '<b>' + (L.length < 2 ? ok ? '正解' : '不正解' : L.length + '問中 ' + n + '問 正解') + '</b>' + (m.go ? '<span>目標 ' + m.go + '問</span>' : '')) + '</p>'
+      if (pend) { bar.innerHTML = '<p class="yn-j" role="status"><b>' + (L[pend - 1].k === 'J' ? '自分で採点する' : '模範解答と比べる') + '</b>' + (Q.length > 1 ? '<span>のこり ' + Q.length + '問</span>' : '') + '</p><button type="button" data-shut aria-expanded="' + !shut + '">' + (shut ? '採点をひらく' : '本文を広く') + '</button>'; bar.querySelector('[data-shut]').onclick = function () { shut = !shut; draw(); }; return; }
+      bar.innerHTML = (done ? '<p class="yn-j ' + (done === 'gave' ? '' : ok ? 'o' : 'x') + '" role="status">' + (done === 'gave' ? '<b>正解と解説</b>' : c.ic(ok ? c.I.o : c.I.x) + '<b>' + (L.length < 2 ? L[0].k === 'J' ? jsum(L[0], A[0]) + ' / ' + jmax(L[0]) + '点' : ok ? '正解' : '不正解' : L.length + '問中 ' + n + '問 正解') + '</b>' + (m.go ? '<span>目標 ' + m.go + '問</span>' : '')) + '</p>'
         : '<p class="yn-j"><b>' + esc(name(cur)) + '</b>' + (ex ? '<span>答えた数 <b class="t-num">' + (L.length - left()) + '</b> / ' + L.length + '</span>' : m.min ? '<span class="t-num' + (sec > m.min * 60 ? ' over' : '') + '" id="ynT">' + clock() + '</span>' : '') + '</p>') +
         '<button type="button" data-shut aria-expanded="' + !shut + '">' + (shut ? (done ? '解説をひらく' : '設問をひらく') : '本文を広く') + '</button>';
       bar.querySelector('[data-shut]').onclick = function () { shut = !shut; draw(); };
     }
     function drawNav() {
       nav.hidden = L.length < 2;
-      nav.innerHTML = L.map(function (r, i) { return (m.no && r.l && (!i || L[i - 1].l !== r.l) ? '<span class="yn-l1">' + esc(r.l.replace('設問', '設問 ')) + '</span>' : '') + '<button type="button" data-n="' + i + '" class="' + (done ? done === 'gave' ? '' : good(i) ? 'ok' : 'ng' : full(i) ? 'in' : '') + (String(no(i)).length > 1 ? ' w' : '') + '" aria-pressed="' + (i === cur) + '" aria-label="' + esc(name(i)) + (done ? done === 'gave' ? '' : good(i) ? '（正解）' : '（不正解）' : full(i) ? '（答えた）' : '（まだ）') + '">' + esc(no(i)) + '</button>'; }).join('') + (done && res.innerHTML ? '<button type="button" class="w" data-sum>まとめ</button>' : '');
+      nav.innerHTML = L.map(function (r, i) { return (m.no && r.l && (!i || L[i - 1].l !== r.l) ? '<span class="yn-l1">' + esc(r.l.replace('設問', '設問 ')) + '</span>' : '') + '<button type="button" data-n="' + i + '" class="' + (done ? done === 'gave' || Q.indexOf(i) >= 0 ? '' : good(i) ? 'ok' : 'ng' : full(i) ? 'in' : '') + (String(no(i)).length > 1 ? ' w' : '') + '" aria-pressed="' + (i === cur) + '" aria-label="' + esc(name(i)) + (done ? done === 'gave' ? '' : Q.indexOf(i) >= 0 ? '（採点はこれから）' : good(i) ? '（正解）' : '（不正解）' : full(i) ? '（答えた）' : '（まだ）') + '">' + esc(no(i)) + '</button>'; }).join('') + (done && !pend && res.innerHTML ? '<button type="button" class="w" data-sum>まとめ</button>' : '');
       nav.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { go(+b.dataset.n, true); }; });
       var sm = nav.querySelector('[data-sum]'); if (sm) sm.onclick = function () { shut = true; draw(); window.scrollTo({ top: res.getBoundingClientRect().top + scrollY - 70, behavior: still() ? 'auto' : 'smooth' }); };
       var on = nav.querySelector('[aria-pressed="true"]'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + 22;
     }
-    function ask(r) { return (r.s ? '<p class="ke-q" lang="en">' + esc(r.s).replace(/\bNOT\b/, '<em>NOT</em>') + '</p>' : '') + (r.i ? '<p class="ke-q">' + esc(r.i) + (r.nt ? '<small>' + esc(r.nt) + (r.at ? '。' + r.at + '番目の語は <b lang="en">' + esc(r.gv) + '</b>' : '') + '</small>' : '') + (r.once && !done && !m.no ? '<small>同じ物は1回だけ</small>' : '') + '</p>' : ''); }
+    function ask(r) { return (r.s ? '<p class="ke-q" lang="en">' + esc(r.s).replace(/\bNOT\b/, '<em>NOT</em>') + '</p>' : '') + (r.i ? '<p class="ke-q">' + esc(r.i) + (r.nt ? '<small>' + esc(r.nt) + (r.at ? '。' + r.at + '番目の語は <b lang="en">' + esc(r.gv) + '</b>' : '') + '</small>' : '') + (r.once && !done && !m.no ? '<small>同じ物は1回だけ</small>' : '') + '</p>' : '') + (r.k === 'J' && (r.pre || r.post) ? '<p class="yj-fr">' + esc(r.pre || '') + '<b>［　　　］</b>' + esc(r.post || '') + '</p>' : ''); }
     function heads(r) { return r.hs ? '<ol class="yn-hs" lang="en">' + Object.keys(r.hs).map(function (k) { return '<li><i>' + k + '</i>' + esc(r.hs[k]) + '</li>'; }).join('') + '</ol>' : ''; }
     function combo(r, k) { return '<span class="yn-c">' + r.o[k].map(function (v, j) { return '<span><small>' + r.c[j] + '</small><b class="t-num">' + v + '</b></span>'; }).join('') + '</span>'; }
     function drawB() {
@@ -278,6 +298,10 @@
           '<div class="ke-g" lang="en">' + r.g.map(function (w, i) { var u = a.indexOf(i) >= 0 || (r.sh && L.some(function (x, j) { return j !== cur && x.sh === r.sh && A[j].indexOf(i) >= 0; })); return '<button type="button" data-in="' + i + '"' + (u ? ' disabled class="used"' : '') + '>' + esc(w) + '</button>'; }).join('') + (r.lack ? '<button type="button" class="add" data-add' + (a.some(function (x) { return typeof x === 'object'; }) || S1.length >= size(r) ? ' disabled' : '') + '>＋ 補う語</button>' : '') + '</div><div class="ke-sc2"><span class="t-num">' + (!free(r) ? S1.length + ' / ' + size(r) + unit(r.g) : r.sh ? 'のこり ' + (r.g.length - L.reduce(function (n, x, j) { return n + (x.sh === r.sh ? A[j].length : 0); }, 0)) + '語' : '並べた語 ' + S1.length + '語') + '</span><button type="button" data-back1' + (a.length ? '' : ' disabled') + '>1つもどす</button></div>';
       } else if (r.k === 'W') {
         t = ask(r) + '<div class="yn-w">' + (r.gv ? '<b lang="en">' + esc(r.gv) + '</b>' : '') + '<textarea class="t-input" id="ynW" lang="en" rows="' + (words(r.v) > 4 ? 2 : 1) + '" ' + TYP + ' maxlength="240" placeholder="ここに英語を打つ" aria-label="答え">' + esc(A[cur]) + '</textarea></div><div class="ke-sc2"><span class="t-num" id="ynC"></span></div>';
+      } else if (r.k === 'J') {
+        var en = r.lang === 'en', aj = A[cur];
+        t = ask(r) + (aj.pa ? '<p class="yj-pa">紙に書いた答えを、このあと自分で採点します。</p>' : '<textarea class="t-input yj-t" id="ynJ" lang="' + (en ? 'en' : 'ja') + '" rows="' + (en && range(r.wc)[1] > 40 ? 6 : 4) + '" ' + (en ? TYP : 'autocomplete="off"') + ' maxlength="2000" placeholder="' + (en ? 'ここに英語を打つ' : 'ここに答えを打つ') + '" aria-label="答え">' + esc(aj.t) + '</textarea>') +
+          '<div class="ke-sc2"><span class="t-num" id="ynJc"></span><button type="button" data-paper>' + (aj.pa ? '画面に打つ' : '紙に書いた') + '</button></div>';
       } else if (r.k === 'F') {
         t = ask(r) + '<div class="yn-f">' + r.b.map(function (_, j) { return '<label><span class="t-num">(' + (j + 1) + ')</span><input class="t-input" lang="en" data-f="' + (j + 1) + '" value="' + esc(A[cur][j]) + '" ' + TYP + ' maxlength="24" enterkeyhint="' + (j + 1 < r.b.length ? 'next' : 'done') + '" aria-label="空所' + (j + 1) + '"></label>'; }).join('') + '</div>';
       } else {
@@ -289,6 +313,10 @@
       var W = B.querySelector('#ynW'), wc = B.querySelector('#ynC'), ad = B.querySelector('#ynAdd'), ab = B.querySelector('[data-add]'), cnt = function () { wc.textContent = (words(A[cur]) ? words(whole(L[cur], A[cur])) : 0) + '語' + (L[cur].wc ? ' / ' + L[cur].wc + '語' : ''); };
       if (W) { cnt(); W.oninput = function () { A[cur] = W.value.replace(/\n/g, ' '); cnt(); typed(); }; W.onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); W.blur(); } }; }
       B.querySelectorAll('input[data-f]').forEach(function (e, j, all) { e.oninput = function () { A[cur][j] = e.value.trim(); typed(); }; e.onkeydown = function (k) { if (k.key === 'Enter' && !k.isComposing) { k.preventDefault(); if (all[j + 1]) all[j + 1].focus(); else e.blur(); } }; });
+      var J = B.querySelector('#ynJ'), pa = B.querySelector('[data-paper]');
+      if (J) { var jc = function () { var x = long1(L[cur], A[cur].t), e = B.querySelector('#ynJc'); e.textContent = x.t; e.classList.toggle('yj-ov', x.ov); }; jc(); J.oninput = function () { A[cur].t = J.value; jc(); typed(); }; }
+      if (pa) pa.onclick = function () { A[cur].pa = A[cur].pa ? 0 : 1; draw(); };
+      B.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { var x = b.dataset.g.split(':'); A[cur].g[+x[0]] = +x[1]; draw(true); }; });
       if (ad) ad.oninput = function () { A[cur].filter(function (x) { return typeof x === 'object'; })[0].t = ad.value.replace(/\s/g, ''); typed(); };
       if (ab) ab.onclick = function () { A[cur].push({ t: '' }); draw(true); B.querySelector('#ynAdd').focus({ preventScroll: true }); };
       B.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { var j = r.once ? taken(cur, b.dataset.k) : -1; if (j >= 0) A[j] = ''; A[cur] = b.dataset.k; draw(true); }; });   // 各1回：ほかの空所で使っていたら、こちらへ移す
@@ -296,6 +324,25 @@
       B.querySelectorAll('[data-out]').forEach(function (b) { b.onclick = function () { A[cur].splice(+b.dataset.out, 1); draw(true); }; });
       var b1 = B.querySelector('[data-back1]'); if (b1) b1.onclick = function () { A[cur].pop(); draw(true); };
       jump(B);
+    }
+    /* 自己採点（J）：長さ・採点の表 */
+    function long1(r, t) { var en = r.lang === 'en', n = en ? words(t) : letters(t), v = en ? r.wc : r.lim, g = range(v || 0), u = en ? '語' : '字'; return { t: n + u + (v ? ' / ' + (g[0] ? g[0] + '〜' : '') + g[1] + u : ''), ov: !!v && n > g[1], un: !!v && n < g[0], n: n, u: u, g: g }; }
+    function jiko(i, now) {
+      var r = L[i], a = A[i], x = long1(r, a.t), t = '', mk = given(r, a) && done !== 'gave';
+      if (mk) t += '<div class="ke-my yj-my"><small>あなたの答え' + (a.pa ? '' : '（' + x.n + x.u + '）') + '</small><p' + (r.lang === 'en' ? ' lang="en"' : '') + '>' + (a.pa ? '紙に書いた答えを見ます。' : esc(a.t).replace(/\n/g, '<br>')) + '</p></div>' + (!a.pa && (x.ov || x.un) ? '<p class="yj-w">' + (x.ov ? x.g[1] + x.u + 'をこえています。本番では点にならないことがあります。' : x.g[0] + x.u + 'に足りません。本番では点が下がることがあります。') + '</p>' : '');
+      t += '<div class="yj-v"><small>模範解答</small><p' + (r.lang === 'en' ? ' lang="en"' : '') + '>' + esc(r.v).replace(/\n/g, '<br>') + '</p></div>';
+      if (r.alt && r.alt.length) t += '<details class="ke-more"><summary>ほかの満点の答え</summary><dl>' + r.alt.map(function (v) { return '<div><dd' + (r.lang === 'en' ? ' lang="en"' : '') + '>' + esc(v) + '</dd></div>'; }).join('') + '</dl></details>';
+      t += '<h3 class="yj-h">採点のポイント<span><b class="t-num">' + (mk ? jsum(r, a) + ' / ' : '') + jmax(r) + '</b>点</span></h3>' + (now ? '<p class="yj-n">自分の答えに入っているかを、1つずつ選びます。</p>' : '') + '<ol class="yj-pt">' + r.pt.map(function (p, k) {
+        var g = a.g[k], half = jl(p, 1), bt = [[2, '○', p[2]], [1, '△', half], [0, '×', 0]].filter(function (b) { return b[0] !== 1 || half > 0; });
+        return '<li><p class="h"><b>' + esc(p[0]) + '</b><span class="t-num">' + p[2] + '点</span></p>' + (p[1] ? '<p class="d">' + link(p[1]) + '</p>' : '') + (now ? '<div class="yj-g" role="group" aria-label="' + esc(p[0]) + '">' + bt.map(function (b) { return '<button type="button" data-g="' + k + ':' + b[0] + '" class="g' + b[0] + '" aria-pressed="' + (g === b[0]) + '"><i>' + b[1] + '</i><span>' + b[2] + '点</span></button>'; }).join('') + '</div>' : mk && g != null ? '<p class="yj-r g' + g + '"><i>' + ['×', '△', '○'][g] + '</i><span>' + jl(p, g) + '点</span></p>' : '') + '</li>'; }).join('') + '</ol>';
+      if (r.ge && r.ge.length) t += '<details class="ke-more"><summary>減点される答えの例</summary><dl>' + r.ge.map(function (e) { return '<div><dt><span' + (r.lang === 'en' ? ' lang="en"' : '') + '>' + esc(e[0]) + '</span><small>' + esc(e[1]) + '</small></dt><dd>' + link(e[2]) + '</dd></div>'; }).join('') + '</dl></details>';
+      return t;
+    }
+    function decided() {   // 1つ決めたら、次の自己採点へ。全部済んだら記録する
+      Q.shift(); pend = Q.length ? Q[0] + 1 : false;
+      if (pend) return go(pend - 1, true);
+      if (rv) { if (rv.grade) rv.grade(A); } else c.mark(L.filter(function (_, i) { return good(i); }).length >= (m.go || L.length));
+      res.innerHTML = summary(); jump(res); draw(); B.scrollTop = 0;
     }
     function typed() { drawP(); drawNav(); drawFoot(); }   // 打っている間は、入力の所は作り直さない（文字が消えないように）
     function drawFoot() {
@@ -307,8 +354,15 @@
         if (e0) e0.onclick = function () { ex.go(1); };
         ex.put(A, cur); return;
       }
-      if (rv) { foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + esc(rv.nx) + '</button>'; foot.querySelector('[data-nx]').onclick = c.next; return; }
-      if (pend) { foot.innerHTML = '<button type="button" class="t-btn ghost" data-mine="0"><span>ちがった</span></button><button type="button" class="t-btn" data-mine="1"><span>合っていた</span></button>'; foot.querySelectorAll('[data-mine]').forEach(function (b) { b.onclick = function () { mine[pend - 1] = b.dataset.mine === '1'; pend = false; c.mark(L.every(function (_, i) { return good(i); })); draw(); }; }); return; }
+      if (pend && cur !== pend - 1) { foot.innerHTML = '<button type="button" class="t-btn" data-ret>採点にもどる</button>'; foot.querySelector('[data-ret]').onclick = function () { go(pend - 1, true); }; return; }
+      if (pend && L[cur].k === 'J') {
+        var ng = L[cur].pt.filter(function (_, k) { return A[cur].g[k] == null; }).length; foot.hidden = shut;
+        foot.innerHTML = '<button type="button" class="t-btn" data-dec' + (ng ? ' disabled' : '') + '><span>' + (ng ? 'あと<b class="t-num">' + ng + '</b>つ選ぶ' : '<b class="t-num">' + jsum(L[cur], A[cur]) + '</b>点で決める') + '</span></button>';
+        foot.querySelector('[data-dec]').onclick = decided; return;
+      }
+      foot.hidden = false;
+      if (rv && !pend) { foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + esc(rv.nx) + '</button>'; foot.querySelector('[data-nx]').onclick = c.next; return; }
+      if (pend) { foot.innerHTML = '<button type="button" class="t-btn ghost" data-mine="0"><span>ちがった</span></button><button type="button" class="t-btn" data-mine="1"><span>合っていた</span></button>'; foot.querySelectorAll('[data-mine]').forEach(function (b) { b.onclick = function () { mine[pend - 1] = b.dataset.mine === '1'; decided(); }; }); return; }
       if (done) { foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next; return; }
       var l = left(), any = l < L.length;
       foot.hidden = shut;
@@ -326,7 +380,8 @@
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } }
     function ty(w) { return '<p class="ke-ty"><b>' + esc(String(w[0]).split('・').map(function (x) { return TN[x] || x; }).join('・')) + '</b></p>'; }
     function explain(i) {
-      var r = L[i], g = done !== 'gave' && good(i), my = r.k === 'S' ? A[i].length ? text(i) : '' : r.k === 'F' ? A[i].some(Boolean) ? text(i) : '' : r.k === 'W' && A[i] && r.gv && whole(r, A[i]) !== wn(A[i]) ? r.gv + ' ' + A[i] : A[i], t = '<article class="yn-r">' + (done === 'gave' || L.length < 2 || pend ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '正解' : my ? '不正解' : '答えていません') + '</p>') + ask(r) + heads(r);
+      var r = L[i], g = done !== 'gave' && good(i), my = r.k === 'S' ? A[i].length ? text(i) : '' : r.k === 'F' ? A[i].some(Boolean) ? text(i) : '' : r.k === 'J' ? text(i) : r.k === 'W' && A[i] && r.gv && whole(r, A[i]) !== wn(A[i]) ? r.gv + ' ' + A[i] : A[i], t = '<article class="yn-r">' + (done === 'gave' || L.length < 2 || pend ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '正解' : my ? '不正解' : '答えていません') + '</p>') + ask(r) + heads(r);
+      if (r.k === 'J') return '<article class="yn-r">' + ask(r) + (pend === i + 1 || Q.indexOf(i) >= 0 || !my ? '' : '<p class="yn-m ' + (g ? 'o' : 'x') + '">' + c.ic(g ? c.I.o : c.I.x) + (g ? '合格ライン（' + jok(r) + '点）に届いた' : '合格ライン（' + jok(r) + '点）まで、あと' + (jok(r) - jsum(r, A[i])) + '点') + '</p>') + jiko(i, pend === i + 1) + (r.x ? '<h3 class="yj-h">根拠</h3><p>' + link(r.x) + '</p>' : '') + (r.ex ? '<dl class="ke-ex">' + r.ex.map(function (e) { return '<div><dt>' + esc(e[0]) + '</dt><dd>' + [].concat(e[1]).map(function (l) { return '<p>' + link(l) + '</p>'; }).join('') + '</dd></div>'; }).join('') + '</dl>' : '') + '</article>';
       t += '<p class="ke-v" lang="en">' + (r.k === 'M' ? '<i>' + r.v + '</i>' + esc(r.o[r.v]) : r.k === 'T' ? '<i>' + r.v + '</i><span lang="ja">' + (r.v === 'T' ? '本文に合う' : '本文に合わない') + '</span>' : r.k === 'C' ? '<i>' + r.v + '</i>' + combo(r, r.v) : esc(r.v)) + '</p>';
       if (g && r.k === 'S' && wn(my) !== wn(r.v)) t += '<p class="yn-self">あなたの並び（<span lang="en">' + esc(my) + '</span>）も正解です。本番では、上の並びで書くのが安全です。</p>';   // 別解で合った時も、本の答えを必ず見せる
       if (r.hd) t += '<p class="ke-hd">' + esc(r.hd) + '</p>';
@@ -357,16 +412,16 @@
     function check(how) {
       if (done) return; if (!rv) tick(); clearInterval(tm); done = how; shut = false; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       var n = how === 'gave' ? 0 : L.filter(function (_, i) { return good(i); }).length, ok = how !== 'gave' && n >= (m.go || L.length), f = how === 'gave' ? 0 : find(function (r) { return !good(L.indexOf(r)); });
-      if (how === 'yes') L.forEach(function (r, i) { if (r.self && !good(i)) pend = i + 1; });   // 答えが1つに決まらない物は、模範解答と自分で比べてから記録する
-      res.innerHTML = summary(); jump(res); if (!pend && !rv) c.mark(ok);
-      if (c.naoshi) c.naoshi(res, L.map(function (r, i) { return name(i) + ':' + (/[SWF]/.test(r.k) ? text(i) : A[i]); }).join(' , '));
+      if (how === 'yes') { L.forEach(function (r, i) { if (r.k === 'J' ? given(r, A[i]) && !jset(r, A[i]) && (!rv || rv.grade) : !rv && r.self && given(r, A[i]) && !good(i)) Q.push(i); }); if (Q.length) { pend = Q[0] + 1; f = Q[0]; } }   // 答えが1つに決まらない物は、模範解答と自分で比べてから記録する
+      if (!pend) { res.innerHTML = summary(); jump(res); } if (!pend && !rv) c.mark(ok);
+      if (c.naoshi) c.naoshi(res, L.map(function (r, i) { return name(i) + ':' + (/[SWFJ]/.test(r.k) ? text(i).slice(0, 80) : A[i]); }).join(' , '));
       go(f < 0 ? 0 : f, true);
     }
     function tick() { if (!document.body.contains(s) || S.parentNode === null) return clearInterval(tm); sec = Math.floor((Date.now() - t0) / 1000); var e = bar.querySelector('#ynT'); if (e) { e.textContent = clock(); e.classList.toggle('over', sec > m.min * 60); } }
     /* スマホで打つ時：キーボードの上にシートを出し、いらない所はたたむ */
     var vv = window.visualViewport;
     function kb() { if (!document.body.contains(S)) { vv.removeEventListener('resize', kb); vv.removeEventListener('scroll', kb); return; } var e = document.activeElement, up = innerHeight - vv.height - vv.offsetTop, on = !!e && B.contains(e) && /INPUT|TEXTAREA/.test(e.tagName) && vv.height < screen.height * .72; S.classList.toggle('kb', on); S.style.bottom = on && up > 1 ? up + 'px' : ''; }
-    if (vv && L.some(function (r) { return /[WF]/.test(r.k) || r.lack; }) && matchMedia('(pointer: coarse)').matches) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+    if (vv && L.some(function (r) { return /[WFJ]/.test(r.k) || r.lack; }) && matchMedia('(pointer: coarse)').matches) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
     var tm = ex || rv ? 0 : setInterval(tick, 1000);
     if (rv) { sec = rv.sec || 0; check('yes'); } else draw();
   }
@@ -399,5 +454,5 @@
         q: [z === 0 ? { k: 'G', o: o, b: [['1', 'a', '見本の理由です。']], w: w } : z === 1 ? { k: 'U', n: '', u: 'sample phrase', o: o, v: 'a', hd: 'sample phrase 見本の表現', x: '見本の理由です。', w: w } : { k: 'S', g: ['is', 'it', 'sample', 'a'], n: 'すべての語を使う', v: 'it is a sample', ex: [['構文', '見本の構文です。']] }] } }); }
     return L;
   }
-  window.KouzaEigo = { load: function () { return Promise.resolve(); }, play: play, sample: sample, judge: judge };
+  window.KouzaEigo = { load: function () { return Promise.resolve(); }, play: play, sample: sample, judge: judge, blank: blank, given: given, jiko: { sum: jsum, max: jmax, ok: jok, set: jset } };
 })();

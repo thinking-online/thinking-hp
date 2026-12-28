@@ -52,6 +52,7 @@
     ],
     mseikei: [
       ['mseikei-chobun', '長文読解', [1]],
+      ['mseikei-kijutsu', '記述対策', [2]],
     ],
     msho: [
       ['msho-senryaku', '戦略編', [0]],

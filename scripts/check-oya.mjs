@@ -59,6 +59,9 @@ ob.status = 'canceled'; ok((await call({ op: 'oya', ...kb })).oya.open === false
 { const a = (await call({ op: 'kouza_apply', kouza: 'mhou', how: 'oya' }, 'm2')).oya, v = (await call({ op: 'oya', ...a })).oya, g = await call({ op: 'oya_go', ...a });
   ok(v.open && v.price === 39800 && v.name === '明治 法学部 英語' && g.url === S('da') + '?client_reference_id=kz-mhou-' + a.n, '大学・学部別：保護者に学部の名前と値段・学部の申込番号つきの支払い先');
   await paidBy('kz-mhou-' + a.n, 39800); const me = (await call({ op: 'me' }, 'm2')).me.kouza, w = (await call({ op: 'oya', ...a })).oya; ok(me.mhou && !me.wsho && w.status === 'paid' && /明治 法学部/.test(slack.at(-1)), '大学・学部別：払うと、その学部だけ・Slack に学部の名前'); }
+// 受付のスイッチ（live の daigaku）の前は、受け口も受けない
+{ const c = await (await L('lib/kouza.mjs')).payCfg(), k = c.live.daigaku, n = orders.length; delete c.live.daigaku;
+  ok((await call({ op: 'irai_add', uni: '東北大学', fac: '前期' }, 'm2')).error === 'not_open' && !irai.length && (await call({ op: 'kouza_apply', kouza: 'wsho' }, 'm2')).error === 'not_open' && orders.length === n, 'スイッチの前：申込も、ほかの大学の申し込みも、サーバーが受けない'); c.live.daigaku = k; }
 // 20セット以外の申し込み：申し込み → 返事 → その人だけ支払い
 { const a = await call({ op: 'irai_add', uni: ' 東北大学 ', fac: '前期', note: 'x' }, 'm2'), no = a.no, id = 'irai' + String(no).slice(1);
   ok(/^R\d{6}$/.test(no) && a.irai[0].uni === '東北大学' && slack.at(-1).includes(no) && !/てすと|ラインの名前/.test(slack.at(-1)), '申し込み：受付番号が出て、Slack に名前なしで届く');

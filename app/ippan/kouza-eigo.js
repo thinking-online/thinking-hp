@@ -156,9 +156,10 @@
       if (done) return; done = how; if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       var n = how === 'gave' ? 0 : P.filter(good).length, ok = how !== 'gave' && n >= (m.go || P.length), was = c.was, up = was && was[2] && was[2] < 4 && was[3] && was[3] <= c.day();
       draw0();
-      res.innerHTML = (how === 'gave' ? '' : '<div class="rm-judge ' + (ok ? 'o' : 'x') + '">' + c.ic(ok ? c.I.o : c.I.x) + '<div><b>' + (P.length > 1 ? P.length + 'か所中 ' + n + 'か所 正解' : ok ? '正解' : 'おしい') + '</b><span>' + (mock ? '目標は' + m.go + 'か所。' + (ok ? '届きました' : 'あと' + (m.go - n) + 'か所です') : ok ? (was && !was[2] ? 'できるようになりました' : up ? '「' + c.LV[was[2] + 1] + '」に上がりました' : '決め手も、解説で確かめましょう') : '解説を読んで、あとでもう一度解きます') + '</span></div></div>') + explain();
+      res.innerHTML = (how === 'gave' ? '' : '<div class="rm-judge ' + (ok ? 'o' : 'x') + '">' + c.ic(ok ? c.I.o : c.I.x) + '<div><b>' + (P.length > 1 ? P.length + 'か所中 ' + n + 'か所 正解' : ok ? '正解' : c.tan ? 'ちがいます' : 'おしい') + '</b><span>' + (mock ? '目標は' + m.go + 'か所。' + (ok ? '届きました' : 'あと' + (m.go - n) + 'か所です') : ok ? (was && !was[2] ? 'できるようになりました' : up ? '「' + c.LV[was[2] + 1] + '」に上がりました' : '決め手も、解説で確かめましょう') : '解説を読んで、あとでもう一度解きます') + '</span></div></div>') + explain();
       foot.innerHTML = '<button type="button" class="t-btn" data-nx>' + (c.rv ? c.rv.nx : c.pos < c.all ? '次の問題へ' : '結果を見る') + '</button>'; foot.querySelector('[data-nx]').onclick = c.next;
       if (!c.rv) c.mark(ok, P.map(function (p) { var w = p.r.w && p.r.w[A[p.id]]; return { id: p.id, my: A[p.id], ok: how !== 'gave' && good(p), ty: how === 'gave' ? '' : w && w[0] }; })); if (c.naoshi) c.naoshi(res, P.map(function (p) { return p.n + ':' + (p.r.k === 'S' ? sent(p).map(function (x) { return x.w; }).join(' ') : A[p.id] || ''); }).join(' , '));
+      if (c.tan && window.GakubuTan) { GakubuTan.after({ s: s, Q: Q, res: res, m: m, P: P, A: A, how: how }); return window.scrollTo(0, 0); }   // 学部別：選択肢を残して、正解と自分の答えを見くらべる
       to(how === 'gave' ? D : res);
     }
     function draw0() { drawD(); drawA(); }

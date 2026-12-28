@@ -95,6 +95,7 @@
       ['azen-moshi', '総合模試', [6, 7]],
     ],
     rbun: [
+      ['rbun-chobun', '長文読解', [1]],
     ],
     ckyotsu: [
       ['ckyotsu-senryaku', '戦略編', [0]],

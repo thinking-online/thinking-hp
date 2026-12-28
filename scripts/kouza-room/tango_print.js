@@ -12,7 +12,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','
 /* 大学・学部・巻の名前は app/ippan/daigaku.js、色は大学ごと（画面と同じ。thinking-ui.css の --brand） */
 require('../../app/ippan/daigaku.js');
 const COL={'早稲田大学':'#7a1029','慶應義塾大学':'#10295c','明治大学':'#3b2468','青山学院大学':'#0b4f3c','立教大学':'#46176b','中央大学':'#8e1428','法政大学':'#a8430a','関西大学':'#470d4d','関西学院大学':'#0e3a70','同志社大学':'#501a49','立命館大学':'#7c0a1f'};
-const room=(id,name)=>{for(const s of globalThis.DAIGAKU.sets){const r=s.rooms.find(x=>x.id===id);if(r){const d=s.name.slice(s.name.indexOf(' ')+1);return{c:COL[s.uni]||'#1f3a5f',n:`${s.uni} ${d}`,v:`Vol.${r.vols.join('・')} ${r.name}`};}}return{c:'#1f3a5f',n:name,v:''};};
+const room=(id,name)=>{for(const s of globalThis.DAIGAKU.sets){const r=s.rooms.find(x=>x.id===id);if(r){const d=s.name.slice(s.name.indexOf(' ')+1);return{c:COL[s.uni]||'#1f3a5f',n:`${s.uni} ${d}`,v:`Vol.${r.vols.join('・')} ${r.name}`,r};}}return{c:'#1f3a5f',n:name,v:''};};
 const en=(t,hi)=>{let h=esc(t);for(const k of [...(hi||[])].sort((a,b)=>b.length-a.length)){const e=esc(k),i=h.indexOf(e);if(i>=0){h=h.slice(0,i)+'<b>'+e+'</b>'+h.slice(i+e.length);break;}}return h;};
 const mix=t=>esc(t).replace(/[A-Za-zÀ-ʯ~][A-Za-zÀ-ʯ0-9’'&;,./~ -]*[A-Za-zÀ-ʯ’.~]|[A-Za-z]/g,x=>`<span class="en">${x}</span>`);
 const G0=31.2, GH=253.8;
@@ -89,4 +89,4 @@ const ls=[];q.forEach(a=>{const l=ls.find(z=>Math.abs(z.b-a.bottom)<6);if(l){l.l
 const tango=async(browser,o)=>{const R=room(o.id,o.name),pg=o.pg||await browser.newPage(),rows=rowsOf(o.L),pl=await plan(pg,R,o.U,rows,['B','T1']),out={u:o.U.t,N:pl.N,P:pl.P.length,big:pl.big.length,rows:rows.length,bad:0,cross:0,edge:0,wid:0,bl:0,min:99,row:0};
 for(const[k,f]of[['B','q'],['T1','a']]){const r=await draw(pg,R,o.U,k,pl),a=await pg.evaluate(audit);out.bad+=r.bad.length;out.cross+=a.cross+r.w.length;out.edge+=a.edge;out.wid+=a.wid.length;out.bl=Math.max(out.bl,a.bl);out.min=Math.min(out.min,a.min);if(!pl.big.length)out.row=Math.max(out.row,a.row);if(o.dir)await pg.pdf({path:path.join(o.dir,f+'.pdf'),preferCSSPageSize:true,printBackground:true});}
 return out;};
-module.exports={tango};
+module.exports={tango,room,FONT};

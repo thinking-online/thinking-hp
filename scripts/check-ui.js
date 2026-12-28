@@ -637,7 +637,7 @@ function hardColors(file) {
         r.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : f.endsWith('.webp') ? 'image/webp' : 'text/html' });
       });
       await g.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
-      if (open) await g.route('**/.netlify/functions/ippan', r => r.fulfill({ json: { open: { honnyubu: true, kobun: true, sugaku: true, rika: true }, room: rdy ? { kobun: true, sugaku1a: true, sugaku2bc: true, sugaku3: true, butsurik: true, kagakuk: true, seibutsuk: true, chigakuk: true, butsuri: true, kagaku: true, seibutsu: true } : {} } }));
+      if (open) await g.route('**/.netlify/functions/ippan', r => r.fulfill({ json: { open: { honnyubu: true, kobun: true, sugaku: true, rika: true, daigaku: true }, room: rdy ? { kobun: true, sugaku1a: true, sugaku2bc: true, sugaku3: true, butsurik: true, kagakuk: true, seibutsuk: true, chigakuk: true, butsuri: true, kagaku: true, seibutsu: true } : {} } }));
       await g.addInitScript(t => { try { localStorage.setItem('tui_theme', t); } catch (e) {} }, theme);
       await g.goto('https://thinking-online.com/app/ippan/kouza/' + q); await g.waitForTimeout(250);
       if (open && q.startsWith('?c=') && !(await g.$('.kz-bar a.t-btn[href*="kouza="], .kz-bar a.t-btn[href="#kzSubs"]'))) bad.push('講座のページ（受付中 ' + q + '）：申し込むボタンが出ていない');
@@ -659,7 +659,7 @@ function hardColors(file) {
       for (const m of await g.evaluate(() => [...document.querySelectorAll('.kz-kv')].map(k => { const n = k.nextElementSibling; return n ? Math.round(n.getBoundingClientRect().top - k.getBoundingClientRect().bottom) : 99; }).filter(d => d < 20))) bad.push(gt + '大きな絵と、下の文字の間が ' + m + 'px しかない（20px 以上あける）');
       const hid = q === '?c=daigaku';   // 学部を選ぶ画面：申込のボタンと値段は、学部を選んだ後に出す
       if (hid && (await g.$$('.kd-p')).length !== 20) bad.push(gt + '20の学部・日程が並んでいない');
-      if (!/daigaku|mhou|ckyotsu|dshi/.test(q) && await g.evaluate(() => /39,800/.test(document.body.innerText))) bad.push(gt + '一覧などに 39,800 円が出ている（値段は学部の中身のあと）');
+      if (!/daigaku|mhou|ckyotsu|dshi|tokushoho/.test(q) && await g.evaluate(() => /39,800/.test(document.body.innerText))) bad.push(gt + '一覧などに 39,800 円が出ている（値段は学部の中身のあと）');
       for (const m of await g.$$eval('img', a => a.filter(i => { i.loading = 'eager'; return !i.getAttribute('src'); }).length ? ['絵のアドレスが空'] : [])) bad.push(gt + m);
       if (q.startsWith('?c=') && !hid && !(await g.$('.kz-bar .t-btn'))) bad.push(gt + '下に申込のボタンが出ていない');
       if (q.startsWith('?c=') && !q.includes('an=1') && (await g.$('.kz-an'))) bad.push(gt + 'ふだんの見え方に「案」が出ている');

@@ -8,7 +8,7 @@
  * ★ Slack には名前・連絡先を書かない。一覧（スタッフだけ）には、返事を送るために LINE の名前を出す
  */
 import crypto from 'node:crypto';
-import { db } from './db.mjs';
+import { db, setting } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 import { openMap } from './kouza.mjs';
 import '../../app/ippan/daigaku-irai.js';   // 候補の表（画面と同じ1つのファイル）
@@ -19,7 +19,20 @@ const md = t => { const d = new Date(new Date(t).getTime() + 9 * 3600e3); return
 export const HOURS = 24, WARN = 18, MAX = 5;   // 返事の約束・もう一度知らせる時間・1人が返事を待てる数
 const LISTURL = 'https://thinking-online.com/app/ippan/?irai=staff';
 /* 徹底解説がある大学・学部か（そのまま支払いへ進める）。渡す日（watasu）が決まるまでは、全部「返事のあと」 */
-const T = globalThis.DAIGAKU_IRAI, soku = r => !!T.watasu && [...T.shiritsu, ...T.kokuritsu].some(x => x[0] === r.uni && x[1] === r.fac && x[2].length);
+const T = globalThis.DAIGAKU_IRAI, taisho = r => !!T.watasu && [...T.shiritsu, ...T.kokuritsu].some(x => x[0] === r.uni && x[1] === r.fac && x[2].length);
+/* 売れ方が、作れる速さを超えそうな時のスイッチ（settings の kouza_irai）。効くのは新しい申し込みだけ（1分もかからない）。何も入れなければ無制限
+     { "stop": true }  … 全部を「返事のあと」に　{ "stop": ["tohoku1", "kobe1"] } … その学部だけ（id は daigaku-irai.js）
+     { "perDay": 5 }   … すぐ払える申し込みを、1日（日本時間）5件まで。超えた分は「返事のあと」 */
+async function soku(r) {
+  if (!taisho(r)) return false;
+  const c = (await setting('kouza_irai', {}).catch(() => null)) || {}, id = ((globalThis.DAIGAKU.chumon || []).find(x => x.uni === r.uni && x.fac === r.fac) || {}).id;
+  if (c.stop === true || (Array.isArray(c.stop) && c.stop.includes(id))) return false;
+  if (Number.isInteger(c.perDay)) {
+    const day = new Date(Math.floor((Date.now() + 9 * 3600e3) / 864e5) * 864e5 - 9 * 3600e3).toISOString();
+    if (((await db('kouza_irai?select=id&deliver=eq.' + encodeURIComponent(T.watasu) + '&created_at=gte.' + day + '&limit=1000')) || []).length >= c.perDay) return false;
+  }
+  return true;
+}
 const out = r => ({ no: r.no, uni: r.uni, fac: r.fac, note: r.note, status: r.status, deliver: r.deliver, reply: r.reply, at: r.created_at, replied: r.replied_at });
 
 export async function mine(member) {
@@ -32,7 +45,7 @@ export async function add(member, b) {
   const M = await mine(member), same = M.find(r => r.uni === row.uni && r.fac === row.fac && r.status !== 'ng');
   if (same) return { no: same.no, irai: M };   // 2回押した・同じ物
   if (M.filter(r => r.status === 'new').length >= MAX || M.length >= 30) throw err('too_many');
-  const now = soku(row); if (now) Object.assign(row, { status: 'ok', deliver: T.watasu, replied_at: new Date().toISOString() });
+  const now = await soku(row); if (now) Object.assign(row, { status: 'ok', deliver: T.watasu, replied_at: new Date().toISOString() });
   let no = '';
   for (let i = 0; i < 6 && !no; i++) {
     const n = 'R' + crypto.randomInt(100000, 1000000);

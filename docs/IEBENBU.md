@@ -102,6 +102,16 @@
   - 画面は `kouza-dai.js`・`kouza-dai.css`（`.kd-`）。12/31・1/4 の言葉は、日付が過ぎると自動で変わる（`when()`）。見本：`/app/ippan/kouza/?c=daigaku`・`?c=mhou`、家勉部の `?pv=kouza&c=mhou&st=open|paid`（`&back=1` で払った直後）・`?pv=home&kz=1&own=dai|daiopen`、保護者 `shiharai/?pv=open&c=mhou`。
   - **徹底解説（過去問の解説 PDF）**：`daigaku.js` の `KAISETSU`（学部 → 年度）。置き場は `kaisetsu/学部の id/年度.pdf`（日程つきは `年度-月日.pdf`）。払った人に 1/4 0:00 から（受け口 `room_kaisetsu`。リンクは30分だけ）。増えたら、置き場に入れてから表に足す。
   - **20セット以外の申し込み**（塾長 2026/12/28：申し込み → 24時間以内に返事 → 支払い）：画面 `kouza-irai.js`、候補の表 `daigaku-irai.js`、サーバー `netlify/lib/irai.mjs`、表 `kouza_irai`（0089）。入口は `?c=daigaku` の下と `/app/ippan/?kouza=irai`。返事は運営の一覧 `/app/ippan/?irai=staff`（スタッフ用のリンクを開いた端末）で入れ、「LINE で送る文をコピー」で本人に送る（自動では送らない）。**徹底解説がある大学・学部は、`daigaku-irai.js` の `watasu`（お渡しする日）が入っていれば、返事を待たずに支払いへ進む。** それ以外は「作れる」と返事した人だけが支払いに進める（講座の名前は `irai`＋受付番号の6けた・支払いリンクは同じ1本）。
+    - **売れた学部の中身を渡す**：`daigaku-irai.js` の `NAKAMI` に、その学部の id（表の4つ目。例 `tohoku1`）で1行足す（`kaisetsu`・`rooms`。形は `daigaku.js` と同じ）。徹底解説は `kaisetsu/id/年度.pdf`、部屋は `id-名前`（20文字まで）＋ `kouza_room.open`。同じ大学・学部で払った人の画面に、すぐ出る。
+    - **売りすぎを防ぐスイッチ**（settings の `kouza_irai`。無ければ無制限。新しい申し込みだけに効く）：`{"stop": ["tohoku1"]}` その学部だけ・`{"stop": true}` 全部・`{"perDay": 5}` 1日5件まで。超えた分は「返事のあと」になる。
+    - **売れた学部の一覧（名前なし。期限の早い順）**：
+      ```sql
+      select coalesce(i.uni || ' ' || i.fac, o.kouza) as gakubu, count(*) as kensu,
+             min(case when i.id is null then '2027-01-04' when i.deliver like '%1週間以内%' then ((o.paid_at at time zone 'Asia/Tokyo')::date + 7)::text else i.deliver end) as kigen
+      from kouza_orders o left join kouza_irai i on o.kouza = 'irai' || substr(i.no, 2)
+      where o.status = 'paid' and not coalesce(o.test, false) and (i.id is not null or o.kouza in ('wsho','kbun','ksho','mhou','mseikei','msho','mbun','mkeiei','mjoho','mkokusai','azen','rbun','ckyotsu','cbun','chou','hteitei','kdai','kgaku','dshi','rits'))
+      group by 1 order by 3, 2 desc;
+      ```
     - Slack（売上通知と同じ所・名前は出さない）：申し込み・返事・18時間たっても未返事（`irai-hourly.mjs`。1時間ごと・1件1回）・支払い。
     - 見本：`?pv=irai`（`&step=list`・`&uni=大学名`）・`?pv=iraik`。確かめ：`node scripts/check-oya.mjs`（申し込み → 返事 → 支払い）。
   - 中を見る：スタッフ用リンクで `?look=部屋の id`（① だけで見られる）。確かめ：`node scripts/check-kouza-room.mjs`（お金と部屋）・`node scripts/check-daigaku.mjs`（20学部の画面。1分ほど）。

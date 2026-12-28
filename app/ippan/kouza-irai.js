@@ -95,7 +95,7 @@
       var b = s.querySelector('[type="submit"]'); b.disabled = true; b.textContent = '送っています…';
       var now = soku(pick()), ok = function (r) { L = r.irai; S = { uni: '', fac: '', note: '' }; picked = ''; draw(); window.scrollTo(0, 0); 
         var g = r.no && L.filter(function (x) { return x.no === r.no; })[0]; if (g && g.status === 'ok') { window.Kouza.irai = g; window.Kouza._daiOk = true; window.Kouza.open('irai' + g.no.slice(1)); window.Kouza._daiOk = false; return; }   // 徹底解説がある所：そのまま値段と支払いの画面へ
-        X().toast('申し込みを受け付けました'); };
+        X().toast(now ? '申し込みが多いため、先にお返事します' : '申し込みを受け付けました'); };
       if (X().PV) return ok({ no: 'R482915', irai: [{ no: 'R482915', uni: S.uni, fac: S.fac, note: S.note, status: now ? 'ok' : 'new', deliver: now ? T().watasu : '', reply: '', at: new Date().toISOString() }].concat(L) });
       X().api('irai_add', { uni: S.uni, fac: S.fac, note: S.note }).then(ok, function (x) { b.disabled = false; b.textContent = btnText(); say(x.message === 'too_many' ? '申し込みの数が多くなっています。お返事のあとに、また申し込めます' : x.message === 'not_open' ? '受付は、もうすぐ始まります' : 'うまく送れませんでした。通信を確かめて、もう一度押してください'); });
     };

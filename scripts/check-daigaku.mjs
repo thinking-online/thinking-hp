@@ -2,7 +2,9 @@
 // 全部の学部の紹介・申込・支払い後・ひらいた後・保護者のページを、320・390 × 昼・夜で。見た目（check-app.js の LOOKS）・横のはみ出し・エラー・大事な言葉（英語だけ・1/4・値段）
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), rq = createRequire(import.meta.url), { chromium } = rq('playwright');
-await import('../app/ippan/daigaku.js'); const src = fs.readFileSync(path.join(ROOT, 'scripts/check-app.js'), 'utf8'), a0 = src.indexOf('const LOOKS = ') + 14, LOOKS = eval('(' + src.slice(a0, src.indexOf('\n};\n', a0) + 2) + ')');
+await import('../app/ippan/daigaku.js'); await import('../app/ippan/daigaku-irai.js');
+{ const C = globalThis.DAIGAKU.chumon, ids = [...globalThis.DAIGAKU.sets, ...C].map(x => x.id), rs = C.flatMap(x => x.rooms.map(r => [x.id, r.id])); if (new Set(ids).size !== ids.length || C.some(x => !/^[a-z]{3,9}\d{1,2}$/.test(x.id)) || rs.some(([i, r]) => !r.startsWith(i + '-') || r.length > 20)) { console.log('NG 20セット以外の表：id が重なっているか、形がちがう'); process.exit(1); } }
+ const src = fs.readFileSync(path.join(ROOT, 'scripts/check-app.js'), 'utf8'), a0 = src.indexOf('const LOOKS = ') + 14, LOOKS = eval('(' + src.slice(a0, src.indexOf('\n};\n', a0) + 2) + ')');
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp' }, H = 'https://thinking-online.com', bad = new Set(), J = [];
 const ids = globalThis.DAIGAKU.sets.map(s => s.id), before = '2026-12-29T10:00:00+09:00', after = '2027-01-05T10:00:00+09:00';
 const P = [['/app/ippan/kouza/?c=daigaku', before, '英語だけ'], ['/app/ippan/kouza/?c=mhou', '2027-01-02T10:00:00+09:00', '1/4（月）にひらきます', '12/31'], ['/app/ippan/kouza/?c=mhou', after, 'お支払いのあと、自動でひらきます', '12/31']];

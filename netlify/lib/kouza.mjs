@@ -16,6 +16,7 @@ import { db, dbAll, setting } from './db.mjs';
 import { slackSales } from './kyotsu-notify.mjs';
 import { tellSold } from './uriage.mjs';
 import '../../app/ippan/daigaku.js';   // 大学・学部別の20セットの表（画面と同じ1つのファイル）。globalThis.DAIGAKU に入る
+import '../../app/ippan/daigaku-irai.js';   // 20セット以外の表（DAIGAKU.chumon）。daigaku.js の後に読む
 
 const DAI = globalThis.DAIGAKU;
 
@@ -54,9 +55,11 @@ export const COURSES = new Proxy({
 /* 大学・学部別の20セット（表は app/ippan/daigaku.js だけ）：支払いリンクは daigaku の1本を共用。grants … 払うと、その学部の部屋が全部開く（部屋を足すと、もう払った人にも自動で加わる） */
 for (const s of DAI.sets) COURSES[s.id] = { name: s.name + ' 英語', price: DAI.price, link: 'daigaku', dai: true, grants: s.rooms.map(r => r.id) };
 /* 学部の部屋（申し込む物ではないので COURSES には入れない）{ 部屋の id: 名前 } */
-export const DROOMS = Object.fromEntries(DAI.sets.flatMap(s => s.rooms.map(r => [r.id, s.name + ' ' + r.name])));
+export const DROOMS = Object.fromEntries([...DAI.sets, ...DAI.chumon].flatMap(s => s.rooms.map(r => [r.id, s.name + ' ' + r.name])));
+const CHROOM = new Set(DAI.chumon.flatMap(s => s.rooms.map(r => r.id)));   // 20セット以外の部屋は、1/4 を待たずに開く
+export const chumonOf = x => DAI.chumon.find(s => s.uni === x.uni && s.fac === x.fac) || null;
 /* 買った人に部屋を開くか（cfg … settings の kouza_room）。学部の部屋は、open に入れてあっても DAI.open（1/4 0:00）までは開かない */
-export const roomOpen = (cfg, id, now = Date.now()) => !!(cfg && cfg.open && cfg.open[id]) && (!DROOMS[id] || now >= Date.parse(DAI.open));
+export const roomOpen = (cfg, id, now = Date.now()) => !!(cfg && cfg.open && cfg.open[id]) && (!DROOMS[id] || CHROOM.has(id) || now >= Date.parse(DAI.open));
 /* okke … 中身のもとが Dr.okke の解説の講座（塾長 2026/12/22：塾生以外に売ってよいと確かめていない）。印がある間は、kouza_pay.live にリンクがあっても受付中にならず、申し込めない（確かめる人の pre・test は今のまま）。
    オリジナルに差しかえて、別の担当の確かめが0件になってから外す（手順は scripts/kouza-room/SASHIKAE.md）。リンクを共用する科目（数学・理科）は、全部の印が外れるまで1つも開かない */
 export const mada = link => Object.entries(COURSES).some(([id, c]) => c.okke && (c.link || id) === link);
@@ -109,6 +112,14 @@ export async function paidMap(memberId) {
     const now = Date.now();
     // 解約を予約した人は、払った期間の終わり（cancel_at）までは本入部のまま。過ぎたら Webhook が来なくても外す
     for (const r of await ordersOf(memberId)) if (r.status === 'paid' && !ended(r, now)) for (const k of [r.kouza, ...((COURSES[r.kouza] || {}).grants || [])]) o[k] = true;   // セットは、中の講座も開く
+    const ir = Object.keys(o).filter(isIrai);
+    if (ir.length) try {   // 20セット以外：払った大学・学部の中身（できた物）を開く。読めなくても、ほかの講座は開いたまま
+      const at = Object.fromEntries((await ordersOf(memberId)).map(r => [r.kouza, r.paid_at]));
+      for (const x of (await db('kouza_irai?select=no,uni,fac,deliver&member_id=eq.' + encodeURIComponent(memberId) + '&no=in.(' + ir.map(k => 'R' + k.slice(4)).join() + ')')) || []) {
+        const s = chumonOf(x); o['irai' + x.no.slice(1)] = { n: x.uni + ' ' + x.fac + ' 英語', c: s ? s.id : '', d: x.deliver, p: at['irai' + x.no.slice(1)] };
+        if (s) for (const k of [s.id, ...s.rooms.map(r => r.id)]) o[k] = true;
+      }
+    } catch (e) { console.error('kouza chumon', e.message); }
     return o;
   } catch (e) { console.error('kouza paidMap', e.message); return {}; }
 }
@@ -152,7 +163,7 @@ export async function view(member, id) {
   }).filter(p => p.open && !COURSES[id].hidden);
   const first = plans[0] || null;
   return {
-    id, name: ir ? ir.name : COURSES[id].name, price: COURSES[id].price, deliver: ir ? ir.deliver : undefined,   // deliver … 渡せる日（申し込みの返事）
+    id, name: ir ? ir.name : COURSES[id].name, price: COURSES[id].price, deliver: ir ? ir.deliver : undefined, cid: ir ? (chumonOf(ir) || {}).id : undefined,   // deliver … 渡せる日（申し込みの返事）
     open: !!first, test: plans.some(p => p.test), pre: plans.some(p => p.pre),
     plans: COURSES[id].plans ? plans : undefined,   // 本入部だけ（月払い・年払いのうち受付中の物）
     status: o ? (ended(o) ? 'canceled' : o.status) : 'none', appNo: o ? o.app_no : '', plan: o ? o.plan || '' : '', paidAt: o && o.status === 'paid' && !ended(o) ? o.paid_at : null,

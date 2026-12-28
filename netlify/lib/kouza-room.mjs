@@ -178,11 +178,11 @@ export async function save(member, b) {
 
 /* 大学・学部別：過去問の徹底解説（PDF）。その学部を払った人に、1/4 0:00 から（確かめる人・スタッフは前から）。表は app/ippan/daigaku.js の KAISETSU。y … '2026' か '2026-0201' */
 export async function kaisetsu(member, b) {
-  const D = globalThis.DAIGAKU, s = D.sets.find(x => x.id === String(b.kouza || '')), k = s && s.kaisetsu.find(x => x[0] + (x[1] ? '-' + x[1] : '') === String(b.y || ''));
+  const D = globalThis.DAIGAKU, s = [...D.sets, ...D.chumon].find(x => x.id === String(b.kouza || '')), k = s && s.kaisetsu.find(x => x[0] + (x[1] ? '-' + x[1] : '') === String(b.y || ''));
   if (!k) throw err('bad_kouza');
   if (!member.tester) {
     if (!(await haveMap(member))[s.id]) throw err('not_paid');
-    if (Date.now() < Date.parse(D.open)) throw err('not_ready');
+    if (D.sets.includes(s) && Date.now() < Date.parse(D.open)) throw err('not_ready');
   }
   const p = 'kaisetsu/' + s.id + '/' + b.y + '.pdf', url = (await sign([p], 1800))[p];
   if (!url) throw err('not_ready');

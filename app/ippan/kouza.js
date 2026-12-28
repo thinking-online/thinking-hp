@@ -199,7 +199,7 @@
   var DAI = window.DAIGAKU || { price: 39800, open: '2027-01-04T00:00:00+09:00', sets: [] };
   var DAIG = ALL.filter(function (c) { return c.id === 'daigaku'; })[0]; DAIG.price = DAI.price;
   DAIG.subs = DAI.sets.map(function (t) { return { id: t.id, name: t.name + ' 英語', uni: t.uni, nittei: t.nittei, vols: t.vols, rooms: t.rooms, kaisetsu: t.kaisetsu }; });
-  DAI.sets.forEach(function (t) { t.rooms.forEach(function (r) {
+  DAI.sets.concat(DAI.chumon || []).forEach(function (t) { t.rooms.forEach(function (r) {
     ALL.push({ id: r.id, set20: t.id, hidden: true, room: true, art: '/app/img/5a594d48d9.webp', item: '/app/img/2f14a40571.webp', g: '志', en: 'BY UNIVERSITY', kind: 'kouza', tag: '大学・学部別', name: t.name + ' ' + r.name, color: 'var(--s-en)', price: 0, open: false, fix: {}, an: { faq: [] } });
   }); });
   var LIST = ALL.filter(function (c) { return !c.hidden; });   // 画面に出す講座
@@ -283,13 +283,18 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function yen(n) { return Number(n).toLocaleString('ja-JP'); }
   function find(id) {   // irai＋6けた … 20セット以外の申し込みに返事した物（kouza-irai.js）。名前と渡す日は、サーバーの答えで入る
-    if (/^irai\d{6}$/.test(id)) { var ir = {}, ik, r0 = Kouza.irai; for (ik in DAIG) ir[ik] = DAIG[ik]; ir.id = id; ir.irai = true; ir.group = 'daigaku'; ir.subs = null; ir.rooms = []; ir.an = {}; ir.name = r0 && 'irai' + r0.no.slice(1) === id ? r0.uni + ' ' + r0.fac + ' 英語' : '大学・学部別講座（お申し込みの学部）'; ir.deliver = r0 && ir.name.indexOf(r0.uni) === 0 ? r0.deliver : ''; return ir; }   // 科目（数学1A など）は、まとめの講座（数学）に名前と単元をかぶせて返す
+    if (/^irai\d{6}$/.test(id)) { var ir = {}, ik, r0 = Kouza.irai; for (ik in DAIG) ir[ik] = DAIG[ik]; var h0 = Kouza.have && Kouza.have[id], hv = h0 && h0.n ? h0 : null; ir.id = id; ir.irai = true; ir.group = 'daigaku'; ir.subs = null; ir.rooms = []; ir.an = {}; ir.name = r0 && 'irai' + r0.no.slice(1) === id ? r0.uni + ' ' + r0.fac + ' 英語' : '大学・学部別講座（お申し込みの学部）'; ir.deliver = r0 && ir.name.indexOf(r0.uni) === 0 ? r0.deliver : ''; if (hv) { ir.name = hv.n; ir.deliver = hv.d; ir.paidAt = hv.p; } return nakami(ir, hv && hv.c); }   // 科目（数学1A など）は、まとめの講座（数学）に名前と単元をかぶせて返す
     for (var i = 0; i < ALL.length; i++) {
       var c = ALL[i]; if (c.id === id) return c;
       if (c.set && c.set.id === id) { var t = {}, z; for (z in c) t[z] = c[z]; for (z in c.set) t[z] = c.set[z]; t.group = c.id; t.subs = null; t.set = null; t.units = null; t.members = c.subs; t.open = !!c.setOpen; return t; }   // 3学年セット
       for (var j = 0; j < (c.subs || []).length; j++) if (c.subs[j].id === id) { var o = {}, k; for (k in c) o[k] = c[k]; for (k in c.subs[j]) o[k] = c.subs[j][k]; o.group = c.id; o.subs = null; o.set = null; o.an = {}; for (k in c.an) if (k !== 'title') o.an[k] = c.an[k]; return o; }
     }
     return null;
+  }
+  /* 20セット以外：できた中身（daigaku-irai.js の NAKAMI）を、買った人の講座に付ける */
+  function nakami(c, cid) {
+    var s = (DAI.chumon || []).filter(function (x) { return x.id === cid; })[0]; c.cid = cid || ''; c.kaisetsu = s ? s.kaisetsu : [];
+    c.rooms = s ? s.rooms.map(function (r) { return { id: r.id, name: r.name, vols: r.vols, ready: !!(find(r.id) || {}).ready }; }) : []; c.ready = c.rooms.some(function (r) { return r.ready; }); return c;
   }
   function has(have, c) { return !!(have && (have[c.id] || (c.subs || []).some(function (x) { return have[x.id]; }))); }   // 払い済みか（まとめの講座は、どれか1科目でも）
   function qn(c) { return (c.units || []).reduce(function (n, g) { return g[1].reduce(function (m, u) { return m + u[1]; }, n); }, 0); }
@@ -677,7 +682,7 @@
   function ownBig(c, wait) {
     var p = progOf(c), n = nextOf(p);
     var h = '<article class="kz-own" style="--kz-c:' + c.color + '"><button type="button" class="kz-own-h" data-kz-mine="' + c.id + '">' + (c.ready ? ring(p, wait) : '<span class="kz-ring wait lock"><span>' + ic('clock') + '</span></span>') + '<span class="m"><b>' + esc(c.name) + '</b><span>' + (!c.ready ? (c.irai ? 'お支払い済み' : c.dai ? (daiAfter() ? 'ひらいています' : 'お支払い済み・1/4（月）にひらきます') : 'お支払い済み・部屋は準備中') : wait ? '進み具合を読んでいます' : p ? (p.next || p.d < p.n ? '完成した単元 ' + p.fin + ' / ' + p.un : '全部の単元が完成') : 'ひらいています') + '</span></span>' + (c.ready ? '<span class="kz-chev">' + ic('chev') + '</span>' : '') + '</button>';
-    if (!c.ready && c.dai) return h + '<p class="kz-own-n">' + (c.irai ? 'お申込みを受け付けました。渡す日は、上を押すと見られます' : daiAfter() ? '過去問の徹底解説は、もう見られます。上を押してください。問題集は、できた物から加わります' : 'お申込みを受け付けました。1/4（月）になったら、ここから入れます') + '</p></article>';
+    if (!c.ready && c.dai) return h + '<p class="kz-own-n">' + (c.irai ? (c.kaisetsu.length ? '過去問の徹底解説は、もう見られます。上を押してください。問題集は、できた物から加わります' : 'お申込みを受け付けました。渡す日は、上を押すと見られます') : daiAfter() ? '過去問の徹底解説は、もう見られます。上を押してください。問題集は、できた物から加わります' : 'お申込みを受け付けました。1/4（月）になったら、ここから入れます') + '</p></article>';
     if (!c.ready) return h + '<p class="kz-own-n">部屋がひらいたら、公式LINEでお知らせします。買った講座は、ずっと見られます</p></article>';
     h += '<button type="button" class="kz-own-go" data-kz-mine="' + c.id + '" data-go="next"' + (wait ? ' disabled' : '') + '><span><small>' + n.k + '</small><strong>' + esc(n.t) + '</strong>' + (n.m ? '<em>' + n.m + '</em>' : '') + '</span><i>' + ic('chev') + '</i></button>';
     if (p && p.due) h += '<button type="button" class="kz-own-rev" data-kz-mine="' + c.id + '" data-go="rev"><span>今日の復習</span><b class="t-num">' + p.due + '</b>問' + ic('chev') + '</button>';
@@ -820,7 +825,7 @@
         s.querySelectorAll('[data-kd-pdf]').forEach(function (b) { b.onclick = function () {   // 徹底解説の PDF。先に空の窓を開けておく（押した後の通信を待つと、iPhone が窓を止める）
           if (X.pv) { if (window.IPB) IPB.toast('見本なので、開きません'); return; }
           var w = window.open('', '_blank'); b.disabled = true;
-          X.api('room_kaisetsu', { kouza: c.id, y: b.dataset.kdPdf }).then(function (r) { b.disabled = false; if (w) w.location.href = r.pdf.url; else location.href = r.pdf.url; }, function () { b.disabled = false; if (w) w.close(); if (window.IPB) IPB.toast('ひらけませんでした。もう一度押してください'); });
+          X.api('room_kaisetsu', { kouza: c.cid || c.id, y: b.dataset.kdPdf }).then(function (r) { b.disabled = false; if (w) w.location.href = r.pdf.url; else location.href = r.pdf.url; }, function () { b.disabled = false; if (w) w.close(); if (window.IPB) IPB.toast('ひらけませんでした。もう一度押してください'); });
         }; });
         var ag = s.querySelector('[data-kz-again]'); if (ag) ag.onclick = function () { tries = 0; draw('check'); load('check'); };
         var ny = s.querySelector('[data-kz-notyet]'); if (ny) ny.onclick = function () { draw(); };
@@ -861,8 +866,8 @@
         X.api('kouza', { kouza: c.id }).then(function (r) {
           v = r.kouza;
           if (v.choose) { c = find(id); return draw(''); }   // 数学・理科：まだどの科目も申し込んでいない
-          if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; c.paidAt = v.paidAt; }
-          if (c.subs && v.id !== c.id) { c = find(v.id) || c; if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; c.paidAt = v.paidAt; } }  // 支払いから戻った時：いちばん新しい申込の科目
+          if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; c.paidAt = v.paidAt; nakami(c, v.cid); }
+          if (c.subs && v.id !== c.id) { c = find(v.id) || c; if (c.irai && v.name) { c.name = v.name; c.deliver = v.deliver; c.paidAt = v.paidAt; nakami(c, v.cid); } }  // 支払いから戻った時：いちばん新しい申込の科目
           if (v.status === 'paid') { if (X.paid) X.paid(c.id, c.members || c.rooms); return draw(st === 'check' ? 'new' : ''); }
           if (st === 'check' && ++tries < 20) { draw('check'); return setTimeout(function () { load('check'); }, 3000); }   // 1分まで待つ
           draw(st === 'check' ? 'slow' : '');

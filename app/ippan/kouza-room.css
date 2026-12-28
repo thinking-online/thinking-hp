@@ -5,6 +5,7 @@
 .rm svg { width: 20px; height: 20px; flex: none; }
 .rm-top { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
 .rm-back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; padding: 0 12px 0 4px; border: 0; background: none; color: var(--accent); font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.rm-back { min-width: 0; max-width: 100%; } .rm-back > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .rm-back > svg { flex: none; } /* 学部の名前が長い時（320px）は「…」で収める */
 
 /* 講座のホーム */
 .rm-hero { margin-top: 6px; padding: 20px; border-radius: var(--r-xl); background: var(--brand); color: var(--on-brand); overflow: hidden; }

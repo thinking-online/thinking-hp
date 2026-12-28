@@ -73,6 +73,7 @@
       ['mjoho-kuusho', '空所補充', [2]],
       ['mjoho-gokei', '語形変化', [3]],
       ['mjoho-kaiwa', '会話文', [4]],
+      ['mjoho-moshi', '総合模試', [6, 7]],
     ],
     mkokusai: [
       ['mkokusai-senryaku', '戦略編', [0]],

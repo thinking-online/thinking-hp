@@ -33,7 +33,7 @@ document.getElementById("rest").innerHTML = `
     <h2><span class="nw">作ってほしい過去問を</span><span class="nw">送れます。</span></h2>
     <p>大学・学部・年度を選んで送ると、THINKINGの作成リストに入ります。一覧にない年度や、細かい希望も書けます。公開したら、公式LINEでお知らせします。</p>
     <button type="button" class="go" data-rq>リクエストする</button>
-    <a class="lk" id="moreLine" href="#" target="_blank" rel="noopener">急ぎの時・質問は、公式LINEへ</a>
+    <a class="lk" id="moreLine" href="#" target="_blank" rel="noopener">お急ぎの時は、公式LINEへ</a>
     <details><summary>正解の確かめ方<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p>解答は、大学の公式解答、または市販の解答・ほかの答えと照合し、ずれがないかを確認しています。年度によって扱う大問が一部だけの時は、その年度の本に範囲を書いています。</p></details>
   </section></div>
 <button type="button" class="fab" id="fab" data-rq><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><span><i>過去問を</i>リクエスト</span></button>

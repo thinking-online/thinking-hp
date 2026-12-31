@@ -523,9 +523,10 @@ function hardColors(file) {
         P = (await g.evaluate(() => IPPlan.current())).plan;
         const t1 = P.mats[0].id;
         if (P.days[2].some(x => x.id === t1) || !P.days[3].some(x => x.id === t1)) bad.push(gt + '「次の日へ」で、次の日に回らない');
-        await g.click('[data-day="5"]'); await g.waitForTimeout(400); await g.click('#plSheet .pl-rest'); await g.waitForTimeout(200); await g.click('#plShGo'); await g.waitForTimeout(500);   // 休みにする
+        const now = Math.floor((Date.now() - Date.parse('2026-12-23T00:00:00+09:00')) / 86400e3), K = now < 5 ? 5 : Math.min(13, Math.max(10, now + 1));   // 休みにする日は、まだ来ていない日で（過ぎた日だと割り直す先が変わり、12/31 に止まった）
+        await g.click('[data-day="' + K + '"]'); await g.waitForTimeout(400); await g.click('#plSheet .pl-rest'); await g.waitForTimeout(200); await g.click('#plShGo'); await g.waitForTimeout(500);   // 休みにする
         P = (await g.evaluate(() => IPPlan.current())).plan;
-        if (P.days[5].length || units(P, P.mats.find(m => /ターゲット1900/.test(m.name)).id) !== 300) bad.push(gt + '1日を休みにすると、範囲の教材が割り直されない');
+        if (P.days[K].length || units(P, P.mats.find(m => /ターゲット1900/.test(m.name)).id) !== 300) bad.push(gt + '1日を休みにすると、範囲の教材が割り直されない');
         try { PLAN.cleanPlan(P); } catch (e) { bad.push(gt + '直したあとの計画を、受け口が断る（' + e.message + '）'); }
         await g.click('#campbar [data-ct="room"]'); await g.waitForTimeout(300);
         if (!(await g.$('#s-win.on #plToday .pl-card'))) bad.push(gt + '計画を作ったあと、合宿の画面に今日の計画が出ない');

@@ -76,13 +76,13 @@ export async function check() {
       db('settings?select=value&key=eq.zoom'),
       db('zoom_rooms?select=meeting_id,problems&active=eq.true'),
       db('room_meetings?select=meeting_uuid&finalized_at=is.null&ended_at=lt.' + iso(6 * H) + '&ended_at=gte.' + iso(72 * H)),
-      db('room_meetings?select=meeting_uuid&ended_at=is.null&started_at=lt.' + iso(24 * H) + '&started_at=gte.' + iso(72 * H)),
+      db('room_meetings?select=meeting_uuid&ended_at=is.null&started_at=lt.' + iso(31 * H) + '&started_at=gte.' + iso(72 * H)),   // Zoom の会議は30時間で切れて開き直されるので、31時間を過ぎても終わりが来ない時だけ（2026/12/31）
       db('room_meetings?select=meeting_uuid&or=(started_at.gte.' + iso(72 * H) + ',ended_at.gte.' + iso(72 * H) + ')&limit=1'),
       db('room_meetings?select=meeting_uuid&started_at=gte.' + encodeURIComponent(from) + '&started_at=lt.' + encodeURIComponent(to) + '&limit=200'),
       db('room_sessions?select=id&source=eq.report&joined_at=gte.' + encodeURIComponent(from) + '&joined_at=lt.' + encodeURIComponent(to) + '&limit=500')]);
     const on = cfg[0] && cfg[0].value && cfg[0].value.enabled;
     if (on && unfin.length) problems.push('終わった自習室の会議 ' + unfin.length + '件が、6時間たっても Zoom のレポートで確定していません');
-    if (on && open.length) problems.push('始まった自習室の会議 ' + open.length + '件に、1日たっても Zoom から「終わり」の知らせが来ていません');
+    if (on && open.length) problems.push('始まった自習室の会議 ' + open.length + '件に、31時間たっても Zoom から「終わり」の知らせが来ていません');
     if (on && rooms.length && !recent.length) problems.push('自習室の Zoom 会議があるのに、3日間 Zoom からの知らせが1件もありません（使われていないだけかもしれません）');
     const bad = rooms.filter(r => r.problems && r.problems.length);
     if (on && bad.length) problems.push('自習室の Zoom 会議の設定に問題があります（' + bad.length + '件。管理画面の自習室で確かめてください）');

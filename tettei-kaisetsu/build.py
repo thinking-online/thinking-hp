@@ -436,7 +436,7 @@ def render_overview(b) -> str:
                      ov.get("structure_cls", ["c key", "", "", "c nowrap", "c nowrap"])))
     extra_tables(False)
     out.append('<h2>時間配分</h2>')
-    out.append(table(["順番", "やること", "時間", "ねらい"], ov["time_plan"], "", ["c key", "", "c nowrap", ""]))
+    out.append(table(["順番", "やること", ov.get("time_col", "時間"), "ねらい"], ov["time_plan"], "", ["c key", "", "c nowrap", ""]))
     out.append('<h2>差がつく所</h2>')
     out.append(table(["どこで", "何が起きるか", "対策"], ov["diff_points"], "diff", ["key", "", ""]))
     if ov.get("notes"):

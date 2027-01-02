@@ -3,7 +3,7 @@ import os,re
 R='preview/frgm5syfp9/'
 t=open(R+'hp/index.html').read()
 t=re.sub(r'(?<![\w/])img/(\d\d\.)',r'../hp/img/\1',t)
-M=[('毎日の進め方','予定・復習・自習室・質問','#tp'),('志望校から選ぶ','大学と学部ごとの対策','#gk'),('先輩の話','どこから、どう進んだか','#sp'),('保護者の方へ','届くレポートと、家でのこと','section.p3'),('料金と入り方','月の費用と、始めるまで',''),('THINKINGについて','代表・出演と掲載・会社','about'),('よくある質問','入る前に、聞いておきたいこと','faq')]
+M=[('毎日の進め方','予定・復習・自習室・質問','#tp'),('志望校から選ぶ','大学と学部ごとの対策','#gk'),('先輩の話','どこから、どう進んだか','#sp'),('保護者の方へ','届くレポートと、家でのこと','section.p3'),('料金と始め方','月の費用と、始めるまで',''),('THINKINGについて','代表・出演と掲載・会社','about'),('よくある質問','入る前に、聞いておきたいこと','faq')]
 css='''<style>
 .ub{width:44px;height:44px;margin-left:-8px;position:relative;flex:none;color:#fff;transition:width .3s,margin .3s,opacity .3s}.ub i{position:absolute;left:10px;right:10px;height:2px;background:currentColor;border-radius:2px;transition:transform .3s,top .3s}.ub i:first-child{top:17px}.ub i:last-child{top:25px}.uo .ub i{top:21px}.uo .ub i:first-child{transform:rotate(45deg)}.uo .ub i:last-child{transform:rotate(-45deg)}
 nav .ul{display:none}nav:not(.um) .ub{width:0;margin-left:-20px;opacity:0;visibility:hidden;overflow:hidden}
@@ -30,7 +30,7 @@ function f(){n.classList.toggle('um',scrollY>innerHeight*.9)}addEventListener('s
 function o(v){H.classList.toggle('uo',v);b.setAttribute('aria-expanded',v);b.setAttribute('aria-label',v?'メニューを閉じる':'メニューを開く');u.textContent='';if(v)p.querySelector('a').focus({preventScroll:true});else b.focus({preventScroll:true})}
 b.onclick=function(){o(!H.classList.contains('uo'))};s.onclick=function(){o(false)};
 D.addEventListener('keydown',function(e){if(!H.classList.contains('uo'))return;if(e.key==='Escape')o(false);if(e.key==='Tab'){var L=[b].concat([].slice.call(p.querySelectorAll('a'))),i=L.indexOf(D.activeElement);e.preventDefault();L[(i+(e.shiftKey?-1:1)+L.length)%L.length].focus()}});
-D.querySelectorAll('[data-g]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var g=a.dataset.g;if(g==='about'){location.href='../hp-an3/';return}var x=g==='faq'?D.querySelector('details').closest('section'):g==='end'?D.querySelector('section.sg .xco')||D.querySelector('section.sg'):g?D.querySelector(g):null;if(!x){if(!H.classList.contains('uo'))o(true);u.textContent='「料金と入り方」のページは、これから作ります。';return}o(false);scrollTo({top:g==='end'?H.scrollHeight:x.getBoundingClientRect().top+scrollY,behavior:'instant'})})})})()</script></body>'''
+D.querySelectorAll('[data-g]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var g=a.dataset.g;if(g==='about'){location.href='../hp-an3/';return}var x=g==='faq'?D.querySelector('details').closest('section'):g==='end'?D.querySelector('section.sg .xco')||D.querySelector('section.sg'):g?D.querySelector(g):null;if(!x){if(!H.classList.contains('uo'))o(true);u.textContent='「料金と始め方」のページは、これから作ります。';return}o(false);scrollTo({top:g==='end'?H.scrollHeight:x.getBoundingClientRect().top+scrollY,behavior:'instant'})})})})()</script></body>'''
 t=t.replace('</body>',js)
 K=open(D+'mv.css').read();t=t.replace('</head>','<style>'+K+'</style></head>',1)
 k='<section id="tp" class="d t2">';assert t.count(k)==1;t=t.replace(k,open(D+'mv.html').read()+k)

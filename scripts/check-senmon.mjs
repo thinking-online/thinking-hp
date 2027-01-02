@@ -2,7 +2,7 @@
 // 学部どうしの同じ文の割合・題名と説明文と見出しの重なり・「大学が運営・監修…」・根拠のいる言葉
 import fs from 'fs';
 const R = 'preview/frgm5syfp9/', MAX = 35;
-const L = fs.readdirSync(R).filter(d => /^hp-(?!an1$|a$)/.test(d) && fs.existsSync(R + d + '/index.html'));
+const L = fs.readdirSync(R).filter(d => /^hp-(?!an\d$|a$)/.test(d) && fs.existsSync(R + d + '/index.html'));
 const read = d => { const s = fs.readFileSync(R + d + '/index.html', 'utf8'), b = s.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, '').replace(/<br[^>]*>|<\/?(span|b|em|i|wbr)\b[^>]*>/g, '');
   const T = b.replace(/<head[\s\S]*?<\/head>/, '').replace(/<[^>]+>/g, '\n').split('\n').map(x => x.replace(/\s+/g, '')).filter(x => x.length >= 6), a = T.join(''), G = new Set(); for (let i = 0; i + 8 <= a.length; i++) G.add(a.slice(i, i + 8));
   return { d, G, a, title: (/<title>([^<]*)/.exec(s) || [])[1], desc: (/name="description"[^>]*content="([^"]*)/.exec(s) || [])[1], h1: ((/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(b) || [])[1] || '').replace(/<[^>]+>|\s/g, '') }; };

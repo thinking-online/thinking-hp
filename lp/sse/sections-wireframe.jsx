@@ -18,17 +18,17 @@ function AuthoritySection() {
     {
       thumb: "../../assets/media-r25-1.png",
       url: "https://r25.jp/companies/all-day-thinking/interview/1026804627472908290",
-      caption: "新R25でインタビュー掲載！",
+      caption: "新R25の企業インタビューに掲載！",
     },
     {
       thumb: "../../assets/media-r25-2.png",
       url: "https://r25.jp/companies/all-day-thinking/interview/970960432984489985",
-      caption: "英語指導の手法が紹介！",
+      caption: "英語の勉強法も、新R25に掲載！",
     },
     {
       thumb: "../../assets/media-tv.png",
       url: "https://powered-by-tv.com/2023/08/12/powernews11/",
-      caption: "東京MXで指導が紹介！",
+      caption: "番組で指導が紹介！（web配信）",
     },
   ];
 
@@ -49,7 +49,7 @@ function AuthoritySection() {
             <span className="eyebrow">MEDIA / TRUST</span>
             <h2 className="section-title">メディア掲載実績</h2>
             <p className="section-lead">
-              運営塾 <strong>THINKING</strong> が各メディアで取り上げられています。タップで記事へ。
+              運営塾 <strong>THINKING</strong> が新R25と番組で紹介されています。タップで記事へ。
             </p>
           </div>
         </div>

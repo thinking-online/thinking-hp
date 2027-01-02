@@ -1,4 +1,4 @@
-# メニューと「書籍・テレビ出演・メディア掲載」の場面を hp に足す（gen.py から読む）
+# メニューと「書籍・SNS・メディア掲載」の場面を hp に足す（gen.py から読む）
 import os,re
 R='preview/frgm5syfp9/'
 t=open(R+'hp/index.html').read()

@@ -135,17 +135,17 @@ function MediaSection() {
         <div className="media-grid">
           <div className="media-card">
             <div className="media-card-img">
-              <img src="assets/media-mx.png" alt="東京MX Powered by TV 元気ジャパン" loading="lazy" />
+              <img src="assets/media-mx.png" alt="番組 Powered by TV 元気ジャパン" loading="lazy" />
             </div>
-            <span className="media-tag">TV BROADCAST</span>
-            <h3>東京MX「Powered by TV」で紹介</h3>
-            <p>偏差値40台からの逆転を可能にする独自の英語メソッドと、生徒一人ひとりに寄り添う個別コーチング体制が評価され、番組で紹介されました。</p>
+            <span className="media-tag">WEB PROGRAM</span>
+            <h3>番組「Powered by TV」で紹介</h3>
+            <p>偏差値40台からの逆転を可能にする独自の英語メソッドと、生徒一人ひとりに寄り添う個別コーチング体制が、番組で紹介されました（2023年・web配信）。</p>
             <a href="https://powered-by-tv.com/2023/08/12/powernews11/" target="_blank" rel="noopener" className="media-link">記事を読む →</a>
           </div>
           <div className="media-card">
             <span className="media-tag">WEB MEDIA</span>
-            <h3>新R25 単独インタビュー掲載</h3>
-            <p>徹底的な数字分析に基づいた戦略と、再現性を担保する指導メソッドが評価され、代表・朝倉が単独インタビューを受けました。</p>
+            <h3>新R25 企業インタビュー掲載</h3>
+            <p>徹底的な数字分析に基づいた戦略と、再現性を担保する指導メソッドについて、代表・朝倉がインタビューで話しました。</p>
           </div>
           <div className="media-card">
             <span className="media-tag">OPERATION</span>

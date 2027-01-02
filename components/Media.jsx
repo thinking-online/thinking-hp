@@ -6,7 +6,7 @@ const Media = () => {
       pub: "新R25",
       kind: "WEB INTERVIEW",
       title: "ドS管理で、逆転合格へ。完全\"子\"別、人生を変えるオンライン塾。",
-      meta: "塾代表インタビュー",
+      meta: "企業インタビュー掲載",
       url: "https://r25.jp/companies/all-day-thinking/interview/1026804627472908290",
       featured: true,
     },
@@ -15,15 +15,15 @@ const Media = () => {
       pub: "新R25",
       kind: "WEB INTERVIEW",
       title: "偏差値42→70早稲田大卒。最強の\"脳内インストール\"英語学習法。",
-      meta: "英語指導インタビュー",
+      meta: "企業インタビュー掲載",
       url: "https://r25.jp/companies/all-day-thinking/interview/970960432984489985",
     },
     {
       thumb: "assets/media-tv.png",
-      pub: "東京MX",
-      kind: "TV BROADCAST",
-      title: "首都圏・東京MXの番組で、私立文系向け個別指導の現場が紹介されました。",
-      meta: "地上波テレビ出演",
+      pub: "Powered by TV",
+      kind: "WEB PROGRAM",
+      title: "番組「Powered by TV 元気ジャパン」で、受験の王様の個別指導が紹介されました。",
+      meta: "番組で紹介（2023年・web配信）",
       url: "https://powered-by-tv.com/2023/08/12/powernews11/",
     },
   ];
@@ -36,11 +36,11 @@ const Media = () => {
         <div className="section-head">
           <span className="eyebrow"><i>Press · As featured in</i></span>
           <h2 className="section-title">
-            メディア掲載 / <em>取材実績</em>
+            メディア<em>掲載</em>
           </h2>
           <p className="section-lead">
-            新R25・テレビ番組をはじめとする各メディアにて、<br />
-            塾の指導理念・代表インタビューが取り上げられています。
+            新R25の企業インタビューと、番組の紹介コーナーで、<br />
+            塾の指導理念・代表インタビューが紹介されています。
           </p>
           <div className="ornament"><span className="ornament-mark" /></div>
         </div>

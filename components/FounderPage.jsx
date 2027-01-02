@@ -6,7 +6,7 @@ const FounderPage = () => {
     { year: "2018", event: "浪人期を経て早稲田大学商学部に逆転合格・入学。在学中より個別指導・予備校の現場へ立ち、画一的な授業の限界と、志望学部に沿った設計の必要性を痛感。" },
     { year: "2022", event: "早稲田大学 商学部 卒業。私立文系の最前線に立ち続け、延べ2,000名以上の受験生と向き合う。" },
     { year: "2023", event: "合同会社ARCを設立。11月、オンライン塾「THINKING」を開講。全国どこからでも、志望学部に特化した設計を届ける。" },
-    { year: "2024", event: "新R25・テレビ番組などメディア取材が増加。指導体系と実績が紹介される。" },
+    { year: "2024", event: "新R25に、英語の勉強法の企業インタビューが掲載される。" },
     { year: "2025", event: "受講生の規模を拡げつつも、月10名限定の方針は変えない。一人ひとりに設計と伴走を届ける体制を優先する。" },
   ];
 
@@ -30,9 +30,9 @@ const FounderPage = () => {
 
 
   const media = [
-  { year: "2024", outlet: "新R25", topic: "ドS管理で、逆転合格へ。完全〝子〟別、人生を変えるオンライン塾。" },
-  { year: "2023", outlet: "新R25", topic: "偏差値42→70早稲田大卒。最強の〝脳内インストール〟英語学習法。" },
-  { year: "2023", outlet: "東京MX", topic: "首都圏・東京MXの番組で、私立文系向け個別指導の現場が紹介されました。" }];
+  { year: "2025", outlet: "新R25", topic: "ドS管理で、逆転合格へ。完全〝子〟別、人生を変えるオンライン塾。（企業インタビュー）" },
+  { year: "2024", outlet: "新R25", topic: "偏差値42→70早稲田大卒。最強の〝脳内インストール〟英語学習法。（企業インタビュー）" },
+  { year: "2023", outlet: "Powered by TV", topic: "番組「Powered by TV 元気ジャパン」で、受験の王様の個別指導が紹介されました。（web配信）" }];
 
 
   return (
@@ -83,7 +83,7 @@ const FounderPage = () => {
               </div>
               <div className="founder-meta-row">
                 <span className="meta-label">メディア</span>
-                <span className="meta-value">新R25・テレビ実績ほか</span>
+                <span className="meta-value">新R25・Powered by TV</span>
               </div>
             </div>
 
@@ -202,7 +202,7 @@ const FounderPage = () => {
         <div className="founder-works-inner">
           <div className="founder-section-head left">
             <span className="eyebrow"><i>Media Appearances</i></span>
-            <h2 className="founder-section-title small">メディア掲載・出演</h2>
+            <h2 className="founder-section-title small">メディア掲載</h2>
           </div>
           <ul className="media-list">
             {media.map((m, i) =>
